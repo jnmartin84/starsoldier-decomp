@@ -340,6 +340,22 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
   - Two symbols for one address (D_8009F674 and D_8009F670.unk4) change sharing and hoisting
     (func_8000FFFC needed every access as D_8009F670.unk4).
   - A `(s16)` cast on `a + b` stops IDO reassociating `x += a + b`.
+- Worker m (round 3):
+  - Integer temporaries are handed out in rotation: the optimiser drops a cast that cannot
+    change the value but keeps an explicit `& mask`; the assembler then deletes the mask the
+    result makes redundant, but its temporary is gone, so every later one shifts by one
+    (func_8001DF74, func_8001E92C); a `|=` on a known-zero field does the same (func_80043270).
+  - Each conditional expression takes a 4-byte frame slot from a float or an int pool, sized
+    by the most one statement needs at once (func_8004190C).
+  - Each gbi macro's `Gfx *_g` uses a caller-saved register, so statement order in a loop
+    decides which value spills into a callee-saved one (func_8003DA8C: `vtx += 0x40` after
+    gSP2Triangles).
+  - A pointer parameter versus u32 decides whether an argument's address is hoisted to the
+    function entry (func_8001C460: func_800534D4 takes `void *`).
+  - Writing `d * 5` twice makes it a shared temporary with lower register priority than a
+    named local (func_80042BC0).
+  - The register of a function's first float load can depend on code much later in it
+    (func_80025E20, MEASURED by truncating scratch copies).
 - Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
   limit no game function prints uopt's "procedure not optimized" warning; forcing
   `-Olimit 50` does, and changes the code completely (func_8000ABD8).
