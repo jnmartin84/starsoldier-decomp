@@ -547,7 +547,7 @@ void ScriptCmd_StartCameraScene(Obj *obj) {
     s16 cutscene;
 
     cutscene = (u16) *sCurScript->pc++;
-    if (!(gStage.flags2 & STAGE_EVENT_SKIPPABLE) || ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && !(gStage.flags2 & STAGE_EVENT_SKIPPING))) {
+    if (STAGE_NOT_SKIPPING()) {
         CameraScene_Start(cutscene);
     }
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -697,7 +697,7 @@ void ScriptCmd_AddTickerMessage(Obj *obj) {
     b = *sCurScript->pc++;
     c = *sCurScript->pc++;
     d = *sCurScript->pc++;
-    if (!(gStage.flags2 & STAGE_EVENT_SKIPPABLE) || ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && !(gStage.flags2 & STAGE_EVENT_SKIPPING))) {
+    if (STAGE_NOT_SKIPPING()) {
         Ticker_AddMessage((u8 *) text, a, b, c, d);
     }
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -1870,18 +1870,18 @@ void ScriptCmd_SpawnRepeated(Obj *obj) {
         if (buf->atSelf) {
             buf->def.pos = obj->spawnOffset;
         }
-        if ((def->def.objFlags & 4) && obj != &gCourse.obj) {
+        if ((def->def.objFlags & OBJ_FLAG_ON_COURSE) && obj != &gCourse.obj) {
             buf->def.pathNode = obj->pathNode;
         }
     }
     buf = (SpawnRepeat *) obj->scratch;
-    if ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && (gStage.flags2 & STAGE_EVENT_SKIPPING)) {
+    if (STAGE_SKIPPING()) {
         buf->timer = 100;
         buf->left = -1;
     }
     buf->timer -= TIME_STEP;
     while (buf->timer < 0) {
-        if ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && (gStage.flags2 & STAGE_EVENT_SKIPPING)) {
+        if (STAGE_SKIPPING()) {
             buf->timer = 100;
             buf->left = -1;
             break;
@@ -3028,7 +3028,7 @@ void ScriptCmd_StartCourseTurnAtX(Obj *obj) {
     node = &gCourse.path[nodeIndex];
     posX->endValue = node->pos.x + offset;
     posX->time = 0.0f;
-    posX->duration = -2.0f;
+    posX->duration = COURSE_TWEEN_FREE;
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
@@ -3295,7 +3295,7 @@ void ScriptCmd_SpawnTextLarge(Obj *obj) {
     addr = Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
     value = *sCurScript->pc;
     sCurScript->pc++;
-    if (!(gStage.flags2 & STAGE_EVENT_SKIPPABLE) || ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && !(gStage.flags2 & STAGE_EVENT_SKIPPING))) {
+    if (STAGE_NOT_SKIPPING()) {
         Effect_SpawnTextLarge(addr, value);
     }
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -3562,7 +3562,7 @@ void ScriptCmd_StartFade(Obj *obj) {
     red = *sCurScript->pc++;
     green = *sCurScript->pc++;
     blue = *sCurScript->pc++;
-    if (!(gStage.flags2 & STAGE_EVENT_SKIPPABLE) || ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && !(gStage.flags2 & STAGE_EVENT_SKIPPING))) {
+    if (STAGE_NOT_SKIPPING()) {
         Fade_Start(mode, speed, red, green, blue);
     }
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -3584,7 +3584,7 @@ void ScriptCmd_StartFadeToAlpha(Obj *obj) {
     red = *sCurScript->pc++;
     green = *sCurScript->pc++;
     blue = *sCurScript->pc++;
-    if (!(gStage.flags2 & STAGE_EVENT_SKIPPABLE) || ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && !(gStage.flags2 & STAGE_EVENT_SKIPPING))) {
+    if (STAGE_NOT_SKIPPING()) {
         Fade_StartToAlpha(mode, alpha, target, speed, red, green, blue);
     }
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -3593,7 +3593,7 @@ void ScriptCmd_StartFadeToAlpha(Obj *obj) {
 
 
 void ScriptCmd_WaitFade(s32 obj) {
-    if ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && (gStage.flags2 & STAGE_EVENT_SKIPPING)) {
+    if (STAGE_SKIPPING()) {
         sCurScript->cmd = SCRIPT_CMD_NONE;
     }
     if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
@@ -3612,7 +3612,7 @@ void ScriptCmd_SetMotionBlur(Obj *obj) {
     step = *sCurScript->pc;
     sCurScript->pc++;
     wave = *sCurScript->pc++;
-    if (!(gStage.flags2 & STAGE_EVENT_SKIPPABLE) || ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && !(gStage.flags2 & STAGE_EVENT_SKIPPING))) {
+    if (STAGE_NOT_SKIPPING()) {
         Gfx_SetMotionBlur(alpha, target, step, wave);
     }
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -3763,7 +3763,7 @@ void ScriptCmd_PlaySound(Obj *obj) {
     s16 sound;
 
     sound = (u16) *sCurScript->pc++;
-    if (!(gStage.flags2 & STAGE_EVENT_SKIPPABLE) || ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && !(gStage.flags2 & STAGE_EVENT_SKIPPING))) {
+    if (STAGE_NOT_SKIPPING()) {
         Sound_Play(sound);
     }
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -3862,7 +3862,7 @@ void ScriptCmd_PlayPickedSound(Obj *obj) {
 
 void ScriptCmd_FadeOutPickedSound(Obj *obj) {
     Sound_FadeOut(obj->soundId, 0xA);
-    obj->soundId = -1;
+    obj->soundId = SFX_NONE;
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
@@ -3872,10 +3872,10 @@ void ScriptCmd_PlayKindSound0(Obj *obj) {
 
     kindInfo = &gObjKinds[obj->kind];
     sound = kindInfo->deathSound;
-    if (sound < -1) {
+    if (sound < SFX_NONE) {
         sound = D_800702BC[sound].sound0;
     } else {
-        sound = -1;
+        sound = SFX_NONE;
     }
     Sound_Play(sound);
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -3887,10 +3887,10 @@ void ScriptCmd_PlayKindSound1(Obj *obj) {
 
     kindInfo = &gObjKinds[obj->kind];
     sound = kindInfo->deathSound;
-    if (sound < -1) {
+    if (sound < SFX_NONE) {
         sound = D_800702BC[sound].sound1;
     } else {
-        sound = -1;
+        sound = SFX_NONE;
     }
     Sound_Play(sound);
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -3902,10 +3902,10 @@ void ScriptCmd_PlayKindSound2(Obj *obj) {
 
     kindInfo = &gObjKinds[obj->kind];
     sound = kindInfo->deathSound;
-    if (sound < -1) {
+    if (sound < SFX_NONE) {
         sound = D_800702BC[sound].sound2;
     } else {
-        sound = -1;
+        sound = SFX_NONE;
     }
     Sound_Play(sound);
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -3976,7 +3976,7 @@ void ScriptCmd_QueueVoice(Obj *obj) {
 
     sound = *sCurScript->pc++;
     flag = *sCurScript->pc++;
-    if (!(gStage.flags2 & STAGE_EVENT_SKIPPABLE) || ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && !(gStage.flags2 & STAGE_EVENT_SKIPPING))) {
+    if (STAGE_NOT_SKIPPING()) {
         Sound_PlayDucking(sound, flag);
     }
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -4577,7 +4577,7 @@ void ScriptCmd_WaitSkippable(Obj *obj) {
         sCurScript->timer = *sCurScript->pc;
         sCurScript->pc++;
     }
-    if ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && (gStage.flags2 & STAGE_EVENT_SKIPPING)) {
+    if (STAGE_SKIPPING()) {
         sCurScript->timer = 0.0f;
     }
     if (sCurScript->timer != -1.0f) {
@@ -4595,7 +4595,7 @@ void ScriptCmd_CallIfSkipping(Obj *obj) {
         sCurScript->cmdFlags &= ~SCRIPT_CMD_FLAG_FIRST_FRAME;
         sCurScript->timer = 0.0f;
         addr = Script_ReadWord(sCurScript->pc++);
-        if ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && (gStage.flags2 & STAGE_EVENT_SKIPPING)) {
+        if (STAGE_SKIPPING()) {
             sCurScript->callStack[sCurScript->callDepth] = sCurScript->pc;
             sCurScript->callDepth++;
             sCurScript->pc = (f32 *) Script_ResolveAddress(addr, obj->file);

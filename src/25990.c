@@ -22,8 +22,8 @@ s8 Results_GetRank(u32 score) {
     ScoreEntry *p;
     s16 i;
 
-    p = &gScoreTable[sResults.mode * 5];
-    for (i = 0; i < 5; i++, p++) {
+    p = &gScoreTable[sResults.mode * SCORE_TABLE_ROW];
+    for (i = 0; i < SCORE_TABLE_ROW; i++, p++) {
         if (p->score < score) {
             return i;
         }
@@ -36,42 +36,42 @@ s32 Results_UpdateNameEntry(void) {
     s8 *rank = &sResults.newEntry.rank;
     u16 buttons;
 
-    if (*rank == -1 && (gController.input.pressed & 0x9000)) {
+    if (*rank == -1 && (gController.input.pressed & (CONT_A | CONT_START))) {
         return 1;
     }
     if (entry->cursor != -1) {
         buttons = gController.input.repeat | gController.input.pressed | gController.input.stickPressed;
-        if (buttons & 0x100) {
+        if (buttons & CONT_RIGHT) {
             entry->name[entry->cursor]++;
-            if (entry->name[entry->cursor] >= 27) {
+            if (entry->name[entry->cursor] >= NAME_ALPHABET_SIZE) {
                 entry->name[entry->cursor] = 0;
             }
         }
-        if (buttons & 0x200) {
+        if (buttons & CONT_LEFT) {
             entry->name[entry->cursor]--;
             if (entry->name[entry->cursor] < 0) {
-                entry->name[entry->cursor] = 26;
+                entry->name[entry->cursor] = NAME_ALPHABET_SIZE - 1;
             }
         }
-        if (buttons & 0x300) {
-            Sound_Play(0xDC);
+        if (buttons & (CONT_LEFT | CONT_RIGHT)) {
+            Sound_Play(SFX_MENU_CURSOR);
         }
-        if (entry->cursor > 0 && (gController.input.pressed & 0x4000)) {
+        if (entry->cursor > 0 && (gController.input.pressed & CONT_B)) {
             entry->cursor--;
-            Sound_Play(0xDD);
+            Sound_Play(SFX_MENU_CANCEL);
         }
-        if (gController.input.pressed & 0x8000) {
-            Sound_Play(0xD9);
+        if (gController.input.pressed & CONT_A) {
+            Sound_Play(SFX_MENU_CONFIRM);
             if (++entry->cursor >= 3) {
                 entry->cursor = -1;
             }
         }
-    } else if (gController.input.pressed & 0x9000) {
-        Sound_Play(0xDA);
+    } else if (gController.input.pressed & (CONT_A | CONT_START)) {
+        Sound_Play(SFX_NAME_ENTRY_DONE);
         return 1;
-    } else if (*rank != -1 && (gController.input.pressed & 0x4000)) {
+    } else if (*rank != -1 && (gController.input.pressed & CONT_B)) {
         entry->cursor = 2;
-        Sound_Play(0xDD);
+        Sound_Play(SFX_MENU_CANCEL);
     }
     return 0;
 }
@@ -83,7 +83,7 @@ void Results_SaveScore(void) {
     s16 i;
     s16 j;
 
-    p = &gPasswordTable[sResults.mode * 3 + sResults.newEntry.flags];
+    p = &gPasswordTable[sResults.mode * PASSWORD_TABLE_ROW + sResults.newEntry.flags];
     if (p->score < sResults.newEntry.score) {
         p->score = entry->score;
         p->hits = entry->hits;
@@ -95,11 +95,11 @@ void Results_SaveScore(void) {
         *dst = 0;
     }
     if ((s32) entry->score != -1 && entry->rank != -1) {
-        p = &gScoreTable[sResults.mode * 5];
-        for (i = 4; i > entry->rank; i--) {
+        p = &gScoreTable[sResults.mode * SCORE_TABLE_ROW];
+        for (i = SCORE_TABLE_ROW - 1; i > entry->rank; i--) {
             memcpy(&p[i], &p[i - 1], sizeof(ScoreEntry));
         }
-        p = &gScoreTable[sResults.mode * 5 + entry->rank];
+        p = &gScoreTable[sResults.mode * SCORE_TABLE_ROW + entry->rank];
         p->score = entry->score;
         p->hits = entry->hits;
         p->flags = (entry->flags & 3) | ((sResults.rating & 3) << 2);
@@ -121,7 +121,7 @@ void Results_Init(void) {
     s8 *cursor = &entry->cursor;
 
     sResults.step = 0;
-    if (gStage.stage < 3) {
+    if (gStage.stage < STAGE_MISSION_1) {
         sResults.mode = gStage.stage;
     } else {
         sResults.mode = gStage.difficulty + 3;
@@ -136,7 +136,7 @@ void Results_Init(void) {
     for (i = 0; i < 3; i++) {
         c = gLastName[i];
         entry->name[i] = c;
-        if (c >= 27) {
+        if (c >= NAME_ALPHABET_SIZE) {
             entry->name[i] = 0;
             gLastName[i] = 0;
         }
@@ -144,7 +144,7 @@ void Results_Init(void) {
     if (*rank == -1) {
         *cursor = -1;
     } else {
-        Sound_Play(0x2B9);
+        Sound_Play(SFX_VOICE_RANKED);
     }
     sResults.rating = Password_Generate(gPlayer.bestScore, gPlayer.maxHits, gPlayer.bestScoreShip, sResults.mode);
     gGfx.bgImage = File_LoadCompressed(D_7888B0, D_78DD70);
@@ -179,7 +179,7 @@ void Results_Init(void) {
     Camera_SetPosition(0.0f, 0.0f, 50.0f);
     Camera_SetRotation(0.0f, 0.0f, 0.0f);
     Camera_SetRotationOrder(2, 1, 0);
-    Music_Play(0x11);
+    Music_Play(SEQ_RESULTS);
 }
 
 
@@ -195,13 +195,13 @@ void Results_Draw(void) {
     f32 mtx[4][4];
     s8 *rank = &sResults.newEntry.rank;
 
-    Gfx_BeginTask(1);
+    Gfx_BeginTask(GFX_UCODE_S2DEX);
     Gfx_ClearDepth();
     Gfx_SetColorImage(0);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_COPY);
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32) gGfx.bgImage + 0x80000000);
-    Gfx_SetRenderMode(1, 3);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_NOOP, GFX_COMBINER_DECALRGB);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gSPObjLoadTxtr(gGfx.disp->gfxHead++, &gGfx.bgTlut);
@@ -210,7 +210,7 @@ void Results_Draw(void) {
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_1CYCLE);
     gDPPipeSync(gGfx.disp->gfxHead++);
     if (sResults.step < 2) {
-        Gfx_BeginTask(0);
+        Gfx_BeginTask(GFX_UCODE_F3DLX);
         Camera_ApplyProjection();
         Math_MtxFIdentity(mtx);
         Math_MtxFTranslate(mtx, 0.0f, 0.0f, 0.0f);
@@ -254,7 +254,7 @@ void Results_Draw(void) {
             if (sResults.newEntry.cursor != -1) {
                 Gfx_DrawBlinkingRect((sResults.newEntry.cursor + 0x10) * gTextMetrics.largeW + 0x2C, gTextMetrics.largeH * 3 - 1,
                               gTextMetrics.largeW, gTextMetrics.largeH, 0x40, 0x40, 0xFF, 0x80);
-                Gfx_SetRenderMode(3, 7);
+                Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_MODULATEIA_PRIM);
             }
         }
         Kanji_SetupDraw();
@@ -282,14 +282,14 @@ u16 Results_Update(void) {
         case 0:
             if (Results_UpdateNameEntry() != 0) {
                 Results_SaveScore();
-                PadMgr_Request(1);
-                Fade_Start(6, 8, 0, 0, 0);
+                PadMgr_Request(PAD_REQUEST_SAVE_WRITE);
+                Fade_Start(FADE_OUT | FADE_HOLD, 8, 0, 0, 0);
                 Music_FadeOut(0x3C);
                 sResults.step++;
             }
             break;
         case 1:
-            if (!(gGfx.fadeMode & 0xB)) {
+            if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
                 gGfx.fadeMode = 0;
                 Results_Free();
                 Game_ClearFrame();
@@ -298,5 +298,5 @@ u16 Results_Update(void) {
             break;
     }
     Results_Draw();
-    return 0x20;
+    return GAME_MODE_RESULTS;
 }

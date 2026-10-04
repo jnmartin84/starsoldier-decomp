@@ -251,6 +251,13 @@ typedef struct StageStart {
 
 /* Globals. */
 extern StageState gStage; /* src/4FFE0.c */
+
+/* A scene is being skipped: the player pressed A or START while the course script allowed it.
+ * STAGE_NOT_SKIPPING is the negation as the code spells it. */
+#define STAGE_SKIPPING() ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && (gStage.flags2 & STAGE_EVENT_SKIPPING))
+#define STAGE_NOT_SKIPPING()                                                                       \
+    (!(gStage.flags2 & STAGE_EVENT_SKIPPABLE) ||                                                   \
+     ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && !(gStage.flags2 & STAGE_EVENT_SKIPPING)))
 extern char *gMissionNames[]; /* src/3FBA0.c */
 extern char *gStageNames[]; /* src/800B0.c */
 extern StageRule gStageRules[]; /* src/800B0.c */

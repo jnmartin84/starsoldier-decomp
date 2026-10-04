@@ -30,7 +30,7 @@ f32 sDegToRadY = 0.017453292f;
 f32 sDegToRadZ = 0.017453292f;
 /* The matrix stack: its depth and fifty matrices; a scratch matrix; a translation. */
 s16 gMatrixStackTop;
-f32 gMatrixStack[50][4][4];
+f32 gMatrixStack[MATRIX_STACK_SIZE][4][4];
 f32 gPartMatrix[4][4];
 Vec3 sModelScale;
 
@@ -260,23 +260,23 @@ void Model_Free(Model *model) {
 void Model_DrawPart(Model *model, s16 part) {
     f32 m[4][4];
 
-    if (model->parts[part].flags & 0x8000) {
+    if (model->parts[part].flags & MODEL_PART_FLAG_FOG) {
         Gfx_EnableFog();
     } else {
         Gfx_DisableFog();
     }
-    switch (model->parts[part].flags & 0xFFFF3FFF) {
-        case 2:
+    switch (model->parts[part].flags & MODEL_PART_KIND_MASK) {
+        case MODEL_PART_BILLBOARD:
             Math_MtxFIdentity(m);
             Math_MtxFInvert3x3(m, gMatrixStack[gMatrixStackTop]);
             Math_MtxFScale(m, sModelScale.x, sModelScale.y, sModelScale.z);
             gMatrixStackTop++;
             Math_MtxFMul(m, gMatrixStack[gMatrixStackTop - 1], gMatrixStack[gMatrixStackTop]);
             break;
-        case 3:
+        case MODEL_PART_HILITE:
             Gfx_SetupHilite(gMatrixStack[gMatrixStackTop]);
             break;
-        case 4:
+        case MODEL_PART_ENV_MAP:
             Gfx_SetupEnvMap(gMatrixStack[gMatrixStackTop]);
             break;
     }
@@ -285,21 +285,21 @@ void Model_DrawPart(Model *model, s16 part) {
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gGfx.disp->mtxCount++;
     gSPDisplayList(gGfx.disp->gfxHead++, ((Gfx **) &model->parts[part])[1]);
-    switch (model->parts[part].flags & 0xFFFF3FFF) {
-        case 2:
+    switch (model->parts[part].flags & MODEL_PART_KIND_MASK) {
+        case MODEL_PART_BILLBOARD:
             gMatrixStackTop--;
             break;
-        case 3:
+        case MODEL_PART_HILITE:
             Gfx_DisableTextureGen();
             break;
-        case 4:
+        case MODEL_PART_ENV_MAP:
             Gfx_DisableTextureGenDither();
             break;
     }
 }
 
 void Model_DrawPartIfShown(Model *model, s16 part) {
-    if (!(model->parts[part].flags & 0x4000)) {
+    if (!(model->parts[part].flags & MODEL_PART_FLAG_HIDDEN)) {
         Model_DrawPart(model, part);
     }
 }
@@ -343,11 +343,11 @@ void Model_WalkJoints(Model *model, Joint *joint, void (*cb)(Model *, s16)) {
 
     Model_PushJointMatrix(model, joint, &pushed);
     if (joint->part >= 0) {
-        switch (model->parts[joint->part].flags & 0xFFFF3FFF) {
-            case 0:
-            case 2:
-            case 3:
-            case 4:
+        switch (model->parts[joint->part].flags & MODEL_PART_KIND_MASK) {
+            case MODEL_PART_NORMAL:
+            case MODEL_PART_BILLBOARD:
+            case MODEL_PART_HILITE:
+            case MODEL_PART_ENV_MAP:
                 cb(model, joint->part);
                 break;
         }
@@ -369,7 +369,7 @@ s16 Model_FindRootPart(AnimPlayer *player) {
 
     model = player->model;
     for (i = 0; i < model->header->partCount; i++) {
-        if ((model->parts[i].flags & 0xFFFF3FFF) == 1) {
+        if ((model->parts[i].flags & MODEL_PART_KIND_MASK) == MODEL_PART_SKELETON_ROOT) {
             return i;
         }
     }
@@ -388,14 +388,14 @@ void AnimPlayer_ForEachPart(AnimPlayer *player, void (*cb)(Model *, s16)) {
     idx = player->rootPart;
     model = player->model;
     entry = &model->parts[idx];
-    switch (entry->flags & 0xFFFF3FFF) {
-        case 0:
-        case 2:
-        case 3:
-        case 4:
+    switch (entry->flags & MODEL_PART_KIND_MASK) {
+        case MODEL_PART_NORMAL:
+        case MODEL_PART_BILLBOARD:
+        case MODEL_PART_HILITE:
+        case MODEL_PART_ENV_MAP:
             cb(model, idx);
             break;
-        case 1:
+        case MODEL_PART_SKELETON_ROOT:
             Model_WalkJoints(model, entry->joint + model->joints, cb);
             break;
     }
@@ -660,8 +660,8 @@ void AnimPlayer_Update(AnimPlayer *player) {
     if (player->rootPart == -1) {
         player->rootPart = Model_FindRootPart(player);
     }
-    if (player->anim != -1) {
-        if (player->model->parts[player->rootPart].flags == 1) {
+    if (player->anim != ANIM_NONE) {
+        if (player->model->parts[player->rootPart].flags == MODEL_PART_SKELETON_ROOT) {
             player->model->rootJoint = player->model->parts[player->rootPart].joint;
         }
         Model_ResetJoints(player->model);
@@ -676,17 +676,17 @@ void AnimPlayer_Update(AnimPlayer *player) {
         }
         for (i = 0; i < anim->trackCount; i++) {
             switch (track->kind) {
-                case 0:
+                case ANIM_TRACK_POSE:
                     Anim_EvalPoseTrack(player->model, track, anim->length, player->frame);
                     break;
-                case 1:
+                case ANIM_TRACK_WEIGHT:
                     Anim_EvalWeightTrack(player->model, track, player->frame);
                     break;
             }
             track++;
         }
         if (player->endFrame == player->frame) {
-            player->anim = -1;
+            player->anim = ANIM_NONE;
         }
     }
 }
@@ -706,7 +706,7 @@ void AnimPlayer_BlendFromSaved(AnimPlayer *player, s16 anim, f32 weight) {
 
     player->anim = anim;
     AnimPlayer_Update(player);
-    player->anim = -1;
+    player->anim = ANIM_NONE;
     src = player->model->savedPose;
     dst = player->model->joints;
     for (i = 0; i < player->model->header->jointCount; i++) {
@@ -756,7 +756,7 @@ s16 Camera_ClipPoint(Vec3 *pos, f32 limit, u8 push) {
     f32 l;
     s32 s;
 
-    if (gStage.flags & 6) {
+    if (gStage.flags & (STAGE_FLAG_CAMERA_POS_PATH | STAGE_FLAG_CAMERA_ROT_PATH)) {
         return 0;
     }
     z = pos->z;
