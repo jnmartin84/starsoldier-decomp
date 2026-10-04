@@ -165,6 +165,30 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
 - A u64 copy loads both halves before either store (func_8002CFA4).
 - A callee that reads `$a0` while a caller passes nothing is defined old-style
   (func_8001080C, called with no argument by func_80035780).
+- Worker b (src/10B20.c, src/2A70.c):
+  - An alias extern used several times with stores in between is reloaded each time; a local
+    copy `k = D_x;` gives one load (func_80011078, func_8001123C).
+  - `p = &a[i]; if (...) continue;` lets IDO run the loop on a byte offset as the ROM does;
+    nested ifs keep the index (func_80005474, func_800066A0).
+  - Explicit count locals (`n = x->count; for (i = 0; i < n; ...)`) give the ROM's registers
+    (func_800058AC, func_80005924, func_800059B8).
+  - `while (i > 0) { i--; ... }` gives `blez`/`bgtzl` (func_80007CC4); `x / 2U` on a u8
+    gives `srl` (func_80004BD8).
+  - A pair table indexed flat (`t[i * 2]`) uses one more temporary than `t[i].a`
+    (func_80017910); indexing with a just-stored u8 field adds `andi 0xFF` (func_800105B4).
+  - s32 instead of s16 indices changed the allocation of a whole recursive function
+    (func_80005E28); its self tail call becomes a loop.
+  - A switch case can fall through into `default` (func_80003040); three `||` tests give a
+    `beq, beq, bne` layout where a switch puts the default first (func_80008054).
+  - A global struct's vectors declared `f32[3]` fixed an add's operand order
+    (func_80016E0C); its dot product needed `c[2]*b[2] + (c[1]*b[1] + b[0]*c[0])`.
+  - Two linker symbols at one address (a segment's end and the next one's start) compile
+    differently from one symbol used twice: IDO keeps the single address in a saved register
+    across the call (func_80017EA4).
+- The object table of src/10B20.c: D_80089CEC[0x60] of a 0x44-byte entry (S_10B20_2): +0 a
+  union (f32, s32, a handle, `Vtx *`, block pointers), +4 `Vec3 *`, Vec3 at 8, 0x14, 0x20,
+  0x2C, f32 at 0x38, the s8 kind at 0x3C. Particles: D_8008B66C[0x60]. src/2A70.c is the sound
+  layer (ALHeap, ALBankFile, ALSound; D_80088D44 a 0x2C-byte sound handle).
 
 ## Game structures found so far (round 1)
 
