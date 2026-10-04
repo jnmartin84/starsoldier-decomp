@@ -132,6 +132,53 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
 - A caller that leaves its own `$a0` untouched up to a call passes it on: m2c drafts the call
   without the argument (func_80017BE4's three callers).
 
+## IDO laws measured on this ROM (round 1 workers, 2026-10-03; IDO 5.3 -O2 -mips2)
+
+- `0.0f` and an integer `0` in one function are two constants in two registers; two of the
+  same kind share one (worker c: func_80049968, func_8004974C, func_8004BC5C; worker a:
+  func_8002AB94). An ABS macro written with `0` beside a `0.0f` test explains the pairs.
+- `d = c ? -1 : 1` folds into float constants; `(c ? -1 : 1) * f` keeps the integer and a
+  run-time `cvt.s.w` (func_8004986C, func_8004BC5C).
+- An integer `* 2` (or `x *= 2`) keeps `mul.s` by 2.0; `* 2.0f` becomes `add.s x, x`
+  (Quake 64's law, seen on func_8002E060).
+- Comparison operand order: `a == b` on integers gives `bne b, a`, on floats `c.eq.s b, a`
+  (worker a: func_80034730, func_8002AB14, func_8002CC04, func_80029D70, func_8002BA3C;
+  worker c: func_80018310, func_800183BC).
+- A walk over a global struct array becomes a pointer walk only with `p++` in the source
+  (s16 counter; func_80018634, func_8001AE18, func_8001AE48).
+- A constant 4-iteration loop is fully unrolled; a 3-iteration loop is unrolled by two with a
+  remainder test (func_80022560, func_80022630).
+- A u8 argument taken from an s16 field loads only the low byte (`lbu`, func_8004B7AC).
+- A `?:` inside a call argument takes a frame slot (func_8004CC24).
+- `move $a3, $a0` before a call is IDO's register choice, not a fourth argument
+  (func_8004A298).
+- A Vec3 local written field by field is kept in registers; `f32 v[3]` stays on the stack
+  (func_8002E354).
+- `e = &arr[i]` gives `addu e, index, base`; `arr[i].f` gives `base + index` (func_80033B34,
+  func_80033A34, func_800374F4).
+- `X = *p++` into a global or field: load, store, reload, increment; `t = *p; p++; X = t`:
+  load, increment, store (func_800344DC).
+- A chained assignment stores the leftmost target first (func_80030524).
+- IDO does not merge identical if/else bodies (func_800301C0).
+- Locals take stack slots in declaration order from the top, unused ones included
+  (func_8002E534, func_8002DC38, func_8002F38C; Quake 64's law).
+- A u64 copy loads both halves before either store (func_8002CFA4).
+- A callee that reads `$a0` while a caller passes nothing is defined old-style
+  (func_8001080C, called with no argument by func_80035780).
+
+## Game structures found so far (round 1)
+
+- The script interpreter (src/29F40.c): D_800A0C20 points at a 0x34-byte script state (`f32 *`
+  stream, a four-entry call stack, a jump table, two loop pointers and counts, a timer, the
+  opcode, flags, a selection, the stack depth), embedded in objects at +0x310; D_80075B10 is
+  the opcode handler table `void (*[])(struct S_29F40_0 *)`.
+- The pool object (src/18EC0.c, S_18EC0_0): 0x350 bytes, offset 0 a pointer; the pool
+  D_80090BF0 holds the objects from +0x18 and a pointer table at +0xD418.
+- The entity (src/483C0.c, S_483C0_0): Vec3 fields at 0x14, 0x20, 0x2C, 0x38, 0x44, 0x50,
+  0x70 and an animation player embedded at 0x9C.
+- The model (src/23060.c, S_23060_0): 0x30 bytes; S_23060_2 is the animation player;
+  0x2C-byte joints.
+
 ## Open residues from the flag probes
 
 - func_80002300 (`return size - (cur - start)` on a global struct): the ROM keeps the struct
