@@ -34,6 +34,10 @@ D_8007F638 = D_8007F4D0 + 0x168;
    0x80067A40 and 0x80067B20 define them under the 2.0I names (same functions) */
 __osPiRawStartDma = osPiRawStartDma;
 __osEPiRawStartDma = osEPiRawStartDma;
+/* libultra data objects defined in C under their ultralib names; the game code (src/530E0.c) and
+   the exception handler's assembly (asm/617E0.s) still name them by address */
+D_80080980 = osViModeTable;
+D_800C4110 = __osThreadSave;
 /* Symbols the code names inside src/23060.c's .bss object D_800A0540 (0x20 bytes) */
 D_800A0544 = D_800A0540 + 0x4;
 D_800A0548 = D_800A0540 + 0x8;

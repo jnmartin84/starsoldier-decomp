@@ -69,9 +69,3 @@ glabel D_80086BB0
     /* 8782A 80086C2A */ .short 0x0AA6
     /* 8782C 80086C2C */ .short 0x0AA9
     /* 8782E 80086C2E */ .short 0x0AAA
-
-glabel __libm_qnan_f
-    /* 87830 80086C30 7F810000 */ .word 0x7F810000
-    /* 87834 80086C34 00000000 */ .float 0
-    /* 87838 80086C38 00000000 */ .float 0
-    /* 8783C 80086C3C 00000000 */ .float 0

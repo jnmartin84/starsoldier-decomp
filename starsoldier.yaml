@@ -355,12 +355,12 @@ segments:
       - [0x81550, .data, libultra/audio/sl]
       - [0x81560, .data, libultra/io/aisetnextbuf]
       - [0x81570, .data, libultra/io/controller]
-      - [0x81580, data, data_81580]
+      - [0x81580, .data, libultra/io/vitbl]
       - [0x82700, .data, libultra/io/vimgr]
       - [0x82720, .data, libultra/io/pimgr]
       - [0x82750, .data, libultra/os/initialize]
       - [0x82770, .data, libultra/os/thread]
-      - [0x82790, data, data_82790]
+      - [0x82790, data, 617E0]
       - [0x827B0, .data, libultra/audio/drvrnew]
       - [0x82940, .data, libultra/audio/env]
       - [0x82A80, .data, libultra/io/siacs]
@@ -371,7 +371,9 @@ segments:
       - [0x82B10, .data, libultra/io/vi]
       - [0x82B80, .data, libultra/io/piacs]
       - [0x82B90, .data, libultra/libc/xlitob]
-      - [0x82BC0, data, data_82BC0]
+      - [0x82BC0, .data, libultra/vimodes/vimodepallan1]
+      - [0x82C10, .data, libultra/vimodes/vimodempallan1]
+      - [0x82C60, .data, libultra/vimodes/vimodentsclan1]
       - [0x82CB0, .rodata, 1850]
       - [0x82CD0, .rodata, 2A70]
       - [0x82EC0, .rodata, B230]
@@ -416,9 +418,10 @@ segments:
       - [0x87750, .rodata, libultra/audio/sndplayer]
       - [0x87790, .rodata, libultra/audio/synthesizer]
       - [0x877A0, .rodata, libultra/libc/llcvt]
-      - [0x877B0, rodata, rodata_877B0]
+      - [0x877B0, rodata, 5EC60]
+      - [0x87830, rodata, libm_vals]
       - [0x87840, .rodata, libultra/audio/seqplayer]
-      - [0x87A80, rodata, rodata_87A80]
+      - [0x87A80, rodata, 617E0]
       - [0x87AD0, .rodata, libultra/audio/drvrnew]
       - [0x87AF0, .rodata, libultra/audio/resample]
       - [0x87B30, .rodata, libultra/audio/env]
@@ -476,10 +479,9 @@ segments:
       - { type: .bss, vram: 0x800C4070, name: libultra/io/conteepread }
       - { type: .bss, vram: 0x800C40B0, name: libultra/os/timerintr }
       - { type: .bss, vram: 0x800C40F0, name: libultra/io/piacs }
-      - { type: bss, vram: 0x800C4110, name: bss_800C4110 }
+      - { type: .bss, vram: 0x800C4110, name: libultra/debug/kdebugserver }
       - { type: .bss, vram: 0x800C42C0, name: libultra/io/leointerrupt }
       - { type: .bss, vram: 0x800C52C0, name: libultra/io/leodiskinit }
-      - { type: bss, vram: 0x800C5340, name: bss_800C5340 }
 
   - name: assets
     type: bin

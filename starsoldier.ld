@@ -458,7 +458,7 @@ SECTIONS
         build/src/libultra/io/viswapbuf.o(.data);
         build/src/libultra/io/sptaskyielded.o(.data);
         build/src/libultra/os/getcurrfaultthread.o(.data);
-        build/asm/data/data_81580.data.o(.data);
+        build/src/libultra/io/vitbl.o(.data);
         build/src/libultra/io/vimgr.o(.data);
         build/src/libultra/io/visetevent.o(.data);
         build/asm/5EC60.o(.data);
@@ -483,11 +483,10 @@ SECTIONS
         build/src/libultra/audio/synsetfxmix.o(.data);
         build/src/libultra/audio/synstartvoice.o(.data);
         build/src/libultra/audio/syndelete.o(.data);
-        build/asm/617E0.o(.data);
+        build/asm/data/617E0.data.o(.data);
         build/asm/620F0.o(.data);
         build/asm/62130.o(.data);
         build/src/libultra/io/ai.o(.data);
-        build/asm/data/data_82790.data.o(.data);
         build/src/libultra/audio/drvrnew.o(.data);
         build/src/libultra/audio/synallocfx.o(.data);
         build/src/libultra/audio/mainbus.o(.data);
@@ -555,7 +554,9 @@ SECTIONS
         build/asm/data/aspMain_text.o(.data);
         build/asm/data/gspF3DLX_NoN_text.o(.data);
         build/asm/data/gspS2DEX_text.o(.data);
-        build/asm/data/data_82BC0.data.o(.data);
+        build/src/libultra/vimodes/vimodepallan1.o(.data);
+        build/src/libultra/vimodes/vimodempallan1.o(.data);
+        build/src/libultra/vimodes/vimodentsclan1.o(.data);
         . = ALIGN(., 16);
         main_DATA_END = .;
         main_DATA_SIZE = ABSOLUTE(main_DATA_END - main_DATA_START);
@@ -706,7 +707,7 @@ SECTIONS
         build/src/libultra/os/getcurrfaultthread.o(.rodata);
         build/src/libultra/io/vimgr.o(.rodata);
         build/src/libultra/io/visetevent.o(.rodata);
-        build/asm/5EC60.o(.rodata);
+        build/asm/data/5EC60.rodata.o(.rodata);
         build/src/libultra/io/pimgr.o(.rodata);
         build/asm/5EEF0.o(.rodata);
         build/src/libultra/io/pidma.o(.rodata);
@@ -717,7 +718,7 @@ SECTIONS
         build/src/libultra/os/initialize.o(.rodata);
         build/src/libultra/os/thread.o(.rodata);
         build/src/libultra/audio/synremoveplayer.o(.rodata);
-        build/asm/data/rodata_877B0.rodata.o(.rodata);
+        build/asm/data/libm_vals.rodata.o(.rodata);
         build/src/libultra/audio/seqplayer.o(.rodata);
         build/src/libultra/audio/event.o(.rodata);
         build/src/libultra/audio/synaddplayer.o(.rodata);
@@ -729,11 +730,10 @@ SECTIONS
         build/src/libultra/audio/synsetfxmix.o(.rodata);
         build/src/libultra/audio/synstartvoice.o(.rodata);
         build/src/libultra/audio/syndelete.o(.rodata);
-        build/asm/617E0.o(.rodata);
+        build/asm/data/617E0.rodata.o(.rodata);
         build/asm/620F0.o(.rodata);
         build/asm/62130.o(.rodata);
         build/src/libultra/io/ai.o(.rodata);
-        build/asm/data/rodata_87A80.rodata.o(.rodata);
         build/src/libultra/audio/drvrnew.o(.rodata);
         build/src/libultra/audio/synallocfx.o(.rodata);
         build/src/libultra/audio/mainbus.o(.rodata);
@@ -1031,7 +1031,7 @@ SECTIONS
         build/src/libultra/audio/seq.o(.bss);
         build/src/libultra/audio/synsetpriority.o(.bss);
         build/src/libultra/audio/copy.o(.bss);
-        build/asm/data/bss_800C4110.bss.o(.bss);
+        build/src/libultra/debug/kdebugserver.o(.bss);
         build/src/libultra/io/leointerrupt.o(.bss);
         build/src/libultra/audio/filter.o(.bss);
         build/src/libultra/audio/reverb.o(.bss);
@@ -1052,7 +1052,6 @@ SECTIONS
         build/asm/data/aspMain_text.o(.bss);
         build/asm/data/gspF3DLX_NoN_text.o(.bss);
         build/asm/data/gspS2DEX_text.o(.bss);
-        build/asm/data/bss_800C5340.bss.o(.bss);
         . = ALIGN(., 16);
         main_BSS_END = .;
         main_BSS_SIZE = ABSOLUTE(main_BSS_END - main_BSS_START);
