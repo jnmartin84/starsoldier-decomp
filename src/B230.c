@@ -2,12 +2,10 @@
 
 extern TextMetrics gTextMetrics;
 extern GfxGlobals gGfx;
-extern s8 D_8009F7F4;
-extern u16 D_800A94FC;
-extern u16 D_80089A46;
+extern Controller gController;
 void Opening_DrawCredit(CreditEntry *entry);
 void Opening_UpdateCredits(void);
-extern u8 D_800A364C;
+extern Player gPlayer;
 extern StageState gStage;
 extern ScreenScratch gScreenScratch;
 void Opening_Init(void);
@@ -51,7 +49,7 @@ void Opening_Init(void) {
     gScreenScratch.opening.state = 0;
     gScreenScratch.opening.phase = -1;
     Stage_ResetRun();
-    D_800A364C = gStage.demoShip;
+    gPlayer.ship = gStage.demoShip;
     gStage.demoShip = (u8) ((s32) (gStage.demoShip + 1) % 3);
     gStage.demoStart = 0;
     gStage.stage = 0;
@@ -111,19 +109,19 @@ s32 Opening_Update(void) {
     gScreenScratch.opening.clock += 2;
     switch (gScreenScratch.opening.state) {
     case 0:
-        if (!(D_8009F7F4 & 0xB)) {
+        if (!(gGfx.fadeMode & 0xB)) {
             gScreenScratch.opening.state++;
         }
         break;
     case 1:
-        if ((D_800A94FC & 0x2000) || (D_80089A46 & 0x9000)) {
+        if ((gStage.flags & 0x2000) || (gController.heldAll & 0x9000)) {
             gScreenScratch.opening.state++;
             Fade_Start(2, 0x10, 0, 0, 0);
             Music_FadeOut(0x1E);
         }
         break;
     case 2:
-        if (!(D_8009F7F4 & 0xB)) {
+        if (!(gGfx.fadeMode & 0xB)) {
             Opening_Destroy();
             Game_ClearFrame();
             return 5;

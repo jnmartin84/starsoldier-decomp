@@ -8,7 +8,6 @@ extern u8 D_78DD70[];
 extern u8 D_71A790[];
 extern u8 D_722FF0[];
 extern char gTextBuffer[];
-extern u16 D_80089A48;
 int sprintf(char *, const char *, ...);
 void MissionSelect_Draw(void);
 /* A background entry (sTitleBackgrounds, 16 bytes): the ROM range of its data, its image and palette. */
@@ -41,8 +40,7 @@ struct S_547E0_0230 sTitleBackgrounds[2] = {
 extern TextMetrics gTextMetrics;
 extern char gNoControllerText[];
 extern Controller gController;
-extern u8 D_800A364C;
-extern void *D_8009F800;
+extern Player gPlayer;
 extern StageState gStage;
 extern GameState gGame;
 void Title_Free(void);
@@ -108,7 +106,7 @@ void Title_Init(void) {
 
 void Title_Free(void) {
     Kanji_FreeFont();
-    File_Release(D_8009F800);
+    File_Release(gGfx.bgImage);
 }
 
 void Title_Draw(void) {
@@ -205,7 +203,7 @@ s32 Title_Update(void) {
                     return 1;
                 }
                 Stage_ResetRun();
-                D_800A364C = gStage.demoShip;
+                gPlayer.ship = gStage.demoShip;
                 gStage.demoShip = (gStage.demoShip + 1) % 3;
                 gStage.demoStart = 1;
                 for (i = 0; i < 27; i++) {
@@ -261,7 +259,7 @@ void NoController_Init(void) {
 
 void NoController_Free(void) {
     Kanji_FreeFont();
-    File_Release(D_8009F800);
+    File_Release(gGfx.bgImage);
 }
 
 s32 NoController_Update(void) {
@@ -330,7 +328,7 @@ void MissionSelect_Init(void) {
 
 
 void MissionSelect_Free(void) {
-    File_Release(D_8009F800);
+    File_Release(gGfx.bgImage);
 }
 
 void MissionSelect_Draw(void) {
@@ -372,13 +370,13 @@ s32 MissionSelect_Update(void) {
             }
             break;
         case 1:
-            if (D_80089A48 & 0x800) {
+            if (gController.pressedAll & 0x800) {
                 gMenuState.missionCursor--;
             }
-            if (D_80089A48 & 0x400) {
+            if (gController.pressedAll & 0x400) {
                 gMenuState.missionCursor++;
             }
-            if (D_80089A48 & 0xC00) {
+            if (gController.pressedAll & 0xC00) {
                 Sound_Play(0xDC);
             }
             if (gMenuState.missionCursor < 0) {
@@ -387,7 +385,7 @@ s32 MissionSelect_Update(void) {
             if (gMenuState.missionCursor >= 6) {
                 gMenuState.missionCursor = 0;
             }
-            if (D_80089A48 & 0x9000) {
+            if (gController.pressedAll & 0x9000) {
                 gMenuState.phase++;
                 Sound_Play(0xD9);
                 Fade_Start(2, 8, 0, 0, 0);

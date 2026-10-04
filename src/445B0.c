@@ -1,21 +1,15 @@
 #include "common.h"
 
 extern GameState gGame;
-extern s8 D_800ABC1A;
-extern u8 D_8007D7BA;
-extern u8 D_8007D7EE;
-extern u8 D_8007D822;
 extern ScoreEntry gScoreTable[];
 extern char *gRankSuffixes[];
 int sprintf(char *, const char *, ...);
 extern s8 gTextBuffer;
-extern u8 D_800ABC2C;
 void Options_Apply(s8 which);
-extern s32 D_8009F800;
 extern ScreenScratch gScreenScratch;
 extern GfxGlobals gGfx;
 extern ScoreEntry gPasswordTable[];
-extern u16 D_80089A44;
+extern Controller gController;
 extern TextMetrics gTextMetrics;
 extern char gPassword[];
 extern u8 D_7CBA50[];
@@ -33,11 +27,9 @@ void Options_Free(void);
 
 /* This unit's .data, 0x8007D5B0-0x8007DB70: the options menu, its submenus, the volume steps,
    three sprites and the value drawers. The strings open the unit's .rodata at 0x80084BF0, before
-   the functions' own (MEASURED 2026-10-04 with tools/unitchk.py). D_8007D7BA, D_8007D7EE and
-   D_8007D822 (Options_Apply) and D_8007D752, D_8007D88A, D_8007D8BE and D_8007D8F2 (other files)
-   are linker aliases inside these arrays. Both "CONTROL PAD" literals of the unit occupy 16 bytes
+   the functions' own (MEASURED 2026-10-04 with tools/unitchk.py). Both "CONTROL PAD" literals of the unit occupy 16 bytes
    in the ROM (5 NULs): written with two explicit NULs, the size of "CONTROL STICK", which
-   Options_UpdateRollingLabel prints over gOptionsButtons[1].unkC[1]. */
+   Options_UpdateRollingLabel prints over gOptionsButtons[1].values[1]. */
 OptionItem sOptionsItems[8] = {
     { 0, 0, 0, 0, 0, "DIFFICULTY", { NULL } },
     { 0, 0, 0, 0, 1, "SOUND", { NULL } },
@@ -106,15 +98,15 @@ char sPasswords[16 * 15];
 
 void Options_Apply(s8 which) {
     if (which == 0 || which < 0) {
-        Audio_SetMono(D_8007D7BA);
+        Audio_SetMono(gOptionsSound[0].value);
     }
     if (which == 1 || which < 0) {
-        Music_SetMasterVolume(sMusicVolumeSteps[D_8007D7EE]);
+        Music_SetMasterVolume(sMusicVolumeSteps[gOptionsSound[1].value]);
     }
     if (which == 2 || which < 0) {
-        gGame.sfxVolume = sSoundVolumeSteps[D_8007D822];
+        gGame.sfxVolume = sSoundVolumeSteps[gOptionsSound[2].value];
         Sfx_SetMasterVolume(gGame.sfxVolume);
-        Sfx_SetDefaultVolume(D_800ABC1A);
+        Sfx_SetDefaultVolume(gGame.sfxVolume);
     }
 }
 
@@ -190,7 +182,7 @@ void Options_DrawWarCareer(OptionItem *item, s16 x, s16 y) {
 
 void Options_DrawBackupClear(s32 item, s32 x, s32 y) {
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-    if (D_800ABC2C == 1) {
+    if (gScreenScratch.options.phase == 1) {
         sprintf(&gTextBuffer, "ALL DATA CLEAR");
     } else {
         sprintf(&gTextBuffer, "PLEASE WAIT");
@@ -255,12 +247,11 @@ void Options_Free(void) {
     Options_Apply(-1);
     File_Release(gScreenScratch.options.iconBlock);
     Kanji_FreeFont();
-    File_Release(D_8009F800);
+    File_Release(gGfx.bgImage);
 }
 
 /* The help texts. */
 extern char *gOptionHelpTexts[];
-extern u8 D_8009F830[];
 
 void Options_Draw(void) {
     OptionItem *item;
@@ -278,7 +269,7 @@ void Options_Draw(void) {
     Gfx_SetRenderMode(1, 3);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
-    gSPObjLoadTxtr(gGfx.disp->gfxHead++, D_8009F830);
+    gSPObjLoadTxtr(gGfx.disp->gfxHead++, &gGfx.bgTlut);
     gSPBgRectCopy(gGfx.disp->gfxHead++, &gGfx.bg);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_1CYCLE);
@@ -321,7 +312,7 @@ void Options_Draw(void) {
             if (i == 9) {
                 i += item->value;
             }
-            if (i == 18 && (D_80089A44 & 1)) {
+            if (i == 18 && (gController.requests & 1)) {
                 i++;
             }
             help = gOptionHelpTexts[i];
@@ -330,20 +321,19 @@ void Options_Draw(void) {
     }
 }
 
-extern u16 D_80089A48;
 
 s32 Options_HandleInput(void) {
     OptionItem *item;
     OptionMenu *sub;
 
     if (gScreenScratch.options.subCursor == -1) {
-        if (D_80089A48 & 0x400) {
+        if (gController.pressedAll & 0x400) {
             gScreenScratch.options.mainCursor++;
         }
-        if (D_80089A48 & 0x800) {
+        if (gController.pressedAll & 0x800) {
             gScreenScratch.options.mainCursor--;
         }
-        if (D_80089A48 & 0xC00) {
+        if (gController.pressedAll & 0xC00) {
             Sound_Play(0xDC);
         }
         if (gScreenScratch.options.mainCursor < 0) {
@@ -352,7 +342,7 @@ s32 Options_HandleInput(void) {
         if (gScreenScratch.options.mainCursor >= 8) {
             gScreenScratch.options.mainCursor = 0;
         }
-        if (D_80089A48 & 0x9300) {
+        if (gController.pressedAll & 0x9300) {
             if (sOptionsItems[gScreenScratch.options.mainCursor].action == 1) {
                 return 1;
             }
@@ -365,19 +355,19 @@ s32 Options_HandleInput(void) {
                 Music_Play(0xD);
             }
         }
-        if (D_80089A48 & 0x4000) {
+        if (gController.pressedAll & 0x4000) {
             Sound_Play(0xDD);
             return 1;
         }
     } else {
     sub = &sOptionsSubmenus[gScreenScratch.options.mainCursor];
-    if (D_80089A48 & 0x400) {
+    if (gController.pressedAll & 0x400) {
         gScreenScratch.options.subCursor++;
     }
-    if (D_80089A48 & 0x800) {
+    if (gController.pressedAll & 0x800) {
         gScreenScratch.options.subCursor--;
     }
-    if (D_80089A48 & 0xC00) {
+    if (gController.pressedAll & 0xC00) {
         Sound_Play(0xDC);
     }
     if (gScreenScratch.options.subCursor < 0) {
@@ -389,9 +379,9 @@ s32 Options_HandleInput(void) {
     item = &sub->items[gScreenScratch.options.subCursor];
     switch (item->action) {
     case 0:
-        if (D_80089A48 & 0x9300) {
+        if (gController.pressedAll & 0x9300) {
             Sound_Play(0xDC);
-            if (D_80089A48 & 0x200) {
+            if (gController.pressedAll & 0x200) {
                 item->value--;
                 if (item->value >= item->valueCount) {
                     item->value = item->valueCount - 1;
@@ -411,19 +401,19 @@ s32 Options_HandleInput(void) {
         }
         break;
     case 1:
-        if (D_80089A48 & 0x9000) {
+        if (gController.pressedAll & 0x9000) {
             gScreenScratch.options.subCursor = -1;
             Sound_Play(0xDD);
         }
         break;
     case 2:
-        if (D_80089A48 & 0x9000) {
+        if (gController.pressedAll & 0x9000) {
             Save_ResetProgress();
             gScreenScratch.options.phase = 3;
         }
         break;
     }
-    if (D_80089A48 & 0x4000) {
+    if (gController.pressedAll & 0x4000) {
         gScreenScratch.options.subCursor = -1;
         Sound_Play(0xDD);
     }
@@ -458,7 +448,7 @@ s32 Options_Update(void) {
         }
         break;
     case 3:
-        if (!(D_80089A44 & 1)) {
+        if (!(gController.requests & 1)) {
             gScreenScratch.options.phase = 1;
         }
         break;

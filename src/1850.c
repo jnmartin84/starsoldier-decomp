@@ -32,7 +32,6 @@ extern u8 D_9F130[];
 extern u8 D_205280[];
 extern u8 gScheduler[];
 extern u8 D_8039F300[];
-extern Vec3 D_8009F6A0;
 f32 __cosf(f32);
 void Sound_StopTracked(s16 soundId);
 
@@ -40,7 +39,6 @@ void Sound_ClearTracked(void);
 void Sound_ClearFading(void);
 void Sound_ClearPanning(void);
 void Sound_ClearDucking(void);
-extern s8 D_800ABC1A;
 void Sound_StopAll(void);
 
 struct S_1850_0 sSoundCooldowns[13];
@@ -143,7 +141,7 @@ void Sound_GetPanAndDistance(Vec3 *pos, f32 *outPan, f32 *outDist, f32 *prevPan)
         }
     }
     pan *= 90.0f;
-    dist = Math_Sqrtf(Math_Vec3DistSq(&D_8009F6A0, pos));
+    dist = Math_Sqrtf(Math_Vec3DistSq(&gGfx.position, pos));
     *outPan = pan;
     *outDist = dist;
 }
@@ -176,7 +174,7 @@ void Sound_PlayTracked(s16 soundId, Vec3 *pos) {
             slot->unkC = soundId;
             slot->unkE = -1;
             slot->unk0 = pos;
-            slot->unk4 = Math_Sqrtf(Math_Vec3DistSq(&D_8009F6A0, pos));
+            slot->unk4 = Math_Sqrtf(Math_Vec3DistSq(&gGfx.position, pos));
             slot->unk8 = 360.0f;
             return;
         }
@@ -215,13 +213,13 @@ void Sound_UpdateTracked(void) {
         }
         if (slot->unk8 == 360.0f) {
             Sound_Play(slot->unkC);
-            slot->unk4 = Math_Sqrtf(Math_Vec3DistSq(&D_8009F6A0, slot->unk0));
+            slot->unk4 = Math_Sqrtf(Math_Vec3DistSq(&gGfx.position, slot->unk0));
         }
         if ((slot->unkE = Sfx_FindHandle(slot->unkC)) == -1) {
             Sound_StopTracked(slot->unkC);
             continue;
         }
-        curDist = Math_Sqrtf(Math_Vec3DistSq(&D_8009F6A0, slot->unk0));
+        curDist = Math_Sqrtf(Math_Vec3DistSq(&gGfx.position, slot->unk0));
         Sfx_SetDopplerSpeeds(slot->unkE, 0, curDist - slot->unk4);
         slot->unk4 = curDist;
         Sound_GetPanAndDistance(slot->unk0, &pan, &dist, (slot->unk8 == 360.0f) ? NULL : &slot->unk8);
@@ -402,7 +400,7 @@ void Sound_PlayDucking(s16 soundId, u8 play) {
     }
     handle = Sfx_FindHandle(soundId);
     if (handle != -1) {
-        Sfx_SetVolume(handle, D_800ABC1A);
+        Sfx_SetVolume(handle, gGame.sfxVolume);
     }
 }
 
@@ -474,8 +472,8 @@ void Sound_StopAll(void) {
     Sfx_SetDefaultFxMix(0);
     Music_Resume(0);
     Sfx_Resume(0);
-    Sfx_SetMasterVolume(D_800ABC1A);
-    Sfx_SetDefaultVolume(D_800ABC1A);
+    Sfx_SetMasterVolume(gGame.sfxVolume);
+    Sfx_SetDefaultVolume(gGame.sfxVolume);
 }
 
 void Sound_Init(void) {
@@ -483,7 +481,7 @@ void Sound_Init(void) {
     Music_SetRom((s32) D_9F130, 0, 0, 0, 0);
     Sfx_SetRom((s32) D_205280, 0, 0, 0);
     Audio_Init(0xC, 4, (s32) gScheduler, D_8039F300, 0x60D00);
-    D_800ABC1A = 0x7F;
+    gGame.sfxVolume = 0x7F;
     Music_SetMasterVolume(0x7F);
     Sfx_SetMasterVolume(0x7F);
     Sfx_SetDefaultVolume(0x7F);

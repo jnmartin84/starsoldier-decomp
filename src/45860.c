@@ -6,10 +6,8 @@ extern StageState gStage;
 extern Player gPlayer;
 extern ObjPool gObjPool;
 extern EntityTemplate gShotBurstTemplate;
-extern s16 D_800A9500;
 extern void (*gEntityInitFuncs[])(Entity *);
-extern s16 D_800A3642;
-extern f32 D_800A0D40;
+extern Course gCourse;
 extern void (*gEntityUpdateFuncs[])(Entity *);
 void *memcpy(void *, const void *, s32);
 void Entity_ResetTemplate(void);
@@ -280,7 +278,7 @@ void Entity_Destroy(Entity *entity, u8 hit) {
     if (hit && entity->kind == 0x20) {
         memcpy(&gSpawnTemplate, &gShotBurstTemplate, 0x38);
         gSpawnTemplate.side = entity->side;
-        if (D_800A9500 == 0) {
+        if (gStage.stage == 0) {
             gSpawnTemplate.soundId = -1;
         }
         Entity_Spawn(entity->owner, &entity->pos, 0, NULL);
@@ -769,7 +767,7 @@ void Entity_DrawAll(void) {
             Gfx_SetupSpriteMode(6);
         }
         entity = gEntityPool.entities;
-        tint = (u8)(D_800A9500 - 1);
+        tint = (u8)(gStage.stage - 1);
         if (tex >= 0) {
             first = 1;
         } else {
@@ -981,7 +979,7 @@ void Entity_ProcessSpawnQueue(void) {
         if (req->flags == 0) {
             continue;
         }
-        if (D_800A3642 != 0 && !(req->flags & 0x100)) {
+        if (gPlayer.blinkTimer != 0 && !(req->flags & 0x100)) {
             continue;
         }
         if ((req->flags & 0x200) && gStage.difficulty == 0) {
@@ -1019,7 +1017,7 @@ void Entity_ProcessSpawnQueue(void) {
                 gSpawnTemplate.rot.z += owner->parent->rot.z;
             }
             if (owner->flags & 4) {
-                gSpawnTemplate.rot.z += D_800A0D40;
+                gSpawnTemplate.rot.z += gCourse.obj.rot.z;
             }
         }
         if (gSpawnTemplate.kind != 0xC && gSpawnTemplate.kind != 0x23) {

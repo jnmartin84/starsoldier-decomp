@@ -9,8 +9,6 @@ struct S_547E0_5630 {
 extern char gTextBuffer[];
 int sprintf(char *, const char *, ...);
 u32 strlen(const char *);
-extern OSMesgQueue D_800ABBE4;
-extern u8 D_80089A4B;
 extern Scheduler gScheduler;
 void Game_UpdateMode(void);
 struct S_547E0_5630 sCrashCauseFlags[28] = {
@@ -101,10 +99,10 @@ struct S_547E0_5630 sCrashFpcsrFlags[23] = {
     { 0x00000003, 0x00000003, "RM" },
     { 0x00000000, 0x00000000, "" },
 };
-extern s8 D_800A365C;
+extern Player gPlayer;
 extern StageState gStage;
 extern MenuState gMenuState;
-extern u16 D_80089A44;
+extern Controller gController;
 void Game_ThreadMain(void *arg);
 extern s32 gSchedThreadStack;
 void Game_InitDefaults(void);
@@ -133,7 +131,7 @@ void Game_InitDefaults(void) {
     gMenuState.demoToggle = 1;
     gStage.demoShip = 0;
     gStage.continueLevel = 0;
-    D_800A365C = 0;
+    gPlayer.shipCursor = 0;
 }
 
 s32 Game_RecordClear(u8 level) {
@@ -166,7 +164,7 @@ void Game_UpdateMode(void) {
     switch (gGame.mode) {
         case 0:
             Game_ClearFrame();
-            if (!(D_80089A44 & 3)) {
+            if (!(gController.requests & 3)) {
                 gGame.mode = 1;
             }
             break;
@@ -309,7 +307,7 @@ void Game_UpdateMode(void) {
         case 37:
             Game_ClearFrame();
             gGame.transitionTimer--;
-            if (gGame.transitionTimer < 0 && !(D_80089A44 & 1)) {
+            if (gGame.transitionTimer < 0 && !(gController.requests & 1)) {
                 osSetTime(0);
                 gGame.prevMode = gGame.mode = gGame.pendingMode;
             }
@@ -367,7 +365,7 @@ void Game_ThreadMain(void *arg) {
     gGame.mode = 0;
     Sched_AddClient(&gGameSchedClient, 1, 0);
     while (1) {
-        osRecvMesg(&D_800ABBE4, &msg, OS_MESG_BLOCK);
+        osRecvMesg(&gGameSchedClient.queue, &msg, OS_MESG_BLOCK);
         if (gScheduler.preNmi) {
             Sched_SetYScale(1.0f);
             continue;
@@ -384,7 +382,7 @@ void Game_ThreadMain(void *arg) {
                 Sound_UpdatePanning();
                 Sound_UpdateDucking();
                 if (Gfx_BeginFrame(gGame.frameCount) != 0) {
-                    if (D_80089A4B) {
+                    if (gController.presentBits) {
                         PadMgr_UpdateInput();
                     }
                     PerfMeter_Mark(0, 0xF801F801);

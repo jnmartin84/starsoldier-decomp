@@ -47,4 +47,15 @@ typedef struct Controller {
     /* 0x7F */ char pad7F[0x1];
 } Controller; /* size = 0x80 */
 
+/* The Rumble Pak and EEPROM state (0x208 bytes, sRumbleSave; src/10110.c). */
+typedef struct RumbleSave {
+    /* 0x000 */ s32 pakStatus;            /* osPfsInitPak's result */
+    /* 0x004 */ u8 pulseActive;
+    /* 0x005 */ u8 motorOn;
+    /* 0x006 */ s8 countdown;
+    /* 0x007 */ char pad7[0x1];
+    /* 0x008 */ u8 eeprom[0x200];         /* [0] the checksum (Save_Checksum), then the saved
+                                           * score tables and settings (Save_Pack) */
+} RumbleSave; /* size = 0x208 */
+
 #endif

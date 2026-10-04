@@ -2,31 +2,20 @@
 
 extern Controller gController;
 extern GameState gGame;
-/* The rumble state: the Rumble Pak status, a pulse request (active, on, countdown) and a
- * checksummed block. */
-struct S_D_80089AB8 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ u8 unk4;
-    /* 0x005 */ u8 unk5;
-    /* 0x006 */ s8 unk6;
-    /* 0x007 */ char pad7[0x1];
-    /* 0x008 */ u8 unk8;
-    /* 0x009 */ u8 unk9[0x1FF];
-};
 /* This unit's .bss, 0x80089A50-0x80089CC0 (MEASURED 2026-10-04 with tools/unitchk.py): an
    object only assembly reads so far, then the rumble state with the EEPROM image at +8. The
    code also names the image D_80089AC0 and its second byte D_80089AC1: linker aliases in
    undefined_syms.txt. */
 OSPfs sRumblePfs;
-struct S_D_80089AB8 sRumbleSave;
+RumbleSave sRumbleSave;
 extern u8 D_80089AC0[0x200];
 extern u8 D_80089AC1;
 extern ScoreEntry gScoreTable[25];
 extern ScoreEntry gPasswordTable[15];
-extern u8 D_8007D752;
+extern OptionItem gOptionsDifficulty[];
 extern OptionItem gOptionsSound[];
 extern OptionItem gOptionsButtons[];
-extern s8 D_800A365C;
+extern Player gPlayer;
 extern u8 gLastName[3];
 void Save_Unpack(void);
 void Save_Pack(void);
@@ -61,30 +50,30 @@ void Rumble_Stop(OSPfs *pfs) {
 }
 
 void Rumble_Request(s8 duration) {
-    struct S_D_80089AB8 *rumble = &sRumbleSave;
+    RumbleSave *rumble = &sRumbleSave;
 
-    if (gGame.paused == 0 && rumble->unk4 == 0) {
-        rumble->unk4 = 1;
-        rumble->unk5 = 0;
-        rumble->unk6 = duration;
+    if (gGame.paused == 0 && rumble->pulseActive == 0) {
+        rumble->pulseActive = 1;
+        rumble->motorOn = 0;
+        rumble->countdown = duration;
     }
 }
 
 void Rumble_Update(void) {
-    struct S_D_80089AB8 *rumble = &sRumbleSave;
+    RumbleSave *rumble = &sRumbleSave;
     s32 on;
     s32 old;
 
     if (!(gController.rumblePresent & 1)) {
         return;
     }
-    if (rumble->unk4 == 0) {
-        if (rumble->unk6 != 0) {
-            rumble->unk6--;
+    if (rumble->pulseActive == 0) {
+        if (rumble->countdown != 0) {
+            rumble->countdown--;
             Rumble_Stop(&sRumblePfs);
         } else {
-            rumble->unk6 = 0;
-            rumble->unk5 = 0;
+            rumble->countdown = 0;
+            rumble->motorOn = 0;
             if (gController.tick % 10 < 2) {
                 Rumble_Stop(&sRumblePfs);
             }
@@ -92,15 +81,15 @@ void Rumble_Update(void) {
         return;
     }
     on = 0;
-    if (--rumble->unk6 <= 0) {
+    if (--rumble->countdown <= 0) {
         on = 1;
-        rumble->unk4 = 0;
-        rumble->unk6 = 3;
+        rumble->pulseActive = 0;
+        rumble->countdown = 3;
     }
-    old = rumble->unk5;
+    old = rumble->motorOn;
     if (old != on) {
-        rumble->unk5 = on;
-        if (rumble->unk5) {
+        rumble->motorOn = on;
+        if (rumble->motorOn) {
             Rumble_Start(&sRumblePfs);
         } else {
             Rumble_Stop(&sRumblePfs);
@@ -109,20 +98,20 @@ void Rumble_Update(void) {
 }
 
 void Rumble_Probe(void) {
-    struct S_D_80089AB8 *rumble = &sRumbleSave;
+    RumbleSave *rumble = &sRumbleSave;
 
     osPfsIsPlug(&gController.siQueue, &gController.pakPlugged);
     gController.rumblePresent = 0;
     if (!(gController.pakPlugged & 1)) {
-        rumble->unk0 = 1;
+        rumble->pakStatus = 1;
         return;
     }
-    if ((rumble->unk0 = osPfsInitPak(&gController.siQueue, &sRumblePfs, 0)) != 0) {
+    if ((rumble->pakStatus = osPfsInitPak(&gController.siQueue, &sRumblePfs, 0)) != 0) {
         if (osMotorInit(&gController.siQueue, &sRumblePfs, 0) == 0) {
             gController.rumblePresent |= 1;
-            rumble->unk0 = 99;
-            rumble->unk4 = 0;
-            rumble->unk6 = 0;
+            rumble->pakStatus = 99;
+            rumble->pulseActive = 0;
+            rumble->countdown = 0;
         }
     }
 }
@@ -132,7 +121,7 @@ u8 Save_Checksum(void) {
     u8 sum;
     s16 i;
 
-    ptr = sRumbleSave.unk9;
+    ptr = &sRumbleSave.eeprom[1];
     sum = 0x18;
     i = 0;
     do {
@@ -186,14 +175,14 @@ void Save_Pack(void) {
     D_80089AC0[0x19A] = (gGame.caravanRestarts >> 16) & 0xFF;
     D_80089AC0[0x19B] = (gGame.caravanRestarts >> 8) & 0xFF;
     D_80089AC0[0x19C] = gGame.caravanRestarts & 0xFF;
-    D_80089AC0[0x19D] = D_8007D752 & 0xFF;
+    D_80089AC0[0x19D] = gOptionsDifficulty[0].value & 0xFF;
     D_80089AC0[0x19E] = gOptionsSound[0].value & 0xFF;
     D_80089AC0[0x19F] = gOptionsSound[1].value & 0xFF;
     D_80089AC0[0x1A0] = gOptionsSound[2].value & 0xFF;
     D_80089AC0[0x1A1] = gOptionsButtons[0].value & 0xFF;
     D_80089AC0[0x1A2] = gOptionsButtons[1].value & 0xFF;
     D_80089AC0[0x1A3] = gOptionsButtons[2].value & 0xFF;
-    D_80089AC0[0x1A4] = D_800A365C;
+    D_80089AC0[0x1A4] = gPlayer.shipCursor;
     D_80089AC0[0x1A5] = gLastName[0];
     D_80089AC0[0x1A6] = gLastName[1];
     D_80089AC0[0x1A7] = gLastName[2];
@@ -265,7 +254,7 @@ void Save_Unpack(void) {
     gOptionsButtons[0].value = D_80089AC0[0x1A1];
     gOptionsButtons[1].value = D_80089AC0[0x1A2];
     gOptionsButtons[2].value = D_80089AC0[0x1A3];
-    D_800A365C = D_80089AC0[0x1A4];
+    gPlayer.shipCursor = D_80089AC0[0x1A4];
     gLastName[0] = D_80089AC0[0x1A5];
     gLastName[1] = D_80089AC0[0x1A6];
     gLastName[2] = D_80089AC0[0x1A7];
@@ -275,12 +264,12 @@ void Save_Unpack(void) {
 void Save_Read(void) {
     if ((gController.eepromType = osEepromProbe(&gController.siQueue)) == 1) {
         osWritebackDCacheAll();
-        osInvalDCache(D_80089AC0, 0x200);
-        osInvalICache(D_80089AC0, 0x200);
-        if (osEepromLongRead(&gController.siQueue, 0, D_80089AC0, 0x200) != 0) {
-            Lib_MemSet(D_80089AC0, 0, 0x200);
+        osInvalDCache(sRumbleSave.eeprom, 0x200);
+        osInvalICache(sRumbleSave.eeprom, 0x200);
+        if (osEepromLongRead(&gController.siQueue, 0, sRumbleSave.eeprom, 0x200) != 0) {
+            Lib_MemSet(sRumbleSave.eeprom, 0, 0x200);
         }
-        if (sRumbleSave.unk8 != Save_Checksum() || D_80089AC1 != 0x18) {
+        if (sRumbleSave.eeprom[0] != Save_Checksum() || D_80089AC1 != 0x18) {
             Save_ResetProgress();
         } else {
             Save_Unpack();
@@ -292,8 +281,8 @@ void Save_Write(void) {
     if ((gController.eepromType = osEepromProbe(&gController.siQueue)) == 1) {
         Save_Pack();
         osWritebackDCacheAll();
-        osInvalDCache(D_80089AC0, 0x200);
-        osInvalICache(D_80089AC0, 0x200);
-        osEepromLongWrite(&gController.siQueue, 0, D_80089AC0, 0x200);
+        osInvalDCache(sRumbleSave.eeprom, 0x200);
+        osInvalICache(sRumbleSave.eeprom, 0x200);
+        osEepromLongWrite(&gController.siQueue, 0, sRumbleSave.eeprom, 0x200);
     }
 }

@@ -2,12 +2,11 @@
 
 extern ScreenScratch gScreenScratch;
 extern MenuState gMenuState;
-extern TextBox D_800769C8;
+extern TextBox gTextBoxes[];
 extern u8 D_7159B0[];
 extern u8 D_71A790[];
 extern u8 D_714610[];
 extern u8 D_7159B0_end[];
-extern u8 D_800769D6;
 /* A line of centred or placed text: x (-1 centres it), the gap to the next line, the colour
  * and the text. */
 struct S_F440_1 {
@@ -127,7 +126,7 @@ void StaffRoll_Init(void) {
     gScreenScratch.staffRoll.bgImage = File_LoadCompressed((u32) D_7159B0, (u32) D_71A790);
     gScreenScratch.staffRoll.endImage = File_LoadCompressed((u32) D_714610, (u32) D_7159B0_end);
     Sound_Play(0x2E5);
-    TextBox_Start(&D_800769C8);
+    TextBox_Start(&gTextBoxes[18]);
 }
 
 
@@ -144,7 +143,7 @@ void StaffRoll_Draw(void) {
     switch (gScreenScratch.staffRoll.phase) {
     case 0:
     case 1:
-        TextBox_DrawSmall(&D_800769C8);
+        TextBox_DrawSmall(&gTextBoxes[18]);
         break;
     case 2:
     case 3:
@@ -166,7 +165,7 @@ void StaffRoll_Draw(void) {
 s32 StaffRoll_Update(void) {
     switch (gScreenScratch.staffRoll.phase) {
     case 0:
-        if (D_800769D6 != 0) {
+        if (gTextBoxes[18].done != 0) {
             gScreenScratch.staffRoll.timer -= 2.0f;
             if (gScreenScratch.staffRoll.timer < 0.0f) {
                 gScreenScratch.staffRoll.phase++;

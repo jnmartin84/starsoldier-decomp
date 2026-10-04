@@ -3,10 +3,6 @@
 extern Vec3 sModelScale;
 Results sResults;
 extern Controller gController;
-extern u16 D_80089A30;
-extern NewScoreEntry D_800A0554;
-extern s8 D_800A055E;
-extern s8 D_800A055F;
 extern StageState gStage;
 extern Player gPlayer;
 extern u32 gRankScores[];
@@ -25,33 +21,19 @@ extern s16 gMatrixStackTop;
 extern GfxGlobals gGfx;
 extern ScoreEntry gScoreTable[];
 extern ScoreEntry gPasswordTable[];
-extern u8 D_800A0550;
 extern TextMetrics gTextMetrics;
 extern char gTextBuffer[];
 extern char *gModeNames[];
 extern char *gRankSuffixes[];
 extern char gPassword[];
-extern uObjTxtr D_8009F830;
-extern uObjBg D_8009F808;
-extern f32 D_800A0544;
-extern f32 D_800A0548;
-extern f32 D_800A054C;
-extern u8 D_800A0551;
-extern s16 D_800A0558;
-extern s8 D_800A055A;
-extern s8 D_800A055B;
-extern s8 D_800A055C;
-extern s8 D_800A055D;
 int sprintf(char *, const char *, ...);
 f32 __sinf(f32);
 f32 __cosf(f32);
 extern f32 sDegToRadX;
 extern f32 sDegToRadY;
 extern f32 sDegToRadZ;
-extern DisplayState *D_8009F674;
 extern f32 gPartMatrix[4][4];
 extern f32 gMatrixStack[][4][4];
-extern s32 D_8009F800;
 void Results_Free(void);
 
 /* The name entry alphabet. */
@@ -61,7 +43,7 @@ s8 Results_GetRank(u32 score) {
     ScoreEntry *p;
     s16 i;
 
-    p = &gScoreTable[D_800A0550 * 5];
+    p = &gScoreTable[sResults.mode * 5];
     for (i = 0; i < 5; i++, p++) {
         if (p->score < score) {
             return i;
@@ -71,8 +53,8 @@ s8 Results_GetRank(u32 score) {
 }
 
 s32 Results_UpdateNameEntry(void) {
-    NewScoreEntry *entry = &D_800A0554;
-    s8 *rank = &D_800A055E;
+    NewScoreEntry *entry = &sResults.newEntry;
+    s8 *rank = &sResults.newEntry.rank;
     u16 buttons;
 
     if (*rank == -1 && (gController.input.pressed & 0x9000)) {
@@ -116,7 +98,7 @@ s32 Results_UpdateNameEntry(void) {
 }
 
 void Results_SaveScore(void) {
-    NewScoreEntry *entry = &D_800A0554;
+    NewScoreEntry *entry = &sResults.newEntry;
     ScoreEntry *p;
     u8 *dst;
     s16 i;
@@ -224,7 +206,7 @@ void Results_Init(void) {
 
 void Results_Free(void) {
     Music_Stop();
-    File_Release(D_8009F800);
+    File_Release(gGfx.bgImage);
     Player_FreeShipModels();
     Kanji_FreeFont();
 }
@@ -232,7 +214,7 @@ void Results_Free(void) {
 void Results_Draw(void) {
     s16 line[2];
     f32 mtx[4][4];
-    s8 *rank = &D_800A055E;
+    s8 *rank = &sResults.newEntry.rank;
 
     Gfx_BeginTask(1);
     Gfx_ClearDepth();
@@ -243,39 +225,39 @@ void Results_Draw(void) {
     Gfx_SetRenderMode(1, 3);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
-    gSPObjLoadTxtr(gGfx.disp->gfxHead++, &D_8009F830);
-    gSPBgRectCopy(gGfx.disp->gfxHead++, &D_8009F808);
+    gSPObjLoadTxtr(gGfx.disp->gfxHead++, &gGfx.bgTlut);
+    gSPBgRectCopy(gGfx.disp->gfxHead++, &gGfx.bg);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_1CYCLE);
     gDPPipeSync(gGfx.disp->gfxHead++);
-    if (D_800A0551 < 2) {
+    if (sResults.step < 2) {
         Gfx_BeginTask(0);
         Camera_ApplyProjection();
         Math_MtxFIdentity(mtx);
         Math_MtxFTranslate(mtx, 0.0f, 0.0f, 0.0f);
-        Math_MtxFRotateZ(mtx, D_800A054C);
-        Math_MtxFRotateX(mtx, D_800A0544);
-        Math_MtxFRotateY(mtx, D_800A0548);
+        Math_MtxFRotateZ(mtx, sResults.shipAngles.z);
+        Math_MtxFRotateX(mtx, sResults.shipAngles.x);
+        Math_MtxFRotateY(mtx, sResults.shipAngles.y);
         Math_MtxFScale(mtx, 1.0f, 1.0f, 1.0f);
         Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
         gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0x7F7F7F00);
-        AnimPlayer_Draw(&gPlayer.shipModels[D_800A055A]);
+        AnimPlayer_Draw(&gPlayer.shipModels[sResults.newEntry.flags]);
         Text_SetupLargeFont();
         Gfx_SetPrimColor(0x60, 0x80, 0xFF, 0xFF);
-        sprintf(gTextBuffer, "%s MODE RESULT", gModeNames[D_800A0550]);
+        sprintf(gTextBuffer, "%s MODE RESULT", gModeNames[sResults.mode]);
         Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 20,
                      gTextBuffer, 0);
         if (*rank == -1) {
-            sprintf(gTextBuffer, "SCORE %9d", D_800A0554.score);
+            sprintf(gTextBuffer, "SCORE %9d", sResults.newEntry.score);
             Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                          gTextMetrics.largeH * 4, gTextBuffer, 0);
             line[1] = 5;
-            sprintf(gTextBuffer, "HIT   %9d", D_800A0558);
+            sprintf(gTextBuffer, "HIT   %9d", sResults.newEntry.hits);
             Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                          line[1] * gTextMetrics.largeH, gTextBuffer, 0);
         } else {
-            sprintf(gTextBuffer, "ENTRY YOUR NAME %c%c%c", sNameAlphabet[D_800A055B], sNameAlphabet[D_800A055C],
-                    sNameAlphabet[D_800A055D]);
+            sprintf(gTextBuffer, "ENTRY YOUR NAME %c%c%c", sNameAlphabet[sResults.newEntry.name[0]], sNameAlphabet[sResults.newEntry.name[1]],
+                    sNameAlphabet[sResults.newEntry.name[2]]);
             Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                          gTextMetrics.largeH * 3, gTextBuffer, 0);
             line[1] = 5;
@@ -283,15 +265,15 @@ void Results_Draw(void) {
             Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                          line[1] * gTextMetrics.largeH, gTextBuffer, 0);
             line[1]++;
-            sprintf(gTextBuffer, "SCORE %9d", D_800A0554.score);
+            sprintf(gTextBuffer, "SCORE %9d", sResults.newEntry.score);
             Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                          line[1] * gTextMetrics.largeH, gTextBuffer, 0);
             line[1]++;
-            sprintf(gTextBuffer, "HIT   %9d", D_800A0558);
+            sprintf(gTextBuffer, "HIT   %9d", sResults.newEntry.hits);
             Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                          line[1] * gTextMetrics.largeH, gTextBuffer, 0);
-            if (D_800A055F != -1) {
-                Gfx_DrawBlinkingRect((D_800A055F + 0x10) * gTextMetrics.largeW + 0x2C, gTextMetrics.largeH * 3 - 1,
+            if (sResults.newEntry.cursor != -1) {
+                Gfx_DrawBlinkingRect((sResults.newEntry.cursor + 0x10) * gTextMetrics.largeW + 0x2C, gTextMetrics.largeH * 3 - 1,
                               gTextMetrics.largeW, gTextMetrics.largeH, 0x40, 0x40, 0xFF, 0x80);
                 Gfx_SetRenderMode(3, 7);
             }

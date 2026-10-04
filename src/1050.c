@@ -3,15 +3,12 @@
 extern GfxGlobals gGfx;
 extern StageState gStage;
 extern Player gPlayer;
-extern u16 D_800A94FC;
 extern f32 gMatrixStack[4][4];
 extern u8 D_7D4480[];
 extern u8 D_7DEDD0[];
 
 void CutsceneShip_Stop(void);
 void CutsceneShip_UpdateMatrix(void);
-extern s32 D_800886C0;
-extern s32 D_800886D4;
 void CutsceneShip_Free(void);
 
 extern u8 D_9DA470[];
@@ -115,8 +112,8 @@ void CutsceneShip_Init(void) {
 
 void CutsceneShip_Free(void) {
     CutsceneShip_Stop();
-    Model_Free(D_800886C0);
-    Model_Free(D_800886D4);
+    Model_Free(sCutsceneShip.anims[0].model);
+    Model_Free(sCutsceneShip.anims[1].model);
 }
 
 void CutsceneShip_Draw(void) {
@@ -126,7 +123,7 @@ void CutsceneShip_Draw(void) {
     if (sCutsceneShip.objects[0].script.cmd == 0) {
         return;
     }
-    if (D_800A94FC & 0x8000) {
+    if (gStage.flags & 0x8000) {
         return;
     }
     Math_MtxFMul(sCutsceneShip.mtx, gGfx.disp->viewMtxF, gMatrixStack);

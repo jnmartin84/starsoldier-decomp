@@ -11,9 +11,8 @@
 extern ScreenScratch gScreenScratch;
 extern GfxGlobals gGfx;
 extern TextMetrics gTextMetrics;
-extern s16 D_8009F7EA;
 extern MenuState gMenuState;
-extern s8 D_800A9519;
+extern StageState gStage;
 extern s32 D_7159B0;
 extern s32 D_71A790;
 extern s32 D_714610;
@@ -244,7 +243,7 @@ void Credits_Init(void) {
     Game_ClearFrame();
     Sched_EnterHiRes(0);
     gMenuState.returnMode = 0x11;
-    gScreenScratch.credits.scroll = -D_8009F7EA * 1.1f;
+    gScreenScratch.credits.scroll = -gGfx.screenHeight * 1.1f;
     gScreenScratch.credits.phase = 0;
     gScreenScratch.credits.backdropIndex = 0;
     gScreenScratch.credits.backdropState = 0;
@@ -283,7 +282,7 @@ void Credits_Draw(void) {
     Credits_DrawBackdrop();
     Kanji_SetupDraw();
     top = gScreenScratch.credits.scroll;
-    bottom = D_8009F7EA + top;
+    bottom = gGfx.screenHeight + top;
     for (page = sCreditsPages; page->height != -1; page++) {
         if (page->scrollPos < top + page->topMargin || page->scrollPos > bottom) {
             continue;
@@ -312,7 +311,7 @@ s32 Credits_Update(void) {
             if (!(gGfx.fadeMode & 0xB)) {
                 gGfx.fadeMode = 0;
                 Credits_Free();
-                if (D_800A9519 == 2) {
+                if (gStage.difficulty == 2) {
                     return 0xF;
                 }
                 return 0x1F;

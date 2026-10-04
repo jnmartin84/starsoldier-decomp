@@ -2,20 +2,9 @@
 
 s32 Obj_Destroy();
 Obj *Obj_Spawn(ObjDef *def);
-extern s8 D_800A3649;
-extern s8 D_800A3658;
+extern Player gPlayer;
 extern StageState gStage;
-extern s16 D_800A0CB2;
-extern s16 D_800A9500;
-extern s8 D_800A9519;
-extern u8 D_800A9517;
 extern Course gCourse;
-extern Vec3 D_800A0D38;
-extern Vec3 D_800A0C88;
-extern u8 D_800A0CB8[3];
-extern f32 D_800A0E00;
-extern f32 D_800A0D40;
-extern s16 D_800702C0[];
 extern f32 gPartMatrix[4][4];
 void Obj_UpdateMatrix(Obj *obj);
 void Obj_UpdateMotion(Obj *obj);
@@ -24,7 +13,6 @@ extern u8 D_9D5FD0[];
 extern u8 D_9DA470[];
 extern u8 D_A06900[];
 void *File_LoadCompressed(void *, void *);
-extern DisplayState *D_8009F674;
 extern GfxGlobals gGfx;
 extern f32 gMatrixStack[4][4];
 void Obj_SetHitLight(Obj *obj);
@@ -37,7 +25,6 @@ u32 Obj_ScaleHitPoints(s16 kind, f32 hp);
 extern ObjKind gObjKinds[];
 int sprintf(char *, const char *, ...);
 extern char gTextBuffer[];
-extern s16 D_800A950A;
 extern s16 gMatrixStackTop;
 void Obj_SetMirror(u8 *mirror, u8 x, u8 y, u8 z);
 void Obj_MirrorVector(Obj *obj, Vec3 *vec);
@@ -45,8 +32,9 @@ s32 Obj_DestroyCallback(Obj *obj);
 void Obj_UpdateTimedSpawns(void);
 
 /* This unit's .data, 0x80070210-0x80070380 (MEASURED 2026-10-04: tools/unitchk.py; the four
-   strings sGroupBonusNames points at open the unit's .rodata at 0x800827C0). D_800702BC and
-   D_800702C0, which code addresses inside sExplosionSounds, are linker aliases (undefined_syms.txt). */
+   strings sGroupBonusNames points at open the unit's .rodata at 0x800827C0). D_800702BC, which
+   src/29F40.c addresses inside sExplosionSounds as rows of three, is a linker alias
+   (undefined_syms.txt). */
 char *sGroupBonusNames[4] = { "ANNIHILATION", "SIMULTANEOUS", "LAZARO", "ZEG" };
 ObjDef sTimedSpawnDef = { 0.0f, 0, 1, D_9DA470, D_A06900, 0x01001A78, { 0.0f, 0.0f, 0.0f }, 0, -1, 8 };
 ObjDef sTimedSpawnDef2 = { 0.0f, 0, 1, D_9DA470, D_A06900, 0x01001AF8, { 0.0f, 0.0f, 0.0f }, 0, -1, 8 };
@@ -65,7 +53,7 @@ void Obj_DrawDamageGlow(Obj *obj);
 void (*sObjDrawModes[4])(Obj *) = { Obj_DrawParentPart, Obj_DrawTinted, Obj_DrawDamageFrame, Obj_DrawDamageGlow };
 
 /* src/1C530.c's sixteen pending spawns (its gSpawnList + 0x1C). */
-extern PendingSpawn D_8009E14C[16];
+extern SpawnList gSpawnList;
 ObjPool gObjPool;
 
 void Obj_CountGroupKill(Obj *obj, u8 byPlayer) {
@@ -90,7 +78,7 @@ void Obj_AwardGroupBonus(u8 bonusName, s32 bonus, u8 total, u8 killed, f32 timeU
         Player_ShowMessage(2, gTextBuffer);
         Sound_Play(0x31);
         if (bonusName != 3) {
-            D_800A950A = 0;
+            gStage.spawnTimer1 = 0;
         }
     }
 }
@@ -350,7 +338,7 @@ void Obj_CountEnemies(void) {
             }
         }
     }
-    pending = D_8009E14C;
+    pending = gSpawnList.pending;
     for (i = 0; i < 16; i++, pending++) {
         if (pending->remaining != -1 && !(pending->def.objFlags & 0x40000C)) {
             gObjPool.enemyCount += pending->remaining;
@@ -407,7 +395,7 @@ void Obj_UpdateMatrix(Obj *obj) {
         }
         if (obj->flags & 4) {
             Math_MtxFIdentity(obj->mtx);
-            Math_MtxFRotateOrdered(obj->mtx, &D_800A0D38, D_800A0CB8);
+            Math_MtxFRotateOrdered(obj->mtx, &gCourse.obj.rot, gCourse.rotOrder);
             pl = &gCourse.path[obj->pathNode];
             Math_MtxFTranslate(obj->mtx, -gCourse.obj.pos.x, -gCourse.obj.pos.y, gCourse.obj.pos.z);
             Math_MtxFTranslate(obj->mtx, pl->pos.x, pl->pos.y, pl->pos.z);
@@ -425,13 +413,13 @@ void Obj_UpdateMatrix(Obj *obj) {
     }
     Math_MtxFIdentity(obj->mtx);
     if (obj->flags & 4) {
-        Math_MtxFRotateOrdered(obj->mtx, &D_800A0D38, D_800A0CB8);
+        Math_MtxFRotateOrdered(obj->mtx, &gCourse.obj.rot, gCourse.rotOrder);
         pl = &gCourse.path[obj->pathNode];
         path = &gCourse.points[pl->point];
         Math_MtxFTranslate(obj->mtx, -gCourse.obj.pos.x, -gCourse.obj.pos.y, gCourse.obj.pos.z);
         Math_MtxFTranslate(obj->mtx, pl->pos.x, pl->pos.y, pl->pos.z);
         if (path->flags & 0x40) {
-            Math_MtxFRotateOrdered(obj->mtx, &D_800A0C88, D_800A0CB8);
+            Math_MtxFRotateOrdered(obj->mtx, &gCourse.spin, gCourse.rotOrder);
         }
         Math_MtxFTranslate(obj->mtx, obj->spawnOffset.x, obj->spawnOffset.y, obj->spawnOffset.z);
     }
@@ -502,7 +490,7 @@ void Obj_UpdateMatrix(Obj *obj) {
 
 void Obj_UpdateVisibility(Obj *obj) {
     if (obj->flags & 0x01000000) {
-        if (obj->pathNode < D_800A0CB2) {
+        if (obj->pathNode < gCourse.curNode) {
             obj->flags |= 0x2000;
         }
     }
@@ -538,7 +526,7 @@ void Obj_UpdateMotion(Obj *obj) {
     f32 m[4][4];
 
     if (obj->flags & 0x80) {
-        obj->speed = (D_800A0E00 < 0.0f) ? -D_800A0E00 : D_800A0E00;
+        obj->speed = (gCourse.obj.speed < 0.0f) ? -gCourse.obj.speed : gCourse.obj.speed;
     }
     if (obj->flags & 0x20010) {
         rot = &obj->heading;
@@ -555,7 +543,7 @@ void Obj_UpdateMotion(Obj *obj) {
         Math_MtxFTransformPoint(m, &obj->aimOrigin, &off);
         d = Math_Atan2Deg(v.x - (obj->worldPos.x + off.x), -(v.y - (obj->worldPos.y + off.y))) - rot->z;
         if (obj->flags & 4) {
-            d -= D_800A0D40;
+            d -= gCourse.obj.rot.z;
         }
         while (d > 180.0f) {
             d -= 360.0f;
@@ -834,7 +822,7 @@ void Obj_UpdateTimedSpawns(void) {
         if (gStage.spawnTimer1 < 0) {
             gStage.spawnTimer0 *= 2;
             if (gStage.spawnTimer0 >= 0x709) {
-                if (D_800A3658 != 3) {
+                if (gPlayer.power != 3) {
                     gStage.spawnTimer0 = 0xB4;
                 } else {
                     gStage.spawnTimer0 = 0x708;
@@ -852,7 +840,7 @@ void Obj_UpdateTimedSpawns(void) {
         if (gStage.stage >= 3) {
             gStage.spawnTimer2 -= 2;
             if (gStage.spawnTimer2 < 0) {
-                gStage.spawnTimer2 = (((gStage.difficulty * 0xF) + (D_800A3649 * 0xA)) * 0x3C) + 0x384;
+                gStage.spawnTimer2 = (((gStage.difficulty * 0xF) + (gPlayer.exArmsStock * 0xA)) * 0x3C) + 0x384;
                 Obj_Spawn(&sTimedSpawnDef2);
             }
         }
@@ -897,7 +885,7 @@ u32 Obj_ScaleHitPoints(s16 kind, f32 hp) {
     if (kind == 0x4D || kind == 0x5D || kind == 0x70) {
         return hp;
     }
-    switch (D_800A9519) {
+    switch (gStage.difficulty) {
         case 0:
             hp *= 0.7f;
             break;
@@ -938,15 +926,15 @@ void Obj_Draw(Obj *obj, u8 setLight) {
     if (setLight) {
         Obj_SetHitLight(obj);
     }
-    Math_MtxFMul(obj->mtx, D_8009F674->viewMtxF, gMatrixStack);
+    Math_MtxFMul(obj->mtx, gGfx.disp->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&obj->anim);
 }
 
 void Obj_DrawParentPart(Obj *obj) {
     Obj_SetHitLight(obj);
     gMatrixStackTop = 0;
-    Math_MtxFMul(obj->mtx, D_8009F674->viewMtxF, gMatrixStack);
-    gSPSegment(D_8009F674->gfxHead++, 1, (u32)obj->parent->anim.model->file + 0x80000000);
+    Math_MtxFMul(obj->mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    gSPSegment(gGfx.disp->gfxHead++, 1, (u32)obj->parent->anim.model->file + 0x80000000);
     Model_DrawPart(obj->parent->anim.model, obj->anim.rootPart);
 }
 
@@ -1033,7 +1021,7 @@ void Obj_InitPool(void) {
     Obj *obj;
     s16 i;
 
-    if (D_800A9500 == 1 || D_800A9500 == 2 || D_800A9500 == 9) {
+    if (gStage.stage == 1 || gStage.stage == 2 || gStage.stage == 9) {
         gObjPool.blockA = NULL;
     } else {
         gObjPool.blockA = File_LoadCompressed(D_9A8850, D_9D5FD0);
@@ -1128,7 +1116,7 @@ void Obj_UpdateAll(void) {
     s16 snd;
     s16 j;
 
-    if (gObjPool.stageEndObj != NULL && D_800A9517 == 5) {
+    if (gObjPool.stageEndObj != NULL && gStage.endState == 5) {
         Script_Start(&gObjPool.stageEndObj->script, gObjPool.stageEndScript, gObjPool.stageEndObj->file);
         Obj_ClearPendingScript();
     }
@@ -1169,7 +1157,7 @@ void Obj_UpdateAll(void) {
             if (obj->flags2 & 1) {
                 Obj_EmitSpiral(obj);
             }
-            if (obj->emitters != NULL && !(D_8009F674->frameCount & 3)) {
+            if (obj->emitters != NULL && !(gGfx.disp->frameCount & 3)) {
                 for (emitter = obj->emitters; emitter->kind != -1; emitter++) {
                     if (emitter->kind == 1) {
                         if (emitter->part != -1) {
@@ -1205,11 +1193,11 @@ void Obj_UpdateAll(void) {
                 }
             }
             if (obj->kind != -1 && (obj->flags & 0x8000) &&
-                (!(obj->flags & 0x800) || ((obj->flags & 0x800) && !(D_8009F674->frameCount & 3)))) {
+                (!(obj->flags & 0x800) || ((obj->flags & 0x800) && !(gGfx.disp->frameCount & 3)))) {
                 kindInfo = &gObjKinds[obj->kind];
                 snd = kindInfo->deathSound;
                 if (snd < -1) {
-                    snd = D_800702C0[gObjPool.deathSoundSet * 3 + snd];
+                    snd = sExplosionSounds[gObjPool.deathSoundSet * 3 + snd + 4];
                     snd += Rand_Int(0, 8);
                 }
                 Effect_SpawnExplosion(&obj->worldPos, &obj->worldVel, kindInfo->blastScale, kindInfo->blastSpread, (obj->flags & 0x800) ? -1 : snd);

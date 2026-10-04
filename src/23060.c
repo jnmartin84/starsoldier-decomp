@@ -2,10 +2,6 @@
 
 extern Results sResults;
 extern Controller gController;
-extern u16 D_80089A30;
-extern NewScoreEntry D_800A0554;
-extern s8 D_800A055E;
-extern s8 D_800A055F;
 extern StageState gStage;
 extern Player gPlayer;
 extern u32 gRankScores[];
@@ -20,27 +16,14 @@ void Model_Init(Model *model, s32 header);
 void Model_DrawPart(Model *model, s16 part);
 void AnimPlayer_ForEachPart(AnimPlayer *player, void (*cb)(Model *, s16));
 extern GfxGlobals gGfx;
-extern Vec3 D_8009F678; /* gGfx.unk8 */
 extern ScoreEntry gScoreTable[];
 extern ScoreEntry gPasswordTable[];
 extern u8 sNameAlphabet[];
-extern u8 D_800A0550;
 extern TextMetrics gTextMetrics;
 extern char gTextBuffer[];
 extern char *gModeNames[];
 extern char *gRankSuffixes[];
 extern char gPassword[];
-extern uObjTxtr D_8009F830;
-extern uObjBg D_8009F808;
-extern f32 D_800A0544;
-extern f32 D_800A0548;
-extern f32 D_800A054C;
-extern u8 D_800A0551;
-extern s16 D_800A0558;
-extern s8 D_800A055A;
-extern s8 D_800A055B;
-extern s8 D_800A055C;
-extern s8 D_800A055D;
 extern char D_80082F90[]; /* "%s MODE RESULT" */
 extern char D_80082FA0[]; /* "SCORE %9d" */
 extern char D_80082FAC[]; /* "HIT   %9d" */
@@ -62,8 +45,6 @@ f32 __cosf(f32);
 void Math_MtxFRotateX(f32 mtx[4][4], f32 angle);
 void Math_MtxFRotateY(f32 mtx[4][4], f32 angle);
 void Math_MtxFRotateZ(f32 mtx[4][4], f32 angle);
-extern DisplayState *D_8009F674;
-extern s32 D_8009F800;
 void Math_MtxFRecordScale(f32 x, f32 y, f32 z);
 void Math_SetAxisOrder(u8 *order, u8 first, u8 second, u8 third);
 void Model_Free(Model *model);
@@ -449,7 +430,7 @@ void AnimPlayer_ForEachPart(AnimPlayer *player, void (*cb)(Model *, s16)) {
 }
 
 void AnimPlayer_Draw(AnimPlayer *player) {
-    gSPSegment(D_8009F674->gfxHead++, 1, (u32)player->model->file + 0x80000000);
+    gSPSegment(gGfx.disp->gfxHead++, 1, (u32)player->model->file + 0x80000000);
     AnimPlayer_ForEachPart(player, Model_DrawPartIfShown);
 }
 
@@ -870,7 +851,7 @@ s16 Camera_ClipPoint(Vec3 *pos, f32 limit, u8 push) {
         }
     }
     if (push) {
-        x = Math_Vec3DistSq((Vec3 *) pos, (Vec3 *) &D_8009F678);
+        x = Math_Vec3DistSq((Vec3 *) pos, (Vec3 *) &gGfx.eye.v);
         if (Math_Sqrtf(x) <= 30.0f) {
             d[0] = pos->x - gGfx.eye.a[0];
             d[1] = pos->y - gGfx.eye.a[1];

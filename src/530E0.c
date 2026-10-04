@@ -1,10 +1,7 @@
 #include "common.h"
 
-extern SchedTask *D_800A9C60;
 extern GfxGlobals gGfx;
-extern s32 D_8007FFD0;
 extern OSViMode D_80080980[];
-extern u8 D_800A9C88;
 void *memcpy(void *, const void *, size_t);
 void Sched_ThreadMain(void *arg);
 extern OSThread *__osGetCurrFaultedThread(void);
@@ -19,7 +16,7 @@ s32 Sched_GetTaskQueue(s32 sched);
 
 
 
-/* The frame buffers; the fifth (D_8007FFD0) is allocated by Sched_EnterHiRes. */
+/* The frame buffers; the fifth is allocated by Sched_EnterHiRes. */
 void *gFramebuffers[5] = { (void *) 0x8032EB00, (void *) 0x80354300, (void *) 0x80379B00, (void *) 0x80309300, NULL };
 OSThread *sFaultedThread = NULL;
 OSThread sSchedThread;
@@ -115,7 +112,7 @@ s16 Sched_AllocFramebuffer(void) {
 
 void Sched_ReleaseFramebuffer(SchedTask *task) {
     sFramebufferInUse[Sched_GetFramebufferIndex(task->framebuffer)] = 0;
-    if (D_800A9C88 == 0) {
+    if (gScheduler.faulted == 0) {
         osSendMesg(task->doneQueue, task->doneMsg, 1);
     }
 }
@@ -163,10 +160,10 @@ SchedTask *Sched_DequeueTask(SchedTaskQueue *queue) {
 void Sched_YieldGfxTask(void) {
     s32 flags;
 
-    if (D_800A9C60 != NULL) {
-        flags = D_800A9C60->flags;
+    if (gScheduler.curRspTask != NULL) {
+        flags = gScheduler.curRspTask->flags;
         if (!(flags & 8)) {
-            D_800A9C60->flags = flags | 0x10;
+            gScheduler.curRspTask->flags = flags | 0x10;
             osSpTaskYield();
         }
     }
@@ -175,15 +172,15 @@ void Sched_YieldGfxTask(void) {
 
 
 void Sched_StartTask(void) {
-    if (D_800A9C60->flags & 8) {
+    if (gScheduler.curRspTask->flags & 8) {
         PerfMeter_Mark(1, 0x07FF07FF);
     } else {
         PerfMeter_Mark(1, 0x3F003F);
         PerfMeter_Mark(2, 0x07C107C1);
     }
     osWritebackDCacheAll();
-    osSpTaskLoad(&D_800A9C60->task);
-    osSpTaskStartGo(&D_800A9C60->task);
+    osSpTaskLoad(&gScheduler.curRspTask->task);
+    osSpTaskStartGo(&gScheduler.curRspTask->task);
 }
 
 void Sched_RunNextTask(void) {
@@ -449,7 +446,7 @@ void Sched_EnterHiRes(u8 noDeflicker) {
         Sched_SetViMode(9);
     }
     gScheduler.hiResBuffer = (s32) Heap_Alloc(0x96100);
-    D_8007FFD0 = gScheduler.hiResBuffer - (gScheduler.hiResBuffer & 0xFF) + 0x100;
+    gFramebuffers[4] = gScheduler.hiResBuffer - (gScheduler.hiResBuffer & 0xFF) + 0x100;
 }
 
 void Sched_ExitHiRes(void) {

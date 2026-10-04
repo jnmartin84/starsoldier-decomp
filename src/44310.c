@@ -3,7 +3,6 @@
 extern Player gPlayer;
 extern EntityTemplate gSpawnTemplate;
 extern StageState gStage;
-extern ShotPattern *D_8007D59C[];
 void *memcpy(void *, const void *, size_t);
 
 
@@ -89,8 +88,8 @@ ShotPattern sSubShotPatternType2[3] = {
     { 1, 1, 0, { 0 }, { { 0.0f, 0.0f, 180.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 30.0f, 0x100, 4, 128, -1, 38, -1, 35, 6, 255, 255, 255, -1, -1, 0, 0 } },
     { -1, 0, 0, { 0 }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
 };
-/* The spawn lists per level: three for the first kind (sShotPatterns), three for the second
- * (D_8007D59C, the same table from its fourth entry). */
+/* The shot patterns per ship: Player_FireShots reads entries 0-2, Player_FireSubShots
+ * entries 3-5. */
 ShotPattern *sShotPatterns[6] = { sShotPatternType0, sShotPatternType1, sShotPatternType2, sSubShotPatternType0, sSubShotPatternType1, sSubShotPatternType2 };
 
 void Player_FireShots(void) {
@@ -135,7 +134,7 @@ void Player_FireSubShots(void) {
     if (gPlayer.fireCooldown >= 0) {
         return;
     }
-    entry = D_8007D59C[gPlayer.ship];
+    entry = sShotPatterns[gPlayer.ship + 3];
     fired = 0;
     for (; entry->limit >= 0; entry++) {
         if (gPlayer.exArmsVariant == entry->level) {

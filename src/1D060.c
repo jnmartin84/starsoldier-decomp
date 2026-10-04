@@ -14,7 +14,6 @@ struct S_D_8009E4C8 {
 s32 File_LoadCompressed(s32 *, s32 *);
 extern s32 D_8A6E0;
 extern s32 D_9F130;
-extern s8 D_8009E4D1;
 extern GfxGlobals gGfx;
 void Text_SetScale(f32 scale);
 extern u8 D_80100008[];
@@ -485,7 +484,7 @@ void Ticker_Clear(void) {
     s16 i;
     s8 *p;
 
-    p = &D_8009E4D1;
+    p = &sTicker.unk9[0];
     i = 0;
     do {
         i += 1;

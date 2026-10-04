@@ -25,9 +25,8 @@ struct S_1CB70_2 {
     /* 0x12 */ u8 unk12;
 };
 extern StageState gStage;
-extern Vec3 D_8009F6A0;
-extern Vec3 D_8009F6AC;
-extern Vec3 D_800A35C4;
+extern GfxGlobals gGfx;
+extern Player gPlayer;
 
 
 void CameraScene_Free(void);
@@ -143,8 +142,8 @@ void CameraScene_Start(s16 scene) {
                 gStage.flags |= 2;
                 chan->unk4 = 0.0f;
                 if (desc->unkE & 1) {
-                    ((struct S_1CB70_3 *) chan->unk0)->unk0 = D_8009F6A0;
-                    ((struct S_1CB70_3 *) chan->unk0)->unk10 = D_8009F6A0;
+                    ((struct S_1CB70_3 *) chan->unk0)->unk0 = gGfx.position;
+                    ((struct S_1CB70_3 *) chan->unk0)->unk10 = gGfx.position;
                 }
             }
             break;
@@ -153,8 +152,8 @@ void CameraScene_Start(s16 scene) {
                 gStage.flags |= 4;
                 chan->unk4 = 0.0f;
                 if (desc->unkE & 2) {
-                    ((struct S_1CB70_3 *) chan->unk0)->unk0 = D_8009F6AC;
-                    ((struct S_1CB70_3 *) chan->unk0)->unk10 = D_8009F6AC;
+                    ((struct S_1CB70_3 *) chan->unk0)->unk0 = gGfx.rotation;
+                    ((struct S_1CB70_3 *) chan->unk0)->unk10 = gGfx.rotation;
                 }
             }
             break;
@@ -163,8 +162,8 @@ void CameraScene_Start(s16 scene) {
                 gStage.flags |= 0x10;
                 chan->unk4 = 0.0f;
                 if (desc->unkE & 4) {
-                    ((struct S_1CB70_3 *) chan->unk0)->unk0 = D_800A35C4;
-                    ((struct S_1CB70_3 *) chan->unk0)->unk10 = D_800A35C4;
+                    ((struct S_1CB70_3 *) chan->unk0)->unk0 = gPlayer.pos;
+                    ((struct S_1CB70_3 *) chan->unk0)->unk10 = gPlayer.pos;
                 }
             }
             break;
@@ -212,19 +211,19 @@ void CameraScene_Update(void) {
         }
         switch (i) {
         case 0:
-            if ((SplineKey *) chan->unk0 != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->unk0, &D_8009F6A0, chan->unk4)) {
+            if ((SplineKey *) chan->unk0 != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->unk0, &gGfx.position, chan->unk4)) {
                 chan->unk0 = 0;
                 gStage.flags &= ~2;
             }
             break;
         case 1:
-            if ((SplineKey *) chan->unk0 != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->unk0, &D_8009F6AC, chan->unk4)) {
+            if ((SplineKey *) chan->unk0 != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->unk0, &gGfx.rotation, chan->unk4)) {
                 chan->unk0 = 0;
                 gStage.flags &= ~4;
             }
             break;
         case 2:
-            if ((SplineKey *) chan->unk0 != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->unk0, &D_800A35C4, chan->unk4)) {
+            if ((SplineKey *) chan->unk0 != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->unk0, &gPlayer.pos, chan->unk4)) {
                 chan->unk0 = 0;
                 gStage.flags &= ~0x10;
             }

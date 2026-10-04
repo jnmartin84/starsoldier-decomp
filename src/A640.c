@@ -5,7 +5,6 @@ struct S_A640_2 {
     /* 0x2 */ s16 unk2;
 };
 extern Scheduler gScheduler;
-extern OSMesgQueue D_80088ECC;
 /* The audio manager's command lists and frame infos. */
 struct S_D_80088EE8 {
     /* 0x0 */ Acmd *unk0[2];
@@ -197,7 +196,7 @@ void AudioMgr_ThreadEntry(void *arg) {
     lastInfo = NULL;
     Sys_DisableFpuExceptions();
     while (!done) {
-        osRecvMesg(&D_80088ECC, (OSMesg *) &msg, OS_MESG_BLOCK);
+        osRecvMesg(&sAudioSchedClient.queue, (OSMesg *) &msg, OS_MESG_BLOCK);
         if (gScheduler.preNmi != 0) {
             Music_Shutdown();
             done = 1;

@@ -3,17 +3,13 @@
 extern GfxGlobals gGfx;
 extern GameState gGame;
 extern ScreenScratch gScreenScratch;
-extern u8 D_800AB92B;
-extern s8 D_8009F7F4;
-extern u16 D_80089A44;
-extern u16 D_80089A48;
-extern u8 D_80089A4A;
+extern MenuState gMenuState;
+extern Controller gController;
 void Logos_Draw(void);
 extern u8 D_70D570[];
 extern u8 D_714610[];
 
 
-extern s32 D_8009F800;
 void Logos_Free(void);
 
 void Logos_Init(void) {
@@ -25,7 +21,7 @@ void Logos_Init(void) {
         gScreenScratch.logos.image = 2;
     }
     gGame.firstBoot = 0;
-    D_800AB92B = 1;
+    gMenuState.demoToggle = 1;
     gScreenScratch.logos.pressWindow = 60;
     gScreenScratch.logos.pressGap = 0;
     gScreenScratch.logos.startPresses = 0;
@@ -58,7 +54,7 @@ void Logos_Init(void) {
 
 
 void Logos_Free(void) {
-    File_Release(D_8009F800);
+    File_Release(gGfx.bgImage);
 }
 
 void Logos_Draw(void) {
@@ -98,7 +94,7 @@ void Logos_Draw(void) {
 s32 Logos_Update(void) {
     switch (gScreenScratch.logos.state) {
     case 0:
-        if (!(D_8009F7F4 & 0xB) && !(D_80089A44 & 1)) {
+        if (!(gGfx.fadeMode & 0xB) && !(gController.requests & 1)) {
             gScreenScratch.logos.state++;
             gScreenScratch.logos.timer = 120;
         }
@@ -107,7 +103,7 @@ s32 Logos_Update(void) {
         if (gScreenScratch.logos.image == 2) {
             gScreenScratch.logos.pressWindow -= 2;
             if (gScreenScratch.logos.pressWindow >= 0) {
-                if (D_80089A48 & 0x1000) {
+                if (gController.pressedAll & 0x1000) {
                     gScreenScratch.logos.pressGap = 0;
                     gScreenScratch.logos.startPresses++;
                 } else {
@@ -128,7 +124,7 @@ s32 Logos_Update(void) {
         }
         break;
     case 2:
-        if (!(D_8009F7F4 & 0xB)) {
+        if (!(gGfx.fadeMode & 0xB)) {
             if (++gScreenScratch.logos.image == 3) {
                 gScreenScratch.logos.state++;
                 gScreenScratch.logos.timer = 30;
@@ -141,10 +137,10 @@ s32 Logos_Update(void) {
     case 3:
         gScreenScratch.logos.timer -= 2;
         if (gScreenScratch.logos.timer < 0) {
-            D_8009F7F4 = 0;
+            gGfx.fadeMode = 0;
             Logos_Free();
             Game_ClearFrame();
-            if (D_80089A4A == 0) {
+            if (gController.presentAtBoot == 0) {
                 return 7;
             }
             return 3;

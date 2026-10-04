@@ -17,27 +17,17 @@ extern u16 D_80089A2E;
 u16 PadMgr_StickToDirection(s8 x, s8 y);
 extern TextMetrics gTextMetrics;
 extern s8 gTextBuffer;
-extern s32 D_800A3624;
-extern s32 D_800A36CC;
-extern s16 D_800A36D0;
-extern u8 D_8009F830[];
+extern Player gPlayer;
 int sprintf(char *, const char *, ...);
 
-extern u16 D_80089A48;
 extern MenuState gMenuState;
-extern s8 D_800A951D;
+extern StageState gStage;
 void Continue_Draw(void);
 extern u8 D_800899EE;
 extern u8 D_80089A00;
-extern OSMesgQueue D_800899B4;
-extern u8 D_800A9C87;
+extern Scheduler gScheduler;
 void PadMgr_ThreadEntry(void *arg);
-extern void *D_800899E8;
-extern OSContStatus D_800899EC;
-extern s32 D_80089A14;
-extern u8 D_80089A4B;
 extern s32 gBootStack;
-extern s32 D_8009F800;
 void PadMgr_Init(void);
 void PadMgr_Request(s32 request);
 void Continue_Free(void);
@@ -59,8 +49,8 @@ void PadMgr_ThreadEntry(void *arg) {
     Sys_DisableFpuExceptions();
     Sched_AddClient(&sPadSchedClient, 0, 1);
     while (TRUE) {
-        osRecvMesg(&D_800899B4, &msg, OS_MESG_BLOCK);
-        if (D_800A9C87 != 0) {
+        osRecvMesg(&sPadSchedClient.queue, &msg, OS_MESG_BLOCK);
+        if (gScheduler.preNmi != 0) {
             continue;
         }
         if (msg != NULL) {
@@ -69,16 +59,16 @@ void PadMgr_ThreadEntry(void *arg) {
         gController.tick++;
         if (osContStartReadData(&gController.siQueue) == 0) {
             osRecvMesg(&gController.siQueue, NULL, OS_MESG_BLOCK);
-            osContGetReadData(&D_800899FC);
+            osContGetReadData(gController.pad);
         } else {
-            Lib_MemSet((u8 *) &D_800899FC, 0, 0x18);
+            Lib_MemSet((u8 *) &gController.pad[0], 0, 0x18);
         }
         if (gController.tick % 10 == 0) {
             if (osContStartQuery(&gController.siQueue) == 0) {
                 osRecvMesg(&gController.siQueue, NULL, OS_MESG_BLOCK);
-                osContGetQuery(&D_800899EC);
+                osContGetQuery(gController.status);
             } else {
-                Lib_MemSet((u8 *) &D_800899EC, 0, 0x10);
+                Lib_MemSet((u8 *) &gController.status[0], 0, 0x10);
             }
         }
         gController.input.threadPrev = gController.input.threadHeld;
@@ -118,12 +108,12 @@ void PadMgr_ThreadEntry(void *arg) {
 
 
 void PadMgr_Init(void) {
-    osCreateMesgQueue(&gController.siQueue, &D_800899E8, 1);
+    osCreateMesgQueue(&gController.siQueue, &gController.siMsg, 1);
     osSetEventMesg(5U, &gController.siQueue, NULL);
-    osContInit(&gController.siQueue, &D_80089A4B, &D_800899EC);
+    osContInit(&gController.siQueue, &gController.presentBits, &gController.status[0]);
     gController.presentAtBoot = gController.presentBits & 1;
     osContSetCh(1U);
-    Lib_MemSet(&D_80089A14, 0, 0x2A);
+    Lib_MemSet(&gController.input, 0, sizeof(PadInput));
     if ((gController.presentBits & 1) && !(gController.status[0].errno & 8)) {
         gController.input.connected = 1;
     }
@@ -265,7 +255,7 @@ void Continue_Init(void) {
 
 void Continue_Free(void) {
     Music_Stop();
-    File_Release(D_8009F800);
+    File_Release(gGfx.bgImage);
 }
 
 void Continue_Draw(void) {
@@ -278,7 +268,7 @@ void Continue_Draw(void) {
     Gfx_SetRenderMode(1, 3);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
-    gSPObjLoadTxtr(gGfx.disp->gfxHead++, D_8009F830);
+    gSPObjLoadTxtr(gGfx.disp->gfxHead++, &gGfx.bgTlut);
     gSPBgRectCopy(gGfx.disp->gfxHead++, &gGfx.bg);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_1CYCLE);
@@ -287,11 +277,11 @@ void Continue_Draw(void) {
     Text_DrawLarge(40, 180, "YES", 0);
     Text_DrawLarge(40, 196, "NO ", 0);
     Text_DrawLarge(28, gScreenScratch.continueMenu.cursor * 16 + 180, ">", 0);
-    sprintf((char *) &gTextBuffer, "LAST SCORE %9d", D_800A3624);
+    sprintf((char *) &gTextBuffer, "LAST SCORE %9d", gPlayer.score);
     Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), 88, (char *) &gTextBuffer, 0);
-    sprintf((char *) &gTextBuffer, "HIGH SCORE %9d", D_800A36CC);
+    sprintf((char *) &gTextBuffer, "HIGH SCORE %9d", gPlayer.bestScore);
     Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), 104, (char *) &gTextBuffer, 0);
-    sprintf((char *) &gTextBuffer, "MAX  HIT   %9d", D_800A36D0);
+    sprintf((char *) &gTextBuffer, "MAX  HIT   %9d", gPlayer.maxHits);
     Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), 120, (char *) &gTextBuffer, 0);
 }
 
@@ -303,11 +293,11 @@ s32 Continue_Update(void) {
         }
         break;
     case 1:
-        if (D_80089A48 & 0xC00) {
+        if (gController.pressedAll & 0xC00) {
             gScreenScratch.continueMenu.cursor ^= 1;
             Sound_Play(0xDC);
         }
-        if (D_80089A48 & 0x9000) {
+        if (gController.pressedAll & 0x9000) {
             Music_FadeOut(0x1E);
             Fade_Start(2, 0xC, 0, 0, 0);
             gScreenScratch.continueMenu.state++;
@@ -321,7 +311,7 @@ s32 Continue_Update(void) {
                 gMenuState.returnMode = 0x12;
                 return 0x1F;
             }
-            D_800A951D = 1;
+            gStage.continueLevel = 1;
             return 0x13;
         }
         break;

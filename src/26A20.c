@@ -4,23 +4,19 @@ void *File_LoadCompressed(void *, void *);
 extern s32 D_7CE180;
 extern s32 D_7D4480;
 extern MenuState gMenuState;
-extern u16 D_800ABC10;
 extern ScreenScratch gScreenScratch;
-extern s8 D_800ABC2E;
 void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
 void Collision_AddPartCapsule(Model *model, s16 part);
 extern ObjPool gObjPool;
 void Collision_TestObject(Obj *obj);
 extern GfxGlobals gGfx;
-extern u16 D_80089A48;
 u8 Collision_CapsuleCapsule(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1);
 u8 Collision_TestTrail(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds);
 u8 Collision_TestPointPairs(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds);
-extern Entity D_800A38F0[];
-extern u16 D_800A94FC;
+extern EntityPool gEntityPool;
+extern StageState gStage;
 extern Player gPlayer;
 u8 Collision_TestEntity(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds);
-extern u8 D_800ABC19;
 extern char *gMissionNames[];
 extern StripImage sHintBoxes[];
 extern char D_80083170[];
@@ -568,7 +564,7 @@ void Collision_TestObject(Obj *obj) {
         body->radius *= scale;
     }
     if (!(obj->flags & 8)) {
-        for (entity = D_800A38F0, j = 0; j < 0x60; j++, entity++) {
+        for (entity = gEntityPool.entities, j = 0; j < 0x60; j++, entity++) {
             if ((entity->flags & 1) && !(entity->flags & 0xC)) {
                 body = sCollisionBodies;
                 for (i = 0; i < *sCollisionCountPtr; i++, body++) {
@@ -592,7 +588,7 @@ void Collision_TestObject(Obj *obj) {
     if (hit) {
         return;
     }
-    if (D_800A94FC & 0x10) {
+    if (gStage.flags & 0x10) {
         return;
     }
     if (gPlayer.flags & 6) {
@@ -678,13 +674,13 @@ void Collision_TestPlayer(void) {
     } else {
         body->radius = 5.0f;
     }
-    if (D_800A94FC & 0x800) {
+    if (gStage.flags & 0x800) {
         body->radius = 20.0f;
     }
     body->segStart = gPlayer.pos;
     body->segEnd = gPlayer.pos;
     body->segEnd.y -= 1.0f;
-    entity = D_800A38F0;
+    entity = gEntityPool.entities;
     for (i = 0; i < 0x60; i++, entity++) {
         if (!(entity->flags & 1) || (entity->flags & 0x20000) || (entity->flags & 0xA)) {
             continue;
@@ -720,7 +716,7 @@ void Collision_TestPlayer(void) {
             }
         } else {
             Player_Hit(1);
-            if (!(D_800A94FC & 0x800)) {
+            if (!(gStage.flags & 0x800)) {
                 Entity_Destroy((Entity *)entity, 1);
             }
         }

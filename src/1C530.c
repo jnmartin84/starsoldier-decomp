@@ -6,12 +6,10 @@ struct S_1C530_4 {
     /* 0x28 */ char pad28[0x8];
 };
 extern Course gCourse;
-extern StageInfo *D_800A94D8;
+extern StageState gStage;
 extern struct S_1C530_4 gDebugObjectList[];
 extern s16 gDebugMenu;
-extern s16 D_800A9500;
-extern u16 D_800A94FC;
-extern s16 D_80090BFE;
+extern ObjPool gObjPool;
 void *memcpy(void *, const void *, size_t);
 s32 SpawnList_SpawnOne(ObjDef *desc, s16 remaining);
 void SpawnList_SetLists(s32 list0, s32 list1, s32 list2);
@@ -332,7 +330,7 @@ s32 SpawnList_CanAdvance(u8 list) {
         }
         if (gSpawnList.holdFlags & 8) {
             Obj_CountEnemies();
-            if (D_80090BFE != 0) {
+            if (gObjPool.enemyCount != 0) {
                 return 0;
             }
             gSpawnList.holdFlags &= ~8;
@@ -447,12 +445,12 @@ void SpawnList_Init(void) {
     StageSpawnFile *file;
     struct S_1C530_4 *entry;
 
-    file = &D_800A94D8->spawnFile;
+    file = &gStage.info->spawnFile;
     gSpawnList.file = File_Load(file->romStart, file->romEnd);
     SpawnList_SetLists(file->list0, file->list1, file->list2);
     gSpawnList.holdFlags = 0;
     SpawnList_ClearPending();
-    if (D_800A9500 == 0xD) {
+    if (gStage.stage == 0xD) {
         entry = &gDebugObjectList[gDebugMenu];
         if (entry->unk24 & 4) {
             memcpy(gSpawnList.list2Start, entry, 0x28);
@@ -470,7 +468,7 @@ void SpawnList_Free(void) {
 void SpawnList_Update(void) {
     s16 n;
 
-    if (D_800A94FC & 0x46) {
+    if (gStage.flags & 0x46) {
         return;
     }
     while (SpawnList_CanAdvance(0)) {

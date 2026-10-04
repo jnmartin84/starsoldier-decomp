@@ -204,6 +204,29 @@ manager's buffers in src/A640.c, the effects of src/10B20.c, the heap, the rando
 the model viewer, the camera scenes, the menus' small tables), src/29F40.c's S_29F40_14 (an
 ObjDef copy with a timer) and S_29F40_15 (a volley's scratch). The interior-address aliases.
 
-## Aliases
+## Aliases (step 5)
 
-None converted yet.
+150 of the 175 interior-address aliases in undefined_syms.txt became field accesses
+(work/agent_types_d/aliasconv.py: for each alias and file, the field at the alias's offset whose
+type matches the file's extern declaration replaces every use; tools/trycc.sh must stay OK and
+the file's .data/.rodata must resolve to the same words, else the functions that change keep
+the alias and the rest of the file is converted, else the file is put back). Also converted by
+hand: the scheduler-client and scheduler queues (`&gGameSchedClient.queue`,
+`&gScheduler.taskQueue`, `&sAudioSchedClient.queue`, `&sPadSchedClient.queue`),
+`&gController.siMsg`, `&gController.input`, `gObjPool.signals`, `&gGfx.bgTlut`,
+`&gHudImages[15]`, `gSpeedLevels[i].factor/.sound` (src/41890.c had read the table from +4) and
+src/18EC0.c's `sExplosionSounds[... + 4]`. Unused extern declarations of aliases were removed.
+
+Kept (each function changes when the access is spelled as the field; MEASURED with
+tools/trycc.sh; evidence that the original named a separate object there):
+
+| alias | base | functions that need it |
+| --- | --- | --- |
+| D_800702BC | sExplosionSounds + 4 | ScriptCmd_PlayKindSound0, 1, 2 (src/29F40.c; rows of three: `sExplosionSounds[sound * 3 + 2]` changes 8 of 34 words) |
+| D_80089AC0, D_80089AC1 | sRumbleSave + 8, + 9 | Save_Pack, Save_Unpack (D_80089AC0); Save_Read (D_80089AC1, 4 of 55 words); the rest of src/10110.c uses `sRumbleSave.eeprom` |
+| D_800899EE, D_800899FC, D_800899FE, D_800899FF, D_80089A00, D_80089A15, D_80089A16, D_80089A2E | gController + 0x1E .. 0x5E | PadMgr_ThreadEntry, PadMgr_UpdateInput (src/E6C0.c; 54 to 162 words each) |
+| D_80089A48 | gController + 0x78 | ModelViewer_Update (src/29030.c, 111 of 195 words); the nine other files use `gController.pressedAll` |
+| D_800A10FC .. D_800A117C (12) | gCourse + 0x4CC .. 0x54C (tweens 5-7) | ScriptCmd_TweenCoursePosX, Y, Z (src/29F40.c, 4 to 44 words each) |
+| D_800C17B8 | gBootStack + 0x1008 | the entry code (asm/1000.s) |
+
+undefined_syms.txt keeps them in one block with this explanation.

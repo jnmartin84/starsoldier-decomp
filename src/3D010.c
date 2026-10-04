@@ -12,9 +12,7 @@ struct S_3D010_6640 {
     /* 0x13 */ u8 unk13;
 };                                                  /* size = 0x14 */
 extern Course gCourse;
-extern DisplayState *D_8009F674;
 extern GfxGlobals gGfx;
-extern f32 D_800A0D28;
 extern u8 D_1000000[];
 extern f32 gMatrixStack[4][4];
 void CourseBackdrop_Update(CourseLayer *layer);
@@ -303,7 +301,7 @@ void CourseBackdrop_Draw(CourseLayer *layer) {
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPLoadTLUT_pal256(gGfx.disp->gfxHead++, e->unkC);
     Math_MtxFIdentity(m);
-    Math_MtxFTranslate(m, 0.0f, 0.0f, layer->amplitude + D_800A0D28);
+    Math_MtxFTranslate(m, 0.0f, 0.0f, layer->amplitude + gCourse.obj.pos.z);
     Math_MtxFRotateX(m, layer->pos.x);
     Math_MtxFRotateY(m, layer->pos.y);
     Math_MtxFRotateZ(m, layer->pos.z);
@@ -366,7 +364,7 @@ void CourseModel_Update(CourseLayer *layer) {
 void CourseModel_Draw(s32 layer) {
     Math_MtxFIdentity(gMatrixStack);
     Math_MtxFMul(gMatrixStack, ((CourseLayer *)layer)->mtx, gMatrixStack);
-    Math_MtxFMul(gMatrixStack, D_8009F674->viewMtxF, gMatrixStack);
+    Math_MtxFMul(gMatrixStack, gGfx.disp->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&((CourseLayer *)layer)->anim);
 }
 

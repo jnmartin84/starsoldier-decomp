@@ -1,6 +1,5 @@
 #include "common.h"
 
-extern s32 D_8009F800;
 extern GfxGlobals gGfx;
 extern ScreenScratch gScreenScratch;
 extern u8 D_77BC80[];
@@ -10,8 +9,8 @@ void Password_InitKeys(void);
 void Password_Encode();
 extern Player gPlayer;
 extern GameState gGame;
-extern u16 D_80089A48;
-extern s16 D_800A9500;
+extern Controller gController;
+extern StageState gStage;
 void ShipSelect_Draw(void);
 void ShipSelect_Free(void);
 
@@ -20,7 +19,7 @@ char *gOptionHelpTexts[20] = {
 };
 char gNowSavingText[12] = "NOW SAVING";
 char gNoControllerText[28] = "\202m\202\217\201@\202b\202\217\202\216\202\224\202\222\202\217\202\214\202\214\202\205\202\222";
-/* The text boxes (src/1D060.c's layout); src/F440.c draws D_800769C8. */
+/* The text boxes (src/1D060.c's layout); src/F440.c draws entry 18. */
 TextBox gTextBoxes[32] = {
     { "\\AD2098-10-JUL\n\\REALISTIC SIMULATION\n\\SPACE IN ABRAHAM-2", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
     { "\\AD2098-12-JUL\n\\MARINE PLANT\n\\IN THE PACIFIC OCEAN\n\\OF EARTH", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
@@ -115,9 +114,7 @@ void Password_InitKeys(void) {
 extern ShipStats gShipStats[];
 extern OptionItem gOptionsButtons[];
 extern TextMetrics gTextMetrics;
-extern s8 D_800A365C;
 extern s8 gTextBuffer;
-extern u8 D_8009F830[];
 extern f32 gMatrixStack[4][4];
 int sprintf(char *, const char *, ...);
 #define RIGHT(s) (gGfx.screenWidth - Text_GetWidth(s) * gTextMetrics.smallW - 24)
@@ -240,7 +237,7 @@ void ShipSelect_Init(void) {
 
 void ShipSelect_Free(void) {
     Music_Stop();
-    File_Release(D_8009F800);
+    File_Release(gGfx.bgImage);
     Player_FreeShipModels();
 }
 
@@ -261,19 +258,19 @@ void ShipSelect_Draw(void) {
     Gfx_SetRenderMode(1, 3);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
-    gSPObjLoadTxtr(gGfx.disp->gfxHead++, D_8009F830);
+    gSPObjLoadTxtr(gGfx.disp->gfxHead++, &gGfx.bgTlut);
     gSPBgRectCopy(gGfx.disp->gfxHead++, &gGfx.bg);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_1CYCLE);
     gDPPipeSync(gGfx.disp->gfxHead++);
     Text_SetupSmallFont();
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-    stats = &gShipStats[D_800A365C];
+    stats = &gShipStats[gPlayer.shipCursor];
     Text_DrawSmall(20, y = 140, "MOVE :");
     Text_DrawSmall(20, y += 8, "ROLL :");
     y = 68;
     if (gScreenScratch.shipSelect.page != 0) {
-        names = sShipSpecTables[D_800A365C];
+        names = sShipSpecTables[gPlayer.shipCursor];
         Text_DrawSmall(176, y += 8, sShipSpecLabels[0]);
         Text_DrawSmall(RIGHT(names[0]), y += 8, names[0]);
         Text_DrawSmall(176, y += 8, "MOVE");
@@ -295,7 +292,7 @@ void ShipSelect_Draw(void) {
         sprintf((char *) &gTextBuffer, "%s", "C\177 BUTTON");
         Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
     } else {
-        names = sShipSpecTables[D_800A365C];
+        names = sShipSpecTables[gPlayer.shipCursor];
         for (i = 0; i < 8; i++, names++) {
             Text_DrawSmall(176, y += 8, sShipSpecLabels[i]);
             Text_DrawSmall(RIGHT(*names), y += 8, *names);
@@ -381,18 +378,18 @@ s32 ShipSelect_Update(void) {
         }
         break;
     case 1:
-        if (D_80089A48 & 0xC00) {
+        if (gController.pressedAll & 0xC00) {
             gScreenScratch.shipSelect.okCursor ^= 1;
             Sound_Play(0xDC);
         }
         if (gScreenScratch.shipSelect.okCursor == 0) {
-            if (D_80089A48 & 0x100) {
+            if (gController.pressedAll & 0x100) {
                 gPlayer.shipCursor++;
             }
-            if (D_80089A48 & 0x200) {
+            if (gController.pressedAll & 0x200) {
                 gPlayer.shipCursor--;
             }
-            if (D_80089A48 & 0x300) {
+            if (gController.pressedAll & 0x300) {
                 Sound_Play(0xDC);
             }
             if (gPlayer.shipCursor < 0) {
@@ -402,17 +399,17 @@ s32 ShipSelect_Update(void) {
                 gPlayer.shipCursor = 0;
             }
         }
-        if (D_80089A48 & 0x9000) {
+        if (gController.pressedAll & 0x9000) {
             gScreenScratch.shipSelect.state++;
             if (gScreenScratch.shipSelect.okCursor == 0) {
                 gPlayer.ship = gPlayer.shipCursor;
                 Player_Init();
                 Sound_Play(0x2B7);
                 Sound_Play(0x12);
-                if (D_800A9500 > 0 && D_800A9500 < 3) {
+                if (gStage.stage > 0 && gStage.stage < 3) {
                     gGame.caravanPlays++;
                 }
-                if (D_800A9500 >= 3 && D_800A9500 < 13) {
+                if (gStage.stage >= 3 && gStage.stage < 13) {
                     gGame.normalPlays++;
                 }
                 if (gGame.normalPlays >= 9999999) {

@@ -87,4 +87,11 @@ typedef struct Player {
  * cool-down, 0x800 smoking, 0x20000 entry, 0x100000 stick roll option, 0x200000 retired,
  * 0x400000 no controller. */
 
+/* A speed level of the ship (0xC bytes, gSpeedLevels[4]; C-down cycles Player.speedLevel). */
+typedef struct SpeedLevel {
+    /* 0x0 */ char *name;         /* "MID", "HIGH", "LOW": the HUD shows it */
+    /* 0x4 */ f32 factor;         /* times ShipStats.moveSpeed */
+    /* 0x8 */ s16 sound;          /* the thruster's sound (Player_IgniteThruster) */
+} SpeedLevel; /* size = 0xC */
+
 #endif

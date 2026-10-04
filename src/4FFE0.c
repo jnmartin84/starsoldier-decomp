@@ -1,37 +1,26 @@
 #include "common.h"
 
-/* An entry of the table at gSpeedLevels (0xC bytes): a name first. */
-struct S_4FFE0_8 {
-    /* 0x0 */ char *unk0;
-    /* 0x4 */ char pad4[0x8];
-};
 extern TextMetrics gTextMetrics;
 extern ScoreEntry gScoreTable[];
 extern StripImage gHudImages[];
 extern char *gModeNames[];
 extern char *gRankSuffixes[];
-extern u16 D_800A94FC;
-extern u16 D_800ABC10;
 extern char *gStageNames[];
-extern u16 D_80089A48;
-extern u16 D_80089A46;
-extern u64 D_800A9C70;
+extern Controller gController;
+extern Scheduler gScheduler;
 s16 Stage_UpdateResults(void);
-extern struct S_4FFE0_8 gSpeedLevels[];
+extern SpeedLevel gSpeedLevels[];
 extern StageRule gStageRules[];
 extern Player gPlayer;
-extern s16 D_800A3644;
 void Stage_DrawHud(void);
 void Stage_DrawResults(void);
 void Stage_DrawDemoRanking(void);
 int sprintf(char *, const char *, ...);
 extern char gTextBuffer[];
-extern u8 D_8007F638[];
 s32 strlen(const char *);
 extern GameState gGame;
 extern OptionItem gOptionsDifficulty[];
 extern StageInfo gStageTable[];
-extern u8 D_8007D752;
 extern SchedClient gGameSchedClient;
 extern u8 D_7D4480[];
 extern u8 D_7DEDD0[];
@@ -39,11 +28,8 @@ extern u8 D_7CBA50[];
 extern u8 D_7CE180[];
 void *File_LoadCompressed(void *, void *);
 void Stage_BuildResults(void);
-extern s16 D_800A9500;
-extern s8 D_800ABC1C;
 extern GfxGlobals gGfx;
 void Stage_UpdateAmbient(void);
-extern u8 D_800A9517;
 void Stage_PlayMusic(s16 seq);
 void Stage_PlaySound(s16 soundId);
 void Stage_Free(void);
@@ -90,7 +76,7 @@ void Stage_ResetRun(void) {
 void Stage_DrawPause(void) {
     s16 y;
 
-    if (D_800ABC10 == 0x1C && (gStage.flags & 1)) {
+    if (gGame.mode == 0x1C && (gStage.flags & 1)) {
         Gfx_SetPrimColor(0, 0, 0, 0xC4);
         gDPPipeSync(gGfx.disp->gfxHead++);
         Gfx_SetRenderMode(3, 2);
@@ -121,7 +107,7 @@ void Stage_DrawPause(void) {
             Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 0x6E,
                           gTextBuffer, 0);
         }
-        if (D_800A9500 < 3) {
+        if (gStage.stage < 3) {
             if (gStage.pauseCursor == 2) {
                 Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
             } else {
@@ -176,10 +162,10 @@ void Stage_SetTimerColor(void) {
     }
     r = pulse;
     g = 0xFF;
-    if (D_800A3644 < 1000) {
+    if (gPlayer.hits < 1000) {
         r = 0xFF;
     }
-    if (D_800A3644 < 100) {
+    if (gPlayer.hits < 100) {
         r = 0xFF;
         g = pulse;
     }
@@ -228,7 +214,7 @@ void Stage_DrawHud(void) {
             Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
             sprintf(gTextBuffer, "SC %9d", gPlayer.score);
             Text_DrawSmall(0xD8, 0x24, gTextBuffer);
-            Text_DrawSmall(0x14, 0x18, gSpeedLevels[gPlayer.speedLevel].unk0);
+            Text_DrawSmall(0x14, 0x18, gSpeedLevels[gPlayer.speedLevel].name);
             Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
             for (line = gPlayer.messages, i = 0; i < 4; i++, line++) {
                 if (line->timer >= 0) {
@@ -251,7 +237,7 @@ void Stage_DrawHud(void) {
             if (gPlayer.hitsTimer > 0) {
                 Text_SetupLargeFont();
                 Stage_SetTimerColor();
-                sprintf(gTextBuffer, "%5d", D_800A3644);
+                sprintf(gTextBuffer, "%5d", gPlayer.hits);
                 Text_DrawLarge(0x38, 0x14, gTextBuffer, 0);
             }
             r = 0;
@@ -494,7 +480,7 @@ s32 Stage_Clear(void) {
 
 
 void Stage_PlayMusic(s16 seq) {
-    if (!(D_800A94FC & 0x800)) {
+    if (!(gStage.flags & 0x800)) {
         Music_Play(seq);
     }
 }
@@ -503,7 +489,7 @@ u16 Stage_GetNextMode(void) {
     StageRule *rule;
 
     for (rule = gStageRules; rule->stage != -1; rule++) {
-        if (rule->stage == D_800A9500 && rule->routeValue == (gStage.route & rule->routeMask)) {
+        if (rule->stage == gStage.stage && rule->routeValue == (gStage.route & rule->routeMask)) {
             gStage.stage = rule->nextStage;
             gStage.routeAccum |= rule->routeBits;
             return rule->nextMode;
@@ -582,7 +568,7 @@ s16 Stage_UpdateResults(void) {
             }
             break;
         }
-        if (D_80089A48 & 0x9000) {
+        if (gController.pressedAll & 0x9000) {
             Player_AddScore(gStage.bonusTotal);
             gStage.bonusTotal = 0;
         } else {
@@ -734,7 +720,7 @@ void Stage_SampleHitRate(void) {
 
 
 void Stage_PlaySound(s16 soundId) {
-    if (D_800A9500 != 0) {
+    if (gStage.stage != 0) {
         Sound_Play(soundId);
     }
 }
@@ -770,7 +756,7 @@ void Stage_Init(void) {
     if (gStage.stage < 3) {
         gStage.difficulty = 1;
     } else {
-        gStage.difficulty = D_8007D752;
+        gStage.difficulty = gOptionsDifficulty[0].value;
     }
     gStage.modelBank = File_LoadCompressed(gStage.info->modelRomStart, gStage.info->modelRomEnd);
     gStage.commonBlock = File_LoadCompressed(D_7D4480, D_7DEDD0);
@@ -807,7 +793,7 @@ void Stage_Init(void) {
 void Stage_Free(void) {
     gStage.flags = 0;
     gStage.flags2 = 0;
-    D_800ABC1C = 0;
+    gGame.paused = 0;
     gGfx.fadeMode = 0;
     gGfx.blurAlpha = 0;
     gGfx.shake = 0.0f;
@@ -833,7 +819,7 @@ void Stage_Free(void) {
 
 
 void Stage_UpdateObjects(void) {
-    if (!(D_800A94FC & 1)) {
+    if (!(gStage.flags & 1)) {
         Stage_UpdateAmbient();
         Effect_BeginFrame();
         Entity_ClearSpawnQueue();
@@ -845,7 +831,7 @@ void Stage_UpdateObjects(void) {
         Entity_ProcessSpawnQueue();
         Entity_UpdateAll();
         Effect_UpdateAll();
-        if (D_800A9517 == 0) {
+        if (gStage.endState == 0) {
             Collision_UpdateObjects();
             Collision_TestPlayer();
         }
@@ -880,7 +866,7 @@ void Stage_Draw(void) {
         sprintf(gTextBuffer, "DEMONSTRATION\n PRESS START");
         Text_SetScale(1.0f);
         Text_DrawSmall(0x14, 0xCE, gTextBuffer);
-        Gfx_DrawImageCI8(D_8007F638, gStage.hudBlock);
+        Gfx_DrawImageCI8(&gHudImages[15], gStage.hudBlock);
         Stage_DrawDemoRanking();
     }
     Effect_DrawScreenImage();
@@ -904,7 +890,7 @@ u16 Stage_Update(void) {
     if (gStage.flags & 0x800) {
         switch (gStage.resultPhase) {
         case 0:
-            if ((!(gStage.flags & 0x10) && (gStage.demoTimer -= 2) < 0) || (D_80089A46 & 0x9000)) {
+            if ((!(gStage.flags & 0x10) && (gStage.demoTimer -= 2) < 0) || (gController.heldAll & 0x9000)) {
                 gStage.resultPhase = 10;
                 Fade_Start(2, 8, 0, 0, 0);
             }
@@ -972,7 +958,7 @@ u16 Stage_Update(void) {
     }
     if ((gStage.flags & 0x4000) && !(gStage.flags & 0x80)) {
         gStage.remainingMs = gStage.info->timeLimitMs -
-                           (OS_CYCLES_TO_USEC(D_800A9C70) - OS_CYCLES_TO_USEC(gStage.startTime)) / 1000;
+                           (OS_CYCLES_TO_USEC(gScheduler.retraceTime) - OS_CYCLES_TO_USEC(gStage.startTime)) / 1000;
         if (gStage.remainingMs >= 999999) {
             gStage.remainingMs = 0;
         }
@@ -987,7 +973,7 @@ u16 Stage_Update(void) {
         }
     }
     if (gStage.endState == 0 && gStage.pauseLock == 0 && (gStage.flags & 0x400) &&
-        !(gStage.flags & 0x800) && (D_80089A48 & 0x1000)) {
+        !(gStage.flags & 0x800) && (gController.pressedAll & 0x1000)) {
         if ((gStage.flags & 1) && gStage.pauseCursor != 0) {
             Game_ClearFrame();
             Stage_Free();
@@ -1022,24 +1008,24 @@ u16 Stage_Update(void) {
             gStage.pauseBlink = 0;
         }
         if (gStage.stage < 3) {
-            if (D_80089A48 & 0x800) {
+            if (gController.pressedAll & 0x800) {
                 if (--gStage.pauseCursor >= 3) {
                     gStage.pauseCursor = 2;
                 }
             }
-            if (D_80089A48 & 0x400) {
+            if (gController.pressedAll & 0x400) {
                 if (++gStage.pauseCursor >= 3) {
                     gStage.pauseCursor = 0;
                 }
             }
-        } else if (D_80089A48 & 0xC00) {
+        } else if (gController.pressedAll & 0xC00) {
             gStage.pauseCursor ^= 1;
         }
     } else {
         gGame.paused = 0;
     }
     if (!(gStage.flags & 0x800) && (gStage.flags2 & 0x200)) {
-        if (D_80089A48 & 0x9000) {
+        if (gController.pressedAll & 0x9000) {
             gStage.flags |= 0x1000;
             gStage.flags |= 0x8000;
             gStage.flags2 |= 0x10;

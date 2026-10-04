@@ -24,7 +24,6 @@ extern ObjKind gObjKinds[];
 extern char gTextBuffer[];
 int sprintf(char *, const char *, ...);
 void DebugStageSelect_Draw();
-extern s16 D_800A9500;
 extern Controller gController;
 extern Player gPlayer;
 void DebugStageSelect_Exit(void);
@@ -568,7 +567,7 @@ s32 DebugObjectSelect_Update(void) {
     s32 buttons;
 
     if (gController.pressedAll & 0x1000) {
-        D_800A9500 = 0xD;
+        gStage.stage = 0xD;
         gPlayer.ship = gPlayer.shipCursor;
         Player_Init();
         DebugObjectSelect_Exit();

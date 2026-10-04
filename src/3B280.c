@@ -1,11 +1,11 @@
 #include "common.h"
 
-extern StageInfo *D_800A94D8;
+extern StageState gStage;
 extern void (*gCourseTweenHandlers[])(CourseTween *);
 extern void (*gCourseLayerUpdateHandlers[])(CourseLayer *);
 extern void (*gCourseLayerDrawHandlers[])(CourseLayer *);
 extern f32 gMatrixStack[4][4];
-extern DisplayState *D_8009F674;
+extern GfxGlobals gGfx;
 void *memcpy(void *, const void *, size_t);
 s32 File_LoadCompressed(s32, s32);
 void Course_DrawLayers(void);
@@ -206,7 +206,7 @@ void Course_Init(void) {
     s16 i;
     CoursePoint *point;
 
-    gCourse.stageInfo = D_800A94D8;
+    gCourse.stageInfo = gStage.info;
     gCourse.modelBank = File_LoadCompressed(gCourse.stageInfo->modelRomStart, gCourse.stageInfo->modelRomEnd);
     gCourse.data = File_Load(gCourse.stageInfo->courseRomStart, gCourse.stageInfo->courseRomEnd);
     gCourse.points = (CoursePoint *) ((gCourse.stageInfo->pointsOffset & 0xFFFFFF) + gCourse.data);
@@ -300,7 +300,7 @@ void Course_DrawPath(void) {
         if (point->flags & 0x40) {
             Math_MtxFRotateOrdered(gMatrixStack, &gCourse.spin, gCourse.rotOrder);
         }
-        Math_MtxFMul(gMatrixStack, D_8009F674->viewMtxF, gMatrixStack);
+        Math_MtxFMul(gMatrixStack, gGfx.disp->viewMtxF, gMatrixStack);
         switch (point->flags & ~0xC0) {
         case 1:
             Course_QueueModel(gMatrixStack, (AnimPlayer *) point);

@@ -4,9 +4,8 @@ void *File_LoadCompressed(void *, void *);
 extern s32 D_7CE180;
 extern s32 D_7D4480;
 extern MenuState gMenuState;
-extern u16 D_800ABC10;
+extern GameState gGame;
 extern ScreenScratch gScreenScratch;
-extern s8 D_800ABC2E;
 void HintScreen_Init(void);
 void HintScreen_Free(void);
 extern s16 *sCollisionCountPtr;
@@ -15,13 +14,10 @@ extern f32 sCollisionMatrix[4][4];
 void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
 extern ObjPool gObjPool;
 extern GfxGlobals gGfx;
-extern u16 D_80089A48;
+extern Controller gController;
 void HintScreen_Draw(void);
 extern CollisionBody sCollisionBodies;
-extern Entity D_800A38F0[];
-extern u16 D_800A94FC;
 extern Player gPlayer;
-extern u8 D_800ABC19;
 extern char *gMissionNames[];
 extern TextMetrics gTextMetrics;
 extern CollisionBody *sCollisionBodyBase;
@@ -65,10 +61,10 @@ void HintScreen_DrawFrame(StripImage *box) {
 
 
 void HintScreen_Init(void) {
-    D_800ABC2E = 0;
+    gScreenScratch.options.subCursor = 0;
     Fade_Start(1, 0x10, 0, 0, 0);
     gScreenScratch.hint.images = File_LoadCompressed(&D_7CE180, &D_7D4480);
-    switch (D_800ABC10) {                           /* irregular */
+    switch (gGame.mode) {                           /* irregular */
     case 17:
         gMenuState.returnMode = 1;
         return;
@@ -109,7 +105,7 @@ void HintScreen_Draw(void) {
         Text_SetupSmallFont();
         Text_DrawSmall(box->x, box->y - 8, gMissionNames[i]);
     }
-    bits = D_800ABC19;
+    bits = gGame.progress;
     for (i = 0; i < 3; i++, bits >>= 1) {
         if (bits & 1) {
             box = &sHintBoxes[i + 3];
@@ -138,7 +134,7 @@ s32 HintScreen_Update(void) {
             }
             break;
         case 1:
-            if (D_80089A48 & 0x1000) {
+            if (gController.pressedAll & 0x1000) {
                 gScreenScratch.hint.state++;
                 Fade_Start(2, 0x10, 0, 0, 0);
             }

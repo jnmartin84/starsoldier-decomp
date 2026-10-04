@@ -2,8 +2,7 @@
 /* The stage data: a unit with no code, linked between src/4EFD0.c and src/4FFE0.c. Its .data is
    0x8007F4B0-0x8007FFC0 and its .rodata, the stage names, 0x80085CA0-0x80085D60 (MEASURED
    2026-10-04 with tools/unitchk.py). src/4FFE0.c reads most of it; src/29F40.c reads
-   gChainBonusScores and src/23060.c gRankScores. D_8007F638, which src/4FFE0.c names inside
-   gHudImages, is a linker alias. */
+   gChainBonusScores and src/23060.c gRankScores. */
 
 
 u16 sHudGrayPalette[16] = { 0x0000, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF };

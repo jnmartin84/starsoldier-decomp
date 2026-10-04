@@ -3,7 +3,6 @@
 #include "common.h"
 
 
-extern u64 D_800A9C70;
 void Camera_Update(void);
 extern DisplayState D_8010E800[];
 extern void *gFramebuffers[];
@@ -15,12 +14,10 @@ extern ScreenScratch gScreenScratch;
 void HardEndImage_Draw(void);
 void Gfx_InitTaskState(u8 ucode);
 void Gfx_BeginTask(u8 ucode);
-extern u16 D_800A9C84;
+extern Scheduler gScheduler;
+extern SchedClient gGameSchedClient;
 extern u8 D_DA800[];
 f32 __sinf(f32);
-extern s16 D_8009F7E6;
-extern s32 D_8009F7D8;
-extern s32 D_8009F800;
 void Gfx_SetMotionBlur(s16 alpha, s16 target, s16 step, u8 wave);
 void Gfx_SetFlash(s16 alpha);
 void Gfx_SetViewportRect(s32 scaleX, s32 scaleY, s32 transX, s32 transY);
@@ -31,22 +28,11 @@ void Camera_SetPosition(f32 x, f32 y, f32 z);
 void Camera_SetRotation(f32 x, f32 y, f32 z);
 void Gfx_Init(void);
 void HardEndImage_Free(void);
-extern Vec3 D_8009F678;
-extern Vec3 D_8009F684;
-extern Vec3 D_8009F690;
-extern Vec3 D_8009F6AC;
-extern f32 D_8009F6B8[4][4];
-extern f32 D_8009F778[4][4];
-extern u8 D_8009F7F9[];
 void Gfx_DrawMotionBlur(void);
 void Fade_Draw(void);
-extern s16 D_8009F7E0;
-extern u8 D_800A9C88;
-extern u16 D_800ABC10;
-extern u16 D_80089A44;
+extern GameState gGame;
+extern Controller gController;
 extern char gNowSavingText[];
-extern OSMesgQueue D_800A9C38;
-extern OSMesgQueue D_800ABBE4;
 extern u8 D_8006B700[];
 extern u8 D_8006B7D0[];
 extern u64 D_80101C00[];
@@ -274,7 +260,7 @@ void Gfx_DrawMotionBlur(void) {
 
 
 void Gfx_SetFlash(s16 alpha) {
-    D_8009F7E6 = alpha;
+    gGfx.flashAlpha = alpha;
 }
 
 void Gfx_DrawFlash(void) {
@@ -361,7 +347,7 @@ void Gfx_SetRenderMode(u8 renderMode, u8 combiner) {
 
 
 void Gfx_SetClearColor(s32 color) {
-    D_8009F7D8 = color;
+    gGfx.clearColor = color;
 }
 
 void Gfx_SetDefaultLights(void) {
@@ -450,7 +436,7 @@ void Gfx_DisableFog(void) {
 }
 
 void Gfx_ClearDepth(void) {
-    if (!(D_800A9C84 & 2)) {
+    if (!(gScheduler.flags & 2)) {
         gDPPipeSync(gGfx.disp->gfxHead++);
         gDPSetRenderMode(gGfx.disp->gfxHead++, G_RM_NOOP, G_RM_NOOP2);
         gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_FILL);
@@ -498,25 +484,25 @@ void Camera_Update(void) {
     v.x += gGfx.position.x;
     v.y += gGfx.position.y;
     v.z += gGfx.position.z;
-    sCameraPrevLookAt = D_8009F684;
+    sCameraPrevLookAt = gGfx.lookAt.v;
     Math_MtxFIdentity(m);
-    Math_MtxFRotateOrdered(m, &D_8009F6AC, D_8009F7F9);
-    Math_MtxFIdentity(D_8009F6B8);
-    Math_MtxFTranslate(D_8009F6B8, v.x, v.y, v.z);
-    Math_MtxFMul(m, D_8009F6B8, D_8009F6B8);
+    Math_MtxFRotateOrdered(m, &gGfx.rotation, gGfx.axisOrder);
+    Math_MtxFIdentity(gGfx.cameraMtx[0]);
+    Math_MtxFTranslate(gGfx.cameraMtx[0], v.x, v.y, v.z);
+    Math_MtxFMul(m, gGfx.cameraMtx[0], gGfx.cameraMtx[0]);
     gGfx.up.x = 0.0f;
     gGfx.up.z = 0.0f;
     gGfx.up.y = 1.0f;
-    Math_MtxFTransformPoint((MtxFScalars *) m, (Vec3 *) &D_8009F690, (Vec3 *) &D_8009F690);
-    D_8009F678 = v;
+    Math_MtxFTransformPoint((MtxFScalars *) m, (Vec3 *) &gGfx.up, (Vec3 *) &gGfx.up);
+    gGfx.eye.v = v;
     gGfx.lookAt.v.y = 0.0f;
     gGfx.lookAt.v.x = 0.0f;
     gGfx.lookAt.v.z = -200.0f;
-    Math_MtxFTransformPoint((MtxFScalars *) D_8009F6B8, (Vec3 *) &D_8009F684, (Vec3 *) &D_8009F684);
+    Math_MtxFTransformPoint((MtxFScalars *) gGfx.cameraMtx[0], (Vec3 *) &gGfx.lookAt.v, (Vec3 *) &gGfx.lookAt.v);
     v.x = gGfx.lookAt.v.x - gGfx.eye.v.x;
     v.y = gGfx.lookAt.v.y - gGfx.eye.v.y;
     v.z = gGfx.lookAt.v.z - gGfx.eye.v.z;
-    Math_AlignF(D_8009F778, 0.0f, &v);
+    Math_AlignF(gGfx.billboardMtx[0], 0.0f, &v);
 }
 
 void Camera_ApplyProjection(void) {
@@ -567,7 +553,7 @@ void Gfx_InitTaskState(u8 ucode) {
         break;
     }
     gDPSetScissor(gGfx.disp->gfxHead++, G_SC_NON_INTERLACE, 0, 0, gGfx.screenWidth - 1, gGfx.screenHeight - 1);
-    if (!(D_800A9C84 & 2)) {
+    if (!(gScheduler.flags & 2)) {
         gDPSetDepthImage(gGfx.disp->gfxHead++, D_DA800);
     }
     gDPSetColorImage(gGfx.disp->gfxHead++, G_IM_FMT_RGBA, G_IM_SIZ_16b, gGfx.screenWidth,
@@ -602,7 +588,7 @@ s32 Gfx_BeginFrame(u32 frameCount) {
         gGfx.dispSlot = (gGfx.dispSlot + 1) % 3;
         slot = gGfx.dispSlot;
     }
-    if (D_800A9C84 & 2) {
+    if (gScheduler.flags & 2) {
         gGfx.screenWidth = 640;
         gGfx.screenHeight = 480;
     } else {
@@ -662,16 +648,16 @@ void Gfx_EndFrame(void) {
     GfxTask *rec;
     UcodeEntry *ucode;
 
-    if (D_800A9C88 == 0) {
-        if (D_8009F7E0 != 0 && gGfx.prevFrameBuffer != 0) {
+    if (gScheduler.faulted == 0) {
+        if (gGfx.blurAlpha != 0 && gGfx.prevFrameBuffer != 0) {
             Gfx_DrawMotionBlur();
         }
-        if (D_8009F7E6 != 0) {
+        if (gGfx.flashAlpha != 0) {
             Gfx_DrawFlash();
         }
         Fade_Draw();
         Stage_DrawPause();
-        if (D_800ABC10 != 0 && (D_80089A44 & 1)) {
+        if (gGame.mode != 0 && (gController.requests & 1)) {
             Text_SetupLargeFont();
             Text_DrawLarge(20, 20, gNowSavingText, 0);
         }
@@ -696,7 +682,7 @@ void Gfx_EndFrame(void) {
         ucode = &sGfxMicrocodes[task->ucode];
         task->sched.framebuffer = gGfx.disp->frameBuffer;
         task->sched.doneMsg = 3;
-        task->sched.doneQueue = &D_800ABBE4;
+        task->sched.doneQueue = &gGameSchedClient.queue;
         task->sched.flags = task->endFlags | 4;
         task->sched.task.t.type = M_GFXTASK;
         task->sched.task.t.flags = 0;
@@ -713,7 +699,7 @@ void Gfx_EndFrame(void) {
         task->sched.task.t.output_buff_size = (u64 *) ((u32) D_80101C00 + 0xC000);
         task->sched.task.t.yield_data_ptr = D_8010DC00;
         task->sched.task.t.yield_data_size = 0xC00;
-        osSendMesg(&D_800A9C38, &task->sched.next, 1);
+        osSendMesg(&gScheduler.taskQueue, &task->sched.next, 1);
     }
 }
 
@@ -748,7 +734,7 @@ void HardEndImage_Init(void) {
 
 
 void HardEndImage_Free(void) {
-    File_Release(D_8009F800);
+    File_Release(gGfx.bgImage);
 }
 
 void HardEndImage_Draw(void) {

@@ -7,7 +7,7 @@
 #include "common.h"
 
 
-extern u64 D_800A9C70;
+extern Scheduler gScheduler;
 extern DisplayState D_8010E800[];
 extern void *gFramebuffers[];
 void *memcpy(void *, const void *, s32);
@@ -15,27 +15,10 @@ void *File_LoadCompressed(void *, void *);
 extern u8 D_78DD70[];
 extern u8 D_7910F0[];
 extern ScreenScratch gScreenScratch;
-extern u16 D_800A9C84;
 extern u8 D_DA800[];
 void PerfMeter_Mark(s32 meter, s32 color);
 f32 __sinf(f32);
-extern s16 D_8009F7E6;
-extern s32 D_8009F7D8;
-extern s32 D_8009F800;
-extern Vec3 D_8009F678;
-extern Vec3 D_8009F684;
-extern Vec3 D_8009F690;
-extern Vec3 D_8009F6AC;
-extern f32 D_8009F6B8[4][4];
-extern f32 D_8009F778[4][4];
-extern u8 D_8009F7F9[];
-extern s16 D_8009F7E0;
-extern u8 D_800A9C88;
-extern u16 D_800ABC10;
-extern u16 D_80089A44;
 extern char gNowSavingText[];
-extern OSMesgQueue D_800A9C38;
-extern OSMesgQueue D_800ABBE4;
 extern u8 D_8006B700[];
 extern u8 D_8006B7D0[];
 extern u64 D_80101C00[];
@@ -68,7 +51,7 @@ void PerfMeter_Mark(s32 meter, s32 color) {
         if (rec->markCount != 0) {
             rec->time[rec->markCount] = osGetTime();
         } else {
-            rec->time[rec->markCount] = D_800A9C70;
+            rec->time[rec->markCount] = gScheduler.retraceTime;
         }
         if (rec->markCount < 15) {
             rec->markCount++;
@@ -146,7 +129,7 @@ void PerfMeter_Draw(void) {
         sPerfMeter.frames = 2;
     }
     if ((u32) sPerfMeter.frames < 6) {
-        if (D_800A9C84 & 2) {
+        if (gScheduler.flags & 2) {
             sPerfMeter.x0 = 60;
             sPerfMeter.x1 = gGfx.screenWidth - 60;
             sPerfMeter.y0 = gGfx.screenHeight - 34;
