@@ -30,8 +30,9 @@ Every value carries its evidence, ranked as in pending/names-brief.md:
 - **Spellings.** The matched source spells some masks as complements: `gStage.unk4C &= 0xFFFE`,
   `&= 0xDFFF`, `&= 0xFEFF`, `&= 0xFDFF`, `&= 0xFF7F`, `&= 0xFFFB`, `gPlayer.unkAC &= 0xFFBFFFFF`,
   next to others written `&= ~0x10`. Replace literal for literal: `0xFFFE` becomes
-  `(0xFFFF & ~STAGE_FLAG_PAUSED)` (the front end folds it to the same `int` 0xFFFE) and `~0x10`
-  becomes `~PLAYER_FLAG_PUSHED`. Never turn one spelling into the other. Combined masks
+  `(0xFFFF & ~STAGE_FLAG_PAUSED)` (the front end folds it to the same `int` 0xFFFE), the 32-bit
+  `0xFFBFFFFF` (an `unsigned int` literal) becomes `(u32)~PLAYER_FLAG_PRESENT` (the same value and
+  type), and `~0x10` becomes `~PLAYER_FLAG_PUSHED`. Never turn one spelling into the other. Combined masks
   (`unk4C & 0x836`) become an OR of the names in the same position. Run tools/trycc.sh on every
   file touched (rule 4: the match gate decides; an unnatural spelling that matches ships).
 - **Libultra names stay.** Where libultra already names a value (CONT_A, OS_EVENT_SP, G_RM_*,
@@ -45,20 +46,20 @@ Every value carries its evidence, ranked as in pending/names-brief.md:
 | 1 | GAME_MODE_ | 38 (0-37) | certain (the switch in Game_UpdateMode) | enum |
 | 2 | STAGE_ | 27 (0-26) | certain (gStageTable, gStageNames, sDebugStageList strings) | #define (s16 field) or enum |
 | 3 | STAGE_END_ | 6 | certain (Stage_CheckFailure, Stage_Clear, Stage_Update) | #define |
-| 4 | STAGE_FLAG_ (gStage +0x4C) | 16 bits | 15 measured, 1 observed | #define |
+| 4 | STAGE_FLAG_ (gStage +0x4C) | 16 bits | all read by C; 3 set only by scripts | #define |
 | 5 | STAGE_EVENT_ (gStage +0x4E) | 8 bits named | measured; scripts may use more | #define |
 | 6 | ROUTE_, ROUTE_COND_, SPECIAL_MISSION_UNLOCK_ | 3 + 7 + 3 bits | measured | #define |
 | 7 | DIFFICULTY_ | 3 | certain (option strings) | #define |
 | 8 | SCORE_MODE_ | 5 | certain (gModeNames) | #define |
 | 9 | SHIP_, EXARMS_, SPEED_LEVEL_ | 3, 2, 4 | certain (strings) | #define |
-| 10 | PLAYER_FLAG_ (gPlayer +0xAC) | 20 bits | measured | #define |
+| 10 | PLAYER_FLAG_ (gPlayer +0xAC) | 19 bits | measured | #define |
 | 11 | PLAYER_MSG_LINE_, ITEM_KIND_ | 4, 2 | certain (switch, strings) | #define |
-| 12 | OBJ_FLAG_ (+0x158), OBJ_FLAG2_ (+0x164) | 29 + 2 bits | measured | #define |
-| 13 | OBJ_KIND_ | 297 records; 26 named | indices certain, names partly inferred | #define |
+| 12 | OBJ_FLAG_ (+0x158), OBJ_FLAG2_ (+0x164) | 31 + 2 bits | measured | #define |
+| 13 | OBJ_KIND_ | 297 records; 43 named (35 by the model viewer) | indices certain, names partly inferred | #define |
 | 14 | OBJ_TASK_, OBJ_DRAW_MODE_, BONUS_, mirror bytes | 11, 4, 4, 2 | certain (tables, strings) | enum or #define |
 | 15 | SPAWN_LIST_, SPAWN_HOLD_ | 3, 5 | measured | #define |
 | 16 | ENTITY_KIND_ | 43 | indices certain (three handler tables); names inferred | enum |
-| 17 | ENTITY_FLAG_, ENTITY_SPAWN_ | 22 + 11 bits | measured | #define |
+| 17 | ENTITY_FLAG_, ENTITY_SPAWN_ | 26 bits + a 4-bit field, 11 bits | measured | #define |
 | 18 | EFFECT_KIND_ | 28 | certain (two handler tables, the spawners' stores) | enum |
 | 19 | SCRIPT_CMD_ | 291 | certain (sScriptCmdTable) | enum |
 | 20 | COURSE_TWEEN_, COURSE_LAYER_, COURSE_FLAG_ | 17, 5, 4 | certain (tables) / measured | enum / #define |
@@ -1478,15 +1479,17 @@ from Sched_GetFramebufferIndex). Form: #define.
 | 0x0002 | SFX_HANDLE_VOLUME_DIRTY | alSndpSetVol; Sfx_SetVolume, Sfx_MarkAllVolumeDirty |
 | 0x0004 | SFX_HANDLE_PAN_DIRTY | alSndpSetPan; Sfx_SetPan, Audio_SetMono |
 | 0x0008 | SFX_HANDLE_FXMIX_DIRTY | alSndpSetFXMix; Sfx_SetFxMix, script opcode 0xA8 |
-| 0x1000 | SFX_HANDLE_START_PENDING | Sfx_Play sets it; Sfx_Update starts the sound (Sfx_StartHandle) and clears it |
+| 0x0010 | SFX_HANDLE_FXMIX_LOCKED | copied from the parameter block (below); Sfx_SetFxMix leaves the handle alone |
+| 0x0020 | SFX_HANDLE_IS_ECHO | Sfx_UpdateEchoes sets it on the handle a repeat plays on; Sfx_AddEcho returns for it (an echo does not echo) |
+| 0x0040 | SFX_HANDLE_STOP_ON_PAUSE | from the parameter block; Sfx_Pause stops it instead of muting it |
+| 0x0080 | SFX_HANDLE_RETRIGGER_DELAY | from the parameter block; Sfx_HasRetriggerDelay, Sound_StartCooldown |
+| 0x1000 | SFX_HANDLE_START_PENDING | Sfx_Play sets it (`flags \| 0x1000 \| params.flags`); Sfx_Update starts the sound (Sfx_StartHandle) and clears it |
 | 0x2000 | SFX_HANDLE_KILL | Sfx_Kill: stop at once |
 
-**SFX_PARAM_*** (the parameter block's flags, Sfx_GetParams from the 'T2'/'T3' entry's +4 word):
-`SFX_PARAM_FXMIX_LOCKED 0x10` (entry bit 0x8000; Sfx_SetFxMix leaves the handle alone),
-`SFX_PARAM_STOP_ON_PAUSE 0x40` (bit 0x4000; Sfx_Pause stops it instead of muting it),
-`SFX_PARAM_RETRIGGER_DELAY 0x80` (bit 0x2000; Sfx_HasRetriggerDelay, Sound_StartCooldown), and
-`SFX_PARAM_NO_ECHO 0x20` (Sfx_AddEcho returns for a handle with it). MEASURED (0x20: the test in
-Sfx_AddEcho; INFERRED name). The entry's sound index mask `0x1FFF`.
+**SFX_PARAM_*** (the parameter block's flags, Sfx_GetParams from the 'T2'/'T3' entry's +4 word,
+ORed into the handle by Sfx_Play): `SFX_PARAM_FXMIX_LOCKED 0x10` (entry bit 0x8000),
+`SFX_PARAM_STOP_ON_PAUSE 0x40` (entry bit 0x4000), `SFX_PARAM_RETRIGGER_DELAY 0x80` (entry bit
+0x2000). MEASURED. The entry's sound index mask `0x1FFF`.
 
 **SEQ_FLAG_*** (sSeqFlags): `SEQ_FLAG_START_PENDING 1`, `SEQ_FLAG_PAUSED 2`, `SEQ_FLAG_BANK_LOADING
 0x100` (MEASURED: Music_Play, Music_Pause, Music_LoadAndPlay). Table magics: `SEQ_TABLE_S1 0x5331`,
@@ -1530,4 +1533,136 @@ short), `AUDIO_ERROR_DMA_MESSAGE 2`, `AUDIO_ERROR_CMD_LIST_LONG 8`, `AUDIO_ERROR
 `TRACKED_SOUND_COUNT 9`, `FADING_SOUND_COUNT 4`, `PANNING_SOUND_COUNT 2`, `DUCKING_SOUND_COUNT 3`,
 `OUTPUT_RATE 32000`. Form: #define throughout.
 
-<!-- sections follow -->
+## 30. Menus and screens: OPTIONS_*, TITLE_ITEM_*, PAUSE_ITEM_*, CONTINUE_*, CREDITS_PAGE_*, HUD_IMAGE_*, GAME_CLEAR_*
+
+**OPTIONS_ITEM_*** (the main options cursor, gScreenScratch +5; sOptionsItems[8]; the item's +4 byte
+is its submenu index in sOptionsSubmenus[7]). MEASURED, certain: the strings.
+
+| Value | Name | Evidence |
+|---|---|---|
+| 0 | OPTIONS_ITEM_DIFFICULTY | "DIFFICULTY" (gOptionsDifficulty) |
+| 1 | OPTIONS_ITEM_SOUND | "SOUND" (gOptionsSound); Options_HandleInput plays SEQ_SHIP_SELECT on entering it |
+| 2 | OPTIONS_ITEM_BUTTON_CONFIG | "BUTTON CONFIG" (gOptionsButtons) |
+| 3 | OPTIONS_ITEM_SCORE | "SCORE" (sOptionsScore) |
+| 4 | OPTIONS_ITEM_PASSWORD | "PASSWORD" (sOptionsPassword) |
+| 5 | OPTIONS_ITEM_WAR_CAREER | "WAR CAREER" (sOptionsWarCareer) |
+| 6 | OPTIONS_ITEM_BACKUP_CLEAR | "BACKUP CLEAR" (sOptionsBackupClear; its cursor starts on NO: Options_HandleInput sets 1 for item 6) |
+| 7 | OPTIONS_ITEM_EXIT | "EXIT" (action 1) |
+
+The item record's bytes (MEASURED: the tables and Options_HandleInput, Options_Draw):
++0 the action, `OPTION_ACTION_OPEN 0`, `OPTION_ACTION_BACK 1` (every "EXIT"/"NO"),
+`OPTION_ACTION_CONFIRM 2` (BACKUP CLEAR "YES": Save_ResetProgress); +1 the value drawer
+(sOptionsValueDrawers index): `OPTION_DRAW_VALUE 0`, `OPTION_DRAW_SCORES 1`, `OPTION_DRAW_PASSWORDS
+2`, `OPTION_DRAW_WAR_CAREER 3`, `OPTION_DRAW_BACKUP_CLEAR 4`; +2 the selection; +3 the value count;
++4 the help text index (gOptionHelpTexts) or the submenu.
+Option values (the selection bytes; MEASURED from the labels): `SOUND_MODE_STEREO 0`,
+`SOUND_MODE_MONAURAL 1` (Audio_SetMono); `MOVE_CONTROL_STICK 0`, `MOVE_CONTROL_PAD 1` (D_8007D88A:
+Player_UpdateControl steers with the D-pad, ExArms 1 moves to L); `ROLLING_R_BUTTON 0`,
+`ROLLING_CONTROL_STICK 1` (D_8007D8BE: PLAYER_FLAG_STICK_ROLL); `RAPID_FIRE_OFF 0`, `RAPID_FIRE_ON 1`
+(D_8007D8F2); `VOLUME_STEP_COUNT 10`. Options_Apply's argument: `OPTIONS_APPLY_SOUND_MODE 0`,
+`OPTIONS_APPLY_MUSIC_VOLUME 1`, `OPTIONS_APPLY_SOUND_VOLUME 2`, `OPTIONS_APPLY_ALL -1`.
+
+**TITLE_ITEM_*** (the title cursor gMenuState +9; sTitleMenuItems[8] { text, mode, stage }):
+`TITLE_ITEM_ENEMY_SELECT 0` (GAME_MODE_DEBUG_OBJECT_SELECT_INIT), `TITLE_ITEM_STAGE_SELECT 1`
+(GAME_MODE_DEBUG_STAGE_SELECT_INIT), `TITLE_ITEM_NORMAL_MODE 2` (ship select, STAGE_MISSION_1),
+`TITLE_ITEM_2_MINUTES_MODE 3` (STAGE_CARAVAN_2_MINUTES), `TITLE_ITEM_5_MINUTES_MODE 4`,
+`TITLE_ITEM_OPTION 5`, `TITLE_ITEM_ENEMY_LIST 6` (the model viewer), `TITLE_ITEM_MISSION_SELECT 7`.
+Title_Init limits the cursor to 2..5, or 2..7 once gGame +0x18 is set (items 0 and 1 are never
+reachable). MEASURED, certain (strings); `TITLE_IDLE_TIME 900` (gMenuState +2, counted by 2).
+
+**PAUSE_ITEM_*** (gStage +0x72; Stage_DrawPause's "CANCEL", "EXIT", "RESTART"; Stage_Update):
+`PAUSE_ITEM_CANCEL 0`, `PAUSE_ITEM_EXIT 1` (Stage_Update returns GAME_MODE_TITLE_INIT),
+`PAUSE_ITEM_RESTART 2` (only in the caravan modes; restarts the stage, counting gGame +0xC).
+MEASURED. **CONTINUE_*** (gScreenScratch +1 in Continue_Update; "YES", "NO "):
+`CONTINUE_YES 0`, `CONTINUE_NO 1`. MEASURED.
+
+**CREDITS_PAGE_*** (a credits page's drawer kind, sCreditsPageDrawers[10]): `CREDITS_PAGE_TEXT 0`,
+`CREDITS_PAGE_IMAGE_CI8 1`, `CREDITS_PAGE_IMAGE_CI4 2`, `CREDITS_PAGE_BACKDROP_OFF 3`,
+`CREDITS_PAGE_BACKDROP_0 4` .. `CREDITS_PAGE_BACKDROP_5 9` (Credits_ShowBackdrop with backdrop
+kind - 4). MEASURED, certain: the table.
+
+**HUD_IMAGE_*** (the index into gHudImages[16], src/800B0.c): MEASURED from Stage_DrawHud,
+Stage_DrawDemoRanking and Stage_Draw.
+
+| Value | Name | Evidence |
+|---|---|---|
+| 0-2 | HUD_IMAGE_SHIP_ICON (+ ship) | the lives icon, gHudImages[ship] at 212,20 |
+| 3-5 | HUD_IMAGE_RANKING_SHIP_ICON (+ ship) | Stage_DrawDemoRanking (`(entry ship & 3) + 3`) |
+| 6-8 | HUD_IMAGE_SHIP_ICON_GREY (+ ship) | the grey palette; drawn on alternate frames during PLAYER_FLAG_ROLL_COOLDOWN |
+| 9 | HUD_IMAGE_EXARMS | drawn while the ExArms stock is above 0 (236,20) |
+| 10 | HUD_IMAGE_LEVEL | always drawn (260,20) next to the "%d-%d" level text; INFERRED name |
+| 11 | HUD_IMAGE_GAUGE_FRAME | the 96x8 frame around the hit-rate gauge (20,32) |
+| 12 | HUD_IMAGE_GAME_OVER | STAGE_END_GAME_OVER |
+| 13 | HUD_IMAGE_STAGE_CLEAR | STAGE_END_CLEAR (blended) |
+| 14 | HUD_IMAGE_TIME_UP | STAGE_END_CARAVAN_TIME_UP |
+| 15 | HUD_IMAGE_DEMO | Stage_Draw draws it (CI8, alias D_8007F638) under "DEMONSTRATION\n PRESS START" |
+
+**GAME_CLEAR_*** (gGame +0x18, saved; Game_RecordClear raises it): `GAME_CLEAR_NONE 0`,
+`GAME_CLEAR_NORMAL 1` (STAGE_END_FINAL_CLEAR below MASTER, or the logos' secret), `GAME_CLEAR_MASTER
+2` (STAGE_END_FINAL_CLEAR on MASTER). Title_Init opens the last two items once it is non-zero.
+MEASURED. Form for this whole section: #define.
+
+## 31. Magic numbers
+
+MEASURED unless marked. Proposed #define names; each appears at the sites listed (a later phase
+should replace only literals with the same meaning, never a coincidental equal value).
+
+| Value | Name | Sites |
+|---|---|---|
+| 200.0f | PLAY_DEPTH | the Z of the play plane: Player_GetTargetPos forces Z = 200, Player_ResetState starts at (0, 0, 200), ScriptCmd_SetDepth writes 200 + value, Entity_Spawn's +0x78, kinds 18 and 19 stop at 200, Collision_TestObject, Obj_SetHitLight's glow (distance of Z from 200) |
+| 2 | TIME_STEP | every timer moves by 2 per game frame (script waits "2 per frame", object and stage timers `-= 2`); the game thread is a half-rate scheduler client (Sched_AddClient(&gGameSchedClient, 1, 0)), so INFERRED: one unit is 1/60 s |
+| 0x1105 | RAND_SEED | Game_ThreadMain Rand_Seed(0, ...), Stage_Init Rand_Seed(1/2, ...), ScriptCmd_ResetStageStart |
+| 0, 1, 2 | RAND_GEN_SYSTEM, RAND_GEN_STAGE, RAND_GEN_SPARE | Rand_Int's first argument: generator 0 is advanced every frame by Game_ThreadMain and used by effects and menus; generator 1 is reseeded at every stage start (reproducible stage randomness: scripts, entity patterns); generator 2 is seeded by Stage_Init and never drawn (observed) |
+| 999999 | STAGE_TIME_UNLIMITED | gStageTable's time for untimed stages (ms); Stage_Clear (`>= 999999`), Stage_Update's clamp |
+| 999999999 | SCORE_MAX | Player_AddScore |
+| 9999999 | PLAY_COUNT_MAX | gGame +4/+8/+0xC caps (ShipSelect_Update, Stage_Update RESTART) |
+| 120 | INVINCIBLE_TIME, EXARMS_TIME, MESSAGE_TIME | Player_StartInvincibility (+0xC0), Player_SetExArms (+0xA0), Player_ShowMessage (0x78) |
+| 0x30 | COMBO_TIME | Player_AddHits restarts the chain timer at 48 |
+| 100 | COMBO_MIN_HITS | Player_UpdateCombo shows "%dHITS COMBO" from 100 hits |
+| 20000 | COMBO_MAX_HITS | Player_AddHits ends the chain above it |
+| 10000 | ITEM_BONUS | Player_CollectItem's "ITEM BONUS" |
+| 10000000 | ROUTE_CHANGE_BONUS | Stage_BuildResults |
+| 100000 | TIME_BONUS_PER_SECOND | Stage_BuildResults (`time * 100000`) |
+| 3000000, 6000000, 9000000 | (sExtendScores) | the extend step per difficulty |
+| 180, 60 | OBJ_APPEAR_TIMEOUT, OBJ_LOST_TIMEOUT | Obj_UpdateVisibility |
+| 1000.0f | ENTITY_CULL_DISTANCE | Entity_UpdateAll |
+| 0x80139300, 0x1D0000 | HEAP_BASE, HEAP_SIZE | Heap_Init, Heap_Alloc, Heap_Free (the heap block D_80139300) |
+| 0x20, 16 | HEAP_HEADER_SIZE, HEAP_ALIGN | Heap_Alloc |
+| 0x80, 0x200, 3 | LOADED_FILE_SLOTS, DEFERRED_FREE_SLOTS, DEFERRED_FREE_DELAY | src/53FD0.c |
+| 0x8039F300, 0x60D00 | AUDIO_HEAP_BASE, AUDIO_HEAP_SIZE | Sound_Init's Audio_Init call |
+| 64, 64, 16 | OBJ_POOL_SIZE, LATE_DRAW_SIZE, SPAWN_PENDING_COUNT | src/18EC0.c, src/1C530.c |
+| 30, 50 | COLLISION_BODY_COUNT, MATRIX_STACK_SIZE | src/26A20.c, src/23060.c |
+| 320, 240, 640, 480 | SCREEN_WIDTH, SCREEN_HEIGHT, HIRES_WIDTH, HIRES_HEIGHT | Gfx_BeginFrame, Sched_EnterHiRes, Sched_ExitHiRes (gGfx +0x178/+0x17A hold the current pair) |
+| 0x10001 | CLEAR_COLOR_BLACK | Game_ClearFrame, Gfx_Init, Stage_Init, Stage_CheckFailure, Stage_Clear (two RGBA5551 black pixels with alpha) |
+| 0x200, 0x18 | SAVE_SIZE, SAVE_MAGIC | Save_Read/Save_Write (osEepromLongRead/Write of 0x200 bytes); byte 1 is 0x18 and the XOR checksum starts from 0x18 (Save_Checksum, Save_Pack) |
+| 20, 64000000, 8000 | PASSWORD_BASE, PASSWORD_SCORE_DIVISOR, PASSWORD_HITS_DIVISOR | Password_Encode (base-20 digits from 20^6 and 20^3); sPasswordAlphabet has 20 symbols |
+| 27 | NAME_ALPHABET_SIZE | sNameAlphabet "A..Z." (Results_UpdateNameEntry wraps at 27) |
+| 0.68136f, 3900.0f, 300.0f | CREDITS_SCROLL_SPEED, CREDITS_SCROLL_END, CREDITS_END_WAIT | Credits_Update |
+| 10, 15 | LOGOS_SECRET_MIN_PRESSES, LOGOS_SECRET_MAX_PRESSES | Logos_Update: 10 to 14 START presses on image 2 unlock GAME_CLEAR_NORMAL |
+
+## Notes for the phase that applies these
+
+- **Where the definitions go.** The flag sets and indices cross files (STAGE_FLAG_* is read in 11
+  files, OBJ_FLAG_* in 6, CONT_* everywhere); one header (include/constants.h, included by
+  include/common.h after the libultra headers) avoids duplicates. Libultra's os_cont.h, os_vi.h and
+  gbi.h already come in through ultra64.h.
+- **Corrections to phase-A evidence found while measuring** (for docs/names/a.txt and b.txt):
+  PLAYER_FLAG 0x400000 is set when controller 1 IS present (gController +0x44 is 1 after an
+  error-free read in PadMgr_ThreadEntry), not "no controller"; the comment on the player's input
+  copy in src/41890.c swaps the two button words (+0x1A is the held word gController +0x5E, +0x1C
+  the newly pressed word +0x60: rapid fire ORs 0x8000 into +0x1C on a timer when +0x1A holds A, and
+  the CONTROL PAD option steers from +0x1A); the "MID" speed levels are 0 and 2 (rising and falling).
+- **Fields renamed under me.** Worker d's retyping landed while this was written (src/18EC0.c and
+  src/41890.c now say `obj->flags`, `obj->flags2`, `obj->kind`, `gPlayer.flags`, `gPlayer.ship`,
+  `gPlayer.lives`, `gPlayer.exArmsStock`, the script state's `cmd`, `cmdFlags`, `pc`). The offsets in
+  this document are the stable key; the constants map one to one onto those fields:
+  OBJ_FLAG_* on `flags` (+0x158), OBJ_FLAG2_* on `flags2` (+0x164), OBJ_KIND_* on `kind` (+0x168),
+  PLAYER_FLAG_* on the player's +0xAC, SCRIPT_CMD_NONE and SCRIPT_CMD_FLAG_FIRST_FRAME on `cmd` and
+  `cmdFlags`.
+- **Values with no C reader** (observed only, set by the asset data): STAGE_FLAG 0x20, 0x400,
+  0x2000; STAGE_EVENT 2, 4, 0x20, 0x800-0x8000; PLAYER_FLAG 0x200, 0x400, 0x800, 0x1000 and
+  0x2000-0x10000; the ROUTE_COND bits; most SFX and SEQ ids. A name for a bit only scripts set is
+  still INFERRED from the C that reads it.
+- **Scratch** (work/agent_constants_e/): objkinds_table.txt (all 297 gObjKinds records with their
+  labels), kind_groups.md, script_cmds2.md (the parsed sScriptCmdTable), sfx_calls.txt (every
+  constant sound call), rm.c (the gbi.h decode probe).
