@@ -354,7 +354,6 @@ s32 func_80000F9C(s16, Vec3 *);
 s32 func_80001060(s16, Vec3 *);
 void func_80016634(Vec3 *, Vec3 *, f32, f32, f32);
 s32 func_80024BFC(void *, f32, f32);
-s16 func_800085F8(s16);
 s32 func_80008850(s16);
 s32 func_8001BF70(s16);
 extern Vec3 D_800A13A4;
@@ -379,6 +378,8 @@ extern s32 D_800A94B8;
 extern s32 D_800A94BC;
 extern struct S_D_800A9470 D_800A9470;
 void *memcpy(void *, const void *, u32);
+void func_8001080C();
+s32 func_8003D918(u8, Vec3 *, Vec3 *);
 s32 func_80047338(struct S_29F40_0 *, Vec3 *, s32, s32, s32);
 extern f32 D_800A10FC;
 extern f32 D_800A1114;
@@ -409,7 +410,7 @@ extern u8 D_800A365D;
 extern struct S_D_8009F670 D_8009F670;
 u32 func_80029340(u32 arg0, s32 arg1);
 s32 func_800293C0(s32 *arg0);
-void func_800293C8(s32 *arg0, s32 arg1);
+s32 func_800293C8(s32 *arg0, s32 arg1);
 void func_800293F4(s32 *arg0);
 void func_80029670(s32 arg0);
 void func_80029F00(s32 arg0);
@@ -477,8 +478,8 @@ s32 func_800293C0(s32 *arg0) {
 }
 
 
-void func_800293C8(s32 *arg0, s32 arg1) {
-    *arg0 = func_8003ECB4(arg1);
+s32 func_800293C8(s32 *arg0, s32 arg1) {
+    return *arg0 = func_8003ECB4(arg1);
 }
 
 
@@ -504,7 +505,35 @@ void func_80029420(struct S_29F40_0 *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_80029508.s")
+void func_80029508(struct S_29F40_0 *arg0, struct S_29F40_8 *arg1, u8 arg2) {
+    s16 i;
+    Vec3 v;
+
+    for (i = 0; i < 3; i++) {
+        memcpy(&arg0->unkD0[i + 2], &arg0->unkD0[i + 3], sizeof(struct S_29F40_8));
+    }
+    if (arg0->unk158 & 0x40) {
+        arg1->unk0.x = -arg1->unk0.x;
+    }
+    if (arg1->unkC >= 0.0f) {
+        v.z = arg1->unk0.z + 200.0f;
+        if (arg2) {
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.y = func_80024AD0(&v, arg1->unk0.y);
+            v.x = func_80024A60(&v, arg1->unk0.x);
+        } else {
+            v.x = arg1->unk0.x;
+            v.y = arg1->unk0.y;
+        }
+        arg0->unkD0[5].unk0 = v;
+        arg0->unkD0[5].unkC = arg0->unkD0[4].unkC + arg1->unkC;
+    } else {
+        arg0->unkD0[5].unkC = -2.0f;
+    }
+    arg0->unkD0[6].unk0 = arg0->unkD0[5].unk0;
+    arg0->unkD0[6].unkC = -2.0f;
+}
 
 void func_80029670(s32 arg0) {
 
@@ -1021,9 +1050,45 @@ void func_8002BDC4(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_8002BE14.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_8002BEE8.s")
+void func_8002BEE8(struct S_29F40_0 *arg0) {
+    f32 *buf;
+    Vec3 *pos;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_8002BFFC.s")
+    if (D_800A0C20->unk2E & 1) {
+        D_800A0C20->unk2E &= ~1;
+        buf = (f32 *) func_800293C8(&arg0->unk0, 8);
+        buf[0] = *D_800A0C20->unk0;
+        D_800A0C20->unk0++;
+        buf[1] = *D_800A0C20->unk0;
+        D_800A0C20->unk0++;
+    }
+    buf = (f32 *) arg0->unk0;
+    pos = func_8001A5EC(buf[0]);
+    if (pos != NULL && arg0->unk70.x < buf[1] + pos->x && pos->x - buf[1] < arg0->unk70.x) {
+        func_800293F4(&arg0->unk0);
+        D_800A0C20->unk2C = -1;
+    }
+}
+
+void func_8002BFFC(struct S_29F40_0 *arg0) {
+    f32 *buf;
+    Vec3 *pos;
+
+    if (D_800A0C20->unk2E & 1) {
+        D_800A0C20->unk2E &= ~1;
+        buf = (f32 *) func_800293C8(&arg0->unk0, 8);
+        buf[0] = *D_800A0C20->unk0;
+        D_800A0C20->unk0++;
+        buf[1] = *D_800A0C20->unk0;
+        D_800A0C20->unk0++;
+    }
+    buf = (f32 *) arg0->unk0;
+    pos = func_8001A5EC(buf[0]);
+    if (pos != NULL && arg0->unk70.y < buf[1] + pos->y && pos->y - buf[1] < arg0->unk70.y) {
+        func_800293F4(&arg0->unk0);
+        D_800A0C20->unk2C = -1;
+    }
+}
 
 void func_8002C110(struct S_29F40_0 *arg0) {
     u32 flags;
@@ -2339,7 +2404,27 @@ void func_80033BE0(struct S_29F40_0 *arg0) {
     D_800A0C20->unk2C = -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_80033CB0.s")
+void func_80033CB0(struct S_29F40_0 *arg0) {
+    u8 n;
+    Vec3 a;
+    Vec3 b;
+
+    n = *D_800A0C20->unk0++;
+    a.x = *D_800A0C20->unk0;
+    D_800A0C20->unk0++;
+    a.y = *D_800A0C20->unk0;
+    D_800A0C20->unk0++;
+    a.z = *D_800A0C20->unk0;
+    D_800A0C20->unk0++;
+    b.x = *D_800A0C20->unk0;
+    D_800A0C20->unk0++;
+    b.y = *D_800A0C20->unk0;
+    D_800A0C20->unk0++;
+    b.z = *D_800A0C20->unk0;
+    D_800A0C20->unk0++;
+    func_8003D918(n, &a, &b);
+    D_800A0C20->unk2C = -1;
+}
 
 void func_80033E38(struct S_29F40_0 *arg0) {
     D_800A1484 = *D_800A0C20->unk0;
@@ -2598,7 +2683,10 @@ void func_800356E4(struct S_29F40_0 *arg0) {
 
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_80035780.s")
+void func_80035780(void) {
+    func_8001080C();
+    D_800A0C20->unk2C = -1;
+}
 
 void func_800357B0(struct S_29F40_0 *arg0) {
     f32 x;
@@ -3039,7 +3127,25 @@ void func_80037F1C(struct S_29F40_0 *arg0) {
     D_800A0C20->unk2C = -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_80038020.s")
+void func_80038020(struct S_29F40_0 *arg0) {
+    s8 i;
+    s8 v;
+    struct S_29F40_0 *child;
+
+    i = (u32) *D_800A0C20->unk0++;
+    v = (u32) *D_800A0C20->unk0++;
+    if (arg0->unk1C != NULL) {
+        child = arg0->unk1C->unk20[i];
+        if (child != NULL) {
+            if (v < 0) {
+                child->unk310.unk30 = v;
+                v = -1;
+            }
+            child->unk310.unk2F = v;
+        }
+    }
+    D_800A0C20->unk2C = -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_800381A8.s")
 
@@ -3153,7 +3259,22 @@ void func_8003898C(struct S_29F40_0 *arg0) {
     D_800A0C20->unk2C = -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_80038A50.s")
+void func_80038A50(struct S_29F40_0 *arg0) {
+    u8 **buf;
+
+    if (D_800A0C20->unk2E & 1) {
+        D_800A0C20->unk2E &= ~1;
+        buf = (u8 **) func_800293C8(&arg0->unk0, 4);
+        *buf = (u8 *) func_800293C0(D_800A0C20->unk0++);
+        D_800A0C20->unk20 = *D_800A0C20->unk0;
+        D_800A0C20->unk0++;
+    }
+    buf = (u8 **) arg0->unk0;
+    if ((D_800A0C20->unk20 != -1.0f && (D_800A0C20->unk20 -= 2.0f) < 0.0f) || **buf != 0) {
+        func_800293F4(&arg0->unk0);
+        D_800A0C20->unk2C = -1;
+    }
+}
 
 void func_80038B64(struct S_29F40_0 *arg0) {
     D_80090BF0.unkD524 = (s32 *) func_800293C0(D_800A0C20->unk0++);

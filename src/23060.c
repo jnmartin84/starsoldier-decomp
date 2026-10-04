@@ -126,7 +126,7 @@ extern struct S_D_8009F670 D_8009F670;
 extern struct S_23060_7 D_800A9CA0[];
 extern u8 D_800A0550;
 void func_80023BB0(struct S_23060_0 *, s16, s32);
-void func_80023DBC(struct S_23060_0 *, f32);
+void func_80023DBC(struct S_23060_0 *arg0, f32 arg1);
 f32 __sinf(f32);
 f32 __cosf(f32);
 extern f32 D_80075690;

@@ -1,23 +1,5 @@
 #include "common.h"
 
-struct S_10B20_0 {
-    /* 0x000 */ f32 unk0;
-    /* 0x004 */ f32 unk4;
-    /* 0x008 */ f32 unk8;
-    /* 0x00C */ f32 unkC;
-    /* 0x010 */ f32 unk10;
-    /* 0x014 */ f32 unk14;
-    /* 0x018 */ f32 unk18;
-    /* 0x01C */ f32 unk1C;
-    /* 0x020 */ f32 unk20;
-    /* 0x024 */ char pad24[0xC];
-    /* 0x030 */ f32 unk30;
-    /* 0x034 */ char pad34[0x4];
-    /* 0x038 */ f32 unk38;
-    /* 0x03C */ char pad3C[0x1];
-    /* 0x03D */ u8 unk3D;
-    /* 0x03E */ char pad3E[0x7C2];
-};
 /* The block func_80017D64 allocates (0x14 bytes) for an object with flag 1. */
 struct S_10B20_3 {
     /* 0x000 */ struct S_23060_0 *unk0;
@@ -144,8 +126,8 @@ void func_80017DD8(struct S_10B20_2 *arg0, u16 arg1);
 void func_80017E60(struct S_10B20_2 *arg0);
 s32 func_800406E8(s32, s32);
 extern f32 D_800827A4;
-s32 func_8001D180(s32);
-s32 func_8001D67C(s32);
+void func_8001D180(struct S_10B20_4 *);
+void func_8001D67C(struct S_10B20_4 *);
 void func_80017CF0(s8 arg0);
 extern f32 D_8009F69C;
 s32 func_800536D8(s32 *);
@@ -221,15 +203,7 @@ extern u8 D_7BDDE0[];
 void *func_8003ECB4(s32);
 s32 *func_80053904(u8 *, u8 *);
 void func_80011868(void);
-void func_80012A00(struct S_10B20_0 *arg0);
-void func_80015D50(struct S_10B20_0 *arg0);
-void func_80016228(struct S_10B20_0 *arg0, struct S_10B20_0 *arg1);
-void func_800173D0(s32 arg0, f32 arg1);
-void func_80017488(s32 *arg0);
-void func_800174A8(s32 arg0, f32 arg1);
-void func_80017560(s32 *arg0);
 void func_80017580(f32 arg0, u8 arg1);
-void func_800175CC(f32 *arg0);
 void func_800177DC(f32 arg0, f32 arg1, f32 arg2);
 void func_80017BE4(struct S_10B20_2 *arg0);
 void func_8001820C(void);
@@ -611,17 +585,17 @@ void func_800128D4(Vec3 *arg0, Vec3 *arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5,
 }
 
 
-void func_80012A00(struct S_10B20_0 *arg0) {
-    arg0->unk8 += arg0->unk14;
-    arg0->unkC += arg0->unk18;
-    arg0->unk10 += arg0->unk1C;
-    arg0->unk30 += D_80082774;
-    if (arg0->unk30 > 1.0f) {
-        arg0->unk30 = 1.0f;
+void func_80012A00(struct S_10B20_2 *arg0) {
+    arg0->unk8.x += arg0->unk14.x;
+    arg0->unk8.y += arg0->unk14.y;
+    arg0->unk8.z += arg0->unk14.z;
+    arg0->unk2C.y += D_80082774;
+    if (arg0->unk2C.y > 1.0f) {
+        arg0->unk2C.y = 1.0f;
     }
     arg0->unk38 -= 8.0f;
     if (arg0->unk38 < 0.0f) {
-        func_80017BE4((struct S_10B20_2 *) arg0);
+        func_80017BE4(arg0);
     }
 }
 
@@ -954,7 +928,7 @@ void func_80015CCC(Vec3 *arg0) {
 }
 
 
-void func_80015D50(struct S_10B20_0 *arg0) {
+void func_80015D50(struct S_10B20_2 *arg0) {
     u8 temp_v0;
 
     temp_v0 = arg0->unk3D;
@@ -964,9 +938,9 @@ void func_80015D50(struct S_10B20_0 *arg0) {
         if (arg0->unk38 > 128.0f) {
             arg0->unk38 = 128.0f;
         }
-        arg0->unk20 += D_80082798;
-        if (arg0->unk20 > 1.0f) {
-            arg0->unk20 = 1.0f;
+        arg0->unk20.x += D_80082798;
+        if (arg0->unk20.x > 1.0f) {
+            arg0->unk20.x = 1.0f;
             arg0->unk3D += 1;
             return;
         }
@@ -976,9 +950,9 @@ void func_80015D50(struct S_10B20_0 *arg0) {
         if (arg0->unk38 < 16.0f) {
             arg0->unk38 = 16.0f;
         }
-        arg0->unk20 -= D_8008279C;
-        if (arg0->unk20 <= 0.0f) {
-            func_80017BE4((struct S_10B20_2 *) arg0);
+        arg0->unk20.x -= D_8008279C;
+        if (arg0->unk20.x <= 0.0f) {
+            func_80017BE4(arg0);
         }
         break;
     }
@@ -988,7 +962,7 @@ void func_80015D50(struct S_10B20_0 *arg0) {
 
 
 
-void func_80016228(struct S_10B20_0 *arg0, struct S_10B20_0 *arg1) {
+void func_80016228(Vec3 *arg0, Vec3 *arg1) {
     f32 temp_fv0;
     struct S_10B20_2 *temp_v0;
 
@@ -1001,16 +975,16 @@ void func_80016228(struct S_10B20_0 *arg0, struct S_10B20_0 *arg1) {
         temp_v0->unk8.x = 0.0f;
         temp_v0->unk8.y = 0.0f;
         temp_v0->unk8.z = 0.0f;
-        temp_v0->unk8.x = ((f32) func_800406E8(0, -0x3E8) / 1000.0f) * arg0->unk0;
-        temp_v0->unk8.y = arg0->unk4;
-        temp_v0->unk8.z = (f32) func_800406E8(0, (u32) arg0->unk8 & 0xFFFF) + 200.0f;
+        temp_v0->unk8.x = ((f32) func_800406E8(0, -0x3E8) / 1000.0f) * arg0->x;
+        temp_v0->unk8.y = arg0->y;
+        temp_v0->unk8.z = (f32) func_800406E8(0, (u32) arg0->z & 0xFFFF) + 200.0f;
         temp_fv0 = ((f32) func_800406E8(0, 0xC8) / 1000.0f) + D_800827A4;
         temp_v0->unk20.x = temp_fv0;
         temp_v0->unk20.y = temp_fv0;
         temp_v0->unk20.z = temp_fv0;
-        temp_v0->unk14.x = arg1->unk0;
-        temp_v0->unk14.y = (((f32) func_800406E8(0, 0x7D0) / 1000.0f) + 1.0f) * -arg1->unk4;
-        temp_v0->unk14.z = arg1->unk8;
+        temp_v0->unk14.x = arg1->x;
+        temp_v0->unk14.y = (((f32) func_800406E8(0, 0x7D0) / 1000.0f) + 1.0f) * -arg1->y;
+        temp_v0->unk14.z = arg1->z;
         temp_v0->unk2C.z = (f32) func_800406E8(0, 0x168);
         temp_v0->unk20.x *= 10.0f;
         temp_v0->unk20.y *= 10.0f;
@@ -1092,13 +1066,13 @@ void func_80016E0C(struct S_10B20_2 *arg0) {
 
 
 
-void func_800173D0(s32 arg0, f32 arg1) {
+void func_800173D0(struct S_10B20_4 *arg0, f32 arg1) {
     struct S_10B20_2 *temp_v0;
 
     temp_v0 = func_80017B98();
     if (temp_v0 != NULL) {
         temp_v0->unk3C = 0x17;
-        temp_v0->unk0.i = arg0;
+        temp_v0->unk0.s = arg0;
         temp_v0->unk38 = arg1;
         func_8001D174(arg0);
     }
@@ -1116,19 +1090,19 @@ void func_80017414(struct S_10B20_2 *arg0) {
 }
 
 
-void func_80017488(s32 *arg0) {
-    func_8001D180(*arg0);
+void func_80017488(struct S_10B20_2 *arg0) {
+    func_8001D180(arg0->unk0.s);
 }
 
 
 
-void func_800174A8(s32 arg0, f32 arg1) {
+void func_800174A8(struct S_10B20_4 *arg0, f32 arg1) {
     struct S_10B20_2 *temp_v0;
 
     temp_v0 = func_80017B98();
     if (temp_v0 != NULL) {
         temp_v0->unk3C = 0x18;
-        temp_v0->unk0.i = arg0;
+        temp_v0->unk0.s = arg0;
         temp_v0->unk38 = arg1;
         func_8001D174(arg0);
     }
@@ -1146,8 +1120,8 @@ void func_800174EC(struct S_10B20_2 *arg0) {
 }
 
 
-void func_80017560(s32 *arg0) {
-    func_8001D67C(*arg0);
+void func_80017560(struct S_10B20_2 *arg0) {
+    func_8001D67C(arg0->unk0.s);
 }
 
 
@@ -1165,11 +1139,11 @@ void func_80017580(f32 arg0, u8 arg1) {
 }
 
 
-void func_800175CC(f32 *arg0) {
-    if (*arg0 != -1.0f) {
-        *arg0 = *arg0 - 2.0f;
-        if (*arg0 < 0.0f) {
-            func_80017BE4((struct S_10B20_2 *) arg0);
+void func_800175CC(struct S_10B20_2 *arg0) {
+    if (arg0->unk0.f != -1.0f) {
+        arg0->unk0.f = arg0->unk0.f - 2.0f;
+        if (arg0->unk0.f < 0.0f) {
+            func_80017BE4(arg0);
         }
     }
 }
