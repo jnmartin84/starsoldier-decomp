@@ -181,7 +181,7 @@ segments:
       - [0x5BDB0, c, libultra/audio/synthesizer]
       - [0x5C490, c, libultra/os/sendmesg]
       - [0x5C5E0, c, libultra/libc/string]
-      - [0x5C680, asm, 5C680]
+      - [0x5C680, c, libultra/gu/us2dex]
       - [0x5C800, c, libultra/io/contreaddata]
       - [0x5C9E0, c, libultra/io/contquery]
       - [0x5CA90, c, libultra/os/seteventmesg]
@@ -189,9 +189,10 @@ segments:
       - [0x5CE40, c, libultra/io/contsetch]
       - [0x5CEB0, c, libultra/io/conteepprobe]
       - [0x5CF20, c, libultra/libc/sprintf]
-      - [0x5CFA0, asm, 5CFA0]
+      - [0x5CFA0, c, libultra/io/motor]
       - [0x5D370, c, libultra/io/pfsisplug]
-      - [0x5D6B0, asm, 5D6B0]
+      - [0x5D6B0, c, libultra/io/pfsinitpak]
+      - [0x5D8A0, asm, 5D8A0]
       - [0x5D8D0, asm, 5D8D0]
       - [0x5D980, asm, 5D980]
       - [0x5DA00, c, libultra/io/conteeplongread]
@@ -212,9 +213,11 @@ segments:
       - [0x5E800, c, libultra/io/viswapbuf]
       - [0x5E850, c, libultra/io/sptaskyielded]
       - [0x5E8D0, c, libultra/os/getcurrfaultthread]
-      - [0x5E8E0, asm, 5E8E0]
+      - [0x5E8E0, c, libultra/io/vimgr]
       - [0x5EBF0, c, libultra/io/visetevent]
       - [0x5EC60, asm, 5EC60]
+      - [0x5ED00, c, libultra/io/pimgr]
+      - [0x5EEF0, asm, 5EEF0]
       - [0x5EF70, c, libultra/io/pidma]
       - [0x5F080, asm, 5F080]
       - [0x5F090, asm, 5F090]
@@ -247,17 +250,19 @@ segments:
       - [0x64660, c, libultra/audio/auxbus]
       - [0x64770, c, libultra/audio/save]
       - [0x64830, c, libultra/io/siacs]
-      - [0x648F0, asm, 648F0]
+      - [0x648F0, c, libultra/io/sirawdma]
       - [0x649A0, c, libultra/os/settimer]
-      - [0x64A80, asm, 64A80]
+      - [0x64A80, c, libultra/io/conteepwrite]
       - [0x64E50, c, libultra/libc/xprintf]
-      - [0x65B10, asm, 65B10]
-      - [0x65C80, asm, 65C80]
-      - [0x65D00, asm, 65D00]
-      - [0x65F30, asm, 65F30]
-      - [0x66160, asm, 66160]
+      - [0x65B10, c, libultra/io/crc]
+      - [0x65C80, c, libultra/io/pfsselectbank]
+      - [0x65D00, c, libultra/io/contramread]
+      - [0x65F30, c, libultra/io/pfsgetstatus]
+      - [0x66160, c, libultra/io/contpfs]
       - [0x66CE0, asm, 66CE0]
-      - [0x66FF0, asm, 66FF0]
+      - [0x66FF0, c, libultra/io/pfschecker]
+      - [0x67990, c, libultra/io/conteepread]
+      - [0x67BE0, asm, 67BE0]
       - [0x67BF0, c, libultra/os/timerintr]
       - [0x67FF0, c, libultra/io/vi]
       - [0x68130, c, libultra/io/spsetstat]
@@ -267,7 +272,7 @@ segments:
       - [0x68240, c, libultra/io/spgetstat]
       - [0x68250, c, libultra/os/getthreadpri]
       - [0x68270, c, libultra/io/vigetcurrcontext]
-      - [0x68280, asm, 68280]
+      - [0x68280, c, libultra/io/viswapcontext]
       - [0x68580, c, libultra/io/piacs]
       - [0x68640, c, libultra/io/pirawdma]
       - [0x68720, c, libultra/io/epirawdma]
@@ -288,7 +293,7 @@ segments:
       - [0x69F40, c, libultra/audio/reverb]
       - [0x6AB90, c, libultra/libc/xlitob]
       - [0x6AE30, c, libultra/libc/xldtob]
-      - [0x6B8F0, asm, 6B8F0]
+      - [0x6B8F0, c, libultra/io/contramwrite]
       - [0x6BB40, asm, 6BB40]
       - [0x6BC60, asm, 6BC60]
       - [0x6BC70, c, libultra/os/resetglobalintmask]
@@ -297,7 +302,7 @@ segments:
       - [0x6C000, c, libultra/os/setglobalintmask]
       - [0x6C050, c, libultra/os/yieldthread]
       - [0x6C0A0, c, libultra/io/si]
-      - [0x6C0D0, asm, 6C0D0]
+      - [0x6C0D0, c, libultra/io/leodiskinit]
       - [0x6C170, c, libultra/libc/ldiv]
       - [0x6C300, textbin, rspboot_text]
       - [0x6C3D0, textbin, aspMain_text]
@@ -318,6 +323,8 @@ segments:
       - [0x81560, .data, libultra/io/aisetnextbuf]
       - [0x81570, .data, libultra/io/controller]
       - [0x81580, data, data_81580]
+      - [0x82700, .data, libultra/io/vimgr]
+      - [0x82720, .data, libultra/io/pimgr]
       - [0x82750, .data, libultra/os/initialize]
       - [0x82770, .data, libultra/os/thread]
       - [0x82790, data, data_82790]
@@ -325,7 +332,8 @@ segments:
       - [0x82940, .data, libultra/audio/env]
       - [0x82A80, .data, libultra/io/siacs]
       - [0x82A90, .data, libultra/libc/xprintf]
-      - [0x82AE0, data, data_82AE0]
+      - [0x82AE0, .data, libultra/io/contramread]
+      - [0x82AF0, .data, libultra/io/contpfs]
       - [0x82B00, .data, libultra/os/timerintr]
       - [0x82B10, .data, libultra/io/vi]
       - [0x82B80, .data, libultra/io/piacs]
@@ -390,18 +398,21 @@ segments:
       - { type: bss, vram: 0x80089CC0, name: bss_80089CC0 }
       - { type: .bss, vram: 0x800C17D0, name: libultra/os/seteventmesg }
       - { type: .bss, vram: 0x800C1850, name: libultra/io/controller }
-      - { type: bss, vram: 0x800C18E0, name: bss_800C18E0 }
+      - { type: .bss, vram: 0x800C18E0, name: libultra/io/motor }
       - { type: .bss, vram: 0x800C19E0, name: libultra/io/pfsisplug }
       - { type: .bss, vram: 0x800C1A20, name: libultra/io/sptask }
-      - { type: bss, vram: 0x800C1A60, name: bss_800C1A60 }
+      - { type: .bss, vram: 0x800C1A60, name: libultra/io/vimgr }
+      - { type: .bss, vram: 0x800C2C80, name: libultra/io/pimgr }
       - { type: .bss, vram: 0x800C3F40, name: libultra/os/initialize }
       - { type: .bss, vram: 0x800C3F50, name: libultra/io/siacs }
-      - { type: bss, vram: 0x800C3F70, name: bss_800C3F70 }
+      - { type: .bss, vram: 0x800C3F70, name: libultra/io/contpfs }
+      - { type: .bss, vram: 0x800C4070, name: libultra/io/conteepread }
       - { type: .bss, vram: 0x800C40B0, name: libultra/os/timerintr }
       - { type: .bss, vram: 0x800C40F0, name: libultra/io/piacs }
       - { type: bss, vram: 0x800C4110, name: bss_800C4110 }
       - { type: .bss, vram: 0x800C42C0, name: libultra/io/leointerrupt }
-      - { type: bss, vram: 0x800C52C0, name: bss_800C52C0 }
+      - { type: .bss, vram: 0x800C52C0, name: libultra/io/leodiskinit }
+      - { type: bss, vram: 0x800C5340, name: bss_800C5340 }
 
   - name: assets
     type: bin
