@@ -300,7 +300,7 @@ void func_800182C0(struct S_18EC0_0 *arg0, u8 arg1);
 void func_80018310(u8 arg0, s32 arg1, u8 arg2, u8 arg3, f32 arg4);
 s32 func_800183BC(struct S_18EC0_0 *arg0, f32 arg1);
 void func_800184A4(struct S_18EC0_0 *arg0);
-void func_800185B8(struct S_18EC0_0 *arg0, s8 arg1, s8 arg2, s8 arg3);
+void func_800185B8(struct S_18EC0_0 *arg0, u8 arg1, u8 arg2, u8 arg3);
 void func_800185D4(struct S_18EC0_0 *arg0, struct S_18EC0_1 *arg1);
 struct S_18EC0_0 *func_80018634(void);
 void func_8001867C(struct S_18EC0_0 *arg0);

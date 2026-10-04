@@ -1750,7 +1750,17 @@ void func_8002E534(struct S_29F40_0 *arg0) {
     D_800A0C20->unk2C = -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_8002E674.s")
+void func_8002E674(struct S_29F40_0 *arg0) {
+    u8 a;
+    u8 b;
+    u8 c;
+
+    a = *D_800A0C20->unk0++;
+    b = *D_800A0C20->unk0++;
+    c = *D_800A0C20->unk0++;
+    func_800185B8(&arg0->unk344[3], a, b, c);
+    D_800A0C20->unk2C = -1;
+}
 
 void func_8002E88C(struct S_29F40_0 *arg0) {
     s8 n;

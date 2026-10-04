@@ -321,7 +321,7 @@ extern s16 D_800A950A;
 void func_80022DEC(struct S_23060_0 *, s16);
 extern s16 D_8009F860;
 extern s16 D_80070308[];
-void func_800185B8(struct S_18EC0_0 *arg0, s8 arg1, s8 arg2, s8 arg3);
+void func_800185B8(struct S_18EC0_0 *arg0, u8 arg1, u8 arg2, u8 arg3);
 void func_800185D4(struct S_18EC0_0 *arg0, struct S_18EC0_1 *arg1);
 s32 func_8001A454(void);
 void func_8001A478(void);
@@ -396,7 +396,7 @@ void func_800184A4(struct S_18EC0_0 *arg0) {
 }
 
 
-void func_800185B8(struct S_18EC0_0 *arg0, s8 arg1, s8 arg2, s8 arg3) {
+void func_800185B8(struct S_18EC0_0 *arg0, u8 arg1, u8 arg2, u8 arg3) {
     ((struct S_18EC0_7 *)arg0)->unk0 = arg1;
     ((struct S_18EC0_7 *)arg0)->unk1 = arg2;
     ((struct S_18EC0_7 *)arg0)->unk2 = arg3;
