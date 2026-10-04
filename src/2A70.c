@@ -90,7 +90,7 @@ struct S_D_80088D70 {
     /* 0x000 */ f32 unk0;
     /* 0x004 */ f32 unk4;
     /* 0x008 */ f32 unk8;
-    /* 0x00C */ char padC[0x2];
+    /* 0x00C */ s16 unkC;
     /* 0x00E */ s8 unkE;
     /* 0x00F */ char padF[0x1];
 };

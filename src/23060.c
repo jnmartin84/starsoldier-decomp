@@ -1,4 +1,5 @@
 #include "common.h"
+#include <PR/gs2dex.h>
 
 struct S_D_800A0528 {
     /* 0x000 */ f32 unk0;                           /* inferred */
@@ -53,8 +54,16 @@ struct S_D_8009F670 {
     /* 0x004 */ struct S_D_8009F674 *unk4;
     /* 0x008 */ char pad8[0xC0];
     /* 0x0C8 */ f32 unkC8[4][4];
-    /* 0x108 */ char pad108[0x7C];
+    /* 0x108 */ char pad108[0x70];
+    /* 0x178 */ s16 unk178;
+    /* 0x17A */ s16 unk17A;
+    /* 0x17C */ char pad17C[0x8];
     /* 0x184 */ s8 unk184;
+    /* 0x185 */ char pad185[0xB];
+    /* 0x190 */ void *unk190;
+    /* 0x194 */ char pad194[0x4];
+    /* 0x198 */ uObjBg unk198;
+    /* 0x1C0 */ uObjTxtr unk1C0;
 };
 /* (12 bytes; D_800A9CA0 holds rows of five) */
 struct S_23060_7 {
@@ -80,10 +89,32 @@ struct S_23060_9 {
 };
 /* A state block (func_80025D04 advances an angle at 0x8 and a step counter at 0x11). */
 struct S_D_800A0540 {
-    /* 0x00 */ char pad0[0x8];
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
     /* 0x08 */ f32 unk8;
-    /* 0x0C */ char padC[0x5];
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ u8 unk10;
     /* 0x11 */ u8 unk11;
+    /* 0x12 */ u8 unk12;
+    /* 0x13 */ char pad13[0x1];
+    /* 0x14 */ u32 unk14;
+    /* 0x18 */ s16 unk18;
+    /* 0x1A */ s8 unk1A;
+};
+/* The stage state (src/4FFE0.c); only the fields used here. */
+struct S_D_800A94B0 {
+    /* 0x00 */ char pad0[0x50];
+    /* 0x50 */ s16 unk50;
+    /* 0x52 */ char pad52[0x17];
+    /* 0x69 */ s8 unk69;
+};
+/* The player (src/41890.c); only the score fields used here. */
+struct S_D_800A3580 {
+    /* 0x000 */ char pad0[0x14C];
+    /* 0x14C */ s32 unk14C;
+    /* 0x150 */ s16 unk150;
+    /* 0x152 */ char pad152[0x2];
+    /* 0x154 */ s8 unk154;
 };
 /* A pose table entry (8 bytes): the offset of its keys and their count. */
 struct S_23060_11 {
@@ -174,6 +205,13 @@ extern u16 D_80089A30;
 extern struct S_D_800A0554 D_800A0554;
 extern s8 D_800A055E;
 extern s8 D_800A055F;
+extern struct S_D_800A94B0 D_800A94B0;
+extern struct S_D_800A3580 D_800A3580;
+extern u32 D_8007FFA4[];
+extern s8 D_800A9E84[3];
+extern u8 D_7888B0[];
+extern u8 D_78DD70[];
+void func_8005BA80(uObjBg *);
 extern f32 D_80082F60; /* 1.01f */
 extern u16 D_800AB920;
 s32 func_80024E00(void);
