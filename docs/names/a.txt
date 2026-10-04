@@ -519,3 +519,5 @@ func_8003A610 ScriptCmd_ResetScreenEffects  # MEASURED: command 290: fade mode 0
 # src/1050.c: D_80087FD8 + 0x6E8 is an animation player (the title ship) that commands 153, 154 and 283 drive with their selector.
 
 # Status: all nine files done (names, locals and parameters, trycc OK on each).
+# Phase B correction (main window): sCutsceneShip, defined in src/1050.c (worker c's list), is also read by src/29F40.c
+sCutsceneShip gCutsceneShip  # MEASURED: read by src/29F40.c as well as src/1050.c

@@ -3,7 +3,7 @@
 void Script_Start(ScriptState *script, s32 addr, s32 base);
 s32 Obj_Destroy();
 extern ExplosionSoundRow D_800702BC[];
-extern CutsceneShip sCutsceneShip;
+extern CutsceneShip gCutsceneShip;
 void *File_LoadCompressed(s32, s32);
 void *memcpy(void *, const void *, u32);
 void Effect_SpawnDelayedShot();
@@ -2526,11 +2526,11 @@ void ScriptCmd_SetAnimPose(Obj *obj) {
     frame = *sCurScript->pc;
     sCurScript->pc++;
     if (selector != 0) {
-        sCutsceneShip.anims[0].frame = frame;
-        sCutsceneShip.anims[0].anim = anim;
-        sCutsceneShip.anims[0].speed = 0.0f;
-        AnimPlayer_Update(&sCutsceneShip.anims[0].model);
-        sCutsceneShip.anims[0].anim = -1;
+        gCutsceneShip.anims[0].frame = frame;
+        gCutsceneShip.anims[0].anim = anim;
+        gCutsceneShip.anims[0].speed = 0.0f;
+        AnimPlayer_Update(&gCutsceneShip.anims[0].model);
+        gCutsceneShip.anims[0].anim = -1;
     } else {
         obj->anim.frame = frame;
         obj->anim.anim = anim;
@@ -2557,10 +2557,10 @@ void ScriptCmd_PlayAnim(Obj *obj) {
     speed = *sCurScript->pc;
     sCurScript->pc++;
     if (selector != 0) {
-        sCutsceneShip.anims[0].frame = frame;
-        sCutsceneShip.anims[0].endFrame = b;
-        sCutsceneShip.anims[0].speed = speed;
-        sCutsceneShip.anims[0].anim = anim;
+        gCutsceneShip.anims[0].frame = frame;
+        gCutsceneShip.anims[0].endFrame = b;
+        gCutsceneShip.anims[0].speed = speed;
+        gCutsceneShip.anims[0].anim = anim;
     } else {
         obj->anim.frame = frame;
         obj->anim.endFrame = b;
@@ -4477,10 +4477,10 @@ void ScriptCmd_PlayAnimByDifficulty(Obj *obj) {
         speed = speedHard;
     }
     if (selector) {
-        sCutsceneShip.anims[0].frame = frame;
-        sCutsceneShip.anims[0].endFrame = y;
-        sCutsceneShip.anims[0].speed = speed;
-        sCutsceneShip.anims[0].anim = anim;
+        gCutsceneShip.anims[0].frame = frame;
+        gCutsceneShip.anims[0].endFrame = y;
+        gCutsceneShip.anims[0].speed = speed;
+        gCutsceneShip.anims[0].anim = anim;
     } else {
         obj->anim.frame = frame;
         obj->anim.endFrame = y;

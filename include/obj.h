@@ -124,7 +124,7 @@ typedef struct ScriptState {
 } ScriptState; /* size = 0x34 */
 
 /* A script object (0x350 bytes): the pool's 64 (gObjPool.objects), the course's own object
- * (gCourse.obj) and the title ships (sCutsceneShip.objects). */
+ * (gCourse.obj) and the title ships (gCutsceneShip.objects). */
 typedef struct Obj {
     /* 0x000 */ void *scratch;            /* Script_AllocScratch: multi-frame commands' arguments */
     /* 0x004 */ u8 *file;                 /* the loaded definition file: the base of 24-bit script addresses */
@@ -284,7 +284,7 @@ typedef struct CutsceneShipScript {
     /* 0x8 */ s32 script[2];
 } CutsceneShipScript; /* size = 0x10 */
 
-/* The cut-scene ships (0x710 bytes, sCutsceneShip): the course file, a matrix, the script
+/* The cut-scene ships (0x710 bytes, gCutsceneShip): the course file, a matrix, the script
  * number, two script objects and their animation players (each ship is a course script that
  * drives the player's position, started by the camera scenes). */
 typedef struct CutsceneShip {
