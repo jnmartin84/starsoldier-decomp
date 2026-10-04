@@ -240,7 +240,6 @@ extern s8 D_800ABC1C;
 extern struct S_D_8009F670 D_8009F670;
 extern struct S_D_800A94B0 D_800A94B0;
 s32 func_8001C268();
-s32 func_8001E670();
 s32 func_80027C00();
 s32 func_80042BC0();
 void func_80050E6C(void);

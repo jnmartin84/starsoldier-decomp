@@ -749,7 +749,40 @@ void func_80023EA4(struct S_23060_0 *arg0, struct S_23060_8 *arg1, f32 arg2, f32
     func_80023DBC(arg0, ratio);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80023F98.s")
+void func_80023F98(struct S_23060_0 *arg0, struct S_23060_8 *arg1, f32 arg2) {
+    struct S_23060_10 *keys;
+    struct S_23060_10 *key;
+    s16 i;
+    f32 t0;
+    f32 v0;
+    f32 t1;
+    f32 value;
+
+    keys = (struct S_23060_10 *) (arg0->unk20 + (arg1->unk10 & 0xFFFFFF));
+    if (arg2 < arg1->unk4) {
+        func_800239A4(arg0, arg1->unkC, 0.0f);
+        return;
+    }
+    for (i = 0; i < arg1->unkE; i++) {
+        if (arg2 <= keys[i].unk0) {
+            break;
+        }
+    }
+    if (i >= arg1->unkE) {
+        func_800239A4(arg0, arg1->unkC, keys[arg1->unkE - 1].unk4);
+        return;
+    }
+    key = (struct S_23060_10 *) ((u8 *) keys + i * sizeof(struct S_23060_10));
+    t1 = key->unk0;
+    if (arg2 == t1) {
+        value = key->unk4;
+    } else {
+        t0 = key[-1].unk0;
+        v0 = key[-1].unk4;
+        value = (arg2 - t0) * ((key->unk4 - v0) / (t1 - t0)) + v0;
+    }
+    func_800239A4(arg0, arg1->unkC, value);
+}
 
 void func_800240B0(struct S_23060_2 *arg0) {
     struct S_23060_13 *anim;

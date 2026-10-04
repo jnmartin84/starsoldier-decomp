@@ -131,7 +131,8 @@ struct S_D_80088D6C {
     /* 0x01A */ s16 unk1A;
     /* 0x01C */ u8 unk1C;
     /* 0x01D */ u8 unk1D;
-    /* 0x01E */ char pad1E[0x2];
+    /* 0x01E */ u8 unk1E;
+    /* 0x01F */ u8 unk1F;
     /* 0x020 */ s16 unk20;
     /* 0x022 */ s16 unk22;
     /* 0x024 */ s16 unk24;
@@ -153,7 +154,7 @@ struct S_D_80088D6C {
     /* 0x04E */ s16 unk4E;
     /* 0x050 */ s16 unk50;
     /* 0x052 */ char pad52[0x1];
-    /* 0x053 */ u8 unk53;
+    /* 0x053 */ s8 unk53;
 };                                                  /* size = 0x54 */
 /* The sound bank header D_80088D68 points to: an offset table (offsets from the header). */
 struct S_D_80088D68 {
@@ -236,6 +237,7 @@ void func_80002AC4(void);
 void func_800069A4(void);
 s32 func_80005138(struct S_2A70_3 *arg0);
 f32 __sinf(f32);
+void func_800075B0(struct S_D_80088D44 *arg0, struct S_D_80088D6C *arg1);
 s32 func_80004C28(void);
 extern struct S_D_80088D48 *D_80088D48;
 extern s8 D_80088D9E;

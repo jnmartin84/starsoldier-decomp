@@ -63,6 +63,7 @@ void func_8001DE5C(void);
 void func_8001E354(void);
 void func_8001E39C(void);
 void func_8001E3C4(void);
+u16 func_8001DC60(u16);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001C460.s")
 
@@ -268,7 +269,81 @@ void func_8001E440(u8 *str, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001E670.s")
+void func_8001E670(void) {
+    s16 i;
+    s16 n;
+    u8 *p;
+
+    D_8009E4C8.unk4 += D_8009E4C8.unk5;
+    if (D_8009E4C8.unk4 >= 12) {
+        D_8009E4C8.unk4 -= 12;
+        p = &D_8009E4C8.unk9[D_8009E4C8.unk0];
+        switch (*p) {
+        case 0:
+            n = 0;
+            break;
+        case 10:
+        case 32:
+            n = 1;
+            break;
+        case 9:
+            n = 5;
+            break;
+        default:
+            n = 2;
+            break;
+        }
+        for (i = 0; i < n; i++) {
+            *p = 0;
+            p++;
+            D_8009E4C8.unk0++;
+            func_8001E3E4(&p, &D_8009E4C8.unk0);
+        }
+        p = &D_8009E4C8.unk9[D_8009E4C8.unk0];
+        if (*p == 9) {
+            *p = 0;
+            p++;
+            D_8009E4C8.unk0++;
+            func_8001E3E4(&p, &D_8009E4C8.unk0);
+            D_8009E4C8.unk5 = *p;
+            *p = 0;
+            p++;
+            D_8009E4C8.unk0++;
+            func_8001E3E4(&p, &D_8009E4C8.unk0);
+            D_8009E4C8.unk6 = *p;
+            *p = 0;
+            p++;
+            D_8009E4C8.unk0++;
+            func_8001E3E4(&p, &D_8009E4C8.unk0);
+            D_8009E4C8.unk7 = *p;
+            *p = 0;
+            p++;
+            D_8009E4C8.unk0++;
+            func_8001E3E4(&p, &D_8009E4C8.unk0);
+            D_8009E4C8.unk8 = *p;
+            *p = 0;
+            p++;
+            D_8009E4C8.unk0++;
+            func_8001E3E4(&p, &D_8009E4C8.unk0);
+        }
+        p = &D_8009E4C8.unk9[D_8009E4C8.unk0];
+        if (*p == 10) {
+            *p = 0;
+            p++;
+            D_8009E4C8.unk0++;
+            func_8001E3E4(&p, &D_8009E4C8.unk0);
+        }
+        if (D_8009E4C8.unk9[D_8009E4C8.unk0] == 0) {
+            D_8009E4C8.unk5 = 0;
+            if (D_8009E4C8.unk0 == D_8009E4C8.unk2) {
+                D_8009E4C8.unk2 += 0x15;
+                if (D_8009E4C8.unk2 >= 0x800) {
+                    D_8009E4C8.unk2 -= 0x800;
+                }
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001E92C.s")
 
