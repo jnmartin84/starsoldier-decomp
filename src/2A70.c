@@ -1602,7 +1602,64 @@ void func_80006748(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_800067A8.s")
+void func_800067A8(s16 arg0, s8 arg1) {
+    s32 i;
+    s32 slot;
+
+    if (D_8006F494 == 0) {
+        return;
+    }
+    {
+        struct S_D_80088D90 *e;
+        struct S_D_80088D44 *h;
+
+        if (D_80088D44[arg0].unk8 & 0x20) {
+            return;
+        }
+        if (D_80088D9C <= 0 || D_80088D9D < 2) {
+            return;
+        }
+        if (D_80088D94 == 0.0f || D_80088D98 == 0.0f) {
+            return;
+        }
+        if (arg0 != 0 || D_8006F414 < 2) {
+            for (i = 0; i < D_8006F494; i++) {
+                e = &D_80088D90[i];
+                if (e->unk0 >= 0 && e->unk2 == arg0) {
+                    slot = i;
+                    break;
+                }
+            }
+            if (arg1 == 0) {
+                if (i < D_8006F494) {
+                    D_80088D90[slot].unk0 = -1;
+                }
+                return;
+            }
+            if (i == D_8006F494) {
+                slot = D_80088D9E++;
+            }
+        } else {
+            if (arg1 == 0) {
+                return;
+            }
+            slot = D_80088D9E++;
+        }
+        if (D_80088D9E >= D_8006F494) {
+            D_80088D9E = 0;
+        }
+        h = arg0 + D_80088D44;
+        e = &D_80088D90[slot];
+        e->unk0 = h->unk14;
+        e->unk2 = arg0;
+        e->unk4 = h->unk22;
+        e->unk5 = h->unk23;
+        e->unk6 = h->unk25;
+        e->unk7 = arg1;
+        e->unk8 = D_80088D9C;
+        e->unk9 = D_80088D9D;
+    }
+}
 
 void func_800069A4(void) {
     s32 i;
