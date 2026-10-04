@@ -35,8 +35,8 @@ struct S_D_800899D0 {
     /* 0x07C */ u8 unk7C;
     /* 0x07D */ s8 unk7D;
     /* 0x07E */ s8 unk7E;
-    /* 0x07F */ char pad7F[0x781];
-};                                                  /* size = 0x800 */
+    /* 0x07F */ char pad7F[0x1];
+};
 /* The S2DEX background (uObjBg layout) and palette load (uObjTxtrTLUT layout). */
 struct S_E6C0_4 {
     /* 0x00 */ u16 imageX;
@@ -96,7 +96,6 @@ void func_8005BA80(struct S_E6C0_4 *);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 /* The stick direction for each quadrant. */
-extern u16 D_8006F588[4];
 extern OSContPad D_800899FC;
 extern s8 D_800899FE;
 extern s8 D_800899FF;
@@ -104,7 +103,6 @@ extern s8 D_80089A15;
 extern s8 D_80089A16;
 extern u16 D_80089A2E;
 /* The button for each repeat counter. */
-extern u16 D_8006F560[14];
 u16 func_8000DE74(s8 x, s8 y);
 struct S_D_8009E4B0 {
     /* 0x0 */ char pad0[0x8];
@@ -129,23 +127,36 @@ extern s8 D_800A951D;
 void func_8000E3F4(void);
 extern u8 D_800899EE;
 extern u8 D_80089A00;
-extern struct S_530E0_0 D_800898B0;
 extern OSMesgQueue D_800899B4;
 extern u8 D_800A9C87;
-/* The handlers for the requests in D_800899D0.unk74. */
-extern void (*D_8006F57C[3])(void);
 void func_8000DAC0(void *arg0);
-extern OSThread D_80089700;
 extern void *D_800899E8;
 extern OSContStatus D_800899EC;
 extern s32 D_80089A14;
 extern u8 D_80089A4B;
 extern s32 D_800C07B0;
-extern struct S_D_800899D0 D_800899D0;
 extern s32 D_8009F800;
 void func_8000DD68(void);
 void func_8000E298(s32 arg0);
 void func_8000E3C8(void);
+
+/* The scheduler client of src/530E0.c (its message queue at 0x104 is D_800899B4). */
+struct S_530E0_0 {
+    /* 0x000 */ struct S_530E0_0 *unk0;
+    /* 0x004 */ OSMesg unk4;
+    /* 0x008 */ OSMesg unk8[0x3F];
+    /* 0x104 */ OSMesgQueue unk104;
+    /* 0x11C */ u8 unk11C;
+    /* 0x11D */ u8 unk11D;
+    /* 0x11E */ u8 unk11E;
+};
+u16 D_8006F560[14] = { 0x8000, 0x4000, 0x20, 0x10, 0x2000, 0x1000, 0x800, 0x200, 0x100, 0x400, 0x8, 0x2, 0x1, 0x4 };
+/* The handlers for the requests in D_800899D0.unk74. */
+void (*D_8006F57C[3])(void) = { func_8000FE8C, func_8000FDB0, func_8000F75C };
+u16 D_8006F588[4] = { 0x800, 0x100, 0x400, 0x200 };
+OSThread D_80089700;
+struct S_530E0_0 D_800898B0;
+struct S_D_800899D0 D_800899D0;
 
 void func_8000DAC0(void *arg0) {
     s16 i;

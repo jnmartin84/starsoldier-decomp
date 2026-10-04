@@ -48,21 +48,3 @@ glabel D_800886C0
 
 glabel D_800886D4
     /* 800886D4 */ .space 0x1C
-
-glabel D_800886F0
-    /* 800886F0 */ .space 0x02
-
-glabel D_800886F2
-    /* 800886F2 */ .space 0x36
-
-glabel D_80088728
-    /* 80088728 */ .space 0x90
-
-glabel D_800887B8
-    /* 800887B8 */ .space 0x18
-
-glabel D_800887D0
-    /* 800887D0 */ .space 0x18
-
-glabel D_800887E8
-    /* 800887E8 */ .space 0x08

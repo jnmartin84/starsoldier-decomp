@@ -1,6 +1,5 @@
 #include "common.h"
 
-extern OSThread D_80088F00;
 struct S_D_800A9A20 {
     /* 0x000 */ char pad0[0x267];
     /* 0x267 */ u8 unk267;
@@ -11,13 +10,11 @@ struct S_A640_2 {
 };
 extern struct S_D_800A9A20 D_800A9A20;
 extern OSMesgQueue D_80088ECC;
-extern OSMesgQueue D_800890B0;
 /* The audio manager's command lists and frame infos. */
 struct S_D_80088EE8 {
     /* 0x0 */ Acmd *unk0[2];
     /* 0x8 */ struct S_A640_3 *unk8[3];
 };
-extern struct S_D_80088EE8 D_80088EE8;
 /* A scheduler task (src/530E0.c's S_D_800A9C60). */
 struct S_A640_4 {
     /* 0x00 */ void *unk0;
@@ -34,17 +31,10 @@ struct S_A640_3 {
     /* 0x06 */ char pad6[0x2];
     /* 0x08 */ struct S_A640_4 unk8;
 };
-extern s32 D_80089158;
-extern u32 D_8008915C;
-extern u32 D_80089164;
-extern u32 D_80089168;
 extern u8 D_8006B700[];
 extern u8 D_8006B7D0[];
 extern u8 D_8006B7D0_end[];
 extern u8 D_80087150[];
-extern u32 D_80089148;
-extern u32 D_8008916C;
-extern ALGlobals D_800890E8;
 s32 func_8000A0BC(struct S_A640_3 *arg0, struct S_A640_3 *arg1);
 
 /* The audio manager configuration func_80009DE4 takes. */
@@ -54,14 +44,9 @@ struct S_A640_1 {
     /* 0x18 */ s32 unk18;
     /* 0x1C */ s32 unk1C;
 };
-extern OSThread D_80088F00;
-extern s32 D_80088DC0;
-extern struct S_530E0_0 D_80088DC8;
 extern u8 D_800BE7B0[];
-extern u32 D_8008916C;
 void func_80009F4C(void *arg0);
 
-extern ALGlobals D_800890E8;
 /* The audio statistics (flag bits at 0, maxima at 4, 8 and 0xC). Fields, not an array: a
  * chained zero assignment re-reads each field (func_80009A40). */
 struct S_D_80088DB0 {
@@ -70,8 +55,6 @@ struct S_D_80088DB0 {
     /* 0x8 */ u32 unk8;
     /* 0xC */ u32 unkC;
 };
-extern struct S_D_80088DB0 D_80088DB0;
-extern ALHeap *D_80089138;
 /* An audio DMA buffer (0x14 bytes): list links, the ROM address it holds, the frame it was
  * last used in, and the buffer. */
 struct S_A640_5 {
@@ -85,12 +68,6 @@ struct S_D_80089140 {
     /* 0x0 */ struct S_A640_5 *unk0;
     /* 0x4 */ struct S_A640_5 *unk4;
 };
-extern struct S_D_80089140 D_80089140;
-extern u32 D_8008914C;
-extern u16 D_80089150;
-extern s32 D_80089154;
-extern OSIoMesg D_80089170[];
-extern OSMesgQueue D_80089620;
 s32 func_8000A2CC(s32 addr, s32 len, void *state);
 void func_80009E70(void);
 s32 *func_80009ECC(void);
@@ -104,9 +81,41 @@ struct S_A640_6 {
     /* 0x0C */ u32 unkC;
     /* 0x10 */ u32 unk10;
 };
-extern u32 D_80089160;
-extern OSMesg D_800890C8[];
-extern OSMesg D_80089638[];
+
+/* The scheduler client of src/530E0.c (its message queue at 0x104 is D_80088ECC). */
+struct S_530E0_0 {
+    /* 0x000 */ struct S_530E0_0 *unk0;
+    /* 0x004 */ OSMesg unk4;
+    /* 0x008 */ OSMesg unk8[0x3F];
+    /* 0x104 */ OSMesgQueue unk104;
+    /* 0x11C */ u8 unk11C;
+    /* 0x11D */ u8 unk11D;
+    /* 0x11E */ u8 unk11E;
+};
+struct S_D_80088DB0 D_80088DB0;
+s32 D_80088DC0;
+struct S_530E0_0 D_80088DC8;
+struct S_D_80088EE8 D_80088EE8;
+OSThread D_80088F00;
+OSMesgQueue D_800890B0;
+OSMesg D_800890C8[8];
+ALGlobals D_800890E8;
+s32 D_80089134; /* no code names it */
+ALHeap *D_80089138;
+struct S_D_80089140 D_80089140;
+u32 D_80089148;
+u32 D_8008914C;
+u16 D_80089150;
+s32 D_80089154;
+s32 D_80089158;
+u32 D_8008915C;
+u32 D_80089160;
+u32 D_80089164;
+u32 D_80089168;
+u32 D_8008916C;
+OSIoMesg D_80089170[50];
+OSMesgQueue D_80089620;
+OSMesg D_80089638[50];
 
 s32 func_80009A40(ALSynConfig *c, struct S_A640_6 *amc) {
     s32 i;

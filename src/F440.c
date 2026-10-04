@@ -15,8 +15,6 @@ extern u8 D_7159B0[];
 extern u8 D_71A790[];
 extern u8 D_714610[];
 extern u8 D_7159B0_end[];
-extern struct S_F440_1 D_8006F590[];
-extern struct S_F440_1 D_8006F674[];
 extern u8 D_800769D6;
 /* A line of centred or placed text: x (-1 centres it), the gap to the next line, the colour
  * and the text. */
@@ -50,12 +48,52 @@ extern struct S_D_8009F670 D_8009F670;
 void func_80020808(u8, u8);
 void func_8000F158(void);
 
+/* The two staff-roll pages: x (-1 centres), gap, colour, text; a NULL text ends a page. */
+struct S_F440_1 D_8006F590[19] = {
+    { -1, 8, 255, 255, 255, "STAR SOLDIER" },
+    { -1, 8, 255, 255, 255, "VANISHING EARTH" },
+    { -1, 16, 255, 255, 255, "PROJECT STAFF" },
+    { 20, 8, 255, 255, 255, "EXECUTIVE PRODUCER" },
+    { 160, 12, 255, 255, 255, "YUJI KUDO" },
+    { 20, 8, 255, 255, 255, "PRODUCER" },
+    { 160, 12, 255, 255, 255, "TOSHIYUKI TAKAHASHI" },
+    { 20, 8, 255, 255, 255, "SUPERVISER" },
+    { 160, 12, 255, 255, 255, "SHINICHI NAKAMOTO" },
+    { 20, 8, 255, 255, 255, "PRODUCT MANAGER" },
+    { 160, 12, 255, 255, 255, "ATSUSHI IKEDA" },
+    { 20, 8, 255, 255, 255, "DIRECTOR" },
+    { 160, 8, 255, 255, 255, "KAZUO TSUBOTA" },
+    { 160, 12, 255, 255, 255, "MITSURU NAKAMURA" },
+    { 20, 8, 255, 255, 255, "DESIGN DIRECTOR" },
+    { 160, 12, 255, 255, 255, "YUTAKA SATO" },
+    { 20, 8, 255, 255, 255, "SOUND DIRECTOR" },
+    { 160, 12, 255, 255, 255, "OSAMU NARITA" },
+    { 0, 0, 0, 0, 0, NULL },
+};
+struct S_F440_1 D_8006F674[18] = {
+    { -1, 8, 255, 255, 255, "STAR SOLDIER" },
+    { -1, 8, 255, 255, 255, "VANISHING EARTH" },
+    { -1, 16, 255, 255, 255, "PROJECT STAFF" },
+    { 20, 8, 255, 255, 255, "PLANNER" },
+    { 160, 12, 255, 255, 255, "MITSURU NAKAMURA" },
+    { 20, 8, 255, 255, 255, "DESIGNER" },
+    { 160, 8, 255, 255, 255, "HIDEKI SOMA" },
+    { 160, 8, 255, 255, 255, "HIROYUKI KIMOTO" },
+    { 160, 12, 255, 255, 255, "KEISUKE KASAHARA" },
+    { 20, 8, 255, 255, 255, "MUSIC" },
+    { 160, 12, 255, 255, 255, "ICHIRO SHIMAKURA" },
+    { 20, 8, 255, 255, 255, "SOUND EFFECT" },
+    { 160, 12, 255, 255, 255, "OSAMU NARITA" },
+    { 20, 8, 255, 255, 255, "PROGRAMMER" },
+    { 160, 8, 255, 255, 255, "KAZUO TSUBOTA" },
+    { 160, 16, 255, 255, 255, "MAYUMI MURATA" },
+    { 160, 16, 255, 255, 255, "AND HUDSON ALL STAFF" },
+    { 0, 0, 0, 0, 0, NULL },
+};
+
 void func_8000E840(struct S_F440_1 *line, s16 y) {
     s16 x;
 
-    /* an empty string literal the original left in a discarded expression: IDO still emits it,
-       first in the unit's .rodata (MEASURED: the ROM's zero word at 0x800826B0) */
-    "";
     func_8001C564();
     while (line->text != NULL) {
         x = line->x;

@@ -46,11 +46,6 @@ struct S_D_8009F670 {
     /* 0x000 */ char pad0[0xC8];
     /* 0x0C8 */ f32 unkC8[4][4];
 };
-extern struct S_1850_0 D_800886F0[13];
-extern struct S_1850_2 D_80088728[9];
-extern struct S_1850_3 D_800887B8[4];
-extern struct S_1850_4 D_800887D0[2];
-extern s16 D_800887E8[3];
 extern struct S_D_8009F670 D_8009F670;
 extern struct S_D_800ABC00 D_800ABC00;
 extern u8 D_9F130[];
@@ -67,6 +62,12 @@ void func_800015F4(void);
 void func_80001964(void);
 extern s8 D_800ABC1A;
 void func_80001D14(void);
+
+struct S_1850_0 D_800886F0[13];
+struct S_1850_2 D_80088728[9];
+struct S_1850_3 D_800887B8[4];
+struct S_1850_4 D_800887D0[2];
+s16 D_800887E8[3];
 
 u8 func_80000C50(u8 arg0) {
     struct S_2A70_1 sp18;

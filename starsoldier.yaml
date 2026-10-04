@@ -311,7 +311,11 @@ segments:
       - [0x6E620, textbin, gspS2DEX_text]
       - [0x6FE10, data, data_6FE10]
       - [0x6FFB0, .data, 2A70]
-      - [0x700A0, data, data_700A0]
+      - [0x700A0, .data, B230]
+      - [0x70130, data, data_70130]
+      - [0x70160, .data, E6C0]
+      - [0x70190, .data, F440]
+      - [0x70350, .data, 10B20]
       - [0x70E10, .data, 18EC0]
       - [0x70F80, data, data_70F80]
       - [0x78550, .data, 41380]
@@ -347,11 +351,10 @@ segments:
       - [0x82BC0, data, data_82BC0]
       - [0x82CB0, .rodata, 1850]
       - [0x82CD0, .rodata, 2A70]
-      - [0x82EC0, rodata, rodata_82EC0]
+      - [0x82EC0, .rodata, B230]
       - [0x83020, rodata, rodata_B6B0]
       - [0x83050, .rodata, E6C0]
-      - [0x83090, rodata, rodata_83090]
-      - [0x832B0, .rodata, F440]
+      - [0x83090, .rodata, F440]
       - [0x83300, .rodata, 10B20]
       - [0x833C0, .rodata, 18EC0]
       - [0x83490, rodata, rodata_83490]
@@ -402,10 +405,13 @@ segments:
       - [0x88010, rodatabin, gspF3DLX_NoN_data]
       - [0x88810, rodatabin, gspS2DEX_data]
       - { type: bss, vram: 0x80087FD0, name: bss_80087FD0 }
+      - { type: .bss, vram: 0x800886F0, name: 1850 }
       - { type: .bss, vram: 0x800887F0, name: 2A70 }
-      - { type: bss, vram: 0x80088DB0, name: bss_80088DB0 }
+      - { type: .bss, vram: 0x80088DB0, name: A640 }
+      - { type: .bss, vram: 0x80089700, name: E6C0 }
       - { type: .bss, vram: 0x80089A50, name: 10110 }
-      - { type: bss, vram: 0x80089CC0, name: bss_80089CC0 }
+      - { type: .bss, vram: 0x80089CC0, name: 10B20 }
+      - { type: bss, vram: 0x80090BF0, name: bss_80090BF0 }
       - { type: .bss, vram: 0x800A0540, name: 23060 }
       - { type: bss, vram: 0x800A0560, name: bss_800A0560 }
       - { type: .bss, vram: 0x800C17D0, name: libultra/os/seteventmesg }

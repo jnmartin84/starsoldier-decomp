@@ -320,11 +320,11 @@ SECTIONS
         build/src/B6B0.o(.data);
         build/src/D750.o(.data);
         build/src/DF80.o(.data);
+        build/asm/data/data_70130.data.o(.data);
         build/src/E6C0.o(.data);
         build/src/F440.o(.data);
         build/src/10110.o(.data);
         build/src/10B20.o(.data);
-        build/asm/data/data_700A0.data.o(.data);
         build/src/18EC0.o(.data);
         build/src/1C530.o(.data);
         build/src/1CB70.o(.data);
@@ -569,10 +569,8 @@ SECTIONS
         build/src/B6B0.o(.rodata);
         build/src/D750.o(.rodata);
         build/src/DF80.o(.rodata);
-        build/asm/data/rodata_82EC0.rodata.o(.rodata);
         build/asm/data/rodata_B6B0.rodata.o(.rodata);
         build/src/E6C0.o(.rodata);
-        build/asm/data/rodata_83090.rodata.o(.rodata);
         build/src/F440.o(.rodata);
         build/src/10110.o(.rodata);
         build/src/10B20.o(.rodata);
@@ -825,8 +823,8 @@ SECTIONS
         FILL(0x00000000);
         main_BSS_START = .;
         build/src/1050.o(.bss);
-        build/src/1850.o(.bss);
         build/asm/data/bss_80087FD0.bss.o(.bss);
+        build/src/1850.o(.bss);
         build/src/2A70.o(.bss);
         build/src/A640.o(.bss);
         build/src/B230.o(.bss);
@@ -835,7 +833,6 @@ SECTIONS
         build/src/DF80.o(.bss);
         build/src/E6C0.o(.bss);
         build/src/F440.o(.bss);
-        build/asm/data/bss_80088DB0.bss.o(.bss);
         build/src/10110.o(.bss);
         build/src/10B20.o(.bss);
         build/src/18EC0.o(.bss);
@@ -843,7 +840,7 @@ SECTIONS
         build/src/1CB70.o(.bss);
         build/src/1D060.o(.bss);
         build/src/1FCA0.o(.bss);
-        build/asm/data/bss_80089CC0.bss.o(.bss);
+        build/asm/data/bss_80090BF0.bss.o(.bss);
         build/src/23060.o(.bss);
         build/src/26A20.o(.bss);
         build/src/29030.o(.bss);

@@ -39,12 +39,26 @@ extern u16 D_80089A46;
 void func_8001CBEC(s16, s16, char *, s32);
 void func_8000A630(struct S_B230_1 *arg0);
 void func_8000A848(void);
-extern struct S_B230_1 D_8006F4A0[];
 extern u8 D_800A364C;
 extern struct S_D_800A94B0 D_800A94B0;
 extern struct S_D_800ABC28 D_800ABC28;
 void func_8000A794(void);
 void func_8000A828(void);
+
+struct S_B230_1 D_8006F4A0[12] = {
+    { 1100, { "PRODUCER       ", " T.TAKAHASHI   " } },
+    { 1420, { "SUPERVISER     ", " S.NAKAMOTO    " } },
+    { 1740, { "PRODUCT MANAGER", " A.IKEDA       " } },
+    { 2060, { "PLANNER        ", " M.NAKAMURA    " } },
+    { 2380, { "DESIGNER       ", " H.SOMA        " } },
+    { 2700, { "DESIGNER       ", " H.KIMOTO      " } },
+    { 3020, { "DESIGNER       ", " K.KASAHARA    " } },
+    { 3340, { "MUSIC          ", " I.SHIMAKURA   " } },
+    { 3660, { "SOUND EFFECT   ", " O.NARITA      " } },
+    { 3980, { "PROGRAMMER     ", " M.MURATA      " } },
+    { 4300, { "PROGRAMMER     ", " K.TSUBOTA     " } },
+    { -1, { NULL, NULL } },
+};
 
 void func_8000A630(struct S_B230_1 *arg0) {
     char **s;
