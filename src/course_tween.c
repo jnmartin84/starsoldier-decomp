@@ -3,7 +3,7 @@
 void CourseTween_UpdateHeadingZ(CourseTween *tween);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-/* The handlers src/3B280.c calls for each course object kind. */
+/* The handlers src/course.c calls for each course object kind. */
 void (*gCourseTweenHandlers[COURSE_TWEEN_COUNT + 1])(CourseTween *) = {
     CourseTween_UpdateSpeed,
     CourseTween_UpdateScroll,

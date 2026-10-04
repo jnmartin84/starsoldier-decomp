@@ -3,7 +3,7 @@
 
 #include <ultra64.h>
 
-/* A 3-float vector. The vector library (src/56BE0.c to src/58140.c) takes pointers to this
+/* A 3-float vector. The vector library (src/math_mtxf_identity.c to src/math_sin_deg.c) takes pointers to this
  * struct: with f32 * indexing, IDO put the operands of its dot product and add-scaled product
  * in the other order (MEASURED 2026-10-03, work/probe/t3b.c, t5b.c). */
 typedef struct Vec3 {
@@ -46,6 +46,6 @@ typedef struct PerspParams {
 } PerspParams; /* size = 0x14 */
 
 /* Globals. */
-extern s32 gMathCosSign; /* src/58140.c */
+extern s32 gMathCosSign; /* src/math_sin_deg.c */
 
 #endif

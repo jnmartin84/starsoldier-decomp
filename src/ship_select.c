@@ -13,7 +13,7 @@ char *gOptionHelpTexts[20] = {
 };
 char gNowSavingText[12] = "NOW SAVING";
 char gNoControllerText[28] = "\202m\202\217\201@\202b\202\217\202\216\202\224\202\222\202\217\202\214\202\214\202\205\202\222";
-/* The text boxes (src/1D060.c's layout); src/F440.c draws entry 18. */
+/* The text boxes (src/text.c's layout); src/staff_roll.c draws entry 18. */
 TextBox gTextBoxes[32] = {
     { "\\AD2098-10-JUL\n\\REALISTIC SIMULATION\n\\SPACE IN ABRAHAM-2", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
     { "\\AD2098-12-JUL\n\\MARINE PLANT\n\\IN THE PACIFIC OCEAN\n\\OF EARTH", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },

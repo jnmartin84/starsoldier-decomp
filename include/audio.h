@@ -5,7 +5,7 @@
 #include "vec.h"
 #include "sched.h"
 
-/* The audio manager (src/A640.c) and the sound layer (src/2A70.c). Sound and music ids are in
+/* The audio manager (src/audio_mgr.c) and the sound layer (src/audio.c). Sound and music ids are in
  * sfx.h. */
 
 /* SfxHandle.flags. */
@@ -314,7 +314,7 @@ typedef struct SfxEcho {
     /* 0xA */ char padA[0x2];
 } SfxEcho; /* size = 0xC */
 
-/* The sound helpers of src/1850.c. */
+/* The sound helpers of src/sound.c. */
 typedef struct SoundCooldown {
     /* 0x0 */ s16 soundId;
     /* 0x2 */ s16 frames;
@@ -343,7 +343,7 @@ typedef struct PanningSound {
     /* 0xA */ s16 handle;
 } PanningSound; /* size = 0xC */
 
-/* The audio manager (src/A640.c). */
+/* The audio manager (src/audio_mgr.c). */
 
 /* An audio frame (0x60 bytes allocated): its sample buffer and the scheduler task that
  * renders it. */
@@ -382,6 +382,6 @@ typedef struct AudioBuffers {
 } AudioBuffers; /* size = 0x14 */
 
 /* Globals. */
-extern u8 gAudioMono; /* src/2A70.c */
+extern u8 gAudioMono; /* src/audio.c */
 
 #endif

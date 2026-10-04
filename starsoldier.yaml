@@ -76,68 +76,68 @@ segments:
     subalign: 4
     bss_size: 0x3D370
     subsegments:
-      - [0x1050, c, 1050]
-      - [0x1850, c, 1850]
-      - [0x2A70, c, 2A70]
-      - [0xA640, c, A640]
-      - [0xB230, c, B230]
-      - [0xB6B0, c, B6B0]
-      - [0xD750, c, D750]
-      - [0xDF80, c, DF80]
-      - [0xE6C0, c, E6C0]
-      - [0xF440, c, F440]
-      - [0x10110, c, 10110]
-      - [0x10B20, c, 10B20]
-      - [0x18EC0, c, 18EC0]
-      - [0x1C530, c, 1C530]
-      - [0x1CB70, c, 1CB70]
-      - [0x1D060, c, 1D060]
-      - [0x1FCA0, c, 1FCA0]
-      - [0x205C0, c, 205C0]
-      - [0x23060, c, 23060]
-      - [0x25990, c, 25990]
-      - [0x26A20, c, 26A20]
-      - [0x28A20, c, 28A20]
-      - [0x29030, c, 29030]
-      - [0x29F40, c, 29F40]
-      - [0x3B280, c, 3B280]
-      - [0x3C010, c, 3C010]
-      - [0x3D010, c, 3D010]
-      - [0x3F880, c, 3F880]
-      - [0x3FBA0, c, 3FBA0]
-      - [0x41080, c, 41080]
-      - [0x41380, c, 41380]
-      - [0x41890, c, 41890]
-      - [0x44310, c, 44310]
-      - [0x445B0, c, 445B0]
-      - [0x45860, c, 45860]
-      - [0x483C0, c, 483C0]
-      - [0x4EFD0, c, 4EFD0]
-      - [0x4FFE0, c, 4FFE0]
-      - [0x530E0, c, 530E0]
-      - [0x53FD0, c, 53FD0]
-      - [0x547E0, c, 547E0]
-      - [0x55920, c, 55920]
-      - [0x56810, c, 56810]
-      - [0x56A20, c, 56A20]
-      - [0x56AD0, c, 56AD0]
-      - [0x56BE0, c, 56BE0]
-      - [0x56DA0, c, 56DA0]
-      - [0x56DD0, c, 56DD0]
-      - [0x56E50, c, 56E50]
-      - [0x56E60, c, 56E60]
-      - [0x56EA0, c, 56EA0]
-      - [0x571D0, c, 571D0]
-      - [0x573B0, c, 573B0]
-      - [0x57760, c, 57760]
-      - [0x579D0, c, 579D0]
-      - [0x57AC0, c, 57AC0]
-      - [0x57AF0, c, 57AF0]
-      - [0x57CA0, c, 57CA0]
-      - [0x57CF0, c, 57CF0]
-      - [0x57D30, c, 57D30]
-      - [0x57D70, c, 57D70]
-      - [0x58140, c, 58140]
+      - [0x1050, c, cutscene_ship]
+      - [0x1850, c, sound]
+      - [0x2A70, c, audio]
+      - [0xA640, c, audio_mgr]
+      - [0xB230, c, opening]
+      - [0xB6B0, c, obj_task]
+      - [0xD750, c, spline]
+      - [0xDF80, c, logos]
+      - [0xE6C0, c, pad_mgr]
+      - [0xF440, c, staff_roll]
+      - [0x10110, c, rumble_save]
+      - [0x10B20, c, effect]
+      - [0x18EC0, c, obj]
+      - [0x1C530, c, spawn_list]
+      - [0x1CB70, c, camera_scene]
+      - [0x1D060, c, text]
+      - [0x1FCA0, c, perf_meter]
+      - [0x205C0, c, gfx]
+      - [0x23060, c, model]
+      - [0x25990, c, results]
+      - [0x26A20, c, collision]
+      - [0x28A20, c, hint_screen]
+      - [0x29030, c, model_viewer]
+      - [0x29F40, c, script]
+      - [0x3B280, c, course]
+      - [0x3C010, c, course_tween]
+      - [0x3D010, c, course_layers]
+      - [0x3F880, c, heap]
+      - [0x3FBA0, c, ship_select]
+      - [0x41080, c, rand]
+      - [0x41380, c, debug_select]
+      - [0x41890, c, player]
+      - [0x44310, c, player_shots]
+      - [0x445B0, c, options]
+      - [0x45860, c, entity]
+      - [0x483C0, c, entity_kinds]
+      - [0x4EFD0, c, credits]
+      - [0x4FFE0, c, stage]
+      - [0x530E0, c, sched]
+      - [0x53FD0, c, file]
+      - [0x547E0, c, title]
+      - [0x55920, c, game]
+      - [0x56810, c, boot]
+      - [0x56A20, c, synsetpan]
+      - [0x56AD0, c, synstartvoiceparam]
+      - [0x56BE0, c, math_mtxf_identity]
+      - [0x56DA0, c, math_vec3_length]
+      - [0x56DD0, c, math_vec3_normalize]
+      - [0x56E50, c, math_sqrtf]
+      - [0x56E60, c, math_vec3_dist_sq]
+      - [0x56EA0, c, math_atan2]
+      - [0x571D0, c, math_mtxf_transform_point]
+      - [0x573B0, c, math_lookat_hilite_f]
+      - [0x57760, c, math_lookat_reflect_f]
+      - [0x579D0, c, math_perspective]
+      - [0x57AC0, c, math_vec3_length_sq]
+      - [0x57AF0, c, math_lookat_reflect_axes_f]
+      - [0x57CA0, c, math_vec3_add_scaled]
+      - [0x57CF0, c, math_vec3_scale]
+      - [0x57D30, c, math_vec3_dot]
+      - [0x57D70, c, math_sincos_deg]
+      - [0x58140, c, math_sin_deg]
       - [0x583B0, c, libultra/gu/cosf]
       - [0x58520, c, libultra/os/createmesgqueue]
       - [0x58550, c, libultra/audio/heapinit]
@@ -314,43 +314,43 @@ segments:
       - [0x6C3D0, textbin, aspMain_text]
       - [0x6D1F0, textbin, gspF3DLX_NoN_text]
       - [0x6E620, textbin, gspS2DEX_text]
-      - [0x6FE10, .data, 1050]
-      - [0x6FFB0, .data, 2A70]
-      - [0x700A0, .data, B230]
-      - [0x70130, .data, B6B0]
-      - [0x70160, .data, E6C0]
-      - [0x70190, .data, F440]
-      - [0x70350, .data, 10B20]
-      - [0x70E10, .data, 18EC0]
-      - [0x70F80, .data, 1C530]
-      - [0x74290, .data, 1CB70]
-      - [0x75BC0, .data, 1D060]
-      - [0x75CD0, .data, 205C0]
-      - [0x76290, .data, 23060]
-      - [0x762A0, .data, 25990]
-      - [0x762C0, .data, 26A20]
-      - [0x762D0, .data, 28A20]
-      - [0x763C0, .data, 29030]
-      - [0x76710, .data, 29F40]
-      - [0x771F0, .data, 3C010]
-      - [0x77240, .data, 3D010]
-      - [0x77310, .data, 3FBA0]
-      - [0x78540, .data, 41080]
-      - [0x78550, .data, 41380]
-      - [0x7CFE0, .data, 41890]
-      - [0x7D1A0, .data, 44310]
-      - [0x7E1B0, .data, 445B0]
-      - [0x7E770, .data, 45860]
-      - [0x7F130, .data, 483C0]
-      - [0x7F500, .data, 4EFD0]
-      - [0x800B0, .data, 800B0]
-      - [0x80BC0, .data, 530E0]
-      - [0x80BE0, .data, 53FD0]
-      - [0x80DF0, .data, 547E0]
-      - [0x80E50, .data, 55920]
-      - [0x81230, .data, 56810]
-      - [0x81240, .data, 56EA0]
-      - [0x813D0, .data, 58140]
+      - [0x6FE10, .data, cutscene_ship]
+      - [0x6FFB0, .data, audio]
+      - [0x700A0, .data, opening]
+      - [0x70130, .data, obj_task]
+      - [0x70160, .data, pad_mgr]
+      - [0x70190, .data, staff_roll]
+      - [0x70350, .data, effect]
+      - [0x70E10, .data, obj]
+      - [0x70F80, .data, spawn_list]
+      - [0x74290, .data, camera_scene]
+      - [0x75BC0, .data, text]
+      - [0x75CD0, .data, gfx]
+      - [0x76290, .data, model]
+      - [0x762A0, .data, results]
+      - [0x762C0, .data, collision]
+      - [0x762D0, .data, hint_screen]
+      - [0x763C0, .data, model_viewer]
+      - [0x76710, .data, script]
+      - [0x771F0, .data, course_tween]
+      - [0x77240, .data, course_layers]
+      - [0x77310, .data, ship_select]
+      - [0x78540, .data, rand]
+      - [0x78550, .data, debug_select]
+      - [0x7CFE0, .data, player]
+      - [0x7D1A0, .data, player_shots]
+      - [0x7E1B0, .data, options]
+      - [0x7E770, .data, entity]
+      - [0x7F130, .data, entity_kinds]
+      - [0x7F500, .data, credits]
+      - [0x800B0, .data, stage_data]
+      - [0x80BC0, .data, sched]
+      - [0x80BE0, .data, file]
+      - [0x80DF0, .data, title]
+      - [0x80E50, .data, game]
+      - [0x81230, .data, boot]
+      - [0x81240, .data, math_atan2]
+      - [0x813D0, .data, math_sin_deg]
       - [0x81540, .data, libultra/gu/random]
       - [0x81550, .data, libultra/audio/sl]
       - [0x81560, .data, libultra/io/aisetnextbuf]
@@ -374,42 +374,42 @@ segments:
       - [0x82BC0, .data, libultra/vimodes/vimodepallan1]
       - [0x82C10, .data, libultra/vimodes/vimodempallan1]
       - [0x82C60, .data, libultra/vimodes/vimodentsclan1]
-      - [0x82CB0, .rodata, 1850]
-      - [0x82CD0, .rodata, 2A70]
-      - [0x82EC0, .rodata, B230]
-      - [0x83020, .rodata, B6B0]
-      - [0x83050, .rodata, E6C0]
-      - [0x83090, .rodata, F440]
-      - [0x83300, .rodata, 10B20]
-      - [0x833C0, .rodata, 18EC0]
-      - [0x83490, .rodata, 1C530]
-      - [0x83940, .rodata, 1CB70]
-      - [0x83950, .rodata, 1D060]
-      - [0x83B00, .rodata, 1FCA0]
-      - [0x83B10, .rodata, 205C0]
-      - [0x83B60, .rodata, 23060]
-      - [0x83B90, .rodata, 25990]
-      - [0x83C40, .rodata, 26A20]
-      - [0x83D70, .rodata, 28A20]
-      - [0x83D80, .rodata, 29030]
-      - [0x84030, .rodata, 3B280]
-      - [0x84040, .rodata, 3D010]
-      - [0x84050, .rodata, 3FBA0]
-      - [0x84900, .rodata, 41380]
-      - [0x85740, .rodata, 41890]
-      - [0x857F0, .rodata, 445B0]
-      - [0x85AB0, .rodata, 45860]
-      - [0x85AC0, .rodata, 483C0]
-      - [0x85B40, .rodata, 4EFD0]
-      - [0x868A0, .rodata, 800B0]
-      - [0x86960, .rodata, 4FFE0]
-      - [0x86C80, .rodata, 530E0]
-      - [0x86CA0, .rodata, 53FD0]
-      - [0x86CF0, .rodata, 547E0]
-      - [0x86D80, .rodata, 55920]
-      - [0x873F0, .rodata, 56EA0]
-      - [0x87430, .rodata, 573B0]
-      - [0x87440, .rodata, 58140]
+      - [0x82CB0, .rodata, sound]
+      - [0x82CD0, .rodata, audio]
+      - [0x82EC0, .rodata, opening]
+      - [0x83020, .rodata, obj_task]
+      - [0x83050, .rodata, pad_mgr]
+      - [0x83090, .rodata, staff_roll]
+      - [0x83300, .rodata, effect]
+      - [0x833C0, .rodata, obj]
+      - [0x83490, .rodata, spawn_list]
+      - [0x83940, .rodata, camera_scene]
+      - [0x83950, .rodata, text]
+      - [0x83B00, .rodata, perf_meter]
+      - [0x83B10, .rodata, gfx]
+      - [0x83B60, .rodata, model]
+      - [0x83B90, .rodata, results]
+      - [0x83C40, .rodata, collision]
+      - [0x83D70, .rodata, hint_screen]
+      - [0x83D80, .rodata, model_viewer]
+      - [0x84030, .rodata, course]
+      - [0x84040, .rodata, course_layers]
+      - [0x84050, .rodata, ship_select]
+      - [0x84900, .rodata, debug_select]
+      - [0x85740, .rodata, player]
+      - [0x857F0, .rodata, options]
+      - [0x85AB0, .rodata, entity]
+      - [0x85AC0, .rodata, entity_kinds]
+      - [0x85B40, .rodata, credits]
+      - [0x868A0, .rodata, stage_data]
+      - [0x86960, .rodata, stage]
+      - [0x86C80, .rodata, sched]
+      - [0x86CA0, .rodata, file]
+      - [0x86CF0, .rodata, title]
+      - [0x86D80, .rodata, game]
+      - [0x873F0, .rodata, math_atan2]
+      - [0x87430, .rodata, math_lookat_hilite_f]
+      - [0x87440, .rodata, math_sin_deg]
       - [0x87450, .rodata, libultra/gu/cosf]
       - [0x874A0, .rodata, libultra/audio/csplayer]
       - [0x876E0, .rodata, libultra/audio/cseq]
@@ -433,39 +433,39 @@ segments:
       - [0x87D50, rodatabin, aspMain_data]
       - [0x88010, rodatabin, gspF3DLX_NoN_data]
       - [0x88810, rodatabin, gspS2DEX_data]
-      - { type: .bss, vram: 0x80087FD0, name: 1050 }
-      - { type: .bss, vram: 0x800886F0, name: 1850 }
-      - { type: .bss, vram: 0x800887F0, name: 2A70 }
-      - { type: .bss, vram: 0x80088DB0, name: A640 }
-      - { type: .bss, vram: 0x80089700, name: E6C0 }
-      - { type: .bss, vram: 0x80089A50, name: 10110 }
-      - { type: .bss, vram: 0x80089CC0, name: 10B20 }
-      - { type: .bss, vram: 0x80090BF0, name: 18EC0 }
-      - { type: .bss, vram: 0x8009E130, name: 1C530 }
-      - { type: .bss, vram: 0x8009E410, name: 1CB70 }
-      - { type: .bss, vram: 0x8009E430, name: 1D060 }
-      - { type: .bss, vram: 0x8009ECE0, name: 1FCA0 }
-      - { type: .bss, vram: 0x8009F670, name: 205C0 }
-      - { type: .bss, vram: 0x8009F860, name: 23060 }
-      - { type: .bss, vram: 0x800A0540, name: 25990 }
-      - { type: .bss, vram: 0x800A0560, name: 26A20 }
-      - { type: .bss, vram: 0x800A0BD0, name: 29030 }
-      - { type: .bss, vram: 0x800A0C20, name: 29F40 }
-      - { type: .bss, vram: 0x800A0C30, name: 3B280 }
-      - { type: .bss, vram: 0x800A1770, name: 3F880 }
-      - { type: .bss, vram: 0x800A17A0, name: 3FBA0 }
-      - { type: .bss, vram: 0x800A1810, name: 41080 }
-      - { type: .bss, vram: 0x800A3570, name: 41380 }
-      - { type: .bss, vram: 0x800A3580, name: 41890 }
-      - { type: .bss, vram: 0x800A37F0, name: 445B0 }
-      - { type: .bss, vram: 0x800A38E0, name: 45860 }
-      - { type: .bss, vram: 0x800A94B0, name: 4FFE0 }
-      - { type: .bss, vram: 0x800A9870, name: 530E0 }
-      - { type: .bss, vram: 0x800A9CA0, name: 53FD0 }
-      - { type: .bss, vram: 0x800AB920, name: 547E0 }
-      - { type: .bss, vram: 0x800AB930, name: 55920 }
-      - { type: .bss, vram: 0x800ABC50, name: 56810 }
-      - { type: .bss, vram: 0x800C17C0, name: 58140 }
+      - { type: .bss, vram: 0x80087FD0, name: cutscene_ship }
+      - { type: .bss, vram: 0x800886F0, name: sound }
+      - { type: .bss, vram: 0x800887F0, name: audio }
+      - { type: .bss, vram: 0x80088DB0, name: audio_mgr }
+      - { type: .bss, vram: 0x80089700, name: pad_mgr }
+      - { type: .bss, vram: 0x80089A50, name: rumble_save }
+      - { type: .bss, vram: 0x80089CC0, name: effect }
+      - { type: .bss, vram: 0x80090BF0, name: obj }
+      - { type: .bss, vram: 0x8009E130, name: spawn_list }
+      - { type: .bss, vram: 0x8009E410, name: camera_scene }
+      - { type: .bss, vram: 0x8009E430, name: text }
+      - { type: .bss, vram: 0x8009ECE0, name: perf_meter }
+      - { type: .bss, vram: 0x8009F670, name: gfx }
+      - { type: .bss, vram: 0x8009F860, name: model }
+      - { type: .bss, vram: 0x800A0540, name: results }
+      - { type: .bss, vram: 0x800A0560, name: collision }
+      - { type: .bss, vram: 0x800A0BD0, name: model_viewer }
+      - { type: .bss, vram: 0x800A0C20, name: script }
+      - { type: .bss, vram: 0x800A0C30, name: course }
+      - { type: .bss, vram: 0x800A1770, name: heap }
+      - { type: .bss, vram: 0x800A17A0, name: ship_select }
+      - { type: .bss, vram: 0x800A1810, name: rand }
+      - { type: .bss, vram: 0x800A3570, name: debug_select }
+      - { type: .bss, vram: 0x800A3580, name: player }
+      - { type: .bss, vram: 0x800A37F0, name: options }
+      - { type: .bss, vram: 0x800A38E0, name: entity }
+      - { type: .bss, vram: 0x800A94B0, name: stage }
+      - { type: .bss, vram: 0x800A9870, name: sched }
+      - { type: .bss, vram: 0x800A9CA0, name: file }
+      - { type: .bss, vram: 0x800AB920, name: title }
+      - { type: .bss, vram: 0x800AB930, name: game }
+      - { type: .bss, vram: 0x800ABC50, name: boot }
+      - { type: .bss, vram: 0x800C17C0, name: math_sin_deg }
       - { type: .bss, vram: 0x800C17D0, name: libultra/os/seteventmesg }
       - { type: .bss, vram: 0x800C1850, name: libultra/io/controller }
       - { type: .bss, vram: 0x800C18E0, name: libultra/io/motor }

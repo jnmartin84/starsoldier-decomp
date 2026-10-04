@@ -39,7 +39,7 @@ ObjDef sKind27ObjectDef = { 0, 0, 1, (void *) 0xA91780, (void *) 0xA92FC0, 0x010
 /* Two scale curves for Spline_EvalFloatKeys: value and time pairs, ended by a time of -2. */
 f32 sLaserScaleCurve[12] = { 0.1f, -1.0f, 0.1f, 0.0f, 0.1f, 20.0f, 1.5f, 40.0f, 1.0f, 60.0f, 1.0f, -2.0f };
 f32 sBurstScaleCurve[10] = { 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 10.0f, 1.0f, 30.0f, 1.0f, -2.0f };
-/* The entity kinds' handlers (src/45860.c calls them): one table per phase. */
+/* The entity kinds' handlers (src/entity.c calls them): one table per phase. */
 void (*gEntityInitFuncs[ENTITY_KIND_COUNT])(Entity *) = {
     Entity_InitKind00,
     Entity_InitKind01,

@@ -3,8 +3,8 @@
 
 #include <ultra64.h>
 
-/* The heap (src/3F880.c), the random generators (src/41080.c), the file cache (src/53FD0.c)
- * and the crash screen (src/55920.c). */
+/* The heap (src/heap.c), the random generators (src/rand.c), the file cache (src/file.c)
+ * and the crash screen (src/game.c). */
 
 /* Game_FatalError's code (it blacks the screen forever). */
 #define FATAL_ERROR_DISPLAY_LIST_FULL 0
@@ -23,7 +23,7 @@
 #define HEAP_HEADER_SIZE 0x20           /* sizeof (HeapBlock) */
 #define HEAP_ALIGN 16
 
-/* The file cache (src/53FD0.c). */
+/* The file cache (src/file.c). */
 #define LOADED_FILE_SLOTS 0x80
 #define DEFERRED_FREE_SLOTS 0x200
 #define DEFERRED_FREE_DELAY 3           /* frames */
@@ -78,12 +78,12 @@ typedef struct CrashFlagName {
 } CrashFlagName; /* size = 0xC */
 
 /* Globals. */
-extern OSIoMesg gDmaIoMesg; /* src/53FD0.c */
-extern OSMesgQueue gDmaQueue; /* src/53FD0.c */
-extern u32 gLoadSize; /* src/53FD0.c */
-extern u8 gAudioThreadStack[]; /* src/56810.c */
-extern u8 gPadThreadStack[]; /* src/56810.c */
-extern u8 gBootStack[]; /* src/56810.c */
-extern u8 gSchedThreadStack[]; /* src/56810.c */
+extern OSIoMesg gDmaIoMesg; /* src/file.c */
+extern OSMesgQueue gDmaQueue; /* src/file.c */
+extern u32 gLoadSize; /* src/file.c */
+extern u8 gAudioThreadStack[]; /* src/boot.c */
+extern u8 gPadThreadStack[]; /* src/boot.c */
+extern u8 gBootStack[]; /* src/boot.c */
+extern u8 gSchedThreadStack[]; /* src/boot.c */
 
 #endif

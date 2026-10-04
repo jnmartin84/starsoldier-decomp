@@ -4,7 +4,7 @@
 #include <ultra64.h>
 #include "vec.h"
 
-/* Collision tests (src/26A20.c). */
+/* Collision tests (src/collision.c). */
 
 #define COLLISION_BODY_COUNT 30         /* sCollisionBodies */
 

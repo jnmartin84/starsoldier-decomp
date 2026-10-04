@@ -16,7 +16,7 @@ f32 sSinDegTable[91] = {
     0.9848077f, 0.98768836f, 0.99026805f, 0.99254614f, 0.9945219f, 0.9961947f, 0.9975641f, 0.9986295f,
     0.99939084f, 0.9998477f, 1.0f,
 };
-/* The sign of the cosine of the last angle Math_SinDeg reduced (src/57D70.c reads it). */
+/* The sign of the cosine of the last angle Math_SinDeg reduced (src/math_sincos_deg.c reads it). */
 s32 gMathCosSign;
 
 f32 Math_SinDeg(f32 a) {

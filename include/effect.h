@@ -7,7 +7,7 @@
 #include "obj.h"
 #include "text.h"
 
-/* The effects: explosions, debris, sprites, lens flares, particles (src/10B20.c). */
+/* The effects: explosions, debris, sprites, lens flares, particles (src/effect.c). */
 
 /* The effect kind (Effect.kind; sEffectUpdateFuncs, sEffectDrawFuncs; Effect_KillKind). Each
  * name is its spawner's (Effect_Spawn...). Values only: the field stays s8. */

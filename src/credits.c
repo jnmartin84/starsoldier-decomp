@@ -1,11 +1,11 @@
 #include "common.h"
-/* Split from src/483C0.c on 2026-10-04: the credits. This unit's .rodata is the Shift-JIS strings
+/* Split from src/entity_kinds.c on 2026-10-04: the credits. This unit's .rodata is the Shift-JIS strings
    its .data tables point to (0x80084F40) and its functions' constants (0x80085C8C), after
-   src/483C0.c's own (0x80084EC0-0x80084F40); its .data is 0x8007E900-0x8007F4B0 (MEASURED
+   src/entity_kinds.c's own (0x80084EC0-0x80084F40); its .data is 0x8007E900-0x8007F4B0 (MEASURED
    2026-10-04 with tools/unitchk.py). The text boundary 0x8004E3D0 is INFERRED: the page drawers
    (0x8004E3D0-0x8004EC60) are reached only through this unit's table sCreditsPageDrawers and share the
    credits state gScreenScratch with the functions after them, which no earlier function of
-   src/483C0.c uses; src/483C0.c's own function tables (0x8007E6F8-0x8007E8FC) end with
+   src/entity_kinds.c uses; src/entity_kinds.c's own function tables (0x8007E6F8-0x8007E8FC) end with
    Entity_UpdateKind42. None of the five has .rodata, so the bytes fit either boundary. */
 
 extern s32 D_7159B0;

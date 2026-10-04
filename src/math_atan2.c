@@ -1,8 +1,7 @@
 #include "common.h"
 
-/* src/56EA0.c made whole (worker k, round 3): Math_Atan2 EXACT, Math_Atan2Deg OK with the
- * literal 57.29578f; the object's .rodata is byte-identical to rodata_56EA0 (0x873F0, 0x40
- * bytes). Replace src/56EA0.c with this and switch the yaml entry to [0x873F0, .rodata, 56EA0]. */
+/* Made whole by worker k, round 3: Math_Atan2 EXACT, Math_Atan2Deg OK with the literal
+ * 57.29578f; the object's .rodata is the ROM's 0x873F0-0x87430 (0x40 bytes), paired in the yaml. */
 
 
 

@@ -3,7 +3,7 @@
 
 #include <ultra64.h>
 
-/* The task scheduler (src/530E0.c). */
+/* The task scheduler (src/sched.c). */
 
 /* The scheduler thread's event messages (Scheduler.eventQueue; Sched_ThreadMain). */
 #define SCHED_MSG_RETRACE 0
@@ -89,7 +89,7 @@ typedef struct SchedMsg {
 } SchedMsg; /* size = 0x4 */
 
 /* Globals. */
-extern SchedClient gGameSchedClient; /* src/55920.c */
-extern Scheduler gScheduler; /* src/530E0.c */
+extern SchedClient gGameSchedClient; /* src/game.c */
+extern Scheduler gScheduler; /* src/sched.c */
 
 #endif

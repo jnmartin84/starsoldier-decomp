@@ -1,7 +1,7 @@
 #ifndef SCRIPT_H
 #define SCRIPT_H
 
-/* The object script commands (src/29F40.c). A script is a stream of 32-bit words; the first
+/* The object script commands (src/script.c). A script is a stream of 32-bit words; the first
  * word of a command, read as a float, is its index into sScriptCmdTable, and each name below is
  * its handler's (ScriptCmd_...). The course files' scripts and sBuiltinScripts hold the indices;
  * the C itself only compares ScriptState.cmd with SCRIPT_CMD_NONE (docs/names/constants.md

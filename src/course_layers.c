@@ -24,7 +24,7 @@ CourseModelDef sCourseModelTable[3] = {
     { 0x0100AD30, (void *) 0x992CD0, (void *) 0x9982E0 },
 };
 void CourseWave_Draw(CourseLayer *layer);
-/* The effect handlers src/3B280.c calls (per kind: start, update). */
+/* The effect handlers src/course.c calls (per kind: start, update). */
 void (*gCourseLayerUpdateHandlers[COURSE_LAYER_COUNT])(CourseLayer *) = { CourseWave_Update, CourseBackdrop_Update, CourseModel_Update, CourseImage_Update, CourseImage_Update };
 void (*gCourseLayerDrawHandlers[COURSE_LAYER_COUNT])(CourseLayer *) = { (void (*)(CourseLayer *)) CourseWave_Draw, CourseBackdrop_Draw, (void (*)(CourseLayer *)) CourseModel_Draw, CourseImage_Draw, CourseImage_Draw };
 

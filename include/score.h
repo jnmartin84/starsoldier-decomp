@@ -4,7 +4,7 @@
 #include <ultra64.h>
 #include "vec.h"
 
-/* The score tables and the results screen (src/53FD0.c, src/23060.c, src/25990.c). */
+/* The score tables and the results screen (src/file.c, src/model.c, src/results.c). */
 
 /* The ranking modes (Results.mode; the rows of gScoreTable and gPasswordTable; gModeNames):
  * stage - 1 in a caravan mode, DIFFICULTY_* + 2 in a mission. */
@@ -58,11 +58,11 @@ typedef struct Results {
 } Results; /* size = 0x20 */
 
 /* Globals. */
-extern ScoreEntry gScoreTable[]; /* src/53FD0.c */
-extern ScoreEntry gPasswordTable[]; /* src/53FD0.c */
-extern char *gModeNames[]; /* src/53FD0.c */
-extern char *gRankSuffixes[]; /* src/53FD0.c */
-extern u32 gRankScores[]; /* src/800B0.c */
-extern char gPassword[]; /* src/3FBA0.c */
+extern ScoreEntry gScoreTable[]; /* src/file.c */
+extern ScoreEntry gPasswordTable[]; /* src/file.c */
+extern char *gModeNames[]; /* src/file.c */
+extern char *gRankSuffixes[]; /* src/file.c */
+extern u32 gRankScores[]; /* src/stage_data.c */
+extern char gPassword[]; /* src/ship_select.c */
 
 #endif

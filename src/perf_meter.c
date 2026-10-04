@@ -1,8 +1,8 @@
-/* The timing meters (PerfMeter_Init ... PerfMeter_Draw). src/1FCA0.c was two translation units:
+/* The timing meters (PerfMeter_Init ... PerfMeter_Draw). src/perf_meter.c was two translation units:
  * this one ends at 0x8001F9C0 (INFERRED: the only 16-aligned function start between
  * PerfMeter_Draw and Gfx_DrawMotionBlur) and its .rodata is PerfMeter_Draw's 1.1 padded to 16
  * (0x80082F00-0x80082F10, MEASURED: the zero double at 0x80082F08 is no code's); the graphics
- * unit continues in src/205C0.c. */
+ * unit continues in src/gfx.c. */
 
 #include "common.h"
 

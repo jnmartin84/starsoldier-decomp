@@ -3,7 +3,7 @@
 
 #include <ultra64.h>
 
-/* The controllers (src/E6C0.c: the controller thread and its state). The buttons are libultra's
+/* The controllers (src/pad_mgr.c: the controller thread and its state). The buttons are libultra's
  * CONT_* bits (os_cont.h). */
 
 /* Controller.requests: the controller thread runs sPadRequestHandlers[bit] (PadMgr_Request). */
@@ -64,7 +64,7 @@ typedef struct Controller {
     /* 0x7F */ char pad7F[0x1];
 } Controller; /* size = 0x80 */
 
-/* The Rumble Pak and EEPROM state (0x208 bytes, sRumbleSave; src/10110.c). */
+/* The Rumble Pak and EEPROM state (0x208 bytes, sRumbleSave; src/rumble_save.c). */
 typedef struct RumbleSave {
     /* 0x000 */ s32 pakStatus;            /* osPfsInitPak's result */
     /* 0x004 */ u8 pulseActive;
@@ -76,6 +76,6 @@ typedef struct RumbleSave {
 } RumbleSave; /* size = 0x208 */
 
 /* Globals. */
-extern Controller gController; /* src/E6C0.c */
+extern Controller gController; /* src/pad_mgr.c */
 
 #endif

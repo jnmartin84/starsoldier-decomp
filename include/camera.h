@@ -4,7 +4,7 @@
 #include <ultra64.h>
 #include "vec.h"
 
-/* The camera scenes (src/1CB70.c): spline paths for the camera position, rotation and the
+/* The camera scenes (src/camera_scene.c): spline paths for the camera position, rotation and the
  * player's position, run by four channels. */
 
 /* The camera scene index (CameraScene_Start; sCameraScenes). The course scripts choose the

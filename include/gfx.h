@@ -6,7 +6,7 @@
 #include "vec.h"
 #include "sched.h"
 
-/* The graphics state (src/1FCA0.c, src/205C0.c). */
+/* The graphics state (src/perf_meter.c, src/gfx.c). */
 
 /* The screen fade (GfxGlobals.fadeMode; Fade_Start, Fade_StartToAlpha, Fade_Draw). */
 #define FADE_IN 0x1                     /* the alpha falls from 255 to 0 */
@@ -210,9 +210,9 @@ typedef struct PerfMeter {
 } PerfMeter; /* size = 0x30 */
 
 /* Globals. */
-extern GfxGlobals gGfx; /* src/205C0.c */
-extern void *gFramebuffers[]; /* src/530E0.c */
-extern StripImage gHudImages[]; /* src/800B0.c */
-extern SpriteTexture gEntityTextures[]; /* src/45860.c */
+extern GfxGlobals gGfx; /* src/gfx.c */
+extern void *gFramebuffers[]; /* src/sched.c */
+extern StripImage gHudImages[]; /* src/stage_data.c */
+extern SpriteTexture gEntityTextures[]; /* src/entity.c */
 
 #endif

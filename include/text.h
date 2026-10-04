@@ -3,7 +3,7 @@
 
 #include <ultra64.h>
 
-/* Text drawing (src/1D060.c). */
+/* Text drawing (src/text.c). */
 
 /* Text metrics (0x10 bytes, gTextMetrics): the scale and the glyph sizes of the fonts. */
 typedef struct TextMetrics {
@@ -50,10 +50,10 @@ typedef struct Ticker {
 } Ticker;
 
 /* Globals. */
-extern TextMetrics gTextMetrics; /* src/1D060.c */
-extern char gNowSavingText[]; /* src/3FBA0.c */
-extern char gTextBuffer[]; /* src/1D060.c */
-extern char gNoControllerText[]; /* src/3FBA0.c */
-extern TextBox gTextBoxes[]; /* src/3FBA0.c */
+extern TextMetrics gTextMetrics; /* src/text.c */
+extern char gNowSavingText[]; /* src/ship_select.c */
+extern char gTextBuffer[]; /* src/text.c */
+extern char gNoControllerText[]; /* src/ship_select.c */
+extern TextBox gTextBoxes[]; /* src/ship_select.c */
 
 #endif

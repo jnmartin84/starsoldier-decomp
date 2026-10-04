@@ -6,8 +6,8 @@
 #include "model.h"
 #include "obj.h"
 
-/* The entities: shots, bullets, beams and their effects (src/45860.c, the pool and the spawn
- * queue; src/483C0.c, the per-kind init, update and draw functions). */
+/* The entities: shots, bullets, beams and their effects (src/entity.c, the pool and the spawn
+ * queue; src/entity_kinds.c, the per-kind init, update and draw functions). */
 
 /* The entity kind (Entity.kind, EntityTemplate.kind; gEntityInitFuncs, gEntityUpdateFuncs,
  * gEntityDrawFuncs). Names read from the handlers' behaviour (docs/names/constants.md
@@ -226,10 +226,10 @@ typedef struct EntityVolley {
 } EntityVolley; /* size = 0x18 */
 
 /* Globals. */
-extern EntityPool gEntityPool; /* src/45860.c */
-extern EntityTemplate gSpawnTemplate; /* src/45860.c */
-extern Vec3 gEntityQuadCorners[]; /* src/45860.c */
-extern EntityTemplate gLightningTemplate; /* src/44310.c */
-extern EntityTemplate gShotBurstTemplate; /* src/44310.c */
+extern EntityPool gEntityPool; /* src/entity.c */
+extern EntityTemplate gSpawnTemplate; /* src/entity.c */
+extern Vec3 gEntityQuadCorners[]; /* src/entity.c */
+extern EntityTemplate gLightningTemplate; /* src/player_shots.c */
+extern EntityTemplate gShotBurstTemplate; /* src/player_shots.c */
 
 #endif

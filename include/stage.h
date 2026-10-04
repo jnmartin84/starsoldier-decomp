@@ -4,7 +4,7 @@
 #include <ultra64.h>
 #include "vec.h"
 
-/* The stages (src/4FFE0.c; the stage table is src/800B0.c's data). */
+/* The stages (src/stage.c; the stage table is src/stage_data.c's data). */
 
 /* The stage number (StageState.stage, DebugStage.stage, TitleMenuItem.stage, StageRule.stage):
  * gStageTable[stage], gStageNames[stage - 1] (docs/names/constants.md section 2). Below
@@ -250,7 +250,7 @@ typedef struct StageStart {
 } StageStart; /* size = 0x28 */
 
 /* Globals. */
-extern StageState gStage; /* src/4FFE0.c */
+extern StageState gStage; /* src/stage.c */
 
 /* A scene is being skipped: the player pressed A or START while the course script allowed it.
  * STAGE_NOT_SKIPPING is the negation as the code spells it. */
@@ -258,10 +258,10 @@ extern StageState gStage; /* src/4FFE0.c */
 #define STAGE_NOT_SKIPPING()                                                                       \
     (!(gStage.flags2 & STAGE_EVENT_SKIPPABLE) ||                                                   \
      ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && !(gStage.flags2 & STAGE_EVENT_SKIPPING)))
-extern char *gMissionNames[]; /* src/3FBA0.c */
-extern char *gStageNames[]; /* src/800B0.c */
-extern StageRule gStageRules[]; /* src/800B0.c */
-extern StageInfo gStageTable[]; /* src/800B0.c */
-extern s32 gChainBonusScores[]; /* src/800B0.c */
+extern char *gMissionNames[]; /* src/ship_select.c */
+extern char *gStageNames[]; /* src/stage_data.c */
+extern StageRule gStageRules[]; /* src/stage_data.c */
+extern StageInfo gStageTable[]; /* src/stage_data.c */
+extern s32 gChainBonusScores[]; /* src/stage_data.c */
 
 #endif

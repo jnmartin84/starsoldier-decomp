@@ -5,8 +5,8 @@
 #include "vec.h"
 #include "model.h"
 
-/* The script-driven objects (src/18EC0.c, the pool; src/29F40.c, the script commands;
- * src/B6B0.c, the task handlers). */
+/* The script-driven objects (src/obj.c, the pool; src/script.c, the script commands;
+ * src/obj_task.c, the task handlers). */
 
 /* The object flags (Obj.flags; ObjDef.objFlags gives the initial bits). The scripts set and
  * clear any of them (script commands 58-61). Bit 31 makes these #defines. */
@@ -446,7 +446,7 @@ typedef struct DebugObjectEntry {
     /* 0x2C */ s16 kind;
 } DebugObjectEntry; /* size = 0x30 */
 
-/* A row of three sounds in sExplosionSounds (src/29F40.c reads the rows from +4 through the
+/* A row of three sounds in sExplosionSounds (src/script.c reads the rows from +4 through the
  * alias D_800702BC; ScriptCmd_PlayKindSound0, 1, 2). */
 typedef struct ExplosionSoundRow {
     /* 0x0 */ s16 sound0;
@@ -455,9 +455,9 @@ typedef struct ExplosionSoundRow {
 } ExplosionSoundRow; /* size = 0x6 */
 
 /* Globals. */
-extern ObjPool gObjPool; /* src/18EC0.c */
-extern ObjKind gObjKinds[]; /* src/1C530.c */
-extern DebugObjectEntry gDebugObjectList[]; /* src/41380.c */
-extern SpawnList gSpawnList; /* src/1C530.c */
+extern ObjPool gObjPool; /* src/obj.c */
+extern ObjKind gObjKinds[]; /* src/spawn_list.c */
+extern DebugObjectEntry gDebugObjectList[]; /* src/debug_select.c */
+extern SpawnList gSpawnList; /* src/spawn_list.c */
 
 #endif

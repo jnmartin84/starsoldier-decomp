@@ -12,7 +12,7 @@ void File_DmaRead(void *romAddr, void *dest, u32 size, s32 pri, OSIoMesg *ioMesg
 void Sys_DisableFpuExceptions(void);
 
 
-/* The mode names and rank suffixes (read by src/23060.c, 445B0 and 4FFE0). */
+/* The mode names and rank suffixes (read by src/model.c, src/options.c and src/stage.c). */
 char *gModeNames[SCORE_MODE_COUNT] = { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" };
 char *gRankSuffixes[SCORE_TABLE_ROW] = { "ST", "ND", "RD", "TH", "TH" };
 /* The default score tables Scores_SetDefaults copies into gScoreTable and gPasswordTable, and the

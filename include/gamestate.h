@@ -5,7 +5,7 @@
 #include "vec.h"
 #include "model.h"
 
-/* The game's mode state and the screens' shared scratch (src/55920.c, src/547E0.c). */
+/* The game's mode state and the screens' shared scratch (src/game.c, src/title.c). */
 
 /* The game mode (GameState.mode, prevMode, pendingMode, MenuState.returnMode,
  * TitleMenuItem.mode; the cases of Game_UpdateMode). Each odd mode initialises a screen and
@@ -192,7 +192,7 @@ typedef union ScreenScratch {
         /* 0xC */ s16 hold;
         /* 0xE */ u8 state;
         /* 0xF */ s8 phase;
-    } opening;                        /* src/B230.c, the opening credits */
+    } opening;                        /* src/opening.c, the opening credits */
     struct {
         /* 0x0 */ s16 timer;
         /* 0x2 */ s16 pressWindow;
@@ -200,27 +200,27 @@ typedef union ScreenScratch {
         /* 0x5 */ u8 startPresses;
         /* 0x6 */ u8 state;
         /* 0x7 */ u8 image;
-    } logos;                          /* src/DF80.c */
+    } logos;                          /* src/logos.c */
     struct {
         /* 0x0 */ u8 state;
         /* 0x1 */ u8 cursor;          /* CONTINUE_* */
-    } continueMenu;                   /* src/E6C0.c */
+    } continueMenu;                   /* src/pad_mgr.c */
     struct {
         /* 0x00 */ void *bgImage;
         /* 0x04 */ void *endImage;
         /* 0x08 */ f32 timer;
         /* 0x0C */ f32 textAlpha;
         /* 0x10 */ u8 phase;
-    } staffRoll;                      /* src/F440.c */
+    } staffRoll;                      /* src/staff_roll.c */
     struct {
         /* 0x0 */ s16 timer;
         /* 0x2 */ u8 state;
-    } hardEnd;                        /* src/1FCA0.c, src/205C0.c: the hard-mode end image */
+    } hardEnd;                        /* src/perf_meter.c, src/gfx.c: the hard-mode end image */
     struct {
         /* 0x0 */ void *images;
         /* 0x4 */ s16 blink;
         /* 0x6 */ u8 state;
-    } hint;                           /* src/26A20.c, src/28A20.c: the hint screen */
+    } hint;                           /* src/collision.c, src/hint_screen.c: the hint screen */
     struct {
         /* 0x00 */ f32 rotX;
         /* 0x04 */ f32 rotY;
@@ -231,13 +231,13 @@ typedef union ScreenScratch {
         /* 0x11 */ u8 page;
         /* 0x12 */ u8 okCursor;       /* OK / EXIT */
         /* 0x13 */ u8 blinkTimer;
-    } shipSelect;                     /* src/3FBA0.c */
+    } shipSelect;                     /* src/ship_select.c */
     struct {
         /* 0x0 */ void *iconBlock;
         /* 0x4 */ u8 phase;
         /* 0x5 */ s8 mainCursor;      /* OPTIONS_ITEM_* */
         /* 0x6 */ s8 subCursor;
-    } options;                        /* src/445B0.c */
+    } options;                        /* src/options.c */
     struct {
         /* 0x00 */ void *imageBlock0;
         /* 0x04 */ void *imageBlock1;
@@ -248,7 +248,7 @@ typedef union ScreenScratch {
         /* 0x18 */ u8 phase;
         /* 0x19 */ u8 backdropIndex;
         /* 0x1A */ u8 backdropState;
-    } credits;                        /* src/4EFD0.c, the staff credits */
+    } credits;                        /* src/credits.c, the staff credits */
     u8 bytes[0x28];
 } ScreenScratch; /* size = 0x28 */
 
@@ -353,13 +353,13 @@ typedef struct StaffLine {
 } StaffLine; /* size = 0xC */
 
 /* Globals. */
-extern GameState gGame; /* src/55920.c */
-extern MenuState gMenuState; /* src/547E0.c */
-extern ScreenScratch gScreenScratch; /* src/55920.c */
-extern OptionItem gOptionsButtons[]; /* src/445B0.c */
-extern OptionItem gOptionsDifficulty[]; /* src/445B0.c */
-extern DebugMenu gDebugMenu; /* src/41380.c */
-extern char *gOptionHelpTexts[]; /* src/3FBA0.c */
-extern OptionItem gOptionsSound[]; /* src/445B0.c */
+extern GameState gGame; /* src/game.c */
+extern MenuState gMenuState; /* src/title.c */
+extern ScreenScratch gScreenScratch; /* src/game.c */
+extern OptionItem gOptionsButtons[]; /* src/options.c */
+extern OptionItem gOptionsDifficulty[]; /* src/options.c */
+extern DebugMenu gDebugMenu; /* src/debug_select.c */
+extern char *gOptionHelpTexts[]; /* src/ship_select.c */
+extern OptionItem gOptionsSound[]; /* src/options.c */
 
 #endif

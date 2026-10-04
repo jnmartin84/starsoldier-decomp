@@ -6,7 +6,7 @@
 #include "model.h"
 #include "obj.h"
 
-/* The player (src/41890.c; src/44310.c fires its shots). */
+/* The player (src/player.c; src/player_shots.c fires its shots). */
 
 /* The ship (Player.ship, shipCursor, bestScoreShip; gShipStats, sShipModels, sShotPatterns,
  * sShipSpecTables). */
@@ -107,7 +107,7 @@ typedef struct Player {
     /* 0x08C */ f32 rollStick;            /* Player_UpdateRoll */
     /* 0x090 */ f32 rollAngle;
     /* 0x094 */ f32 stepLimit;            /* ScriptCmd_SetPlayerSignal sets it; the title ship
-                                           * (src/1050.c) moves at most this far once, then
+                                           * (src/cutscene_ship.c) moves at most this far once, then
                                            * clears it to -1 (ScriptCmd_WaitPlayerSignalCleared) */
     /* 0x098 */ f32 pathTime;             /* entry and respawn paths, the game-over fall */
     /* 0x09C */ f32 exArmsWobble;
@@ -168,8 +168,8 @@ typedef struct ShipModel {
 } ShipModel; /* size = 0x8 */
 
 /* Globals. */
-extern Player gPlayer; /* src/41890.c */
-extern ShipStats gShipStats[]; /* src/41890.c */
-extern SpeedLevel gSpeedLevels[]; /* src/41890.c */
+extern Player gPlayer; /* src/player.c */
+extern ShipStats gShipStats[]; /* src/player.c */
+extern SpeedLevel gSpeedLevels[]; /* src/player.c */
 
 #endif

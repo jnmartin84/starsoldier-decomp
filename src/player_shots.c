@@ -3,7 +3,7 @@
 
 
 s16 sShotSoundBases[SHIP_COUNT] = { SFX_SHOT_VENIDIUM_0, SFX_SHOT_LATHYRUS_0, SFX_SHOT_WISTERIA_0 };
-/* Two spawn descriptions (0x38 bytes, the layout of gSpawnTemplate), read by src/45860.c and src/483C0.c. */
+/* Two spawn descriptions (0x38 bytes, the layout of gSpawnTemplate), read by src/entity.c and src/entity_kinds.c. */
 EntityTemplate gShotBurstTemplate = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 30.0f, ENTITY_FLAG_OWNER_BOUND, 4, 192, SFX_EXARMS_MISSILE_BURST, ENTITY_KIND_BURST, -1, 91, 17, 255, 255, 255, -1, -1, 0, 0 };
 EntityTemplate gLightningTemplate = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 200.0f, 1.0f, ENTITY_FLAG_OWNER_BOUND, 1, -255, SFX_NONE, ENTITY_KIND_LIGHTNING, -1, -1, -1, 64, 204, 64, 8, 1, 0, 0 };
 ShotPattern sShotPatternType0[20] = {

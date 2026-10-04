@@ -7,8 +7,8 @@
 #include "obj.h"
 #include "stage.h"
 
-/* The course: the scrolling path, its points and decoration layers (src/3B280.c,
- * src/3C010.c the tweens, src/3D010.c the layers). */
+/* The course: the scrolling path, its points and decoration layers (src/course.c,
+ * src/course_tween.c the tweens, src/course_layers.c the layers). */
 
 /* The tween slots (Course.tweens; gCourseTweenHandlers), started by the TweenCourse... and
  * TweenCamera... script commands. Values only. */
@@ -178,6 +178,6 @@ typedef struct CourseModelDef {
 } CourseModelDef; /* size = 0xC */
 
 /* Globals. */
-extern Course gCourse; /* src/3B280.c */
+extern Course gCourse; /* src/course.c */
 
 #endif

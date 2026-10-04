@@ -6,7 +6,7 @@ void Boot_MainThread(void *arg);
 
 s32 sDebugFlag = 0;
 /* The main thread, then the thread stacks: the main thread's (to 0x800AD7B0); four whose ends
- * src/55920.c (0x800B47B0), src/530E0.c (0x800B87B0), src/A640.c (0x800BE7B0) and src/E6C0.c
+ * src/game.c (0x800B47B0), src/sched.c (0x800B87B0), src/audio_mgr.c (0x800BE7B0) and src/pad_mgr.c
  * (0x800C07B0) pass to osCreateThread; the boot stack the entry code points $sp at (0x800C17B8). */
 OSThread sMainThread;
 u8 sMainThreadStack[0x19B0];

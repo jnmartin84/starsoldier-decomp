@@ -4,7 +4,7 @@
 #include <ultra64.h>
 #include "vec.h"
 
-/* Models and their animation (src/23060.c, src/25990.c). A loaded model file starts with a
+/* Models and their animation (src/model.c, src/results.c). A loaded model file starts with a
  * ModelHeader; its offsets are 24-bit offsets from the file base (segment 1). */
 
 /* ModelPart.flags: the part kind in the low bits and two flag bits. */
@@ -140,8 +140,8 @@ typedef struct JointPose {
 } JointPose; /* size = 0x28 */
 
 /* Globals. */
-extern s16 gMatrixStackTop; /* src/23060.c */
-extern f32 gPartMatrix[][4]; /* src/23060.c */
-extern f32 gMatrixStack[][4][4]; /* src/23060.c */
+extern s16 gMatrixStackTop; /* src/model.c */
+extern f32 gPartMatrix[][4]; /* src/model.c */
+extern f32 gMatrixStack[][4][4]; /* src/model.c */
 
 #endif

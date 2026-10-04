@@ -1,4 +1,4 @@
-/* The graphics unit (from Fade_Start, 0x8001F9C0 INFERRED; see src/1FCA0.c). */
+/* The graphics unit (from Fade_Start, 0x8001F9C0 INFERRED; see src/perf_meter.c). */
 
 #include "common.h"
 
@@ -65,7 +65,7 @@ u64 sHiliteTexture[0x80] = {
 };
 /* The microcodes (text, data): F3DLX.NoN and S2DEX. */
 UcodeEntry sGfxMicrocodes[2] = { { (u64 *) 0x8006C5F0, (u64 *) 0x80087410 }, { (u64 *) 0x8006DA20, (u64 *) 0x80087C10 } };
-/* The perspective (src/57D70.c's layout): field of view, aspect, near, far, scale. */
+/* The perspective (src/math_sincos_deg.c's layout): field of view, aspect, near, far, scale. */
 f32 sPerspective[5] = { 40.0f, 1.3333334f, 10.0f, 5000.0f, 1.0f };
 HiliteLookAt sHiliteLookAt = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 100.0f }, { 0.0f, 0.0f, 100.0f }, 32, 32 };
 Vp sViewportTemplate = { { { 640, 480, 511, 0 }, { 640, 480, 511, 0 } } };

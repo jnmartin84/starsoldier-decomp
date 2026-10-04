@@ -2,68 +2,68 @@ build/starsoldier.elf: \
     build/asm/header.o \
     build/assets/ipl3.o \
     build/asm/1000.o \
-    build/src/1050.o \
-    build/src/1850.o \
-    build/src/2A70.o \
-    build/src/A640.o \
-    build/src/B230.o \
-    build/src/B6B0.o \
-    build/src/D750.o \
-    build/src/DF80.o \
-    build/src/E6C0.o \
-    build/src/F440.o \
-    build/src/10110.o \
-    build/src/10B20.o \
-    build/src/18EC0.o \
-    build/src/1C530.o \
-    build/src/1CB70.o \
-    build/src/1D060.o \
-    build/src/1FCA0.o \
-    build/src/205C0.o \
-    build/src/23060.o \
-    build/src/25990.o \
-    build/src/26A20.o \
-    build/src/28A20.o \
-    build/src/29030.o \
-    build/src/29F40.o \
-    build/src/3B280.o \
-    build/src/3C010.o \
-    build/src/3D010.o \
-    build/src/3F880.o \
-    build/src/3FBA0.o \
-    build/src/41080.o \
-    build/src/41380.o \
-    build/src/41890.o \
-    build/src/44310.o \
-    build/src/445B0.o \
-    build/src/45860.o \
-    build/src/483C0.o \
-    build/src/4EFD0.o \
-    build/src/4FFE0.o \
-    build/src/530E0.o \
-    build/src/53FD0.o \
-    build/src/547E0.o \
-    build/src/55920.o \
-    build/src/56810.o \
-    build/src/56A20.o \
-    build/src/56AD0.o \
-    build/src/56BE0.o \
-    build/src/56DA0.o \
-    build/src/56DD0.o \
-    build/src/56E50.o \
-    build/src/56E60.o \
-    build/src/56EA0.o \
-    build/src/571D0.o \
-    build/src/573B0.o \
-    build/src/57760.o \
-    build/src/579D0.o \
-    build/src/57AC0.o \
-    build/src/57AF0.o \
-    build/src/57CA0.o \
-    build/src/57CF0.o \
-    build/src/57D30.o \
-    build/src/57D70.o \
-    build/src/58140.o \
+    build/src/cutscene_ship.o \
+    build/src/sound.o \
+    build/src/audio.o \
+    build/src/audio_mgr.o \
+    build/src/opening.o \
+    build/src/obj_task.o \
+    build/src/spline.o \
+    build/src/logos.o \
+    build/src/pad_mgr.o \
+    build/src/staff_roll.o \
+    build/src/rumble_save.o \
+    build/src/effect.o \
+    build/src/obj.o \
+    build/src/spawn_list.o \
+    build/src/camera_scene.o \
+    build/src/text.o \
+    build/src/perf_meter.o \
+    build/src/gfx.o \
+    build/src/model.o \
+    build/src/results.o \
+    build/src/collision.o \
+    build/src/hint_screen.o \
+    build/src/model_viewer.o \
+    build/src/script.o \
+    build/src/course.o \
+    build/src/course_tween.o \
+    build/src/course_layers.o \
+    build/src/heap.o \
+    build/src/ship_select.o \
+    build/src/rand.o \
+    build/src/debug_select.o \
+    build/src/player.o \
+    build/src/player_shots.o \
+    build/src/options.o \
+    build/src/entity.o \
+    build/src/entity_kinds.o \
+    build/src/credits.o \
+    build/src/stage.o \
+    build/src/sched.o \
+    build/src/file.o \
+    build/src/title.o \
+    build/src/game.o \
+    build/src/boot.o \
+    build/src/synsetpan.o \
+    build/src/synstartvoiceparam.o \
+    build/src/math_mtxf_identity.o \
+    build/src/math_vec3_length.o \
+    build/src/math_vec3_normalize.o \
+    build/src/math_sqrtf.o \
+    build/src/math_vec3_dist_sq.o \
+    build/src/math_atan2.o \
+    build/src/math_mtxf_transform_point.o \
+    build/src/math_lookat_hilite_f.o \
+    build/src/math_lookat_reflect_f.o \
+    build/src/math_perspective.o \
+    build/src/math_vec3_length_sq.o \
+    build/src/math_lookat_reflect_axes_f.o \
+    build/src/math_vec3_add_scaled.o \
+    build/src/math_vec3_scale.o \
+    build/src/math_vec3_dot.o \
+    build/src/math_sincos_deg.o \
+    build/src/math_sin_deg.o \
     build/src/libultra/gu/cosf.o \
     build/src/libultra/os/createmesgqueue.o \
     build/src/libultra/audio/heapinit.o \
@@ -240,7 +240,7 @@ build/starsoldier.elf: \
     build/asm/data/aspMain_text.o \
     build/asm/data/gspF3DLX_NoN_text.o \
     build/asm/data/gspS2DEX_text.o \
-    build/src/800B0.o \
+    build/src/stage_data.o \
     build/src/libultra/io/vitbl.o \
     build/asm/data/617E0.data.o \
     build/src/libultra/vimodes/vimodepallan1.o \
@@ -257,68 +257,68 @@ build/starsoldier.elf: \
 build/asm/header.o:
 build/assets/ipl3.o:
 build/asm/1000.o:
-build/src/1050.o:
-build/src/1850.o:
-build/src/2A70.o:
-build/src/A640.o:
-build/src/B230.o:
-build/src/B6B0.o:
-build/src/D750.o:
-build/src/DF80.o:
-build/src/E6C0.o:
-build/src/F440.o:
-build/src/10110.o:
-build/src/10B20.o:
-build/src/18EC0.o:
-build/src/1C530.o:
-build/src/1CB70.o:
-build/src/1D060.o:
-build/src/1FCA0.o:
-build/src/205C0.o:
-build/src/23060.o:
-build/src/25990.o:
-build/src/26A20.o:
-build/src/28A20.o:
-build/src/29030.o:
-build/src/29F40.o:
-build/src/3B280.o:
-build/src/3C010.o:
-build/src/3D010.o:
-build/src/3F880.o:
-build/src/3FBA0.o:
-build/src/41080.o:
-build/src/41380.o:
-build/src/41890.o:
-build/src/44310.o:
-build/src/445B0.o:
-build/src/45860.o:
-build/src/483C0.o:
-build/src/4EFD0.o:
-build/src/4FFE0.o:
-build/src/530E0.o:
-build/src/53FD0.o:
-build/src/547E0.o:
-build/src/55920.o:
-build/src/56810.o:
-build/src/56A20.o:
-build/src/56AD0.o:
-build/src/56BE0.o:
-build/src/56DA0.o:
-build/src/56DD0.o:
-build/src/56E50.o:
-build/src/56E60.o:
-build/src/56EA0.o:
-build/src/571D0.o:
-build/src/573B0.o:
-build/src/57760.o:
-build/src/579D0.o:
-build/src/57AC0.o:
-build/src/57AF0.o:
-build/src/57CA0.o:
-build/src/57CF0.o:
-build/src/57D30.o:
-build/src/57D70.o:
-build/src/58140.o:
+build/src/cutscene_ship.o:
+build/src/sound.o:
+build/src/audio.o:
+build/src/audio_mgr.o:
+build/src/opening.o:
+build/src/obj_task.o:
+build/src/spline.o:
+build/src/logos.o:
+build/src/pad_mgr.o:
+build/src/staff_roll.o:
+build/src/rumble_save.o:
+build/src/effect.o:
+build/src/obj.o:
+build/src/spawn_list.o:
+build/src/camera_scene.o:
+build/src/text.o:
+build/src/perf_meter.o:
+build/src/gfx.o:
+build/src/model.o:
+build/src/results.o:
+build/src/collision.o:
+build/src/hint_screen.o:
+build/src/model_viewer.o:
+build/src/script.o:
+build/src/course.o:
+build/src/course_tween.o:
+build/src/course_layers.o:
+build/src/heap.o:
+build/src/ship_select.o:
+build/src/rand.o:
+build/src/debug_select.o:
+build/src/player.o:
+build/src/player_shots.o:
+build/src/options.o:
+build/src/entity.o:
+build/src/entity_kinds.o:
+build/src/credits.o:
+build/src/stage.o:
+build/src/sched.o:
+build/src/file.o:
+build/src/title.o:
+build/src/game.o:
+build/src/boot.o:
+build/src/synsetpan.o:
+build/src/synstartvoiceparam.o:
+build/src/math_mtxf_identity.o:
+build/src/math_vec3_length.o:
+build/src/math_vec3_normalize.o:
+build/src/math_sqrtf.o:
+build/src/math_vec3_dist_sq.o:
+build/src/math_atan2.o:
+build/src/math_mtxf_transform_point.o:
+build/src/math_lookat_hilite_f.o:
+build/src/math_lookat_reflect_f.o:
+build/src/math_perspective.o:
+build/src/math_vec3_length_sq.o:
+build/src/math_lookat_reflect_axes_f.o:
+build/src/math_vec3_add_scaled.o:
+build/src/math_vec3_scale.o:
+build/src/math_vec3_dot.o:
+build/src/math_sincos_deg.o:
+build/src/math_sin_deg.o:
 build/src/libultra/gu/cosf.o:
 build/src/libultra/os/createmesgqueue.o:
 build/src/libultra/audio/heapinit.o:
@@ -495,7 +495,7 @@ build/asm/data/rspboot_text.o:
 build/asm/data/aspMain_text.o:
 build/asm/data/gspF3DLX_NoN_text.o:
 build/asm/data/gspS2DEX_text.o:
-build/src/800B0.o:
+build/src/stage_data.o:
 build/src/libultra/io/vitbl.o:
 build/asm/data/617E0.data.o:
 build/src/libultra/vimodes/vimodepallan1.o:
@@ -509,4 +509,4 @@ build/asm/data/gspF3DLX_NoN_data.o:
 build/asm/data/gspS2DEX_data.o:
 build/src/libultra/debug/kdebugserver.o:
 build/assets/assets.o:
--include build/asm/header.d build/assets/ipl3.d build/asm/1000.d build/src/1050.d build/src/1850.d build/src/2A70.d build/src/A640.d build/src/B230.d build/src/B6B0.d build/src/D750.d build/src/DF80.d build/src/E6C0.d build/src/F440.d build/src/10110.d build/src/10B20.d build/src/18EC0.d build/src/1C530.d build/src/1CB70.d build/src/1D060.d build/src/1FCA0.d build/src/205C0.d build/src/23060.d build/src/25990.d build/src/26A20.d build/src/28A20.d build/src/29030.d build/src/29F40.d build/src/3B280.d build/src/3C010.d build/src/3D010.d build/src/3F880.d build/src/3FBA0.d build/src/41080.d build/src/41380.d build/src/41890.d build/src/44310.d build/src/445B0.d build/src/45860.d build/src/483C0.d build/src/4EFD0.d build/src/4FFE0.d build/src/530E0.d build/src/53FD0.d build/src/547E0.d build/src/55920.d build/src/56810.d build/src/56A20.d build/src/56AD0.d build/src/56BE0.d build/src/56DA0.d build/src/56DD0.d build/src/56E50.d build/src/56E60.d build/src/56EA0.d build/src/571D0.d build/src/573B0.d build/src/57760.d build/src/579D0.d build/src/57AC0.d build/src/57AF0.d build/src/57CA0.d build/src/57CF0.d build/src/57D30.d build/src/57D70.d build/src/58140.d build/src/libultra/gu/cosf.d build/src/libultra/os/createmesgqueue.d build/src/libultra/audio/heapinit.d build/src/libultra/audio/cspdelete.d build/src/libultra/audio/sndpdelete.d build/src/libultra/audio/csplayer.d build/src/libultra/audio/bnkf.d build/src/libultra/audio/cspsetbank.d build/src/libultra/audio/cseq.d build/src/libultra/audio/cspsetseq.d build/src/libultra/audio/cspsetvol.d build/src/libultra/audio/cspplay.d build/src/libultra/audio/cspgetstate.d build/src/libultra/audio/cspstop.d build/src/libultra/audio/cspsettempo.d build/src/libultra/audio/cspgettempo.d build/src/libultra/audio/cspgetprogram.d build/src/libultra/audio/cspgetchlvol.d build/src/libultra/audio/cspgetpan.d build/src/libultra/audio/cspgetfxmix.d build/src/libultra/audio/cents2ratio.d build/src/libultra/gu/sinf.d build/src/libultra/audio/sndplayer.d build/src/libultra/audio/sndpallocate.d build/src/libultra/audio/sndpsetpriority.d build/src/libultra/audio/sndpsetsound.d build/src/libultra/audio/sndpplay.d build/src/libultra/audio/sndpsetpitch.d build/src/libultra/audio/sndpsetvol.d build/src/libultra/audio/sndpsetfxmix.d build/src/libultra/audio/sndpsetpan.d build/src/libultra/audio/sndpgetsound.d build/src/libultra/audio/sndpgetstate.d build/src/libultra/audio/sndpdeallocate.d build/src/libultra/audio/sndpstop.d build/src/libultra/gu/random.d build/src/libultra/io/aisetfreq.d build/src/libultra/audio/sl.d build/src/libultra/os/createthread.d build/src/libultra/os/startthread.d build/src/libultra/os/destroythread.d build/src/libultra/audio/heapalloc.d build/src/libultra/os/recvmesg.d build/src/libultra/os/virtualtophysical.d build/src/libultra/io/aisetnextbuf.d build/src/libultra/io/aigetlen.d build/src/libultra/audio/synthesizer.d build/src/libultra/os/sendmesg.d build/src/libultra/libc/string.d build/src/libultra/gu/us2dex.d build/src/libultra/io/contreaddata.d build/src/libultra/io/contquery.d build/src/libultra/os/seteventmesg.d build/src/libultra/io/controller.d build/src/libultra/io/contsetch.d build/src/libultra/io/conteepprobe.d build/src/libultra/libc/sprintf.d build/src/libultra/io/motor.d build/src/libultra/io/pfsisplug.d build/src/libultra/io/pfsinitpak.d build/asm/5D8A0.d build/asm/5D8D0.d build/asm/5D980.d build/src/libultra/io/conteeplongread.d build/src/libultra/io/conteeplongwrite.d build/src/libultra/os/gettime.d build/src/libultra/libc/llcvt.d build/src/libultra/libc/ll.d build/src/libultra/os/settime.d build/src/libultra/io/visetyscale.d build/src/libultra/io/viblack.d build/asm/5E1E0.d build/src/libultra/io/visetmode.d build/src/libultra/io/visetspecial.d build/src/libultra/io/vigetcurrframebuf.d build/src/libultra/io/vigetnextframebuf.d build/src/libultra/io/sptaskyield.d build/src/libultra/io/sptask.d build/src/libultra/io/viswapbuf.d build/src/libultra/io/sptaskyielded.d build/src/libultra/os/getcurrfaultthread.d build/src/libultra/io/vimgr.d build/src/libultra/io/visetevent.d build/asm/5EC60.d build/src/libultra/io/pimgr.d build/asm/5EEF0.d build/src/libultra/io/pidma.d build/asm/5F080.d build/asm/5F090.d build/src/libultra/os/setthreadpri.d build/asm/5F180.d build/src/libultra/os/initialize.d build/src/libultra/os/thread.d build/src/libultra/audio/synremoveplayer.d build/src/libultra/audio/seqplayer.d build/src/libultra/audio/event.d build/src/libultra/audio/synaddplayer.d build/src/libultra/audio/synstopvoice.d build/src/libultra/audio/synfreevoice.d build/src/libultra/audio/synsetvol.d build/src/libultra/audio/synsetpitch.d build/src/libultra/audio/synallocvoice.d build/src/libultra/audio/synsetfxmix.d build/src/libultra/audio/synstartvoice.d build/src/libultra/audio/syndelete.d build/asm/617E0.d build/asm/620F0.d build/asm/62130.d build/src/libultra/io/ai.d build/src/libultra/audio/drvrnew.d build/src/libultra/audio/synallocfx.d build/src/libultra/audio/mainbus.d build/src/libultra/audio/load.d build/src/libultra/audio/resample.d build/src/libultra/audio/env.d build/src/libultra/audio/auxbus.d build/src/libultra/audio/save.d build/src/libultra/io/siacs.d build/src/libultra/io/sirawdma.d build/src/libultra/os/settimer.d build/src/libultra/io/conteepwrite.d build/src/libultra/libc/xprintf.d build/src/libultra/io/crc.d build/src/libultra/io/pfsselectbank.d build/src/libultra/io/contramread.d build/src/libultra/io/pfsgetstatus.d build/src/libultra/io/contpfs.d build/asm/66CE0.d build/src/libultra/io/pfschecker.d build/src/libultra/io/conteepread.d build/asm/67BE0.d build/src/libultra/os/timerintr.d build/src/libultra/io/vi.d build/src/libultra/io/spsetstat.d build/src/libultra/io/spsetpc.d build/src/libultra/io/sprawdma.d build/src/libultra/io/sp.d build/src/libultra/io/spgetstat.d build/src/libultra/os/getthreadpri.d build/src/libultra/io/vigetcurrcontext.d build/src/libultra/io/viswapcontext.d build/src/libultra/io/piacs.d build/src/libultra/io/pirawdma.d build/src/libultra/io/epirawdma.d build/src/libultra/io/devmgr.d build/src/libultra/os/jammesg.d build/src/libultra/io/pigetcmdq.d build/asm/68F60.d build/src/libultra/io/sirawread.d build/src/libultra/io/sirawwrite.d build/asm/69020.d build/src/libultra/io/pirawread.d build/asm/690E0.d build/src/libultra/audio/seq.d build/src/libultra/audio/synsetpriority.d build/src/libultra/audio/copy.d build/src/libultra/io/leointerrupt.d build/src/libultra/audio/filter.d build/src/libultra/audio/reverb.d build/src/libultra/libc/xlitob.d build/src/libultra/libc/xldtob.d build/src/libultra/io/contramwrite.d build/asm/6BB40.d build/asm/6BC60.d build/src/libultra/os/resetglobalintmask.d build/src/libultra/io/epirawwrite.d build/src/libultra/io/epirawread.d build/src/libultra/os/setglobalintmask.d build/src/libultra/os/yieldthread.d build/src/libultra/io/si.d build/src/libultra/io/leodiskinit.d build/src/libultra/libc/ldiv.d build/asm/data/rspboot_text.d build/asm/data/aspMain_text.d build/asm/data/gspF3DLX_NoN_text.d build/asm/data/gspS2DEX_text.d build/src/800B0.d build/src/libultra/io/vitbl.d build/asm/data/617E0.data.d build/src/libultra/vimodes/vimodepallan1.d build/src/libultra/vimodes/vimodempallan1.d build/src/libultra/vimodes/vimodentsclan1.d build/asm/data/5EC60.rodata.d build/asm/data/libm_vals.rodata.d build/asm/data/617E0.rodata.d build/asm/data/aspMain_data.d build/asm/data/gspF3DLX_NoN_data.d build/asm/data/gspS2DEX_data.d build/src/libultra/debug/kdebugserver.d build/assets/assets.d
+-include build/asm/header.d build/assets/ipl3.d build/asm/1000.d build/src/cutscene_ship.d build/src/sound.d build/src/audio.d build/src/audio_mgr.d build/src/opening.d build/src/obj_task.d build/src/spline.d build/src/logos.d build/src/pad_mgr.d build/src/staff_roll.d build/src/rumble_save.d build/src/effect.d build/src/obj.d build/src/spawn_list.d build/src/camera_scene.d build/src/text.d build/src/perf_meter.d build/src/gfx.d build/src/model.d build/src/results.d build/src/collision.d build/src/hint_screen.d build/src/model_viewer.d build/src/script.d build/src/course.d build/src/course_tween.d build/src/course_layers.d build/src/heap.d build/src/ship_select.d build/src/rand.d build/src/debug_select.d build/src/player.d build/src/player_shots.d build/src/options.d build/src/entity.d build/src/entity_kinds.d build/src/credits.d build/src/stage.d build/src/sched.d build/src/file.d build/src/title.d build/src/game.d build/src/boot.d build/src/synsetpan.d build/src/synstartvoiceparam.d build/src/math_mtxf_identity.d build/src/math_vec3_length.d build/src/math_vec3_normalize.d build/src/math_sqrtf.d build/src/math_vec3_dist_sq.d build/src/math_atan2.d build/src/math_mtxf_transform_point.d build/src/math_lookat_hilite_f.d build/src/math_lookat_reflect_f.d build/src/math_perspective.d build/src/math_vec3_length_sq.d build/src/math_lookat_reflect_axes_f.d build/src/math_vec3_add_scaled.d build/src/math_vec3_scale.d build/src/math_vec3_dot.d build/src/math_sincos_deg.d build/src/math_sin_deg.d build/src/libultra/gu/cosf.d build/src/libultra/os/createmesgqueue.d build/src/libultra/audio/heapinit.d build/src/libultra/audio/cspdelete.d build/src/libultra/audio/sndpdelete.d build/src/libultra/audio/csplayer.d build/src/libultra/audio/bnkf.d build/src/libultra/audio/cspsetbank.d build/src/libultra/audio/cseq.d build/src/libultra/audio/cspsetseq.d build/src/libultra/audio/cspsetvol.d build/src/libultra/audio/cspplay.d build/src/libultra/audio/cspgetstate.d build/src/libultra/audio/cspstop.d build/src/libultra/audio/cspsettempo.d build/src/libultra/audio/cspgettempo.d build/src/libultra/audio/cspgetprogram.d build/src/libultra/audio/cspgetchlvol.d build/src/libultra/audio/cspgetpan.d build/src/libultra/audio/cspgetfxmix.d build/src/libultra/audio/cents2ratio.d build/src/libultra/gu/sinf.d build/src/libultra/audio/sndplayer.d build/src/libultra/audio/sndpallocate.d build/src/libultra/audio/sndpsetpriority.d build/src/libultra/audio/sndpsetsound.d build/src/libultra/audio/sndpplay.d build/src/libultra/audio/sndpsetpitch.d build/src/libultra/audio/sndpsetvol.d build/src/libultra/audio/sndpsetfxmix.d build/src/libultra/audio/sndpsetpan.d build/src/libultra/audio/sndpgetsound.d build/src/libultra/audio/sndpgetstate.d build/src/libultra/audio/sndpdeallocate.d build/src/libultra/audio/sndpstop.d build/src/libultra/gu/random.d build/src/libultra/io/aisetfreq.d build/src/libultra/audio/sl.d build/src/libultra/os/createthread.d build/src/libultra/os/startthread.d build/src/libultra/os/destroythread.d build/src/libultra/audio/heapalloc.d build/src/libultra/os/recvmesg.d build/src/libultra/os/virtualtophysical.d build/src/libultra/io/aisetnextbuf.d build/src/libultra/io/aigetlen.d build/src/libultra/audio/synthesizer.d build/src/libultra/os/sendmesg.d build/src/libultra/libc/string.d build/src/libultra/gu/us2dex.d build/src/libultra/io/contreaddata.d build/src/libultra/io/contquery.d build/src/libultra/os/seteventmesg.d build/src/libultra/io/controller.d build/src/libultra/io/contsetch.d build/src/libultra/io/conteepprobe.d build/src/libultra/libc/sprintf.d build/src/libultra/io/motor.d build/src/libultra/io/pfsisplug.d build/src/libultra/io/pfsinitpak.d build/asm/5D8A0.d build/asm/5D8D0.d build/asm/5D980.d build/src/libultra/io/conteeplongread.d build/src/libultra/io/conteeplongwrite.d build/src/libultra/os/gettime.d build/src/libultra/libc/llcvt.d build/src/libultra/libc/ll.d build/src/libultra/os/settime.d build/src/libultra/io/visetyscale.d build/src/libultra/io/viblack.d build/asm/5E1E0.d build/src/libultra/io/visetmode.d build/src/libultra/io/visetspecial.d build/src/libultra/io/vigetcurrframebuf.d build/src/libultra/io/vigetnextframebuf.d build/src/libultra/io/sptaskyield.d build/src/libultra/io/sptask.d build/src/libultra/io/viswapbuf.d build/src/libultra/io/sptaskyielded.d build/src/libultra/os/getcurrfaultthread.d build/src/libultra/io/vimgr.d build/src/libultra/io/visetevent.d build/asm/5EC60.d build/src/libultra/io/pimgr.d build/asm/5EEF0.d build/src/libultra/io/pidma.d build/asm/5F080.d build/asm/5F090.d build/src/libultra/os/setthreadpri.d build/asm/5F180.d build/src/libultra/os/initialize.d build/src/libultra/os/thread.d build/src/libultra/audio/synremoveplayer.d build/src/libultra/audio/seqplayer.d build/src/libultra/audio/event.d build/src/libultra/audio/synaddplayer.d build/src/libultra/audio/synstopvoice.d build/src/libultra/audio/synfreevoice.d build/src/libultra/audio/synsetvol.d build/src/libultra/audio/synsetpitch.d build/src/libultra/audio/synallocvoice.d build/src/libultra/audio/synsetfxmix.d build/src/libultra/audio/synstartvoice.d build/src/libultra/audio/syndelete.d build/asm/617E0.d build/asm/620F0.d build/asm/62130.d build/src/libultra/io/ai.d build/src/libultra/audio/drvrnew.d build/src/libultra/audio/synallocfx.d build/src/libultra/audio/mainbus.d build/src/libultra/audio/load.d build/src/libultra/audio/resample.d build/src/libultra/audio/env.d build/src/libultra/audio/auxbus.d build/src/libultra/audio/save.d build/src/libultra/io/siacs.d build/src/libultra/io/sirawdma.d build/src/libultra/os/settimer.d build/src/libultra/io/conteepwrite.d build/src/libultra/libc/xprintf.d build/src/libultra/io/crc.d build/src/libultra/io/pfsselectbank.d build/src/libultra/io/contramread.d build/src/libultra/io/pfsgetstatus.d build/src/libultra/io/contpfs.d build/asm/66CE0.d build/src/libultra/io/pfschecker.d build/src/libultra/io/conteepread.d build/asm/67BE0.d build/src/libultra/os/timerintr.d build/src/libultra/io/vi.d build/src/libultra/io/spsetstat.d build/src/libultra/io/spsetpc.d build/src/libultra/io/sprawdma.d build/src/libultra/io/sp.d build/src/libultra/io/spgetstat.d build/src/libultra/os/getthreadpri.d build/src/libultra/io/vigetcurrcontext.d build/src/libultra/io/viswapcontext.d build/src/libultra/io/piacs.d build/src/libultra/io/pirawdma.d build/src/libultra/io/epirawdma.d build/src/libultra/io/devmgr.d build/src/libultra/os/jammesg.d build/src/libultra/io/pigetcmdq.d build/asm/68F60.d build/src/libultra/io/sirawread.d build/src/libultra/io/sirawwrite.d build/asm/69020.d build/src/libultra/io/pirawread.d build/asm/690E0.d build/src/libultra/audio/seq.d build/src/libultra/audio/synsetpriority.d build/src/libultra/audio/copy.d build/src/libultra/io/leointerrupt.d build/src/libultra/audio/filter.d build/src/libultra/audio/reverb.d build/src/libultra/libc/xlitob.d build/src/libultra/libc/xldtob.d build/src/libultra/io/contramwrite.d build/asm/6BB40.d build/asm/6BC60.d build/src/libultra/os/resetglobalintmask.d build/src/libultra/io/epirawwrite.d build/src/libultra/io/epirawread.d build/src/libultra/os/setglobalintmask.d build/src/libultra/os/yieldthread.d build/src/libultra/io/si.d build/src/libultra/io/leodiskinit.d build/src/libultra/libc/ldiv.d build/asm/data/rspboot_text.d build/asm/data/aspMain_text.d build/asm/data/gspF3DLX_NoN_text.d build/asm/data/gspS2DEX_text.d build/src/stage_data.d build/src/libultra/io/vitbl.d build/asm/data/617E0.data.d build/src/libultra/vimodes/vimodepallan1.d build/src/libultra/vimodes/vimodempallan1.d build/src/libultra/vimodes/vimodentsclan1.d build/asm/data/5EC60.rodata.d build/asm/data/libm_vals.rodata.d build/asm/data/617E0.rodata.d build/asm/data/aspMain_data.d build/asm/data/gspF3DLX_NoN_data.d build/asm/data/gspS2DEX_data.d build/src/libultra/debug/kdebugserver.d build/assets/assets.d

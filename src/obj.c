@@ -18,7 +18,7 @@ void Obj_UpdateTimedSpawns(void);
 
 /* This unit's .data, 0x80070210-0x80070380 (MEASURED 2026-10-04: tools/unitchk.py; the four
    strings sGroupBonusNames points at open the unit's .rodata at 0x800827C0). D_800702BC, which
-   src/29F40.c addresses inside sExplosionSounds as rows of three, is a linker alias
+   src/script.c addresses inside sExplosionSounds as rows of three, is a linker alias
    (undefined_syms.txt). */
 char *sGroupBonusNames[4] = { "ANNIHILATION", "SIMULTANEOUS", "LAZARO", "ZEG" };
 ObjDef sTimedSpawnDef = { 0.0f, 0, 1, D_9DA470, D_A06900, 0x01001A78, { 0.0f, 0.0f, 0.0f }, 0, -1, OBJ_FLAG_ITEM };
@@ -37,7 +37,7 @@ EntityTemplate sSpiralShotTemplate = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f 
 void Obj_DrawDamageGlow(Obj *obj);
 void (*sObjDrawModes[4])(Obj *) = { Obj_DrawParentPart, Obj_DrawTinted, Obj_DrawDamageFrame, Obj_DrawDamageGlow };
 
-/* src/1C530.c's sixteen pending spawns (its gSpawnList + 0x1C). */
+/* src/spawn_list.c's sixteen pending spawns (its gSpawnList + 0x1C). */
 ObjPool gObjPool;
 
 void Obj_CountGroupKill(Obj *obj, u8 byPlayer) {

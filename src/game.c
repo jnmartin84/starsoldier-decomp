@@ -99,7 +99,7 @@ OSThread sGameThread;
 SchedClient gGameSchedClient;
 GameState gGame;
 u8 *sNmiBuffer;
-/* The per-screen scratch (one layout per screen; the block runs to src/56810.c's first object). */
+/* The per-screen scratch (one layout per screen; the block runs to src/boot.c's first object). */
 ScreenScratch gScreenScratch;
 
 void Game_InitDefaults(void) {

@@ -43,7 +43,7 @@ Quake-specific reference-source rule).
 ## Compiler
 
 IDO 5.3 only. Game code: `-O2 -g0 -mips2 -G 0` (MEASURED 2026-10-03). The vector-math files at
-the end of the game code (src/56BE0.c to src/58140.c, `MIPS1_FILES` in the Makefile) are
+the end of the game code (src/math_*.c except src/math_sqrtf.c, `MIPS1_FILES` in the Makefile) are
 `-mips1`. libultra is 2.0I. If a function refuses under every 5.3 flag set, the C is wrong,
 not the compiler.
 

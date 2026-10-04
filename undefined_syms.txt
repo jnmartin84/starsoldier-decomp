@@ -12,23 +12,23 @@ D_7159B0_end = 0x7159B0;
    0x80067A40 and 0x80067B20 define them under the 2.0I names (same functions) */
 __osPiRawStartDma = osPiRawStartDma;
 __osEPiRawStartDma = osEPiRawStartDma;
-/* libultra data objects defined in C under their ultralib names; the game code (src/530E0.c) and
+/* libultra data objects defined in C under their ultralib names; the game code (src/sched.c) and
    the exception handler's assembly (asm/617E0.s) still name them by address */
 D_800C4110 = __osThreadSave;
-/* The entry code's stack pointer (asm/1000.s): the end of src/56810.c's boot stack */
+/* The entry code's stack pointer (asm/1000.s): the end of src/boot.c's boot stack */
 D_800C17B8 = gBootStack + 0x1008;
 
 /* Interior addresses the code still names by a second symbol (types pass, 2026-10-04: every
    other use became a field access). Each of these functions changes when the access is
    spelled as the field (MEASURED with tools/trycc.sh, docs/names/types.md "Aliases kept"), which
    is evidence that the original named a separate object there. */
-/* src/29F40.c's ScriptCmd_PlayKindSound0..2 read rows of three sounds from +4 of src/18EC0.c's
+/* src/script.c's ScriptCmd_PlayKindSound0..2 read rows of three sounds from +4 of src/obj.c's
    sExplosionSounds[40] */
 D_800702BC = sExplosionSounds + 4;
-/* src/10110.c's EEPROM image in sRumbleSave (Save_Pack, Save_Unpack, Save_Read) */
+/* src/rumble_save.c's EEPROM image in sRumbleSave (Save_Pack, Save_Unpack, Save_Read) */
 D_80089AC0 = sRumbleSave + 0x8;
 D_80089AC1 = sRumbleSave + 0x9;
-/* src/E6C0.c's controller reads (PadMgr_ThreadEntry, PadMgr_UpdateInput) and src/29030.c's
+/* src/pad_mgr.c's controller reads (PadMgr_ThreadEntry, PadMgr_UpdateInput) and src/model_viewer.c's
    ModelViewer_Update inside gController */
 D_800899EE = gController + 0x1E;
 D_800899FC = gController + 0x2C;
@@ -39,7 +39,7 @@ D_80089A15 = gController + 0x45;
 D_80089A16 = gController + 0x46;
 D_80089A2E = gController + 0x5E;
 D_80089A48 = gController + 0x78;
-/* src/29F40.c's ScriptCmd_TweenCoursePosX/Y/Z: course tweens 5 to 7 inside gCourse */
+/* src/script.c's ScriptCmd_TweenCoursePosX/Y/Z: course tweens 5 to 7 inside gCourse */
 D_800A10FC = gCourse + 0x4CC;
 D_800A1114 = gCourse + 0x4E4;
 D_800A1118 = gCourse + 0x4E8;
