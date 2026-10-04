@@ -5,7 +5,9 @@ struct S_3D010_C410 {
     /* 0x0 */ s16 unk0;
     /* 0x2 */ s16 unk2;
     /* 0x4 */ s16 unk4;
-    /* 0x6 */ char pad6[0xA];
+    /* 0x6 */ char pad6[0x4];
+    /* 0xA */ s16 unkA;
+    /* 0xC */ char padC[0x4];
 };                                                  /* size = 0x10 */
 /* An animation player (src/23060.c S_23060_2). */
 struct S_23060_2 {
@@ -47,12 +49,22 @@ struct S_3D010_6640 {
     /* 0x12 */ u8 unk12;
     /* 0x13 */ u8 unk13;
 };                                                  /* size = 0x14 */
+/* An entry of the table D_800A0C30.unk14 points to (0x18 bytes). */
+struct S_3D010_14 {
+    /* 0x00 */ char pad0[0x8];
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ char padC[0xC];
+};                                                  /* size = 0x18 */
 struct S_D_800A0C30 {
     /* 0x000 */ char pad0[0x8];
     /* 0x008 */ void *unk8;
-    /* 0x00C */ char padC[0x74];
+    /* 0x00C */ char padC[0x8];
+    /* 0x014 */ struct S_3D010_14 *unk14;
+    /* 0x018 */ f32 unk18[4][4];
+    /* 0x058 */ char pad58[0x28];
     /* 0x080 */ u16 unk80;
-    /* 0x082 */ char pad82[0x6];
+    /* 0x082 */ s16 unk82;
+    /* 0x084 */ char pad84[0x4];
     /* 0x088 */ u8 unk88[3];
     /* 0x08B */ char pad8B[0x65];
     /* 0x0F0 */ f32 unkF0;
@@ -78,6 +90,8 @@ struct S_D_8009F674 {
     /* 0xE060 */ f32 unkE060[4][4];
     /* 0xE0A0 */ char padE0A0[0x2BC];
     /* 0xE35C */ u8 unkE35C;
+    /* 0xE35D */ char padE35D[0x2];
+    /* 0xE35F */ u8 unkE35F;
 };
 extern struct S_D_8009F674 *D_8009F674;
 /* The graphics globals (src/1FCA0.c). */
@@ -106,6 +120,9 @@ extern u8 D_973A70[];
 extern u8 D_971BB0[];
 extern u8 D_1000430[];
 void *memcpy(void *, void *, s32);
+f32 __sinf(f32);
+extern u8 D_1000008[];
+extern u8 D_1000410[];
 
 struct S_3D010_6640 D_80076640[6] = {
     { (void *) 0x973A70, (void *) 0x97A950, 0x01000008, 0x01008010, 0, 82, 156, 1 },
@@ -120,7 +137,7 @@ struct S_3D010_66B8 D_800766B8[3] = {
     { 0x01006334, (void *) 0x992CD0, (void *) 0x9982E0 },
     { 0x0100AD30, (void *) 0x992CD0, (void *) 0x9982E0 },
 };
-void func_8003C8C8();
+void func_8003C8C8(struct S_3D010_0 *arg0);
 /* The effect handlers src/3B280.c calls (per kind: start, update). */
 void (*D_800766DC[5])(struct S_3D010_0 *) = { func_8003C6BC, func_8003DA38, func_8003E110, func_8003E374, func_8003E374 };
 void (*D_800766F0[5])(struct S_3D010_0 *) = { (void (*)(struct S_3D010_0 *)) func_8003C8C8, func_8003DA8C, (void (*)(struct S_3D010_0 *)) func_8003E1CC, func_8003E3F8, func_8003E3F8 };
@@ -211,7 +228,123 @@ void func_8003C6BC(struct S_3D010_0 *arg0) {
     arg0->unk98 += 3.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3D010/func_8003C8C8.s")
+void func_8003C8C8(struct S_3D010_0 *arg0) {
+    struct S_3D010_C410 *dst;
+    struct S_3D010_C410 *src;
+    f32 *a;
+    f32 *b;
+    struct S_3D010_C410 *vtx;
+    s16 i;
+    s16 phase;
+    struct S_3D010_14 *e;
+
+    vtx = &arg0->unk1C[D_8009F670.unk4->unkE35F * 0x69];
+    src = (struct S_3D010_C410 *) ((u8 *) arg0->unk14 + ((u32) D_1000430 & 0xFFFFFF));
+    a = arg0->unk20;
+    b = arg0->unk24;
+    phase = (s32) arg0->unkA4 & 0x7FF & 0xFFFF & 0x7FFF;
+    dst = vtx;
+    for (i = 0; i < 0x69; i++, src++, dst++, a++, b++) {
+        dst->unkA = src->unkA + phase;
+        dst->unk4 = __sinf((*a + arg0->unk98) * 0.017453292519943295) * arg0->unk9C;
+        dst->unk4 += arg0->unk9C * __sinf((*b + arg0->unk98 * 0.4f) * 0.017453292519943295);
+    }
+    memcpy(D_8009F868, D_800A0C30.unk18, 0x40);
+    if (!(D_800A0C30.unk80 & 0xC)) {
+        e = &D_800A0C30.unk14[D_800A0C30.unk82];
+        func_80022560(D_8009F868, D_800A0C30.unkF0, D_800A0C30.unkF4, e->unk8);
+    } else {
+        func_80022560(D_8009F868, arg0->unk68.x, arg0->unk68.y, arg0->unk68.z);
+    }
+    func_80022560(D_8009F868, arg0->unk80.x, arg0->unk80.y, arg0->unk80.z);
+    func_800228C4(D_8009F868, arg0->unk74.z);
+    func_80056030(D_8009F868, D_8009F670.unk4->unkE060, D_8009F868);
+    func_80056670(D_8009F868, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
+    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    D_8009F670.unk4->unkE35C++;
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) arg0->unk14 + 0x80000000);
+    gDPSetRenderMode(D_8009F670.unk4->unk8++, 0xFA006230, 0);
+    gDPSetCombine(D_8009F670.unk4->unk8++, 0x127E24, 0xFFFFF9FC);
+    func_80020FA8();
+    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_1, 0x7F7F7F00);
+    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
+    gSPTexture(D_8009F670.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
+    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
+    gDPLoadTLUT_pal16(D_8009F670.unk4->unk8++, 0, D_1000410);
+    gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, D_1000008, G_IM_FMT_CI, 128, 16, 0, G_TX_WRAP | G_TX_NOMIRROR,
+                           G_TX_WRAP | G_TX_NOMIRROR, 7, 4, G_TX_NOLOD, G_TX_NOLOD);
+    gSPVertex(D_8009F670.unk4->unk8++, vtx, 31, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 1, 4, 5, 0, 1, 5, 2, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 2, 5, 6, 0, 2, 6, 7, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 3, 2, 7, 0, 3, 7, 8, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 4, 9, 10, 0, 4, 10, 5, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 9, 11, 12, 0, 9, 12, 10, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 10, 12, 13, 0, 10, 13, 14, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 5, 10, 14, 0, 5, 14, 6, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 6, 14, 15, 0, 6, 15, 16, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 14, 13, 17, 0, 14, 17, 15, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 15, 17, 18, 0, 15, 18, 19, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 16, 15, 19, 0, 16, 19, 20, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 8, 7, 21, 0, 8, 21, 22, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 7, 6, 16, 0, 7, 16, 21, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 21, 16, 20, 0, 21, 20, 23, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 22, 21, 23, 0, 22, 23, 24, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 11, 25, 26, 0, 11, 26, 12, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 25, 27, 28, 0, 25, 28, 26, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 26, 28, 29, 0, 26, 29, 30, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 12, 26, 30, 0, 12, 30, 13, 0);
+    gSPVertex(D_8009F670.unk4->unk8++, &vtx[31], 31, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 1, 4, 5, 0, 1, 5, 2, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 2, 5, 6, 0, 2, 6, 7, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 3, 2, 7, 0, 3, 7, 8, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 8, 7, 9, 0, 8, 9, 10, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 7, 6, 11, 0, 7, 11, 9, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 9, 11, 12, 0, 9, 12, 13, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 10, 9, 13, 0, 10, 13, 14, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 15, 16, 17, 0, 15, 17, 18, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 16, 8, 10, 0, 16, 10, 17, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 17, 10, 14, 0, 17, 14, 19, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 18, 17, 19, 0, 18, 19, 20, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 20, 19, 21, 0, 20, 21, 22, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 19, 14, 23, 0, 19, 23, 21, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 21, 23, 24, 0, 21, 24, 25, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 22, 21, 25, 0, 22, 25, 26, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 14, 13, 27, 0, 14, 27, 23, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 13, 12, 28, 0, 13, 28, 27, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 27, 28, 29, 0, 27, 29, 30, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 23, 27, 30, 0, 23, 30, 24, 0);
+    gSPVertex(D_8009F670.unk4->unk8++, &vtx[62], 32, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 1, 4, 5, 0, 1, 5, 2, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 2, 5, 6, 0, 2, 6, 7, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 3, 2, 7, 0, 3, 7, 8, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 9, 10, 11, 0, 9, 11, 12, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 10, 0, 3, 0, 10, 3, 11, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 11, 3, 8, 0, 11, 8, 13, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 12, 11, 13, 0, 12, 13, 14, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 15, 16, 17, 0, 15, 17, 18, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 16, 19, 20, 0, 16, 20, 17, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 17, 20, 21, 0, 17, 21, 22, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 18, 17, 22, 0, 18, 22, 23, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 19, 24, 25, 0, 19, 25, 20, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 24, 26, 27, 0, 24, 27, 25, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 25, 27, 9, 0, 25, 9, 28, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 20, 25, 28, 0, 20, 28, 21, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 21, 28, 29, 0, 21, 29, 30, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 28, 9, 12, 0, 28, 12, 29, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 29, 12, 14, 0, 29, 14, 31, 0);
+    gSPVertex(D_8009F670.unk4->unk8++, &vtx[94], 11, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 4, 5, 6, 0, 4, 6, 7, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 5, 8, 0, 0, 5, 0, 6, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 6, 0, 3, 0, 6, 3, 9, 0);
+    gSP2Triangles(D_8009F670.unk4->unk8++, 7, 6, 9, 0, 7, 9, 10, 0);
+    func_80021170();
+}
 
 void func_8003D8D0(u8 arg0) {
     D_800A0C30.unk8 = func_80053904(D_80076640[arg0].unk0, D_80076640[arg0].unk4);

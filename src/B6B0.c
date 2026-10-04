@@ -131,7 +131,7 @@ struct S_D_8009F670 {
 extern struct S_D_8009F670 D_8009F670;
 void func_8000BFF0(struct S_B6B0_8 *img, void *arg1);
 
-void func_8000ABD8();
+void func_8000ABD8(struct S_B6B0_0 *arg0, struct S_B6B0_7 *arg1);
 /* The sprite command handlers. */
 void (*D_8006F530[12])(struct S_B6B0_0 *, struct S_B6B0_3 *) = {
     (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000AAB0,
@@ -169,7 +169,48 @@ void func_8000AAB0(struct S_B6B0_0 *arg0, struct S_B6B0_4 *arg1) {
     v->z = arg1->unk0.z + f * arg1->unk10.z;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000ABD8.s")
+void func_8000ABD8(struct S_B6B0_0 *arg0, struct S_B6B0_7 *arg1) {
+    f32 dx;
+    f32 dy;
+    f32 dz;
+
+    dx = arg1->unk10.x - arg1->unk0->x;
+    while (dx > 180.0f) {
+        dx -= 360.0f;
+    }
+    while (dx < -180.0f) {
+        dx += 360.0f;
+    }
+    if (((dx < 0) ? -dx : dx) > arg0->unk14C) {
+        dx = ((dx < 0) ? -1 : 1) * arg0->unk14C;
+    }
+    arg1->unk0->x += dx;
+    dy = arg1->unk10.y - arg1->unk0->y;
+    while (dy > 180.0f) {
+        dy -= 360.0f;
+    }
+    while (dy < -180.0f) {
+        dy += 360.0f;
+    }
+    if (((dy < 0) ? -dy : dy) > arg0->unk14C) {
+        dy = ((dy < 0) ? -1 : 1) * arg0->unk14C;
+    }
+    arg1->unk0->y += dy;
+    dz = arg1->unk10.z - arg1->unk0->z;
+    while (dz > 180.0f) {
+        dz -= 360.0f;
+    }
+    while (dz < -180.0f) {
+        dz += 360.0f;
+    }
+    if (((dz < 0) ? -dz : dz) > arg0->unk14C) {
+        dz = ((dz < 0) ? -1 : 1) * arg0->unk14C;
+    }
+    arg1->unk0->z += dz;
+    if (dx == 0.0f && dy == 0.0f && dz == 0.0f) {
+        arg1->unk1C = -1.0f;
+    }
+}
 
 
 void func_8000AEB8(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1) {

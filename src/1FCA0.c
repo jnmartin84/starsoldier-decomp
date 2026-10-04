@@ -21,11 +21,11 @@ struct S_1FCA0_1 {
 struct S_D_8009ECE0 {
     /* 0x000 */ s32 unk0[3];
     /* 0x00C */ s32 unkC[3];
-    /* 0x018 */ s32 unk18;
+    /* 0x018 */ u32 unk18;
     /* 0x01C */ s32 unk1C;
-    /* 0x020 */ s32 unk20;
+    /* 0x020 */ u32 unk20;
     /* 0x024 */ s32 unk24;
-    /* 0x028 */ s32 unk28;
+    /* 0x028 */ u32 unk28;
     /* 0x02C */ s32 unk2C;
 };
 /* (src/483C0.c has another view of this object) */

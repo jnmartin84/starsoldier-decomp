@@ -322,7 +322,94 @@ void func_8001D180(struct S_1D060_0 *t) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001D67C.s")
+void func_8001D67C(struct S_1D060_0 *t) {
+    f32 a;
+    u8 *p;
+    s16 x;
+    s16 y;
+    s16 rem;
+    s16 sub;
+    u8 c;
+
+    func_8001CA24();
+    func_8001C4C4(t->unk4);
+    func_8001CFE0(t->unk12, t->unk14, t->unk16, t->unk18);
+    if (D_8009E4B0.unk0 < 1.0f) {
+        sub = 0;
+    } else {
+        sub = 1;
+    }
+    if (t->unkC < 30000) {
+        t->unkC += t->unkF;
+    }
+    p = t->unk0;
+    x = t->unk8;
+    y = t->unkA;
+    rem = t->unkC;
+    while (rem > 0) {
+        if (*p == 0) {
+            t->unkE = 1;
+            return;
+        }
+        c = *p;
+        p++;
+        switch (c) {
+        case 10:
+            x = t->unk8;
+            y += D_8009E4B0.unkA;
+            continue;
+        case '\\':
+            x = (D_8009F670.unk178 >> 1) - ((func_8001EFB0(p) * D_8009E4B0.unk8) >> 1);
+            continue;
+        case 9:
+            x += D_8009E4B0.unk8;
+            continue;
+        case '-':
+            c = 0x24;
+            break;
+        case '.':
+            c = 0x25;
+            break;
+        case ',':
+            c = 0x26;
+            break;
+        case '>':
+            c = 0x27;
+            break;
+        case ' ':
+            c = 0x28;
+            break;
+        default:
+            if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z')) {
+                if (c >= 'A') {
+                    c = c - 0x37;
+                } else {
+                    c = c - 0x30;
+                }
+                break;
+            }
+            continue;
+        }
+        if (c != 0x28) {
+            gSPTextureRectangle(D_8009F670.unk4->unk8++, x << 2, y << 2,
+                                (x + (rem >= D_8009E4B0.unk8 ? D_8009E4B0.unk8 : rem) - 1) << 2,
+                                (y + D_8009E4B0.unkA - sub) << 2, G_TX_RENDERTILE, ((c % 5) * 12) << 5,
+                                ((c / 5) * 16) << 5, 1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
+        }
+        if (rem < t->unk10) {
+            a = 1.0f - (f32)rem / t->unk10;
+            a *= 255.0f;
+            gDPSetCombineMode(D_8009F670.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+            func_800207A8(t->unk1A, t->unk1B, t->unk1C, a);
+            gDPFillRectangle(D_8009F670.unk4->unk8++, x, y,
+                             x + (rem >= D_8009E4B0.unk8 ? D_8009E4B0.unk8 : rem), y + D_8009E4B0.unkA - sub);
+            gDPSetCombine(D_8009F670.unk4->unk8++, 0x119623, 0xFF2FFFFF);
+            func_8001CFE0(t->unk12, t->unk14, t->unk16, t->unk18);
+        }
+        x += D_8009E4B0.unk8;
+        rem -= D_8009E4B0.unk8;
+    }
+}
 
 u16 func_8001DC60(u16 code) {
     u8 hi;

@@ -1131,4 +1131,105 @@ void func_80043030(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/41890/func_80043270.s")
+void func_80043270(struct S_41890_9A14 *arg0) {
+    s16 i;
+    s32 found;
+    f32 lim;
+    Vec3 v;
+    struct S_41890_obj *p;
+    s32 best;
+
+    arg0->unk1C = 0;
+    arg0->unk1A = 0;
+    arg0->unk1 = 0;
+    arg0->unk2 = 0;
+    if (D_800A94FC & 0x3E) {
+        return;
+    }
+    arg0->unk1C |= 0x8000;
+    p = D_80090BF0.unk18;
+    for (i = 0; i < 0x40; i++, p++) {
+        if (!(p->unk158 & 0x80000000)) {
+            continue;
+        }
+        if (p->unk158 & 0x83000) {
+            continue;
+        }
+        if ((p->unk158 & 4) && (p->unk158 & 1)) {
+            continue;
+        }
+        if (!(p->unk158 & 0x2000000) && !(p->unk158 & 0x40000000)) {
+            continue;
+        }
+        if (!(p->unk158 & 8)) {
+            continue;
+        }
+        v = p->unk70;
+        v.x -= D_800A3580.unk44.x; v.y -= D_800A3580.unk44.y;
+        v.z = 0.0f;
+        func_800561D0(&v);
+        arg0->unk1 = v.x * 61.0f;
+        arg0->unk2 = v.y * 63.0f;
+        break;
+    }
+    found = 0;
+    best = 0x7FFFFFFF;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    p = D_80090BF0.unk18;
+    for (i = 0; i < 0x40; i++, p++) {
+        if (!(p->unk158 & 0x80000000) || (p->unk158 & 0x83000) || ((p->unk158 & 4) && (p->unk158 & 1)) ||
+            (!(p->unk158 & 0x2000000) && !(p->unk158 & 0x40000000)) || (p->unk158 & 8) || (p->unk158 & 0x1000) ||
+            (p->unk158 & 4)) {
+            continue;
+        }
+        if (p->unk160 < 0) {
+            continue;
+        }
+        if (found && p->unk160 >= best) {
+            continue;
+        }
+        found = 1;
+        best = p->unk160;
+        v.x += p->unk70.x;
+        v.y += p->unk70.y;
+        v.z += p->unk70.z;
+    }
+    if (arg0->unk1 == 0 && arg0->unk2 == 0 && found) {
+        v.y -= 100.0f;
+        v.x -= D_800A3580.unk44.x; v.y -= D_800A3580.unk44.y;
+        v.z = 0.0f;
+        lim = D_8007C4BC[D_800A3580.unkCA].unk0 * D_800A3580.unk0->unk0 * 1.5f;
+        if (func_800561A0(&v) < lim) {
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = 0.0f;
+        }
+        if (v.x != 0.0f || v.y != 0.0f) {
+            func_800561D0(&v);
+            arg0->unk1 = v.x * 61.0f;
+            arg0->unk2 = v.y * 63.0f;
+        }
+    }
+    if ((D_800A3580.unkAC & 0x40000) || D_800A3580.unkCA != 1) {
+        if (D_800A3580.unkCA == 1 && D_800A3580.unkC9 != 0) {
+            switch (D_8009F674->unkE358 % 40) {
+                case 0:
+                case 1:
+                    arg0->unk1C |= 0x2020;
+                    break;
+                case 2:
+                case 3:
+                    arg0->unk1C |= 0x4000;
+                    break;
+            }
+        }
+        arg0->unk1A |= 4;
+    }
+    if (D_800A3580.unkAC & 0xC0000) {
+        D_800A3580.unkAC &= ~0xC0000;
+        arg0->unk1C |= 0x10;
+    }
+    arg0->unk1A |= func_8000DE74(arg0->unk1, arg0->unk2);
+}
