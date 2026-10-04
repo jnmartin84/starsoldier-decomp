@@ -484,6 +484,31 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
     statements test the source pointer. An s32 index with `[k - 1]` merges two induction
     pointers into one with a folded offset; a u32 index or `[k - 1U]` keeps them separate
     (func_8001F31C).
+- Worker w (round 6; instrument work/agent_w/uoptdbg/uopt, the stock uopt recompiled with its
+  float-to-text routine implemented so `-zdbug:5` runs, output object byte-identical; dump
+  with work/agent_w/w_ra.py CAND.c FUNC):
+  - `x / 2.0f` becomes a multiply by 0.5 rebuilt with `lui/mtc1` at each use; `x * 0.5f` is one
+    hoisted, shared constant.
+  - Commutative float operand order is set by the front end by operand weight, not source
+    order (-O1 gives the same order): a sum of two pointer loads outweighs a named local and a
+    quotient of locals; `(k + 0.0f * t[0])` makes k the heavier operand at no cost, the
+    multiply by zero folding away (func_8000CB50's last two words).
+  - Expressions containing pointer loads are not forward-propagated: `mid = (t[1] + t[2]) *
+    0.5f` stays where written; with local copies it is sunk into both arms of the if.
+  - Spill slots for common-subexpression temporaries sit just below the named locals; the
+    parity of the named-local word count moves that pool by 4.
+  - `if (1) { ... }` around code referencing a live range adds a live block to the range and
+    lowers its colouring priority.
+  - A callee-saved register not used before costs 0.25 times the function's block count
+    (func_80000858: a range worth 11 refused at 44 blocks, coloured at 43 after merging two
+    `return 1` paths).
+  - Struct copies between fields of a defined global each get their own address constant;
+    scalar field reads join the global's base-address range, which can then claim $fp.
+  - A constant pointer local (`o = &D.unk48[0]`) is propagated into some uses as direct
+    `lui`/`%lo` loads while the in-loop reload keeps it in a register.
+  - An s16 register variable assigned from a float-to-int conversion and used in a later loop
+    is built step by step in its own register, one temporary fewer, shifting the code
+    generator's queue for the rest of the function.
 - Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
   limit no game function prints uopt's "procedure not optimized" warning; forcing
   `-Olimit 50` does, and changes the code completely (func_8000ABD8).
