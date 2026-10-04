@@ -23,8 +23,7 @@ that is byte-for-byte identical to the retail cartridge.
   object-script commands, object and entity kinds, flags, sound ids), and the game code
   compiles under clang with one diagnostic, which the match needs. Each name is backed by
   evidence from the ROM, recorded in `docs/names/`; where there was none, the placeholder
-  stayed. The tag `blind-match` marks the matched code before the readability pass, with
-  placeholder names (`func_8001F31C`, `D_800A3580`).
+  stayed.
 
 ## Building
 
