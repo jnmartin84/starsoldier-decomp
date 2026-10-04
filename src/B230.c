@@ -8,7 +8,6 @@ struct S_D_800A94B0 {
     /* 0x06B */ s8 unk6B;                           /* inferred */
     /* 0x06C */ char pad6C[0x794];                  /* maybe part of unk6B[0x795]s32 */
 };                                                  /* size = 0x800 */
-s32 func_8004F3E0();
 /* A credits page (0xC bytes; a time of -1 ends the list): when it shows, and two lines. */
 struct S_B230_1 {
     /* 0x0 */ s32 unk0;

@@ -21,7 +21,9 @@ struct S_D_8006FF48 {
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
     /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xE054];
+    /* 0x000C */ char padC[0xA014];
+    /* 0xA020 */ Mtx unkA020[0x100];
+    /* 0xE020 */ char padE020[0x40];
     /* 0xE060 */ f32 unkE060[4][4];
     /* 0xE0A0 */ char padE0A0[0x2B8];
     /* 0xE358 */ s32 unkE358;
@@ -37,6 +39,9 @@ struct S_D_8009F670 {
     /* 0x020 */ char pad20[0xC];
     /* 0x02C */ f32 unk2C;
     /* 0x030 */ Vec3 unk30;
+    /* 0x03C */ char pad3C[0x13C];
+    /* 0x178 */ s16 unk178;
+    /* 0x17A */ s16 unk17A;
 };
 struct S_D_800A94B0 {
     /* 0x000 */ char pad0[0x30];
@@ -102,6 +107,14 @@ struct S_10B20_2 {
     /* 0x040 */ u8 unk40;
     /* 0x041 */ char pad41[0x3];
 };                                                  /* size = 0x44 */
+/* The trail emitter func_80011970 reads: a position, a size, an angle and its step, flags. */
+struct S_10B20_7 {
+    /* 0x000 */ Vec3 unk0;
+    /* 0x00C */ f32 unkC;
+    /* 0x010 */ f32 unk10;
+    /* 0x014 */ f32 unk14;
+    /* 0x018 */ u8 unk18;
+};
 struct S_D_80089CC0 {
     /* 0x000 */ s32 *unk0;
     /* 0x004 */ u8 *unk4;
@@ -127,6 +140,8 @@ void func_80017D64(struct S_10B20_2 *arg0, s32 arg1, s16 arg2);
 void func_80017DD8(struct S_10B20_2 *arg0, u16 arg1);
 void func_80017E60(struct S_10B20_2 *arg0);
 extern f32 D_800827A4;
+extern f32 D_800827A0;
+extern f32 D_800827B4;
 void func_8001D180(struct S_10B20_4 *);
 void func_8001D67C(struct S_10B20_4 *);
 void func_80017CF0(s8 arg0);
@@ -157,6 +172,12 @@ extern f32 D_80082794; /* 0.1f */
 extern f32 D_800827A8; /* 0.1f */
 extern f32 D_800827AC; /* 0.2f */
 extern u8 D_8009E10A;
+extern u8 D_8006FFA8[];
+extern Vec3 D_8006FF78[];
+extern Vec3 D_8006F7C0[];
+extern f32 D_8009F778[4][4];
+extern f64 D_80082748; /* pi / 180 */
+extern f64 D_80082750; /* 1.1 */
 void func_80012DF8(Vec3 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
 extern u8 D_8006FF74[];
 extern void (*D_8007012C[])(struct S_10B20_2 *);
@@ -188,7 +209,6 @@ struct S_D_8006F7F0 {
     /* 0x000 */ char pad0[0x14];
 };
 extern struct S_D_8006F7F0 D_8006F7F0[];
-void func_8000B88C(struct S_D_8006F7F0 *, s32 *, s32, s32, s32);
 /* declared with a parenthesised name: tools/trycc.sh picks -mips1 for any column-0 line that
  * names a vector-math function followed by "(" */
 void (func_80056030)(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
@@ -446,7 +466,51 @@ void func_80011868(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/10B20/func_80011970.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/10B20/func_80011CB8.s")
+void func_80011CB8(void) {
+    s16 s;
+    s16 i;
+    s16 n;
+    s16 k;
+    s16 j;
+    u8 a;
+    u8 *c;
+    Vtx *v;
+
+    if (D_80089CC0.unk28 != 0) {
+        func_8000B7D0(7);
+        func_8000B88C(D_8006F7F0, D_80089CC0.unk0, 2, 0, 0);
+        func_80056670(D_8009F670.unk4->unkE060, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
+        gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        D_8009F670.unk4->unkE35C++;
+        func_80020808(4, 0);
+        for (s = 2; s >= 0; s--) {
+            a = s * 4 + 0x80;
+            if (s > 0 && (D_8009F670.unk4->unkE358 & s)) {
+                a /= 2U;
+            }
+            i = s * 3;
+            c = &D_8006FFA8[i];
+            func_800207A8(c[0], c[1], c[2], a);
+            v = &D_80089CC0.unk1C[s * 0x48];
+            n = D_80089CC0.unk28 * 4;
+            for (i = 0; i < D_80089CC0.unk28 * 4; i += 4) {
+                if (!(i & 0x1F)) {
+                    if (n > 32) {
+                        k = 32;
+                    } else {
+                        k = n;
+                    }
+                    gSPVertex(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(v), k, 0);
+                    n -= k;
+                }
+                v += 4;
+                j = i - i / 32 * 32;
+                gSP1Quadrangle(D_8009F670.unk4->unk8++, j, j + 1, j + 2, j + 3, 0);
+            }
+        }
+    }
+}
 
 void func_80011F98(Vec3 *arg0) {
     struct S_10B20_2 *p;
@@ -522,7 +586,21 @@ void func_80012058(struct S_10B20_2 *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/10B20/func_800122C0.s")
+void func_800122C0(struct S_10B20_2 *arg0) {
+    f32 m[4][4];
+    f32 s;
+
+    func_80055FE0(m);
+    func_80022560(m, arg0->unk8.x, arg0->unk8.y, arg0->unk8.z);
+    func_800228C4(m, arg0->unk14.z);
+    s = arg0->unk20.x;
+    func_80022630(m, s, s, s);
+    func_80056030(m, D_8009F674->unkE060, D_8009F868);
+    func_800207A8(arg0->unk2C.x, arg0->unk2C.y, arg0->unk2C.z, arg0->unk38);
+    func_80020808(4, 8);
+    func_8000B88C(&D_8006F7F0[arg0->unk3F], D_80089CC0.unk0, 2, 0, 0);
+    func_80023598(arg0->unk0.p);
+}
 
 void func_800125C4(Vec3 *arg0) {
     struct S_10B20_2 *p;
@@ -631,7 +709,21 @@ void func_80012A00(struct S_10B20_2 *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/10B20/func_80012AB0.s")
+void func_80012AB0(struct S_10B20_2 *arg0) {
+    f32 m[4][4];
+    f32 s;
+
+    s = arg0->unk2C.x * arg0->unk2C.y;
+    func_80055FE0(m);
+    func_80022560(m, arg0->unk4->x + arg0->unk8.x, arg0->unk4->y + arg0->unk8.y, arg0->unk4->z + arg0->unk8.z);
+    func_800228C4(m, arg0->unk2C.z);
+    func_80022630(m, s, 1.0f, s);
+    func_80056030(m, D_8009F674->unkE060, D_8009F868);
+    func_800207A8(arg0->unk20.x, arg0->unk20.y, arg0->unk20.z, arg0->unk38);
+    gSPClearGeometryMode(D_8009F674->unk8++, G_CULL_BOTH);
+    func_80023598(arg0->unk0.p);
+    gSPSetGeometryMode(D_8009F674->unk8++, G_CULL_BACK);
+}
 
 void func_80012DF8(Vec3 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     struct S_10B20_2 *p;
@@ -680,7 +772,18 @@ void func_80012EFC(struct S_10B20_2 *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/10B20/func_8001306C.s")
+void func_8001306C(struct S_10B20_2 *arg0) {
+    f32 m[4][4];
+
+    func_80055FE0(m);
+    func_80022560(m, arg0->unk8.x, arg0->unk8.y, arg0->unk8.z);
+    func_800228C4(m, arg0->unk2C.z);
+    func_80022630(m, arg0->unk20.x, arg0->unk20.y, arg0->unk20.z);
+    func_80056030(m, D_8009F674->unkE060, D_8009F868);
+    func_800207A8(arg0->unk14.x, arg0->unk14.y, arg0->unk14.z, arg0->unk38);
+    func_80020808(3, 2);
+    func_80023598(arg0->unk0.p);
+}
 
 void func_80013334(void) {
     struct S_10B20_2 *p;
@@ -1025,7 +1128,45 @@ void func_80015D50(struct S_10B20_2 *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/10B20/func_80015E68.s")
+void func_80015E68(struct S_10B20_2 *arg0) {
+    f32 s;
+    f32 r;
+    f32 g;
+    f32 b;
+    f32 a;
+    f32 dr;
+    f32 db;
+    f32 dg;
+    f32 da;
+    s16 i;
+    f32 ds;
+    f32 m[4][4];
+
+    s = arg0->unk20.x;
+    ds = (D_800827A0 - s) / 15.0f;
+    r = 0.0f;
+    g = 255.0f;
+    b = 0.0f;
+    a = 16.0f;
+    dr = (255.0f - r) / 15.0f;
+    dg = (255.0f - g) / 15.0f;
+    db = (255.0f - b) / 15.0f;
+    da = (255.0f - a) / 15.0f;
+    for (i = 0; i < 16; i++) {
+        func_80055FE0(m);
+        func_80022560(m, arg0->unk8.x, arg0->unk8.y, arg0->unk8.z);
+        func_80022630(m, s, s, s);
+        func_80056030(m, D_8009F670.unk4->unkE060, D_8009F868);
+        func_800207A8(r, g, b, a);
+        func_80020808(3, 2);
+        func_80023598(arg0->unk0.p);
+        r += dr;
+        b += db;
+        s += ds;
+        g += dg;
+        a += da;
+    }
+}
 
 
 

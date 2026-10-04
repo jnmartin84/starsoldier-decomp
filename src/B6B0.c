@@ -87,6 +87,27 @@ struct S_B6B0_2 {
     /* 0x020 */ f32 unk20;
     /* 0x024 */ char pad24[0x7DC];
 };
+/* An image drawn in strips (func_8000BFF0, func_8000C620): CI texture and palette addresses, scale, position, size, strip height. */
+struct S_B6B0_8 {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ u16 unkC;
+    /* 0x0E */ u16 unkE;
+    /* 0x10 */ u16 unk10;
+    /* 0x12 */ u16 unk12;
+    /* 0x14 */ u8 unk14;
+};
+/* A sprite (0x14 bytes, the tables D_8007DB70 and D_8006F7F0): 4-bit or 8-bit, size, texture, palette and segment base. */
+struct S_B6B0_9 {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u16 unk2;
+    /* 0x04 */ u16 unk4;
+    /* 0x06 */ u16 unk6;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+};
 f32 __sinf(f32);
 extern f64 D_80082420;
 extern f64 D_80082428;
@@ -115,7 +136,7 @@ struct S_D_8009F670 {
 };
 extern struct S_D_8009F670 D_8009F670;
 void func_80020808(u8, u8);
-void func_8000BFF0(void *, void *);
+void func_8000BFF0(struct S_B6B0_8 *img, void *arg1);
 f32 func_8000CB50(f32 *, f32 *, f32);
 
 void func_8000AAB0(struct S_B6B0_0 *arg0, struct S_B6B0_4 *arg1) {
@@ -336,9 +357,56 @@ void func_8000B7D0(u8 arg0) {
     gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000B88C.s")
+void func_8000B88C(struct S_B6B0_9 *spr, s32 seg, u8 flags, u16 x, u16 y) {
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (spr->unk10 == 0 ? seg : spr->unk10) + 0x80000000);
+    gSPTexture(D_8009F670.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    if (flags & 2) {
+        gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
+    } else {
+        gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
+    }
+    if (spr->unk2 == 2) {
+        gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
+        if (spr->unk0 == 0) {
+            gDPLoadTLUT_pal16(D_8009F670.unk4->unk8++, 0, spr->unkC);
+            gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, spr->unk8, G_IM_FMT_CI, spr->unk4, spr->unk6, 0, 0, 0,
+                                   0, 0, 0, 0);
+        } else {
+            gDPLoadTLUT_pal256(D_8009F670.unk4->unk8++, spr->unkC);
+            gDPLoadTextureBlock(D_8009F670.unk4->unk8++, spr->unk8, G_IM_FMT_CI, G_IM_SIZ_8b, spr->unk4, spr->unk6,
+                                0, 0, 0, 0, 0, 0, 0);
+        }
+    }
+    if (flags & 1) {
+        gSPTextureRectangle(D_8009F670.unk4->unk8++, x << 2, y << 2, (x + spr->unk4) << 2, (y + spr->unk6) << 2,
+                            G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
+    }
+    if (!(flags & 2)) {
+        gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000BFF0.s")
+void func_8000BFF0(struct S_B6B0_8 *img, void *arg1) {
+    s16 w;
+    s16 y;
+    s32 addr;
+    s16 y0;
+    s16 y1;
+
+    gDPLoadTLUT_pal16(D_8009F670.unk4->unk8++, 15, img->unk4);
+    w = img->unk10 * img->unk8;
+    addr = img->unk0;
+    for (y = 0; y <= img->unk12 - img->unk14; y += img->unk14, addr += img->unk10 * img->unk14 / 2) {
+        y0 = y * img->unk8 + img->unkE;
+        y1 = (y + img->unk14) * img->unk8 + img->unkE;
+        gDPLoadTextureTile_4b(D_8009F670.unk4->unk8++, addr, G_IM_FMT_CI, img->unk10, 0, 0, 0, img->unk10,
+                              img->unk14, 15, 0, 0, 0, 0, 0, 0);
+        gSPTextureRectangle(D_8009F670.unk4->unk8++, img->unkC << 2, y0 << 2, (img->unkC + w) << 2, y1 << 2,
+                            G_TX_RENDERTILE, 0, 0, 1024.0f / img->unk8, 1024.0f / img->unk8);
+    }
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
+}
 
 void func_8000C4B8(void *arg0, void *arg1) {
     gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)arg1 + 0x80000000);
@@ -356,4 +424,27 @@ void func_8000C56C(void *arg0, void *arg1) {
     func_8000BFF0(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000C620.s")
+void func_8000C620(struct S_B6B0_8 *img, void *arg1) {
+    s16 y;
+    s16 w;
+    s32 addr;
+    s16 y0;
+    s16 y1;
+
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)arg1 + 0x80000000);
+    func_80020808(3, 4);
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
+    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
+    gDPLoadTLUT_pal256(D_8009F670.unk4->unk8++, img->unk4);
+    w = img->unk10 * img->unk8;
+    addr = img->unk0;
+    for (y = 0; y <= img->unk12 - img->unk14; y += img->unk14, addr += img->unk10 * img->unk14) {
+        y0 = y * img->unk8 + img->unkE;
+        y1 = (y + img->unk14) * img->unk8 + img->unkE;
+        gDPLoadTextureTile(D_8009F670.unk4->unk8++, addr, G_IM_FMT_CI, G_IM_SIZ_8b, img->unk10, 0, 0, 0,
+                           img->unk10, img->unk14, 0, 0, 0, 0, 0, 0, 0);
+        gSPTextureRectangle(D_8009F670.unk4->unk8++, img->unkC << 2, y0 << 2, (img->unkC + w) << 2, y1 << 2,
+                            G_TX_RENDERTILE, 0, 0, 1024.0f / img->unk8, 1024.0f / img->unk8);
+    }
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
+}

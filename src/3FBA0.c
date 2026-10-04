@@ -67,7 +67,6 @@ extern struct S_D_800ABC28 D_800ABC28;
 extern u8 D_77BC80[];
 extern u8 D_781D80[];
 void func_8005BA80(struct S_3FBA0_4 *);
-void func_8004F3E0(void);
 
 void func_8003EFA0(void);
 void func_8003F02C(s32, u16, u8, u8, u8);

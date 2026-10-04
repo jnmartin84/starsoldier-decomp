@@ -138,7 +138,6 @@ extern s16 D_800A3644;
 void func_8004FAF8(void);
 void func_8005135C(void);
 void func_8001C72C(s16, s16, char *);
-void func_8000C620(void *, s32);
 void func_80051494(void);
 int sprintf(char *, const char *, ...);
 extern char D_8009E430[];
@@ -172,7 +171,41 @@ void func_80051834(s16 arg0);
 void func_80051AE0(void);
 void func_80051BB4(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/4FFE0/func_8004F3E0.s")
+void func_8004F3E0(void) {
+    s32 t;
+
+    func_8001FFBC(0, 0, 0, 0);
+    func_8002053C(0);
+    D_800A94B0.unk52 = 0;
+    D_800A94B0.unk54 = 0;
+    D_800A94B0.unk68 = 1;
+    D_800A94B0.unk6B = 0;
+    t = D_800A94B0.unk6D;
+    D_800A3580.unk0 = 0;
+    D_800A3580.unkFC = 0;
+    D_800A3580.unkAC = 0;
+    D_800A3580.unkCC = 0;
+    D_800A3580.unkCA = 0;
+    D_800A3580.unkCD = 0;
+    D_800A3580.unkD8 = 0;
+    if (t != 0) {
+        if (t >= 2) {
+            D_800A3580.unkD8 = 3;
+        } else {
+            D_800A3580.unkD8 = 1;
+        }
+        t = D_800A3580.unk152;
+        D_800A94B0.unk52 = t;
+        D_800A94B0.unk54 = t;
+    } else {
+        t = -1;
+        D_800A3580.unk14C = t;
+        D_800A3580.unk150 = 0;
+        D_800A3580.unk152 = 0;
+        D_800A3580.unk154 = t;
+    }
+    D_800A94B0.unk6D = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/4FFE0/func_8004F4A0.s")
 

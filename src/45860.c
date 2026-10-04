@@ -151,7 +151,6 @@ extern struct S_D_8009F670 D_8009F670;
 extern u8 D_8007DB70[][0x14];
 extern u8 D_8007E508[][3];
 extern void (*D_8007E850[])(struct S_483C0_0 *);
-void func_8000B88C(void *, void *, s32, s32, s32);
 void func_80020808(u8, u8);
 extern struct S_D_800A94B0 D_800A94B0;
 extern struct S_D_800A38E0 D_800A38E0;

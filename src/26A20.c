@@ -137,7 +137,6 @@ extern struct S_D_800A3580 D_800A3580;
 s32 func_80027388(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
 void func_8001C72C(s16, s16, char *);
 void func_8001CBEC(s16, s16, char *, s32);
-void func_8000C620(void *, void *);
 extern u8 D_800ABC19;
 extern char *D_80077874[];
 extern struct S_26A20_7 D_800756D0[];

@@ -58,7 +58,6 @@ extern char D_80084B20[]; /* "%-6s %9d %3d" */
 extern char D_80084B30[]; /* "%s" */
 int sprintf(char *, const char *, ...);
 void func_8001C72C(s16, s16, char *);
-void func_8004F3E0(void);
 void func_800407A8();
 extern s16 D_800A9500;
 extern struct S_D_800899D0 D_800899D0;
