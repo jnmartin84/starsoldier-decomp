@@ -63,7 +63,6 @@ struct S_D_800A9A20 {
 };
 extern struct S_D_800A9A20 D_800A9A20;
 void func_80054E5C(void);
-void func_80021DEC(void);
 struct S_547E0_5630 D_80080250[28] = {
     { 0x80000000, 0x80000000, "BD" },
     { 0x00008000, 0x00008000, "IP8" },

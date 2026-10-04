@@ -49,7 +49,6 @@ struct S_D_80090BF0 {
     /* 0x0018 */ struct S_26A20_0 unk18[64];
 };
 extern struct S_D_80090BF0 D_80090BF0;
-void func_800275E0(struct S_26A20_0 *arg0);
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];

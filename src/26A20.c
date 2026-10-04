@@ -34,11 +34,29 @@ struct S_26A20_box {
 struct S_23060_2;
 void func_800234C8(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
 void func_800269CC(struct S_23060_0 *arg0, s16 arg1);
-/* A pooled object (src/18EC0.c S_18EC0_0, 0x350 bytes): flags at 0x158. */
+/* A pooled object (src/18EC0.c S_18EC0_0, 0x350 bytes): its parent at 0x1C, its matrix at 0x24,
+ * flags at 0x158, its animation player at 0x170 (a model pointer first). */
 struct S_26A20_0 {
-    /* 0x000 */ char pad0[0x158];
+    /* 0x000 */ char pad0[0x1C];
+    /* 0x01C */ struct S_26A20_0 *unk1C;
+    /* 0x020 */ char pad20[0x4];
+    /* 0x024 */ f32 unk24[4][4];
+    /* 0x064 */ char pad64[0xC];
+    /* 0x070 */ f32 unk70;
+    /* 0x074 */ char pad74[0x4];
+    /* 0x078 */ f32 unk78;
+    /* 0x07C */ char pad7C[0x3C];
+    /* 0x0B8 */ Vec3 unkB8;
+    /* 0x0C4 */ char padC4[0x90];
+    /* 0x154 */ f32 unk154;
     /* 0x158 */ s32 unk158;
-    /* 0x15C */ char pad15C[0x1F4];
+    /* 0x15C */ char pad15C[0x14];
+    /* 0x170 */ struct S_23060_0 *unk170;
+    /* 0x174 */ char pad174[0xC];
+    /* 0x180 */ s16 unk180;
+    /* 0x182 */ char pad182[0x1C8];
+    /* 0x34A */ s8 unk34A;
+    /* 0x34B */ char pad34B[0x5];
 };                                                  /* size = 0x350 */
 struct S_D_80090BF0 {
     /* 0x0000 */ char pad0[0x18];
@@ -103,31 +121,37 @@ struct S_26A20_8 {
     /* 0x28 */ Vec3 unk28;
 };
 u8 func_8002608C(Vec3 *arg0, Vec3 *arg1, f32 arg2, Vec3 *arg3, Vec3 *arg4, f32 arg5);
-s32 func_80027010(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
-s32 func_800271E0(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
+u8 func_80027010(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
+u8 func_800271E0(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
 /* An entity (src/483C0.c S_483C0_0, 0xBC bytes) as func_80027C00 sees it: its kind is signed there. */
 struct S_26A20_10 {
     /* 0x00 */ s32 unk0;
-    /* 0x04 */ char pad4[0x48];
+    /* 0x04 */ char pad4[0x18];
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ char pad20[0x2C];
     /* 0x4C */ f32 unk4C;
     /* 0x50 */ char pad50[0x34];
     /* 0x84 */ s32 unk84;
-    /* 0x88 */ char pad88[0x6];
+    /* 0x88 */ s16 unk88;
+    /* 0x8A */ char pad8A[0x4];
     /* 0x8E */ s8 unk8E;
     /* 0x8F */ s8 unk8F;
     /* 0x90 */ char pad90[0x2C];
 };                                                  /* size = 0xBC */
 extern struct S_26A20_10 D_800A38F0[];
 extern u16 D_800A94FC;
-/* The player (src/41890.c D_800A3580): its position at 0x44 and its flags at 0xAC. */
+/* The player (src/41890.c D_800A3580): its position at 0x44, its flags at 0xAC and an offset
+ * added to the position at 0xE0. */
 struct S_D_800A3580 {
     /* 0x000 */ char pad0[0x44];
     /* 0x044 */ Vec3 unk44;
     /* 0x050 */ char pad50[0x5C];
     /* 0x0AC */ s32 unkAC;
+    /* 0x0B0 */ char padB0[0x30];
+    /* 0x0E0 */ Vec3 unkE0;
 };
 extern struct S_D_800A3580 D_800A3580;
-s32 func_80027388(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
+u8 func_80027388(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
 void func_8001CBEC(s16, s16, char *, s32);
 extern u8 D_800ABC19;
 extern char *D_80077874[];
@@ -397,7 +421,7 @@ void func_80026FD8(struct S_23060_2 *arg0, Vec3 *arg1) {
     func_800234C8(arg0, func_80026F88);
 }
 
-s32 func_80027010(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3) {
+u8 func_80027010(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3) {
     s16 i;
     s16 j;
     s16 k;
@@ -429,7 +453,7 @@ s32 func_80027010(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 a
     return 0;
 }
 
-s32 func_800271E0(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3) {
+u8 func_800271E0(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3) {
     s16 i;
     s16 j;
     Vec3 a;
@@ -458,7 +482,111 @@ s32 func_800271E0(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 a
 
 #pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_80027388.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_800275E0.s")
+void func_800275E0(struct S_26A20_0 *arg0) {
+    struct S_26A20_8 *b;
+    struct S_26A20_10 *e;
+    s16 i;
+    s16 j;
+    u8 hit;
+    f32 scale;
+    f32 r;
+    Vec3 pos;
+
+    D_800A0560 = &D_800A056C;
+    hit = 0;
+    D_800A0564 = D_800A0570;
+    memcpy(D_8009F868, arg0->unk24, 0x40);
+    if (arg0->unk158 & 0x40000000) {
+        func_80026FD8((struct S_23060_2 *) &arg0->unk170, &arg0->unkB8);
+        scale = arg0->unk154;
+    } else {
+        D_8009F860 = 0;
+        *D_800A0560 = 0;
+        D_800A0568 = &arg0->unkB8;
+        func_800269CC(arg0->unk1C->unk170, arg0->unk180);
+        scale = arg0->unk1C->unk154;
+    }
+    b = D_800A0570;
+    for (i = 0; i < *D_800A0560; i++, b++) {
+        b->unk0 *= scale;
+    }
+    if (!(arg0->unk158 & 8)) {
+        for (e = D_800A38F0, j = 0; j < 0x60; j++, e++) {
+            if ((e->unk84 & 1) && !(e->unk84 & 0xC)) {
+                b = D_800A0570;
+                for (i = 0; i < *D_800A0560; i++, b++) {
+                    if ((arg0->unk158 & 4) && ((e->unk1C < arg0->unk78) ? -(e->unk1C - arg0->unk78) : (e->unk1C - arg0->unk78)) < b->unk0 * 2.0f) {
+                        r = arg0->unk78;
+                    } else {
+                        r = 0.0f;
+                    }
+                    if (func_80027388((struct S_26A20_9 *) e, b, r, 1) == 1) {
+                        hit = func_8001A014((struct S_18EC0_0 *) arg0, (e->unk84 & 0x20000) ? 2 : e->unk88, (struct S_483C0_0 *) e);
+                        func_80045060((struct S_483C0_0 *) e, 1);
+                        break;
+                    }
+                }
+                if (hit) {
+                    break;
+                }
+            }
+        }
+    }
+    if (hit) {
+        return;
+    }
+    if (D_800A94FC & 0x10) {
+        return;
+    }
+    if (D_800A3580.unkAC & 6) {
+        return;
+    }
+    b = D_800A0570;
+    for (i = 0; i < D_800A056C; i++, b++) {
+        if ((D_800A3580.unkAC & 0x20) && !(arg0->unk158 & 8)) {
+            pos.x = D_800A3580.unk44.x + D_800A3580.unkE0.x;
+            pos.y = D_800A3580.unk44.y + D_800A3580.unkE0.y;
+            pos.z = D_800A3580.unk44.z + D_800A3580.unkE0.z;
+            if (func_80025E20(&b->unk4, &b->unk10, b->unk0 + 10.0f, &pos) == 1) {
+                func_8001A014((struct S_18EC0_0 *) arg0, 2, NULL);
+                return;
+            }
+        }
+        if (!(arg0->unk158 & 8) && (D_800A3580.unkAC & 8)) {
+            continue;
+        }
+        if (arg0->unk158 & 0x100000) {
+            continue;
+        }
+        if ((arg0->unk158 & 4) && ((200.0f < arg0->unk78) ? -(200.0f - arg0->unk78) : (200.0f - arg0->unk78)) < b->unk0 * 2.0f) {
+            pos.x = D_800A3580.unk44.x;
+            pos.y = D_800A3580.unk44.y;
+            pos.z = arg0->unk78;
+            r = 10;
+        } else {
+            r = 5.0f;
+            pos = D_800A3580.unk44;
+        }
+        if (arg0->unk158 & 8) {
+            r = 25.0f;
+        }
+        if (func_80025E20(&b->unk4, &b->unk10, b->unk0 + r, &pos) == 1) {
+            if (arg0->unk158 & 8) {
+                func_800429FC(arg0->unk34A);
+                func_8001A454((struct S_18EC0_0 *) arg0);
+                return;
+            }
+            func_8001A014((struct S_18EC0_0 *) arg0, 1, NULL);
+            func_800412E4(0);
+            if (arg0->unk158 & 4) {
+                func_80041CCC(&arg0->unk70, 10.0f);
+            }
+            return;
+        }
+    }
+    if (hit) {
+    }
+}
 
 void func_80027AF8(void) {
     struct S_26A20_0 *p;

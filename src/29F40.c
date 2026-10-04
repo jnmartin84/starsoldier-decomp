@@ -379,7 +379,6 @@ extern void *D_800A94BC;
 extern struct S_D_800A9470 D_800A9470;
 void *memcpy(void *, const void *, u32);
 void func_8001080C();
-f32 func_8000CB50(f32 *, f32 *, f32);
 extern f32 D_800A10FC;
 extern f32 D_800A1114;
 extern f32 D_800A1118;

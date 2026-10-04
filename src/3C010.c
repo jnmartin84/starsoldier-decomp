@@ -50,7 +50,6 @@ struct S_D_8009F670 {
 };
 extern struct S_D_800A0C30 D_800A0C30;
 extern struct S_D_8009F670 D_8009F670;
-f32 func_8000CB50(f32 *arg0, f32 *arg1, f32 arg2);
 void func_8003B8A4(struct S_3C010_1 *arg0);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 

@@ -136,7 +136,6 @@ struct S_D_8009F670 {
 extern struct S_D_8009F670 D_8009F670;
 void func_80020808(u8, u8);
 void func_8000BFF0(struct S_B6B0_8 *img, void *arg1);
-f32 func_8000CB50(f32 *, f32 *, f32);
 
 void func_8000ABD8();
 /* The sprite command handlers. */

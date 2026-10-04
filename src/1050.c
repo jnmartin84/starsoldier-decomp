@@ -209,4 +209,75 @@ void func_8000076C(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1050/func_80000858.s")
+s32 func_80000858(void) {
+    s16 i;
+    u8 n;
+    Vec3 tgt;
+    Vec3 d;
+    struct S_1050_1 *o;
+
+    if (D_80087FD8.unk44 == -1) {
+        return 0;
+    }
+    n = 0;
+    for (i = 0; i < 2; i++) {
+        o = &D_80087FD8.unk48[i];
+        func_80029420((struct S_29F40_0 *) o);
+        func_800194F8((struct S_18EC0_0 *) o);
+        if (D_80087FD8.unk48[i].unk33C == 0) {
+            n++;
+        } else if ((D_800A94B0.unk4E & 0x200) && (D_800A94B0.unk4E & 0x10)) {
+            func_80046660((struct S_18EC0_0 *) o, -1);
+            n++;
+        }
+        D_80087FD8.unk48[i].unk70 = D_80087FD8.unk48[i].unk64;
+        if (i == 1) {
+            if (D_800A94B0.unk4C & 0x20) {
+                tgt = D_80087FD8.unk48[0].unk64;
+                d.x = tgt.x - o->unk64.x;
+                d.y = tgt.y - o->unk64.y;
+                d.z = tgt.z - o->unk64.z;
+                if (-1.0f != D_800A3580.unk94) {
+                    if (D_800A3580.unk94 < func_800561A0(&d)) {
+                        func_800561D0(&d);
+                        d.x = D_800A3580.unk94 * d.x;
+                        d.y = D_800A3580.unk94 * d.y;
+                        d.z = D_800A3580.unk94 * d.z;
+                    } else {
+                        D_800A3580.unk94 = -1.0f;
+                    }
+                }
+                o->unk64.x += d.x;
+                o->unk64.y += d.y;
+                o->unk64.z += d.z;
+                D_800A3580.unk5C = D_80087FD8.unk48[0].unk7C;
+            } else {
+                D_800A3580.unk5C = o->unk7C;
+            }
+            D_800A3580.unk44 = o->unk64;
+        }
+    }
+    if (D_800A3580.unkAC & 0x400) {
+        D_80087FD8.unk48[0].unk64 = D_80087FD8.unk48[1].unk64;
+        D_80087FD8.unk48[0].unk7C = D_80087FD8.unk48[1].unk7C;
+    }
+    if (n == 2) {
+        func_80000450();
+        return 0;
+    }
+    if (D_80087FD8.unk48[0].unk33C != 0) {
+        func_800005F8();
+        if (D_800A3580.unkAC & 0x200) {
+            func_800240B0(&D_80087FD8.unk6E8[1]);
+        } else {
+            func_800240B0(&D_80087FD8.unk6E8[0]);
+        }
+        o = &D_80087FD8.unk48[0];
+        if (D_80087FD8.unk48[0].unk158 & 0x100) {
+            for (i = 0; i < o->unk34D; i++) {
+                func_80011970((struct S_10B20_7 *) ((u8 *) o->unk18 + i * 0x1C), D_80087FD8.unk4);
+            }
+        }
+    }
+    return 1;
+}

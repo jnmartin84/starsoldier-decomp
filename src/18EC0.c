@@ -306,7 +306,7 @@ extern s16 D_800A950A;
 extern s16 D_8009F860;
 void func_800185B8(struct S_18EC0_0 *arg0, u8 arg1, u8 arg2, u8 arg3);
 void func_800185D4(struct S_18EC0_0 *arg0, struct S_18EC0_1 *arg1);
-s32 func_8001A454(void);
+s32 func_8001A454(struct S_18EC0_0 *arg0);
 void func_8001A478(void);
 
 /* This unit's .data, 0x80070210-0x80070380 (MEASURED 2026-10-04: tools/unitchk.py; the four
@@ -1091,8 +1091,8 @@ s8 func_8001A348(Vec3 *arg0) {
 }
 
 
-s32 func_8001A454(void) {
-    func_80018900();
+s32 func_8001A454(struct S_18EC0_0 *arg0) {
+    func_80018900(arg0);
     return 1;
 }
 

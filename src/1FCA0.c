@@ -728,7 +728,66 @@ void func_80021D04(u8 arg0) {
     func_800218C4(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80021DEC.s")
+void func_80021DEC(void) {
+    s16 i;
+    struct S_1FCA0_2 *t;
+    struct S_1FCA0_2 *p;
+    struct S_1FCA0_3 *uc;
+
+    if (D_800A9C88 == 0) {
+        if (D_8009F7E0 != 0 && D_8009F670.unk0 != 0) {
+            func_8001FFE8();
+        }
+        if (D_8009F7E6 != 0) {
+            func_8002054C();
+        }
+        func_8001FB5C();
+        func_8004F4A0();
+        if (D_800ABC10 != 0 && (D_80089A44 & 1)) {
+            func_8001CA24();
+            func_8001CBEC(20, 20, D_80076760, 0);
+        }
+    }
+    func_80021C90(0xC0);
+    D_8009F670.unk0 = (s32) D_8009F670.unk4->unk0;
+    if (D_8009F670.unk4->unk8 - D_8009F670.unk4->unk10 >= 0x1400) {
+        func_800555E8(0);
+    }
+    if (D_8009F670.unk4->unkE35C >= 0x100) {
+        func_800555E8(1);
+    }
+    if (D_8009F670.unk4->unkE35D >= 8) {
+        func_800555E8(2);
+    }
+    for (i = 0; i < 3; i++) {
+        p = &D_8009F670.unk4->unkE220[i];
+        if (p->unk64 == -1) {
+            break;
+        }
+        t = p;
+        uc = &D_800754D8[t->unk64];
+        t->unkC = D_8009F670.unk4->unk0;
+        t->unk10 = 3;
+        t->unk14 = &D_800ABBE4;
+        t->unk58 = t->unk60 | 4;
+        t->unk18.t.type = M_GFXTASK;
+        t->unk18.t.flags = 0;
+        t->unk18.t.data_size = (t->unk4 - t->unk0) * sizeof(Gfx);
+        t->unk18.t.ucode_boot = (u64 *) D_8006B700;
+        t->unk18.t.ucode_boot_size = D_8006B7D0 - D_8006B700;
+        t->unk18.t.data_ptr = (u64 *) t->unk0;
+        t->unk18.t.ucode = uc->unk0;
+        t->unk18.t.ucode_data = uc->unk4;
+        t->unk18.t.ucode_data_size = SP_UCODE_DATA_SIZE;
+        t->unk18.t.dram_stack = NULL;
+        t->unk18.t.dram_stack_size = 0;
+        t->unk18.t.output_buff = D_80101C00;
+        t->unk18.t.output_buff_size = (u64 *) ((u32) D_80101C00 + 0xC000);
+        t->unk18.t.yield_data_ptr = D_8010DC00;
+        t->unk18.t.yield_data_size = 0xC00;
+        osSendMesg(&D_800A9C38, &t->unk8, 1);
+    }
+}
 
 void func_800220A0(void) {
     D_800ABC28.unk2 = 0;

@@ -9,7 +9,76 @@ struct S_D750_1 {
 };
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/D750/func_8000CB50.s")
+f32 func_8000CB50(f32 *val, f32 *t, f32 x) {
+    s16 i;
+    f32 slope[2];
+    f32 ds;
+    f32 mid;
+    f32 ymid;
+    f32 smid;
+    f32 x0;
+    f32 y0;
+    f32 s0;
+    f32 x1;
+    f32 y1;
+    f32 s1;
+    f32 h;
+    f32 k;
+
+    if (val[0] == val[1] && val[0] == val[2] && val[0] == val[3]) {
+        return val[0];
+    }
+    for (i = 1; i < 3; i++) {
+        slope[i - 1] = ((val[i] - val[i - 1]) / (t[i] - t[i - 1]) + (val[i + 1] - val[i]) / (t[i + 1] - t[i])) * 0.5f;
+    }
+    mid = (t[2] + t[1]) * 0.5f;
+    i = 0;
+    if (slope[0] != slope[1]) {
+        ds = ((slope[1] * t[2] - slope[0] * t[1]) - (val[2] - val[1])) / (slope[1] - slope[0]);
+        /* the extra block raises the live-block count of t[1] and t[2] so the allocator
+         * colours them after val[1] and k (the ROM's $f18 and $f20) */
+        if (1) {
+            if (t[1] <= ds && ds <= t[2]) {
+                i = 1;
+            }
+        }
+    }
+    if (i) {
+        ds = slope[1] - slope[0];
+        x0 = t[2] - t[1];
+        h = mid - t[1];
+        k = (val[2] - val[1]) / x0 - ds / 2.0f;
+        ymid = val[1] + (ds / (2.0f * x0) * h * h + k * h);
+        smid = ds / x0 * h + k;
+    } else {
+        h = mid - t[1];
+        x0 = t[2] - t[1];
+        k = h / x0;
+        /* `0.0f * t[0]` folds away; it only makes the quotient the heavier operand, so it
+         * comes first in the two multiplies as in the ROM */
+        ymid = (val[2] + val[1]) * (k + 0.0f * t[0]);
+        smid = 2.0f * (val[2] - val[1]) / x0 - (slope[1] + slope[0]) * (k + 0.0f * t[0]);
+    }
+    if (x < mid) {
+        x0 = t[1];
+        y0 = val[1];
+        s0 = slope[0];
+        x1 = mid;
+        y1 = ymid;
+        s1 = smid;
+    } else {
+        x0 = mid;
+        y0 = ymid;
+        s0 = smid;
+        x1 = t[2];
+        y1 = val[2];
+        s1 = slope[1];
+    }
+    ds = s1 - s0;
+    k = x1 - x0;
+    h = x - x0;
+    return ds / (2.0f * k) * h * h + ((y1 - y0) / k - ds / 2.0f) * h + y0;
+}
 
 u8 func_8000CE14(struct S_D750_1 *keys, Vec3 *out, f32 x) {
     f32 t[4];
