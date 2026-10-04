@@ -143,7 +143,6 @@ void func_800482E8(struct S_483C0_0 *arg0);
 void func_80048720(struct S_483C0_0 *arg0);
 extern s32 D_7C6F10;
 extern s32 D_7CBA50;
-s32 func_800240B0(struct S_23060_2 *);
 s16 func_800244D8(Vec3 *, f32, u8);
 s32 func_8004794C(struct S_483C0_0 *, s32);
 extern struct S_D_800ABC28 D_800ABC28;
@@ -203,7 +202,6 @@ struct S_D_800A38E0 {
 extern struct S_D_800A38E0 D_800A38E0;
 extern u8 D_8007DB70[][0x14];
 void func_8000B88C(void *, void *, s32, s32, s32);
-void func_80045344(Vtx *, Vec3 *, Vec3 *, f32, f32, f32, s16, s32);
 void func_80048810(struct S_483C0_0 *);
 extern f32 D_80085C90; /* 0.68136f */
 extern f32 D_80085C94; /* 3900.0f */

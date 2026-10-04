@@ -62,7 +62,8 @@ struct S_23060_7 {
 /* An animation track (src/23060.c func_80023EA4): start frame, length, key count and the
  * offset of its keys in the model file. */
 struct S_23060_8 {
-    /* 0x00 */ char pad0[0x4];
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ char pad1[0x3];
     /* 0x04 */ f32 unk4;
     /* 0x08 */ f32 unk8;
     /* 0x0C */ s16 unkC;
@@ -93,6 +94,28 @@ struct S_23060_12 {
     /* 0x04 */ Vec3 unk4;
     /* 0x10 */ Vec3 unk10;
     /* 0x1C */ Vec3 unk1C;
+};
+/* An animation (0xC bytes): its length, the offset of its tracks and their count. */
+struct S_23060_13 {
+    /* 0x0 */ f32 unk0;
+    /* 0x4 */ u32 unk4;
+    /* 0x8 */ s16 unk8;
+};
+/* The controller state (src/10110.c, src/41380.c): button words at 0x56, 0x5A and 0x60. */
+struct S_D_800899D0 {
+    /* 0x00 */ char pad0[0x56];
+    /* 0x56 */ u16 unk56;
+    /* 0x58 */ char pad58[0x2];
+    /* 0x5A */ u16 unk5A;
+    /* 0x5C */ char pad5C[0x4];
+    /* 0x60 */ u16 unk60;
+};
+/* The name entry state: three letters at 0x7. */
+struct S_D_800A0554 {
+    /* 0x0 */ char pad0[0x7];
+    /* 0x7 */ s8 unk7[3];
+    /* 0xA */ s8 unkA;
+    /* 0xB */ s8 unkB;
 };
 /* A float key: a time and a value. */
 struct S_23060_10 {
@@ -140,6 +163,11 @@ struct S_23060_1 {
 };
 extern struct S_D_800A0528 D_800A0528;
 extern struct S_D_800A0540 D_800A0540;
+extern struct S_D_800899D0 D_800899D0;
+extern u16 D_80089A30;
+extern struct S_D_800A0554 D_800A0554;
+extern s8 D_800A055E;
+extern s8 D_800A055F;
 extern f32 D_80082F60; /* 1.01f */
 extern u16 D_800AB920;
 s32 func_80024E00(void);
@@ -155,10 +183,11 @@ extern s16 D_8009F860;
 extern struct S_D_8009F670 D_8009F670;
 extern struct S_23060_7 D_800A9CA0[];
 extern u8 D_800A0550;
-void func_80023BB0(struct S_23060_0 *, s16, s32);
+void func_80023BB0(struct S_23060_0 *arg0, s16 arg1, u8 arg2);
 void func_80023DBC(struct S_23060_0 *arg0, f32 arg1);
-void func_800230F0(struct S_23060_0 *, struct S_23060_6 *, u8 *);
+void func_800230F0(struct S_23060_0 *arg0, struct S_23060_6 *arg1, u8 *arg2);
 void func_800239A4(struct S_23060_0 *arg0, s16 arg1, f32 arg2);
+void func_80023F98(struct S_23060_0 *arg0, struct S_23060_8 *arg1, f32 arg2);
 f32 __sinf(f32);
 f32 __cosf(f32);
 extern f32 D_80075690;
@@ -547,7 +576,50 @@ void func_80023B68(struct S_23060_0 *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80023BB0.s")
+void func_80023BB0(struct S_23060_0 *arg0, s16 arg1, u8 arg2) {
+    struct S_23060_6 *base;
+    struct S_23060_6 *dst;
+    struct S_23060_11 *entry;
+    struct S_23060_12 *key;
+    struct S_23060_6 *cur;
+    s16 *pp;
+    s16 i;
+    s16 j;
+    s16 k;
+    s16 m;
+    s16 n;
+    s16 cnt;
+
+    base = (struct S_23060_6 *) (arg0->unk20 + (arg0->unk0->unk8 & 0xFFFFFF));
+    if (arg2) {
+        dst = arg0->unk10;
+    } else {
+        dst = arg0->unkC;
+    }
+    memcpy(dst, base, arg0->unk0->unkC * sizeof(struct S_23060_6));
+    entry = &((struct S_23060_11 *) (arg0->unk20 + (arg0->unk0->unk10 & 0xFFFFFF)))[arg1];
+    key = (struct S_23060_12 *) (arg0->unk20 + (entry->unk0 & 0xFFFFFF));
+    for (i = 0; i < entry->unk4; i++) {
+        pp = (s16 *) (arg0->unk20 + (key->unk0 & 0xFFFFFF));
+        n = pp[0];
+        j = arg0->unk2C;
+        pp += 2;
+        for (k = 1; k < n; k++) {
+            cnt = *pp;
+            j += base[j].unk6;
+            for (m = 0; m != cnt; m++) {
+                j += base[j].unk4;
+            }
+            pp++;
+        }
+        arg0->unk1C[j] = 1;
+        cur = &dst[j];
+        memcpy(&cur->unk8, &key->unk4, sizeof(Vec3));
+        memcpy(&cur->unk14, &key->unk10, sizeof(Vec3));
+        memcpy(&cur->unk20, &key->unk1C, sizeof(Vec3));
+        key++;
+    }
+}
 
 void func_80023DBC(struct S_23060_0 *arg0, f32 arg1) {
     struct S_23060_6 *a;
@@ -569,7 +641,7 @@ void func_80023DBC(struct S_23060_0 *arg0, f32 arg1) {
     }
 }
 
-void func_80023EA4(struct S_23060_0 *arg0, struct S_23060_8 *arg1, s32 arg2, f32 arg3) {
+void func_80023EA4(struct S_23060_0 *arg0, struct S_23060_8 *arg1, f32 arg2, f32 arg3) {
     s16 i;
     f32 ratio;
     struct S_23060_9 *key = (struct S_23060_9 *)(arg0->unk20 + (arg1->unk10 & 0xFFFFFF));
@@ -596,7 +668,44 @@ void func_80023EA4(struct S_23060_0 *arg0, struct S_23060_8 *arg1, s32 arg2, f32
 
 #pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80023F98.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_800240B0.s")
+void func_800240B0(struct S_23060_2 *arg0) {
+    struct S_23060_13 *anim;
+    struct S_23060_8 *track;
+    s16 i;
+
+    if (arg0->unk10 == -1) {
+        arg0->unk10 = func_80023454(arg0);
+    }
+    if (arg0->unk12 != -1) {
+        if (arg0->unk0->unk4[arg0->unk10].unk0 == 1) {
+            arg0->unk0->unk2C = arg0->unk0->unk4[arg0->unk10].unk4;
+        }
+        func_800235F0(arg0->unk0);
+        anim = &((struct S_23060_13 *) (arg0->unk0->unk20 + (arg0->unk0->unk0->unk18 & 0xFFFFFF)))[arg0->unk12];
+        track = (struct S_23060_8 *) (arg0->unk0->unk20 + (anim->unk4 & 0xFFFFFF));
+        arg0->unk4 += arg0->unkC;
+        if (anim->unk0 < arg0->unk4) {
+            arg0->unk4 = 0.0f;
+        }
+        if (arg0->unk4 < 0.0f) {
+            arg0->unk4 = anim->unk0;
+        }
+        for (i = 0; i < anim->unk8; i++) {
+            switch (track->unk0) {
+                case 0:
+                    func_80023EA4(arg0->unk0, track, anim->unk0, arg0->unk4);
+                    break;
+                case 1:
+                    func_80023F98(arg0->unk0, track, arg0->unk4);
+                    break;
+            }
+            track++;
+        }
+        if (arg0->unk8 == arg0->unk4) {
+            arg0->unk12 = -1;
+        }
+    }
+}
 
 void func_8002428C(struct S_23060_2 *arg0) {
     if (arg0->unk0->unk14 != NULL) {

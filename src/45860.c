@@ -308,9 +308,135 @@ void func_800452B8(struct S_483C0_0 *arg0, struct S_483C0_0 *arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/45860/func_80045344.s")
+void func_80045344(Vtx *arg0, Vec3 *arg1, Vec3 *arg2, f32 arg3, f32 arg4, f32 arg5, s16 arg6, u8 arg7) {
+    s16 i;
+    f32 a;
+    f32 b;
+    f32 m[4][4];
+    Vec3 c[4];
+    Vec3 d;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/45860/func_800458EC.s")
+    c[0].x = arg3;
+    c[0].y = 0.0f;
+    c[0].z = 0.0f;
+    c[1].x = arg3;
+    c[1].y = 1.0f;
+    c[1].z = 0.0f;
+    c[2].x = -arg3;
+    c[2].y = 1.0f;
+    c[2].z = 0.0f;
+    c[3].x = -arg3;
+    c[3].y = 0.0f;
+    c[3].z = 0.0f;
+    d.x = arg1->x - arg2->x;
+    d.y = arg1->y - arg2->y;
+    func_80055FE0(m);
+    func_800228C4(m, func_800565A4(d.x, -d.y));
+    for (i = 0; i < 4; i++) {
+        func_800565D0((struct S_571D0_0 *) m, (struct S_571D0_0 *) &c[i], (struct S_571D0_0 *) &c[i]);
+    }
+    c[0].x += arg1->x;
+    c[0].y += arg1->y;
+    c[0].z += arg1->z;
+    c[1].x += arg2->x;
+    c[1].y += arg2->y;
+    c[1].z += arg2->z;
+    c[2].x += arg2->x;
+    c[2].y += arg2->y;
+    c[2].z += arg2->z;
+    c[3].x += arg1->x;
+    c[3].y += arg1->y;
+    c[3].z += arg1->z;
+    if (arg7) {
+        a = 1.0f - arg4 / arg5;
+        b = 1.0f - (arg4 + 1.0f) / arg5;
+    } else {
+        b = 1.0f;
+        a = 0.0f;
+    }
+    if (arg4 != 0.0f) {
+        memcpy(arg0, arg0 - 3, sizeof(Vtx));
+        memcpy(arg0 + 3, arg0 - 2, sizeof(Vtx));
+    }
+    for (i = 0; i < 4; i++, arg0++) {
+        if (i == 0 || i == 3) {
+            if (arg4 != 0.0f) {
+                continue;
+            }
+            arg0->v.tc[1] = 32.0f * a * 32.0f;
+            arg0->v.cn[3] = (arg6 < 0) ? ((arg6 < 0) ? -arg6 : arg6) : arg6 * a;
+        } else {
+            arg0->v.tc[1] = 32.0f * b * 32.0f;
+            arg0->v.cn[3] = (arg6 < 0) ? ((arg6 < 0) ? -arg6 : arg6) : arg6 * b;
+        }
+        arg0->v.ob[0] = c[i].x;
+        arg0->v.ob[1] = c[i].y;
+        arg0->v.ob[2] = c[i].z;
+    }
+}
+
+void func_800458EC(Vtx *arg0, Vec3 *arg1, Vec3 *arg2, f32 arg3, f32 arg4, f32 arg5, s16 arg6, Vec3 *arg7) {
+    s16 i;
+    f32 a;
+    f32 b;
+    f32 m[4][4];
+    Vec3 c[4];
+    Vec3 d;
+
+    c[0].x = 0.0f;
+    c[0].y = 0.0f;
+    c[0].z = 0.0f;
+    c[1].x = 0.0f;
+    c[1].y = 1.0f;
+    c[1].z = 0.0f;
+    c[2].x = 0.0f;
+    c[2].y = 1.0f;
+    c[2].z = 0.0f;
+    c[3].x = 0.0f;
+    c[3].y = 0.0f;
+    c[3].z = 0.0f;
+    d.x = arg1[0].x - arg1[1].x;
+    d.y = arg1[0].y - arg1[1].y;
+    func_80055FE0(m);
+    func_800228C4(m, func_800565A4(d.x, -d.y));
+    for (i = 0; i < 4; i++) {
+        func_800565D0((struct S_571D0_0 *) m, (struct S_571D0_0 *) &c[i], (struct S_571D0_0 *) &c[i]);
+    }
+    c[0].x += arg1[0].x;
+    c[0].y += arg1[0].y;
+    c[0].z += arg1[0].z;
+    c[1].x += arg1[1].x;
+    c[1].y += arg1[1].y;
+    c[1].z += arg1[1].z;
+    c[2].x += arg2[1].x;
+    c[2].y += arg2[1].y;
+    c[2].z += arg2[1].z;
+    c[3].x += arg2[0].x;
+    c[3].y += arg2[0].y;
+    c[3].z += arg2[0].z;
+    a = arg4 / arg5;
+    b = (arg4 + 1.0f) / arg5;
+    if (arg4 > 1.0f) {
+        memcpy(arg0, arg0 - 1, sizeof(Vtx));
+        memcpy(arg0 + 1, arg0 - 2, sizeof(Vtx));
+    }
+    for (i = 0; i < 4; i++, arg0++) {
+        if (i < 2) {
+            if (arg4 > 1.0f) {
+                continue;
+            }
+            arg0->v.cn[3] = (arg6 < 0) ? ((arg6 < 0) ? -arg6 : arg6) : arg6 - a * arg6;
+        } else {
+            arg0->v.cn[3] = (arg6 < 0) ? ((arg6 < 0) ? -arg6 : arg6) : arg6 - b * arg6;
+        }
+        arg0->v.ob[0] = c[i].x;
+        arg0->v.ob[1] = c[i].y;
+        arg0->v.ob[2] = c[i].z;
+        arg0->v.cn[0] = (s32) arg7->x;
+        arg0->v.cn[1] = (s32) arg7->y;
+        arg0->v.cn[2] = (s32) arg7->z;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/45860/func_80045E70.s")
 

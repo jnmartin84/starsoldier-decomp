@@ -154,7 +154,6 @@ struct S_D_800A3580 {
     /* 0x160 */ struct S_41890_160 unk160[4];
     /* 0x268 */ char pad268[0x598];
 };                                                  /* size = 0x800 */
-s32 func_800240B0(struct S_23060_0 **);
 extern struct S_23060_0 *D_800A367C;
 extern struct S_D_800A3580 D_800A3580;
 void func_800425B8(void);

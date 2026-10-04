@@ -67,6 +67,7 @@ extern u16 D_80089A44;
 extern u16 D_80089A48;
 extern u8 D_80089A4A;
 void func_8000D500(void);
+void func_80020808(u8, u8);
 extern u8 D_70D570[];
 extern u8 D_714610[];
 void func_8005BA80(struct S_DF80_1 *);
@@ -120,7 +121,39 @@ void func_8000D4DC(void) {
     func_800536D8(D_8009F800);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/DF80/func_8000D500.s")
+void func_8000D500(void) {
+    u32 pal;
+    u32 img;
+    s16 y;
+
+    switch (D_800ABC28.unk7) {
+    case 0:
+        img = 0x1012E18;
+        pal = 0x1025A20;
+        break;
+    case 1:
+        img = 0x1025C28;
+        pal = 0x1038830;
+        break;
+    default:
+        img = 0x1000008;
+        pal = 0x1012C10;
+        break;
+    }
+    func_80021D04(0);
+    func_800211BC();
+    func_80021338(1);
+    func_800207A8(0, 0, 0, 0xFF);
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) D_8009F670.unk190 + 0x80000000);
+    func_80020808(2, 3);
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
+    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
+    gDPLoadTLUT_pal256(D_8009F670.unk4->unk8++, pal);
+    for (y = 0; y < 236; y += 4, img += 0x500) {
+        gDPLoadTextureTile(D_8009F670.unk4->unk8++, img, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, 0, 320, 4, 0, 0, 0, 0, 0, 0, 0);
+        gSPTextureRectangle(D_8009F670.unk4->unk8++, 0, y << 2, 319 << 2, (y + 4) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
+    }
+}
 
 s32 func_8000D87C(void) {
     switch (D_800ABC28.unk6) {

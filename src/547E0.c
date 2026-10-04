@@ -104,7 +104,6 @@ struct S_D_800A9A20 {
     /* 0x268 */ u8 unk268;
 };
 extern struct S_D_800A9A20 D_800A9A20;
-s32 func_80021B08(s32);
 void func_80054E5C(void);
 void func_80021DEC(void);
 void func_80020808(u8, u8);
