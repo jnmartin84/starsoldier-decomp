@@ -463,6 +463,27 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
     `Vec3 d` goes to registers (func_800244D8).
   - Straight-line code is cut into uopt blocks every 20 local-variable reads; each gbi macro's
     `_g` costs 2 (func_80028680; the Top Gear Rally law, confirmed here).
+- Worker v (round 6):
+  - Commutative operand order: IDO swaps the operands of an expression's top node and of the
+    right child of any swapped node, and keeps a left child in source order; the ROM's
+    `ap1*ab2 - ap2*ab1` is written `ap[1] * ab[2] - ab[1] * ap[2]`, a three-term sum
+    `x2 + (x1 + x0)` (func_80025E20). Not context-free: in the first square-root argument the
+    plain order matched until the second argument was rewritten.
+  - Two tests inline in one `&&` condition instead of nested ifs moved a register-promoted
+    reload below a later load, as in the ROM (func_80025E20).
+  - Comparing a call's result with a constant: u8 and u16 return types give `bne $const, $v0`;
+    s32, u32, s16 and s8 give `$v0` first; `1 == f()` changes nothing (func_800275E0).
+  - Float temporaries rotate first in, first out through $f4, $f6, $f8, $f10, $f16, $f18,
+    leaving out registers the optimiser took; without spills every function starts at $f4
+    (MEASURED by probes). After a code-generator spill the starting register depends on code
+    after the spill (INFERRED: the function is restarted without resetting the queue).
+  - A loop-invariant constant with priority 1.43 is not given a fresh saved register where a
+    variable at 2.2 is; a constant can reuse a saved register another range already paid for
+    (worker w's allocation dump, work/agent_w/w_ra.py).
+  - `if ((a[i] = b[i]) == -1)` makes the loop test the destination pointer; separate
+    statements test the source pointer. An s32 index with `[k - 1]` merges two induction
+    pointers into one with a folded offset; a u32 index or `[k - 1U]` keeps them separate
+    (func_8001F31C).
 - Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
   limit no game function prints uopt's "procedure not optimized" warning; forcing
   `-Olimit 50` does, and changes the code completely (func_8000ABD8).
