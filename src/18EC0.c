@@ -288,7 +288,6 @@ extern u8 D_9D5FD0[];
 extern u8 D_9DA470[];
 extern u8 D_A06900[];
 void *func_80053904(void *, void *);
-s16 func_800244D8(Vec3 *, f32, u8);
 extern struct S_D_8009F674 *D_8009F674;
 extern struct S_D_8009F670 D_8009F670;
 extern f32 D_8009F868[4][4];

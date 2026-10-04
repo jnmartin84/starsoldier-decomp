@@ -814,4 +814,35 @@ s16 func_8001EFB0(u8 *arg0) {
     return n;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001F000.s")
+/* Converts an ASCII string to the two-byte font codes of D_80075010 (index `(c - ' ') * 2`, a u16
+ * offset), keeping newlines, and copies the result to D_8009E430 (callers pass D_8009E430 itself).
+ * Two spellings carry the match (pending/func_8001F000.md). The entry pointer is copied before its
+ * dead increment: the optimiser keeps the copy q (both loads, $v0) apart from e ($a0) and the
+ * assembler forwards e's register into the loads, which keeps the entry pointer off $v0. And the
+ * buffer is declared 0x7C bytes, 4 short of the copy: only that leaves the frame room for the five
+ * locals and common-subexpression homes (the bytes past the terminator are undefined anyway). */
+void func_8001F000(char *arg0) {
+    u8 *e;
+    u8 *q;
+    u8 buf[0x7C];
+    u8 *d;
+
+    d = buf;
+    while (*arg0 != '\0') {
+        switch (*arg0) {
+        case '\n':
+            *d++ = *arg0++;
+            break;
+        default:
+            e = &D_80075010[(u16)(((u32)*arg0 - ' ') << 1)];
+            arg0++;
+            q = e++;
+            d[0] = q[0];
+            d[1] = q[1];
+            d += 2;
+            break;
+        }
+    }
+    *d = '\0';
+    memcpy(D_8009E430, buf, 0x80);
+}

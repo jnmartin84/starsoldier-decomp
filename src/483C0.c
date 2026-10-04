@@ -144,7 +144,6 @@ void func_800482E8(struct S_483C0_0 *arg0);
 void func_80048720(struct S_483C0_0 *arg0);
 extern s32 D_7C6F10;
 extern s32 D_7CBA50;
-s16 func_800244D8(Vec3 *, f32, u8);
 void func_8004794C(struct S_483C0_0 *arg0, u8 arg1);
 extern struct S_D_800ABC28 D_800ABC28;
 extern struct S_D_800A9470 D_800A9470;

@@ -258,7 +258,6 @@ extern s8 D_800A055B;
 extern s8 D_800A055C;
 extern s8 D_800A055D;
 int sprintf(char *, const char *, ...);
-void func_8001F000(char *);
 f32 __sinf(f32);
 f32 __cosf(f32);
 extern f32 D_80075690;

@@ -47,11 +47,13 @@ struct S_23060_6 {
     /* 0x14 */ Vec3 unk14;
     /* 0x20 */ Vec3 unk20;
 };
-/* The graphics globals (src/1FCA0.c's D_8009F670): a 4x4 matrix at 0xC8. */
+/* The graphics globals (src/1FCA0.c's D_8009F670): the camera position at 0x8 (declared
+ * `f32[3]` here, as in src/10B20.c: func_800244D8's final adds need it), a 4x4 matrix at 0xC8. */
 struct S_D_8009F670 {
     /* 0x000 */ char pad0[0x4];
     /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ char pad8[0xC0];
+    /* 0x008 */ f32 unk8[3];
+    /* 0x014 */ char pad14[0xB4];
     /* 0x0C8 */ f32 unkC8[4][4];
     /* 0x108 */ char pad108[0x70];
     /* 0x178 */ s16 unk178;
@@ -90,7 +92,9 @@ struct S_23060_9 {
 };
 /* The stage state (src/4FFE0.c); only the fields used here. */
 struct S_D_800A94B0 {
-    /* 0x00 */ char pad0[0x50];
+    /* 0x00 */ char pad0[0x4C];
+    /* 0x4C */ u16 unk4C;
+    /* 0x4E */ char pad4E[0x2];
     /* 0x50 */ s16 unk50;
     /* 0x52 */ char pad52[0x17];
     /* 0x69 */ s8 unk69;
@@ -226,6 +230,7 @@ void func_80022B50(struct S_23060_0 *arg0, s32 arg1);
 void func_80022DEC(struct S_23060_0 *arg0, s16 arg1);
 void func_800234C8(struct S_23060_2 *arg0, void (*cb)(struct S_23060_0 *, s16));
 extern struct S_D_8009F670 D_8009F670;
+extern Vec3 D_8009F678; /* D_8009F670.unk8 */
 extern struct S_23060_7 D_800A9CA0[];
 extern struct S_23060_7 D_800A9DD0[];
 extern u8 D_800756A0[];
@@ -266,7 +271,6 @@ extern char D_80082FFC[]; /* "PASSWORD %s" */
 extern char D_80083008[]; /* a Shift-JIS line */
 extern char D_80083034[]; /* "%.1f%%" */
 int sprintf(char *, const char *, ...);
-void func_8001F000(char *);
 void func_80023BB0(struct S_23060_0 *arg0, s16 arg1, u8 arg2);
 void func_80023DBC(struct S_23060_0 *arg0, f32 arg1);
 void func_800230F0(struct S_23060_0 *arg0, struct S_23060_6 *arg1, u8 *arg2);
@@ -996,7 +1000,123 @@ void func_8002447C(struct S_23060_2 *arg0, s16 arg1) {
     memcpy(D_800A04E8, arg0->unk0->unk18[arg1], 0x40);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_800244D8.s")
+/* Clamps a world point against the view: projects pos through the matrix at D_8009F670.unkC8;
+ * when |x/w| or |y/w| exceeds limit or |z/w| exceeds 1 the point is clipped (the result) and, with
+ * push set, moved onto the limit; then, with push set, a point within 30 of the camera is pushed
+ * out to radius 30 in the horizontal plane. Three spellings carry the match
+ * (pending/func_800244D8.md): the empty `if (clipped)` (one more use of clipped and one more
+ * optimiser block: clipped outranks push for $a2, the m23*z product outranks y for $f0), the y
+ * test sharing a source line with the else before it (the assembler breaks a scheduling tie by
+ * line number), and `d[i] + cam[i]` with the camera declared f32[3]. */
+s16 func_800244D8(Vec3 *pos, f32 limit, u8 push) {
+    s16 clipped;
+    f32 d[3];
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 inv;
+    f32 sx;
+    f32 sy;
+    f32 sz;
+    f32 w;
+    f32 l;
+    s32 s;
+
+    if (D_800A94B0.unk4C & 6) {
+        return 0;
+    }
+    z = pos->z;
+    x = pos->x;
+    y = pos->y;
+    clipped = 0;
+    w = D_8009F670.unkC8[0][3] * x + D_8009F670.unkC8[1][3] * y + D_8009F670.unkC8[2][3] * z + D_8009F670.unkC8[3][3];
+    if (w == 0.0f) {
+        return 0;
+    }
+    inv = 1.0f / w;
+    sx = (D_8009F670.unkC8[0][0] * x + D_8009F670.unkC8[1][0] * y + D_8009F670.unkC8[2][0] * z + D_8009F670.unkC8[3][0]) * inv;
+    sy = (D_8009F670.unkC8[0][1] * x + D_8009F670.unkC8[1][1] * y + D_8009F670.unkC8[2][1] * z + D_8009F670.unkC8[3][1]) * inv;
+    sz = (D_8009F670.unkC8[0][2] * x + D_8009F670.unkC8[1][2] * y + D_8009F670.unkC8[2][2] * z + D_8009F670.unkC8[3][2]) * inv;
+    if (sx < 0.0f) {
+        l = -sx;
+    } else {
+        l = sx;
+    }
+    if (limit < l) {
+        clipped = 1;
+        if (push) {
+            if (sx < 0.0f) {
+                s = -1;
+            } else {
+                s = 1;
+            }
+            l = s * limit;
+            pos->x = (l * (D_8009F670.unkC8[1][3] * y + D_8009F670.unkC8[2][3] * z + D_8009F670.unkC8[3][3]) - (D_8009F670.unkC8[1][0] * y + D_8009F670.unkC8[2][0] * z + D_8009F670.unkC8[3][0])) / (D_8009F670.unkC8[0][0] - D_8009F670.unkC8[0][3] * l);
+        }
+    }
+    if (sy < 0.0f) {
+        l = -sy;
+    } else {
+        l = sy; } if (limit < l) { /* one line: see the comment above the function */
+        clipped = 1;
+        if (push) {
+            if (sy < 0.0f) {
+                s = -1;
+            } else {
+                s = 1;
+            }
+            l = s * limit;
+            pos->y = (l * (D_8009F670.unkC8[0][3] * x + D_8009F670.unkC8[2][3] * z + D_8009F670.unkC8[3][3]) - (D_8009F670.unkC8[0][1] * x + D_8009F670.unkC8[2][1] * z + D_8009F670.unkC8[3][1])) / (D_8009F670.unkC8[1][1] - D_8009F670.unkC8[1][3] * l);
+        }
+    }
+    if (clipped) {
+    }
+    if (sz < 0.0f) {
+        l = -sz;
+    } else {
+        l = sz;
+    }
+    if (l > 1.0f) {
+        clipped = 1;
+        if (push) {
+            if (sz < 0.0f) {
+                s = -1;
+            } else {
+                s = 1;
+            }
+            l = s * limit;
+            pos->z = (l * (D_8009F670.unkC8[0][3] * x + D_8009F670.unkC8[1][3] * y + D_8009F670.unkC8[3][3]) - (D_8009F670.unkC8[0][2] * x + D_8009F670.unkC8[1][2] * y + D_8009F670.unkC8[3][2])) / (D_8009F670.unkC8[2][2] - D_8009F670.unkC8[2][3] * l);
+        }
+    }
+    if (push) {
+        x = func_80056260((struct S_56E60_0 *) pos, (struct S_56E60_0 *) &D_8009F678);
+        if (func_80056250(x) <= 30.0f) {
+            d[0] = pos->x - D_8009F670.unk8[0];
+            d[1] = pos->y - D_8009F670.unk8[1];
+            d[2] = pos->z - D_8009F670.unk8[2];
+            x = d[0] * d[0];
+            y = d[1] * d[1];
+            z = d[2] * d[2];
+            inv = 1.0f / (d[1] * d[1] + d[0] * d[0]);
+            if (d[0] < 0.0f) {
+                s = -1;
+            } else {
+                s = 1;
+            }
+            d[0] = func_80056250(x * inv * (900.0f - z)) * s;
+            if (d[1] < 0.0f) {
+                s = -1;
+            } else {
+                s = 1;
+            }
+            d[1] = func_80056250(y * inv * (900.0f - z)) * s;
+            pos->x = d[0] + D_8009F670.unk8[0];
+            pos->y = d[1] + D_8009F670.unk8[1];
+            pos->z = d[2] + D_8009F670.unk8[2];
+        }
+    }
+    return clipped;
+}
 
 f32 func_80024A60(Vec3 *arg0, f32 arg1) {
     return (arg1 * (D_8009F670.unkC8[1][3] * arg0->y + D_8009F670.unkC8[2][3] * arg0->z + D_8009F670.unkC8[3][3]) -

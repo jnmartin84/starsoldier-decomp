@@ -118,7 +118,6 @@ extern u8 D_7736D0[];
 extern u8 D_77BC80[];
 void *memcpy(void *, const void *, size_t);
 void func_8003F02C(s32, u16, u8, u8, u8);
-void func_8001F000(char *);
 s32 func_800447D4(void);
 void func_80044350(void);
 void func_80044004(s32 arg0, s32 arg1, s32 arg2);
