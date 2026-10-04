@@ -69,20 +69,16 @@ extern struct S_10110_2 D_8007D888;
 extern s8 D_800A365C;
 extern u8 D_800A9E84[3];
 void func_8005CCA0(void);
-void func_8005CCD0(void *, s32);
 void func_8000FAF4(void);
 void func_8000F850(void);
 u8 func_8000F810(void);
-s32 func_8005C3A0(OSPfs *, s32);
-s32 func_8005C614(OSMesgQueue *, OSPfs *, s32);
-s32 func_8005CAB0(OSMesgQueue *, OSPfs *, s32);
 void func_8000F510(OSPfs *arg0);
 void func_8000F568(OSPfs *arg0);
 
 
 void func_8000F510(OSPfs *arg0) {
     if (D_800899D0.unk7D & 1) {
-        if (func_8005C3A0(arg0, 1) != 0) {
+        if (__osMotorAccess(arg0, 1) != 0) {
             D_800899D0.unk7D &= ~1;
             func_8000E298(4);
         }
@@ -93,11 +89,11 @@ void func_8000F568(OSPfs *arg0) {
     s32 r;
 
     if (D_800899D0.unk7D & 1) {
-        if ((r = func_8005C614(&D_800899D0.unk0, arg0, 0)) != 0) {
+        if ((r = osMotorInit(&D_800899D0.unk0, arg0, 0)) != 0) {
             if (r != 4) {
                 D_800899D0.unk7D &= ~1;
             }
-        } else if ((r = func_8005C3A0(arg0, 0)) != 0) {
+        } else if ((r = __osMotorAccess(arg0, 0)) != 0) {
             if (r != 4) {
                 D_800899D0.unk7D &= ~1;
             }
@@ -162,8 +158,8 @@ void func_8000F75C(void) {
         r->unk0 = 1;
         return;
     }
-    if ((r->unk0 = func_8005CAB0(&D_800899D0.unk0, &D_800899D0.unk80, 0)) != 0) {
-        if (func_8005C614(&D_800899D0.unk0, &D_800899D0.unk80, 0) == 0) {
+    if ((r->unk0 = osPfsInitPak(&D_800899D0.unk0, &D_800899D0.unk80, 0)) != 0) {
+        if (osMotorInit(&D_800899D0.unk0, &D_800899D0.unk80, 0) == 0) {
             D_800899D0.unk7D |= 1;
             r->unk0 = 99;
             r->unk4 = 0;
@@ -320,7 +316,7 @@ void func_8000FAF4(void) {
 void func_8000FDB0(void) {
     if ((D_800899D0.unk7E = osEepromProbe(&D_800899D0.unk0)) == 1) {
         func_8005CCA0();
-        func_8005CCD0(D_80089AC0, 0x200);
+        osInvalDCache(D_80089AC0, 0x200);
         osInvalICache(D_80089AC0, 0x200);
         if (osEepromLongRead(&D_800899D0.unk0, 0, D_80089AC0, 0x200) != 0) {
             func_8003EF48(D_80089AC0, 0, 0x200);
@@ -337,7 +333,7 @@ void func_8000FE8C(void) {
     if ((D_800899D0.unk7E = osEepromProbe(&D_800899D0.unk0)) == 1) {
         func_8000F850();
         func_8005CCA0();
-        func_8005CCD0(D_80089AC0, 0x200);
+        osInvalDCache(D_80089AC0, 0x200);
         osInvalICache(D_80089AC0, 0x200);
         osEepromLongWrite(&D_800899D0.unk0, 0, D_80089AC0, 0x200);
     }

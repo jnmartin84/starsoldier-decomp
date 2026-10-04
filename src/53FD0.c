@@ -26,11 +26,9 @@ struct S_53FD0_2 {
 };
 s32 memcpy(s32 *, s32 *, s32);
 extern struct S_D_800ABC00 D_800ABC00;
-s32 func_8005E100(s32, s32 *, s32 *, s32);
 void func_80053748(u8 *src, u8 *dst, s32 arg2);
 void *func_8005359C(u32 arg0, u32 arg1);
 void func_80053B44(void *arg0);
-s32 func_8005CCD0(void *, u32);
 s32 func_8005E480();
 u32 __osSetFpcCsr(u32);
 void func_800533D0(void);
@@ -136,7 +134,7 @@ void func_80053430(void) {
 
 
 void func_80053470(void) {
-    func_8005E100(0x96, &D_800AA090, &D_800A9E90, 0x80);
+    osCreatePiManager(0x96, &D_800AA090, &D_800A9E90, 0x80);
     osCreateMesgQueue(&D_800AA0B0, &D_800AA0A8, 1);
     osCreateMesgQueue(&D_800AA0E8, &D_800AA0E4, 1);
 }
@@ -148,7 +146,7 @@ void func_800534D4(void *arg0, void *arg1, u32 arg2, s32 arg3, OSIoMesg *arg4, O
     if (arg6 != 0) {
         osRecvMesg(arg5, &D_800AA0E0, 1);
     }
-    func_8005CCD0(arg1, arg2);
+    osInvalDCache(arg1, arg2);
     osInvalICache(arg1, arg2);
 }
 

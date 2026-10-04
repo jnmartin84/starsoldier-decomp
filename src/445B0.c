@@ -117,7 +117,6 @@ extern u8 D_7CE180[];
 extern u8 D_7736D0[];
 extern u8 D_77BC80[];
 void *memcpy(void *, const void *, size_t);
-void func_8005BA80(struct S_445B0_4 *);
 void func_8003F02C(s32, u16, u8, u8, u8);
 void func_8001F000(char *);
 s32 func_800447D4(void);
@@ -333,7 +332,7 @@ void func_800440F4(void) {
     D_8009F670.unk198.imageSiz = 1;
     D_8009F670.unk198.imagePal = 0;
     D_8009F670.unk198.imageFlip = 0;
-    func_8005BA80(&D_8009F670.unk198);
+    guS2DInitBg(&D_8009F670.unk198);
     D_8009F670.unk1C0.type = 0x30;
     D_8009F670.unk1C0.image = (u64 *) 0x1012C10;
     D_8009F670.unk1C0.phead = 0x100;

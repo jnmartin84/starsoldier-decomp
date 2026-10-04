@@ -67,7 +67,6 @@ struct S_D_8009F670 {
     /* 0x1C0 */ uObjTxtr unk1C0;
 };
 extern struct S_D_8009F670 D_8009F670;
-void func_8005BA80(uObjBg *);
 void *func_80053904(void *, void *);
 extern struct S_530E0_0 D_800ABAE0;
 extern u8 D_7888B0[];
@@ -173,7 +172,7 @@ void func_80053BE0(void) {
     D_8009F670.unk198.b.imageSiz = G_IM_SIZ_8b;
     D_8009F670.unk198.b.imagePal = 0;
     D_8009F670.unk198.b.imageFlip = 0;
-    func_8005BA80(&D_8009F670.unk198);
+    guS2DInitBg(&D_8009F670.unk198);
     D_8009F670.unk1C0.tlut.type = G_OBJLT_TLUT;
     D_8009F670.unk1C0.tlut.image = e->unkC;
     D_8009F670.unk1C0.tlut.phead = 256;
@@ -325,7 +324,7 @@ void func_80054360(void) {
     D_8009F670.unk198.b.imageSiz = G_IM_SIZ_8b;
     D_8009F670.unk198.b.imagePal = 0;
     D_8009F670.unk198.b.imageFlip = 0;
-    func_8005BA80(&D_8009F670.unk198);
+    guS2DInitBg(&D_8009F670.unk198);
     D_8009F670.unk1C0.tlut.type = G_OBJLT_TLUT;
     D_8009F670.unk1C0.tlut.image = (u64 *)0x01012C10;
     D_8009F670.unk1C0.tlut.phead = 256;
@@ -398,7 +397,7 @@ void func_80054790(void) {
     D_8009F670.unk198.b.imageSiz = G_IM_SIZ_8b;
     D_8009F670.unk198.b.imagePal = 0;
     D_8009F670.unk198.b.imageFlip = 0;
-    func_8005BA80(&D_8009F670.unk198);
+    guS2DInitBg(&D_8009F670.unk198);
     D_8009F670.unk1C0.tlut.type = G_OBJLT_TLUT;
     D_8009F670.unk1C0.tlut.image = (u64 *)0x01012C10;
     D_8009F670.unk1C0.tlut.phead = 256;

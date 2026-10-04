@@ -219,7 +219,6 @@ extern u32 D_8007FFA4[];
 extern s8 D_800A9E84[3];
 extern u8 D_7888B0[];
 extern u8 D_78DD70[];
-void func_8005BA80(uObjBg *);
 extern f32 D_80082F60; /* 1.01f */
 extern u16 D_800AB920;
 s32 func_80024E00(void);
@@ -418,7 +417,7 @@ void func_80025248(void) {
     D_8009F670.unk198.b.imageSiz = G_IM_SIZ_8b;
     D_8009F670.unk198.b.imagePal = 0;
     D_8009F670.unk198.b.imageFlip = 0;
-    func_8005BA80(&D_8009F670.unk198);
+    guS2DInitBg(&D_8009F670.unk198);
     D_8009F670.unk1C0.tlut.type = G_OBJLT_TLUT;
     D_8009F670.unk1C0.tlut.image = (u64 *) 0x01012C10;
     D_8009F670.unk1C0.tlut.phead = 0x100;

@@ -69,7 +69,6 @@ extern u8 D_80089A4A;
 void func_8000D500(void);
 extern u8 D_70D570[];
 extern u8 D_714610[];
-void func_8005BA80(struct S_DF80_1 *);
 
 
 extern s32 D_8009F800;
@@ -104,7 +103,7 @@ void func_8000D380(void) {
     D_8009F670.unk198.imageSiz = 1;
     D_8009F670.unk198.imagePal = 0;
     D_8009F670.unk198.imageFlip = 0;
-    func_8005BA80(&D_8009F670.unk198);
+    guS2DInitBg(&D_8009F670.unk198);
     D_8009F670.unk1C0.type = 0x30;
     D_8009F670.unk1C0.image = (u64 *) 0x1012C10;
     D_8009F670.unk1C0.phead = 0x100;

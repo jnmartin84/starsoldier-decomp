@@ -92,7 +92,6 @@ extern struct S_D_8009F670 D_8009F670;
 extern struct S_D_800ABC28 D_800ABC28;
 extern u8 D_781D80[];
 extern u8 D_7888B0[];
-void func_8005BA80(struct S_E6C0_4 *);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 /* The stick direction for each quadrant. */
@@ -356,7 +355,7 @@ void func_8000E2B0(void) {
     D_8009F670.unk198.imageSiz = 1;
     D_8009F670.unk198.imagePal = 0;
     D_8009F670.unk198.imageFlip = 0;
-    func_8005BA80(&D_8009F670.unk198);
+    guS2DInitBg(&D_8009F670.unk198);
     D_8009F670.unk1C0.type = 0x30;
     D_8009F670.unk1C0.image = (u64 *) 0x1012C10;
     D_8009F670.unk1C0.phead = 0x100;

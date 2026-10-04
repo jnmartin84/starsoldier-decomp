@@ -57,7 +57,6 @@ extern s32 D_8007FFD0;
 extern OSViMode D_80080980[];
 extern u8 D_800A9C88;
 void *memcpy(void *, const void *, size_t);
-void func_8005DCE0(OSPri);
 void func_80052EAC(void *arg0);
 extern OSThread *__osGetCurrFaultedThread(void);
 extern u8 D_800B87B0[];
@@ -435,7 +434,7 @@ void func_80053020(s32 arg0, u8 arg1) {
     }
     osCreateMesgQueue(&D_800A9A20.unk100, D_800A9A20.unk0, 0x40);
     osCreateMesgQueue(&D_800A9A20.unk218, D_800A9A20.unk118, 0x40);
-    func_8005DCE0(0xFE);
+    osCreateViManager(0xFE);
     func_80052568(arg1);
     osSetEventMesg(OS_EVENT_SP, &D_800A9A20.unk100, (OSMesg) 1);
     osSetEventMesg(OS_EVENT_DP, &D_800A9A20.unk100, (OSMesg) 2);
