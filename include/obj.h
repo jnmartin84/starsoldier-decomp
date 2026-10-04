@@ -447,7 +447,7 @@ typedef struct DebugObjectEntry {
 } DebugObjectEntry; /* size = 0x30 */
 
 /* A row of three sounds: src/script.c's ScriptCmd_PlayKindSound0, 1, 2 read src/obj.c's
- * D_800702A4 as these rows, at index death sound + 4. */
+ * sKindSoundRows as these rows, at index death sound + 4. */
 typedef struct ExplosionSoundRow {
     /* 0x0 */ s16 sound0;
     /* 0x2 */ s16 sound1;

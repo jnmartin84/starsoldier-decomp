@@ -17,14 +17,14 @@ s32 Obj_DestroyCallback(Obj *obj);
 void Obj_UpdateTimedSpawns(void);
 
 /* This unit's .data, 0x80070210-0x80070380 (MEASURED 2026-10-04: tools/unitchk.py; the four
-   strings sGroupBonusNames points at open the unit's .rodata at 0x800827C0). D_800702A4 is three
+   strings sGroupBonusNames points at open the unit's .rodata at 0x800827C0). sKindSoundRows is three
    rows of three sounds and a zero; src/script.c reads it as ExplosionSoundRow rows indexed with
    a kind's death sound + 4. */
 char *sGroupBonusNames[4] = { "ANNIHILATION", "SIMULTANEOUS", "LAZARO", "ZEG" };
 ObjDef sTimedSpawnDef = { 0.0f, 0, 1, D_9DA470, D_A06900, 0x01001A78, { 0.0f, 0.0f, 0.0f }, 0, -1, OBJ_FLAG_ITEM };
 ObjDef sTimedSpawnDef2 = { 0.0f, 0, 1, D_9DA470, D_A06900, 0x01001AF8, { 0.0f, 0.0f, 0.0f }, 0, -1, OBJ_FLAG_ITEM };
 f32 sSpinScales[13] = { 0.5f, 0.2f, 0.3f, 0.2f, 0.2f, 0.3f, 0.2f, 0.3f, 0.3f, 0.25f, 0.21f, 1.0f, 1.0f };
-s16 D_800702A4[10] = { 0x46, 0xCE, 0xD1, 0x45, 0xCF, 0xD2, 0x44, 0xD0, 0xD3, 0 };
+s16 sKindSoundRows[10] = { 0x46, 0xCE, 0xD1, 0x45, 0xCF, 0xD2, 0x44, 0xD0, 0xD3, 0 };
 s16 sExplosionSounds[40] = {
     0x68, 0x60, 0x58, 0xB0, 0xA8, 0xA0, 0x80, 0x78, 0x70, 0xB0, 0xA8, 0xA0, 0x80, 0x78, 0x70,
     0x68, 0x60, 0x58, 0x98, 0x90, 0x88, 0xB0, 0xA8, 0xA0, 0x80, 0x78, 0x70, 0x68, 0x60, 0x58,

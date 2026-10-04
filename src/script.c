@@ -1,7 +1,7 @@
 #include "common.h"
 
 void Script_Start(ScriptState *script, s32 addr, u8 *base);
-extern ExplosionSoundRow D_800702A4[];
+extern ExplosionSoundRow sKindSoundRows[];
 extern CutsceneShip gCutsceneShip;
 extern f32 D_800A10FC;
 extern f32 D_800A1114;
@@ -3868,7 +3868,7 @@ void ScriptCmd_PlayKindSound0(Obj *obj) {
     kindInfo = &gObjKinds[obj->kind];
     sound = kindInfo->deathSound;
     if (sound < SFX_NONE) {
-        sound = D_800702A4[sound + 4].sound0;
+        sound = sKindSoundRows[sound + 4].sound0;
     } else {
         sound = SFX_NONE;
     }
@@ -3883,7 +3883,7 @@ void ScriptCmd_PlayKindSound1(Obj *obj) {
     kindInfo = &gObjKinds[obj->kind];
     sound = kindInfo->deathSound;
     if (sound < SFX_NONE) {
-        sound = D_800702A4[sound + 4].sound1;
+        sound = sKindSoundRows[sound + 4].sound1;
     } else {
         sound = SFX_NONE;
     }
@@ -3898,7 +3898,7 @@ void ScriptCmd_PlayKindSound2(Obj *obj) {
     kindInfo = &gObjKinds[obj->kind];
     sound = kindInfo->deathSound;
     if (sound < SFX_NONE) {
-        sound = D_800702A4[sound + 4].sound2;
+        sound = sKindSoundRows[sound + 4].sound2;
     } else {
         sound = SFX_NONE;
     }
