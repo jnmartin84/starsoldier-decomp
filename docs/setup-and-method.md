@@ -94,6 +94,25 @@ seen on this ROM.
   and Controller Pak code around 0x80063E80-0x80066FF0, 0x8005BA80-0x8005E580, the two
   synthesizer functions above).
 
+## Completing a file (MEASURED 2026-10-04 on 3B280, 573B0, 1850, 530E0)
+
+1. Land the banked candidates that waited for the pairing (`cp pending/func_X.c work/cand/`,
+   `tools/landall.py FILE func_X ...`; landall skips comment lines since 2026-10-04).
+2. `tools/literalize.py FILE` turns the rodata alias externs into literals.
+3. `tools/trycc.sh src/FILE.c` (all OK), then `mips-linux-gnu-objdump -s -j .rodata
+   work/trycc/FILE.o` against the ROM bytes of the file's range.
+4. Change the yaml entry to `[addr, .rodata, FILE]`. When the object's .rodata is shorter
+   than the assigned range, split the rest off as `[end, rodata, rodata_<end>]`.
+5. Resplit in place, delete the asm files the linker script no longer names, genproto,
+   dedupe_decls, clean gate.
+
+What came up: a six-entry jump table is 0x18 bytes padded to 0x20 (src/530E0.c), so the
+strings after it in the assigned range are another unit's. A string a .data table points to
+belongs to the unit that defines the table: src/41380.c's range opens with "" and "81_4",
+which .data at 0x8007C3D8 points to, so that unit owns .data too and is paired with
+tools/unitchk.py (not done yet). A function ending in an endless loop scores a few words off
+standalone and matches in the full build (func_80052EAC).
+
 ## Tools
 
 | tool | what it does |
