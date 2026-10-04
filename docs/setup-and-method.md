@@ -176,6 +176,18 @@ src/23060.c is two units (strings after doubles at 0x80082F90; the first unit's 
 0x8009F860-0x800A0540; text boundary one of 0x80024A60, 0x80024AD0, 0x80024B40, 0x80024B50,
 0x80024D90): not split yet.
 
+The .data/.bss ownership pass (worker t, 2026-10-04, three batches, unitchk ALL MATCH on every
+unit; dossier pending/data-pass-t.md, tools work/agent_t/refmap.py, chk.py, aliases.py):
+every game unit defines its own .data and .bss in C; no game data or bss assembly is left
+(0x8006F210-0x80080940, 0x80087FD0-0x800C17D0), and each unit's sections, added to its
+start, land exactly on the next unit's start. src/26A20.c and src/23060.c were two units
+each (src/28A20.c from 0x80027E20, src/25990.c from 0x80024D90; both INFERRED). Unnamed holes
+inside a unit's range are definitions of their own (A640's 4 bytes at 0x80089134, 29F40's spawn
+templates, 3FBA0's 29 messages, 56810's thread stacks): an assembly piece cannot sit in the
+middle of a unit's section. The owners decided by judgement are listed in the dossier
+(D_80070380, D_800765F0, D_800AB920, D_800C17C0, D_800ABC28, the 45860/483C0 .data boundary).
+Defining an object in its unit changed no instruction anywhere in this pass.
+
 A function whose address is taken anywhere in its unit (a .data table of function pointers,
 a static table, a store in code; not a plain initialised scalar) is scheduled differently by
 as1's cross-block pass (MEASURED by worker s with a trace-printing build of as1, output
