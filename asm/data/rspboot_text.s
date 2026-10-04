@@ -2,5 +2,5 @@
 
 .section .text, "ax"
 
-glabel D_8006B700
+glabel rspbootTextStart
 .incbin "assets/rspboot_text.textbin.bin"

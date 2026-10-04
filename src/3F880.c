@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_80139300[];
+extern u8 gHeapMemory[];
 void Heap_Init(void);
 
 
@@ -9,7 +9,7 @@ HeapBlock sHeapFirstBlock;
 HeapBlock *sHeapHintBlock;
 
 void Heap_Init(void) {
-    sHeapFirstBlock.data = D_80139300;
+    sHeapFirstBlock.data = gHeapMemory;
     sHeapFirstBlock.size = 0;
     sHeapFirstBlock.free = HEAP_SIZE;
     sHeapFirstBlock.prev = 0;
@@ -50,7 +50,7 @@ void *Heap_Alloc(u32 size) {
     }
     newBlock = (HeapBlock *) (found->data + used);
     next = found->next;
-    if ((u32) newBlock < (u32) D_80139300 || (u32) newBlock >= (u32) D_80139300 + HEAP_SIZE) {
+    if ((u32) newBlock < (u32) gHeapMemory || (u32) newBlock >= (u32) gHeapMemory + HEAP_SIZE) {
         Game_FatalError(FATAL_ERROR_ALLOC_OUTSIDE_HEAP);
     }
     newBlock->data = (u8 *) newBlock + HEAP_HEADER_SIZE;
@@ -78,7 +78,7 @@ void Heap_Free(void *ptr) {
     block = (HeapBlock *) ((u32) ptr - HEAP_HEADER_SIZE);
     prev = block->prev;
     next = block->next;
-    if ((u32) block < (u32) D_80139300 || (u32) block >= (u32) D_80139300 + HEAP_SIZE) {
+    if ((u32) block < (u32) gHeapMemory || (u32) block >= (u32) gHeapMemory + HEAP_SIZE) {
         Game_FatalError(FATAL_ERROR_FREE_OUTSIDE_HEAP);
     }
     if (prev->next != block || block->data != ptr || (next != NULL && next->prev != block)) {

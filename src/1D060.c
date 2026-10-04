@@ -3,8 +3,8 @@
 extern s32 D_8A6E0;
 extern s32 D_9F130;
 void Text_SetScale(f32 scale);
-extern u8 D_80100008[];
-extern u8 D_80100B10[];
+extern u8 gSmallFontTexture[];
+extern u8 gLargeFontTexture[];
 extern u8 D_88BD0[];
 void TextBox_Start(TextBox *box);
 void Kanji_LoadFont(void);
@@ -52,7 +52,7 @@ void Text_SetupSmallFont(void) {
     Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_MODULATEIA_PRIM);
     gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_NONE);
-    gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, D_80100008, G_IM_FMT_IA, 64, 88, 0, G_TX_CLAMP, G_TX_CLAMP,
+    gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, gSmallFontTexture, G_IM_FMT_IA, 64, 88, 0, G_TX_CLAMP, G_TX_CLAMP,
                            G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
 }
 
@@ -89,7 +89,7 @@ void Text_SetupLargeFont(void) {
     Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_MODULATEIA_PRIM);
     gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_NONE);
-    gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, D_80100B10, G_IM_FMT_IA, 64, 128, 0, G_TX_CLAMP, G_TX_CLAMP,
+    gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, gLargeFontTexture, G_IM_FMT_IA, 64, 128, 0, G_TX_CLAMP, G_TX_CLAMP,
                            G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
 }
 

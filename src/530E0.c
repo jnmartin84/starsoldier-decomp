@@ -1,6 +1,5 @@
 #include "common.h"
 
-extern OSViMode D_80080980[];
 void Sched_ThreadMain(void *arg);
 extern OSThread *__osGetCurrFaultedThread(void);
 void Sched_SetYScale(f32 yScale);
@@ -49,7 +48,7 @@ void Sched_SetViMode(u8 mode) {
             break;
         }
     }
-    osViSetMode(&D_80080980[mode]);
+    osViSetMode(&osViModeTable[mode]);
     Sched_BlankScreen(3);
     osViSetSpecialFeatures(OS_VI_GAMMA_OFF);
     osViSetSpecialFeatures(OS_VI_GAMMA_DITHER_OFF);

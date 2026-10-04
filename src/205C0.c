@@ -4,7 +4,7 @@
 
 
 void Camera_Update(void);
-extern DisplayState D_8010E800[];
+extern DisplayState gDisplayStates[];
 extern u8 D_78DD70[];
 extern u8 D_7910F0[];
 void HardEndImage_Draw(void);
@@ -23,10 +23,8 @@ void Gfx_Init(void);
 void HardEndImage_Free(void);
 void Gfx_DrawMotionBlur(void);
 void Fade_Draw(void);
-extern u8 D_8006B700[];
-extern u8 D_8006B7D0[];
-extern u64 D_80101C00[];
-extern u64 D_8010DC00[];
+extern u64 gGfxOutputBuffer[];
+extern u64 gGfxYieldBuffer[];
 
 /* An empty display list no code names. */
 Gfx sEmptyDisplayList[1] = { { 0xB8000000, 0x00000000 } };
@@ -587,7 +585,7 @@ s32 Gfx_BeginFrame(u32 frameCount) {
         gGfx.screenWidth = SCREEN_WIDTH;
         gGfx.screenHeight = SCREEN_HEIGHT;
     }
-    gGfx.disp = &D_8010E800[slot];
+    gGfx.disp = &gDisplayStates[slot];
     gGfx.disp->frameBuffer = gFramebuffers[fbIndex];
     gGfx.disp->curTask = NULL;
     gGfx.disp->gfxHead = gGfx.disp->gfxBuf;
@@ -680,17 +678,17 @@ void Gfx_EndFrame(void) {
         task->sched.task.t.type = M_GFXTASK;
         task->sched.task.t.flags = 0;
         task->sched.task.t.data_size = (task->listEnd - task->listStart) * sizeof(Gfx);
-        task->sched.task.t.ucode_boot = (u64 *) D_8006B700;
-        task->sched.task.t.ucode_boot_size = D_8006B7D0 - D_8006B700;
+        task->sched.task.t.ucode_boot = rspbootTextStart;
+        task->sched.task.t.ucode_boot_size = (u8 *) rspbootTextEnd - (u8 *) rspbootTextStart;
         task->sched.task.t.data_ptr = (u64 *) task->listStart;
         task->sched.task.t.ucode = ucode->text;
         task->sched.task.t.ucode_data = ucode->data;
         task->sched.task.t.ucode_data_size = SP_UCODE_DATA_SIZE;
         task->sched.task.t.dram_stack = NULL;
         task->sched.task.t.dram_stack_size = 0;
-        task->sched.task.t.output_buff = D_80101C00;
-        task->sched.task.t.output_buff_size = (u64 *) ((u32) D_80101C00 + 0xC000);
-        task->sched.task.t.yield_data_ptr = D_8010DC00;
+        task->sched.task.t.output_buff = gGfxOutputBuffer;
+        task->sched.task.t.output_buff_size = (u64 *) ((u32) gGfxOutputBuffer + 0xC000);
+        task->sched.task.t.yield_data_ptr = gGfxYieldBuffer;
         task->sched.task.t.yield_data_size = 0xC00;
         osSendMesg(&gScheduler.taskQueue, &task->sched.next, 1);
     }

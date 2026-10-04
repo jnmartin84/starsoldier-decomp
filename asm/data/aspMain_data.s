@@ -2,5 +2,5 @@
 
 .section .rodata, "a"
 
-glabel D_80087150
+glabel aspMainDataStart
 .incbin "assets/aspMain_data.rodatabin.bin"

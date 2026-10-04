@@ -1,0 +1,14 @@
+# Names applied by the main window after phases A-D (2026-10-04), applied with tools/rename.py.
+# The RSP microcode symbols take the names libultra's tasks use (ultralib, and the Quake 64
+# project's rspbootTextEnd); the fixed-address buffers lie past the end of the program image.
+D_8006B700 rspbootTextStart  # MEASURED: the label of asm/data/rspboot_text.s; the graphics and audio tasks' ucode_boot
+D_8006B7D0 aspMainTextStart  # MEASURED: the label of asm/data/aspMain_text.s; it also ends rspboot (ucode_boot_size = it - rspbootTextStart)
+D_8006B7D0_end rspbootTextEnd  # MEASURED: the linker alias src/A640.c needs for rspboot's end (a second symbol at aspMainTextStart's address)
+D_80087150 aspMainDataStart  # MEASURED: the label of asm/data/aspMain_data.s; the audio task's ucode_data (src/A640.c)
+D_80100008 gSmallFontTexture  # MEASURED: Font_Load reads the font file to 0x80100000; Text_SetupSmallFont loads this 64x88 IA4 block from it
+D_80100B10 gLargeFontTexture  # MEASURED: the 64x128 IA4 block Text_SetupLargeFont loads from the same font file
+D_80101C00 gGfxOutputBuffer  # MEASURED: the graphics task's output_buff (0xC000 bytes, src/205C0.c)
+D_8010DC00 gGfxYieldBuffer  # MEASURED: the graphics task's yield_data_ptr (src/205C0.c)
+D_8010E800 gDisplayStates  # MEASURED: the three DisplayState records gGfx.disp cycles through (src/205C0.c)
+D_80139300 gHeapMemory  # MEASURED: Heap_Init's single block and the range Heap_Alloc and Heap_Free check (HEAP_SIZE bytes)
+D_8039F300 gAudioHeapMemory  # MEASURED: the heap Audio_Init receives (AUDIO_HEAP_SIZE bytes)

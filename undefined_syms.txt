@@ -6,7 +6,7 @@
 D_7BC030_end = 0x7BC030;
 /* rspboot's text ends where aspMain's begins (AudioMgr_HandleFrame passes both), and the asset block at
    0x714610 ends where the one at 0x7159B0 begins (StaffRoll_Init): second names, as above. */
-D_8006B7D0_end = 0x8006B7D0;
+rspbootTextEnd = 0x8006B7D0;
 D_7159B0_end = 0x7159B0;
 /* libultra: the 2.0J objects call the PI raw DMA routines by their 2.0J names; the 2.0I objects at
    0x80067A40 and 0x80067B20 define them under the 2.0I names (same functions) */
@@ -14,7 +14,6 @@ __osPiRawStartDma = osPiRawStartDma;
 __osEPiRawStartDma = osEPiRawStartDma;
 /* libultra data objects defined in C under their ultralib names; the game code (src/530E0.c) and
    the exception handler's assembly (asm/617E0.s) still name them by address */
-D_80080980 = osViModeTable;
 D_800C4110 = __osThreadSave;
 /* The entry code's stack pointer (asm/1000.s): the end of src/56810.c's boot stack */
 D_800C17B8 = gBootStack + 0x1008;

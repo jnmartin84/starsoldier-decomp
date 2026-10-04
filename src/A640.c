@@ -1,9 +1,5 @@
 #include "common.h"
 
-extern u8 D_8006B700[];
-extern u8 D_8006B7D0[];
-extern u8 D_8006B7D0_end[];
-extern u8 D_80087150[];
 s32 AudioMgr_HandleFrame(AudioFrame *frame, AudioFrame *lastFrame);
 
 void AudioMgr_ThreadEntry(void *arg);
@@ -219,11 +215,11 @@ s32 AudioMgr_HandleFrame(AudioFrame *frame, AudioFrame *lastFrame) {
     task->task.t.data_ptr = (u64 *) sAudioBuffers.cmdList[sAudioCmdListIndex];
     task->task.t.data_size = (cmdp - sAudioBuffers.cmdList[sAudioCmdListIndex]) * sizeof(Acmd);
     task->task.t.type = M_AUDTASK;
-    task->task.t.ucode_boot = (u64 *) D_8006B700;
-    task->task.t.ucode_boot_size = D_8006B7D0_end - D_8006B700;
+    task->task.t.ucode_boot = rspbootTextStart;
+    task->task.t.ucode_boot_size = (u8 *) rspbootTextEnd - (u8 *) rspbootTextStart;
     task->task.t.flags = 0;
-    task->task.t.ucode = (u64 *) D_8006B7D0;
-    task->task.t.ucode_data = (u64 *) D_80087150;
+    task->task.t.ucode = aspMainTextStart;
+    task->task.t.ucode_data = aspMainDataStart;
     task->task.t.ucode_data_size = SP_UCODE_DATA_SIZE;
     task->task.t.dram_stack = NULL;
     task->task.t.dram_stack_size = 0;
