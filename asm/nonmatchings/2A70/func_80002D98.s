@@ -2,7 +2,7 @@ glabel func_80002D98
     /* 3998 80002D98 27BDFFE0 */  addiu      $sp, $sp, -0x20
     /* 399C 80002D9C AFBF0014 */  sw         $ra, 0x14($sp)
     /* 39A0 80002DA0 3C048009 */  lui        $a0, %hi(D_800888F0)
-    /* 39A4 80002DA4 0C016688 */  jal        func_80059A20
+    /* 39A4 80002DA4 0C016688 */  jal        alCSPGetState
     /* 39A8 80002DA8 8C8488F0 */   lw        $a0, %lo(D_800888F0)($a0)
     /* 39AC 80002DAC 3C038009 */  lui        $v1, %hi(D_80088908)
     /* 39B0 80002DB0 24638908 */  addiu      $v1, $v1, %lo(D_80088908)

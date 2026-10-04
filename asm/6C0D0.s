@@ -37,9 +37,9 @@ glabel func_8006B4D0
     /* 6C134 8006B534 24631B3C */  addiu      $v1, $v1, %lo(D_80081B3C)
     /* 6C138 8006B538 8C790000 */  lw         $t9, 0x0($v1)
     /* 6C13C 8006B53C AC700000 */  sw         $s0, 0x0($v1)
-    /* 6C140 8006B540 3C01800C */  lui        $at, %hi(D_800C5334)
+    /* 6C140 8006B540 3C01800C */  lui        $at, %hi(__osDiskHandle)
     /* 6C144 8006B544 AE190000 */  sw         $t9, 0x0($s0)
-    /* 6C148 8006B548 AC305334 */  sw         $s0, %lo(D_800C5334)($at)
+    /* 6C148 8006B548 AC305334 */  sw         $s0, %lo(__osDiskHandle)($at)
     /* 6C14C 8006B54C 0C018544 */  jal        __osRestoreInt
     /* 6C150 8006B550 00402025 */   or        $a0, $v0, $zero
     /* 6C154 8006B554 8FBF001C */  lw         $ra, 0x1C($sp)

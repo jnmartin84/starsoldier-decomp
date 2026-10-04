@@ -109,7 +109,7 @@ extern struct S_D_8009F674 *D_8009F674;
 extern f32 D_8009F868[4][4];
 void func_80055FE0(f32 (*)[4]);
 void func_80056030(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
-void func_80022560(f32 (*)[4], Vec3);
+void func_80022560(f32 (*)[4], f32, f32, f32);
 void func_80022630(f32 (*)[4], f32, f32, f32);
 void func_800226D4(f32 (*)[4], f32);
 void func_800228C4(f32 (*)[4], f32);

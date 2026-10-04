@@ -48,11 +48,12 @@ def sections(path):
     return out, rel
 
 
-def build(job):
+def build(job, src=None):
+    """compile one ultralib source (or SRC, a modified copy of it standing in for REL)"""
     rel, opt = job
-    src = f"{UL}/src/{rel}"
+    src = src or f"{UL}/src/{rel}"
     o = f"{OUT}/{rel.replace('/', '_')}{opt}.o"
-    args = [CC] + COMMON + [MIPS.get(rel, "-mips2")] + EXTRA.get(rel, []) + ["-I", os.path.dirname(src), opt, "-o", o, src]
+    args = [CC] + COMMON + [MIPS.get(rel, "-mips2")] + EXTRA.get(rel, []) + ["-I", os.path.dirname(src), "-I", os.path.dirname(f"{UL}/src/{rel}"), opt, "-o", o, src]
     if subprocess.run(args, capture_output=True).returncode or not os.path.exists(o):
         return None
     secs, relw = sections(o)

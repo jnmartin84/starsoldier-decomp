@@ -186,8 +186,8 @@ glabel __osExceptionPreamble
     /* 61A6C 80060E6C 3C018008 */  lui        $at, %hi(D_80081B90)
     /* 61A70 80060E70 002A0821 */  addu       $at, $at, $t2
     /* 61A74 80060E74 8C2A1B90 */  lw         $t2, %lo(D_80081B90)($at)
-    /* 61A78 80060E78 3C1D800C */  lui        $sp, %hi(D_800C42C0)
-    /* 61A7C 80060E7C 27BD42C0 */  addiu      $sp, $sp, %lo(D_800C42C0)
+    /* 61A78 80060E78 3C1D800C */  lui        $sp, %hi(leoDiskStack)
+    /* 61A7C 80060E7C 27BD42C0 */  addiu      $sp, $sp, %lo(leoDiskStack)
     /* 61A80 80060E80 24040010 */  addiu      $a0, $zero, 0x10
     /* 61A84 80060E84 11400007 */  beqz       $t2, .L80060EA4
     /* 61A88 80060E88 27BD0FF0 */   addiu     $sp, $sp, 0xFF0

@@ -1,0 +1,3 @@
+/* Temporary aliases: libultra names given while a worker owned the calling file; replace the
+   old names in the callers at the end of the round. */
+func_80059A20 = alCSPGetState;

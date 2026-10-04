@@ -314,3 +314,10 @@ __osBaseCounter = 0x800C40D8; // size:0x4
 __osViIntrCount = 0x800C40DC; // size:0x4
 __osTimerCounter = 0x800C40E0; // size:0x4
 __osPiAccessQueue = 0x800C40F8; // size:0x18
+
+// libultra symbols resolved from landed objects' relocations (tools/ulland.py)
+alCSPGetState = 0x80059A20;
+alSndpGetSound = 0x8005A800;
+__osLeoInterrupt = 0x80068C30;
+leoDiskStack = 0x800C42C0; // size:0x1000
+__osDiskHandle = 0x800C5334;

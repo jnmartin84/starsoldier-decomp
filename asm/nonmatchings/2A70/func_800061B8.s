@@ -10,7 +10,7 @@ glabel func_800061B8
     /* 6DD8 800061D8 AFB20020 */  sw         $s2, 0x20($sp)
     /* 6DDC 800061DC AFB1001C */  sw         $s1, 0x1C($sp)
     /* 6DE0 800061E0 AFB00018 */  sw         $s0, 0x18($sp)
-    /* 6DE4 800061E4 0C016A00 */  jal        func_8005A800
+    /* 6DE4 800061E4 0C016A00 */  jal        alSndpGetSound
     /* 6DE8 800061E8 8E640000 */   lw        $a0, 0x0($s3)
     /* 6DEC 800061EC 3C128009 */  lui        $s2, %hi(D_80088D4C)
     /* 6DF0 800061F0 26528D4C */  addiu      $s2, $s2, %lo(D_80088D4C)

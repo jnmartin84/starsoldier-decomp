@@ -141,7 +141,7 @@ SECTIONS
         build/src/libultra/audio/cspsetseq.o(.text);
         build/src/libultra/audio/cspsetvol.o(.text);
         build/src/libultra/audio/cspplay.o(.text);
-        build/asm/5A620.o(.text);
+        build/src/libultra/audio/cspgetstate.o(.text);
         build/src/libultra/audio/cspstop.o(.text);
         build/src/libultra/audio/cspsettempo.o(.text);
         build/src/libultra/audio/cspgettempo.o(.text);
@@ -160,7 +160,7 @@ SECTIONS
         build/src/libultra/audio/sndpsetvol.o(.text);
         build/src/libultra/audio/sndpsetfxmix.o(.text);
         build/src/libultra/audio/sndpsetpan.o(.text);
-        build/asm/5B400.o(.text);
+        build/src/libultra/audio/sndpgetsound.o(.text);
         build/src/libultra/audio/sndpgetstate.o(.text);
         build/src/libultra/audio/sndpdeallocate.o(.text);
         build/src/libultra/audio/sndpstop.o(.text);
@@ -230,7 +230,7 @@ SECTIONS
         build/src/libultra/audio/synallocvoice.o(.text);
         build/src/libultra/audio/synsetfxmix.o(.text);
         build/src/libultra/audio/synstartvoice.o(.text);
-        build/asm/617D0.o(.text);
+        build/src/libultra/audio/syndelete.o(.text);
         build/asm/617E0.o(.text);
         build/asm/620F0.o(.text);
         build/asm/62130.o(.text);
@@ -280,7 +280,7 @@ SECTIONS
         build/src/libultra/audio/seq.o(.text);
         build/src/libultra/audio/synsetpriority.o(.text);
         build/src/libultra/audio/copy.o(.text);
-        build/asm/69830.o(.text);
+        build/src/libultra/io/leointerrupt.o(.text);
         build/src/libultra/audio/filter.o(.text);
         build/src/libultra/audio/reverb.o(.text);
         build/src/libultra/libc/xlitob.o(.text);
@@ -373,7 +373,7 @@ SECTIONS
         build/src/libultra/audio/cspsetseq.o(.data);
         build/src/libultra/audio/cspsetvol.o(.data);
         build/src/libultra/audio/cspplay.o(.data);
-        build/asm/5A620.o(.data);
+        build/src/libultra/audio/cspgetstate.o(.data);
         build/src/libultra/audio/cspstop.o(.data);
         build/src/libultra/audio/cspsettempo.o(.data);
         build/src/libultra/audio/cspgettempo.o(.data);
@@ -392,7 +392,7 @@ SECTIONS
         build/src/libultra/audio/sndpsetvol.o(.data);
         build/src/libultra/audio/sndpsetfxmix.o(.data);
         build/src/libultra/audio/sndpsetpan.o(.data);
-        build/asm/5B400.o(.data);
+        build/src/libultra/audio/sndpgetsound.o(.data);
         build/src/libultra/audio/sndpgetstate.o(.data);
         build/src/libultra/audio/sndpdeallocate.o(.data);
         build/src/libultra/audio/sndpstop.o(.data);
@@ -464,7 +464,7 @@ SECTIONS
         build/src/libultra/audio/synallocvoice.o(.data);
         build/src/libultra/audio/synsetfxmix.o(.data);
         build/src/libultra/audio/synstartvoice.o(.data);
-        build/asm/617D0.o(.data);
+        build/src/libultra/audio/syndelete.o(.data);
         build/asm/617E0.o(.data);
         build/asm/620F0.o(.data);
         build/asm/62130.o(.data);
@@ -516,7 +516,7 @@ SECTIONS
         build/src/libultra/audio/seq.o(.data);
         build/src/libultra/audio/synsetpriority.o(.data);
         build/src/libultra/audio/copy.o(.data);
-        build/asm/69830.o(.data);
+        build/src/libultra/io/leointerrupt.o(.data);
         build/src/libultra/audio/filter.o(.data);
         build/src/libultra/audio/reverb.o(.data);
         build/src/libultra/libc/xlitob.o(.data);
@@ -637,7 +637,7 @@ SECTIONS
         build/src/libultra/audio/cspsetseq.o(.rodata);
         build/src/libultra/audio/cspsetvol.o(.rodata);
         build/src/libultra/audio/cspplay.o(.rodata);
-        build/asm/5A620.o(.rodata);
+        build/src/libultra/audio/cspgetstate.o(.rodata);
         build/src/libultra/audio/cspstop.o(.rodata);
         build/src/libultra/audio/cspsettempo.o(.rodata);
         build/src/libultra/audio/cspgettempo.o(.rodata);
@@ -656,7 +656,7 @@ SECTIONS
         build/src/libultra/audio/sndpsetvol.o(.rodata);
         build/src/libultra/audio/sndpsetfxmix.o(.rodata);
         build/src/libultra/audio/sndpsetpan.o(.rodata);
-        build/asm/5B400.o(.rodata);
+        build/src/libultra/audio/sndpgetsound.o(.rodata);
         build/src/libultra/audio/sndpgetstate.o(.rodata);
         build/src/libultra/audio/sndpdeallocate.o(.rodata);
         build/src/libultra/audio/sndpstop.o(.rodata);
@@ -727,7 +727,7 @@ SECTIONS
         build/src/libultra/audio/synallocvoice.o(.rodata);
         build/src/libultra/audio/synsetfxmix.o(.rodata);
         build/src/libultra/audio/synstartvoice.o(.rodata);
-        build/asm/617D0.o(.rodata);
+        build/src/libultra/audio/syndelete.o(.rodata);
         build/asm/617E0.o(.rodata);
         build/asm/620F0.o(.rodata);
         build/asm/62130.o(.rodata);
@@ -778,7 +778,7 @@ SECTIONS
         build/src/libultra/audio/seq.o(.rodata);
         build/src/libultra/audio/synsetpriority.o(.rodata);
         build/src/libultra/audio/copy.o(.rodata);
-        build/asm/69830.o(.rodata);
+        build/src/libultra/io/leointerrupt.o(.rodata);
         build/src/libultra/audio/filter.o(.rodata);
         build/src/libultra/audio/reverb.o(.rodata);
         build/src/libultra/libc/xlitob.o(.rodata);
@@ -879,7 +879,7 @@ SECTIONS
         build/src/libultra/audio/cspsetseq.o(.bss);
         build/src/libultra/audio/cspsetvol.o(.bss);
         build/src/libultra/audio/cspplay.o(.bss);
-        build/asm/5A620.o(.bss);
+        build/src/libultra/audio/cspgetstate.o(.bss);
         build/src/libultra/audio/cspstop.o(.bss);
         build/src/libultra/audio/cspsettempo.o(.bss);
         build/src/libultra/audio/cspgettempo.o(.bss);
@@ -898,7 +898,7 @@ SECTIONS
         build/src/libultra/audio/sndpsetvol.o(.bss);
         build/src/libultra/audio/sndpsetfxmix.o(.bss);
         build/src/libultra/audio/sndpsetpan.o(.bss);
-        build/asm/5B400.o(.bss);
+        build/src/libultra/audio/sndpgetsound.o(.bss);
         build/src/libultra/audio/sndpgetstate.o(.bss);
         build/src/libultra/audio/sndpdeallocate.o(.bss);
         build/src/libultra/audio/sndpstop.o(.bss);
@@ -971,7 +971,7 @@ SECTIONS
         build/src/libultra/audio/synallocvoice.o(.bss);
         build/src/libultra/audio/synsetfxmix.o(.bss);
         build/src/libultra/audio/synstartvoice.o(.bss);
-        build/asm/617D0.o(.bss);
+        build/src/libultra/audio/syndelete.o(.bss);
         build/asm/617E0.o(.bss);
         build/asm/620F0.o(.bss);
         build/asm/62130.o(.bss);
@@ -1022,7 +1022,8 @@ SECTIONS
         build/src/libultra/audio/seq.o(.bss);
         build/src/libultra/audio/synsetpriority.o(.bss);
         build/src/libultra/audio/copy.o(.bss);
-        build/asm/69830.o(.bss);
+        build/asm/data/bss_800C4110.bss.o(.bss);
+        build/src/libultra/io/leointerrupt.o(.bss);
         build/src/libultra/audio/filter.o(.bss);
         build/src/libultra/audio/reverb.o(.bss);
         build/src/libultra/libc/xlitob.o(.bss);
@@ -1042,7 +1043,7 @@ SECTIONS
         build/asm/data/aspMain_text.o(.bss);
         build/asm/data/gspF3DLX_NoN_text.o(.bss);
         build/asm/data/gspS2DEX_text.o(.bss);
-        build/asm/data/bss_800C4110.bss.o(.bss);
+        build/asm/data/bss_800C52C0.bss.o(.bss);
         . = ALIGN(., 16);
         main_BSS_END = .;
         main_BSS_SIZE = ABSOLUTE(main_BSS_END - main_BSS_START);

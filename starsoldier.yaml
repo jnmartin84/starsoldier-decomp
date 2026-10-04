@@ -143,7 +143,7 @@ segments:
       - [0x5A570, c, libultra/audio/cspsetseq]
       - [0x5A5B0, c, libultra/audio/cspsetvol]
       - [0x5A5F0, c, libultra/audio/cspplay]
-      - [0x5A620, asm, 5A620]
+      - [0x5A620, c, libultra/audio/cspgetstate]
       - [0x5A630, c, libultra/audio/cspstop]
       - [0x5A660, c, libultra/audio/cspsettempo]
       - [0x5A6D0, c, libultra/audio/cspgettempo]
@@ -162,7 +162,7 @@ segments:
       - [0x5B2E0, c, libultra/audio/sndpsetvol]
       - [0x5B340, c, libultra/audio/sndpsetfxmix]
       - [0x5B3A0, c, libultra/audio/sndpsetpan]
-      - [0x5B400, asm, 5B400]
+      - [0x5B400, c, libultra/audio/sndpgetsound]
       - [0x5B410, c, libultra/audio/sndpgetstate]
       - [0x5B430, c, libultra/audio/sndpdeallocate]
       - [0x5B480, c, libultra/audio/sndpstop]
@@ -232,7 +232,7 @@ segments:
       - [0x61470, c, libultra/audio/synallocvoice]
       - [0x616A0, c, libultra/audio/synsetfxmix]
       - [0x61740, c, libultra/audio/synstartvoice]
-      - [0x617D0, asm, 617D0]
+      - [0x617D0, c, libultra/audio/syndelete]
       - [0x617E0, asm, 617E0]
       - [0x620F0, asm, 620F0]
       - [0x62130, asm, 62130]
@@ -282,7 +282,7 @@ segments:
       - [0x69180, c, libultra/audio/seq]
       - [0x697A0, c, libultra/audio/synsetpriority]
       - [0x697B0, c, libultra/audio/copy]
-      - [0x69830, asm, 69830]
+      - [0x69830, c, libultra/io/leointerrupt]
       - [0x69F20, c, libultra/audio/filter]
       - [0x69F40, c, libultra/audio/reverb]
       - [0x6AB90, c, libultra/libc/xlitob]
@@ -383,6 +383,8 @@ segments:
       - { type: .bss, vram: 0x800C40B0, name: libultra/os/timerintr }
       - { type: .bss, vram: 0x800C40F0, name: libultra/io/piacs }
       - { type: bss, vram: 0x800C4110, name: bss_800C4110 }
+      - { type: .bss, vram: 0x800C42C0, name: libultra/io/leointerrupt }
+      - { type: bss, vram: 0x800C52C0, name: bss_800C52C0 }
 
   - name: assets
     type: bin

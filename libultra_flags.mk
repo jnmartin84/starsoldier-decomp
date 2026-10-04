@@ -61,6 +61,7 @@ $(BUILD_DIR)/src/libultra/gu/random.o: UL_OPT := -O2
 $(BUILD_DIR)/src/libultra/gu/sinf.o: UL_OPT := -O2
 $(BUILD_DIR)/src/libultra/io/conteepprobe.o: UL_OPT := -O2
 $(BUILD_DIR)/src/libultra/io/contreaddata.o: UL_OPT := -O2
+$(BUILD_DIR)/src/libultra/io/leointerrupt.o: UL_OPT := -O2
 $(BUILD_DIR)/src/libultra/libc/ldiv.o: UL_OPT := -O3
 $(BUILD_DIR)/src/libultra/libc/sprintf.o: UL_OPT := -O3
 $(BUILD_DIR)/src/libultra/libc/string.o: UL_OPT := -O3

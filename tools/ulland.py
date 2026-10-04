@@ -211,9 +211,11 @@ def main():
     for row in rows:
         va_s, rel, opt = row[:3]
         # optional overrides for a section its own code never addresses: .data=0x80081B70
-        given = {k: int(v, 16) for k, v in (c.split("=") for c in row[3:])}
+        # src=PATH: land a modified copy of the ultralib source (this ROM's revision differs)
+        alt = next((c.split("=", 1)[1] for c in row[3:] if c.startswith("src=")), None)
+        given = {k: int(v, 16) for k, v in (c.split("=") for c in row[3:] if not c.startswith("src="))}
         va = int(va_s, 16)
-        got = ulfarm.build((rel, opt))
+        got = ulfarm.build((rel, opt), alt)
         if not got:
             sys.exit(f"{rel} {opt}: compile failed")
         _, _, text, relw, sizes = got
@@ -267,7 +269,7 @@ def main():
         if not dry:
             dst = f"src/libultra/{rel}"
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copyfile(f"{ulfarm.UL}/src/{rel}", dst)
+            shutil.copyfile(alt or f"{ulfarm.UL}/src/{rel}", dst)
         print(f"{va:08X} {rel} {opt}: {len(funcs)} functions, {len(ext)} external symbols")
     # symbol_addrs: replace any line at the same address, add the rest
     lines = syms_txt.splitlines()
