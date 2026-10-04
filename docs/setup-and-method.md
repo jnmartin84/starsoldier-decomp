@@ -113,6 +113,17 @@ which .data at 0x8007C3D8 points to, so that unit owns .data too and is paired w
 tools/unitchk.py (not done yet). A function ending in an endless loop scores a few words off
 standalone and matches in the full build (func_80052EAC).
 
+A unit with .data (MEASURED on src/18EC0.c, 2026-10-04): find the .data table that points at
+the strings opening the unit's .rodata (a word search of .data for their addresses), read
+the unit's .data range from the code's references and the 16-byte padding, define every
+object in C in address order (the strings of an initialiser come first in .rodata, in
+definition order, before the functions' own), keep the code's existing extern declarations
+of symbols that fall inside a defined array and give them linker aliases in
+undefined_syms.txt, then `tools/unitchk.py OBJ --text A --rodata A --data A` until ALL MATCH
+before touching the yaml (`[rom, .data, FILE]` plus a `[end, data, data_<end>]` continuation).
+Arrays written with their trailing zeros (`s16 x[10] = { ..., 0 }`) make the layout
+independent of IDO's alignment of the next object.
+
 ## Tools
 
 | tool | what it does |
