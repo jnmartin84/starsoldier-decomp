@@ -10,7 +10,6 @@ struct S_57D70_0 {
 };
 
 extern s32 D_800C17C0;
-f32 func_80057540(f32);
 
 void func_80057170(f32 angle, f32 *s, f32 *c) {
     f32 t;

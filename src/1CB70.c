@@ -34,7 +34,6 @@ extern struct S_D_800A94B0 D_800A94B0;
 extern Vec3 D_8009F6A0;
 extern Vec3 D_8009F6AC;
 extern Vec3 D_800A35C4;
-extern f32 D_80082D40; /* 10000.0f */
 s32 func_80000858(void);
 
 
@@ -112,4 +111,42 @@ void func_8001C248(void) {
     func_80000734();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1CB70/func_8001C268.s")
+void func_8001C268(void) {
+    struct S_1CB70_1 *p;
+    s16 i;
+
+    p = D_8009E410;
+    for (i = 0; i < 4; i++, p++) {
+        if ((D_800A94B0.unk4E & 0x200) && (D_800A94B0.unk4E & 0x10)) {
+            p->unk4 = 10000.0f;
+        }
+        switch (i) {
+        case 0:
+            if ((struct S_D750_1 *) p->unk0 != NULL && 1 == func_8000CE14((struct S_D750_1 *) p->unk0, &D_8009F6A0, p->unk4)) {
+                p->unk0 = 0;
+                D_800A94B0.unk4C &= ~2;
+            }
+            break;
+        case 1:
+            if ((struct S_D750_1 *) p->unk0 != NULL && 1 == func_8000CE14((struct S_D750_1 *) p->unk0, &D_8009F6AC, p->unk4)) {
+                p->unk0 = 0;
+                D_800A94B0.unk4C &= ~4;
+            }
+            break;
+        case 2:
+            if ((struct S_D750_1 *) p->unk0 != NULL && 1 == func_8000CE14((struct S_D750_1 *) p->unk0, &D_800A35C4, p->unk4)) {
+                p->unk0 = 0;
+                D_800A94B0.unk4C &= ~0x10;
+            }
+            break;
+        case 3:
+            if (p->unk0 >= 0 && func_80000858() == 0) {
+                p->unk0 = -1;
+                D_800A94B0.unk4C &= ~8;
+            }
+            break;
+        }
+        p->unk4 += 2.0f;
+    }
+    func_80021740();
+}
