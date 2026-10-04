@@ -11,7 +11,7 @@ struct S_D750_1 {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/D750/func_8000CB50.s")
 
-s32 func_8000CE14(struct S_D750_1 *keys, Vec3 *out, f32 x) {
+u8 func_8000CE14(struct S_D750_1 *keys, Vec3 *out, f32 x) {
     f32 t[4];
     f32 val[4];
 

@@ -436,7 +436,10 @@ void func_800458EC(Vtx *arg0, Vec3 *arg1, Vec3 *arg2, f32 arg3, f32 arg4, f32 ar
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/45860/func_80045E70.s")
+void func_80045E70(struct S_483C0_0 *arg0) {
+    arg0->unk20 = arg0->unk14;
+    arg0->unk14.x += arg0->unk2C.x; arg0->unk14.y += arg0->unk2C.y; arg0->unk14.z += arg0->unk2C.z;
+}
 
 void func_80045EBC(struct S_483C0_0 *arg0, Vec3 *arg1, f32 arg2) {
     f32 d = func_800565A4(arg1->x, -arg1->y) - arg0->unk44.z;

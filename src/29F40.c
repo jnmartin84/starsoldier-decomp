@@ -384,7 +384,6 @@ extern struct S_D_800A9470 D_800A9470;
 void *memcpy(void *, const void *, u32);
 void func_8001080C();
 f32 func_8000CB50(f32 *, f32 *, f32);
-void func_80010E70(Vec3 *, Vec3 *, f32, f32, s32);
 extern f32 D_800A10FC;
 extern f32 D_800A1114;
 extern f32 D_800A1118;
@@ -3981,7 +3980,25 @@ void func_80037BA0(struct S_29F40_0 *arg0) {
     D_800A0C20->unk2C = -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_80037CD0.s")
+void func_80037CD0(struct S_29F40_0 *arg0) {
+    s16 type;
+    struct S_D_80070380 *e;
+    struct S_29F40_0 *child;
+
+    type = (u16) *D_800A0C20->unk0++;
+    child = (struct S_29F40_0 *) func_80029340(func_800293C0(D_800A0C20->unk0++), arg0->unk4);
+    child = (struct S_29F40_0 *) func_8001879C((struct S_18EC0_5 *) child);
+    e = &D_80070380[type];
+    child->unk168 = type;
+    child->unk180 = e->unk14;
+    child->unk182 = -1;
+    child->unk15C = e->unkC;
+    child->unk160 = e->unk10;
+    child->unk160 = func_8001A6FC(child->unk168, child->unk160);
+    func_80018864(arg0, child);
+    arg0->unk170->unk4[e->unk14].unk0 |= 0x4000;
+    D_800A0C20->unk2C = -1;
+}
 
 void func_80037E70(struct S_29F40_0 *arg0) {
     s16 i;

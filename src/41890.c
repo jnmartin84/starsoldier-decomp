@@ -180,7 +180,6 @@ extern struct S_D_8009F670 D_8009F670;
 extern struct S_D_8009F674 *D_8009F674;
 extern f32 D_8009F868[4][4];
 extern struct S_41890_9CA0 D_800A9CA0[];
-void func_80010E70(Vec3 *arg0, Vec3 *arg1, f32 arg2, f32 arg3, s32 arg4);
 extern char D_8009E430[];
 extern char D_80084B54[];
 extern char D_80084B64[];

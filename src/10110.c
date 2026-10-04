@@ -14,8 +14,31 @@ struct S_D_800899D0 {
     /* 0x080 */ OSPfs unk80;
 };
 struct S_D_800ABC00 {
-    /* 0x00 */ char pad0[0x1C];
+    /* 0x00 */ char pad0[0x4];
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ u32 unk8;
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ char pad10[0x8];
+    /* 0x18 */ u8 unk18;
+    /* 0x19 */ u8 unk19;
+    /* 0x1A */ char pad1A[0x2];
     /* 0x1C */ u8 unk1C;
+};
+/* A high score (0xC bytes): score, stage, ship flags, name. */
+struct S_10110_1 {
+    /* 0x0 */ u32 unk0;
+    /* 0x4 */ u16 unk4;
+    /* 0x6 */ u8 unk6;
+    /* 0x7 */ u8 unk7[5];
+};
+/* Three consecutive option items (0x34 bytes each); only their selections are saved. */
+struct S_10110_2 {
+    /* 0x00 */ char pad0[0x2];
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ char pad3[0x33];
+    /* 0x36 */ u8 unk36;
+    /* 0x37 */ char pad37[0x33];
+    /* 0x6A */ u8 unk6A;
 };
 extern struct S_D_800899D0 D_800899D0;
 extern struct S_D_800ABC00 D_800ABC00;
@@ -33,6 +56,13 @@ struct S_D_80089AB8 {
 extern struct S_D_80089AB8 D_80089AB8;
 extern u8 D_80089AC0[0x200];
 extern u8 D_80089AC1;
+extern struct S_10110_1 D_800A9CA0[25];
+extern struct S_10110_1 D_800A9DD0[15];
+extern u8 D_8007D752;
+extern struct S_10110_2 D_8007D7B8;
+extern struct S_10110_2 D_8007D888;
+extern s8 D_800A365C;
+extern u8 D_800A9E84[3];
 void func_8005CCA0(void);
 void func_8005CCD0(void *, s32);
 void func_8000FAF4(void);
@@ -90,7 +120,64 @@ u8 func_8000F810(void) {
     return sum;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/10110/func_8000F850.s")
+void func_8000F850(void) {
+    struct S_10110_1 *e;
+    u8 *p;
+    s16 i;
+    s16 j;
+    u32 v;
+    u16 w;
+
+    func_8003EF48(D_80089AC0, 0, 0x200);
+    D_80089AC0[1] = 0x18;
+    p = &D_80089AC0[2];
+    e = D_800A9CA0;
+    for (i = 0; i < 25; i++, e++) {
+        v = e->unk0;
+        w = e->unk4;
+        for (j = 0; j < 4; j++, v <<= 8) { *p = (v >> 24) & 0xFF; p++; }
+        for (j = 0; j < 2; j++, w <<= 8) { *p = (w >> 8) & 0xFF; p++; }
+        *p++ = e->unk6;
+        for (j = 0; j < 3; j++) {
+            *p++ = e->unk7[j];
+        }
+    }
+    p = &D_80089AC0[0xFC];
+    e = D_800A9DD0;
+    for (i = 0; i < 15; i++, e++) {
+        v = e->unk0;
+        w = e->unk4;
+        for (j = 0; j < 4; j++, v <<= 8) { *p = (v >> 24) & 0xFF; p++; }
+        for (j = 0; j < 2; j++, w <<= 8) { *p = (w >> 8) & 0xFF; p++; }
+        *p++ = e->unk6;
+        for (j = 0; j < 3; j++) {
+            *p++ = e->unk7[j];
+        }
+    }
+    D_80089AC0[0x192] = D_800ABC00.unk18;
+    D_80089AC0[0x193] = D_800ABC00.unk19;
+    D_80089AC0[0x194] = (D_800ABC00.unk4 >> 16) & 0xFF;
+    D_80089AC0[0x195] = (D_800ABC00.unk4 >> 8) & 0xFF;
+    D_80089AC0[0x196] = D_800ABC00.unk4 & 0xFF;
+    D_80089AC0[0x197] = (D_800ABC00.unk8 >> 16) & 0xFF;
+    D_80089AC0[0x198] = (D_800ABC00.unk8 >> 8) & 0xFF;
+    D_80089AC0[0x199] = D_800ABC00.unk8 & 0xFF;
+    D_80089AC0[0x19A] = (D_800ABC00.unkC >> 16) & 0xFF;
+    D_80089AC0[0x19B] = (D_800ABC00.unkC >> 8) & 0xFF;
+    D_80089AC0[0x19C] = D_800ABC00.unkC & 0xFF;
+    D_80089AC0[0x19D] = D_8007D752 & 0xFF;
+    D_80089AC0[0x19E] = D_8007D7B8.unk2 & 0xFF;
+    D_80089AC0[0x19F] = D_8007D7B8.unk36 & 0xFF;
+    D_80089AC0[0x1A0] = D_8007D7B8.unk6A & 0xFF;
+    D_80089AC0[0x1A1] = D_8007D888.unk2 & 0xFF;
+    D_80089AC0[0x1A2] = D_8007D888.unk36 & 0xFF;
+    D_80089AC0[0x1A3] = D_8007D888.unk6A & 0xFF;
+    D_80089AC0[0x1A4] = D_800A365C;
+    D_80089AC0[0x1A5] = D_800A9E84[0];
+    D_80089AC0[0x1A6] = D_800A9E84[1];
+    D_80089AC0[0x1A7] = D_800A9E84[2];
+    D_80089AC0[0] = func_8000F810();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/10110/func_8000FAF4.s")
 

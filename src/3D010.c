@@ -40,7 +40,11 @@ struct S_3D010_0 {
 struct S_3D010_6640 {
     /* 0x00 */ void *unk0;
     /* 0x04 */ void *unk4;
-    /* 0x08 */ char pad8[0xB];
+    /* 0x08 */ u32 unk8;
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ u8 unk10;
+    /* 0x11 */ u8 unk11;
+    /* 0x12 */ u8 unk12;
     /* 0x13 */ u8 unk13;
 };                                                  /* size = 0x14 */
 struct S_D_800A0C30 {
@@ -68,10 +72,25 @@ extern struct S_D_800A0C30 D_800A0C30;
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
     /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xE054];
+    /* 0x000C */ char padC[0xA014];
+    /* 0xA020 */ Mtx unkA020[0x100];
+    /* 0xE020 */ char padE020[0x40];
     /* 0xE060 */ f32 unkE060[4][4];
+    /* 0xE0A0 */ char padE0A0[0x2BC];
+    /* 0xE35C */ u8 unkE35C;
 };
 extern struct S_D_8009F674 *D_8009F674;
+/* The graphics globals (src/1FCA0.c). */
+struct S_D_8009F670 {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ struct S_D_8009F674 *unk4;
+    /* 0x008 */ char pad8[0x170];
+    /* 0x178 */ s16 unk178;
+    /* 0x17A */ s16 unk17A;
+};
+extern struct S_D_8009F670 D_8009F670;
+extern f32 D_800A0D28;
+extern u8 D_1000000[];
 extern f32 D_8009F868[4][4];
 void func_8003DA38(struct S_3D010_0 *arg0);
 void func_8003E1CC(s32 arg0);
