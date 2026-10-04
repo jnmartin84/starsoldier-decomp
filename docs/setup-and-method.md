@@ -584,6 +584,28 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
     separate copy range.
   - A copy before a dead increment (`q = e++;`) keeps q a range of its own; as1 then forwards
     e's register into q's loads and deletes the move (func_8001F000).
+- Worker bb (round 8; instruments work/agent_bb/uoptprobe/uopt_probe, an observation uopt
+  printing each split's block list, built at `-O2 -fno-strict-aliasing`, object identical;
+  bb_nb.py, bb_mn.py):
+  - Float ranges with 12 or more interfering float ranges are constrained (12 float colours):
+    constrained ranges are coloured by priority first, then the unconstrained ones in order of
+    first appearance, each taking the lowest free colour. N' uses integer division.
+  - `continue` adds uopt blocks that produce no code, lowering a range's priority
+    (func_80043270); a zero constant used only in a function's final test has a short range,
+    adding one interference to the variables live there and none to the long-lived constants,
+    which decides who is constrained (func_8000ABD8: integer `0` in the early tests, `0.0f`
+    in the last).
+  - With a nested `if` in a loop, uopt marks the blocks between that loop and the next as depth
+    2, so the next loop's preheader costs ten times per entry and its invariants stay in memory;
+    the `continue` form gives depth 1 (func_8001F31C).
+  - Invariants hoisted into one preheader are emitted in expression-table bit order (first
+    appearance); copy propagation creates late bits. The front end does not fold `x * 1` (uopt
+    does, after the bits are assigned) but folds `+ 0` and `- 0`.
+  - A 64-bit add narrowed to s32 still uses temporaries for the high word, deleted later by the
+    assembler but shifting the temporary queue; `(u32)(q) + 1` avoids it. A u16 local loaded
+    from an s32 field uses `lhu` of the low half.
+  - uopt's split (f_split): the piece keeping the range's number starts at the first live-block
+    node that has a reference and a free colour.
 - Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
   limit no game function prints uopt's "procedure not optimized" warning; forcing
   `-Olimit 50` does, and changes the code completely (func_8000ABD8).

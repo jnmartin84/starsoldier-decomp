@@ -135,7 +135,6 @@ extern struct S_D_8009F674 D_8010E800[];
 extern void *D_8007FFC0[];
 void *memcpy(void *, const void *, s32);
 void *func_80053904(void *, void *);
-void func_8005BA80(uObjBg *);
 extern u8 D_78DD70[];
 extern u8 D_7910F0[];
 extern struct S_D_800ABC28 D_800ABC28;
