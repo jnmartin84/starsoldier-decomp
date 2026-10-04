@@ -537,6 +537,21 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
   - The code generator's free temporaries can shrink to the four uopt left unused; reading their
     first-in, first-out rotation off the ROM gives the statement order (func_8003F02C,
     func_80021DEC).
+- Worker x (round 7):
+  - Range priority, read from the recompiled uopt (f_compute_save): (uses + stores) times
+    block frequency, minus a move cost of 1.0 per needed reload or store, divided by N, where
+    n is the number of live blocks and N = n for n < 3, else ((n - 2) >> 2) + 2. Checked
+    exactly against every range of func_8001F000 and worker u's func_800244D8 table. Ties go
+    to the lower range number, the variable mentioned first.
+  - The 20-read block cut counts reads of constant-propagated locals, which leave no code
+    (func_80028680: a line thickness `t = 2` written into each rectangle as `+ t` gives the
+    ROM's cuts and its $t4/$t5/$ra). Each call ends a uopt block.
+  - Copy propagation is all or nothing per definition: if any use cannot take the expression,
+    the variable is kept for every use.
+  - as1 and moves (MEASURED by hand-editing `cc -S` listings, work/agent_x/x_as1_t*.s): when
+    the destination of `move D, S` is dead at the block's end, as1 forwards S into D's reads
+    and deletes the move; when D is live out, it renames S's definition to D; when S is
+    redefined before D's reads, the move stays.
 - Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
   limit no game function prints uopt's "procedure not optimized" warning; forcing
   `-Olimit 50` does, and changes the code completely (func_8000ABD8).
