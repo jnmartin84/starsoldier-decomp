@@ -323,6 +323,23 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
     separate statements do not (func_80051494, func_80051DB4).
   - A MIN inside a gbi macro argument is evaluated after the display-list pointer increment
     (func_8001D180).
+- Worker l (round 3):
+  - Independent stores written on one source line are emitted in reverse order; on separate
+    lines in source order (probe l_probe10), unless each store has its own load.
+  - Compiler temporaries share one area above the register save area, sized by the largest
+    statement need; an 8-byte one comes from a float parameter arriving in an integer
+    register used in float arithmetic, a call nested in a call argument, or a three-target
+    chained float store.
+  - Against a loaded field, IDO puts the field first whatever the source order;
+    `(x * 1.0f) * field` puts x first and the 1.0f folds away.
+  - `&p[i]` is strength-reduced only for an element size that is not a power of two (a
+    16-byte element is when indexed through a pointer to an array).
+  - Locals declared in an inner block take no stack slot even when function-scope ones do.
+  - A dead `if (0) { v = w; }` takes a Vec3 local's address without code, keeping it in
+    memory (func_80016F28).
+  - Two symbols for one address (D_8009F674 and D_8009F670.unk4) change sharing and hoisting
+    (func_8000FFFC needed every access as D_8009F670.unk4).
+  - A `(s16)` cast on `a + b` stops IDO reassociating `x += a + b`.
 - Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
   limit no game function prints uopt's "procedure not optimized" warning; forcing
   `-Olimit 50` does, and changes the code completely (func_8000ABD8).
