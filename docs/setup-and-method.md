@@ -65,11 +65,22 @@ seen on this ROM.
   that asm-processor (`tools/asm-processor`, with `include/prelude.inc`) assembles into the C
   object. Quake 64 found that padding boundaries undercount translation units; the rodata
   string/double interleave finds the hidden ones.
-- Read-only data while a file still has GLOBAL_ASM: the file's rodata is a plain assembly
-  file `asm/data/rodata_<file>.rodata.s` (`[0x..., rodata, rodata_<file>]` in the yaml). C
-  functions reach its constants through alias externs; jump-table targets in the GLOBAL_ASM
-  bodies are global (`jlabel`, made linkable by tools/postsplit.py). Once a file is whole,
-  switch its entry to `[0x..., .rodata, <file>]` and use literals.
+- Read-only data while a file still has GLOBAL_ASM (worker z, 2026-10-04, MEASURED on nine
+  units): every game unit's .rodata is paired (`[0x..., .rodata, <file>]`) and its C
+  functions use literals. `migrate_rodata_to_functions: True`: splat writes the rodata a
+  GLOBAL_ASM function alone references into the top of its .s file (strings in a `.rodata`
+  block, floats, doubles and jump tables in a `.late_rodata` block, with the unreferenced bytes
+  up to the next symbol), and asm-processor places it in the C object's pool at the pragma's
+  position, so the object's .rodata is byte-exact (8-byte-aligned doubles and a 54-word jump
+  table included). Jump-table labels inside migrated functions are local `.L` labels. Before
+  this pass (until commit fde1c66) the rodata stayed a plain assembly file
+  `asm/data/rodata_<file>.rodata.s` until the file was whole, and functions needing a real
+  literal were banked; work/agent_z/ holds the sandbox split and link used to verify it.
+- IDO 5.3 .rodata order in one object (worker z, MEASURED): the strings of the .data
+  initialisers in definition order, then each function's strings in function order, then each
+  function's late pool (floats, doubles, jump tables in order of use), padded to 16. Equal
+  literals are never merged, within a function or across strings. An unreferenced zero word
+  right after a string can be that string's own tail (src/3FBA0.c: `"CONTROL PAD\0"`).
 - The rodata ranges per game file were assigned from the %hi/%lo references of each text file
   (INFERRED boundaries): a range nobody references by %hi/%lo (strings reached through .data
   pointer tables) went to the previous owner. Check a file's range before pairing it.
