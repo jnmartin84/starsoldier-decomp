@@ -17,8 +17,14 @@ that is byte-for-byte identical to the retail cartridge.
   hand-written assembly: 26 routines (the exception handler, the TLB, cache and coprocessor 0
   routines, `bcopy`, `bzero`, `bcmp`) and one block of padding.
 - The RSP microcode (rspboot, aspMain, F3DLX.NoN 1.23, S2DEX 1.07) is kept as assembly.
-- Game symbols still have placeholder names (`func_8001F31C`, `D_800A3580`); a naming and
-  typing pass is in progress. The tag `blind-match` marks the matched code before it.
+- The code is readable: every game function and nearly every global is named
+  (`Player_Update`-style functions, `gPlayer`/`sTimer` globals), every structure is a typedef in
+  a subsystem header in `include/`, magic numbers are named constants (game modes, the 291
+  object-script commands, object and entity kinds, flags, sound ids), and the game code
+  compiles under clang with one diagnostic, which the match needs. Each name is backed by
+  evidence from the ROM, recorded in `docs/names/`; where there was none, the placeholder
+  stayed. The tag `blind-match` marks the matched code before the readability pass, with
+  placeholder names (`func_8001F31C`, `D_800A3580`).
 
 ## Building
 
@@ -64,6 +70,7 @@ python3 -m venv .venv
 | `starsoldier.yaml` | The splat configuration: every segment and translation unit with its ROM range |
 | `tools/` | The build helpers and the tools used to match the code |
 | `docs/setup-and-method.md` | The ROM layout, the compiler flags, the method, and the IDO 5.3 behaviours measured along the way |
+| `docs/names/` | The evidence for every name (`a.txt`, `b.txt`, `c.txt`, `main.txt`), the structure identities (`*-structs.md`, `types.md`), the constants (`constants.md`) and the clang cleanup (`clang.md`) |
 
 ## Compiler
 
