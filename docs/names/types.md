@@ -285,6 +285,16 @@ bytes, the constant IDO folds `D_800702A4[sound + 4]` into. Spelled that way, th
 alias is gone. So this alias was an array indexed with an offset, not a separate global; the
 inference above should be re-measured for each of the others before splitting anything.
 
+sRumbleSave, tried (main window, 2026-10-04, MEASURED, not kept): splitting the EEPROM image
+out as its own `u8 [SAVE_SIZE]` array at 0x80089AC0 keeps the unit's .bss exact (tools/unitchk.py
+ALL MATCH: the 8-byte rumble state, then the 8-aligned array) and Save_Pack, Save_Unpack and
+Save_Checksum still match, but Save_Read then differs in 50 of 53 words. With a separate array
+IDO keeps the image's address in $s0 and reuses it for its five uses; the ROM rebuilds
+`sRumbleSave + 8` with lui/addiu at each use, which is what the struct field spelling gives. So
+the measurement supports the image being a field of the struct, against the split. Why Save_Read
+still needs the separate symbol D_80089AC1 for the magic byte, and Save_Pack and Save_Unpack
+D_80089AC0, is not explained; both aliases stay.
+
 What the kept aliases suggest (INFERRED from the measurements above): IDO only produces these
 functions' code when the address is named through a symbol of its own, so the original
 program most likely had separate globals there: the controller thread's raw read buffers and
