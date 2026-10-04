@@ -73,7 +73,26 @@ seen on this ROM.
 - The rodata ranges per game file were assigned from the %hi/%lo references of each text file
   (INFERRED boundaries): a range nobody references by %hi/%lo (strings reached through .data
   pointer tables) went to the previous owner. Check a file's range before pairing it.
-- libultra is still splat assembly at splat's boundaries; the names are in symbol_addrs.txt.
+- libultra (farmed 2026-10-03): `tools/ulfarm.py` compiles every ultralib source at VERSION_I
+  (-O1/-O2/-O3) and finds whole objects at the library's function starts; `tools/ulland.py
+  PLACEMENTS.tsv` copies each source to src/libultra/, adds its `c` subsegment and its pinned
+  .data/.rodata/.bss to the yaml, its optimisation level to libultra_flags.mk and its symbols
+  to symbol_addrs.txt. A row may add `src=PATH` (a modified copy of the source) and
+  `.data=ADDR`/`.bss=ADDR` (a section the object's own code never addresses). Resplit without
+  `rm -rf asm` while workers run (they read asm/nonmatchings); delete the asm files the new
+  linker script no longer names. MEASURED: 136 objects, 239 of 301 library functions, placed
+  whole. Placements were accepted only where every function in the object agreed with the
+  names tools/ulmatch.py had found; tiny getters were told apart by the hardware register or
+  global they read.
+- MEASURED differences from ultralib's 2.0I: io/leointerrupt.c stores LEO_ERROR_23 (not 24)
+  after the track-mode C2 check (src/libultra/io/leointerrupt.c carries the change); the
+  exception handler is the older branch, which points `$sp` at leoDiskStack (0x800C42C0)
+  directly. alSynSetPan (0x80055E20) and alSynStartVoiceParams (0x80055ED0) are linked before
+  the vector library, in src/56A20.c and src/56AD0.c, and match no ultralib build.
+- Still assembly in the library: ultralib's hand-written .s code (exception and interrupt
+  handling, bcopy, bzero, cache and CP0 routines) and objects that differ from 2.0I (EEPROM
+  and Controller Pak code around 0x80063E80-0x80066FF0, 0x8005BA80-0x8005E580, the two
+  synthesizer functions above).
 
 ## Tools
 
