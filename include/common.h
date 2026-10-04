@@ -2,6 +2,7 @@
 #define COMMON_H
 
 #include <ultra64.h>
+#include "game.h"
 #include "functions.h"
 
 #endif

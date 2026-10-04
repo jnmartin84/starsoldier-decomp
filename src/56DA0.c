@@ -1,3 +1,7 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/56DA0/func_800561A0.s")
+f32 func_80056250(f32);
+
+f32 func_800561A0(Vec3 *v) {
+    return func_80056250(func_80056EC0(v));
+}

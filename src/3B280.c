@@ -1,5 +1,10 @@
 #include "common.h"
 
+s32 func_8003AB60();
+s32 func_8003AD08();
+s32 func_8003AFEC();
+void func_8003B24C(void);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/3B280/func_8003A680.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/3B280/func_8003A6BC.s")
@@ -28,6 +33,11 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/3B280/func_8003AFEC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3B280/func_8003B24C.s")
+
+void func_8003B24C(void) {
+    func_8003AFEC();
+    func_8003AB60();
+    func_8003AD08();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/3B280/func_8003B27C.s")

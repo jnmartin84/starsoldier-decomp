@@ -1,5 +1,17 @@
 #include "common.h"
 
+s32 func_80001430();
+s32 func_80001488();
+s32 func_800015F4();
+s32 func_80001964();
+s32 func_80003528(s32);
+s32 func_8000871C();
+s32 func_80008BC4(s32);
+s32 func_800095EC(s8);
+s32 func_8000981C(s32);
+extern s8 D_800ABC1A;
+void func_80001D14(void);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/1850/func_80000C50.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1850/func_80000C84.s")
@@ -46,6 +58,19 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1850/func_80001C28.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1850/func_80001D14.s")
+
+void func_80001D14(void) {
+    func_800031FC();
+    func_80001430();
+    func_80001488();
+    func_800015F4();
+    func_80001964();
+    func_8000871C();
+    func_8000981C(0);
+    func_80003528(0);
+    func_80008BC4(0);
+    func_800095A0(D_800ABC1A);
+    func_800095EC(D_800ABC1A);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1850/func_80001D8C.s")
