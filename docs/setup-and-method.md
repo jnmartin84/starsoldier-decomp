@@ -606,6 +606,18 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
     from an s32 field uses `lhu` of the low half.
   - uopt's split (f_split): the piece keeping the range's number starts at the first live-block
     node that has a reference and a free colour.
+- Worker dd (round 9, func_8002608C; probes work/agent_dd/probe/):
+  - Cross-block copy propagation: a variable defined as an expression is replaced by it in a
+    later block only if the expression has no pointer load and fewer than 10 variable reads, and
+    the variable is not one side of a multiply whose other side is an expression (`c * d` with d
+    an expression is blocked; `c * wx`, `d / c`, compares, adds and plain stores are not). The
+    decision is made once per variable per uopt block, at its first appearance there, so a dead
+    copy `x = c;` placed first in a block makes every c in that block take the expression.
+  - uopt splits a range instead of giving it a fresh saved register when (references times 2) is
+    at most 0.25 times the function's uopt block count (5 references: 39 blocks gave $f20, 40
+    gave the split).
+  - Zero-code block makers: `if (1) {}` and `do {} while (0);` add 2 uopt blocks each;
+    `while (0) {}`, `if (0) {}`, `for (;0;) {}` and `goto L; L:` add 1 each.
 - Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
   limit no game function prints uopt's "procedure not optimized" warning; forcing
   `-Olimit 50` does, and changes the code completely (func_8000ABD8).
