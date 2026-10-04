@@ -7,7 +7,10 @@ Quake-specific reference-source rule).
 
 ## Layout
 
-- **Repo:** `~/starsoldier-decomp` on the Mac (git, no remote yet). ROM `baserom.us.z64`
+- **Repo:** `~/starsoldier-decomp` on the Mac (git; remote `origin` =
+  git@github.com:jnmartin84/starsoldier-decomp.git, a PRIVATE repository (user, 2026-10-04);
+  if it is ever made public, rule 19's scrub comes first: the home paths here and the RAM-disk
+  path /Volumes/StarRAM in the Makefile, tools and one commit message). ROM `baserom.us.z64`
   (gitignored), 12,582,912 bytes, SHA-1 14dfd0172567b47c819b3e61d1ce13281e0ffed6, game code
   NS6E, libultra 2.0I (ROM header release word 0x1449).
 - **Build:** `gmake` (GNU make 4; Apple's make 3.81 is refused). IDO 5.3 recomp in
