@@ -95,9 +95,6 @@ struct S_D_8009F674 {
     /* 0xE060 */ f32 unkE060[4][4];
 };
 extern struct S_D_8009F674 *D_8009F674;
-extern f32 D_80083430; /* 0.1 */
-extern f32 D_80083434; /* 0.2 */
-extern f32 D_80083438;
 void *memcpy(void *, const void *, size_t);
 f32 func_80056250(f32);
 s32 func_80053904(s32, s32);
@@ -327,9 +324,9 @@ void func_8003AD80(void) {
     D_800A0C30.unk58.z = 0.0f;
     D_800A0C30.unk58.y = 0.0f;
     D_800A0C30.unk58.x = 0.0f;
-    D_800A0C30.unk64.x = D_80083430;
-    D_800A0C30.unk64.y = D_80083434;
-    D_800A0C30.unk64.z = D_80083438;
+    D_800A0C30.unk64.x = 0.1f;
+    D_800A0C30.unk64.y = 0.2f;
+    D_800A0C30.unk64.z = 0.4f;
     func_8003A680(0, 1, 2);
     func_80029370((struct S_D_800A0C20 *) D_800A0C30.unk39C, D_800A0C30.unkC->unk14, D_800A0C30.unk4);
 }

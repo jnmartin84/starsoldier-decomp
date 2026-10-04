@@ -88,7 +88,8 @@ struct S_29F40_0 {
     /* 0x150 */ f32 unk150;
     /* 0x154 */ f32 unk154;
     /* 0x158 */ s32 unk158;
-    /* 0x15C */ char pad15C[0x8];
+    /* 0x15C */ s32 unk15C;
+    /* 0x160 */ s32 unk160;
     /* 0x164 */ u16 unk164;
     /* 0x166 */ char pad166[0x2];
     /* 0x168 */ s16 unk168;
@@ -137,7 +138,8 @@ struct S_D_80070380 {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8;
-    /* 0x0C */ char padC[0x8];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
     /* 0x14 */ s16 unk14;
     /* 0x16 */ s16 unk16;
     /* 0x18 */ char pad18[0xC];
@@ -284,7 +286,7 @@ struct S_D_800A94B0 {
     /* 0x02C */ f32 unk2C;
     /* 0x030 */ Vec3 unk30;
     /* 0x03C */ Vec3 unk3C;
-    /* 0x048 */ char pad48[0x4];
+    /* 0x048 */ s32 unk48;
     /* 0x04C */ u16 unk4C;
     /* 0x04E */ u16 unk4E;
     /* 0x050 */ char pad50[0x4];
@@ -355,6 +357,7 @@ void *memcpy(void *, const void *, u32);
 void func_8001080C();
 void func_8001E440(u8 *, u8, u8, u8, u8);
 f32 func_80056250(f32);
+u32 func_8001A6FC(s16, f32);
 extern f32 D_800A10FC;
 extern f32 D_800A1114;
 extern f32 D_800A1118;
@@ -984,7 +987,19 @@ void func_8002B5BC(struct S_29F40_0 *arg0) {
     D_800A0C20->unk2C = -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_8002B76C.s")
+void func_8002B76C(struct S_29F40_0 *arg0) {
+    u16 n;
+    u16 sel;
+
+    n = *D_800A0C20->unk0++;
+    sel = func_80056250((func_800406E8(0, n) + 1) * (func_800406E8(1, n) + 1)) - 1.0f;
+    D_800A0C20->unk4[D_800A0C20->unk31] = D_800A0C20->unk0;
+    D_800A0C20->unk31++;
+    D_800A0C20->unk0 = (f32 *) func_80029340(D_800A0C20->unk14[sel], arg0->unk4);
+    D_800A0C20->unk30 = sel;
+    D_800A0C20->unk2F = -1;
+    D_800A0C20->unk2C = -1;
+}
 
 void func_8002B974(struct S_29F40_0 *arg0) {
     u8 flag;
@@ -1250,7 +1265,20 @@ void func_8002C8C0(s32 arg0) {
     D_800A0C20->unk2C = -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_8002C8EC.s")
+void func_8002C8EC(struct S_29F40_0 *arg0) {
+    u8 r;
+    u8 g;
+    u8 b;
+    s32 c;
+
+    r = *D_800A0C20->unk0++;
+    g = *D_800A0C20->unk0++;
+    b = *D_800A0C20->unk0++;
+    c = GPACK_RGBA5551(r, g, b, 1);
+    D_800A94B0.unk48 = (c << 16) | c;
+    D_800A94B0.unk4C |= 0x200;
+    D_800A0C20->unk2C = -1;
+}
 
 
 
