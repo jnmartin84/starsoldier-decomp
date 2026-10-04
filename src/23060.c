@@ -1098,7 +1098,41 @@ s32 func_80024E00(void) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80024FD8.s")
+void func_80024FD8(void) {
+    struct S_D_800A0554 *e = &D_800A0554;
+    struct S_23060_7 *p;
+    u8 *dst;
+    s16 i;
+    s16 j;
+
+    p = &D_800A9DD0[D_800A0540.unk10 * 3 + D_800A0540.unk14.unk6];
+    if (p->unk0 < D_800A0540.unk14.unk0) {
+        p->unk0 = e->unk0;
+        p->unk4 = e->unk4;
+        p->unk6 = (e->unk6 & 3) | ((D_800A0540.unk12 & 3) << 2);
+        dst = p->unk7;
+        for (j = 0; j < 3; j++) {
+            *dst++ = D_800756A0[e->unk7[j]];
+        }
+        *dst = 0;
+    }
+    if ((s32) e->unk0 != -1 && e->unkA != -1) {
+        p = &D_800A9CA0[D_800A0540.unk10 * 5];
+        for (i = 4; i > e->unkA; i--) {
+            memcpy(&p[i], &p[i - 1], sizeof(struct S_23060_7));
+        }
+        p = &D_800A9CA0[D_800A0540.unk10 * 5 + e->unkA];
+        p->unk0 = e->unk0;
+        p->unk4 = e->unk4;
+        p->unk6 = (e->unk6 & 3) | ((D_800A0540.unk12 & 3) << 2);
+        dst = p->unk7;
+        for (j = 0; j < 3; j++) {
+            *dst++ = D_800756A0[e->unk7[j]];
+            D_800A9E84[j] = e->unk7[j];
+        }
+        *dst = 0;
+    }
+}
 
 void func_80025248(void) {
     s16 i;
