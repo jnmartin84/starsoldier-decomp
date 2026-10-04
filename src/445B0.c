@@ -8,7 +8,6 @@ struct S_D_8007D888 {
     /* 0x048 */ char pad48[0x7B8];                  /* maybe part of unk44[0x1EF]s32 */
 };                                                  /* size = 0x800 */
 s32 func_8001CBEC(s32, s32, s8 *, s32);
-s32 func_800207A8(s32, s32, s32, s32);
 extern s8 D_80084E6C;
 extern s8 D_80084E7C;
 extern s8 D_8009E430;

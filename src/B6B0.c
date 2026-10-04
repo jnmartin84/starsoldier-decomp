@@ -1,5 +1,36 @@
 #include "common.h"
 
+/* An effect slot of an object (0x24 bytes, eleven at 0x184): a timer at 0x1C, negative when free. */
+struct S_B6B0_3 {
+    /* 0x00 */ char pad0[0x1C];
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ f32 unk20;
+};                                                  /* size = 0x24 */
+/* The object as func_8000B3D0 sees it: children at 0x20 (unk34B of them) share its 0x150. */
+struct S_B6B0_6 {
+    /* 0x000 */ char pad0[0x20];
+    /* 0x020 */ struct S_B6B0_6 **unk20;
+    /* 0x024 */ char pad24[0x12C];
+    /* 0x150 */ f32 unk150;
+    /* 0x154 */ char pad154[0x1F7];
+    /* 0x34B */ s8 unk34B;
+};
+/* A slot turning a vector of angles towards a target (func_8000ABD8). */
+struct S_B6B0_7 {
+    /* 0x00 */ Vec3 *unk0;
+    /* 0x04 */ char pad4[0xC];
+    /* 0x10 */ Vec3 unk10;
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ f32 unk20;
+};                                                  /* size = 0x24 */
+/* A slot viewed as two vectors (func_8000AAB0). */
+struct S_B6B0_4 {
+    /* 0x00 */ Vec3 unk0;
+    /* 0x0C */ char padC[0x4];
+    /* 0x10 */ Vec3 unk10;
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ f32 unk20;
+};                                                  /* size = 0x24 */
 struct S_B6B0_0 {
     /* 0x000 */ f32 unk0;
     /* 0x004 */ f32 unk4;
@@ -14,13 +45,26 @@ struct S_B6B0_0 {
     /* 0x064 */ f32 unk64;
     /* 0x068 */ f32 unk68;
     /* 0x06C */ f32 unk6C;
-    /* 0x070 */ char pad70[0x104];
+    /* 0x070 */ char pad70[0xC];
+    /* 0x07C */ Vec3 unk7C;
+    /* 0x088 */ Vec3 unk88;
+    /* 0x094 */ char pad94[0xB0];
+    /* 0x144 */ f32 unk144;
+    /* 0x148 */ char pad148[0x4];
+    /* 0x14C */ f32 unk14C;
+    /* 0x150 */ f32 unk150;
+    /* 0x154 */ char pad154[0x4];
+    /* 0x158 */ s32 unk158;
+    /* 0x15C */ char pad15C[0x18];
     /* 0x174 */ f32 unk174;
     /* 0x178 */ f32 unk178;
     /* 0x17C */ f32 unk17C;
     /* 0x180 */ char pad180[0x2];
     /* 0x182 */ s16 unk182;
-    /* 0x184 */ char pad184[0x67C];
+    /* 0x184 */ struct S_B6B0_3 unk184[11];
+    /* 0x310 */ char pad310[0x3B];
+    /* 0x34B */ s8 unk34B;
+    /* 0x34C */ char pad34C[0x4B4];
 };
 struct S_B6B0_1 {
     /* 0x000 */ s32 unk0;
@@ -44,6 +88,7 @@ struct S_B6B0_2 {
     /* 0x024 */ char pad24[0x7DC];
 };
 f32 __sinf(f32);
+extern f64 D_80082420;
 extern f64 D_80082428;
 extern f64 D_80082430;
 extern f64 D_80082438;
@@ -56,8 +101,44 @@ void func_8000B03C(s32 arg0, struct S_B6B0_0 *arg1);
 void func_8000B214(s32 arg0, struct S_B6B0_1 *arg1);
 void func_8000B300(s32 arg0, struct S_B6B0_2 *arg1);
 void func_8000B4C4(struct S_B6B0_0 *arg0, struct S_B6B0_2 *arg1);
+extern void (*D_8006F530[])(struct S_B6B0_0 *, struct S_B6B0_3 *);
+/* The display state D_8009F674 points to. */
+struct S_D_8009F674 {
+    /* 0x0000 */ char pad0[0x8];
+    /* 0x0008 */ Gfx *unk8;
+    /* 0x000C */ char padC[0xE34C];
+    /* 0xE358 */ u32 unkE358;
+};
+/* The graphics globals (src/1FCA0.c). */
+struct S_D_8009F670 {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ struct S_D_8009F674 *unk4;
+};
+extern struct S_D_8009F670 D_8009F670;
+void func_80020808(u8, u8);
+void func_8000BFF0(void *, void *);
+f32 func_8000CB50(f32 *, f32 *, f32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000AAB0.s")
+void func_8000AAB0(struct S_B6B0_0 *arg0, struct S_B6B0_4 *arg1) {
+    Vec3 *v;
+    f32 f;
+
+    if (arg0->unk158 & 0x20010) {
+        v = &arg0->unk88;
+    } else {
+        v = &arg0->unk7C;
+    }
+    arg1->unk1C += 9.0f;
+    if (arg1->unk1C > 360.0f) {
+        arg1->unk1C = -1.0f;
+        *v = arg1->unk0;
+        return;
+    }
+    f = __sinf(arg1->unk1C * D_80082420) * (1.0f - arg1->unk1C / 450.0f) * 2;
+    v->x = arg1->unk0.x + f * arg1->unk10.x;
+    v->y = arg1->unk0.y + f * arg1->unk10.y;
+    v->z = arg1->unk0.z + f * arg1->unk10.z;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000ABD8.s")
 
@@ -78,7 +159,23 @@ void func_8000AEB8(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1) {
     arg0->unk6C += temp_fv1 * arg1->unk8;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000AF80.s")
+void func_8000AF80(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1) {
+    f32 vals[4];
+    f32 times[4];
+
+    arg1->unk20 += 2.0f;
+    if (arg1->unk1C < arg1->unk20) {
+        arg1->unk1C = -1.0f;
+        return;
+    }
+    vals[0] = vals[1] = arg1->unk0;
+    vals[2] = vals[3] = arg1->unk10;
+    times[0] = -1.0f;
+    times[1] = 0.0f;
+    times[2] = arg1->unk1C;
+    times[3] = arg1->unk1C + 1.0f;
+    arg0->unk144 = func_8000CB50(vals, times, arg1->unk20);
+}
 
 
 void func_8000B03C(s32 arg0, struct S_B6B0_0 *arg1) {
@@ -100,7 +197,23 @@ void func_8000B03C(s32 arg0, struct S_B6B0_0 *arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000B158.s")
+void func_8000B158(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1) {
+    f32 vals[4];
+    f32 times[4];
+
+    arg1->unk20 += 2.0f;
+    if (arg1->unk1C < arg1->unk20) {
+        arg1->unk1C = -1.0f;
+        return;
+    }
+    vals[0] = vals[1] = arg1->unk0;
+    vals[2] = vals[3] = arg1->unk10;
+    times[0] = -1.0f;
+    times[1] = 0.0f;
+    times[2] = arg1->unk1C;
+    times[3] = arg1->unk1C + 1.0f;
+    arg0->unk6C = func_8000CB50(vals, times, arg1->unk20);
+}
 
 
 void func_8000B214(s32 arg0, struct S_B6B0_1 *arg1) {
@@ -135,9 +248,39 @@ void func_8000B300(s32 arg0, struct S_B6B0_2 *arg1) {
     func_80024324(arg0 + 0x170, arg1->unk0, 1.0f - (temp_fv0 / arg1->unk20), arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000B388.s")
+void func_8000B388(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1) {
+    arg0->unk64 += 2 * arg1->unk0;
+    arg0->unk68 += 2 * arg1->unk4;
+    arg0->unk6C += 2 * arg1->unk8;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000B3D0.s")
+void func_8000B3D0(struct S_B6B0_6 *arg0, struct S_B6B0_0 *arg1) {
+    s32 done = 0;
+    s16 i;
+
+    arg1->unk0 += arg1->unk8 * 2;
+    arg0->unk150 = arg1->unk0;
+    if (arg1->unk8 < 0.0f) {
+        if (arg1->unk0 < arg1->unk4) {
+            done = 1;
+        }
+    } else {
+        if (arg1->unk4 < arg1->unk0) {
+            done = 1;
+        }
+    }
+    if (done) {
+        arg0->unk150 = arg1->unk4;
+        arg1->unk1C = -1.0f;
+    }
+    if (arg0->unk20 != NULL) {
+        for (i = 0; i < arg0->unk34B; i++) {
+            if (arg0->unk20[i] != NULL) {
+                arg0->unk20[i]->unk150 = arg0->unk150;
+            }
+        }
+    }
+}
 
 
 
@@ -151,22 +294,67 @@ void func_8000B4C4(struct S_B6B0_0 *arg0, struct S_B6B0_2 *arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000B508.s")
+void func_8000B508(struct S_B6B0_0 *arg0) {
+    s16 i;
+    struct S_B6B0_3 *s = arg0->unk184;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000B5A4.s")
+    for (i = 0; i < 11; i++, s++) {
+        if (s->unk1C >= 0.0f) {
+            D_8006F530[i](arg0, s);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000B5E0.s")
+void func_8000B5A4(arg0) struct S_B6B0_0 *arg0; {
+    s16 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000B6E4.s")
+    for (i = 0; i < 11; i++) {
+        arg0->unk184[i].unk1C = -1.0f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000B7D0.s")
+void func_8000B5E0(s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b, u8 a) {
+    if ((D_8009F670.unk4->unkE358 & 0xF) < 13) {
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    func_800207A8(r, g, b, a);
+    func_80020808(3, 2);
+    gDPFillRectangle(D_8009F670.unk4->unk8++, x, y, x + w, y + h);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    }
+}
+
+void func_8000B6E4(s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b, u8 a) {
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    func_800207A8(r, g, b, a);
+    func_80020808(3, 2);
+    gDPFillRectangle(D_8009F670.unk4->unk8++, x, y, x + w, y + h);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+}
+
+void func_8000B7D0(u8 arg0) {
+    func_80020808(4, arg0);
+    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_1, 0x7F7F7F00);
+    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000B88C.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000BFF0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000C4B8.s")
+void func_8000C4B8(void *arg0, void *arg1) {
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)arg1 + 0x80000000);
+    func_80020808(3, 4);
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
+    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
+    func_8000BFF0(arg0, arg1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000C56C.s")
+void func_8000C56C(void *arg0, void *arg1) {
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)arg1 + 0x80000000);
+    func_80020808(3, 9);
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
+    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
+    func_8000BFF0(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/B6B0/func_8000C620.s")

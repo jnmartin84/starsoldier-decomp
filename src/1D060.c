@@ -6,13 +6,36 @@ struct S_1D060_0 {
     /* 0x00E */ s8 unkE;
     /* 0x00F */ char padF[0x7F1];
 };
+/* The text metrics: the scale and character sizes it gives. */
+struct S_D_8009E4B0 {
+    /* 0x0 */ f32 unk0;
+    /* 0x4 */ s16 unk4;
+    /* 0x6 */ s16 unk6;
+    /* 0x8 */ s16 unk8;
+    /* 0xA */ s16 unkA;
+    /* 0xC */ s16 unkC;
+    /* 0xE */ s16 unkE;
+};
+/* The graphics globals (src/1FCA0.c). */
+struct S_D_8009F674 {
+    /* 0x0000 */ char pad0[0x8];
+    /* 0x0008 */ Gfx *unk8;
+    /* 0x000C */ char padC[0xE34C];
+    /* 0xE358 */ u32 unkE358;
+};
+struct S_D_8009F670 {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ struct S_D_8009F674 *unk4;
+};
+/* The text ring buffer: 0x800 bytes from 0x9. */
 struct S_D_8009E4C8 {
-    /* 0x000 */ s16 unk0;                           /* inferred */
-    /* 0x002 */ s16 unk2;                           /* inferred */
-    /* 0x004 */ s8 unk4;                            /* inferred */
-    /* 0x005 */ s8 unk5;                            /* inferred */
-    /* 0x006 */ char pad6[0x7FA];                   /* maybe part of unk5[0x7FB]s32 */
-};                                                  /* size = 0x800 */
+    /* 0x000 */ s16 unk0;
+    /* 0x002 */ s16 unk2;
+    /* 0x004 */ s8 unk4;
+    /* 0x005 */ s8 unk5;
+    /* 0x006 */ char pad6[0x3];
+    /* 0x009 */ u8 unk9[0x800];
+};
 s32 func_80053904(s32 *, s32 *);
 extern s32 D_8009E4C0;
 extern s32 D_8A6E0;
@@ -20,6 +43,19 @@ extern s32 D_9F130;
 s32 func_800536D8(s32);
 extern s8 D_8009E4D1;
 extern struct S_D_8009E4C8 D_8009E4C8;
+extern struct S_D_8009E4B0 D_8009E4B0;
+extern struct S_D_8009F670 D_8009F670;
+void func_8001C4C4(f32 arg0);
+void func_80020808(u8, u8);
+extern u8 D_80100008[];
+extern u8 D_80100B10[];
+extern u8 D_88BD0[];
+extern u32 D_800AA118;
+extern OSIoMesg D_800AA0C8;
+extern OSMesgQueue D_800AA0B0;
+extern u8 D_80075010[];
+extern u8 D_8009E430[];
+void *memcpy(void *, const void *, s32);
 void func_8001D174(struct S_1D060_0 *arg0);
 void func_8001DE2C(void);
 void func_8001DE5C(void);
@@ -29,17 +65,84 @@ void func_8001E3C4(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001C460.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001C4C4.s")
+void func_8001C4C4(f32 arg0) {
+    D_8009E4B0.unk0 = arg0;
+    D_8009E4B0.unk4 = 7.0f * arg0;
+    D_8009E4B0.unk6 = 8.0f * arg0;
+    D_8009E4B0.unk8 = 12 * arg0;
+    D_8009E4B0.unkA = 16.0f * arg0;
+    D_8009E4B0.unkC = 12.0f * arg0;
+    D_8009E4B0.unkE = D_8009E4B0.unkC / 2;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001C564.s")
+void func_8001C564(void) {
+    func_8001C4C4(1.0f);
+    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
+    func_80020808(3, 7);
+    gSPTexture(D_8009F670.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_NONE);
+    gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, D_80100008, G_IM_FMT_IA, 64, 88, 0, G_TX_CLAMP, G_TX_CLAMP,
+                           G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001C72C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001CA24.s")
+void func_8001CA24(void) {
+    func_8001C4C4(1.0f);
+    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
+    func_80020808(3, 7);
+    gSPTexture(D_8009F670.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_NONE);
+    gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, D_80100B10, G_IM_FMT_IA, 64, 128, 0, G_TX_CLAMP, G_TX_CLAMP,
+                           G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001CBEC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001CFE0.s")
+void func_8001CFE0(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+    s16 r;
+    s16 g;
+    s16 b;
+    s16 a;
+
+    if (arg0 >= 0) {
+        r = arg0;
+    } else {
+        r = (D_8009F670.unk4->unkE358 << 4) & 0x1FF;
+        if (r >= 0x100) {
+            r = 0x1FF - r;
+        }
+    }
+    if (arg1 >= 0) {
+        g = arg1;
+    } else {
+        g = (D_8009F670.unk4->unkE358 << 4) & 0x1FF;
+        if (g >= 0x100) {
+            g = 0x1FF - g;
+        }
+    }
+    if (arg2 >= 0) {
+        b = arg2;
+    } else {
+        b = (D_8009F670.unk4->unkE358 << 4) & 0x1FF;
+        if (b >= 0x100) {
+            b = 0x1FF - b;
+        }
+    }
+    if (arg3 >= 0) {
+        a = arg3;
+    } else {
+        a = (D_8009F670.unk4->unkE358 << 4) & 0x1FF;
+        if (a >= 0x100) {
+            a = 0x1FF - a;
+        }
+    }
+    func_800207A8(r, g, b, a);
+}
 
 
 void func_8001D174(struct S_1D060_0 *arg0) {
@@ -63,7 +166,15 @@ void func_8001DE5C(void) {
     func_800536D8(D_8009E4C0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001DE80.s")
+void func_8001DE80(void) {
+    func_8001C4C4(1.0f);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    gSPSegment(D_8009F670.unk4->unk8++, 1, D_8009E4C0 + 0x80000000);
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
+    func_80020808(3, 7);
+    gSPTexture(D_8009F670.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_NONE);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001DF74.s")
 
@@ -97,7 +208,16 @@ void func_8001E3C4(void) {
     func_8001DE5C();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001E3E4.s")
+void func_8001E3E4(u8 **arg0, s16 *arg1) {
+    if (*arg1 < 0) {
+        *arg1 += 0x800;
+        *arg0 = &D_8009E4C8.unk9[*arg1];
+    }
+    if (*arg1 >= 0x800) {
+        *arg1 -= 0x800;
+        *arg0 = &D_8009E4C8.unk9[*arg1];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001E440.s")
 
@@ -105,8 +225,37 @@ void func_8001E3C4(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001E92C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001EF3C.s")
+s32 func_8001EF3C(char *arg0) {
+    s16 max = 0;
+    s16 n = 0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001EFB0.s")
+    while (*arg0 != '\0') {
+        if (*arg0 == '\n') {
+            if (max < n) {
+                max = n;
+            }
+            n = 0;
+        } else {
+            n++;
+        }
+        arg0++;
+    }
+    if (max < n) {
+        max = n;
+    }
+    return max;
+}
+
+s16 func_8001EFB0(u8 *arg0) {
+    s16 n = 0;
+
+    while (*arg0 != '\0' && *arg0 != '\n') {
+        if (*arg0 != '\\') {
+            n++;
+        }
+        arg0++;
+    }
+    return n;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001F000.s")

@@ -139,7 +139,7 @@ extern f32 D_800A04E8[4][4];
 extern f32 D_8009F868[][4][4];
 extern s32 D_8009F800;
 void func_80022460(f32 arg0, f32 arg1, f32 arg2);
-void func_80022480(struct S_23060_0 *arg0, s8 arg1, s8 arg2, s8 arg3);
+void func_80022480(struct S_23060_0 *arg0, u8 arg1, u8 arg2, u8 arg3);
 void func_80022D40(struct S_23060_0 *arg0);
 void func_80023748(struct S_23060_1 *arg0, struct S_23060_1 *arg1, struct S_23060_1 *arg2, f32 arg3);
 f32 func_80023818(f32 arg0, f32 arg1, f32 arg2);
@@ -155,7 +155,7 @@ void func_80022460(f32 arg0, f32 arg1, f32 arg2) {
 }
 
 
-void func_80022480(struct S_23060_0 *arg0, s8 arg1, s8 arg2, s8 arg3) {
+void func_80022480(struct S_23060_0 *arg0, u8 arg1, u8 arg2, u8 arg3) {
     ((struct S_23060_3 *)arg0)->unk0 = arg1;
     ((struct S_23060_3 *)arg0)->unk1 = arg2;
     ((struct S_23060_3 *)arg0)->unk2 = arg3;

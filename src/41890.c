@@ -182,7 +182,6 @@ extern f64 D_80084BB0; /* 0.0174532925199432955 */
 extern f64 D_80084BB8; /* 0.0174532925199432955 */
 extern struct S_D_800A0C30 D_800A0C30;
 f32 __sinf(f32);
-s32 func_80000D70(s16);
 extern f32 D_80084BEC; /* 0.075f */
 s32 func_800406E8(s32, s32);
 extern struct S_41890_C4E8 D_8007C4E8[];

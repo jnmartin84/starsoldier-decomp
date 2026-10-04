@@ -161,7 +161,6 @@ extern f32 D_800827A8; /* 0.1f */
 extern f32 D_800827AC; /* 0.2f */
 extern u8 D_8009E10A;
 void func_80012DF8(Vec3 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
-void func_8001F9C0(u8, u8, u8, u8, u8);
 extern u8 D_8006FF74[];
 extern void (*D_8007012C[])(struct S_10B20_2 *);
 void func_8000FF54(void);
@@ -175,8 +174,6 @@ extern struct S_D_8009F670 D_8009F670;
 void func_80020808(u8, u8);
 extern u8 *D_8006FFB4[]; /* pairs of ROM start and end addresses */
 void func_80017E1C(struct S_10B20_2 *arg0, u8 *arg1, u8 *arg2);
-s32 func_80000D70(s16);
-s32 func_80000F9C(s16, Vec3 *);
 void func_8001116C(Vec3 *arg0, f32 arg1);
 extern struct S_D_800A94B0 D_800A94B0;
 extern struct S_D_80070004 D_80070004[];
@@ -203,8 +200,6 @@ void func_8000B88C(struct S_D_8006F7F0 *, s32 *, s32, s32, s32);
  * names a vector-math function followed by "(" */
 void (func_80056030)(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 f32 (func_80056250)(f32);
-void func_800207A8(u8, u8, u8, u8);
-void func_8000C56C(struct S_D_80070004 *, s32 *);
 extern Vtx D_8006F750[4];
 extern Vtx D_8008C3F0[0x480];
 void *memcpy(void *, void *, s32);

@@ -152,9 +152,7 @@ extern u8 D_8007DB70[][0x14];
 extern u8 D_8007E508[][3];
 extern void (*D_8007E850[])(struct S_483C0_0 *);
 void func_80056670(f32 (*)[4], Mtx *);
-void func_8000B7D0(s32);
 void func_8000B88C(void *, void *, s32, s32, s32);
-void func_800207A8(u8, u8, u8, u8);
 void func_80020808(u8, u8);
 extern struct S_D_800A94B0 D_800A94B0;
 extern struct S_D_800A38E0 D_800A38E0;
@@ -165,7 +163,6 @@ extern struct S_D_800A9470 D_8007C5A8;
 extern s16 D_800A9500;
 extern void (*D_8007E6F8[])(struct S_483C0_0 *);
 Vec3 *func_80042788(void);
-void func_80000D70(s16);
 void *func_8003ECB4(s32);
 extern Vtx D_8007E498[4];
 void func_80055FE0(f32 (*)[4]);
@@ -591,7 +588,73 @@ void func_80046AC4(void) {
     func_800536D8(D_800A38E0.unk4);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/45860/func_80046B60.s")
+void func_80046B60(void) {
+    s16 i;
+    s16 layer;
+    struct S_483C0_0 *p;
+    s32 first;
+    s32 tint;
+
+    func_80056670(D_8009F670.unk4->unkE060, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
+    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    D_8009F670.unk4->unkE35C++;
+    func_8000B7D0(2);
+    gSPClearGeometryMode(D_8009F670.unk4->unk8++, G_CULL_BOTH);
+    for (layer = -1; layer < 0x73; layer++) {
+        if (layer == 0) {
+            func_8000B7D0(6);
+        }
+        p = D_800A38E0.unk10;
+        tint = (u8)(D_800A9500 - 1);
+        if (layer >= 0) {
+            first = 1;
+        } else {
+            first = 0;
+        }
+        if (tint >= 0xC) {
+            tint = 0xC;
+        }
+        for (i = 0; i < 0x60; i++, p++) {
+            if ((p->unk84 & 1) && layer == p->unk91 && p->unk9C.unk0 == NULL) {
+                if (first) {
+                    func_8000B88C(D_8007DB70[layer], D_800A38E0.unk0, 2, 0, 0);
+                    first = 0;
+                }
+                if ((p->unk84 & 0x100000) || p->unk91 >= 0x65) {
+                    if (p->unk84 & 0x100000) {
+                        func_800207A8(D_8007E508[tint][0], D_8007E508[tint][1], D_8007E508[tint][2], 0xFF);
+                    } else {
+                        func_800207A8(p->unk94, p->unk95, p->unk96, 0xFF);
+                    }
+                    func_80020808(0, 7);
+                    D_8007E850[p->unk8E](p);
+                    func_80020808(0, 6);
+                } else {
+                    D_8007E850[p->unk8E](p);
+                }
+            }
+        }
+    }
+    gSPSetGeometryMode(D_8009F670.unk4->unk8++, G_CULL_BACK);
+    for (layer = -1; layer < 0x73; layer++) {
+        if (layer >= 0) {
+            first = 1;
+        } else {
+            first = 0;
+        }
+        p = D_800A38E0.unk10;
+        for (i = 0; i < 0x60; i++, p++) {
+            if ((p->unk84 & 1) && layer == p->unk91 && p->unk9C.unk0 != NULL) {
+                if (first) {
+                    func_8000B88C(D_8007DB70[layer], D_800A38E0.unk0, 2, 0, 0);
+                    first = 0;
+                }
+                D_8007E850[p->unk8E](p);
+            }
+        }
+    }
+}
 
 void func_80046F18(void) {
     s16 i;

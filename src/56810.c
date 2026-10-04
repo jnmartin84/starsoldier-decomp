@@ -1,6 +1,5 @@
 #include "common.h"
 
-s32 func_80053020(s32, s32);
 extern s32 D_80080630;
 void func_80055C10(s32 arg0);
 

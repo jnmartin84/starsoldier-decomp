@@ -201,7 +201,6 @@ extern struct S_D_80090BF0 D_80090BF0;
 extern struct S_D_8009F674 *D_8009F674;
 extern f32 D_8009F868[4][4];
 void func_80056030 (f32 (*)[4], f32 (*)[4], f32 (*)[4]);
-void func_800207A8(u8, u8, u8, u8);
 void func_8001A8AC(struct S_18EC0_0 *);
 s32 func_800536D8(void *);
 s32 func_80053B44(void *);
@@ -221,7 +220,6 @@ extern char D_800827EC[]; /* "%s\n BONUS %d" */
 extern char *D_80070210[];
 extern s16 D_800A950A;
 void func_80022DEC(struct S_23060_0 *, s16);
-s32 func_80000D70(s16);
 extern s16 D_8009F860;
 extern s16 D_80070308[];
 void func_800185B8(struct S_18EC0_0 *arg0, s8 arg1, s8 arg2, s8 arg3);

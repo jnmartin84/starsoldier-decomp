@@ -122,7 +122,6 @@ s32 func_800406E8(s32, s32);
 s32 func_800240B0(struct S_23060_2 *);
 s16 func_800244D8(Vec3 *, f32, u8);
 s32 func_8004794C(struct S_483C0_0 *, s32);
-s32 func_80053358();
 s32 func_800536D8(void *);
 extern struct S_D_800ABC28 D_800ABC28;
 extern struct S_D_800A9470 D_800A9470;
@@ -131,17 +130,12 @@ extern struct S_D_800A9470 D_8007C5E0;
 extern struct S_D_800A9470 D_8007E570;
 extern struct S_D_800A9470 D_8007E538;
 f32 __sinf(f32);
-void func_80021D04(s32);
-void func_800211BC(void);
-void func_80021338(s32);
-void func_8001DE80(void);
 void func_8004EC60(void);
 extern struct S_483C0_1 D_8007E900[];
 extern void (*D_8007F480[])(struct S_483C0_1 *, s32);
 extern s16 D_8009F7EA;
 extern struct S_D_8009F670 D_8009F670;
 extern struct S_D_8009E4B0 D_8009E4B0;
-s32 func_8001EF3C(char *);
 void func_8001DF74(s16, s16, char *);
 extern s16 D_800AB920;
 extern f32 D_80085C8C; /* 1.1f */
@@ -150,7 +144,6 @@ extern s32 D_71A790;
 extern s32 D_714610;
 extern s32 D_797BC0;
 extern s32 D_7B5A30;
-s32 func_800532C4(s32);
 extern f32 D_80084F20; /* 1.05f */
 void *func_80053904(void *, void *);
 void *func_8003ECB4(s32);
@@ -179,7 +172,6 @@ void func_8004782C(struct S_483C0_0 *);
 extern f32 D_80084F18; /* 0.1f */
 extern f32 D_80084F2C; /* 0.1f */
 extern f32 D_80084F1C; /* 0.1f */
-void func_800207A8(u8, u8, u8, u8);
 extern f32 D_800A04E8[4][4];
 extern f32 D_80084EF4; /* 0.2f */
 extern f32 D_80084F00; /* 0.2f */

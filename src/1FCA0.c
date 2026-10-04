@@ -1,8 +1,73 @@
 #include "common.h"
+#include <PR/gs2dex.h>
 
+/* A byte triple (src/23060.c's func_80022480 sets one). */
+struct S_23060_3 {
+    /* 0x0 */ s8 unk0;
+    /* 0x1 */ s8 unk1;
+    /* 0x2 */ s8 unk2;
+};
+
+/* A timing meter's frame record (0xC8 bytes): the mark count, the state, a colour per mark
+ * and the time of each mark. */
+struct S_1FCA0_1 {
+    /* 0x00 */ u32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8[16];
+    /* 0x48 */ u64 unk48[16];
+};
+/* The timing meters: per meter the current and the previous frame record index (the records
+ * are D_8009ED10, four frames of three meters). */
+struct S_D_8009ECE0 {
+    /* 0x000 */ s32 unk0[3];
+    /* 0x00C */ s32 unkC[3];
+    /* 0x018 */ s32 unk18;
+    /* 0x01C */ s32 unk1C;
+    /* 0x020 */ s32 unk20;
+    /* 0x024 */ s32 unk24;
+    /* 0x028 */ s32 unk28;
+    /* 0x02C */ s32 unk2C;
+};
+/* (src/483C0.c has another view of this object) */
+struct S_D_800ABC28 {
+    /* 0x0 */ s16 unk0;
+    /* 0x2 */ u8 unk2;
+};
+/* A graphics task record (0x68 bytes, three in the display state): the display list start
+ * and end. */
+struct S_1FCA0_2 {
+    /* 0x00 */ Gfx *unk0;
+    /* 0x04 */ Gfx *unk4;
+    /* 0x08 */ char pad8[0x58];
+    /* 0x60 */ s32 unk60;
+    /* 0x64 */ s8 unk64;
+    /* 0x65 */ char pad65[0x3];
+};
+/* The display state D_8009F670.unk4 points to. */
+struct S_D_8009F674 {
+    /* 0x0000 */ void *unk0;
+    /* 0x0004 */ struct S_1FCA0_2 *unk4;
+    /* 0x0008 */ Gfx *unk8;
+    /* 0x000C */ char padC[0xA004];
+    /* 0xA010 */ Vp unkA010;
+    /* 0xA020 */ Mtx unkA020[0x100];
+    /* 0xE020 */ Mtx unkE020;
+    /* 0xE060 */ f32 unkE060[4][4];
+    /* 0xE0A0 */ LookAt unkE0A0[12];
+    /* 0xE220 */ struct S_1FCA0_2 unkE220[3];
+    /* 0xE358 */ u32 unkE358;
+    /* 0xE35C */ u8 unkE35C;
+    /* 0xE35D */ u8 unkE35D;
+    /* 0xE35E */ u8 unkE35E;
+    /* 0xE35F */ u8 unkE35F;
+};
+/* The graphics globals. */
 struct S_D_8009F670 {
     /* 0x000 */ s32 unk0;
-    /* 0x004 */ char pad4[0x28];
+    /* 0x004 */ struct S_D_8009F674 *unk4;
+    /* 0x008 */ Vec3 unk8;
+    /* 0x014 */ Vec3 unk14;
+    /* 0x020 */ Vec3 unk20;
     /* 0x02C */ f32 unk2C;
     /* 0x030 */ f32 unk30;
     /* 0x034 */ f32 unk34;
@@ -10,28 +75,76 @@ struct S_D_8009F670 {
     /* 0x03C */ f32 unk3C;
     /* 0x040 */ f32 unk40;
     /* 0x044 */ f32 unk44;
-    /* 0x048 */ char pad48[0x100];
+    /* 0x048 */ char pad48[0x40];
+    /* 0x088 */ f32 unk88[4][4];
+    /* 0x0C8 */ f32 unkC8[4][4];
+    /* 0x108 */ char pad108[0x40];
     /* 0x148 */ f32 unk148;
     /* 0x14C */ f32 unk14C;
     /* 0x150 */ f32 unk150;
     /* 0x154 */ f32 unk154;
-    /* 0x158 */ char pad158[0x18];
+    /* 0x158 */ f32 unk158;
+    /* 0x15C */ f32 unk15C;
+    /* 0x160 */ f32 unk160;
+    /* 0x164 */ f32 unk164;
+    /* 0x168 */ u32 unk168;
+    /* 0x16C */ s16 unk16C;
+    /* 0x16E */ s16 unk16E;
     /* 0x170 */ s16 unk170;
     /* 0x172 */ s16 unk172;
     /* 0x174 */ s16 unk174;
     /* 0x176 */ s16 unk176;
-    /* 0x178 */ char pad178[0x8];
+    /* 0x178 */ s16 unk178;
+    /* 0x17A */ s16 unk17A;
+    /* 0x17C */ u8 unk17C;
+    /* 0x17D */ u8 unk17D;
+    /* 0x17E */ u8 unk17E;
+    /* 0x17F */ u8 unk17F;
     /* 0x180 */ s8 unk180;
     /* 0x181 */ s8 unk181;
     /* 0x182 */ s8 unk182;
     /* 0x183 */ s8 unk183;
     /* 0x184 */ s8 unk184;
-    /* 0x185 */ char pad185[0x2];
+    /* 0x185 */ s8 unk185;
+    /* 0x186 */ u8 unk186;
     /* 0x187 */ s8 unk187;
     /* 0x188 */ s8 unk188;
-    /* 0x189 */ char pad189[0x677];
+    /* 0x189 */ struct S_23060_3 unk189;
+    /* 0x18C */ char pad18C[0x4];
+    /* 0x190 */ void *unk190;
+    /* 0x194 */ char pad194[0x4];
+    /* 0x198 */ uObjBg unk198;
+    /* 0x1C0 */ uObjTxtr unk1C0;
+    /* 0x1D8 */ char pad1D8[0x628];
 };                                                  /* size = 0x800 */
 extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009ECE0 D_8009ECE0;
+extern struct S_1FCA0_1 D_8009ED10[4][3];
+extern u64 D_800A9C70;
+extern Lights1 D_80075550;
+extern u8 D_800754E8[];
+void func_800214C4(void);
+void *memcpy(void *, const void *, s32);
+void *func_80053904(void *, void *);
+void func_8005BA80(uObjBg *);
+extern u8 D_78DD70[];
+extern u8 D_7910F0[];
+extern Vp D_80075540;
+extern struct S_D_800ABC28 D_800ABC28;
+void func_800221C8(void);
+void func_800218C4(u8 arg0);
+void func_80056DD0(Mtx *, u16 *, void *);
+void func_80056E00(f32 (*)[4], Vec3 *);
+void func_80056E20(f32 (*)[4], Mtx *);
+void func_80056030(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
+void func_80056B60(f32 (*)[4], LookAt *, Vec3 *);
+extern Gfx D_80075670[];
+extern Gfx D_80075568[];
+extern Gfx D_80075590[];
+void func_80021D04(u8 arg0);
+extern u16 D_800A9C84;
+extern u8 D_DA800[];
+void func_8001F0F8(s32 arg0, s32 arg1);
 extern s16 D_8009F7E6;
 extern s32 D_8009F7D8;
 s32 func_800536D8(s32);
@@ -46,19 +159,86 @@ void func_80021868(f32 arg0, f32 arg1, f32 arg2);
 void func_80021AAC(void);
 void func_800221A4(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_8001F0A0.s")
+void func_8001F0A0(void) {
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_8001F0F8.s")
+    for (i = 0; i < 3; i++) {
+        D_8009ECE0.unkC[i] = -1;
+        D_8009ECE0.unk0[i] = 0;
+        D_8009ED10[0][i].unk4 = 2;
+        D_8009ED10[1][i].unk4 = 2;
+        D_8009ED10[2][i].unk4 = 2;
+        D_8009ED10[3][i].unk4 = 2;
+    }
+    D_8009ECE0.unk18 = 0;
+    D_8009ECE0.unk1C = 2;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_8001F1E0.s")
+void func_8001F0F8(s32 arg0, s32 arg1) {
+    struct S_1FCA0_1 *t = &D_8009ED10[D_8009ECE0.unk0[arg0]][arg0];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_8001F268.s")
+    if (t->unk4 == 1) {
+        t->unk8[t->unk0] = arg1;
+        if (t->unk0 != 0) {
+            t->unk48[t->unk0] = osGetTime();
+        } else {
+            t->unk48[t->unk0] = D_800A9C70;
+        }
+        if (t->unk0 < 15) {
+            t->unk0++;
+        }
+    }
+}
+
+void func_8001F1E0(s32 arg0, s32 arg1) {
+    struct S_1FCA0_1 *t = &D_8009ED10[D_8009ECE0.unk0[arg0]][arg0];
+
+    if (t->unk4 == 2) {
+        t->unk0 = 0;
+        t->unk4 = 1;
+        func_8001F0F8(arg0, arg1);
+    }
+}
+
+void func_8001F268(s32 arg0) {
+    struct S_1FCA0_1 *t = &D_8009ED10[D_8009ECE0.unk0[arg0]][arg0];
+
+    func_8001F0F8(arg0, 0x10001);
+    t->unk4 = 2;
+    if (t->unk0 >= 2) {
+        D_8009ECE0.unkC[arg0] = D_8009ECE0.unk0[arg0];
+        D_8009ECE0.unk0[arg0] = (D_8009ECE0.unk0[arg0] + 1) & 3;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_8001F31C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_8001F9C0.s")
+void func_8001F9C0(u8 arg0, s8 arg1, u8 arg2, u8 arg3, u8 arg4) {
+    u8 old = D_8009F670.unk184;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_8001FA88.s")
+    D_8009F670.unk184 = arg0;
+    D_8009F670.unk185 = arg1;
+    D_8009F670.unk158 = arg2;
+    D_8009F670.unk15C = arg3;
+    D_8009F670.unk160 = arg4;
+    if (old == 0) {
+        if (arg0 & 1) {
+            D_8009F670.unk164 = 255.0f;
+        } else {
+            D_8009F670.unk164 = 0.0f;
+        }
+    }
+}
+
+void func_8001FA88(u8 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4, u8 arg5, u8 arg6) {
+    D_8009F670.unk158 = arg4;
+    D_8009F670.unk15C = arg5;
+    D_8009F670.unk160 = arg6;
+    D_8009F670.unk164 = arg1;
+    D_8009F670.unk184 = arg0;
+    D_8009F670.unk185 = arg3;
+    D_8009F670.unk186 = arg2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_8001FB5C.s")
 
@@ -78,9 +258,24 @@ void func_8002053C(s16 arg0) {
     D_8009F7E6 = arg0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_8002054C.s")
+void func_8002054C(void) {
+    func_800207A8(0xFF, 0xFF, 0xFF, D_8009F670.unk176);
+    gDPSetColorDither(D_8009F670.unk4->unk8++, G_CD_NOISE);
+    gDPSetRenderMode(D_8009F670.unk4->unk8++, 0x504A50, 0);
+    gDPSetCombine(D_8009F670.unk4->unk8++, 0x73FEE7, 0xFFFDF6FB);
+    gDPFillRectangle(D_8009F670.unk4->unk8++, 0, 0, D_8009F670.unk178 - 1, D_8009F670.unk17A - 1);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    gDPSetColorDither(D_8009F670.unk4->unk8++, G_CD_DISABLE);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80020678.s")
+void func_80020678(void) {
+    memcpy(&D_8009F670.unk4->unkA010, &D_80075540, sizeof(Vp));
+    D_8009F670.unk4->unkA010.vp.vscale[0] = (s16)D_8009F670.unk148 * 2;
+    D_8009F670.unk4->unkA010.vp.vscale[1] = (s16)D_8009F670.unk14C * 2;
+    D_8009F670.unk4->unkA010.vp.vtrans[0] = (s16)D_8009F670.unk150 * 2;
+    D_8009F670.unk4->unkA010.vp.vtrans[1] = (s16)D_8009F670.unk154 * 2;
+    gSPViewport(D_8009F670.unk4->unk8++, &D_8009F670.unk4->unkA010);
+}
 
 
 
@@ -91,7 +286,9 @@ void func_8002076C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_8009F670.unk154 = (f32) arg3;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_800207A8.s")
+void func_800207A8(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
+    gDPSetPrimColor(D_8009F670.unk4->unk8++, 0, 0, arg0, arg1, arg2, arg3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80020808.s")
 
@@ -100,7 +297,9 @@ void func_80020AB4(s32 arg0) {
     D_8009F7D8 = arg0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80020AC0.s")
+void func_80020AC0(void) {
+    gSPSetLights1(D_8009F670.unk4->unk8++, D_80075550);
+}
 
 
 
@@ -113,25 +312,102 @@ void func_80020B44(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80020B70.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80020DFC.s")
+void func_80020DFC(f32 (*arg0)[4]) {
+    Vec3 up;
+    Vec3 v;
+    Vec3 eye;
+    f32 m[4][4];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80020F6C.s")
+    eye = D_8009F670.unk8;
+    v.z = v.y = v.x = 0.0f;
+    up = D_8009F670.unk20;
+    func_800565D0(arg0, &v, &v);
+    func_80056B60(m, &D_8009F670.unk4->unkE0A0[D_8009F670.unk4->unkE35D], &eye);
+    gSPLookAt(D_8009F670.unk4->unk8++, &D_8009F670.unk4->unkE0A0[D_8009F670.unk4->unkE35D]);
+    gSPDisplayList(D_8009F670.unk4->unk8++, D_80075670);
+    D_8009F670.unk4->unkE35D++;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80020FA8.s")
+void func_80020F6C(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5) {
+    D_8009F670.unk17C = arg0;
+    D_8009F670.unk17D = arg1;
+    D_8009F670.unk17E = arg2;
+    D_8009F670.unk17F = arg3;
+    D_8009F670.unk16C = arg4;
+    D_8009F670.unk16E = arg5;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_800210F8.s")
+void func_80020FA8(void) {
+    if (D_8009F670.unk4->unkE35E != 1) {
+        D_8009F670.unk4->unkE35E = 1;
+        gDPSetFogColor(D_8009F670.unk4->unk8++, D_8009F670.unk17C, D_8009F670.unk17D, D_8009F670.unk17E,
+                       D_8009F670.unk17F);
+        gSPFogPosition(D_8009F670.unk4->unk8++, D_8009F670.unk16C, D_8009F670.unk16E);
+        gSPSetGeometryMode(D_8009F670.unk4->unk8++, G_FOG);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80021120.s")
+void func_800210F8(void) {
+    gSPClearGeometryMode(D_8009F670.unk4->unk8++, G_TEXTURE_GEN);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80021170.s")
+void func_80021120(void) {
+    gSPClearGeometryMode(D_8009F670.unk4->unk8++, G_TEXTURE_GEN);
+    gDPSetColorDither(D_8009F670.unk4->unk8++, G_CD_DISABLE);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_800211BC.s")
+void func_80021170(void) {
+    if (D_8009F670.unk4->unkE35E) {
+        D_8009F670.unk4->unkE35E = 0;
+        gSPClearGeometryMode(D_8009F670.unk4->unk8++, G_FOG);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80021338.s")
+void func_800211BC(void) {
+    if (!(D_800A9C84 & 2)) {
+        gDPPipeSync(D_8009F670.unk4->unk8++);
+        gDPSetRenderMode(D_8009F670.unk4->unk8++, G_RM_NOOP, G_RM_NOOP2);
+        gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_FILL);
+        gDPSetColorImage(D_8009F670.unk4->unk8++, G_IM_FMT_RGBA, G_IM_SIZ_16b, D_8009F670.unk178, D_DA800);
+        gDPSetDepthImage(D_8009F670.unk4->unk8++, D_DA800);
+        gDPSetFillColor(D_8009F670.unk4->unk8++, 0xFFFCFFFC);
+        gDPPipeSync(D_8009F670.unk4->unk8++);
+        gDPFillRectangle(D_8009F670.unk4->unk8++, 0, 0, D_8009F670.unk178 - 1, D_8009F670.unk17A - 1);
+        gDPPipeSync(D_8009F670.unk4->unk8++);
+    }
+}
+
+void func_80021338(u8 arg0) {
+    gDPSetColorImage(D_8009F670.unk4->unk8++, G_IM_FMT_RGBA, G_IM_SIZ_16b, D_8009F670.unk178,
+                     (u32)D_8009F670.unk4->unk0 + 0x80000000);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    if (arg0) {
+        gDPSetRenderMode(D_8009F670.unk4->unk8++, G_RM_NOOP, G_RM_NOOP2);
+        gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_FILL);
+        gDPPipeSync(D_8009F670.unk4->unk8++);
+        gDPSetFillColor(D_8009F670.unk4->unk8++, (D_8009F670.unk168 << 16) | D_8009F670.unk168);
+        gDPFillRectangle(D_8009F670.unk4->unk8++, 0, 0, D_8009F670.unk178 - 1, D_8009F670.unk17A - 1);
+        gDPPipeSync(D_8009F670.unk4->unk8++);
+    }
+    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_800214C4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80021740.s")
+void func_80021740(void) {
+    u16 perspNorm;
+
+    func_800214C4();
+    func_80056DD0(&D_8009F670.unk4->unkE020, &perspNorm, D_800754E8);
+    gSPPerspNormalize(D_8009F670.unk4->unk8++, perspNorm);
+    func_80056E00(D_8009F670.unk4->unkE060, &D_8009F670.unk8);
+    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkE020),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    func_80056E20(D_8009F670.unk88, &D_8009F670.unk4->unkE020);
+    func_80056030(D_8009F670.unk4->unkE060, D_8009F670.unk88, D_8009F670.unkC8);
+}
 
 
 
@@ -149,9 +425,31 @@ void func_80021868(f32 arg0, f32 arg1, f32 arg2) {
     D_8009F670.unk44 = arg2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80021888.s")
+void func_80021888(u8 arg0, u8 arg1, u8 arg2) {
+    func_80022480((struct S_23060_0 *)&D_8009F670.unk189, arg0, arg1, arg2);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_800218C4.s")
+void func_800218C4(u8 arg0) {
+    switch (arg0) {
+    case 0:
+        gSPDisplayList(D_8009F670.unk4->unk8++, D_80075568);
+        gSPDisplayList(D_8009F670.unk4->unk8++, D_80075590);
+        func_80020AC0();
+        func_80020678();
+        break;
+    case 1:
+        gSPSegment(D_8009F670.unk4->unk8++, 0, 0);
+        gSPDisplayList(D_8009F670.unk4->unk8++, D_80075590);
+        break;
+    }
+    gDPSetScissor(D_8009F670.unk4->unk8++, G_SC_NON_INTERLACE, 0, 0, D_8009F670.unk178 - 1, D_8009F670.unk17A - 1);
+    if (!(D_800A9C84 & 2)) {
+        gDPSetDepthImage(D_8009F670.unk4->unk8++, D_DA800);
+    }
+    gDPSetColorImage(D_8009F670.unk4->unk8++, G_IM_FMT_RGBA, G_IM_SIZ_16b, D_8009F670.unk178,
+                     (u32)D_8009F670.unk4->unk0 + 0x80000000);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+}
 
 
 
@@ -168,19 +466,111 @@ void func_80021AAC(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80021B08.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80021C90.s")
+void func_80021C90(s32 arg0) {
+    if (D_8009F670.unk4->unk4 != NULL) {
+        gDPFullSync(D_8009F670.unk4->unk8++);
+        gSPEndDisplayList(D_8009F670.unk4->unk8++);
+        D_8009F670.unk4->unk4->unk4 = D_8009F670.unk4->unk8;
+        D_8009F670.unk4->unk4->unk60 = arg0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80021D04.s")
+void func_80021D04(u8 arg0) {
+    u8 i;
+
+    func_80021C90(0);
+    for (i = 0; i < 3; i++) {
+        if (D_8009F670.unk4->unkE220[i].unk64 == -1) {
+            break;
+        }
+    }
+    if (i == 3) {
+        func_800555E8(3);
+    }
+    D_8009F670.unk4->unk4 = &D_8009F670.unk4->unkE220[i];
+    D_8009F670.unk4->unk4->unk0 = D_8009F670.unk4->unk8;
+    D_8009F670.unk4->unk4->unk64 = arg0;
+    func_800218C4(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80021DEC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_800220A0.s")
+void func_800220A0(void) {
+    D_800ABC28.unk2 = 0;
+    func_8001F9C0(1, 0x10, 0, 0, 0);
+    D_8009F670.unk190 = func_80053904(D_78DD70, D_7910F0);
+    D_8009F670.unk198.b.imageW = 320 << 2;
+    D_8009F670.unk198.b.imageH = 240 << 2;
+    D_8009F670.unk198.b.frameW = D_8009F670.unk178 << 2;
+    D_8009F670.unk198.b.frameH = D_8009F670.unk17A << 2;
+    D_8009F670.unk198.b.imageX = 0;
+    D_8009F670.unk198.b.imageY = 0;
+    D_8009F670.unk198.b.frameX = 0;
+    D_8009F670.unk198.b.frameY = 0;
+    D_8009F670.unk198.b.imagePtr = (u64 *)0x01000008;
+    D_8009F670.unk198.b.imageLoad = G_BGLT_LOADTILE;
+    D_8009F670.unk198.b.imageFmt = G_IM_FMT_CI;
+    D_8009F670.unk198.b.imageSiz = G_IM_SIZ_8b;
+    D_8009F670.unk198.b.imagePal = 0;
+    D_8009F670.unk198.b.imageFlip = 0;
+    func_8005BA80(&D_8009F670.unk198);
+    D_8009F670.unk1C0.tlut.type = G_OBJLT_TLUT;
+    D_8009F670.unk1C0.tlut.image = (u64 *)0x01012C10;
+    D_8009F670.unk1C0.tlut.phead = 256;
+    D_8009F670.unk1C0.tlut.pnum = 255;
+    D_8009F670.unk1C0.tlut.zero = 0;
+    D_8009F670.unk1C0.tlut.sid = 0;
+    D_8009F670.unk1C0.tlut.flag = 0x01012C10;
+    D_8009F670.unk1C0.tlut.mask = -1;
+}
 
 
 void func_800221A4(void) {
     func_800536D8(D_8009F800);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_800221C8.s")
+void func_800221C8(void) {
+    func_80021D04(1);
+    func_800211BC();
+    func_80021338(0);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_COPY);
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)D_8009F670.unk190 + 0x80000000);
+    func_80020808(1, 3);
+    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
+    gSPObjLoadTxtr(D_8009F670.unk4->unk8++, &D_8009F670.unk1C0);
+    gSPBgRectCopy(D_8009F670.unk4->unk8++, &D_8009F670.unk198);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80022364.s")
+s32 func_80022364(void) {
+    switch (D_800ABC28.unk2) {
+    case 0:
+        if (!(D_8009F670.unk184 & 0xB)) {
+            D_800ABC28.unk2++;
+            D_800ABC28.unk0 = 0xB4;
+            func_80000D70(0x2E9);
+        }
+        break;
+    case 1:
+        D_800ABC28.unk0 -= 2;
+        if (D_800ABC28.unk0 < 0) {
+            D_800ABC28.unk2++;
+            func_8001F9C0(2, 0x10, 0, 0, 0);
+        }
+        break;
+    case 2:
+        if (!(D_8009F670.unk184 & 0xB)) {
+            D_8009F670.unk184 = 0;
+            func_800221A4();
+            func_80054E20();
+            return 0x1F;
+        }
+        break;
+    }
+    func_800221C8();
+    return 0x10;
+}
