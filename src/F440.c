@@ -71,7 +71,7 @@ void StaffRoll_DrawBackground(void) {
 
     Gfx_SetPrimColor(0, 0, 0, 0xFF);
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32) gScreenScratch.staffRoll.bgImage + 0x80000000);
-    Gfx_SetRenderMode(2, 3);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_OPA, GFX_COMBINER_DECALRGB);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPLoadTLUT_pal256(gGfx.disp->gfxHead++, 0x1012C10);
@@ -81,7 +81,7 @@ void StaffRoll_DrawBackground(void) {
         gSPTextureRectangle(gGfx.disp->gfxHead++, 0, y << 2, 319 << 2, (y + 4) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
     }
     Gfx_SetPrimColor(0, 0, 0, 0x80);
-    Gfx_SetRenderMode(3, 2);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
     gDPFillRectangle(gGfx.disp->gfxHead++, 0, 0, gGfx.screenWidth - 1, gGfx.screenHeight - 1);
     gDPPipeSync(gGfx.disp->gfxHead++);
 }
@@ -92,7 +92,7 @@ void StaffRoll_DrawEndImage(void) {
 
     Gfx_SetPrimColor(0, 0, 0, 0xFF);
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32) gScreenScratch.staffRoll.endImage + 0x80000000);
-    Gfx_SetRenderMode(2, 3);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_OPA, GFX_COMBINER_DECALRGB);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, 0x1009610);
@@ -104,13 +104,13 @@ void StaffRoll_DrawEndImage(void) {
 }
 
 void StaffRoll_Init(void) {
-    gMenuState.returnMode = 0x12;
+    gMenuState.returnMode = GAME_MODE_HINTS_INIT_THEN_TITLE;
     gScreenScratch.staffRoll.phase = 0;
     gScreenScratch.staffRoll.timer = 180.0f;
     gScreenScratch.staffRoll.textAlpha = 255.0f;
     gScreenScratch.staffRoll.bgImage = File_LoadCompressed((u32) D_7159B0, (u32) D_71A790);
     gScreenScratch.staffRoll.endImage = File_LoadCompressed((u32) D_714610, (u32) D_7159B0_end);
-    Sound_Play(0x2E5);
+    Sound_Play(SFX_VOICE_STAFF_ROLL);
     TextBox_Start(&gTextBoxes[18]);
 }
 
@@ -121,8 +121,8 @@ void StaffRoll_Free(void) {
 }
 
 void StaffRoll_Draw(void) {
-    Gfx_SetClearColor(0x10001);
-    Gfx_BeginTask(1);
+    Gfx_SetClearColor(CLEAR_COLOR_BLACK);
+    Gfx_BeginTask(GFX_UCODE_S2DEX);
     Gfx_ClearDepth();
     Gfx_SetColorImage(1);
     switch (gScreenScratch.staffRoll.phase) {
@@ -151,22 +151,22 @@ s32 StaffRoll_Update(void) {
     switch (gScreenScratch.staffRoll.phase) {
     case 0:
         if (gTextBoxes[18].done != 0) {
-            gScreenScratch.staffRoll.timer -= 2.0f;
+            gScreenScratch.staffRoll.timer -= TIME_STEP;
             if (gScreenScratch.staffRoll.timer < 0.0f) {
                 gScreenScratch.staffRoll.phase++;
-                Fade_Start(6, 8, 0, 0, 0);
+                Fade_Start(FADE_OUT | FADE_HOLD, 8, 0, 0, 0);
             }
         }
         break;
     case 1:
-        if (!(gGfx.fadeMode & 0xB)) {
+        if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
             gScreenScratch.staffRoll.phase++;
             gScreenScratch.staffRoll.timer = 300.0f;
-            Fade_Start(1, 8, 0, 0, 0);
+            Fade_Start(FADE_IN, 8, 0, 0, 0);
         }
         break;
     case 2:
-        gScreenScratch.staffRoll.timer -= 2.0f;
+        gScreenScratch.staffRoll.timer -= TIME_STEP;
         if (gScreenScratch.staffRoll.timer < 0.0f) {
             gScreenScratch.staffRoll.phase++;
         }
@@ -184,34 +184,34 @@ s32 StaffRoll_Update(void) {
         if (gScreenScratch.staffRoll.textAlpha > 255.0f) {
             gScreenScratch.staffRoll.textAlpha = 255.0f;
         }
-        gScreenScratch.staffRoll.timer -= 2.0f;
+        gScreenScratch.staffRoll.timer -= TIME_STEP;
         if (gScreenScratch.staffRoll.timer < 0.0f) {
             gScreenScratch.staffRoll.phase++;
-            Fade_Start(6, 8, 0, 0, 0);
+            Fade_Start(FADE_OUT | FADE_HOLD, 8, 0, 0, 0);
         }
         break;
     case 5:
-        if (!(gGfx.fadeMode & 0xB)) {
+        if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
             gScreenScratch.staffRoll.phase++;
             gScreenScratch.staffRoll.timer = 180.0f;
-            Fade_Start(1, 8, 0, 0, 0);
+            Fade_Start(FADE_IN, 8, 0, 0, 0);
         }
         break;
     case 6:
-        gScreenScratch.staffRoll.timer -= 2.0f;
+        gScreenScratch.staffRoll.timer -= TIME_STEP;
         if (gScreenScratch.staffRoll.timer < 0.0f) {
             gScreenScratch.staffRoll.phase++;
-            Fade_Start(2, 8, 0, 0, 0);
+            Fade_Start(FADE_OUT, 8, 0, 0, 0);
         }
         break;
     case 7:
-        if (!(gGfx.fadeMode & 0xB)) {
+        if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
             Game_ClearFrame();
             StaffRoll_Free();
-            return 0x1F;
+            return GAME_MODE_RESULTS_INIT;
         }
         break;
     }
     StaffRoll_Draw();
-    return 0xE;
+    return GAME_MODE_STAFF_ROLL;
 }

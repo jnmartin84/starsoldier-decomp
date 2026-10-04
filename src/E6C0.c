@@ -23,10 +23,13 @@ void PadMgr_Init(void);
 void PadMgr_Request(s32 request);
 void Continue_Free(void);
 
-u16 sPadRepeatButtons[14] = { 0x8000, 0x4000, 0x20, 0x10, 0x2000, 0x1000, 0x800, 0x200, 0x100, 0x400, 0x8, 0x2, 0x1, 0x4 };
+u16 sPadRepeatButtons[PAD_REPEAT_BUTTON_COUNT] = {
+    CONT_A, CONT_B, CONT_L, CONT_R, CONT_G, CONT_START, CONT_UP, CONT_LEFT, CONT_RIGHT, CONT_DOWN,
+    CONT_E, CONT_C, CONT_F, CONT_D,
+};
 /* The handlers for the requests in gController.unk74. */
 void (*sPadRequestHandlers[3])(void) = { Save_Write, Save_Read, Rumble_Probe };
-u16 sStickDirections[4] = { 0x800, 0x100, 0x400, 0x200 };
+u16 sStickDirections[4] = { CONT_UP, CONT_RIGHT, CONT_DOWN, CONT_LEFT };
 OSThread sPadThread;
 SchedClient sPadSchedClient;
 Controller gController;
@@ -82,7 +85,7 @@ void PadMgr_ThreadEntry(void *arg) {
             gController.pakPlugged &= ~1;
         }
         if (oldPak != gController.pakPlugged) {
-            PadMgr_Request(4);
+            PadMgr_Request(PAD_REQUEST_RUMBLE_PROBE);
         }
         for (i = 0, bit = 1; i < 3; i++, bit <<= 1) {
             if (gController.requests & bit) {
@@ -100,12 +103,12 @@ void PadMgr_ThreadEntry(void *arg) {
 
 void PadMgr_Init(void) {
     osCreateMesgQueue(&gController.siQueue, &gController.siMsg, 1);
-    osSetEventMesg(5U, &gController.siQueue, NULL);
+    osSetEventMesg(OS_EVENT_SI, &gController.siQueue, NULL);
     osContInit(&gController.siQueue, &gController.presentBits, &gController.status[0]);
     gController.presentAtBoot = gController.presentBits & 1;
     osContSetCh(1U);
     Lib_MemSet(&gController.input, 0, sizeof(PadInput));
-    if ((gController.presentBits & 1) && !(gController.status[0].errno & 8)) {
+    if ((gController.presentBits & 1) && !(gController.status[0].errno & CONT_NO_RESPONSE_ERROR)) {
         gController.input.connected = 1;
     }
     gController.tick = 0;
@@ -123,7 +126,7 @@ u16 PadMgr_StickToDirection(s8 x, s8 y) {
     u16 quadrant;
 
     dir = 0;
-    if (ABS(x) >= 8 || ABS(y) >= 8) {
+    if (ABS(x) >= PAD_STICK_DEADZONE || ABS(y) >= PAD_STICK_DEADZONE) {
         angle = Math_Atan2Deg(y, -x) - 45.0f;
         while (angle < 0.0f) {
             angle += 360.0f;
@@ -149,21 +152,21 @@ void PadMgr_UpdateInput(void) {
         stickX = D_800899FE;
         gController.input.stickPrev = gController.input.stickHeld;
         gController.input.prev = gController.input.held;
-        if (ABS(stickX) < 8) {
+        if (ABS(stickX) < PAD_STICK_DEADZONE) {
             gController.input.stickX = 0;
         } else {
             D_80089A15 = stickX;
         }
-        if (ABS(D_800899FF) < 8) {
+        if (ABS(D_800899FF) < PAD_STICK_DEADZONE) {
             gController.input.stickY = 0;
         } else {
             D_80089A16 = D_800899FF;
         }
-        if (ABS(gController.input.stickX) >= 62) {
-            gController.input.stickX = (gController.input.stickX < 0 ? -1 : 1) * 61;
+        if (ABS(gController.input.stickX) >= PAD_STICK_MAX_X + 1) {
+            gController.input.stickX = (gController.input.stickX < 0 ? -1 : 1) * PAD_STICK_MAX_X;
         }
-        if (ABS(gController.input.stickY) >= 64) {
-            gController.input.stickY = (gController.input.stickY < 0 ? -1 : 1) * 63;
+        if (ABS(gController.input.stickY) >= PAD_STICK_MAX_Y + 1) {
+            gController.input.stickY = (gController.input.stickY < 0 ? -1 : 1) * PAD_STICK_MAX_Y;
         }
         gController.input.stickHeld = PadMgr_StickToDirection(gController.input.stickX, gController.input.stickY);
         D_80089A2E = D_800899FC.button;
@@ -189,11 +192,11 @@ void PadMgr_UpdateInput(void) {
     held = gController.input.held | gController.input.stickHeld;
     mask = sPadRepeatButtons;
     counter = (u8 *) &D_80089A16 + 1;
-    for (i = 0; i < 14; i++) {
+    for (i = 0; i < PAD_REPEAT_BUTTON_COUNT; i++) {
         if (*mask & held) {
-            *counter += 2;
-            if (*counter > 30.0f) {
-                *counter = 30;
+            *counter += TIME_STEP;
+            if (*counter > (f32) PAD_REPEAT_DELAY) {
+                *counter = PAD_REPEAT_DELAY;
                 gController.input.repeat |= *mask;
             }
         } else {
@@ -213,7 +216,7 @@ void PadMgr_Request(s32 request) {
 }
 
 void Continue_Init(void) {
-    Fade_Start(1, 0x10, 0, 0, 0);
+    Fade_Start(FADE_IN, 0x10, 0, 0, 0);
     gScreenScratch.continueMenu.state = 0;
     gScreenScratch.continueMenu.cursor = 0;
     gGfx.bgImage = File_LoadCompressed((u32) D_781D80, (u32) D_7888B0);
@@ -226,13 +229,13 @@ void Continue_Init(void) {
     gGfx.bg.b.frameX = 0;
     gGfx.bg.b.frameY = 0;
     gGfx.bg.b.imagePtr = 0x1000008;
-    gGfx.bg.b.imageLoad = 0xFFF4;
-    gGfx.bg.b.imageFmt = 2;
-    gGfx.bg.b.imageSiz = 1;
+    gGfx.bg.b.imageLoad = G_BGLT_LOADTILE;
+    gGfx.bg.b.imageFmt = G_IM_FMT_CI;
+    gGfx.bg.b.imageSiz = G_IM_SIZ_8b;
     gGfx.bg.b.imagePal = 0;
     gGfx.bg.b.imageFlip = 0;
     guS2DInitBg(&gGfx.bg);
-    gGfx.bgTlut.tlut.type = 0x30;
+    gGfx.bgTlut.tlut.type = G_OBJLT_TLUT;
     gGfx.bgTlut.tlut.image = (u64 *) 0x1012C10;
     gGfx.bgTlut.tlut.phead = 0x100;
     gGfx.bgTlut.tlut.pnum = 0xFF;
@@ -240,7 +243,7 @@ void Continue_Init(void) {
     gGfx.bgTlut.tlut.sid = 0;
     gGfx.bgTlut.tlut.flag = 0x1012C10;
     gGfx.bgTlut.tlut.mask = -1;
-    Music_Play(0x10);
+    Music_Play(SEQ_CONTINUE);
 }
 
 
@@ -250,13 +253,13 @@ void Continue_Free(void) {
 }
 
 void Continue_Draw(void) {
-    Gfx_BeginTask(1);
+    Gfx_BeginTask(GFX_UCODE_S2DEX);
     Gfx_ClearDepth();
     Gfx_SetColorImage(0);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_COPY);
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32) gGfx.bgImage + 0x80000000);
-    Gfx_SetRenderMode(1, 3);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_NOOP, GFX_COMBINER_DECALRGB);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gSPObjLoadTxtr(gGfx.disp->gfxHead++, &gGfx.bgTlut);
@@ -279,34 +282,34 @@ void Continue_Draw(void) {
 s32 Continue_Update(void) {
     switch (gScreenScratch.continueMenu.state) {
     case 0:
-        if (!(gGfx.fadeMode & 0xB)) {
+        if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
             gScreenScratch.continueMenu.state++;
         }
         break;
     case 1:
-        if (gController.pressedAll & 0xC00) {
+        if (gController.pressedAll & (CONT_UP | CONT_DOWN)) {
             gScreenScratch.continueMenu.cursor ^= 1;
-            Sound_Play(0xDC);
+            Sound_Play(SFX_MENU_CURSOR);
         }
-        if (gController.pressedAll & 0x9000) {
+        if (gController.pressedAll & (CONT_A | CONT_START)) {
             Music_FadeOut(0x1E);
-            Fade_Start(2, 0xC, 0, 0, 0);
+            Fade_Start(FADE_OUT, 0xC, 0, 0, 0);
             gScreenScratch.continueMenu.state++;
         }
         break;
     case 2:
-        if (!(gGfx.fadeMode & 0xB)) {
+        if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
             Continue_Free();
             Game_ClearFrame();
-            if (gScreenScratch.continueMenu.cursor != 0) {
-                gMenuState.returnMode = 0x12;
-                return 0x1F;
+            if (gScreenScratch.continueMenu.cursor != CONTINUE_YES) {
+                gMenuState.returnMode = GAME_MODE_HINTS_INIT_THEN_TITLE;
+                return GAME_MODE_RESULTS_INIT;
             }
             gStage.continueLevel = 1;
-            return 0x13;
+            return GAME_MODE_HINTS_INIT_THEN_SHIP_SELECT;
         }
         break;
     }
     Continue_Draw();
-    return 0x1E;
+    return GAME_MODE_CONTINUE;
 }

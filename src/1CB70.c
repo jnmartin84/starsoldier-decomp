@@ -179,7 +179,7 @@ void CameraScene_Update(void) {
 
     chan = sSceneChannels;
     for (i = 0; i < 4; i++, chan++) {
-        if ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && (gStage.flags2 & STAGE_EVENT_SKIPPING)) {
+        if (STAGE_SKIPPING()) {
             chan->time = 10000.0f;
         }
         switch (i) {

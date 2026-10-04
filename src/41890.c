@@ -362,10 +362,10 @@ void Player_Move(PadInput *input) {
     v.z = 0.0f;
     mag = Math_Vec3Length(&v);
     ang = Math_Atan2Deg(input->stickY, input->stickX);
-    if (mag > 61.0f) {
-        mag = 61.0f;
+    if (mag > PAD_STICK_MAX_X) {
+        mag = PAD_STICK_MAX_X;
     }
-    mag /= 61.0f;
+    mag /= PAD_STICK_MAX_X;
     gPlayer.vel.x = __cosf(ang * 0.017453292519943295) * (speed * mag);
     gPlayer.vel.y = __sinf(ang * 0.017453292519943295) * (speed * mag);
     gPlayer.vel.z = 0.0f;

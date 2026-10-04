@@ -75,6 +75,55 @@ Every value carries its evidence, ranked as in pending/names-brief.md:
 | 30 | Menus: OPTIONS_ITEM_, option values, TITLE_ITEM_, PAUSE_ITEM_, CREDITS_PAGE_, HUD_IMAGE_, GAME_CLEAR_ | small sets | certain (strings) | #define |
 | 31 | Magic numbers | about 40 | measured | #define |
 
+## Where the definitions are (phase C, worker f; commit 49e47ea, additions after it)
+
+Every value in this document is defined, with the names given here, in the header that owns
+the type it belongs to. Every header is reachable from include/game.h and compiles on its own.
+Enums are tagged with no typedef, so no variable, field or parameter takes an enum type; each
+enum ends with a COUNT member. Masks that use bit 31 are #defines, and negative values are
+parenthesised.
+
+| Sections | Header | Form |
+|---|---|---|
+| 1, 30 (menus, options, title, continue, credits, GAME_CLEAR_), 31 (TIME_STEP, PLAY_COUNT_MAX, CREDITS_, LOGOS_) | include/gamestate.h | enum GameMode; the rest #define |
+| 2-7, 30 (PAUSE_ITEM_), 31 (STAGE_TIME_UNLIMITED, ROUTE_CHANGE_BONUS, TIME_BONUS_PER_SECOND) | include/stage.h | #define |
+| 8, 31 (SCORE_MAX, PASSWORD_, NAME_ALPHABET_SIZE) | include/score.h | #define |
+| 9-11, 31 (PLAY_DEPTH, the player times and bonuses) | include/player.h | #define |
+| 12-15, 31 (OBJ_POOL_SIZE, LATE_DRAW_SIZE, OBJ_APPEAR_TIMEOUT, OBJ_LOST_TIMEOUT) | include/obj.h | enum ObjTaskSlot; the rest #define |
+| 16-17, 31 (ENTITY_CULL_DISTANCE) | include/entity.h | enum EntityKind; the rest #define |
+| 18 | include/effect.h | enum EffectKind; EFFECT_KIND_NONE and the pool sizes #define |
+| 19 | include/script.h (new) | enum ScriptCmd; the other script values #define |
+| 20 | include/course.h | enum CourseTweenSlot, enum CourseLayerSlot; the rest #define |
+| 21 | include/camera.h | #define |
+| 22, 23 (the ids) | include/sfx.h (new) | #define |
+| 23 (MUSIC_STATE_), 28 (AUDIO_MSG_), 29, 31 (AUDIO_HEAP_) | include/audio.h | #define |
+| 24 (PAD_REQUEST_, PAD_, STICK_ROLL_THRESHOLD), 31 (SAVE_) | include/input.h; the buttons are libultra's CONT_* | #define |
+| 25, 26 (GFX_), 30 (HUD_IMAGE_), 31 (screen sizes, CLEAR_COLOR_BLACK) | include/gfx.h | #define |
+| 26 (MODEL_PART_, ANIM_), 31 (MATRIX_STACK_SIZE) | include/model.h | #define |
+| 27, 31 (HEAP_, file cache, RAND_) | include/sys.h | #define |
+| 28 | include/sched.h | #define |
+| 31 (COLLISION_BODY_COUNT) | include/collision.h | #define |
+
+No name changed from this document. Additions, all in include/stage.h:
+- `ROUTE_COND_MISSION_4_PARTS`, the OR of the five ROUTE_COND_MISSION_4_PART_ bits (0x7C00), for
+  ScriptCmd_CheckSecretPath and sDebugStageList.
+- `STAGE_SKIPPING()` and `STAGE_NOT_SKIPPING()`, which expand to exactly the two scene-skip tests
+  the code spells.
+
+The struct arrays whose length is one of these counts now use the name (Course.tweens, layers,
+modelQueue; EntityPool.entities; EffectState.slots, particles; DisplayState.tasks;
+RumbleSave.eeprom; Player.shipModels; ObjTasks.slot; SpawnList.pending; ObjPool.objects,
+lateDraw).
+
+Spellings measured to match (trycc, object byte-identical):
+- `(0xFFFF & ~NAME)` for the u16 complements.
+- `(u32) ~PLAYER_FLAG_PRESENT` for 0xFFBFFFFF.
+- `SCORE_MAX + 1` for 1000000000.
+- The int names (TIME_STEP, EXARMS_TIME, PAD_STICK_MAX_X, PAD_STICK_MAX_Y) in float context where
+  the source wrote 2.0f, 120.0f, 61.0f or 63.0f.
+- `case SHIP_x * 2 + EXARMS_ATTACK_y` in Player_SetExArms.
+- `gDPSetCombineMode(G_CC_DECALRGB, G_CC_DECALRGB)` for src/3D010.c's raw combine words.
+
 ## 1. GAME_MODE_*: the game mode (gGame +0x10, u16)
 
 What: the screen state machine. Game_UpdateMode (src/55920.c) switches on gGame.unk10 (alias
@@ -139,6 +188,9 @@ Results_Update (and HintScreen_Update) returns: MEASURED Credits_Init stores 0x1
 logos), StaffRoll_Init and Continue_Update (NO) store 0x12 (GAME_MODE_HINTS_INIT_THEN_TITLE),
 Game_InitDefaults stores 5. Those stores are the same enum.
 
+**Applied, group a (worker f):** 7 uses, the update functions' return values in src/3FBA0.c and
+src/41380.c.
+
 ## 2. STAGE_*: the stage number (gStage +0x50, s16; alias D_800A9500)
 
 What: indexes gStageTable[27] (ROM ranges and time limit, src/800B0.c) directly (Stage_Init:
@@ -187,6 +239,11 @@ s16 and code compares it with `< 3`, `>= 3`, `== 9`, `== 8`); an enum is equally
 keeps its type. Derived predicates the code spells repeatedly: `stage < 3` (caravan or opening),
 `stage < 2` (ScriptCmd_PlayModeMusic), `stage >= 3` (a mission).
 
+**Applied, group a (worker f):** 43 uses. 28 are sDebugStageList's stages (src/41380.c); the rest
+are the stage tests in src/29F40.c, 3FBA0.c, 41380.c and 41890.c (`stage < STAGE_MISSION_1`,
+`> STAGE_OPENING && < STAGE_DEBUG`, `< STAGE_CARAVAN_5_MINUTES`). Left as literals:
+sDebugStageList's length 28 and sStageStartTable's 12 (no count is named for them).
+
 ## 3. STAGE_END_*: the end state (gStage +0x67, u8; alias D_800A9517)
 
 What: how the stage ended. Written by Stage_CheckFailure and Stage_Clear; read by Stage_Update,
@@ -204,6 +261,9 @@ ScriptCmd_ClearStage, Effect code.
 | 5 | STAGE_END_FINAL_TIME_UP | Stage_CheckFailure when the time runs out with stage >= 3 (voice 0x2D4); Obj_UpdateAll restarts the pending stage-end script; Stage_Update returns GAME_MODE_STAFF_ROLL_INIT |
 
 Form: #define (u8 field; code uses `>= 2`, `>= 4`, `< 4`).
+
+**Applied, group a (worker f):** 8 uses (src/29F40.c: ScriptCmd_BranchOnStageEnd indexes its
+two scripts with `endState - STAGE_END_FINAL_CLEAR`; src/41890.c).
 
 ## 4. STAGE_FLAG_*: the stage state flags (gStage +0x4C, u16; alias D_800A94FC)
 
@@ -239,6 +299,10 @@ PLAYER_ON_PATH: the speed-change thruster), 0x10D0 (Stage_Init). Certain: every 
 tested by name-giving code above; 0x20, 0x400, 0x2000 are written only by scripts (observed).
 Form: #define.
 
+**Applied, group a (worker f):** 37 uses (src/29F40.c, 41890.c), each combined mask written as an
+OR of names (0x6, 0x36, 0x3E, 0x836, 0x1018). The complements 0xFEFF and 0xFDFF became
+`(0xFFFF & ~STAGE_FLAG_LIMIT_PLAYER_X)` and `(0xFFFF & ~STAGE_FLAG_CLEAR_FRAME)`.
+
 ## 5. STAGE_EVENT_*: the stage event flags (gStage +0x4E, u16; alias D_800A94FE)
 
 What: bits the course scripts and the stage code signal each other with. ScriptCmd_SetStageEventFlags,
@@ -261,6 +325,11 @@ The skip test `(unk4E & 0x200) && (unk4E & 0x10)` and its negation
 want a macro, but a macro must expand to exactly the tested expression (rule 4: measure with
 trycc). Bits 2, 4, 0x20 and 0x800-0x8000 are never tested by C (observed: scripts only).
 Form: #define.
+
+**Applied, group a (worker f):** 21 uses (src/29F40.c, 41890.c). The 13 scene-skip tests in
+src/29F40.c are written with the new macros STAGE_SKIPPING() and STAGE_NOT_SKIPPING()
+(include/stage.h), which expand to exactly the expressions above. The complement 0xFF7F became
+`(0xFFFF & ~STAGE_EVENT_TIMED_SPAWNS)`.
 
 ## 6. Routes: ROUTE_* (gStage +0x52), ROUTE_COND_* (gStage +0x54), SPECIAL_MISSION_UNLOCK_* (gStage +0x74, gGame +0x19)
 
@@ -290,6 +359,11 @@ Also: `SECRET_PATH_KIND_MISSION_2 4`, `_MISSION_3 5`, `_MISSION_4 6` for the arg
 ScriptCmd_CheckSecretPath (MEASURED: its switch; read from the script, so these only document the
 asset data). Form: #define.
 
+**Applied, group a (worker f):** 20 uses: ScriptCmd_CheckSecretPath (src/29F40.c: the kinds,
+the conditions, the route bits and the unlock bits) and sDebugStageList's route presets
+(src/41380.c: "4B" is `ROUTE_COND_MISSION_4_PARTS | ROUTE_MISSION_4_SECRET`). New name:
+`ROUTE_COND_MISSION_4_PARTS` (0x7C00).
+
 ## 7. DIFFICULTY_*: the difficulty (gStage +0x69, s8, alias D_800A9519; the option byte gOptionsDifficulty[0] +2, alias D_8007D752)
 
 What: Stage_Init copies the DIFFICULTY option into gStage +0x69 for missions and forces 1 for the
@@ -306,6 +380,10 @@ Credits_Update (MASTER leads to the hard end image), Stage_Clear (Game_RecordCle
 | 2 | DIFFICULTY_MASTER | the same |
 
 `DIFFICULTY_COUNT 3`. Form: #define (s8 field and u8 option byte).
+
+**Applied, group a (worker f):** 26 uses: the ...ByDifficulty script commands (src/29F40.c),
+Player_Init, and sExtendScores' length (src/41890.c). Left as a literal: ScriptCmd_StartTimedSpawns'
+formula `difficulty * 15` (a factor, not a value).
 
 ## 8. SCORE_MODE_*: the score table row (gScoreTable rows of 5, gPasswordTable rows of 3, gModeNames)
 
@@ -324,6 +402,9 @@ submenu selection (labels "2 MINUTES" .. "MASTER"); Password_Encode stores it in
 
 `SCORE_MODE_COUNT 5`, `SCORE_TABLE_ROW 5` (entries per mode in gScoreTable), `PASSWORD_TABLE_ROW 3`.
 Form: #define.
+
+**Applied, group a (worker f):** 4 uses of SCORE_TABLE_ROW in Player_FindRank (src/41890.c).
+Left as a literal: its `difficulty + 3` (the row before the `row--`).
 
 ## 9. SHIP_*, EXARMS_*, SPEED_LEVEL_*: the player's ship, ExArms attack and speed level
 
@@ -366,6 +447,11 @@ with `(level + 1) & 3`; Stage_DrawHud prints the name; Player_Autopilot presses 
 INFERRED: the two "MID" names (the level cycles MID, HIGH, MID, LOW; the suffix records the
 direction). `SPEED_LEVEL_COUNT 4`. Form for all three: #define (u8 fields).
 
+**Applied, group a (worker f):** 31 uses (src/41890.c, 3FBA0.c, 29F40.c): the table lengths, the
+ship select's wrap (`SHIP_COUNT - 1`), Player_SetExArms' phases and its switch
+(`case SHIP_LATHYRUS * 2 + EXARMS_ATTACK_1`), Player_Autopilot's `SPEED_LEVEL_HIGH`. Left as
+literals: the speed step's wrap mask `(speedLevel + 1) & 3`, and the ship select's `= 0` wrap.
+
 ## 10. PLAYER_FLAG_*: the player flags (gPlayer +0xAC, s32; alias D_800A362C)
 
 What: the player's state bits. Written by the Player_* functions in src/41890.c, by Stage_ResetRun
@@ -398,6 +484,10 @@ ships (src/1050.c), Entity_CullOrphans, Stage_DrawHud, Stage_CheckFailure.
 Masks the code spells: 6, 0xE, 0x7A, 0x81, 0x86, 0xF8, 0xFF, 0x108, 0x200004, 0x200087, 0xC0000,
 0x600000. Bits 0x2000-0x10000 are never touched by C (observed). Form: #define.
 
+**Applied, group a (worker f):** 89 uses (src/41890.c, plus one in src/29F40.c), each combined
+mask an OR of names: 0x6, 0xE, 0x7A, 0x81, 0x86, 0xF8, 0xFF, 0x108, 0x200004, 0x200087, 0xC0000,
+0x600000. 0xFFBFFFFF is `(u32) ~PLAYER_FLAG_PRESENT`.
+
 ## 11. PLAYER_MSG_LINE_*, ITEM_KIND_*
 
 **PLAYER_MSG_LINE_*** (the line argument of Player_ShowMessage; gPlayer +0x160[4], each with a
@@ -422,6 +512,13 @@ item objects carry OBJ_FLAG_ITEM).
 DIFFICULTY_BEGINNER in a mission), `START_LIVES 2`, `START_EXARMS 3`, `MAX_SHOT_LEVEL 3` (the caravan
 modes and BEGINNER start at level 3 with 2 pieces; Player_CollectItem stops at
 `level * 3 + pieces == 11`). Form: #define.
+
+**Applied, group a (worker f):** 14 uses (src/41890.c). Left as literals:
+- the message loop's bound 4 (no count is named);
+- Player_CollectItem's `power * 3 + powerStep < 11` and `powerStep >= 3` (the pieces per level
+  have no name);
+- Player_StartGameOver's `invincibleTimer = 0x78` and both functions' `blinkTimer = 0x78`
+  (INVINCIBLE_TIME is measured only for Player_StartInvincibility's invincibility timer).
 
 ## 12. OBJ_FLAG_* (pool object +0x158, s32) and OBJ_FLAG2_* (+0x164, u16)
 
@@ -483,6 +580,11 @@ or HAS_MODEL), 0xC0000000, 0xC0083000, 0xC0083008. Bit 31 forces #define (see th
 **Mirror bytes** (+0x347..+0x349, written by Obj_SetMirror / ScriptCmd_SetMirrorAxes):
 `OBJ_MIRROR_NEGATE 0` (Obj_MirrorVector negates that axis), `OBJ_MIRROR_DEFAULT 2` (Obj_Reset;
 any non-zero value keeps the axis). MEASURED.
+
+**Applied, group a (worker f):** 85 uses: src/29F40.c (51), Player_Autopilot (src/41890.c, 20)
+and gDebugObjectList's flag words (src/41380.c, 14). The complement 0xFFFE on flags2 became
+`(0xFFFF & ~OBJ_FLAG2_SPIRAL)`. Left as a literal: ScriptCmd_WaitChildGone's
+`child->flags & 0x880000`, because bit 0x800000 has no name.
 
 ## 13. OBJ_KIND_*: the object kind (pool object +0x168, s16; gObjKinds[297], 0x2C bytes)
 
@@ -569,6 +671,10 @@ The table's structure by asset block (MEASURED from gObjKinds' ROM ranges; label
 Form: #define, and only for the kinds the C names (the scripts choose the rest; a 297-entry enum of
 labels would invent names the evidence does not give: labels repeat, "ls " appears 9 times).
 
+**Applied, group a (worker f):** 35 uses: gDebugObjectList's display kinds (src/41380.c, 34:
+the model viewer's names and OBJ_KIND_4D) and ScriptCmd_SetKind's `OBJ_KIND_BC` (src/29F40.c).
+Unnamed kinds stay numbers.
+
 ## 14. OBJ_TASK_*, OBJ_DRAW_MODE_*, BONUS_*, GROUP_KIND_*
 
 **OBJ_TASK_*** (the slot of an object's 11 timed tasks, 0x24 bytes each at +0x184; the index of
@@ -620,6 +726,9 @@ ScriptCmd_AwardBonus's kind, ScriptCmd_AwardZegBonus). MEASURED, certain: the st
 switch): `GROUP_KIND_ANNIHILATION 0`, `GROUP_KIND_SIMULTANEOUS 1` (the group timer runs once a
 member dies). MEASURED. Form for both: #define.
 
+**Applied, group a (worker f):** one use, ScriptCmd_AwardZegBonus's `BONUS_ZEG`. src/29F40.c
+reaches the task slots through ObjTasks.named, so no OBJ_TASK_ index appears there.
+
 ## 15. SPAWN_LIST_*, SPAWN_HOLD_* (the stage spawner, gSpawnList, src/1C530.c)
 
 **SPAWN_LIST_*** (the argument of SpawnList_CanAdvance; the three lists SpawnList_SetLists sets).
@@ -642,6 +751,9 @@ passes it; SpawnList_SetLists clears a list's hold bit):
 | 0x10 | SPAWN_HOLD_LOOP_COURSE | list 2 waits for the last course node, then rewinds the course position and distance and restarts list 2 |
 
 `SPAWN_PENDING_COUNT 16`. Form: #define.
+
+**Applied, group a (worker f):** 382 uses, gDebugObjectList's list flags (src/41380.c:
+`SPAWN_HOLD_UNTIL_CLEAR`).
 
 ## 16. ENTITY_KIND_*: the entity kind (entity +0x8E, s8; spawn template +0x2A)
 
@@ -1122,6 +1234,15 @@ rewrite of sBuiltinScripts as `(f32) SCRIPT_CMD_...` words would use it).
 | 289 | SCRIPT_CMD_CALL_IF_SKIPPING | ScriptCmd_CallIfSkipping |
 | 290 | SCRIPT_CMD_RESET_SCREEN_EFFECTS | ScriptCmd_ResetScreenEffects |
 
+**Applied, group a (worker f):** 354 uses in src/29F40.c:
+- 296 SCRIPT_CMD_NONE and 55 SCRIPT_CMD_FLAG_FIRST_FRAME;
+- SCRIPT_ADDR_ABSOLUTE and SCRIPT_ADDR_OFFSET_MASK in Script_ResolveAddress;
+- sScriptCmdTable's length `SCRIPT_CMD_COUNT + 1`.
+
+Left as they are: sBuiltinScripts' u32 words (writing them as `(f32) SCRIPT_CMD_...` would change
+the array's type; not attempted), and the 0xFFFFFF masks outside Script_ResolveAddress (they mask
+course-file offsets, not script address words).
+
 ## 20. COURSE_TWEEN_*, COURSE_LAYER_*, COURSE_FLAG_* (gCourse, src/3B280.c, 3C010.c, 3D010.c)
 
 **COURSE_TWEEN_*** (the 17 tween slots at gCourse +0x3DC; gCourseTweenHandlers[18], NULL-ended;
@@ -1182,6 +1303,16 @@ with Course_QueueModel, drawn last). Proposed `COURSE_POINT_FLAG_LAST 0x80`,
 flag 0x40 that Obj_UpdateMatrix tests on the path entry (`path->unk24 & 0x40`: rotate by the node's
 extra rotation) is `COURSE_NODE_FLAG_ROTATE` (MEASURED, INFERRED name). Form: #define for all three
 groups (enum acceptable for the two slot sets).
+
+**Applied, group a (worker f):** 156 uses (src/3B280.c, 3C010.c, 3D010.c, 29F40.c): the tween
+and layer slots and counts, the handler tables' lengths, COURSE_TWEEN_FREE and
+COURSE_TWEEN_FOREVER, the course flags (0xC is an OR of names; 0xFFF3 and 0xFFFB are
+`(0xFFFF & ~...)`), and the point flags and draw kinds in Course_Init and Course_DrawPath. Left
+as literals:
+- the spline padding `times[0] = -1.0f` (a spline key, not a tween);
+- CourseImage.format's 0 and 1 (no names);
+- the linker aliases D_800A1114 and the others that ScriptCmd_TweenCoursePosX, Y and Z still need
+  (phase B).
 
 ## 21. CAMERA_SCENE_*: the camera scene index (sCameraScenes[39])
 
@@ -1275,6 +1406,12 @@ voices (Sound_PlayDucking lowers the effects to 7/8 while they play).
 Player_FireSubShots store -1 to mute on the opening stage), `SFX_COUNT 775`. Form: #define (the ids
 pass through s16 parameters and s16 table fields).
 
+**Applied, group a (worker f):** 35 uses at the measured call sites:
+- src/41890.c: gSpeedLevels' sounds, the player's sounds, the ExArms sounds;
+- src/3FBA0.c: the ship select's;
+- src/29F40.c: 8 SFX_NONE, for ScriptCmd_EnableThrusters' "no sound", Obj.soundId cleared, and
+  the kind sounds' "below SFX_NONE: a random set".
+
 ## 23. SEQ_*: music sequence ids (the 'S2' sequence table)
 
 What: the index Music_Play, Stage_PlayMusic and ScriptCmd_PlayMusic take; gStage +0x60 holds one
@@ -1294,6 +1431,9 @@ Music_SetRom) has header 'S2' and **25** sequences (0-24). Names INFERRED from t
 `SEQ_NONE -1`, `SEQ_COUNT 25`. Music_GetState's extra values: `MUSIC_STATE_PAUSED 0x100`,
 `MUSIC_STATE_PENDING 0x200` (MEASURED: Music_GetState; otherwise alCSPGetState's AL_STOPPED 0 /
 AL_PLAYING 1). Form: #define.
+
+**Applied, group a (worker f):** 3 uses: ShipSelect_Init's SEQ_SHIP_SELECT and
+ScriptCmd_PlayModeMusic's two caravan sequences.
 
 ## 24. Controller: libultra CONT_*, the game's masks, PAD_REQUEST_*
 
@@ -1347,6 +1487,17 @@ sPadRequestHandlers[bit index] and clears it):
 
 Form: #define.
 
+**Applied, group a (worker f):** 49 uses (src/41890.c, 3FBA0.c, 41380.c):
+- the libultra CONT_ names, combined masks as ORs (0x300, 0xC00, 0x2020, 0x9000);
+- PAD_STICK_MAX_X and PAD_STICK_MAX_Y for the CONTROL PAD steering, Player_Autopilot's stick and
+  Player_Move's magnitude clamp (`61.0f`);
+- STICK_ROLL_THRESHOLD (Player_UpdateRoll);
+- PAD_REQUEST_SAVE_WRITE (ShipSelect_Update).
+
+The comment on the player's input copy that swapped the held and pressed words no longer exists:
+phase B moved the copy into PadInput (include/input.h), which names +0x1A `held` and +0x1C
+`pressed` as measured above.
+
 ## 25. FADE_*: the screen fade mode (gGfx +0x184, u8)
 
 What: Fade_Start(mode, speed, r, g, b) and Fade_StartToAlpha(mode, alpha, target, speed, ...) set
@@ -1362,6 +1513,9 @@ ScriptCmd_WaitFade pass and test the same bits; ScriptCmd_ResetScreenEffects and
 | 0x8 | FADE_TO_ALPHA | steps towards the target alpha (gGfx +0x186) and clears the bit there (Fade_StartToAlpha) |
 
 `FADE_BUSY_MASK 0xB` (FADE_IN | FADE_OUT | FADE_TO_ALPHA: about 15 sites test it). Form: #define.
+
+**Applied, group a (worker f):** 7 uses: Fade_Start's modes (`FADE_OUT | FADE_HOLD` for 6) and
+FADE_BUSY_MASK (src/3FBA0.c, 29F40.c).
 
 ## 26. GFX_RENDER_MODE_*, GFX_COMBINER_*, GFX_UCODE_*, MODEL_PART_*, ANIM_TRACK_*
 
@@ -1416,6 +1570,16 @@ switches on): `ANIM_TRACK_POSE 0` (Anim_EvalPoseTrack), `ANIM_TRACK_WEIGHT 1`
 (Anim_EvalWeightTrack). MEASURED (c.txt). `ANIM_NONE -1` (the player's queued animation, +0x12,
 when none; ObjTask_SetAnimation waits for it). Form: #define.
 
+**Applied, group a (worker f):** 26 uses:
+- Gfx_SetRenderMode's arguments and Gfx_BeginTask's microcodes (src/3D010.c, 3FBA0.c, 41380.c);
+- MODEL_PART_FLAG_HIDDEN (ScriptCmd_SpawnPart, ScriptCmd_FlagParentJoint);
+- ANIM_NONE for every `AnimPlayer.anim = -1` in src/29F40.c and 41890.c;
+- src/3D010.c's raw combine words, now `gDPSetCombineMode(G_CC_DECALRGB, G_CC_DECALRGB)`.
+
+Left as literals: the S2DEX background fields in ShipSelect_Init (imageFmt 2, imageSiz 1,
+imageLoad 0xFFF4, tlut.type 0x30). Libultra names them (G_IM_FMT_CI, G_IM_SIZ_8b,
+G_BGLT_LOADTILE, G_OBJLT_TLUT), but this document does not.
+
 ## 27. FATAL_ERROR_*: the code passed to Game_FatalError (it blacks the screen forever)
 
 | Value | Name | Call site (MEASURED, certain: every caller) |
@@ -1431,6 +1595,8 @@ when none; ObjTask_SetAnimation waits for it). Form: #define.
 | 8 | FATAL_ERROR_DEFERRED_FREE_FULL | Mem_FreeDeferred: all 0x200 slots are in use |
 
 Form: #define.
+
+**Applied, group a (worker f):** 4 uses, Heap_Alloc and Heap_Free (src/3F880.c).
 
 ## 28. Scheduler: SCHED_MSG_*, SCHED_TASK_*, SCHED_FLAG_*, the video modes
 
@@ -1602,6 +1768,14 @@ Stage_DrawDemoRanking and Stage_Draw.
 2` (STAGE_END_FINAL_CLEAR on MASTER). Title_Init opens the last two items once it is non-zero.
 MEASURED. Form for this whole section: #define.
 
+**Applied, group a (worker f):** 5 uses:
+- MOVE_CONTROL_STICK and ROLLING_R_BUTTON in the `gOptionsButtons[n].value != 0` tests (src/3FBA0.c,
+  41890.c);
+- GAME_CLEAR_MASTER in the rapid-fire test.
+
+The button-config items' indices (gOptionsButtons[0] MOVE, [1] ROLLING, [2] RAPID FIRE) have no
+names here and stay numbers.
+
 ## 31. Magic numbers
 
 MEASURED unless marked. Proposed #define names; each appears at the sites listed (a later phase
@@ -1639,6 +1813,21 @@ should replace only literals with the same meaning, never a coincidental equal v
 | 27 | NAME_ALPHABET_SIZE | sNameAlphabet "A..Z." (Results_UpdateNameEntry wraps at 27) |
 | 0.68136f, 3900.0f, 300.0f | CREDITS_SCROLL_SPEED, CREDITS_SCROLL_END, CREDITS_END_WAIT | Credits_Update |
 | 10, 15 | LOGOS_SECRET_MIN_PRESSES, LOGOS_SECRET_MAX_PRESSES | Logos_Update: 10 to 14 START presses on image 2 unlock GAME_CLEAR_NORMAL |
+
+**Applied, group a (worker f):** about 105 uses.
+- TIME_STEP: 32 timer steps by 2 per frame (the script waits, the course tweens, the player's
+  timers, the ship select's timers). It is an int even where the source wrote 2.0f; it matches.
+  The player's rollSpeed countdowns (`rollSpeed -= 2`) stay literals because the field is a speed.
+- PLAY_DEPTH: 7 uses (Player_ResetState, Player_GetTargetPos, ScriptCmd_SetDepth,
+  ScriptCmd_AlignPivotDepth, Script_PushSplineKey, ScriptCmd_StartSplineDepth).
+- RAND_GEN_ and RAND_SEED for every Rand_Int and Rand_Seed generator argument in group a.
+- HEAP_SIZE, HEAP_HEADER_SIZE and HEAP_ALIGN (as `& (HEAP_ALIGN - 1)`) in src/3F880.c.
+- The player's times and bonuses, MAX_LIVES, START_LIVES, START_EXARMS, MAX_SHOT_LEVEL and
+  SCORE_MAX (`>= SCORE_MAX + 1` for 1000000000).
+- PASSWORD_ (Password_Encode), PLAY_COUNT_MAX, CLEAR_COLOR_BLACK and OBJ_POOL_SIZE.
+
+Left as literals: the data tables' coordinates (sStageStartTable, the player's paths), the
+debug lists' lengths, sExtendScores' values, and the rolling bonus cap 999.
 
 ## Notes for the phase that applies these
 

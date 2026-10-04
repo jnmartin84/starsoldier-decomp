@@ -30,20 +30,20 @@ void Entity_InitKind39(Entity *entity);
 void Entity_UpdateKind08(Entity *entity);
 void Entity_UpdateKind00(Entity *entity);
 
-s16 sKind13Sounds[3] = { 15, 16, -1 };
+s16 sKind13Sounds[3] = { SFX_AIMED_BEAM_SHOT_A, SFX_AIMED_BEAM_SHOT_B, SFX_NONE };
 /* Spawn templates (copied to gSpawnTemplate). */
-EntityTemplate sKind29Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 30.0f, 0x100, 1, 255, -1, 29, -1, 8, 0, 255, 255, 255, -1, -1, 0, 0 };
-EntityTemplate sKind29TemplateB = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 30.0f, 0x100, 1, 255, -1, 29, -1, 83, 15, 255, 255, 255, -1, -1, 0, 0 };
-EntityTemplate sKind30Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 30.0f, 0x10000100, 1, 255, -1, 30, -1, 83, 15, 255, 255, 255, -1, -1, 0, 0 };
-EntityTemplate sKind00Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 20.0f, 0x2100, 1, 255, -1, 0, -1, 86, 16, 255, 255, 255, -1, -1, 0, 0 };
-EntityTemplate sKind23Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 4.0f, 8.0f, 0x800200, 1, 255, -1, 23, -1, -1, -1, 255, 255, 255, -1, -1, 0, 0 };
+EntityTemplate sKind29Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 30.0f, ENTITY_FLAG_OWNER_BOUND, 1, 255, SFX_NONE, ENTITY_KIND_BURST, -1, 8, 0, 255, 255, 255, -1, -1, 0, 0 };
+EntityTemplate sKind29TemplateB = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 30.0f, ENTITY_FLAG_OWNER_BOUND, 1, 255, SFX_NONE, ENTITY_KIND_BURST, -1, 83, 15, 255, 255, 255, -1, -1, 0, 0 };
+EntityTemplate sKind30Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 30.0f, 0x10000000 | ENTITY_FLAG_OWNER_BOUND, 1, 255, SFX_NONE, ENTITY_KIND_CHAIN_BURST, -1, 83, 15, 255, 255, 255, -1, -1, 0, 0 };
+EntityTemplate sKind00Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 20.0f, ENTITY_FLAG_OWNER_BOUND | ENTITY_FLAG_BILLBOARD, 1, 255, SFX_NONE, ENTITY_KIND_FLASH, -1, 86, 16, 255, 255, 255, -1, -1, 0, 0 };
+EntityTemplate sKind23Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 4.0f, 8.0f, ENTITY_FLAG_APPROACH_DEPTH | ENTITY_FLAG_SLOW_ON_BEGINNER, 1, 255, SFX_NONE, ENTITY_KIND_ANIMATED_MODEL_2, -1, -1, -1, 255, 255, 255, -1, -1, 0, 0 };
 ObjDef sKind26ObjectDef = { 0, 0, 1, (void *) 0xA91780, (void *) 0xA92FC0, 0x0100022C, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 };
 ObjDef sKind27ObjectDef = { 0, 0, 1, (void *) 0xA91780, (void *) 0xA92FC0, 0x01000374, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 };
 /* Two scale curves for Spline_EvalFloatKeys: value and time pairs, ended by a time of -2. */
 f32 sLaserScaleCurve[12] = { 0.1f, -1.0f, 0.1f, 0.0f, 0.1f, 20.0f, 1.5f, 40.0f, 1.0f, 60.0f, 1.0f, -2.0f };
 f32 sBurstScaleCurve[10] = { 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 10.0f, 1.0f, 30.0f, 1.0f, -2.0f };
 /* The entity kinds' handlers (src/45860.c calls them): one table per phase. */
-void (*gEntityInitFuncs[43])(Entity *) = {
+void (*gEntityInitFuncs[ENTITY_KIND_COUNT])(Entity *) = {
     Entity_InitKind00,
     Entity_InitKind01,
     Entity_InitKind02,
@@ -88,7 +88,7 @@ void (*gEntityInitFuncs[43])(Entity *) = {
     Entity_InitKind41,
     Entity_InitKind42,
 };
-void (*gEntityUpdateFuncs[43])(Entity *) = {
+void (*gEntityUpdateFuncs[ENTITY_KIND_COUNT])(Entity *) = {
     Entity_UpdateKind00,
     Entity_UpdateKind01,
     Entity_UpdateKind02,
@@ -133,7 +133,7 @@ void (*gEntityUpdateFuncs[43])(Entity *) = {
     Entity_UpdateKind41,
     Entity_UpdateKind42,
 };
-void (*gEntityDrawFuncs[43])(Entity *) = {
+void (*gEntityDrawFuncs[ENTITY_KIND_COUNT])(Entity *) = {
     Entity_DrawSprite,
     Entity_DrawSprite,
     Entity_DrawSprite,
@@ -205,7 +205,7 @@ void Entity_DrawLaserMesh(Entity *entity, u8 tilt) {
     Vec3 offset;
 
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, entity->alpha);
-    Gfx_SetRenderMode(4, 8);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_ZB_XLU, GFX_COMBINER_MODULATEI_ALPHA_PRIM);
     gSPLightColor(gGfx.disp->gfxHead++, LIGHT_1, 0xFFFFFF00);
     gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0xFFFFFF00);
     gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
@@ -307,7 +307,7 @@ void Entity_MoveStraight(Entity *entity) {
     entity->vel.x = entity->pos.x - entity->prevPos.x;
     entity->vel.y = entity->pos.y - entity->prevPos.y;
     entity->vel.z = entity->pos.z - entity->prevPos.z;
-    if (entity->kind < 5 && !(entity->flags & 0x10) && Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1) {
+    if (entity->kind < 5 && !(entity->flags & ENTITY_FLAG_HOMING) && Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1) {
         Entity_Destroy(entity, 0);
     }
 }
@@ -323,12 +323,12 @@ void Entity_DrawSprite(Entity *entity) {
     vtx = &entity->vtx[entity->quadVertices * gGfx.disp->slot];
     Math_MtxFIdentity(mtx);
     Math_MtxFTranslate(mtx, entity->pos.x, entity->pos.y, entity->pos.z);
-    if (!(entity->flags & 0x2000)) {
+    if (!(entity->flags & ENTITY_FLAG_BILLBOARD)) {
         Math_MtxFRotateZ(mtx, entity->rot.z);
     }
     scale = entity->size * 0.1f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    if ((entity->flags & 0x2000) && entity->pos.x != 0.0f) {
+    if ((entity->flags & ENTITY_FLAG_BILLBOARD) && entity->pos.x != 0.0f) {
         Math_MtxFMul(gGfx.billboardMtx[0], mtx, mtx);
     }
     v = vtx;
@@ -355,14 +355,14 @@ void Entity_InitTrail(Entity *entity) {
 }
 
 void Entity_UpdateTrail(Entity *entity) {
-    if (entity->flags & 8) {
+    if (entity->flags & ENTITY_FLAG_FADING) {
         Entity_Move(entity);
     } else {
         Entity_MoveStraight(entity);
     }
     entity->trailHead = (entity->trailHead + 1) % entity->trailLength;
     entity->trail[entity->trailHead] = entity->pos;
-    if (!(entity->flags & 8) && !(entity->flags & 0x10) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING) && !(entity->flags & ENTITY_FLAG_HOMING) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
@@ -408,7 +408,7 @@ void Entity_DrawTrail(Entity *entity) {
 void Entity_InitBeam(Entity *entity) {
     s8 segs;
 
-    if (entity->flags & 0x800) {
+    if (entity->flags & ENTITY_FLAG_ATTACHED) {
         memcpy(gMatrixStack[0], entity->attach.partMtx, 0x40);
         AnimPlayer_GetPartMatrix(entity->attach.animPlayer, entity->attach.part);
         entity->pos.x = 0.0f;
@@ -427,8 +427,8 @@ void Entity_UpdateBeam(Entity *entity) {
     Vec3 off;
     Vec3 dir;
 
-    if (!(entity->flags & 8)) {
-        if (!(entity->flags & 0x800)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING)) {
+        if (!(entity->flags & ENTITY_FLAG_ATTACHED)) {
             Math_MtxFIdentity(mtx);
             Math_MtxFRotateZ(mtx, entity->rot.z);
             Math_MtxFRotateX(mtx, entity->rot.x);
@@ -461,7 +461,7 @@ void Entity_UpdateBeam(Entity *entity) {
             entity->prevPos.y = -entity->speed;
             entity->prevPos.z = 0.0f;
             Math_MtxFTransformPoint(gPartMatrix, &entity->prevPos, &entity->prevPos);
-            entity->prevPos.z = 200.0f;
+            entity->prevPos.z = PLAY_DEPTH;
         }
     }
     entity->trailHead = (entity->trailHead + 2) % entity->trailLength;
@@ -539,7 +539,7 @@ void Entity_UpdateKind13(Entity *entity) {
     Vec3 target;
     Vec3 dir;
 
-    if (!(entity->flags & 8)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING)) {
         target = *Player_GetTargetPos();
         dir.x = target.x - entity->pos.x;
         dir.y = target.y - entity->pos.y;
@@ -564,7 +564,7 @@ void Entity_UpdateKind13(Entity *entity) {
         entity->prevPos.x = entity->pos.x + dir.x;
         entity->prevPos.y = entity->pos.y + dir.y;
         entity->prevPos.z = entity->pos.z + dir.z;
-        entity->timer -= 2.0f;
+        entity->timer -= TIME_STEP;
         if (entity->timer < 0.0f) {
             entity->timer = 20.0f;
             memcpy(&gSpawnTemplate, &sKind29Template, 0x38);
@@ -594,7 +594,7 @@ void Entity_UpdateModelTrail(Entity *entity) {
     f32 mtx[4][4];
     Vec3 offset;
 
-    if (entity->flags & 8) {
+    if (entity->flags & ENTITY_FLAG_FADING) {
         Entity_Move(entity);
     } else {
         Entity_MoveStraight(entity);
@@ -615,7 +615,7 @@ void Entity_UpdateModelTrail(Entity *entity) {
     Effect_SpawnBlast(&pos, &vel, 2.0f * entity->size, 1.0f, -1, 0xC);
     entity->trailHead = (entity->trailHead + 1) % entity->trailLength;
     entity->trail[entity->trailHead] = entity->pos;
-    if (!(entity->flags & 8) && !(entity->flags & 0x10) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING) && !(entity->flags & ENTITY_FLAG_HOMING) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
@@ -626,7 +626,7 @@ void Entity_DrawModelTrail(Entity *entity) {
 
     Math_MtxFIdentity(mtx);
     Math_MtxFTranslate(mtx, entity->pos.x, entity->pos.y, entity->pos.z);
-    if (entity->flags & 0x200) {
+    if (entity->flags & ENTITY_FLAG_APPROACH_DEPTH) {
         dz = entity->pos.z - entity->targetDepth;
         if (dz != 0.0f) {
             Math_MtxFRotateX(mtx, (dz < 0 ? -1 : 1) * 60.0f);
@@ -700,9 +700,9 @@ void Entity_InitKind15(Entity *entity) {
     entity->quadVertices = segs * 4;
     entity->trailLength = (segs + 1) * entity->segmentSpacing;
     Entity_AllocTrail(entity);
-    entity->flags |= 0x100;
-    entity->work.x = Rand_Int(0, -10) + 110.0f;
-    entity->rot.z += Rand_Int(0, -10);
+    entity->flags |= ENTITY_FLAG_OWNER_BOUND;
+    entity->work.x = Rand_Int(RAND_GEN_SYSTEM, -10) + 110.0f;
+    entity->rot.z += Rand_Int(RAND_GEN_SYSTEM, -10);
 }
 
 void Entity_UpdateKind15(Entity *entity) {
@@ -711,7 +711,7 @@ void Entity_UpdateKind15(Entity *entity) {
     f32 mtx[4][4];
     Vec3 offset;
 
-    entity->work.x -= 2.0f;
+    entity->work.x -= TIME_STEP;
     if (entity->work.x < 0.0f) {
         Entity_SpawnChild(entity, &sKind29Template, 1);
         return;
@@ -744,7 +744,7 @@ void Entity_InitKind16(Entity *entity) {
     entity->quadVertices = segs * 4;
     entity->trailLength = (segs + 1) * entity->segmentSpacing;
     Entity_AllocTrail(entity);
-    entity->flags |= 0x100;
+    entity->flags |= ENTITY_FLAG_OWNER_BOUND;
     entity->phase = 0;
     entity->work.y = 60.0f;
     entity->work.z = 0.0f;
@@ -758,7 +758,7 @@ void Entity_UpdateKind16(Entity *entity) {
 
     switch (entity->phase) {
         case 0:
-            entity->work.y -= 2.0f;
+            entity->work.y -= TIME_STEP;
             if (entity->work.y < 0.0f) {
                 entity->phase++;
                 entity->work = *Player_GetTargetPos();
@@ -780,7 +780,7 @@ void Entity_UpdateKind16(Entity *entity) {
             }
             break;
     }
-    if (entity->flags & 8) {
+    if (entity->flags & ENTITY_FLAG_FADING) {
         Entity_Move(entity);
     } else {
         Entity_MoveStraight(entity);
@@ -801,7 +801,7 @@ void Entity_UpdateKind16(Entity *entity) {
     Effect_SpawnBlast(&pos, &vel, 2.0f * entity->size, 1.0f, -1, 12);
     entity->trailHead = (entity->trailHead + 1) % entity->trailLength;
     entity->trail[entity->trailHead] = entity->pos;
-    if (!(entity->flags & 8) && !(entity->flags & 0x10) && Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1) {
+    if (!(entity->flags & ENTITY_FLAG_FADING) && !(entity->flags & ENTITY_FLAG_HOMING) && Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1) {
         Entity_StartFade(entity);
     }
 }
@@ -840,17 +840,17 @@ void Entity_InitKind18(Entity *entity) {
 }
 
 void Entity_UpdateKind18(Entity *entity) {
-    if (entity->pos.z == 200.0f) {
-        entity->flags &= ~0x200;
+    if (entity->pos.z == PLAY_DEPTH) {
+        entity->flags &= ~ENTITY_FLAG_APPROACH_DEPTH;
         entity->speed = 0.0f;
     }
-    if (!(entity->flags & 0x200)) {
-        entity->timer -= 2.0f;
+    if (!(entity->flags & ENTITY_FLAG_APPROACH_DEPTH)) {
+        entity->timer -= TIME_STEP;
         if (entity->timer < 0.0f) {
             Entity_SpawnChild(entity, &sKind29Template, 1);
             return;
         }
-        entity->pos.z = __sinf(entity->timer * 6.0f * 0.017453292519943295) * 2.0f + 200.0f;
+        entity->pos.z = __sinf(entity->timer * 6.0f * 0.017453292519943295) * 2.0f + PLAY_DEPTH;
     }
     Entity_MoveStraight(entity);
 }
@@ -876,17 +876,17 @@ void Entity_InitKind19(Entity *entity) {
 
 void Entity_UpdateKind19(Entity *entity) {
     if (entity->timer >= 0.0f) {
-        entity->timer -= 2.0f;
+        entity->timer -= TIME_STEP;
         if (entity->timer < 0.0f) {
-            entity->flags |= 0x200;
+            entity->flags |= ENTITY_FLAG_APPROACH_DEPTH;
             entity->speed *= 2.0f;
         }
     }
-    if (entity->pos.z == 200.0f) {
+    if (entity->pos.z == PLAY_DEPTH) {
         Entity_SpawnChild(entity, &sKind29TemplateB, 1);
         return;
     }
-    if (entity->flags & 8) {
+    if (entity->flags & ENTITY_FLAG_FADING) {
         Entity_Move(entity);
     } else {
         Entity_MoveStraight(entity);
@@ -917,13 +917,13 @@ void Entity_UpdateKind20(Entity *entity) {
     EntityTemplate template;
 
     if (entity->timer >= 0.0f) {
-        entity->timer -= 2.0f;
+        entity->timer -= TIME_STEP;
         if (entity->timer < 0.0f) {
-            entity->flags |= 0x200;
+            entity->flags |= ENTITY_FLAG_APPROACH_DEPTH;
             entity->speed = 2.0f * entity->speed;
         }
     }
-    if (entity->pos.z == 200.0f) {
+    if (entity->pos.z == PLAY_DEPTH) {
         memcpy(&template, &sKind30Template, 0x38);
         template.rot.z = entity->rot.z + 45.0f;
         template.speed = entity->baseSpeed * 0.5f;
@@ -942,7 +942,7 @@ void Entity_UpdateKind20(Entity *entity) {
         Entity_SpawnChild(entity, &template, 1);
         return;
     }
-    if (entity->flags & 8) {
+    if (entity->flags & ENTITY_FLAG_FADING) {
         Entity_Move(entity);
         return;
     }
@@ -964,12 +964,12 @@ void Entity_DrawKind20(Entity *entity) {
 void Entity_InitKind21(Entity *entity) {
     entity->animPlayer.model = Model_LoadCompressed(0x0100153C, &D_7C6F10, &D_7CBA50);
     entity->animPlayer.rootPart = -1;
-    entity->timer = Rand_Int(1, 0x1E);
+    entity->timer = Rand_Int(RAND_GEN_STAGE, 0x1E);
 }
 
 void Entity_UpdateKind21(Entity *entity) {
-    if (!(entity->flags & 0x10)) {
-        entity->timer -= 2.0f;
+    if (!(entity->flags & ENTITY_FLAG_HOMING)) {
+        entity->timer -= TIME_STEP;
         if (entity->timer < 0.0f) {
             Entity_SpawnChild(entity, &sKind00Template, 1);
             return;
@@ -1065,13 +1065,13 @@ void Entity_UpdateKind24(Entity *entity) {
 
     entity->size += 0.2f;
     entity->rot.z += 8.0f;
-    entity->timer -= 2.0f;
+    entity->timer -= TIME_STEP;
     if (entity->timer < 0.0f) {
         Entity_Destroy(entity, 0);
         return;
     }
     if (entity->timer == 0.0f || entity->timer == 10.0f) {
-        Sound_Play(0x254);
+        Sound_Play(SFX_RING_SPAWNER);
         for (i = 0; i < 8; i++) {
             memcpy(&gSpawnTemplate, &sKind23Template, 0x38);
             gSpawnTemplate.rot.z = i * 45.0f + entity->timer * 2.25f;
@@ -1105,18 +1105,18 @@ void Entity_InitKind25(Entity *entity) {
 }
 
 void Entity_UpdateKind25(Entity *entity) {
-    entity->timer -= 2.0f;
+    entity->timer -= TIME_STEP;
     if (entity->timer >= 0.0f) {
         entity->size += 0.5f;
     }
     entity->work.x += 32.0f;
     entity->work.y += 16.0f;
-    if (entity->flags & 8) {
+    if (entity->flags & ENTITY_FLAG_FADING) {
         Entity_Move(entity);
     } else {
         Entity_MoveStraight(entity);
     }
-    if (!(entity->flags & 8) && !(entity->flags & 0x10) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING) && !(entity->flags & ENTITY_FLAG_HOMING) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
@@ -1149,22 +1149,22 @@ void Entity_InitKind26(Entity *entity) {
 void Entity_UpdateKind26(Entity *entity) {
     Obj *obj;
 
-    if (!(entity->flags & 8)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING)) {
         entity->pos.x = entity->offset.x + entity->anchor->x;
         entity->pos.y = entity->offset.y + entity->anchor->y;
         entity->pos.z = entity->offset.z + entity->anchor->z;
         entity->size += 0.5f;
         if (entity->size > 20.0f) {
             entity->size = 20.0f;
-            entity->timer -= 2.0f;
+            entity->timer -= TIME_STEP;
             if (entity->timer < 0.0f) {
                 entity->timer = 4.0f;
-                Sound_Play(0x41);
+                Sound_Play(SFX_OBJECT_SPAWNER);
                 obj = Obj_Spawn(&sKind26ObjectDef);
                 if (obj != NULL) {
-                    Sound_Play(0x41);
+                    Sound_Play(SFX_OBJECT_SPAWNER);
                     obj->pos = entity->pos;
-                    obj->rot.z = obj->heading.z = Rand_Int(1, -40);
+                    obj->rot.z = obj->heading.z = Rand_Int(RAND_GEN_STAGE, -40);
                 }
             }
         }
@@ -1190,21 +1190,21 @@ void Entity_UpdateKind27(Entity *entity) {
 
     entity->work.x += 32.0f;
     entity->work.y += 16.0f;
-    if (entity->flags & 8) {
+    if (entity->flags & ENTITY_FLAG_FADING) {
         Entity_Move(entity);
     } else {
         entity->size += 0.5f;
         if (entity->size > 15.0f) {
             entity->size = 15.0f;
-            entity->timer -= 2.0f;
+            entity->timer -= TIME_STEP;
             if (entity->timer < 0.0f) {
-                Sound_Play(0x41);
+                Sound_Play(SFX_OBJECT_SPAWNER);
                 entity->timer = 12.0f;
                 entity->work.z += 32.0f;
                 for (i = 0; i < 4; i++) {
                     obj = Obj_Spawn(&sKind27ObjectDef);
                     if (obj != NULL) {
-                        Sound_Play(0x41);
+                        Sound_Play(SFX_OBJECT_SPAWNER);
                         obj->pos = entity->pos;
                         obj->heading.z = entity->work.z + i * 90.0f;
                         obj->rot.z = obj->heading.z;
@@ -1214,7 +1214,7 @@ void Entity_UpdateKind27(Entity *entity) {
         }
         Entity_MoveStraight(entity);
     }
-    if (!(entity->flags & 8) && !(entity->flags & 0x10) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING) && !(entity->flags & ENTITY_FLAG_HOMING) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
@@ -1223,7 +1223,7 @@ void Entity_InitKind28(Entity *entity) {
     entity->animPlayer.model = Model_LoadCompressed(0x010067FC, &D_7C6F10, &D_7CBA50);
     entity->animPlayer.rootPart = -1;
     entity->alpha = 0;
-    if (entity->flags & 0x800) {
+    if (entity->flags & ENTITY_FLAG_ATTACHED) {
         memcpy(gMatrixStack[0], entity->attach.partMtx, 0x40);
         AnimPlayer_GetPartMatrix(entity->attach.animPlayer, entity->attach.part);
         entity->pos.x = 0.0f;
@@ -1234,7 +1234,7 @@ void Entity_InitKind28(Entity *entity) {
 }
 
 void Entity_UpdateKind28(Entity *entity) {
-    if (!(entity->flags & 8) && (entity->flags & 0x800)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING) && (entity->flags & ENTITY_FLAG_ATTACHED)) {
         entity->alpha += 16.0f;
         if (entity->alpha >= 128.0f) {
             entity->alpha = 0x80;
@@ -1270,9 +1270,9 @@ void Entity_InitKind29(Entity *entity) {
 }
 
 void Entity_UpdateKind29(Entity *entity) {
-    if (!(entity->flags & 8)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING)) {
         if (Spline_EvalFloatKeys(sBurstScaleCurve, &entity->work.x, entity->timer) == 0) {
-            entity->timer += 2.0f;
+            entity->timer += TIME_STEP;
         } else {
             Entity_StartFade(entity);
         }
@@ -1307,7 +1307,7 @@ void Entity_InitKind30(Entity *entity) {
 void Entity_UpdateKind30(Entity *entity) {
     s32 flags;
 
-    entity->work.y -= 2.0f;
+    entity->work.y -= TIME_STEP;
     if (entity->work.y == 0.0f && ((u32) entity->flags >> 28) != 0) {
         memcpy(&gSpawnTemplate, &sKind30Template, 0x38);
         gSpawnTemplate.speed = entity->baseSpeed;
@@ -1315,12 +1315,12 @@ void Entity_UpdateKind30(Entity *entity) {
         gSpawnTemplate.side = entity->side;
         gSpawnTemplate.rot = entity->rot;
         flags = entity->flags;
-        gSpawnTemplate.flags = ((flags & 0xF0000000) * 2) | 0x100;
+        gSpawnTemplate.flags = ((flags & ENTITY_FLAG_GENERATION_MASK) * 2) | ENTITY_FLAG_OWNER_BOUND;
         Entity_Spawn(entity->owner, &entity->pos, 0, 0);
     }
-    if (!(entity->flags & 8)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING)) {
         if (Spline_EvalFloatKeys(sBurstScaleCurve, &entity->work.x, entity->timer) == 0) {
-            entity->timer += 2.0f;
+            entity->timer += TIME_STEP;
         } else {
             Entity_StartFade(entity);
         }
@@ -1336,7 +1336,7 @@ void Entity_InitKind31(Entity *entity) {
     entity->animPlayer.rootPart = -1;
     entity->work.x = 0.0f;
     entity->timer = 0.0f;
-    entity->rot.z = Rand_Int(1, -10) * 6.0f;
+    entity->rot.z = Rand_Int(RAND_GEN_STAGE, -10) * 6.0f;
     entity->rot.z += 30.0f * (entity->rot.z < 0.0f ? -1 : 1);
 }
 
@@ -1353,9 +1353,9 @@ void Entity_UpdateKind31(Entity *entity) {
     if (entity->speed < 3.0f) {
         entity->speed *= 1.05f;
     }
-    if (!(entity->flags & 8)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING)) {
         if (Spline_EvalFloatKeys(sBurstScaleCurve, &entity->work.x, entity->timer) == 0) {
-            entity->timer += 2.0f;
+            entity->timer += TIME_STEP;
         }
         if (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1) {
             Entity_StartFade(entity);
@@ -1372,7 +1372,7 @@ void Entity_InitKind32(Entity *entity) {
     Vec3 vel;
     s8 segs;
 
-    entity->pos.x += Rand_Int(1, -20);
+    entity->pos.x += Rand_Int(RAND_GEN_STAGE, -20);
     entity->animPlayer.model = Model_LoadCompressed(0x01003D54, &D_7C6F10, &D_7CBA50);
     entity->animPlayer.rootPart = -1;
     segs = entity->segments;
@@ -1394,7 +1394,7 @@ void Entity_UpdateKind32(Entity *entity) {
     f32 mtx[4][4];
     Vec3 offset;
 
-    if (entity->flags & 8) {
+    if (entity->flags & ENTITY_FLAG_FADING) {
         Entity_Move(entity);
     } else {
         Entity_MoveStraight(entity);
@@ -1415,7 +1415,7 @@ void Entity_UpdateKind32(Entity *entity) {
     Effect_SpawnBlast(&pos, &vel, 2.0f * entity->size, 1.0f, -1, 0xC);
     entity->trailHead = (entity->trailHead + 1) % entity->trailLength;
     entity->trail[entity->trailHead] = entity->pos;
-    if (!(entity->flags & 8) && !(entity->flags & 0x10) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING) && !(entity->flags & ENTITY_FLAG_HOMING) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
@@ -1441,16 +1441,16 @@ void Entity_InitKind33(Entity *entity) {
     entity->animPlayer.rootPart = -1;
     entity->work.x = 0.0f;
     entity->timer = 0.0f;
-    dx = Rand_Int(1, -1000) / 1000.0f;
-    dy = Rand_Int(1, -1000) / 1000.0f;
+    dx = Rand_Int(RAND_GEN_STAGE, -1000) / 1000.0f;
+    dy = Rand_Int(RAND_GEN_STAGE, -1000) / 1000.0f;
     entity->pos.x += dx * entity->speed;
     entity->pos.y += dy * entity->speed;
 }
 
 void Entity_UpdateKind33(Entity *entity) {
-    if (!(entity->flags & 8)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING)) {
         if (Spline_EvalFloatKeys(sBurstScaleCurve, &entity->work.x, entity->timer) == 0) {
-            entity->timer += 2.0f;
+            entity->timer += TIME_STEP;
         } else {
             Entity_StartFade(entity);
         }
@@ -1484,7 +1484,7 @@ void Entity_UpdateKind34(Entity *entity) {
 
     entity->work.y = entity->speed;
     if (Spline_EvalFloatKeys(sLaserScaleCurve, &entity->work.x, entity->timer) == 0) {
-        entity->timer += 2.0f;
+        entity->timer += TIME_STEP;
     }
     entity->work.x *= entity->size;
     entity->work.z = entity->work.x;
@@ -1547,7 +1547,7 @@ void Entity_UpdateKind35(Entity *entity) {
         rot.y = 0.0f;
         rot.z = 0.0f;
         for (i = 0; i < 20; i++) {
-            rot.z = Rand_Int(0, -45) + entity->rot.z;
+            rot.z = Rand_Int(RAND_GEN_SYSTEM, -45) + entity->rot.z;
             Particle_Spawn(&entity->pos, &rot, 6.0f, 0.1f, 10.0f, entity->colorR, entity->colorG, entity->colorB);
         }
     } else if (entity->target <= 0) {
@@ -1555,7 +1555,7 @@ void Entity_UpdateKind35(Entity *entity) {
     }
     entity->work.y = entity->speed;
     if (Spline_EvalFloatKeys(sLaserScaleCurve, &entity->work.x, entity->timer) == 0) {
-        entity->timer += 2.0f;
+        entity->timer += TIME_STEP;
     }
     entity->work.x *= entity->size;
     entity->work.z = entity->work.x;
@@ -1582,10 +1582,10 @@ void Entity_UpdateKind35(Entity *entity) {
         src++;
     }
     entity->rot.y -= 32.0f;
-    if ((entity->flags & 2) && !(entity->flags & 8)) {
+    if ((entity->flags & ENTITY_FLAG_PLAYER_SIDE) && !(entity->flags & ENTITY_FLAG_FADING)) {
         rot.x = 0.0f;
         rot.y = 0.0f;
-        rot.z = Rand_Int(0, -60) + 180.0f;
+        rot.z = Rand_Int(RAND_GEN_SYSTEM, -60) + 180.0f;
         dir.x = 0.0f;
         dir.y = -100.0f;
         dir.z = 0.0f;
@@ -1614,7 +1614,7 @@ void Entity_DrawKind35(Entity *entity) {
 
 
 void Entity_InitKind36(Entity *entity) {
-    entity->rot.z = 2.0f * (f32) Rand_Int(1, 0xB4);
+    entity->rot.z = 2.0f * (f32) Rand_Int(RAND_GEN_STAGE, 0xB4);
     Entity_InitTrail(entity);
 }
 
@@ -1626,7 +1626,7 @@ void Entity_UpdateKind36(Entity *entity) {
     slot = (entity->trailHead + 2) % entity->trailLength;
     pos = entity->trail[slot];
     rot = *(Vec3 *) &entity->size;
-    rot.z += 180.0f + Rand_Int(0, -10);
+    rot.z += 180.0f + Rand_Int(RAND_GEN_SYSTEM, -10);
     Particle_Spawn(&pos, &rot, 2.0f, 0.1f, 32.0f, entity->colorR, entity->colorG, entity->colorB);
     Entity_UpdateTrail(entity);
 }
@@ -1643,11 +1643,11 @@ void Entity_UpdateKind37(Entity *entity) {
 
     if (gGfx.disp->frameCount % 7 == 0) {
         rot = entity->rot;
-        rot.z += 180.0f + Rand_Int(0, -30);
+        rot.z += 180.0f + Rand_Int(RAND_GEN_SYSTEM, -30);
         Particle_Spawn(&entity->pos, &rot, 6.0f, 0.1f, 10.0f, entity->colorR, entity->colorG, entity->colorB);
     }
     Entity_MoveStraight(entity);
-    if (!(entity->flags & 8) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
@@ -1691,12 +1691,12 @@ void Entity_UpdateKind38(Entity *entity) {
     vel.y = 0.0f;
     vel.z = 0.0f;
     pos = entity->pos;
-    pos.x += Rand_Int(0, -100);
-    pos.y += Rand_Int(0, -100);
-    Effect_SpawnSprite(&pos, &size, &vel, 0.0f, -1.0f, Rand_Int(0, 5));
+    pos.x += Rand_Int(RAND_GEN_SYSTEM, -100);
+    pos.y += Rand_Int(RAND_GEN_SYSTEM, -100);
+    Effect_SpawnSprite(&pos, &size, &vel, 0.0f, -1.0f, Rand_Int(RAND_GEN_SYSTEM, 5));
     entity->pos = *entity->anchor;
     if (Spline_EvalFloatKeys(sBurstScaleCurve, &entity->work.x, entity->timer) == 0) {
-        entity->timer += 2.0f;
+        entity->timer += TIME_STEP;
     }
     entity->work.x *= entity->size;
 }
@@ -1711,7 +1711,7 @@ void Entity_InitKind39(Entity *entity) {
 void Entity_UpdateKind39(Entity *entity) {
     entity->rot.y += 16.0f;
     Entity_MoveStraight(entity);
-    if (!(entity->flags & 8) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
+    if (!(entity->flags & ENTITY_FLAG_FADING) && (Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
@@ -1724,10 +1724,10 @@ void Entity_InitKind05(Entity *entity) {
 void Entity_UpdateKind05(Entity *entity) {
     EntityTemplate template;
 
-    if (!(entity->flags & 8)) {
-        entity->phase -= 2;
+    if (!(entity->flags & ENTITY_FLAG_FADING)) {
+        entity->phase -= TIME_STEP;
         if (entity->phase < 0) {
-            entity->kind = 0xB;
+            entity->kind = ENTITY_KIND_TRAIL;
             template.rot = entity->rot;
             template.offset.z = 0.0f;
             template.offset.y = 0.0f;
@@ -1735,11 +1735,11 @@ void Entity_UpdateKind05(Entity *entity) {
             memcpy(&template.colorR, &entity->colorR, 3);
             template.size = entity->size;
             template.speed = entity->baseSpeed;
-            template.flags = entity->flags | 0x200 | 0x100;
+            template.flags = entity->flags | ENTITY_FLAG_APPROACH_DEPTH | ENTITY_FLAG_OWNER_BOUND;
             template.param = entity->param;
             template.alpha = -((entity->alpha < 0) ? -entity->alpha : entity->alpha);
-            template.kind = 0xB;
-            template.soundId = -1;
+            template.kind = ENTITY_KIND_TRAIL;
+            template.soundId = SFX_NONE;
             template.side = entity->side;
             template.texture = entity->texture;
             template.anim = entity->anim;
@@ -1777,12 +1777,12 @@ void Entity_UpdateKind06(Entity *entity) {
     if (entity->timer < 0.0f) {
         entity->speed -= entity->work.x * 2;
     }
-    if (!(entity->flags & 8)) {
-        entity->timer -= 2.0f;
+    if (!(entity->flags & ENTITY_FLAG_FADING)) {
+        entity->timer -= TIME_STEP;
         if (entity->timer < 0.0f) {
-            entity->phase -= 2;
+            entity->phase -= TIME_STEP;
             if (entity->phase < 0) {
-                Sound_Play(0xBD);
+                Sound_Play(SFX_BURST_TRAIL);
                 template.rot = entity->rot;
                 template.offset.z = 0.0f;
                 template.offset.y = 0.0f;
@@ -1790,11 +1790,11 @@ void Entity_UpdateKind06(Entity *entity) {
                 memcpy(&template.colorR, &entity->colorR, 3);
                 template.size = entity->size;
                 template.speed = entity->baseSpeed;
-                template.flags = entity->flags | 0x200 | 0x100;
+                template.flags = entity->flags | ENTITY_FLAG_APPROACH_DEPTH | ENTITY_FLAG_OWNER_BOUND;
                 template.param = entity->param;
                 template.alpha = -((entity->alpha < 0) ? -entity->alpha : entity->alpha);
-                template.kind = 0xB;
-                template.soundId = -1;
+                template.kind = ENTITY_KIND_TRAIL;
+                template.soundId = SFX_NONE;
                 template.side = entity->side;
                 template.texture = entity->texture;
                 template.anim = entity->anim;
@@ -1826,10 +1826,10 @@ void Entity_UpdateKind07(Entity *entity) {
     s32 flags;
 
     Entity_UpdateTrail(entity);
-    if (!(entity->flags & 8)) {
-        entity->phase -= 2;
+    if (!(entity->flags & ENTITY_FLAG_FADING)) {
+        entity->phase -= TIME_STEP;
         if (entity->phase < 0) {
-            Sound_Play(0x1EE);
+            Sound_Play(SFX_FORK_TRAIL);
             template.rot = entity->rot;
             template.offset.z = 0.0f;
             template.offset.y = 0.0f;
@@ -1839,7 +1839,7 @@ void Entity_UpdateKind07(Entity *entity) {
             template.speed = entity->baseSpeed;
             template.param = entity->param;
             template.alpha = -((entity->alpha < 0) ? -entity->alpha : entity->alpha);
-            template.soundId = -1;
+            template.soundId = SFX_NONE;
             template.side = entity->side;
             template.texture = entity->texture;
             template.anim = entity->anim;
@@ -1848,12 +1848,12 @@ void Entity_UpdateKind07(Entity *entity) {
             template.quadVertices = entity->quadVertices;
             template.trailLength = entity->trailLength;
             flags = entity->flags;
-            if ((flags & 0xF0000000) * 2 != 0) {
-                template.flags = ((flags & 0xF0000000) * 2) | 0x100 | ((flags | 0x200) & 0x0FFFFFFF);
-                template.kind = 7;
+            if ((flags & ENTITY_FLAG_GENERATION_MASK) * 2 != 0) {
+                template.flags = ((flags & ENTITY_FLAG_GENERATION_MASK) * 2) | ENTITY_FLAG_OWNER_BOUND | ((flags | ENTITY_FLAG_APPROACH_DEPTH) & ~ENTITY_FLAG_GENERATION_MASK);
+                template.kind = ENTITY_KIND_FORK_TRAIL;
             } else {
-                template.flags = flags | 0x200 | 0x100;
-                template.kind = 0xB;
+                template.flags = flags | ENTITY_FLAG_APPROACH_DEPTH | ENTITY_FLAG_OWNER_BOUND;
+                template.kind = ENTITY_KIND_TRAIL;
             }
             memcpy(&gSpawnTemplate, &template, 0x38);
             gSpawnTemplate.rot.z -= 30.0f;
@@ -1879,9 +1879,9 @@ void Entity_InitKind08(Entity *entity) {
 
 
 void Entity_UpdateKind08(Entity *entity) {
-    entity->phase -= 2;
+    entity->phase -= TIME_STEP;
     if (entity->phase < 0) {
-        entity->kind = 0xB;
+        entity->kind = ENTITY_KIND_TRAIL;
         entity->rot.z = 180.0f;
     }
     Entity_UpdateTrail(entity);
@@ -1889,7 +1889,7 @@ void Entity_UpdateKind08(Entity *entity) {
 
 void Entity_InitKind00(Entity *entity) {
     Entity_InitSprite(entity);
-    entity->flags |= 0x100;
+    entity->flags |= ENTITY_FLAG_OWNER_BOUND;
     entity->alpha = 0xFF;
     entity->timer = 10.0f;
 }
@@ -1900,7 +1900,7 @@ void Entity_UpdateKind00(Entity *entity) {
 
     timer = entity->timer;
     if (timer >= 0.0f) {
-        entity->timer = timer - 2.0f;
+        entity->timer = timer - TIME_STEP;
         return;
     }
     entity->alpha -= 0x40;
@@ -1927,7 +1927,7 @@ void Entity_UpdateKind01(Entity *entity) {
 
 void Entity_InitKind40(Entity *entity) {
     if (!(entity->flags & 0x80000)) {
-        entity->rot.z = 2.0f * Rand_Int(1, 0xB4);
+        entity->rot.z = 2.0f * Rand_Int(RAND_GEN_STAGE, 0xB4);
     }
     Entity_InitTrail(entity);
 }
@@ -1940,7 +1940,7 @@ void Entity_UpdateKind40(Entity *entity) {
     Vec3 step;
 
     if (!(entity->flags & 0x80000) && !(gGfx.disp->frameCount & 3)) {
-        entity->rot.z += Rand_Int(1, -36);
+        entity->rot.z += Rand_Int(RAND_GEN_STAGE, -36);
     }
     entity->prevPos = entity->pos;
     Math_MtxFIdentity(mtx);
@@ -1960,8 +1960,8 @@ void Entity_UpdateKind40(Entity *entity) {
     for (i = 0; i < entity->trailLength; i++) {
         tmp = pos;
         if (i > 0 && i < entity->trailLength - 1) {
-            tmp.x += Rand_Int(1, -10);
-            tmp.y += Rand_Int(1, -10);
+            tmp.x += Rand_Int(RAND_GEN_STAGE, -10);
+            tmp.y += Rand_Int(RAND_GEN_STAGE, -10);
         }
         entity->trail[i] = tmp;
         pos.x += step.x;
@@ -2035,8 +2035,8 @@ void Entity_UpdateKind41(Entity *entity) {
     for (i = 0; i < entity->trailLength; i++) {
         s.tmp = pos;
         if (i > 0 && i < entity->trailLength - 1) {
-            s.tmp.x += Rand_Int(1, -10);
-            s.tmp.y += Rand_Int(1, -10);
+            s.tmp.x += Rand_Int(RAND_GEN_STAGE, -10);
+            s.tmp.y += Rand_Int(RAND_GEN_STAGE, -10);
         }
         entity->trail[i] = s.tmp;
         pos.x += s.d.x;
@@ -2092,8 +2092,8 @@ void Entity_UpdateKind42(Entity *entity) {
     for (i = 0; i < entity->trailLength; i++) {
         tmp = pos;
         if (i > 0 && i < entity->trailLength - 1) {
-            tmp.x += Rand_Int(1, -10);
-            tmp.y += Rand_Int(1, -10);
+            tmp.x += Rand_Int(RAND_GEN_STAGE, -10);
+            tmp.y += Rand_Int(RAND_GEN_STAGE, -10);
         }
         entity->trail[i] = tmp;
         pos.x += step.x;

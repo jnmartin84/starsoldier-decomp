@@ -148,7 +148,7 @@ s32 CutsceneShip_Update(void) {
         Obj_UpdateMotion(obj);
         if (gCutsceneShip.objects[i].script.cmd == SCRIPT_CMD_HALT) {
             done++;
-        } else if ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && (gStage.flags2 & STAGE_EVENT_SKIPPING)) {
+        } else if (STAGE_SKIPPING()) {
             Entity_FadeOwned(obj, -1);
             done++;
         }

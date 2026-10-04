@@ -121,13 +121,13 @@ s8 sEchoDelay;
 s8 sEchoCount;
 s8 sEchoNextSlot;
 /* The unit's .data (0x8006F3B0-0x8006F4A0, in this order; Sfx_AllocHandle's static sSfxAgeCounter = 1 closes it). */
-s32 sOutputRate = 0x7D00;
+s32 sOutputRate = OUTPUT_RATE;
 ALSynConfig sSynConfig = { 0x1A, 0x1A, 0x200, 0, NULL, &sSoundHeap, 0, 0, 0 };
 AudioMgrConfig sAudioMgrConfig = { 0x28, 0xA00, 2, 0x1000, 0, 0, 0, 0 };
 ALSeqpConfig sSeqpConfig = { 0x12, 0x80, 0x10, 0, &sSoundHeap, Audio_InitOsc, Audio_UpdateOsc, Audio_StopOsc };
 s32 sSfxSharedHandleCount = 2;
 s32 sSfxFixedHandleCount = 0xB;
-s32 sSfxHandleCount = 0xD;
+s32 sSfxHandleCount = SFX_HANDLE_COUNT;
 s32 sSfxMaxEvents = 0x100;
 ALHeap *sSfxHeap = &sSoundHeap; /* with sSfxHandleCount and sSfxMaxEvents the ALSndpConfig Sfx_Init passes */
 s32 sReverbParams[18] = { 2, 0x1900, 0, 0x1680, 0x3C28, -0x3AE0, 0x3AE0, 0, 0, 0xF5C, 0x500, 0xB40, 0x3FFF, -0x3FFF, 0x4A3C, 0, 0, 0x1333 };
@@ -140,7 +140,7 @@ s32 sSfxTableRom = 0;
 s32 sSfxBankRom = 0;
 s32 sSfxBankRomEnd = 0;
 s32 sSfxTblRom = 0;
-s16 sEchoSlotCount = 0xD;
+s16 sEchoSlotCount = ECHO_SLOT_COUNT;
 
 void Audio_DmaRead(u32 romAddr, void *dest, u32 size) {
     File_DmaRead((void *) romAddr, dest, size, 0, &gDmaIoMesg, &sSoundDmaQueue, 1);
@@ -210,7 +210,7 @@ s32 Audio_Reset(void) {
 
     Music_Stop();
     Sfx_StopAll();
-    while (sSeqState != 0) {
+    while (sSeqState != AL_STOPPED) {
     }
     while (sSfxActiveCount != 0) {
     }
@@ -327,7 +327,7 @@ void Audio_SetMono(u8 mono) {
         if (sfx->state != 1) {
             continue;
         }
-        sfx->flags |= 4;
+        sfx->flags |= SFX_HANDLE_PAN_DIRTY;
     }
 }
 
@@ -396,7 +396,7 @@ s32 Music_Init(void) {
     }
     alCSPNew(sSeqPlayer, &sSeqpConfig);
     sSeqFlags = 0;
-    sSeqState = 0;
+    sSeqState = AL_STOPPED;
     sSeqFadeStep = 0.0f;
     sSeqMasterVolume = 0x7FFF;
     if (sSeqRom == 0) {
@@ -407,7 +407,7 @@ s32 Music_Init(void) {
     }
     seqCount = sSeqTable->seqCount;
     switch (sSeqTable->revision) {
-    case 0x5331:
+    case SEQ_TABLE_S1:
         if (Music_LoadSeqTable(seqCount * 8 + 4) != 0) {
             return 1;
         }
@@ -422,7 +422,7 @@ s32 Music_Init(void) {
         rom = sSeqBankRom;
         tbl = (u8 *) sSeqTblRom;
         goto load;
-    case 0x5332:
+    case SEQ_TABLE_S2:
         if (Music_LoadSeqTable(seqCount * 0x18 + 4) != 0) {
             return 1;
         }
@@ -517,14 +517,14 @@ void Music_LoadAndPlay(void) {
     static s32 sSeqBankBytesLeft;
 
     bank = 0;
-    if (sSeqTable->revision == 0x5332) {
+    if (sSeqTable->revision == SEQ_TABLE_S2) {
         bankEntry = &sSeqBankTable[sSeqIndex];
         rom = bankEntry->bankRom;
         tbl = bankEntry->tblRom;
         size = bankEntry->bankSize;
         bank = bankEntry->bank;
         if (rom != sSeqLoadedBankRom) {
-            if (sSeqFlags & 0x100) {
+            if (sSeqFlags & SEQ_FLAG_BANK_LOADING) {
                 off = size - sSeqBankBytesLeft;
                 if (sSeqBankBytesLeft > 0x4000) {
                     size = 0x4000;
@@ -536,11 +536,11 @@ void Music_LoadAndPlay(void) {
                 if (sSeqBankBytesLeft != 0) {
                     return;
                 }
-                sSeqFlags &= ~0x100;
+                sSeqFlags &= ~SEQ_FLAG_BANK_LOADING;
             } else {
                 if (size > 0x4000) {
                     Audio_DmaRead(rom, sSeqBankFile, 0x4000);
-                    sSeqFlags |= 0x100;
+                    sSeqFlags |= SEQ_FLAG_BANK_LOADING;
                     sSeqBankBytesLeft = size - 0x4000;
                     return;
                 }
@@ -550,7 +550,7 @@ void Music_LoadAndPlay(void) {
             sSeqLoadedBankRom = rom;
         }
     }
-    if (sSeqTable->revision == 0x5331 || sSeqTable->revision == 0x5332) {
+    if (sSeqTable->revision == SEQ_TABLE_S1 || sSeqTable->revision == SEQ_TABLE_S2) {
         seqEntry = &sSeqTable->seqArray[sSeqIndex];
         size = seqEntry->len;
         if (size & 1) {
@@ -569,30 +569,30 @@ void Music_LoadAndPlay(void) {
     alCSeqNew(sCSeq, sSeqData);
     alCSPSetSeq(sSeqPlayer, sCSeq);
     alCSPSetVol(sSeqPlayer, sSeqMasterVolume * sSeqVolume / 32767);
-    if (sSeqFlags & 2) {
-        sSeqFlags &= ~1;
+    if (sSeqFlags & SEQ_FLAG_PAUSED) {
+        sSeqFlags &= ~SEQ_FLAG_START_PENDING;
         return;
     }
     alCSPPlay(sSeqPlayer);
     sSeqFlags = 0;
-    sSeqState = 1;
+    sSeqState = AL_PLAYING;
 }
 
 void Music_Update(void) {
     s16 vol;
 
     sSeqState = alCSPGetState(sSeqPlayer);
-    if (sSeqFlags & 1) {
+    if (sSeqFlags & SEQ_FLAG_START_PENDING) {
         switch (sSeqState) {
-        case 0:
+        case AL_STOPPED:
             Music_LoadAndPlay();
             break;
-        case 2:
-            sSeqState = 1;
+        case AL_STOPPING:
+            sSeqState = AL_PLAYING;
             break;
         }
     }
-    if (sSeqState != 0) {
+    if (sSeqState != AL_STOPPED) {
         if (sSeqFadeStep > 0.0f) {
             sSeqFadeAmount += sSeqFadeStep;
             if (sSeqMasterVolume <= sSeqFadeAmount) {
@@ -652,13 +652,13 @@ s32 Music_Play(s16 seqIndex) {
         return -1;
     }
     switch (sSeqTable->revision) {
-    case 0x5332:
+    case SEQ_TABLE_S2:
         if (sSeqTable->seqArray[seqIndex].len < 0) {
             return -1;
         }
         vol = sSeqBankTable[seqIndex].volume;
         break;
-    case 0x5331:
+    case SEQ_TABLE_S1:
         if (sSeqTable->seqArray[seqIndex].len < 0) {
             return -1;
         }
@@ -667,24 +667,24 @@ s32 Music_Play(s16 seqIndex) {
         break;
     }
     sSeqVolume = Audio_ExpandVolume(vol);
-    if (alCSPGetState(sSeqPlayer) == 1 && !(sSeqFlags & 1)) {
+    if (alCSPGetState(sSeqPlayer) == AL_PLAYING && !(sSeqFlags & SEQ_FLAG_START_PENDING)) {
         alCSPStop(sSeqPlayer);
     } else {
-        sSeqState = 1;
+        sSeqState = AL_PLAYING;
     }
     sSeqFadeStep = 0.0f;
     sSeqIndex = seqIndex;
-    sSeqFlags = 1;
+    sSeqFlags = SEQ_FLAG_START_PENDING;
     return 0;
 }
 
 
 s32 Music_GetState(void) {
-    if (sSeqFlags & 2) {
-        return 0x100;
+    if (sSeqFlags & SEQ_FLAG_PAUSED) {
+        return MUSIC_STATE_PAUSED;
     }
-    if (sSeqFlags & 1) {
-        return 0x200;
+    if (sSeqFlags & SEQ_FLAG_START_PENDING) {
+        return MUSIC_STATE_PENDING;
     }
     return sSeqState;
 }
@@ -705,7 +705,7 @@ s16 Music_GetIndex(void) {
 
 
 void Music_Stop(void) {
-    if (alCSPGetState(sSeqPlayer) == 1) {
+    if (alCSPGetState(sSeqPlayer) == AL_PLAYING) {
         alCSPStop(sSeqPlayer);
     }
     sSeqFlags = 0;
@@ -717,7 +717,7 @@ void Music_Stop(void) {
 /* Warning: struct PVoice_s is not defined (only forward-declared) */
 
 void Music_FadeOut(s16 frames) {
-    if (sSeqState == 1) {
+    if (sSeqState == AL_PLAYING) {
         if (frames < 0) {
             frames = 1;
         }
@@ -783,11 +783,11 @@ s16 Music_GetTempo(void) {
 
 
 void Music_Pause(void) {
-    if (!(sSeqFlags & 2) && (sSeqState == 1)) {
-        if ((alCSPGetState(sSeqPlayer) == 1) && !(sSeqFlags & 1)) {
+    if (!(sSeqFlags & SEQ_FLAG_PAUSED) && (sSeqState == AL_PLAYING)) {
+        if ((alCSPGetState(sSeqPlayer) == AL_PLAYING) && !(sSeqFlags & SEQ_FLAG_START_PENDING)) {
             alCSPStop(sSeqPlayer);
         }
-        sSeqFlags |= 2;
+        sSeqFlags |= SEQ_FLAG_PAUSED;
     }
 }
 /* Warning: struct ALParam_s is not defined (only forward-declared) */
@@ -797,11 +797,11 @@ void Music_Pause(void) {
 /* Warning: struct PVoice_s is not defined (only forward-declared) */
 
 void Music_Resume(s16 fadeInFrames) {
-    if (sSeqFlags & 2) {
-        sSeqFlags &= ~2;
-        if (!(sSeqFlags & 1)) {
+    if (sSeqFlags & SEQ_FLAG_PAUSED) {
+        sSeqFlags &= ~SEQ_FLAG_PAUSED;
+        if (!(sSeqFlags & SEQ_FLAG_START_PENDING)) {
             alCSPPlay(sSeqPlayer);
-            sSeqState = 1;
+            sSeqState = AL_PLAYING;
             if (fadeInFrames != 0 && !(0.0f < sSeqFadeStep)) {
                 sSeqFadeAmount = 0.0f;
                 sSeqCurVolume = 0;
@@ -814,7 +814,7 @@ void Music_Resume(s16 fadeInFrames) {
 
 
 void Music_GetChannelState(u8 chan, MusicChannelState *info) {
-    if (sSeqState == 1) {
+    if (sSeqState == AL_PLAYING) {
         info->program = alCSPGetChlProgram(sSeqPlayer, chan);
         info->volume = alCSPGetChlVol(sSeqPlayer, chan);
         info->pan = alCSPGetChlPan(sSeqPlayer, chan);
@@ -1273,7 +1273,7 @@ s32 Sfx_Init(void) {
     }
     sSfxDefaultPitch = 0;
     sSfxDefaultVolume = 0x7F;
-    sSfxDefaultPan = 0x40;
+    sSfxDefaultPan = AL_PAN_CENTER;
     sSfxDefaultFxMix = 0;
     sSfxMasterVolume = 0x7FFF;
     sSfxCurVolume = sSfxMasterVolume;
@@ -1301,7 +1301,7 @@ s32 Sfx_Init(void) {
         return 1;
     }
     switch (sSfxTable->type) {
-    case 0x5431:
+    case SFX_TABLE_T1:
         if (sSfxBankRom == 0) {
             return 0;
         }
@@ -1315,8 +1315,8 @@ s32 Sfx_Init(void) {
             return n - 1;
         }
         break;
-    case 0x5432:
-    case 0x5433:
+    case SFX_TABLE_T2:
+    case SFX_TABLE_T3:
         n = sSfxTable->count;
         n = n * 8 + 4;
         if (Sfx_LoadTable(n) != 0) {
@@ -1337,7 +1337,7 @@ s32 Sfx_Init(void) {
         if (Sfx_LoadScripts(hdr) != 0) {
             return 1;
         }
-        if (sSfxTable->type == 0x5432) {
+        if (sSfxTable->type == SFX_TABLE_T2) {
             break;
         }
         n = Sfx_LoadExtraTable(hdr);
@@ -1398,7 +1398,7 @@ s32 Sfx_LoadBankFile(void) {
         return 2;
     }
     Audio_DmaRead(sSfxBankRom, sSfxSounds, size);
-    if (((ALBankFile *) sSfxSounds)->revision != 0x4231) {
+    if (((ALBankFile *) sSfxSounds)->revision != BANK_FILE_REVISION_B1) {
         sSfxBankRom = 0;
         return 1;
     }
@@ -1507,7 +1507,7 @@ void Sfx_MarkAllVolumeDirty(void) {
         if (sfx->state != 1) {
             continue;
         }
-        sfx->flags |= 2;
+        sfx->flags |= SFX_HANDLE_VOLUME_DIRTY;
     }
 }
 
@@ -1516,7 +1516,7 @@ void Sfx_StartHandle(s16 handle) {
     SfxParams params;
 
     sfx = &sSfxHandles[handle];
-    sfx->flags &= ~0x1000;
+    sfx->flags &= ~SFX_HANDLE_START_PENDING;
     sfx->state = 0;
     Sfx_GetParams(sfx->soundId, &params);
     sfx->sound = params.sound;
@@ -1527,7 +1527,7 @@ void Sfx_StartHandle(s16 handle) {
             Sfx_StartScript(params.scriptId, handle, sfx->scriptRole);
             Sfx_RunScript(handle);
             Sfx_AddEcho(handle, params.echoVolume);
-            sfx->flags |= 0xF;
+            sfx->flags |= (SFX_HANDLE_PITCH_DIRTY | SFX_HANDLE_VOLUME_DIRTY | SFX_HANDLE_PAN_DIRTY | SFX_HANDLE_FXMIX_DIRTY);
             Sfx_ApplyHandleParams(handle);
             alSndpSetSound(sSndPlayer, sfx->sndpId);
             alSndpPlay(sSndPlayer);
@@ -1551,24 +1551,24 @@ SfxTableEntry *Sfx_GetParams(s16 soundId, SfxParams *params) {
     params->echoVolume = 0;
     params->minVolume = 0;
     switch (sSfxTable->type) {
-    case 0x5431:
+    case SFX_TABLE_T1:
         entry = entryT1 = &sSfxTable->entries[soundId];
         params->sound = Audio_GetBankSound((ALBankFile *) sSfxSounds, entryT1->param0, entryT1->param1, entryT1->param2);
         params->basePitch = (f32) entryT1->sampleRate / sAudioMgrConfig.outputRate;
         params->priority = entryT1->prioChannel;
         break;
-    case 0x5432:
-    case 0x5433:
+    case SFX_TABLE_T2:
+    case SFX_TABLE_T3:
         entry = entryT2 = &sSfxTable->entries[soundId];
         params->sound = (ALSound *) ((u32) sSfxSounds + (entryT2->soundIndex & 0x1FFF) * sizeof(ALSound));
         if (entryT2->soundIndex & 0x8000) {
-            params->flags |= 0x10;
+            params->flags |= SFX_PARAM_FXMIX_LOCKED;
         }
         if (entryT2->soundIndex & 0x4000) {
-            params->flags |= 0x40;
+            params->flags |= SFX_PARAM_STOP_ON_PAUSE;
         }
         if (entryT2->soundIndex & 0x2000) {
-            params->flags |= 0x80;
+            params->flags |= SFX_PARAM_RETRIGGER_DELAY;
         }
         if (entryT2->param0 >= 0) {
             params->volume = entryT2->param1 & 0x7F;
@@ -1579,7 +1579,7 @@ SfxTableEntry *Sfx_GetParams(s16 soundId, SfxParams *params) {
         params->minVolume = entryT2->param2;
         params->basePitch = (f32) entryT2->sampleRate / sAudioMgrConfig.outputRate;
         params->priority = entryT2->prioChannel;
-        if (sSfxTable->type != 0x5432) {
+        if (sSfxTable->type != SFX_TABLE_T2) {
             extra = sSfxExtraTable;
             if (extra != NULL) {
                 params->fxMix = extra[soundId].fxMix;
@@ -1795,24 +1795,24 @@ void Sfx_ApplyHandleParams(s16 handle) {
 
     sfx = &sSfxHandles[handle];
     if (sfx->sndpId >= 0) {
-        if (sfx->flags & 1) {
+        if (sfx->flags & SFX_HANDLE_PITCH_DIRTY) {
             ratio = alCents2Ratio(sfx->scriptPitch + sfx->pitch) * sfx->pitchRatio;
             alSndpSetSound(sSndPlayer, sfx->sndpId);
             alSndpSetPitch(sSndPlayer, sfx->basePitch * ratio);
-            sfx->flags &= ~1;
+            sfx->flags &= ~SFX_HANDLE_PITCH_DIRTY;
         }
-        if (sfx->flags & 2) {
+        if (sfx->flags & SFX_HANDLE_VOLUME_DIRTY) {
             vol = sfx->baseVolume * sfx->volume * sfx->distanceVolume / 16129;
             alSndpSetSound(sSndPlayer, sfx->sndpId);
             alSndpSetVol(sSndPlayer, vol * sSfxCurVolume / 32767);
-            sfx->flags &= ~2;
+            sfx->flags &= ~SFX_HANDLE_VOLUME_DIRTY;
         }
-        if (sfx->flags & 8) {
+        if (sfx->flags & SFX_HANDLE_FXMIX_DIRTY) {
             alSndpSetSound(sSndPlayer, sfx->sndpId);
             alSndpSetFXMix(sSndPlayer, sfx->fxMix);
-            sfx->flags &= ~8;
+            sfx->flags &= ~SFX_HANDLE_FXMIX_DIRTY;
         }
-        if (sfx->flags & 4) {
+        if (sfx->flags & SFX_HANDLE_PAN_DIRTY) {
             if (gAudioMono & 1) {
                 alSndpSetSound(sSndPlayer, sfx->sndpId);
                 alSndpSetPan(sSndPlayer, 0x40);
@@ -1827,7 +1827,7 @@ void Sfx_ApplyHandleParams(s16 handle) {
                 alSndpSetSound(sSndPlayer, sfx->sndpId);
                 alSndpSetPan(sSndPlayer, vol);
             }
-            sfx->flags &= ~4;
+            sfx->flags &= ~SFX_HANDLE_PAN_DIRTY;
         }
     }
 }
@@ -1848,17 +1848,17 @@ void Sfx_Update(void) {
             case 0:
                 alSndpDeallocate(sSndPlayer, sfx->sndpId);
                 sfx->sndpId = -1;
-                sfx->flags &= ~0x2000;
+                sfx->flags &= ~SFX_HANDLE_KILL;
                 break;
             case 2:
-                if (sfx->flags & 0x1000) {
+                if (sfx->flags & SFX_HANDLE_START_PENDING) {
                     sfx->state = 1;
                 }
-                sfx->flags &= ~0x2000;
+                sfx->flags &= ~SFX_HANDLE_KILL;
                 sSfxActiveCount++;
                 break;
             case 1:
-                if (sfx->flags & 0x2000) {
+                if (sfx->flags & SFX_HANDLE_KILL) {
                     alSndpStop(sSndPlayer);
                 } else if (sSfxPaused == 0) {
                     Sfx_RunScript(i);
@@ -1870,11 +1870,11 @@ void Sfx_Update(void) {
         if (sSfxPaused != 0) {
             continue;
         }
-        if ((sfx->flags & 0x1000) && sfx->sndpId < 0) {
+        if ((sfx->flags & SFX_HANDLE_START_PENDING) && sfx->sndpId < 0) {
             Sfx_StartHandle(i);
             sSfxActiveCount++;
         }
-        if (sfx->flags & 0xF) {
+        if (sfx->flags & (SFX_HANDLE_PITCH_DIRTY | SFX_HANDLE_VOLUME_DIRTY | SFX_HANDLE_PAN_DIRTY | SFX_HANDLE_FXMIX_DIRTY)) {
             Sfx_ApplyHandleParams(i);
         }
     }
@@ -1987,7 +1987,7 @@ void Sfx_AddEcho(s16 handle, s8 vol) {
         SfxEcho *echo;
         SfxHandle *sfx;
 
-        if (sSfxHandles[handle].flags & 0x20) {
+        if (sSfxHandles[handle].flags & SFX_HANDLE_IS_ECHO) {
             return;
         }
         if (sEchoDelay <= 0 || sEchoCount < 2) {
@@ -2063,7 +2063,7 @@ void Sfx_UpdateEchoes(void) {
             } else {
                 isShared = 0;
             }
-            if (!isShared && (sSfxHandles[handle].flags & 0x1000)) {
+            if (!isShared && (sSfxHandles[handle].flags & SFX_HANDLE_START_PENDING)) {
                 echo->soundId = -1;
                 continue;
             }
@@ -2088,7 +2088,7 @@ void Sfx_UpdateEchoes(void) {
                 Sfx_SetPan(newHandle, echo->pan);
                 sSfxHandles[newHandle].distanceVolume = echo->distanceVolume;
                 echo->delay = sEchoDelay;
-                sSfxHandles[newHandle].flags |= 0x20;
+                sSfxHandles[newHandle].flags |= SFX_HANDLE_IS_ECHO;
             } else {
                 echo->soundId = -1;
             }
@@ -2155,9 +2155,9 @@ void Sfx_RunScript(s16 handle) {
         script->wait = (pc[1] << 8) + pc[2];
         pc += 3;
         switch (op - 0x80) {
-        case 2:
+        case SFX_SCRIPT_OP_WAIT - 0x80:
             break;
-        case 3:
+        case SFX_SCRIPT_OP_PLAY_CHILD - 0x80:
             n = (pc[0] << 8) + pc[1];
             pc += 2;
             if (n == sfx->soundId) {
@@ -2187,7 +2187,7 @@ void Sfx_RunScript(s16 handle) {
             sSfxHandles[n].pitch = sfx->pitch;
             sSfxHandles[n].fxMix = sfx->fxMix;
             break;
-        case 4:
+        case SFX_SCRIPT_OP_LOOP - 0x80:
             loopCount = &script->loopCount;
             if (*loopCount == 1) {
                 *loopCount = 0;
@@ -2204,33 +2204,33 @@ void Sfx_RunScript(s16 handle) {
                 pc = pc + (s16) ((pc[1] << 8) + pc[2]) - 3;
             }
             break;
-        case 5:
+        case SFX_SCRIPT_OP_JUMP - 0x80:
             pc = pc + (s16) ((pc[0] << 8) + pc[1]) - 3;
             break;
-        case 8:
+        case SFX_SCRIPT_OP_SET_VIBRATO - 0x80:
             script->vibratoShape = pc[0];
             script->vibratoRate = pc[1];
             script->vibratoDepth = pc[2];
             pc += 3;
             break;
-        case 9:
+        case SFX_SCRIPT_OP_SET_VIBRATO_SCALE - 0x80:
             n = (pc[0] << 8) + pc[1];
             pc += 2;
             script->vibratoScale = n / 100.0f;
             break;
-        case 0x10:
+        case SFX_SCRIPT_OP_SET_VOLUME - 0x80:
             script->volume = *pc++;
             break;
-        case 0x11:
+        case SFX_SCRIPT_OP_ADD_VOLUME - 0x80:
             script->volume += (s8) *pc++;
             break;
-        case 0x18:
+        case SFX_SCRIPT_OP_SET_PAN - 0x80:
             script->pan = *pc++;
             break;
-        case 0x19:
+        case SFX_SCRIPT_OP_ADD_PAN - 0x80:
             script->pan += (s8) *pc++;
             break;
-        case 0x1A:
+        case SFX_SCRIPT_OP_PAN_SWEEP - 0x80:
             op = *pc++;
             if (op & 1) {
                 script->flags |= 8;
@@ -2241,15 +2241,15 @@ void Sfx_RunScript(s16 handle) {
             pc += 2;
             script->panSweepValue = script->panSweepFrames * script->pan / 127;
             break;
-        case 0x20:
+        case SFX_SCRIPT_OP_SET_PITCH - 0x80:
             script->pitch = (pc[0] << 8) + pc[1];
             pc += 2;
             break;
-        case 0x21:
+        case SFX_SCRIPT_OP_ADD_PITCH - 0x80:
             script->pitch += (s16) ((pc[0] << 8) + pc[1]);
             pc += 2;
             break;
-        case 0x22:
+        case SFX_SCRIPT_OP_VIBRATO - 0x80:
             op = *pc++;
             if (op != 0) {
                 script->vibratoPhase = 0;
@@ -2262,14 +2262,14 @@ void Sfx_RunScript(s16 handle) {
                 script->flags &= ~2;
             }
             break;
-        case 0x23:
+        case SFX_SCRIPT_OP_PITCH_SWEEP - 0x80:
             script->sweepOn = pc[0];
             script->sweepCents = (pc[1] << 8) + pc[2];
             script->sweepFrames = (pc[3] << 8) + pc[4];
             script->sweepTime = 0;
             pc += 5;
             break;
-        case 0x24:
+        case SFX_SCRIPT_OP_PITCH_ENVELOPE - 0x80:
             script->envStart = script->envPc = sSfxScriptBank->envelopes + ((u16 *) sSfxScriptBank->envelopes)[pc[0]];
             script->envDelay = (pc[1] << 8) + pc[2];
             script->envBase = (pc[3] << 8) + pc[4];
@@ -2278,21 +2278,21 @@ void Sfx_RunScript(s16 handle) {
             script->flags |= 0x20;
             pc += 5;
             break;
-        case 0x25:
+        case SFX_SCRIPT_OP_PITCH_ENVELOPE_SCALE - 0x80:
             n = (pc[0] << 8) + pc[1];
             pc += 2;
             script->envScale = n / 100.0f;
             break;
-        case 0x26:
+        case SFX_SCRIPT_OP_PITCH_ENVELOPE_OFF - 0x80:
             script->flags &= ~0x20;
             break;
-        case 0x28:
+        case SFX_SCRIPT_OP_SET_FXMIX - 0x80:
             sfx->fxMix = *pc++;
-            sfx->flags |= 8;
+            sfx->flags |= SFX_HANDLE_FXMIX_DIRTY;
             break;
-        case 0:
+        case SFX_SCRIPT_OP_END_ALL - 0x80:
             script->flags |= 0x100;
-        case 1:
+        case SFX_SCRIPT_OP_END - 0x80:
             script->flags |= 0x200;
             script->scriptId = -1;
             script->wait = 1;
@@ -2320,13 +2320,13 @@ void Sfx_RunScript(s16 handle) {
             if (sfx->state != 1) {
                 continue;
             }
-            if (sfx->flags & 0x1000) {
-                sfx->flags &= ~0x1000;
+            if (sfx->flags & SFX_HANDLE_START_PENDING) {
+                sfx->flags &= ~SFX_HANDLE_START_PENDING;
                 sfx->state = sfx->playerState;
             } else if (sfx->sndpId >= 0) {
                 alSndpSetSound(sSndPlayer, sfx->sndpId);
                 alSndpStop(sSndPlayer);
-                sfx->flags |= 0x2000;
+                sfx->flags |= SFX_HANDLE_KILL;
             }
             sfx->scriptRole = 0;
             Sfx_StopScript(n);
@@ -2335,7 +2335,7 @@ void Sfx_RunScript(s16 handle) {
         if (sfx->sndpId >= 0) {
             alSndpSetSound(sSndPlayer, sfx->sndpId);
             alSndpStop(sSndPlayer);
-            sfx->flags |= 0x2000;
+            sfx->flags |= SFX_HANDLE_KILL;
         }
         sfx->scriptRole = 0;
     }
@@ -2371,7 +2371,7 @@ void Sfx_ScriptUpdatePitch(SfxHandle *sfx, SfxScript *script) {
     cents = 0.0f;
     if (script->flags & 2) {
         switch (script->vibratoShape) {
-        case 1:
+        case VIBRATO_SINE:
             script->vibratoTime += 2;
             if (script->vibratoTime >= script->vibratoPeriod) {
                 script->vibratoTime = 0;
@@ -2380,7 +2380,7 @@ void Sfx_ScriptUpdatePitch(SfxHandle *sfx, SfxScript *script) {
                 cents = __sinf(t * 6.2831853) * script->vibratoCents * script->vibratoScale;
             }
             break;
-        case 2:
+        case VIBRATO_TRIANGLE:
             d = script->vibratoPeriod / 4;
             if (script->vibratoTime >= d) {
                 script->vibratoPhase++;
@@ -2405,7 +2405,7 @@ void Sfx_ScriptUpdatePitch(SfxHandle *sfx, SfxScript *script) {
             cents = script->vibratoCents * t * script->vibratoScale;
             script->vibratoTime += 2;
             break;
-        case 3:
+        case VIBRATO_SAW:
             if (script->vibratoTime >= script->vibratoPeriod) {
                 script->vibratoTime = 0;
             }
@@ -2414,7 +2414,7 @@ void Sfx_ScriptUpdatePitch(SfxHandle *sfx, SfxScript *script) {
             cents = script->vibratoCents * (t / half) * script->vibratoScale;
             script->vibratoTime += 2;
             break;
-        case 4:
+        case VIBRATO_SQUARE:
             if (script->vibratoTime >= script->vibratoPeriod) {
                 script->vibratoTime = 0;
                 script->vibratoPhase = ~script->vibratoPhase;
@@ -2426,7 +2426,7 @@ void Sfx_ScriptUpdatePitch(SfxHandle *sfx, SfxScript *script) {
             }
             script->vibratoTime += 2;
             break;
-        case 5:
+        case VIBRATO_RANDOM:
             if (script->vibratoTime >= script->vibratoPeriod / 2 || script->randomValue == -200.0f) {
                 script->vibratoTime = 0;
                 script->randomValue = (f32) (100 - guRandom() % 200) / 100.0f;
@@ -2481,7 +2481,7 @@ void Sfx_ScriptUpdatePitch(SfxHandle *sfx, SfxScript *script) {
     d = cents;
     if (sfx->scriptPitch != (s16) d) {
         sfx->scriptPitch = d;
-        sfx->flags |= 1;
+        sfx->flags |= SFX_HANDLE_PITCH_DIRTY;
     }
 }
 
@@ -2509,7 +2509,7 @@ void Sfx_ScriptUpdatePan(SfxHandle *sfx, SfxScript *script) {
     }
     if (sfx->scriptPan != script->pan) {
         sfx->scriptPan = script->pan;
-        sfx->flags |= 4;
+        sfx->flags |= SFX_HANDLE_PAN_DIRTY;
     }
 }
 
@@ -2520,7 +2520,7 @@ void Sfx_ScriptUpdateVolume(SfxHandle *sfx, SfxScript *script) {
     vol = Audio_ExpandVolume(script->volume);
     if (vol != sfx->baseVolume) {
         sfx->baseVolume = vol;
-        sfx->flags |= 2;
+        sfx->flags |= SFX_HANDLE_VOLUME_DIRTY;
     }
 }
 
@@ -2620,7 +2620,7 @@ s16 Sfx_Play(s16 soundId) {
         return -1;
     }
     Sfx_GetParams(soundId, &params);
-    if (sSfxTable->type == 0x5431 || sSfxTable->type == 0x5432 || sSfxTable->type == 0x5433) {
+    if (sSfxTable->type == SFX_TABLE_T1 || sSfxTable->type == SFX_TABLE_T2 || sSfxTable->type == SFX_TABLE_T3) {
         handle = Sfx_AllocHandle(&params, 0);
         if (handle < 0) {
             return -1;
@@ -2629,7 +2629,7 @@ s16 Sfx_Play(s16 soundId) {
         handle = params.priority & 0xF;
     }
     sfx = &sSfxHandles[handle];
-    if (sfx->state == 1 && !(sfx->flags & 0x1000)) {
+    if (sfx->state == 1 && !(sfx->flags & SFX_HANDLE_START_PENDING)) {
         Sfx_Kill(handle);
     } else {
         sfx->flags = 0;
@@ -2661,7 +2661,7 @@ s16 Sfx_Play(s16 soundId) {
     } else {
         sfx->scriptRole = 2;
     }
-    sfx->flags = sfx->flags | 0x1000 | params.flags;
+    sfx->flags = sfx->flags | SFX_HANDLE_START_PENDING | params.flags;
     return handle;
 }
 
@@ -2674,7 +2674,7 @@ void Sfx_Kill(s16 handle) {
     if (sfx->sndpId >= 0) {
         alSndpSetSound(sSndPlayer, sfx->sndpId);
         alSndpStop(sSndPlayer);
-        sfx->flags = 0x2000;
+        sfx->flags = SFX_HANDLE_KILL;
         if (sfx->scriptRole == 2) {
             script = &sSfxScripts[handle];
             while (script->childCount > 0) {
@@ -2687,13 +2687,13 @@ void Sfx_Kill(s16 handle) {
                 if (sfx->state != 1) {
                     continue;
                 }
-                if (sfx->flags & 0x1000) {
-                    sfx->flags &= ~0x1000;
+                if (sfx->flags & SFX_HANDLE_START_PENDING) {
+                    sfx->flags &= ~SFX_HANDLE_START_PENDING;
                     sfx->state = sfx->playerState;
                 } else if (sfx->sndpId >= 0) {
                     alSndpSetSound(sSndPlayer, sfx->sndpId);
                     alSndpStop(sSndPlayer);
-                    sfx->flags |= 0x2000;
+                    sfx->flags |= SFX_HANDLE_KILL;
                 }
                 sfx->scriptRole = 0;
                 Sfx_StopScript(child);
@@ -2780,7 +2780,7 @@ s32 Sfx_GetHandleState(s16 handle) {
     if (sSfxPaused != 0 && sfx->state != 0) {
         return 0x100;
     }
-    if (sfx->flags & 0x1000) {
+    if (sfx->flags & SFX_HANDLE_START_PENDING) {
         return 0x200;
     }
     return sfx->state;
@@ -2804,13 +2804,13 @@ void Sfx_StopAll(void) {
         if (sfx->state != 1) {
             continue;
         }
-        if (sfx->flags & 0x1000) {
-            sfx->flags &= ~0x1000;
+        if (sfx->flags & SFX_HANDLE_START_PENDING) {
+            sfx->flags &= ~SFX_HANDLE_START_PENDING;
             sfx->state = sfx->playerState;
         } else if (sfx->sndpId >= 0) {
             alSndpSetSound(sSndPlayer, sfx->sndpId);
             alSndpStop(sSndPlayer);
-            sfx->flags |= 0x2000;
+            sfx->flags |= SFX_HANDLE_KILL;
         }
         if (sSfxScriptBank != NULL) {
             Sfx_StopScript(i);
@@ -2827,14 +2827,14 @@ void Sfx_Stop(s16 handle) {
 
     sfx = &sSfxHandles[handle];
     if (sfx->state == 1) {
-        if (sfx->flags & 0x1000) {
-            sfx->flags &= ~0x1000;
+        if (sfx->flags & SFX_HANDLE_START_PENDING) {
+            sfx->flags &= ~SFX_HANDLE_START_PENDING;
             sfx->state = sfx->playerState;
         } else {
             if (sfx->sndpId >= 0) {
                 alSndpSetSound(sSndPlayer, sfx->sndpId);
                 alSndpStop(sSndPlayer);
-                sfx->flags |= 0x2000;
+                sfx->flags |= SFX_HANDLE_KILL;
             }
             if (sfx->scriptRole == 2) {
                 script = &sSfxScripts[handle];
@@ -2848,13 +2848,13 @@ void Sfx_Stop(s16 handle) {
                     if (sfx->state != 1) {
                         continue;
                     }
-                    if (sfx->flags & 0x1000) {
-                        sfx->flags &= ~0x1000;
+                    if (sfx->flags & SFX_HANDLE_START_PENDING) {
+                        sfx->flags &= ~SFX_HANDLE_START_PENDING;
                         sfx->state = sfx->playerState;
                     } else if (sfx->sndpId >= 0) {
                         alSndpSetSound(sSndPlayer, sfx->sndpId);
                         alSndpStop(sSndPlayer);
-                        sfx->flags |= 0x2000;
+                        sfx->flags |= SFX_HANDLE_KILL;
                     }
                     sfx->scriptRole = 0;
                     Sfx_StopScript(child);
@@ -2888,7 +2888,7 @@ void Sfx_Pause(void) {
             if (sfx->state != 1) {
                 continue;
             }
-            if (sfx->flags & 0x40) {
+            if (sfx->flags & SFX_HANDLE_STOP_ON_PAUSE) {
                 Sfx_Stop(i);
             } else if (sfx->sndpId >= 0) {
                 alSndpSetSound(sSndPlayer, sfx->sndpId);
@@ -2908,7 +2908,7 @@ void Sfx_Resume(s16 fadeInFrames) {
             if (sfx->state != 1) {
                 continue;
             }
-            sfx->flags |= 2;
+            sfx->flags |= SFX_HANDLE_VOLUME_DIRTY;
         }
         sSfxPaused = 0;
         if (fadeInFrames != 0 && !(0.0f < sSfxFadeStep)) {
@@ -3001,8 +3001,8 @@ void Sfx_SetDistanceVolume(s16 handle, s8 vol) {
     s16 child;
 
     sfx = &sSfxHandles[handle];
-    if (!(sfx->flags & 0x1000)) {
-        sfx->flags |= 2;
+    if (!(sfx->flags & SFX_HANDLE_START_PENDING)) {
+        sfx->flags |= SFX_HANDLE_VOLUME_DIRTY;
         if (sfx->scriptRole == 2) {
             script = &sSfxScripts[handle];
             i = script->childCount;
@@ -3011,7 +3011,7 @@ void Sfx_SetDistanceVolume(s16 handle, s8 vol) {
                 child = script->children[i];
                 if (sSfxScripts[child].parent == handle) {
                     sSfxHandles[child].distanceVolume = vol;
-                    sSfxHandles[child].flags |= 2;
+                    sSfxHandles[child].flags |= SFX_HANDLE_VOLUME_DIRTY;
                 }
             }
         }
@@ -3029,8 +3029,8 @@ void Sfx_SetPitchRatio(s16 handle, f32 ratio) {
         return;
     }
     sfx = &sSfxHandles[handle];
-    if (!(sfx->flags & 0x1000)) {
-        sfx->flags |= 1;
+    if (!(sfx->flags & SFX_HANDLE_START_PENDING)) {
+        sfx->flags |= SFX_HANDLE_PITCH_DIRTY;
         if (sfx->scriptRole == 2) {
             script = &sSfxScripts[handle];
             i = script->childCount;
@@ -3039,7 +3039,7 @@ void Sfx_SetPitchRatio(s16 handle, f32 ratio) {
                 child = script->children[i];
                 if (sSfxScripts[child].parent == handle) {
                     sSfxHandles[child].pitchRatio = ratio;
-                    sSfxHandles[child].flags |= 1;
+                    sSfxHandles[child].flags |= SFX_HANDLE_PITCH_DIRTY;
                 }
             }
         }
@@ -3061,8 +3061,8 @@ void Sfx_SetVolume(s16 handle, s8 vol) {
 
     sfx = &sSfxHandles[handle];
     if (sfx->state == 1) {
-        if (!(sfx->flags & 0x1000)) {
-            sfx->flags |= 2;
+        if (!(sfx->flags & SFX_HANDLE_START_PENDING)) {
+            sfx->flags |= SFX_HANDLE_VOLUME_DIRTY;
             if (sfx->scriptRole == 2) {
                 Sfx_SetChildrenVolume(handle, vol);
             }
@@ -3079,8 +3079,8 @@ void Sfx_SetPan(s16 handle, u8 pan) {
         if (pan >= 0x80) {
             pan = 0x7F;
         }
-        if (!(sfx->flags & 0x1000)) {
-            sfx->flags |= 4;
+        if (!(sfx->flags & SFX_HANDLE_START_PENDING)) {
+            sfx->flags |= SFX_HANDLE_PAN_DIRTY;
             if (sfx->scriptRole == 2) {
                 Sfx_SetChildrenPan(handle, pan);
             }
@@ -3097,8 +3097,8 @@ void Sfx_SetPitch(s16 handle, s16 pitch) {
         if (pitch > 0x4B0) {
             pitch = 0x4B0;
         }
-        if (!(sfx->flags & 0x1000)) {
-            sfx->flags |= 1;
+        if (!(sfx->flags & SFX_HANDLE_START_PENDING)) {
+            sfx->flags |= SFX_HANDLE_PITCH_DIRTY;
             if (sfx->scriptRole == 2) {
                 Sfx_SetChildrenPitch(handle, pitch);
             }
@@ -3111,12 +3111,12 @@ void Sfx_SetFxMix(s16 handle, s8 fxMix) {
     SfxHandle *sfx;
 
     sfx = &sSfxHandles[handle];
-    if (sfx->state == 1 && !(sfx->flags & 0x10)) {
+    if (sfx->state == 1 && !(sfx->flags & SFX_HANDLE_FXMIX_LOCKED)) {
         if (fxMix < 0) {
             fxMix = 0;
         }
-        if (!(sfx->flags & 0x1000)) {
-            sfx->flags |= 8;
+        if (!(sfx->flags & SFX_HANDLE_START_PENDING)) {
+            sfx->flags |= SFX_HANDLE_FXMIX_DIRTY;
             if (sfx->scriptRole == 2) {
                 Sfx_SetChildrenFxMix(handle, fxMix);
             }
@@ -3143,8 +3143,8 @@ void Sfx_SetDefaultVolume(s8 vol) {
         if (sfx->state != 1) {
             continue;
         }
-        if (!(sfx->flags & 0x1000) && sfx->volume != sSfxDefaultVolume) {
-            sfx->flags |= 2;
+        if (!(sfx->flags & SFX_HANDLE_START_PENDING) && sfx->volume != sSfxDefaultVolume) {
+            sfx->flags |= SFX_HANDLE_VOLUME_DIRTY;
         }
         sfx->volume = sSfxDefaultVolume;
     }
@@ -3162,8 +3162,8 @@ void Sfx_SetDefaultPan(u8 pan) {
         if (sfx->state != 1) {
             continue;
         }
-        if (!(sfx->flags & 0x1000) && sfx->pan != pan) {
-            sfx->flags |= 4;
+        if (!(sfx->flags & SFX_HANDLE_START_PENDING) && sfx->pan != pan) {
+            sfx->flags |= SFX_HANDLE_PAN_DIRTY;
         }
         sfx->pan = pan;
     }
@@ -3182,8 +3182,8 @@ void Sfx_SetDefaultPitch(s16 pitch) {
         if (sfx->state != 1) {
             continue;
         }
-        if (!(sfx->flags & 0x1000) && pitch != sfx->pitch) {
-            sfx->flags |= 1;
+        if (!(sfx->flags & SFX_HANDLE_START_PENDING) && pitch != sfx->pitch) {
+            sfx->flags |= SFX_HANDLE_PITCH_DIRTY;
         }
         sfx->pitch = pitch;
     }
@@ -3202,11 +3202,11 @@ void Sfx_SetDefaultFxMix(s8 fxMix) {
         if (sfx->state != 1) {
             continue;
         }
-        if (sfx->flags & 0x10) {
+        if (sfx->flags & SFX_HANDLE_FXMIX_LOCKED) {
             continue;
         }
-        if (!(sfx->flags & 0x1000) && sfx->fxMix != (u8) fxMix) {
-            sfx->flags |= 8;
+        if (!(sfx->flags & SFX_HANDLE_START_PENDING) && sfx->fxMix != (u8) fxMix) {
+            sfx->flags |= SFX_HANDLE_FXMIX_DIRTY;
         }
         sfx->fxMix = fxMix;
     }
@@ -3258,6 +3258,6 @@ s32 Sfx_HasRetriggerDelay(s16 soundId) {
         return -1;
     }
     Sfx_GetParams(soundId, &params);
-    ret = (params.flags & 0x80) ? 1 : 0;
+    ret = (params.flags & SFX_PARAM_RETRIGGER_DELAY) ? 1 : 0;
     return ret;
 }

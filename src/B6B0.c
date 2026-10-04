@@ -11,7 +11,7 @@ void Gfx_DrawImageStripsCI4(StripImage *img, void *base);
 
 void ObjTask_TurnTo(Obj *obj, ObjTaskTurnTo *task);
 /* The sprite command handlers. */
-void (*sObjTaskHandlers[12])(Obj *, ObjTask *) = {
+void (*sObjTaskHandlers[OBJ_TASK_COUNT + 1])(Obj *, ObjTask *) = {
     (void (*)(Obj *, ObjTask *)) ObjTask_Wobble,
     (void (*)(Obj *, ObjTask *)) ObjTask_TurnTo,
     (void (*)(Obj *, ObjTask *)) ObjTask_Push,
@@ -30,7 +30,7 @@ void ObjTask_Wobble(Obj *obj, ObjTask *task) {
     Vec3 *rot;
     f32 wave;
 
-    if (obj->flags & 0x20010) {
+    if (obj->flags & (OBJ_FLAG_FACE_HEADING | OBJ_FLAG_STEER_HEADING)) {
         rot = &obj->heading;
     } else {
         rot = &obj->rot;
@@ -111,7 +111,7 @@ void ObjTask_SplineSpeed(Obj *obj, ObjTask *task) {
     f32 vals[4];
     f32 times[4];
 
-    task->value += 2.0f;
+    task->value += TIME_STEP;
     if (task->timer < task->value) {
         task->timer = -1.0f;
         return;
@@ -149,7 +149,7 @@ void ObjTask_SplineDepth(Obj *obj, ObjTask *task) {
     f32 vals[4];
     f32 times[4];
 
-    task->value += 2.0f;
+    task->value += TIME_STEP;
     if (task->timer < task->value) {
         task->timer = -1.0f;
         return;
@@ -168,7 +168,7 @@ void ObjTask_SpawnBurst(s32 obj, ObjTaskSpawnBurst *task) {
     s32 tmpl;
     s8 repeats;
 
-    task->timer -= 2.0f;
+    task->timer -= TIME_STEP;
     if ((task->timer <= 0.0f) && (tmpl = task->cursor, task->cursor = tmpl + 0x38, memcpy(&gSpawnTemplate, tmpl, 0x38), Entity_QueueSpawn(obj, obj + 0x70, 0, 0, (s32) task->flags), task->left -= 1, task->timer = task->interval, (task->left <= 0))) {
         repeats = task->repeats;
         if (repeats != -1) {
@@ -187,7 +187,7 @@ void ObjTask_SpawnBurst(s32 obj, ObjTaskSpawnBurst *task) {
 void ObjTask_BlendAnimation(s32 obj, ObjTaskAnim *task) {
     f32 remaining;
 
-    task->timer -= 2.0f;
+    task->timer -= TIME_STEP;
     remaining = task->timer;
     if (remaining < 0.0f) {
         task->timer = -1.0f;
@@ -233,7 +233,7 @@ void ObjTask_RampAlpha(Obj *obj, ObjTask *task) {
 
 
 void ObjTask_SetAnimation(Obj *obj, ObjTaskAnim *task) {
-    if (obj->anim.anim == -1) {
+    if (obj->anim.anim == ANIM_NONE) {
         obj->anim.frame = task->timer;
         obj->anim.endFrame = 0.0f;
         obj->anim.speed = task->speed;
@@ -246,7 +246,7 @@ void ObjTask_UpdateAll(Obj *obj) {
     s16 i;
     ObjTask *task = obj->tasks.slot;
 
-    for (i = 0; i < 11; i++, task++) {
+    for (i = 0; i < OBJ_TASK_COUNT; i++, task++) {
         if (task->timer >= 0.0f) {
             sObjTaskHandlers[i](obj, task);
         }
@@ -256,7 +256,7 @@ void ObjTask_UpdateAll(Obj *obj) {
 void ObjTask_ClearAll(obj) Obj *obj; {
     s16 i;
 
-    for (i = 0; i < 11; i++) {
+    for (i = 0; i < OBJ_TASK_COUNT; i++) {
         obj->tasks.slot[i].timer = -1.0f;
     }
 }
@@ -265,7 +265,7 @@ void Gfx_DrawBlinkingRect(s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b, u8 a) {
     if ((gGfx.disp->frameCount & 0xF) < 13) {
     gDPPipeSync(gGfx.disp->gfxHead++);
     Gfx_SetPrimColor(r, g, b, a);
-    Gfx_SetRenderMode(3, 2);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
     gDPFillRectangle(gGfx.disp->gfxHead++, x, y, x + w, y + h);
     gDPPipeSync(gGfx.disp->gfxHead++);
     }
@@ -274,13 +274,13 @@ void Gfx_DrawBlinkingRect(s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b, u8 a) {
 void Gfx_DrawRect(s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b, u8 a) {
     gDPPipeSync(gGfx.disp->gfxHead++);
     Gfx_SetPrimColor(r, g, b, a);
-    Gfx_SetRenderMode(3, 2);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
     gDPFillRectangle(gGfx.disp->gfxHead++, x, y, x + w, y + h);
     gDPPipeSync(gGfx.disp->gfxHead++);
 }
 
 void Gfx_SetupSpriteMode(u8 combiner) {
-    Gfx_SetRenderMode(4, combiner);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_ZB_XLU, combiner);
     gSPLightColor(gGfx.disp->gfxHead++, LIGHT_1, 0x7F7F7F00);
     gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0xFFFFFF00);
 }
@@ -338,7 +338,7 @@ void Gfx_DrawImageStripsCI4(StripImage *img, void *base) {
 
 void Gfx_DrawImageCI4(void *img, void *base) {
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32)base + 0x80000000);
-    Gfx_SetRenderMode(3, 4);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_DECALRGBA);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     Gfx_DrawImageStripsCI4(img, base);
@@ -346,7 +346,7 @@ void Gfx_DrawImageCI4(void *img, void *base) {
 
 void Gfx_DrawImageCI4Blend(void *img, void *base) {
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32)base + 0x80000000);
-    Gfx_SetRenderMode(3, 9);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIM_TIMES_TEXEL);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     Gfx_DrawImageStripsCI4(img, base);
@@ -360,7 +360,7 @@ void Gfx_DrawImageCI8(StripImage *img, void *base) {
     s16 y1;
 
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32)base + 0x80000000);
-    Gfx_SetRenderMode(3, 4);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_DECALRGBA);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPLoadTLUT_pal256(gGfx.disp->gfxHead++, img->palette);
