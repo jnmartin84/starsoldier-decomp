@@ -435,6 +435,34 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
   - A u8 local used in int arithmetic or an equality test takes a temporary slot; s32 does
     not (func_8001F000). `if (*p == 0) ...; c = *p;` with `u8 c` gives `andi c, load, 0xFF`
     and the switch compares c directly (func_8001D180).
+- Worker u (round 6):
+  - New instrument: uopt's own colouring trace. Stock uopt (the IDO global optimiser) has
+    `-zdbug:5` (the live-range table: priority, forbidden colours, interference, live blocks)
+    and `-zdbug:6` (the colouring order), but the recompiled binary aborts printing floats.
+    work/agent_u/uopttrace/uopt_trace is the same recompiled uopt relinked with worker s's
+    observation C library (host ecvt/fcvt); its output is byte-identical to the stock uopt
+    (MEASURED). Wrapper work/agent_u/u_uopt.sh FILE.c FUNC. Colours: 1 $v0, 2 $v1, 3-6
+    $a0-$a3, 7-12 $t0-$t5, 13 $ra; floats from 24 = $f0.
+  - `(b & 0xFF)` on a byte load: the code generator emits an `and`, the assembler deletes it
+    and renames the load to the `and`'s destination, so each masked byte uses one hidden
+    temporary; on a one-term first statement the mask is what moves the first byte off the
+    target's register (func_80053904, func_80053748, func_8000FAF4: one statement per term,
+    every byte masked).
+  - In a leaf function uopt colours live ranges in order of first mention, each taking the
+    lowest free colour, so statement order picks the registers (func_8001DC60; the Top Gear
+    Rally law, confirmed here).
+  - In a non-leaf function ranges are coloured highest priority first; interference is by
+    shared uopt blocks; call arguments close $a0/$a1 to ranges live in the call's block; a
+    parameter keeps its arrival register while it is free.
+  - `(u8)(x * 2)` uses one hidden temporary; `(x & 0xFF) * 2` leaves a visible `move`.
+    `code = lo; code += t[i];` puts lo first in the add; both orders of `lo + t[i]` put the
+    table value first (func_8001DC60).
+  - An absolute-value `?:` takes its own named-local slot; a call nested in a call argument
+    adds an 8-byte temporary area; an expression written twice and live across a call becomes
+    a compiler temporary just below the named locals; `f32 d[3]` stays in memory where
+    `Vec3 d` goes to registers (func_800244D8).
+  - Straight-line code is cut into uopt blocks every 20 local-variable reads; each gbi macro's
+    `_g` costs 2 (func_80028680; the Top Gear Rally law, confirmed here).
 - Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
   limit no game function prints uopt's "procedure not optimized" warning; forcing
   `-Olimit 50` does, and changes the code completely (func_8000ABD8).
