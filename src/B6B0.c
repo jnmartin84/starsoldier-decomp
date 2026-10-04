@@ -48,7 +48,6 @@ extern f64 D_80082428;
 extern f64 D_80082430;
 extern f64 D_80082438;
 extern f64 D_80082440;
-s32 func_80047338(s32, s32, s32, s32, s32);
 s32 memcpy(s32 *, s32, s32);
 extern s32 D_800A9470;
 s32 func_80024324(s32, s8, f32, struct S_B6B0_2 *);

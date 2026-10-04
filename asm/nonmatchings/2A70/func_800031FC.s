@@ -2,7 +2,7 @@ glabel func_800031FC
     /* 3DFC 800031FC 27BDFFE8 */  addiu      $sp, $sp, -0x18
     /* 3E00 80003200 AFBF0014 */  sw         $ra, 0x14($sp)
     /* 3E04 80003204 3C048009 */  lui        $a0, %hi(D_800888F0)
-    /* 3E08 80003208 0C016688 */  jal        func_80059A20
+    /* 3E08 80003208 0C016688 */  jal        alCSPGetState
     /* 3E0C 8000320C 8C8488F0 */   lw        $a0, %lo(D_800888F0)($a0)
     /* 3E10 80003210 24010001 */  addiu      $at, $zero, 0x1
     /* 3E14 80003214 14410003 */  bne        $v0, $at, .L80003224

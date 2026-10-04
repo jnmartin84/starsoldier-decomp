@@ -1,3 +1,6 @@
-/* Temporary aliases: libultra names given while a worker owned the calling file; replace the
-   old names in the callers at the end of the round. */
-func_80059A20 = alCSPGetState;
+
+/* Asset ROM segment bounds the code names twice: 0x7BC030 is the end of the segment that
+   starts at 0x7B5A30 and the start of the one that ends at 0x7BDDE0 (func_80017EA4 passes
+   both; with one symbol IDO keeps the address in a saved register). Placeholder name until
+   the asset region is split into segments. */
+D_7BC030_end = 0x7BC030;

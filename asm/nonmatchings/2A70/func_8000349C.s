@@ -12,7 +12,7 @@ glabel func_8000349C
     /* 40C4 800034C4 3C048009 */  lui        $a0, %hi(D_800888F0)
     /* 40C8 800034C8 57010014 */  bnel       $t8, $at, .L8000351C
     /* 40CC 800034CC 8FBF0014 */   lw        $ra, 0x14($sp)
-    /* 40D0 800034D0 0C016688 */  jal        func_80059A20
+    /* 40D0 800034D0 0C016688 */  jal        alCSPGetState
     /* 40D4 800034D4 8C8488F0 */   lw        $a0, %lo(D_800888F0)($a0)
     /* 40D8 800034D8 3C038009 */  lui        $v1, %hi(D_8008890C)
     /* 40DC 800034DC 24010001 */  addiu      $at, $zero, 0x1
