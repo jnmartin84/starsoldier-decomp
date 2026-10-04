@@ -313,6 +313,7 @@ SECTIONS
         main_DATA_START = .;
         build/src/1050.o(.data);
         build/src/1850.o(.data);
+        build/asm/data/data_6FE10.data.o(.data);
         build/src/2A70.o(.data);
         build/src/A640.o(.data);
         build/src/B230.o(.data);
@@ -323,7 +324,7 @@ SECTIONS
         build/src/F440.o(.data);
         build/src/10110.o(.data);
         build/src/10B20.o(.data);
-        build/asm/data/data_6FE10.data.o(.data);
+        build/asm/data/data_700A0.data.o(.data);
         build/src/18EC0.o(.data);
         build/src/1C530.o(.data);
         build/src/1CB70.o(.data);
@@ -826,6 +827,7 @@ SECTIONS
         main_BSS_START = .;
         build/src/1050.o(.bss);
         build/src/1850.o(.bss);
+        build/asm/data/bss_80087FD0.bss.o(.bss);
         build/src/2A70.o(.bss);
         build/src/A640.o(.bss);
         build/src/B230.o(.bss);
@@ -834,7 +836,7 @@ SECTIONS
         build/src/DF80.o(.bss);
         build/src/E6C0.o(.bss);
         build/src/F440.o(.bss);
-        build/asm/data/bss_80087FD0.bss.o(.bss);
+        build/asm/data/bss_80088DB0.bss.o(.bss);
         build/src/10110.o(.bss);
         build/src/10B20.o(.bss);
         build/src/18EC0.o(.bss);

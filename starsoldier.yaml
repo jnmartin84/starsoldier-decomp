@@ -310,6 +310,8 @@ segments:
       - [0x6D1F0, textbin, gspF3DLX_NoN_text]
       - [0x6E620, textbin, gspS2DEX_text]
       - [0x6FE10, data, data_6FE10]
+      - [0x6FFB0, .data, 2A70]
+      - [0x700A0, data, data_700A0]
       - [0x70E10, .data, 18EC0]
       - [0x70F80, data, data_70F80]
       - [0x78550, .data, 41380]
@@ -399,6 +401,8 @@ segments:
       - [0x88010, rodatabin, gspF3DLX_NoN_data]
       - [0x88810, rodatabin, gspS2DEX_data]
       - { type: bss, vram: 0x80087FD0, name: bss_80087FD0 }
+      - { type: .bss, vram: 0x800887F0, name: 2A70 }
+      - { type: bss, vram: 0x80088DB0, name: bss_80088DB0 }
       - { type: .bss, vram: 0x80089A50, name: 10110 }
       - { type: bss, vram: 0x80089CC0, name: bss_80089CC0 }
       - { type: .bss, vram: 0x800C17D0, name: libultra/os/seteventmesg }

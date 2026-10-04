@@ -21,32 +21,36 @@ struct S_2A70_0 {
     /* 0x03C */ char pad3C[0x7C4];
 };
 struct S_D_8006F3B4 {
-    /* 0x000 */ s32 unk0;                           /* inferred */
-    /* 0x004 */ s32 unk4;                           /* inferred */
-    /* 0x008 */ s32 unk8;                           /* inferred */
-    /* 0x00C */ char padC[0x10];                    /* maybe part of unk8[5]s32 */
-    /* 0x01C */ u8 unk1C;                           /* inferred */
-    /* 0x01D */ char pad1D[3];                      /* maybe part of unk1C[4]s32 */
-    /* 0x020 */ s32 unk20;                          /* inferred */
-    /* 0x024 */ char pad24[0x7DC];                  /* maybe part of unk20[0x1F8]s32 */
-};                                                  /* size = 0x800 */
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ s32 unk4;
+    /* 0x008 */ s32 unk8;
+    /* 0x00C */ s32 unkC;
+    /* 0x010 */ void *unk10;
+    /* 0x014 */ ALHeap *unk14;
+    /* 0x018 */ s32 unk18;
+    /* 0x01C */ u8 unk1C;
+    /* 0x020 */ s32 unk20;
+};                                                  /* size = 0x24 */
 struct S_D_8006F3D8 {
-    /* 0x000 */ u16 unk0;                           /* inferred */
-    /* 0x002 */ char pad2[2];
-    /* 0x004 */ s32 unk4;                           /* inferred */
-    /* 0x008 */ s32 unk8;                           /* inferred */
-    /* 0x00C */ s32 unkC;                           /* inferred */
-    /* 0x010 */ s32 unk10;
+    /* 0x000 */ u16 unk0;
+    /* 0x004 */ s32 unk4;
+    /* 0x008 */ s32 unk8;
+    /* 0x00C */ s32 unkC;
+    /* 0x010 */ s32 unk10;                          /* D_8006F3E8 */
     /* 0x014 */ s32 unk14;
     /* 0x018 */ s32 unk18;
     /* 0x01C */ s32 unk1C;
-    /* 0x020 */ char pad20[0x7E0];
-};                                                  /* size = 0x800 */
+};                                                  /* size = 0x20 */
 struct S_D_8006F3F8 {
-    /* 0x000 */ s32 unk0;                           /* inferred */
-    /* 0x004 */ s32 unk4;                           /* inferred */
-    /* 0x008 */ char pad8[0x7F8];                   /* maybe part of unk4[0x1FF]s32 */
-};                                                  /* size = 0x800 */
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ s32 unk4;
+    /* 0x008 */ u8 unk8;
+    /* 0x009 */ u8 unk9;
+    /* 0x00C */ ALHeap *unkC;
+    /* 0x010 */ void *unk10;
+    /* 0x014 */ void *unk14;
+    /* 0x018 */ void *unk18;
+};                                                  /* size = 0x1C (an ALSeqpConfig) */
 /* A sequence entry of the table D_800888FC points to (ROM offset and size). */
 struct S_2A70_5 {
     /* 0x000 */ s32 unk0;
@@ -200,11 +204,6 @@ struct S_2A70_3 {
     /* 0x01C */ u32 unk1C;
     /* 0x020 */ u32 unk20;
 };
-extern struct S_D_80088D44 *D_80088D44;
-extern struct S_D_80088D90 *D_80088D90;
-extern s16 D_8006F494;
-extern u8 D_800888E8;
-extern ALSound *D_80088D38; /* an array of ALSound (func_80005138), or a bank file (func_80005070) */
 /* An entry of the array D_80088900 points to (0x10 bytes). */
 struct S_D_80088900 {
     /* 0x000 */ u8 unk0;
@@ -214,13 +213,6 @@ struct S_D_80088900 {
     /* 0x008 */ s32 unk8;
     /* 0x00C */ u8 *unkC;
 };                                                  /* size = 0x10 */
-extern struct S_D_80088900 *D_80088900;
-extern ALBankFile *D_800888EC;
-extern u8 *D_800888F4;
-extern ALCSeq *D_800888F8;
-extern s32 D_80088904;
-extern s32 D_80088DA0;
-extern u8 D_8006F498;
 /* A node of the free list D_80088920 heads (0x14 bytes; 52 of them at D_80088928): the state
  * func_80003680 sets up and func_80003CB8 steps. +0xC holds bytes, a float or an int by kind. */
 struct S_D_80088928 {
@@ -245,11 +237,6 @@ struct S_D_80088928 {
         s32 i;
     } unk10;
 };                                                  /* size = 0x14 */
-extern struct S_D_80088928 D_80088928[];
-extern OSMesg D_80088800[];
-extern u8 *D_800888E0;
-extern s32 D_800888E4;
-extern s32 D_8006F428[];
 s32 func_80002550(void);
 void func_80002AC4(void);
 void func_800069A4(void);
@@ -257,9 +244,6 @@ s32 func_80005138(struct S_2A70_3 *arg0);
 f32 __sinf(f32);
 void func_800075B0(struct S_D_80088D44 *arg0, struct S_D_80088D6C *arg1);
 s32 func_80004C28(void);
-extern struct S_D_80088D48 *D_80088D48;
-extern s8 D_80088D9E;
-extern struct S_D_80088D68 *D_80088D68;
 struct S_2A70_4 *func_8000562C(s16 arg0, struct S_2A70_2 *arg1);
 void func_80008850(s16 arg0);
 void func_80008284(s16 arg0);
@@ -268,7 +252,6 @@ void func_80006DA0(s16 arg0);
 void func_800067A8(s16 arg0, s8 arg1);
 void func_80005F7C(s16 arg0);
 s16 func_80005A88(struct S_2A70_2 *arg0, s32 arg1);
-extern struct S_D_80088D6C *D_80088D6C;
 void func_80007CC4(s16 arg0, s8 arg1);
 void func_80007D98(s16 arg0, u8 arg1);
 void func_80009308(s16 arg0, s8 arg1);
@@ -277,71 +260,15 @@ void func_80007E5C(s16 arg0, s16 arg1);
 void func_80007F30(s16 arg0, s8 arg1);
 void func_80009444(s16 arg0, s16 arg1);
 void func_800094F0(s16 arg0, s8 arg1);
-extern ALHeap D_800887F0;
-extern f32 D_80088914;
-extern s16 D_8008891A;
-extern s32 D_80088D50;
-extern s32 D_8006F41C;
-extern struct S_D_80088D70 *D_80088D70;
 extern f32 D_800821E8;
 s16 func_80008054(s16 arg0);
 void func_80008CD8(s16 arg0, s16 arg1, f32 arg2);
 extern OSIoMesg D_800AA0C8;
-extern OSMesgQueue D_800888C8;
-extern f32 D_80088D58;
-extern s32 D_8006F3B0;
-extern s32 D_8006F414;
-extern s32 D_8006F418;
-extern s32 D_8006F420;
-extern struct S_D_8006F3B4 D_8006F3B4;
-extern struct S_D_8006F3D8 D_8006F3D8;
-extern struct S_D_8006F3F8 D_8006F3F8;
-extern ALCSPlayer *D_800888F0;
-extern s32 D_8006F470;
-extern s32 D_8006F474;
-extern s32 D_8006F478;
-extern s32 D_8006F47C;
-extern s32 D_8006F480;
-extern s32 D_80088908;
-extern s32 D_8008890C;
-extern struct S_D_800888FC *D_800888FC;
-extern s16 D_80088918;
 s16 func_80001EB0(s8 arg0);
-extern s16 D_8008891C;
-extern s16 D_8008891E;
-extern f32 D_80088910;
 extern f32 D_80082114;
-extern s32 *D_80088920;
 void func_8000871C(void);
-extern ALSndPlayer *D_80088D3C;
-extern s32 D_8006F484;
-extern s32 D_8006F488;
-extern s32 D_8006F48C;
-extern s32 D_8006F490;
-extern s16 D_80088D86;
-extern f32 D_80088D88;
-extern f32 D_80088D8C;
-extern f32 D_80088D74;
-extern f32 D_80088D78;
-extern f32 D_80088D7C;
-extern f32 D_80088D80;
-extern s16 D_80088D84;
-extern s32 D_80088D4C;
-extern struct S_D_80088D40 *D_80088D40;
 void func_80005474(void);
-extern f32 D_80088D54;
-extern s16 D_80088D5C;
-extern s16 D_80088D5E;
-extern s8 D_80088D62;
-extern u8 D_80088D63;
-extern s16 D_80088D60;
-extern u8 D_80088D64;
 void func_80006748(void);
-extern f32 D_80088D94;
-extern f32 D_80088D98;
-extern s8 D_80088D9C;
-extern s8 D_80088D9D;
-extern s8 D_80088D65;
 void func_80001EEC(s16 *arg0, s16 arg1);
 void func_800021AC(struct S_2A70_0 *arg0);
 void func_80002250(struct S_2A70_0 *arg0);
@@ -373,6 +300,87 @@ s16 func_80009910(void);
 s8 func_8000991C(void);
 void func_80009928(s8 arg0, s8 arg1, s8 arg2, s8 arg3);
 void func_800099A0(s8 arg0);
+
+ALMicroTime func_80003680(void **oscState, f32 *initVal, u8 oscType, u8 oscRate, u8 oscDepth, u8 oscDelay);
+ALMicroTime func_80003CB8(void *oscState, f32 *updateVal);
+/* The unit's .bss (0x800887F0-0x80088DB0, in this order; func_80002AC4's static D_80088DA0 closes it). */
+ALHeap D_800887F0;
+OSMesg D_80088800[50];
+OSMesgQueue D_800888C8;
+u8 *D_800888E0;
+s32 D_800888E4;
+u8 D_800888E8;
+ALBankFile *D_800888EC;
+ALCSPlayer *D_800888F0;
+u8 *D_800888F4;
+ALCSeq *D_800888F8;
+struct S_D_800888FC *D_800888FC;
+struct S_D_80088900 *D_80088900;
+s32 D_80088904;
+s32 D_80088908;
+s32 D_8008890C;
+f32 D_80088910;
+f32 D_80088914;
+s16 D_80088918;
+s16 D_8008891A;
+s16 D_8008891C;
+s16 D_8008891E;
+s32 *D_80088920;
+struct S_D_80088928 D_80088928[52];
+ALSound *D_80088D38; /* an array of ALSound (func_80005138), or a bank file (func_80005070) */
+ALSndPlayer *D_80088D3C;
+struct S_D_80088D40 *D_80088D40;
+struct S_D_80088D44 *D_80088D44;
+struct S_D_80088D48 *D_80088D48;
+s32 D_80088D4C;
+s32 D_80088D50;
+f32 D_80088D54;
+f32 D_80088D58;
+s16 D_80088D5C;
+s16 D_80088D5E;
+s16 D_80088D60;
+s8 D_80088D62;
+u8 D_80088D63;
+u8 D_80088D64;
+s8 D_80088D65;
+struct S_D_80088D68 *D_80088D68;
+struct S_D_80088D6C *D_80088D6C;
+struct S_D_80088D70 *D_80088D70;
+f32 D_80088D74;
+f32 D_80088D78;
+f32 D_80088D7C;
+f32 D_80088D80;
+s16 D_80088D84;
+s16 D_80088D86;
+f32 D_80088D88;
+f32 D_80088D8C;
+struct S_D_80088D90 *D_80088D90;
+f32 D_80088D94;
+f32 D_80088D98;
+s8 D_80088D9C;
+s8 D_80088D9D;
+s8 D_80088D9E;
+/* The unit's .data (0x8006F3B0-0x8006F4A0, in this order; func_80005A88's static D_8006F498 = 1 closes it). */
+s32 D_8006F3B0 = 0x7D00;
+struct S_D_8006F3B4 D_8006F3B4 = { 0x1A, 0x1A, 0x200, 0, NULL, &D_800887F0, 0, 0, 0 };
+struct S_D_8006F3D8 D_8006F3D8 = { 0x28, 0xA00, 2, 0x1000, 0, 0, 0, 0 };
+struct S_D_8006F3F8 D_8006F3F8 = { 0x12, 0x80, 0x10, 0, &D_800887F0, func_80003680, func_80003CB8, func_80004BC0 };
+s32 D_8006F414 = 2;
+s32 D_8006F418 = 0xB;
+s32 D_8006F41C = 0xD;
+s32 D_8006F420 = 0x100;
+ALHeap *D_8006F424 = &D_800887F0; /* with D_8006F41C and D_8006F420 the ALSndpConfig func_80004C28 passes */
+s32 D_8006F428[18] = { 2, 0x1900, 0, 0x1680, 0x3C28, -0x3AE0, 0x3AE0, 0, 0, 0xF5C, 0x500, 0xB40, 0x3FFF, -0x3FFF, 0x4A3C, 0, 0, 0x1333 };
+s32 D_8006F470 = 0;
+s32 D_8006F474 = 0;
+s32 D_8006F478 = 0;
+s32 D_8006F47C = 0;
+s32 D_8006F480 = 0;
+s32 D_8006F484 = 0;
+s32 D_8006F488 = 0;
+s32 D_8006F48C = 0;
+s32 D_8006F490 = 0;
+s16 D_8006F494 = 0xD;
 
 void func_80001E70(u32 arg0, void *arg1, u32 arg2) {
     func_800534D4((void *) arg0, arg1, arg2, 0, &D_800AA0C8, &D_800888C8, 1);
@@ -693,7 +701,77 @@ s32 func_80002A60(u32 arg0) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_80002AC4.s")
+void func_80002AC4(void) {
+    s32 size;
+    struct S_D_80088900 *e;
+    s32 off;
+    struct S_2A70_5 *s;
+    s32 rom;
+    u8 *tbl;
+    u8 bank;
+    static s32 D_80088DA0;
+
+    bank = 0;
+    if (D_800888FC->unk0 == 0x5332) {
+        e = &D_80088900[D_80088918];
+        rom = e->unk4;
+        tbl = e->unkC;
+        size = e->unk8;
+        bank = e->unk0;
+        if (rom != D_80088904) {
+            if (D_8008890C & 0x100) {
+                off = size - D_80088DA0;
+                if (D_80088DA0 > 0x4000) {
+                    size = 0x4000;
+                } else {
+                    size = D_80088DA0;
+                }
+                func_80001E70(rom + off, (u8 *) D_800888EC + off, size);
+                D_80088DA0 -= size;
+                if (D_80088DA0 != 0) {
+                    return;
+                }
+                D_8008890C &= ~0x100;
+            } else {
+                if (size > 0x4000) {
+                    func_80001E70(rom, D_800888EC, 0x4000);
+                    D_8008890C |= 0x100;
+                    D_80088DA0 = size - 0x4000;
+                    return;
+                }
+                func_80001E70(rom, D_800888EC, size);
+            }
+            alBnkfNew(D_800888EC, tbl);
+            D_80088904 = rom;
+        }
+    }
+    if (D_800888FC->unk0 == 0x5331 || D_800888FC->unk0 == 0x5332) {
+        s = &D_800888FC->unk4[D_80088918];
+        size = s->unk4;
+        if (size & 1) {
+            size++;
+        }
+        func_80001E70(s->unk0, D_800888F4, size);
+    } else {
+        rom = D_8006F470;
+        size = D_8006F474 - rom;
+        if (size & 1) {
+            size++;
+        }
+        func_80001E70(rom, D_800888F4, size);
+    }
+    alCSPSetBank(D_800888F0, D_800888EC->bankArray[bank]);
+    alCSeqNew(D_800888F8, D_800888F4);
+    alCSPSetSeq(D_800888F0, D_800888F8);
+    alCSPSetVol(D_800888F0, D_8008891E * D_8008891C / 32767);
+    if (D_8008890C & 2) {
+        D_8008890C &= ~1;
+        return;
+    }
+    alCSPPlay(D_800888F0);
+    D_8008890C = 0;
+    D_80088908 = 1;
+}
 
 void func_80002D98(void) {
     s16 vol;
@@ -1395,7 +1473,85 @@ ALSound *func_800059B8(ALBankFile *arg0, s16 arg1) {
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_80005A88.s")
+s16 func_80005A88(struct S_2A70_2 *arg0, s32 arg1) {
+    struct S_D_80088D44 *p;
+    s32 j;
+    s32 h;
+    s16 keys[16];
+    s16 vals[16];
+    u8 pri;
+    static u8 D_8006F498 = 1;
+
+    pri = (arg0->unk13 >> 4) & 0xF;
+    h = arg0->unk13 & 0xF;
+    if (D_8006F418 == 0) {
+        h = 0;
+    }
+    if (h != 0 || D_8006F414 < 2) {
+        if (D_8006F418 < h) {
+            return -1;
+        }
+        if (D_8006F414 != 0) {
+            h = D_8006F414 + h - 1;
+        }
+        p = &D_80088D44[h];
+        if (p->unkC == 1 && pri < p->unk26) {
+            return -1;
+        }
+        return h;
+    }
+    for (h = 0; h < D_8006F414; h++) {
+        p = &D_80088D44[h];
+        if (p->unkC != 1) {
+            break;
+        }
+        keys[h] = p->unk27;
+        vals[h] = h;
+    }
+    if (h == D_8006F414) {
+        func_80005E28(keys, vals, 0, D_8006F414 - 1);
+        for (j = 0; j < D_8006F414; j++) {
+            h = vals[j];
+            p = &D_80088D44[h];
+            if (pri >= p->unk26) {
+                break;
+            }
+        }
+        if (j == D_8006F414) {
+            return -1;
+        }
+        pri = 0xFF;
+    }
+    if (arg1 == 0) {
+        p->unk27 = D_8006F498++;
+        if (D_8006F498 == 0) {
+            if (pri == 0xFF) {
+                p->unk27 = D_8006F414;
+                for (j = D_8006F414 - 1; j >= 0; j--) {
+                    if (h != vals[j]) {
+                        D_80088D44[vals[j]].unk27 = j;
+                    }
+                }
+            } else {
+                pri = 0;
+                for (j = 0; j < D_8006F414; j++) {
+                    p = &D_80088D44[j];
+                    if (p->unkC == 1) {
+                        keys[pri] = p->unk27;
+                        vals[pri] = j;
+                        pri++;
+                    }
+                }
+                func_80005E28(keys, vals, 0, pri - 1);
+                D_80088D44[h].unk27 = pri;
+                for (j = pri - 1; j >= 0; j--) {
+                    D_80088D44[vals[j]].unk27 = j;
+                }
+            }
+        }
+    }
+    return h;
+}
 
 void func_80005E28(s16 *keys, s16 *vals, s16 lo, s16 hi) {
     s32 i;
