@@ -107,7 +107,30 @@ void func_8001C564(void) {
                            G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001C72C.s")
+void func_8001C72C(s16 x, s16 y, char *str) {
+    s16 xstart = x;
+    s16 cy = y;
+    s16 idx;
+
+    while (*str != '\0') {
+        if (*str == '\n') {
+            x = xstart;
+            cy += D_8009E4B0.unk6;
+            y = cy;
+            str++;
+        } else {
+            idx = *str++ - ' ';
+            if (idx >= 0x41 && idx < 0x5B) {
+                y++;
+            }
+            gSPTextureRectangle(D_8009F670.unk4->unk8++, x << 2, y << 2, (x + D_8009E4B0.unk4 - 1) << 2,
+                                (y + D_8009E4B0.unk6 - 1) << 2, G_TX_RENDERTILE, ((idx % 9) * 7) << 5,
+                                ((idx / 9) * 8) << 5, 1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
+            x += D_8009E4B0.unk4;
+            y = cy;
+        }
+    }
+}
 
 void func_8001CA24(void) {
     func_8001C4C4(1.0f);

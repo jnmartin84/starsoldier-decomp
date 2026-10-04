@@ -135,7 +135,6 @@ struct S_D_800A3580 {
 };
 extern struct S_D_800A3580 D_800A3580;
 s32 func_80027388(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
-void func_8001C72C(s16, s16, char *);
 void func_8001CBEC(s16, s16, char *, s32);
 extern u8 D_800ABC19;
 extern char *D_80077874[];
@@ -447,7 +446,25 @@ void func_80027AF8(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_80027C00.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_80027E20.s")
+void func_80027E20(struct S_26A20_7 *arg0) {
+    s16 x0;
+    s16 x1;
+    s16 y0;
+    s16 y1;
+
+    x0 = arg0->unkC;
+    y0 = arg0->unkE;
+    x1 = arg0->unkC + arg0->unk10;
+    y1 = arg0->unkE + arg0->unk12;
+    func_800207A8(0xFF, D_800ABC28.unk4, D_800ABC28.unk4, 0xFF);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    func_80020808(2, 2);
+    gDPFillRectangle(D_8009F670.unk4->unk8++, x0, y0, x1, y0 + 2);
+    gDPFillRectangle(D_8009F670.unk4->unk8++, x0, y1 - 2, x1, y1);
+    gDPFillRectangle(D_8009F670.unk4->unk8++, x0, y0, x0 + 2, y1);
+    gDPFillRectangle(D_8009F670.unk4->unk8++, x1 - 2, y0, x1, y1);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+}
 
 
 void func_80027FC4(void) {

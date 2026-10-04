@@ -247,7 +247,76 @@ void func_8000FF20(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/10B20/func_8000FF54.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/10B20/func_8000FFFC.s")
+void func_8000FFFC(void) {
+    struct S_10B20_5 *p;
+    f32 angle;
+    s16 i;
+    s16 j;
+    Vtx *base;
+    Vtx *v;
+    f32 m[4][4];
+    Vec3 tmp;
+    s16 count;
+    s16 n;
+    struct S_D_8009F674 *ds;
+
+    angle = func_800406E8(0, 360);
+    v = base = &D_80089CC0.unkC[D_8009F670.unk4->unkE35F * 0x180];
+    count = 0;
+    p = D_8008B66C;
+    for (i = 0; i < 0x60; i++, p++) {
+        if (p->unk1C < 0) {
+            continue;
+        }
+        func_80055FE0(m);
+        func_80022560(m, p->unk0.x, p->unk0.y, p->unk0.z);
+        func_800228C4(m, angle);
+        func_80022630(m, p->unk18, p->unk18, p->unk18);
+        for (j = 0; j < 4; j++) {
+            func_800565D0(m, &D_8006F7C0[j], &tmp);
+            v->v.ob[0] = tmp.x;
+            v->v.ob[1] = tmp.y;
+            v->v.ob[2] = tmp.z;
+            v->v.cn[0] = p->unk20;
+            v->v.cn[1] = p->unk21;
+            v->v.cn[2] = p->unk22;
+            v->v.cn[3] = p->unk1C;
+            v++;
+            count++;
+        }
+    }
+    if (count != 0) {
+        ds = D_8009F670.unk4;
+        func_80056670(ds->unkE060, &ds->unkA020[ds->unkE35C]);
+        ds = D_8009F670.unk4;
+        gSPMatrix(ds->unk8++, OS_K0_TO_PHYSICAL((ds = D_8009F670.unk4, &ds->unkA020[ds->unkE35C])), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        ds = D_8009F670.unk4;
+        ds->unkE35C++;
+        ds = D_8009F670.unk4;
+        gSPClearGeometryMode(ds->unk8++, G_LIGHTING | G_CULL_BOTH);
+        func_80020808(3, 1);
+        n = count;
+        for (i = 0; i < count; i += 4) {
+            if (!(i & 0x1F)) {
+                if (n > 32) {
+                    j = 32;
+                } else {
+                    j = n;
+                }
+                ds = D_8009F670.unk4;
+                gSPVertex(ds->unk8++, OS_K0_TO_PHYSICAL(&base[i]), j, 0);
+                n -= j;
+            }
+            j = i - i / 32 * 32;
+            ds = D_8009F670.unk4;
+            gSP2Triangles(ds->unk8++, j, j + 1, j + 2, 0, j + 1, j, j + 3, 0);
+            ds = D_8009F670.unk4;
+            gSP2Triangles(ds->unk8++, j + 2, j + 3, j, 0, j + 2, j + 1, j + 3, 0);
+        }
+        ds = D_8009F670.unk4;
+        gSPSetGeometryMode(ds->unk8++, G_LIGHTING | G_CULL_BACK);
+    }
+}
 
 void func_80010418(Vec3 *arg0, Vec3 *arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 arg6, u8 arg7) {
     struct S_10B20_5 *p;

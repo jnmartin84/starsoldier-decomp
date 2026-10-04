@@ -68,7 +68,9 @@ struct S_D_8009F670 {
 /* (12 bytes; D_800A9CA0 holds rows of five) */
 struct S_23060_7 {
     /* 0x0 */ u32 unk0;
-    /* 0x4 */ char pad4[0x8];
+    /* 0x4 */ s16 unk4;
+    /* 0x6 */ u8 unk6;
+    /* 0x7 */ u8 unk7[5];
 };
 /* An animation track (src/23060.c func_80023EA4): start frame, length, key count and the
  * offset of its keys in the model file. */
@@ -145,7 +147,9 @@ struct S_D_800899D0 {
 };
 /* The name entry state: three letters at 0x7. */
 struct S_D_800A0554 {
-    /* 0x0 */ char pad0[0x7];
+    /* 0x0 */ u32 unk0;
+    /* 0x4 */ s16 unk4;
+    /* 0x6 */ s8 unk6;
     /* 0x7 */ s8 unk7[3];
     /* 0xA */ s8 unkA;
     /* 0xB */ s8 unkB;
@@ -226,6 +230,8 @@ void func_800234C8(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
 extern s16 D_8009F860;
 extern struct S_D_8009F670 D_8009F670;
 extern struct S_23060_7 D_800A9CA0[];
+extern struct S_23060_7 D_800A9DD0[];
+extern u8 D_800756A0[];
 extern u8 D_800A0550;
 void func_80023BB0(struct S_23060_0 *arg0, s16 arg1, u8 arg2);
 void func_80023DBC(struct S_23060_0 *arg0, f32 arg1);
@@ -361,7 +367,40 @@ void func_800228C4(f32 arg0[4][4], f32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_800229C0.s")
+void func_800229C0(f32 dst[4][4], f32 src[4][4]) {
+    f32 det;
+    f32 a02, a12, a22;
+    f32 a00, a10, a20;
+    f32 a01, a11, a21;
+    f32 p[6];
+
+    det = 0.0f;
+    a02 = src[0][2];
+    a12 = src[1][2];
+    a22 = src[2][2];
+    a00 = src[0][0];
+    a10 = src[1][0];
+    a20 = src[2][0];
+    a01 = src[0][1];
+    a11 = src[1][1];
+    a21 = src[2][1];
+    p[5] = a00 * a11;
+    p[4] = a10 * a21;
+    p[3] = a20 * a01;
+    p[2] = a00 * a21;
+    p[1] = a10 * a01;
+    p[0] = a20 * a11;
+    det = (p[5] * a22 + p[4] * a02 + p[3] * a12) - (p[0] * a02 + (p[1] * a22 + p[2] * a12));
+    dst[0][0] = (a11 * a22 - a21 * a12) / det;
+    dst[1][0] = (a20 * a12 - a10 * a22) / det;
+    dst[2][0] = (p[4] - p[0]) / det;
+    dst[0][1] = (a21 * a02 - a01 * a22) / det;
+    dst[1][1] = (a00 * a22 - a20 * a02) / det;
+    dst[2][1] = (p[3] - p[2]) / det;
+    dst[0][2] = (a01 * a12 - a11 * a02) / det;
+    dst[1][2] = (a10 * a02 - a00 * a12) / det;
+    dst[2][2] = (p[5] - p[1]) / det;
+}
 
 void func_80022B50(struct S_23060_0 *arg0, s32 arg1) {
     u8 *src;
@@ -971,7 +1010,50 @@ s8 func_80024D90(u32 arg0) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80024E00.s")
+s32 func_80024E00(void) {
+    struct S_D_800A0554 *e = &D_800A0554;
+    s8 *rank = &D_800A055E;
+    u16 buttons;
+
+    if (*rank == -1 && (D_800899D0.unk60 & 0x9000)) {
+        return 1;
+    }
+    if (e->unkB != -1) {
+        buttons = D_800899D0.unk56 | D_800899D0.unk60 | D_800899D0.unk5A;
+        if (buttons & 0x100) {
+            e->unk7[e->unkB]++;
+            if (e->unk7[e->unkB] >= 27) {
+                e->unk7[e->unkB] = 0;
+            }
+        }
+        if (buttons & 0x200) {
+            e->unk7[e->unkB]--;
+            if (e->unk7[e->unkB] < 0) {
+                e->unk7[e->unkB] = 26;
+            }
+        }
+        if (buttons & 0x300) {
+            func_80000D70(0xDC);
+        }
+        if (e->unkB > 0 && (D_800899D0.unk60 & 0x4000)) {
+            e->unkB--;
+            func_80000D70(0xDD);
+        }
+        if (D_800899D0.unk60 & 0x8000) {
+            func_80000D70(0xD9);
+            if (++e->unkB >= 3) {
+                e->unkB = -1;
+            }
+        }
+    } else if (D_800899D0.unk60 & 0x9000) {
+        func_80000D70(0xDA);
+        return 1;
+    } else if (*rank != -1 && (D_800899D0.unk60 & 0x4000)) {
+        e->unkB = 2;
+        func_80000D70(0xDD);
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80024FD8.s")
 

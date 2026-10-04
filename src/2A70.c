@@ -529,7 +529,21 @@ s32 func_8000238C(void) {
     return func_80009ECC()[3];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_800023B0.s")
+void func_800023B0(u8 arg0) {
+    s32 i;
+    struct S_D_80088D44 *p;
+
+    arg0 &= 1;
+    D_800888E8 = 0;
+    D_800888E8 |= arg0;
+    for (i = 0; i < D_8006F41C; i++) {
+        p = &D_80088D44[i];
+        if (p->unkC != 1) {
+            continue;
+        }
+        p->unk8 |= 4;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_80002450.s")
 
@@ -938,7 +952,120 @@ f32 func_80004BD8(u8 arg0) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_80004C28.s")
+s32 func_80004C28(void) {
+    struct S_D_80088D44 *p;
+    struct S_2A70_3 *hdr;
+    s32 rom;
+    s32 pad;
+    s32 n;
+    s16 saved;
+
+    D_80088D68 = NULL;
+    D_80088D48 = NULL;
+    saved = D_8006F494;
+    D_8006F494 = 0;
+    D_8006F41C = D_8006F414 + D_8006F418;
+    D_80088D3C = func_80009ED8(0x54);
+    if (D_80088D3C == NULL) {
+        return 1;
+    }
+    alSndpNew(D_80088D3C, (ALSndpConfig *) &D_8006F41C);
+    n = D_8006F41C * 0x2C;
+    D_80088D44 = func_80009ED8(n);
+    if (D_80088D44 == NULL) {
+        return 1;
+    }
+    D_80088D60 = 0;
+    D_80088D62 = 0x7F;
+    D_80088D63 = 0x40;
+    D_80088D64 = 0;
+    D_80088D5C = 0x7FFF;
+    D_80088D5E = D_80088D5C;
+    D_80088D4C = 0;
+    D_80088D50 = 0;
+    D_80088D54 = 0.0f;
+    for (n = 0; n < D_8006F41C; n++) {
+        p = &D_80088D44[n];
+        p->unkC = 0;
+        p->unk10 = 0;
+        p->unk8 = 0;
+        p->unk16 = -1;
+        p->unk26 = 0;
+        p->unk22 = D_80088D62;
+        p->unk25 = p->unk24 = D_80088D63;
+        p->unk28 = D_80088D64;
+        p->unk1A = p->unk18 = D_80088D60;
+        p->unk1C = 1.0f;
+        p->unk29 = 0;
+    }
+    if (func_8000655C() != 0) {
+        return 1;
+    }
+    if (func_80004FF8(4) != 0) {
+        return 1;
+    }
+    switch (D_80088D40->unk0) {
+    case 0x5431:
+        if (D_8006F488 == 0) {
+            return 0;
+        }
+        n = D_80088D40->unk2;
+        n = n * 8 + 4;
+        if (func_80004FF8(n) != 0) {
+            return 1;
+        }
+        n = func_80005070();
+        if (n != 0) {
+            return n - 1;
+        }
+        break;
+    case 0x5432:
+    case 0x5433:
+        n = D_80088D40->unk2;
+        n = n * 8 + 4;
+        if (func_80004FF8(n) != 0) {
+            return 1;
+        }
+        rom = D_8006F484 + n + n % 8;
+        hdr = func_80009ED8(0x24);
+        if (hdr == NULL) {
+            return 1;
+        }
+        func_80001E70(rom, hdr, 0x24);
+        hdr->unk4 = ((s32 *) &D_8006F484)[0] + hdr->unk4;
+        hdr->unkC = ((s32 *) &D_8006F484)[0] + hdr->unkC;
+        n = func_80005138(hdr);
+        if (n != 0) {
+            return n - 1;
+        }
+        if (func_80005324(hdr) != 0) {
+            return 1;
+        }
+        if (D_80088D40->unk0 == 0x5432) {
+            break;
+        }
+        n = func_8000528C(hdr);
+        if (n != 0) {
+            return n - 1;
+        }
+        D_8006F494 = saved;
+        if (func_8000660C() != 0) {
+            return 1;
+        }
+        break;
+    default:
+        if (D_8006F488 == 0) {
+            return 0;
+        }
+        n = func_80005070();
+        if (n != 0) {
+            return n - 1;
+        }
+        D_80088D40->unk2 = func_800058AC((ALBankFile *) D_80088D38);
+        break;
+    }
+    return 0;
+}
 
 s32 func_80004FF8(u32 arg0) {
     s32 rom;
@@ -983,7 +1110,47 @@ s32 func_80005070(void) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_80005138.s")
+s32 func_80005138(struct S_2A70_3 *arg0) {
+    u32 size;
+    s32 i;
+    ALSound *snd;
+    ALWaveTable *wt;
+
+    size = arg0->unk8;
+    if (size == 0) {
+        D_8006F488 = 0;
+        return 1;
+    }
+    if (size & 1) {
+        size++;
+    }
+    D_80088D38 = func_80009ED8(size);
+    if (D_80088D38 == NULL) {
+        return 2;
+    }
+    D_8006F488 = arg0->unk4;
+    func_80001E70(D_8006F488, D_80088D38, size);
+    for (i = 0; i < arg0->unk0; i++) {
+        snd = &(*(ALSound (*)[]) D_80088D38)[i];
+        if (snd->flags != 0) {
+            continue;
+        }
+        snd->flags = 1;
+        snd->envelope = (ALEnvelope *) ((u32) snd->envelope + (u32) D_80088D38);
+        wt = (ALWaveTable *) ((u32) snd->wavetable + (u32) D_80088D38);
+        snd->wavetable = wt;
+        if (wt->flags != 0) {
+            continue;
+        }
+        wt->flags = 1;
+        wt->base = (u8 *) ((u32) wt->base + arg0->unkC);
+        wt->waveInfo.adpcmWave.book = (ALADPCMBook *) ((u32) wt->waveInfo.adpcmWave.book + (u32) D_80088D38);
+        if (wt->waveInfo.adpcmWave.loop != NULL) {
+            wt->waveInfo.adpcmWave.loop = (ALADPCMloop *) ((u32) wt->waveInfo.adpcmWave.loop + (u32) D_80088D38);
+        }
+    }
+    return 0;
+}
 
 s32 func_8000528C(struct S_2A70_3 *arg0) {
     u32 size;

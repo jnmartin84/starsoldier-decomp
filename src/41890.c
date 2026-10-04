@@ -859,7 +859,38 @@ void func_80042B70(void) {
     D_800A3580.unkAC &= 0xFFBFFFFF;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/41890/func_80042BC0.s")
+void func_80042BC0(void) {
+    s8 d;
+    s8 r;
+    s16 i;
+    struct S_41890_9CA0 *p;
+
+    if (D_800A9500 < 3) {
+        d = D_800A9500;
+    } else {
+        d = D_8007D752 + 3;
+    }
+    d--;
+    r = -1;
+    p = &D_800A9CA0[d * 5];
+    for (i = 0; i < 5; i++, p++) {
+        if (p->unk0 < D_800A3580.unkA4) {
+            r = i;
+            break;
+        }
+    }
+    D_800A3580.unk15D = r;
+    if (r == -1) {
+        r = 5;
+    }
+    r--;
+    D_800A3580.unk15C = r;
+    if (r != -1) {
+        D_800A3580.unk158 = D_800A9CA0[d * 5 + r].unk0;
+    } else {
+        D_800A3580.unk158 = 0;
+    }
+}
 
 void func_80042CD0(void) {
     struct S_41890_C4E8 *p;

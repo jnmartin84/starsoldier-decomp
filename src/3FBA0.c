@@ -168,7 +168,6 @@ extern char D_80083CE4[]; /* "EXIT" */
 extern char D_80083CEC[]; /* "GOOD LUCK" */
 int sprintf(char *, const char *, ...);
 void func_80020808(u8, u8);
-void func_8001C72C(s16, s16, char *);
 void func_8001CBEC(s16, s16, char *, s32);
 #define gSPObjLoadTxtr(pkt, tptr) gDma0p(pkt, 0xC1, tptr, 23)
 #define gSPBgRectCopy(pkt, m) gDma0p(pkt, 0x02, m, 0)

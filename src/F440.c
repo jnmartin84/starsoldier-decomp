@@ -47,7 +47,6 @@ struct S_D_8009F670 {
 };
 extern struct S_D_8009E4B0 D_8009E4B0;
 extern struct S_D_8009F670 D_8009F670;
-void func_8001C72C(s16, s16, char *);
 void func_80020808(u8, u8);
 void func_8000F158(void);
 

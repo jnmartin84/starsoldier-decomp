@@ -84,7 +84,6 @@ extern char D_80086524[];
 extern u16 D_80089A48;
 int sprintf(char *, const char *, ...);
 u32 strlen(const char *);
-void func_8001C72C(s16, s16, char *);
 void func_800548C0(void);
 /* A background entry (D_80080230, 16 bytes): the ROM range of its data, its image and palette. */
 struct S_547E0_0230 {

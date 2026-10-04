@@ -34,7 +34,6 @@ extern u8 D_8007D7EE;
 extern u8 D_8007D822;
 extern s8 D_8007DAFC[];
 extern u8 D_8007DB08[];
-void func_800023B0(u8);
 /* A high score (0xC bytes): score, stage, ship flags, name. */
 struct S_445B0_2 {
     /* 0x0 */ s32 unk0;
@@ -317,7 +316,6 @@ extern void (*D_8007DB5C[])(struct S_445B0_1 *, s16, s16);
 extern char *D_80076710[];
 extern u8 D_8009F830[];
 void func_80020808(u8, u8);
-void func_8001C72C(s16, s16, char *);
 #define gSPObjLoadTxtr(pkt, tptr) gDma0p(pkt, 0xC1, tptr, 23)
 #define gSPBgRectCopy(pkt, m) gDma0p(pkt, 0x02, m, 0)
 
