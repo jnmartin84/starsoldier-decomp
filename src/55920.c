@@ -159,7 +159,6 @@ extern struct S_D_800A94B0 D_800A94B0;
 extern struct S_D_800AB920 D_800AB920;
 extern struct S_D_800ABC00 D_800ABC00;
 extern u16 D_80089A44;
-void func_80025248(void);
 void func_80055368(void *arg0);
 extern OSThread D_800AB930;
 extern s32 D_800B47B0;

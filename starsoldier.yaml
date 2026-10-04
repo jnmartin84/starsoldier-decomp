@@ -405,6 +405,8 @@ segments:
       - { type: bss, vram: 0x80088DB0, name: bss_80088DB0 }
       - { type: .bss, vram: 0x80089A50, name: 10110 }
       - { type: bss, vram: 0x80089CC0, name: bss_80089CC0 }
+      - { type: .bss, vram: 0x800A0540, name: 23060 }
+      - { type: bss, vram: 0x800A0560, name: bss_800A0560 }
       - { type: .bss, vram: 0x800C17D0, name: libultra/os/seteventmesg }
       - { type: .bss, vram: 0x800C1850, name: libultra/io/controller }
       - { type: .bss, vram: 0x800C18E0, name: libultra/io/motor }

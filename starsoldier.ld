@@ -844,6 +844,7 @@ SECTIONS
         build/src/1CB70.o(.bss);
         build/src/1D060.o(.bss);
         build/src/1FCA0.o(.bss);
+        build/asm/data/bss_80089CC0.bss.o(.bss);
         build/src/23060.o(.bss);
         build/src/26A20.o(.bss);
         build/src/29030.o(.bss);
@@ -938,7 +939,7 @@ SECTIONS
         build/src/libultra/gu/us2dex.o(.bss);
         build/src/libultra/io/contreaddata.o(.bss);
         build/src/libultra/io/contquery.o(.bss);
-        build/asm/data/bss_80089CC0.bss.o(.bss);
+        build/asm/data/bss_800A0560.bss.o(.bss);
         build/src/libultra/os/seteventmesg.o(.bss);
         build/src/libultra/io/controller.o(.bss);
         build/src/libultra/io/contsetch.o(.bss);

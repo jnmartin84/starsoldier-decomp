@@ -89,20 +89,6 @@ struct S_23060_9 {
     /* 0x2 */ char pad2[0x2];
     /* 0x4 */ f32 unk4;
 };
-/* A state block (func_80025D04 advances an angle at 0x8 and a step counter at 0x11). */
-struct S_D_800A0540 {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ u8 unk10;
-    /* 0x11 */ u8 unk11;
-    /* 0x12 */ u8 unk12;
-    /* 0x13 */ char pad13[0x1];
-    /* 0x14 */ u32 unk14;
-    /* 0x18 */ s16 unk18;
-    /* 0x1A */ s8 unk1A;
-};
 /* The stage state (src/4FFE0.c); only the fields used here. */
 struct S_D_800A94B0 {
     /* 0x00 */ char pad0[0x50];
@@ -137,7 +123,9 @@ struct S_D_800899D0 {
     /* 0x5C */ char pad5C[0x4];
     /* 0x60 */ u16 unk60;
 };
-/* The name entry state: three letters at 0x7. */
+/* A score entry (12 bytes, the rows of D_800A9CA0 have the same start): the score, the hits,
+ * the ship, three name letters at 0x7; in the results state also the rank at 0xA and the
+ * name cursor at 0xB. */
 struct S_D_800A0554 {
     /* 0x0 */ u32 unk0;
     /* 0x4 */ s16 unk4;
@@ -145,6 +133,20 @@ struct S_D_800A0554 {
     /* 0x7 */ s8 unk7[3];
     /* 0xA */ s8 unkA;
     /* 0xB */ s8 unkB;
+};
+/* The results state, the unit's only .bss object (0x20 bytes at 0x800A0540): the completion
+ * percentage, the camera angles (func_80025D04 advances the angle at 0x8), the mode, a step
+ * counter at 0x11, the stage rating, then the new score entry at 0x14 (D_800A0554, a linker
+ * alias). */
+struct S_D_800A0540 {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ u8 unk10;
+    /* 0x11 */ u8 unk11;
+    /* 0x12 */ u8 unk12;
+    /* 0x14 */ struct S_D_800A0554 unk14;
 };
 /* A float key: a time and a value. */
 struct S_23060_10 {
@@ -205,7 +207,7 @@ struct S_23060_1 {
     /* 0x00C */ char padC[0x7F4];
 };
 extern struct S_D_800A0528 D_800A0528;
-extern struct S_D_800A0540 D_800A0540;
+struct S_D_800A0540 D_800A0540;
 extern struct S_D_800899D0 D_800899D0;
 extern u16 D_80089A30;
 extern struct S_D_800A0554 D_800A0554;
@@ -1098,7 +1100,75 @@ s32 func_80024E00(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80024FD8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80025248.s")
+void func_80025248(void) {
+    s16 i;
+    s8 c;
+    s32 score;
+    struct S_D_800A0554 *e = &D_800A0540.unk14;
+    s8 *rank = &e->unkA;
+    s8 *cursor = &e->unkB;
+
+    D_800A0540.unk11 = 0;
+    if (D_800A94B0.unk50 < 3) {
+        D_800A0540.unk10 = D_800A94B0.unk50;
+    } else {
+        D_800A0540.unk10 = D_800A94B0.unk69 + 3;
+    }
+    D_800A0540.unk10--;
+    D_800A0540.unk0 = (f32) (score = D_800A3580.unk14C) / D_8007FFA4[D_800A0540.unk10] * 100.0f;
+    D_800A0540.unk14.unk0 = score;
+    D_800A0540.unk14.unk4 = D_800A3580.unk150;
+    D_800A0540.unk14.unk6 = D_800A3580.unk154;
+    *rank = func_80024D90(score);
+    *cursor = 0;
+    for (i = 0; i < 3; i++) {
+        c = D_800A9E84[i];
+        e->unk7[i] = c;
+        if (c >= 27) {
+            e->unk7[i] = 0;
+            D_800A9E84[i] = 0;
+        }
+    }
+    if (*rank == -1) {
+        *cursor = -1;
+    } else {
+        func_80000D70(0x2B9);
+    }
+    D_800A0540.unk12 = func_8003F304(D_800A3580.unk14C, D_800A3580.unk150, D_800A3580.unk154, D_800A0540.unk10);
+    D_8009F670.unk190 = func_80053904(D_7888B0, D_78DD70);
+    D_8009F670.unk198.b.imageW = 160 << 3;
+    D_8009F670.unk198.b.imageH = 120 << 3;
+    D_8009F670.unk198.b.frameW = D_8009F670.unk178 << 2;
+    D_8009F670.unk198.b.frameH = D_8009F670.unk17A << 2;
+    D_8009F670.unk198.b.imageX = 0;
+    D_8009F670.unk198.b.imageY = 0;
+    D_8009F670.unk198.b.frameX = 0;
+    D_8009F670.unk198.b.frameY = 0;
+    D_8009F670.unk198.b.imagePtr = (u64 *) 0x01000008;
+    D_8009F670.unk198.b.imageLoad = G_BGLT_LOADTILE;
+    D_8009F670.unk198.b.imageFmt = G_IM_FMT_CI;
+    D_8009F670.unk198.b.imageSiz = G_IM_SIZ_8b;
+    D_8009F670.unk198.b.imagePal = 0;
+    D_8009F670.unk198.b.imageFlip = 0;
+    func_8005BA80(&D_8009F670.unk198);
+    D_8009F670.unk1C0.tlut.type = G_OBJLT_TLUT;
+    D_8009F670.unk1C0.tlut.image = (u64 *) 0x01012C10;
+    D_8009F670.unk1C0.tlut.phead = 0x100;
+    D_8009F670.unk1C0.tlut.pnum = 0xFF;
+    D_8009F670.unk1C0.tlut.zero = 0;
+    D_8009F670.unk1C0.tlut.sid = 0;
+    D_8009F670.unk1C0.tlut.flag = 0x01012C10;
+    D_8009F670.unk1C0.tlut.mask = -1;
+    func_80040C90();
+    D_800A0540.unk4 = 45.0f;
+    D_800A0540.unk8 = 0.0f;
+    D_800A0540.unkC = 80.0f;
+    func_8001DE2C();
+    func_80021848(0.0f, 0.0f, 50.0f);
+    func_80021868(0.0f, 0.0f, 0.0f);
+    func_80021888(2, 1, 0);
+    func_80003040(0x11);
+}
 
 
 void func_800254F4(void) {
