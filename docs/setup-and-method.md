@@ -410,6 +410,19 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
     named local (func_80042BC0).
   - The register of a function's first float load can depend on code much later in it
     (func_80025E20, MEASURED by truncating scratch copies).
+- Worker r (round 5):
+  - Temporary numbering is a FIFO queue: the code generator hands out $8-$15, $24, $25 first
+    in, first out, a register going to the back of the queue at its last read (operands left
+    to right). It predicts every temporary of a full `cc -S` listing (work/agent_r/r_fifo.py).
+  - as1 forwards copies: `move v, t` into the next instruction reading v.
+  - A chain whose middle target is a stack-array element and whose value is loaded
+    (`vals[0] = vals[1] = x;`) takes a 4-byte temporary slot; `vals[1] = d = x; vals[0] = d;`
+    does not (func_8003B8A4).
+  - A float read once and used both in a float compare and as an integer-register argument
+    takes a 4-byte slot (func_8003B8A4).
+  - A u8 local used in int arithmetic or an equality test takes a temporary slot; s32 does
+    not (func_8001F000). `if (*p == 0) ...; c = *p;` with `u8 c` gives `andi c, load, 0xFF`
+    and the switch compares c directly (func_8001D180).
 - Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
   limit no game function prints uopt's "procedure not optimized" warning; forcing
   `-Olimit 50` does, and changes the code completely (func_8000ABD8).
