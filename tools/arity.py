@@ -90,11 +90,21 @@ def arity(body, depth=0):
         op, args = m.group(1), [a.strip() for a in m.group(2).split(",")] if m.group(2) else []
         regs = [[NORM.get(r, r) for r in re.findall(r"\$(\w+)", a)] for a in args]
         if op in ("jal", "jalr"):
-            # the delay slot executes before the call
+            # the delay slot executes before the call: its reads count (an argument homed with
+            # `sw $a0, home($sp)` in the delay slot, func_8001080C), then its writes
             for line2 in lines[k + 1:k + 2]:
                 m2 = re.search(r"\*/\s+(\S+)\s*(.*)$", line2)
                 if m2 and m2.group(2):
-                    r2 = [NORM.get(r, r) for r in re.findall(r"\$(\w+)", m2.group(2).split(",")[0])]
+                    a2 = [a.strip() for a in m2.group(2).split(",")]
+                    g2 = [[NORM.get(r, r) for r in re.findall(r"\$(\w+)", a)] for a in a2]
+                    if STORE.match(m2.group(1)):
+                        srcs2 = [r for rs in g2 for r in rs]
+                    else:
+                        srcs2 = [r for rs in g2[1:] for r in rs]
+                    for r in srcs2:
+                        if r in ARGS and r not in written and r not in read:
+                            read.append(r)
+                    r2 = g2[0] if g2 else []
                     if not STORE.match(m2.group(1)):
                         written.update(r2)
             # registers not yet written travel into the callee: they are arguments here if the
