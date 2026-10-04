@@ -68,22 +68,13 @@ extern u8 D_781D80[];
 
 void Password_InitKeys(void);
 void Password_Encode();
-/* An animation player (src/23060.c's S_23060_2). */
-struct S_23060_2 {
-    /* 0x00 */ struct S_23060_0 *unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-};
 struct S_D_800A3580 {
     /* 0x000 */ char pad0[0xCC];
     /* 0x0CC */ s8 unkCC;
     /* 0x0CD */ char padCD[0xF];
     /* 0x0DC */ s8 unkDC;
     /* 0x0DD */ char padDD[0x33];
-    /* 0x110 */ struct S_23060_2 unk110[3];
+    /* 0x110 */ AnimPlayer unk110[3];
 };
 struct S_D_800ABC00 {
     /* 0x0 */ char pad0[0x4];

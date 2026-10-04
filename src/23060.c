@@ -13,40 +13,6 @@ struct S_23060_3 {
     /* 0x1 */ s8 unk1;
     /* 0x2 */ s8 unk2;
 };
-/* The header at the start of a loaded model file: offsets are from the file base. */
-struct S_23060_4 {
-    /* 0x00 */ u32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ char pad6[0x2];
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ char padE[0x2];
-    /* 0x10 */ u32 unk10;
-    /* 0x14 */ char pad14[0x4];
-    /* 0x18 */ u32 unk18;
-    /* 0x1C */ char pad1C[0x2];
-    /* 0x1E */ u8 unk1E[3];
-    /* 0x21 */ u8 unk21[3];
-};
-/* An animation table entry (0xC bytes). */
-struct S_23060_5 {
-    /* 0x0 */ u16 unk0;
-    /* 0x2 */ char pad2[0x2];
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ char pad6[0x2];
-    /* 0x8 */ u32 unk8;
-};
-/* A joint (0x2C bytes): two indices, the sibling and child links, then translation,
- * rotation and scale. */
-struct S_23060_6 {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ s16 unk2;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ Vec3 unk8;
-    /* 0x14 */ Vec3 unk14;
-    /* 0x20 */ Vec3 unk20;
-};
 /* The graphics globals (src/1FCA0.c's gGfx): the camera position at 0x8 (declared
  * `f32[3]` here, as in src/10B20.c: Camera_ClipPoint's final adds need it), a 4x4 matrix at 0xC8. */
 struct S_D_8009F670 {
@@ -73,23 +39,6 @@ struct S_23060_7 {
     /* 0x6 */ u8 unk6;
     /* 0x7 */ u8 unk7[5];
 };
-/* An animation track (src/23060.c Anim_EvalPoseTrack): start frame, length, key count and the
- * offset of its keys in the model file. */
-struct S_23060_8 {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ char pad1[0x3];
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ s16 unkE;
-    /* 0x10 */ u32 unk10;
-};
-/* A key: a pose index and its duration. */
-struct S_23060_9 {
-    /* 0x0 */ s16 unk0;
-    /* 0x2 */ char pad2[0x2];
-    /* 0x4 */ f32 unk4;
-};
 /* The stage state (src/4FFE0.c); only the fields used here. */
 struct S_D_800A94B0 {
     /* 0x00 */ char pad0[0x4C];
@@ -98,24 +47,6 @@ struct S_D_800A94B0 {
     /* 0x50 */ s16 unk50;
     /* 0x52 */ char pad52[0x17];
     /* 0x69 */ s8 unk69;
-};
-/* A pose table entry (8 bytes): the offset of its keys and their count. */
-struct S_23060_11 {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ s16 unk4;
-};
-/* A joint pose (0x28 bytes): the offset of the joint path, then three vectors. */
-struct S_23060_12 {
-    /* 0x00 */ u32 unk0;
-    /* 0x04 */ Vec3 unk4;
-    /* 0x10 */ Vec3 unk10;
-    /* 0x1C */ Vec3 unk1C;
-};
-/* An animation (0xC bytes): its length, the offset of its tracks and their count. */
-struct S_23060_13 {
-    /* 0x0 */ f32 unk0;
-    /* 0x4 */ u32 unk4;
-    /* 0x8 */ s16 unk8;
 };
 /* The controller state (src/10110.c, src/41380.c): button words at 0x56, 0x5A and 0x60. */
 struct S_D_800899D0 {
@@ -151,11 +82,6 @@ struct S_D_800A0540 {
     /* 0x12 */ u8 unk12;
     /* 0x14 */ struct S_D_800A0554 unk14;
 };
-/* A float key: a time and a value. */
-struct S_23060_10 {
-    /* 0x0 */ f32 unk0;
-    /* 0x4 */ f32 unk4;
-};
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
@@ -167,37 +93,11 @@ struct S_D_8009F674 {
     /* 0xE0A0 */ char padE0A0[0x2BC];
     /* 0xE35C */ u8 unkE35C;
 };
-/* A model (0x30 bytes, Model_LoadRaw and Model_LoadCompressed allocate one). */
-struct S_23060_0 {
-    /* 0x00 */ struct S_23060_4 *unk0;
-    /* 0x04 */ struct S_23060_5 *unk4;
-    /* 0x08 */ struct S_23060_6 *unk8;
-    /* 0x0C */ struct S_23060_6 *unkC;
-    /* 0x10 */ struct S_23060_6 *unk10;
-    /* 0x14 */ struct S_23060_6 *unk14;
-    /* 0x18 */ f32 (*unk18)[4][4];
-    /* 0x1C */ u8 *unk1C;
-    /* 0x20 */ u8 *unk20;
-    /* 0x24 */ char pad24[0x4];
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ s16 unk2C;
-    /* 0x2E */ u8 unk2E;
-};
-/* An animation player: the model, the current and end frames, the speed, and two animation
- * indices. Entities embed one (0x9C in the src/483C0.c objects, 0xFC in gPlayer). */
-struct S_23060_2 {
-    /* 0x00 */ struct S_23060_0 *unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-};
 /* The player (src/41890.c); only the fields used here: three ship models' animation
  * players at 0x110 and the score fields. */
 struct S_D_800A3580 {
     /* 0x000 */ char pad0[0x110];
-    /* 0x110 */ struct S_23060_2 unk110[3];
+    /* 0x110 */ AnimPlayer unk110[3];
     /* 0x14C */ s32 unk14C;
     /* 0x150 */ s16 unk150;
     /* 0x152 */ char pad152[0x2];
@@ -225,9 +125,9 @@ extern u16 gMenuState;
 f32 Math_LerpAngle(f32 a, f32 b, f32 t);
 void *File_LoadCompressed(void *, void *);
 void *memcpy(void *, void *, u32);
-void Model_Init(struct S_23060_0 *model, s32 header);
-void Model_DrawPart(struct S_23060_0 *model, s16 part);
-void AnimPlayer_ForEachPart(struct S_23060_2 *player, void (*cb)(struct S_23060_0 *, s16));
+void Model_Init(Model *model, s32 header);
+void Model_DrawPart(Model *model, s16 part);
+void AnimPlayer_ForEachPart(AnimPlayer *player, void (*cb)(Model *, s16));
 extern struct S_D_8009F670 gGfx;
 extern Vec3 D_8009F678; /* gGfx.unk8 */
 extern struct S_23060_7 gScoreTable[];
@@ -270,11 +170,11 @@ extern char D_80082FFC[]; /* "PASSWORD %s" */
 extern char D_80083008[]; /* a Shift-JIS line */
 extern char D_80083034[]; /* "%.1f%%" */
 int sprintf(char *, const char *, ...);
-void Model_SetPose(struct S_23060_0 *model, s16 pose, u8 second);
-void Model_BlendPoses(struct S_23060_0 *model, f32 t);
-void Model_PushJointMatrix(struct S_23060_0 *model, struct S_23060_6 *joint, u8 *pushed);
-void Model_AddPoseWeighted(struct S_23060_0 *model, s16 pose, f32 weight);
-void Anim_EvalWeightTrack(struct S_23060_0 *model, struct S_23060_8 *track, f32 frame);
+void Model_SetPose(Model *model, s16 pose, u8 second);
+void Model_BlendPoses(Model *model, f32 t);
+void Model_PushJointMatrix(Model *model, Joint *joint, u8 *pushed);
+void Model_AddPoseWeighted(Model *model, s16 pose, f32 weight);
+void Anim_EvalWeightTrack(Model *model, AnimTrack *track, f32 frame);
 f32 __sinf(f32);
 f32 __cosf(f32);
 void Math_MtxFRotateX(f32 mtx[4][4], f32 angle);
@@ -283,8 +183,8 @@ void Math_MtxFRotateZ(f32 mtx[4][4], f32 angle);
 extern struct S_D_8009F674 *D_8009F674;
 extern s32 D_8009F800;
 void Math_MtxFRecordScale(f32 x, f32 y, f32 z);
-void Math_SetAxisOrder(struct S_23060_0 *triple, u8 first, u8 second, u8 third);
-void Model_Free(struct S_23060_0 *model);
+void Math_SetAxisOrder(u8 *order, u8 first, u8 second, u8 third);
+void Model_Free(Model *model);
 void Math_Vec3LerpAngles(struct S_23060_1 *out, struct S_23060_1 *a, struct S_23060_1 *b, f32 t);
 f32 Math_AngleDiffScaled(f32 a, f32 b, f32 t);
 void Math_Vec3AddScaledDiff(struct S_23060_1 *v, struct S_23060_1 *a, struct S_23060_1 *b, f32 t);
@@ -306,10 +206,10 @@ void Math_MtxFRecordScale(f32 x, f32 y, f32 z) {
 }
 
 
-void Math_SetAxisOrder(struct S_23060_0 *triple, u8 first, u8 second, u8 third) {
-    ((struct S_23060_3 *)triple)->unk0 = first;
-    ((struct S_23060_3 *)triple)->unk1 = second;
-    ((struct S_23060_3 *)triple)->unk2 = third;
+void Math_SetAxisOrder(u8 *order, u8 first, u8 second, u8 third) {
+    order[0] = first;
+    order[1] = second;
+    order[2] = third;
 }
 
 void Math_MtxFRotateOrdered(f32 mtx[4][4], Vec3 *angles, u8 *order) {
@@ -441,52 +341,52 @@ void Math_MtxFInvert3x3(f32 dst[4][4], f32 src[4][4]) {
     dst[2][2] = (p[5] - p[1]) / det;
 }
 
-void Model_Init(struct S_23060_0 *model, s32 header) {
+void Model_Init(Model *model, s32 header) {
     u8 *src;
 
-    model->unk2E = 0;
-    model->unk8 = NULL;
-    model->unkC = NULL;
-    model->unk10 = NULL;
-    model->unk14 = NULL;
-    model->unk18 = NULL;
-    model->unk1C = NULL;
-    model->unk28 = 1.01f;
+    model->mtxValid = 0;
+    model->joints = NULL;
+    model->pose0 = NULL;
+    model->pose1 = NULL;
+    model->savedPose = NULL;
+    model->partMtx = NULL;
+    model->jointFlags = NULL;
+    model->translationScale = 1.01f;
     if (header != 0) {
-        model->unk0 = (struct S_23060_4 *) (model->unk20 + ((u32) header & 0xFFFFFF));
-        model->unk4 = (struct S_23060_5 *) (model->unk20 + (model->unk0->unk0 & 0xFFFFFF));
-        model->unk18 = Heap_Alloc(model->unk0->unk4 * sizeof(f32[4][4]));
-        if (model->unk0->unkC != 0) {
-            model->unk1C = Heap_Alloc(model->unk0->unkC);
-            model->unk8 = Heap_Alloc(model->unk0->unkC * sizeof(struct S_23060_6));
-            model->unkC = Heap_Alloc(model->unk0->unkC * sizeof(struct S_23060_6));
-            model->unk10 = Heap_Alloc(model->unk0->unkC * sizeof(struct S_23060_6));
-            src = model->unk20 + (model->unk0->unk8 & 0xFFFFFF);
-            memcpy(model->unk8, src, model->unk0->unkC * sizeof(struct S_23060_6));
+        model->header = (ModelHeader *) (model->file + ((u32) header & 0xFFFFFF));
+        model->parts = (ModelPart *) (model->file + (model->header->partsOffset & 0xFFFFFF));
+        model->partMtx = Heap_Alloc(model->header->partCount * sizeof(f32[4][4]));
+        if (model->header->jointCount != 0) {
+            model->jointFlags = Heap_Alloc(model->header->jointCount);
+            model->joints = Heap_Alloc(model->header->jointCount * sizeof(Joint));
+            model->pose0 = Heap_Alloc(model->header->jointCount * sizeof(Joint));
+            model->pose1 = Heap_Alloc(model->header->jointCount * sizeof(Joint));
+            src = model->file + (model->header->jointsOffset & 0xFFFFFF);
+            memcpy(model->joints, src, model->header->jointCount * sizeof(Joint));
         }
     }
 }
 
-struct S_23060_0 *Model_LoadRaw(s32 header, void *romStart, void *romEnd) {
-    struct S_23060_0 *model;
+Model *Model_LoadRaw(s32 header, void *romStart, void *romEnd) {
+    Model *model;
 
     model = Heap_Alloc(0x30);
-    model->unk20 = File_Load(romStart, romEnd);
+    model->file = File_Load(romStart, romEnd);
     Model_Init(model, header);
     return model;
 }
 
-struct S_23060_0 *Model_LoadCompressed(s32 header, void *romStart, void *romEnd) {
-    struct S_23060_0 *model;
+Model *Model_LoadCompressed(s32 header, void *romStart, void *romEnd) {
+    Model *model;
 
     model = Heap_Alloc(0x30);
-    model->unk20 = File_LoadCompressed(romStart, romEnd);
+    model->file = File_LoadCompressed(romStart, romEnd);
     Model_Init(model, header);
     return model;
 }
 
 
-void Model_Free(struct S_23060_0 *model) {
+void Model_Free(Model *model) {
     void *matrices;
     void *flags;
     void *joints;
@@ -494,43 +394,43 @@ void Model_Free(struct S_23060_0 *model) {
     void *pose1;
     void *saved;
 
-    File_Release(model->unk20);
-    matrices = model->unk18;
+    File_Release(model->file);
+    matrices = model->partMtx;
     if (matrices != NULL) {
         Mem_FreeDeferred(matrices);
     }
-    flags = model->unk1C;
+    flags = model->jointFlags;
     if (flags != NULL) {
         Mem_FreeDeferred(flags);
     }
-    joints = model->unk8;
+    joints = model->joints;
     if (joints != NULL) {
         Mem_FreeDeferred(joints);
     }
-    pose0 = model->unkC;
+    pose0 = model->pose0;
     if (pose0 != NULL) {
         Mem_FreeDeferred(pose0);
     }
-    pose1 = model->unk10;
+    pose1 = model->pose1;
     if (pose1 != NULL) {
         Mem_FreeDeferred(pose1);
     }
-    saved = model->unk14;
+    saved = model->savedPose;
     if (saved != NULL) {
         Mem_FreeDeferred(saved);
     }
     Mem_FreeDeferred(model);
 }
 
-void Model_DrawPart(struct S_23060_0 *model, s16 part) {
+void Model_DrawPart(Model *model, s16 part) {
     f32 m[4][4];
 
-    if (model->unk4[part].unk0 & 0x8000) {
+    if (model->parts[part].flags & 0x8000) {
         Gfx_EnableFog();
     } else {
         Gfx_DisableFog();
     }
-    switch (model->unk4[part].unk0 & 0xFFFF3FFF) {
+    switch (model->parts[part].flags & 0xFFFF3FFF) {
         case 2:
             Math_MtxFIdentity(m);
             Math_MtxFInvert3x3(m, gMatrixStack[gMatrixStackTop]);
@@ -549,8 +449,8 @@ void Model_DrawPart(struct S_23060_0 *model, s16 part) {
     gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gGfx.unk4->unkE35C++;
-    gSPDisplayList(gGfx.unk4->unk8++, ((Gfx **) &model->unk4[part])[1]);
-    switch (model->unk4[part].unk0 & 0xFFFF3FFF) {
+    gSPDisplayList(gGfx.unk4->unk8++, ((Gfx **) &model->parts[part])[1]);
+    switch (model->parts[part].flags & 0xFFFF3FFF) {
         case 2:
             gMatrixStackTop--;
             break;
@@ -563,36 +463,36 @@ void Model_DrawPart(struct S_23060_0 *model, s16 part) {
     }
 }
 
-void Model_DrawPartIfShown(struct S_23060_0 *model, s16 part) {
-    if (!(model->unk4[part].unk0 & 0x4000)) {
+void Model_DrawPartIfShown(Model *model, s16 part) {
+    if (!(model->parts[part].flags & 0x4000)) {
         Model_DrawPart(model, part);
     }
 }
 
-void Model_PushJointMatrix(struct S_23060_0 *model, struct S_23060_6 *joint, u8 *pushed) {
+void Model_PushJointMatrix(Model *model, Joint *joint, u8 *pushed) {
     s16 i;
     f32 m[4][4];
 
     *pushed = 0;
     Math_MtxFIdentity(m);
     for (i = 0; i < 3; i++) {
-        switch (model->unk0->unk1E[i]) {
+        switch (model->header->transformOrder[i]) {
             case 0:
-                if (joint->unk8.x != 0.0f || joint->unk8.y != 0.0f || joint->unk8.z != 0.0f) {
+                if (joint->translation.x != 0.0f || joint->translation.y != 0.0f || joint->translation.z != 0.0f) {
                     *pushed = 1;
-                    Math_MtxFTranslate(m, joint->unk8.x, joint->unk8.y, joint->unk8.z);
+                    Math_MtxFTranslate(m, joint->translation.x, joint->translation.y, joint->translation.z);
                 }
                 break;
             case 1:
-                if (joint->unk14.x != 0.0f || joint->unk14.y != 0.0f || joint->unk14.z != 0.0f) {
+                if (joint->rotation.x != 0.0f || joint->rotation.y != 0.0f || joint->rotation.z != 0.0f) {
                     *pushed = 1;
-                    Math_MtxFRotateOrdered(m, &joint->unk14, model->unk0->unk21);
+                    Math_MtxFRotateOrdered(m, &joint->rotation, model->header->rotationOrder);
                 }
                 break;
             case 2:
-                if (joint->unk20.x != 1.0f || joint->unk20.y != 1.0f || joint->unk20.z != 1.0f) {
+                if (joint->scale.x != 1.0f || joint->scale.y != 1.0f || joint->scale.z != 1.0f) {
                     *pushed = 1;
-                    Math_MtxFScale(m, joint->unk20.x, joint->unk20.y, joint->unk20.z);
+                    Math_MtxFScale(m, joint->scale.x, joint->scale.y, joint->scale.z);
                 }
                 break;
         }
@@ -603,57 +503,57 @@ void Model_PushJointMatrix(struct S_23060_0 *model, struct S_23060_6 *joint, u8 
     }
 }
 
-void Model_WalkJoints(struct S_23060_0 *model, struct S_23060_6 *joint, void (*cb)(struct S_23060_0 *, s16)) {
+void Model_WalkJoints(Model *model, Joint *joint, void (*cb)(Model *, s16)) {
     u8 pushed;
 
     Model_PushJointMatrix(model, joint, &pushed);
-    if (joint->unk0 >= 0) {
-        switch (model->unk4[joint->unk0].unk0 & 0xFFFF3FFF) {
+    if (joint->part >= 0) {
+        switch (model->parts[joint->part].flags & 0xFFFF3FFF) {
             case 0:
             case 2:
             case 3:
             case 4:
-                cb(model, joint->unk0);
+                cb(model, joint->part);
                 break;
         }
     }
-    if (joint->unk6 != 0) {
-        Model_WalkJoints(model, &model->unk8[joint->unk2 + joint->unk6], cb);
+    if (joint->childStep != 0) {
+        Model_WalkJoints(model, &model->joints[joint->base + joint->childStep], cb);
     }
     if (pushed) {
         gMatrixStackTop--;
     }
-    if (joint->unk4 != 0) {
-        Model_WalkJoints(model, &model->unk8[joint->unk2 + joint->unk4], cb);
+    if (joint->siblingStep != 0) {
+        Model_WalkJoints(model, &model->joints[joint->base + joint->siblingStep], cb);
     }
 }
 
-s16 Model_FindRootPart(struct S_23060_2 *player) {
-    struct S_23060_0 *model;
+s16 Model_FindRootPart(AnimPlayer *player) {
+    Model *model;
     s16 i;
 
-    model = player->unk0;
-    for (i = 0; i < model->unk0->unk4; i++) {
-        if ((model->unk4[i].unk0 & 0xFFFF3FFF) == 1) {
+    model = player->model;
+    for (i = 0; i < model->header->partCount; i++) {
+        if ((model->parts[i].flags & 0xFFFF3FFF) == 1) {
             return i;
         }
     }
     return 0;
 }
 
-void AnimPlayer_ForEachPart(struct S_23060_2 *player, void (*cb)(struct S_23060_0 *, s16)) {
-    struct S_23060_0 *model;
-    struct S_23060_5 *entry;
+void AnimPlayer_ForEachPart(AnimPlayer *player, void (*cb)(Model *, s16)) {
+    Model *model;
+    ModelPart *entry;
     s16 idx;
 
-    if (player->unk10 == -1) {
-        player->unk10 = Model_FindRootPart(player);
+    if (player->rootPart == -1) {
+        player->rootPart = Model_FindRootPart(player);
     }
     gMatrixStackTop = 0;
-    idx = player->unk10;
-    model = player->unk0;
-    entry = &model->unk4[idx];
-    switch (entry->unk0 & 0xFFFF3FFF) {
+    idx = player->rootPart;
+    model = player->model;
+    entry = &model->parts[idx];
+    switch (entry->flags & 0xFFFF3FFF) {
         case 0:
         case 2:
         case 3:
@@ -661,25 +561,25 @@ void AnimPlayer_ForEachPart(struct S_23060_2 *player, void (*cb)(struct S_23060_
             cb(model, idx);
             break;
         case 1:
-            Model_WalkJoints(model, entry->unk4 + model->unk8, cb);
+            Model_WalkJoints(model, entry->joint + model->joints, cb);
             break;
     }
 }
 
-void AnimPlayer_Draw(struct S_23060_2 *player) {
-    gSPSegment(D_8009F674->unk8++, 1, (u32)player->unk0->unk20 + 0x80000000);
+void AnimPlayer_Draw(AnimPlayer *player) {
+    gSPSegment(D_8009F674->unk8++, 1, (u32)player->model->file + 0x80000000);
     AnimPlayer_ForEachPart(player, Model_DrawPartIfShown);
 }
 
-void Model_ResetJoints(struct S_23060_0 *model) {
-    struct S_23060_6 *src;
-    struct S_23060_6 *dst;
+void Model_ResetJoints(Model *model) {
+    Joint *src;
+    Joint *dst;
     s16 i;
 
-    if (model->unk0->unkC != 0) {
-        src = (struct S_23060_6 *)(model->unk20 + (model->unk0->unk8 & 0xFFFFFF));
-        dst = model->unk8;
-        for (i = 0; i < model->unk0->unkC; i++) {
+    if (model->header->jointCount != 0) {
+        src = (Joint *)(model->file + (model->header->jointsOffset & 0xFFFFFF));
+        dst = model->joints;
+        for (i = 0; i < model->header->jointCount; i++) {
             memcpy(dst++, src++, 0x2C);
         }
     }
@@ -745,11 +645,11 @@ void Math_Vec3AddScaledDiff(struct S_23060_1 *v, struct S_23060_1 *a, struct S_2
     v->unk8 += (a->unk8 - b->unk8) * t;
 }
 
-void Model_AddPoseWeighted(struct S_23060_0 *model, s16 pose, f32 weight) {
-    struct S_23060_11 *entry;
-    struct S_23060_12 *key;
-    struct S_23060_6 *base;
-    struct S_23060_6 *cur;
+void Model_AddPoseWeighted(Model *model, s16 pose, f32 weight) {
+    PoseEntry *entry;
+    JointPose *key;
+    Joint *base;
+    Joint *cur;
     s16 i;
     s16 j;
     s16 k;
@@ -758,46 +658,46 @@ void Model_AddPoseWeighted(struct S_23060_0 *model, s16 pose, f32 weight) {
     s16 cnt;
     s16 *path;
 
-    entry = &((struct S_23060_11 *) (model->unk20 + (model->unk0->unk10 & 0xFFFFFF)))[pose];
-    key = (struct S_23060_12 *) (model->unk20 + (entry->unk0 & 0xFFFFFF));
-    for (i = 0; i < entry->unk4; i++) {
-        path = (s16 *) (model->unk20 + (key->unk0 & 0xFFFFFF));
-        j = model->unk2C;
+    entry = &((PoseEntry *) (model->file + (model->header->posesOffset & 0xFFFFFF)))[pose];
+    key = (JointPose *) (model->file + (entry->keysOffset & 0xFFFFFF));
+    for (i = 0; i < entry->count; i++) {
+        path = (s16 *) (model->file + (key->pathOffset & 0xFFFFFF));
+        j = model->rootJoint;
         n = path[0];
         path += 2;
         for (k = 1; k < n; k++) {
             cnt = *path;
-            j += model->unk8[j].unk6;
+            j += model->joints[j].childStep;
             for (m = 0; m != cnt; m++) {
-                j += model->unk8[j].unk4;
+                j += model->joints[j].siblingStep;
             }
             path++;
         }
-        base = &((struct S_23060_6 *) (model->unk20 + (model->unk0->unk8 & 0xFFFFFF)))[j];
-        cur = &model->unk8[j];
-        Math_Vec3AddScaledDiff(&cur->unk8, &key->unk4, &base->unk8, weight);
-        Math_Vec3AddScaledDiff(&cur->unk14, &key->unk10, &base->unk14, weight);
-        Math_Vec3AddScaledDiff(&cur->unk20, &key->unk1C, &base->unk20, weight);
+        base = &((Joint *) (model->file + (model->header->jointsOffset & 0xFFFFFF)))[j];
+        cur = &model->joints[j];
+        Math_Vec3AddScaledDiff(&cur->translation, &key->translation, &base->translation, weight);
+        Math_Vec3AddScaledDiff(&cur->rotation, &key->rotation, &base->rotation, weight);
+        Math_Vec3AddScaledDiff(&cur->scale, &key->scale, &base->scale, weight);
         key++;
     }
 }
 
-void Model_ClearJointFlags(struct S_23060_0 *model) {
+void Model_ClearJointFlags(Model *model) {
     s16 i;
     u8 *p;
 
-    p = model->unk1C;
-    for (i = 0; i < model->unk0->unkC; i++) {
+    p = model->jointFlags;
+    for (i = 0; i < model->header->jointCount; i++) {
         *p++ = 0;
     }
 }
 
-void Model_SetPose(struct S_23060_0 *model, s16 pose, u8 second) {
-    struct S_23060_6 *base;
-    struct S_23060_6 *dst;
-    struct S_23060_11 *entry;
-    struct S_23060_12 *key;
-    struct S_23060_6 *cur;
+void Model_SetPose(Model *model, s16 pose, u8 second) {
+    Joint *base;
+    Joint *dst;
+    PoseEntry *entry;
+    JointPose *key;
+    Joint *cur;
     s16 *path;
     s16 i;
     s16 j;
@@ -806,197 +706,197 @@ void Model_SetPose(struct S_23060_0 *model, s16 pose, u8 second) {
     s16 n;
     s16 cnt;
 
-    base = (struct S_23060_6 *) (model->unk20 + (model->unk0->unk8 & 0xFFFFFF));
+    base = (Joint *) (model->file + (model->header->jointsOffset & 0xFFFFFF));
     if (second) {
-        dst = model->unk10;
+        dst = model->pose1;
     } else {
-        dst = model->unkC;
+        dst = model->pose0;
     }
-    memcpy(dst, base, model->unk0->unkC * sizeof(struct S_23060_6));
-    entry = &((struct S_23060_11 *) (model->unk20 + (model->unk0->unk10 & 0xFFFFFF)))[pose];
-    key = (struct S_23060_12 *) (model->unk20 + (entry->unk0 & 0xFFFFFF));
-    for (i = 0; i < entry->unk4; i++) {
-        path = (s16 *) (model->unk20 + (key->unk0 & 0xFFFFFF));
+    memcpy(dst, base, model->header->jointCount * sizeof(Joint));
+    entry = &((PoseEntry *) (model->file + (model->header->posesOffset & 0xFFFFFF)))[pose];
+    key = (JointPose *) (model->file + (entry->keysOffset & 0xFFFFFF));
+    for (i = 0; i < entry->count; i++) {
+        path = (s16 *) (model->file + (key->pathOffset & 0xFFFFFF));
         n = path[0];
-        j = model->unk2C;
+        j = model->rootJoint;
         path += 2;
         for (k = 1; k < n; k++) {
             cnt = *path;
-            j += base[j].unk6;
+            j += base[j].childStep;
             for (m = 0; m != cnt; m++) {
-                j += base[j].unk4;
+                j += base[j].siblingStep;
             }
             path++;
         }
-        model->unk1C[j] = 1;
+        model->jointFlags[j] = 1;
         cur = &dst[j];
-        memcpy(&cur->unk8, &key->unk4, sizeof(Vec3));
-        memcpy(&cur->unk14, &key->unk10, sizeof(Vec3));
-        memcpy(&cur->unk20, &key->unk1C, sizeof(Vec3));
+        memcpy(&cur->translation, &key->translation, sizeof(Vec3));
+        memcpy(&cur->rotation, &key->rotation, sizeof(Vec3));
+        memcpy(&cur->scale, &key->scale, sizeof(Vec3));
         key++;
     }
 }
 
-void Model_BlendPoses(struct S_23060_0 *model, f32 t) {
-    struct S_23060_6 *a;
-    struct S_23060_6 *b;
-    struct S_23060_6 *c;
+void Model_BlendPoses(Model *model, f32 t) {
+    Joint *a;
+    Joint *b;
+    Joint *c;
     u8 *flag;
     s16 i;
 
-    flag = model->unk1C;
-    a = model->unk8;
-    b = model->unkC;
-    c = model->unk10;
-    for (i = 0; i < model->unk0->unkC; i++, flag++, a++, b++, c++) {
+    flag = model->jointFlags;
+    a = model->joints;
+    b = model->pose0;
+    c = model->pose1;
+    for (i = 0; i < model->header->jointCount; i++, flag++, a++, b++, c++) {
         if (*flag != 0) {
-            Math_Vec3Lerp(&a->unk8, &b->unk8, &c->unk8, t);
-            Math_Vec3LerpAngles(&a->unk14, &b->unk14, &c->unk14, t);
-            Math_Vec3Lerp(&a->unk20, &b->unk20, &c->unk20, t);
+            Math_Vec3Lerp(&a->translation, &b->translation, &c->translation, t);
+            Math_Vec3LerpAngles(&a->rotation, &b->rotation, &c->rotation, t);
+            Math_Vec3Lerp(&a->scale, &b->scale, &c->scale, t);
         }
     }
 }
 
-void Anim_EvalPoseTrack(struct S_23060_0 *model, struct S_23060_8 *track, f32 length, f32 frame) {
+void Anim_EvalPoseTrack(Model *model, AnimTrack *track, f32 length, f32 frame) {
     s16 i;
     f32 ratio;
-    struct S_23060_9 *key = (struct S_23060_9 *)(model->unk20 + (track->unk10 & 0xFFFFFF));
+    AnimKey *key = (AnimKey *)(model->file + (track->keysOffset & 0xFFFFFF));
 
-    if (frame < track->unk4) {
+    if (frame < track->start) {
         return;
     }
-    if (track->unk4 + track->unk8 < frame) {
+    if (track->start + track->length < frame) {
         return;
     }
-    frame -= track->unk4;
-    for (i = 0; i < track->unkE; i++, key++) {
-        if (frame <= key->unk4) {
+    frame -= track->start;
+    for (i = 0; i < track->keyCount; i++, key++) {
+        if (frame <= key->duration) {
             break;
         }
-        frame -= key->unk4;
+        frame -= key->duration;
     }
-    ratio = frame / key->unk4;
+    ratio = frame / key->duration;
     Model_ClearJointFlags(model);
-    Model_SetPose(model, key[0].unk0, 0);
-    Model_SetPose(model, key[1].unk0, 1);
+    Model_SetPose(model, key[0].pose, 0);
+    Model_SetPose(model, key[1].pose, 1);
     Model_BlendPoses(model, ratio);
 }
 
-void Anim_EvalWeightTrack(struct S_23060_0 *model, struct S_23060_8 *track, f32 frame) {
-    struct S_23060_10 *keys;
-    struct S_23060_10 *key;
+void Anim_EvalWeightTrack(Model *model, AnimTrack *track, f32 frame) {
+    FloatKey *keys;
+    FloatKey *key;
     s16 i;
     f32 t0;
     f32 v0;
     f32 t1;
     f32 value;
 
-    keys = (struct S_23060_10 *) (model->unk20 + (track->unk10 & 0xFFFFFF));
-    if (frame < track->unk4) {
-        Model_AddPoseWeighted(model, track->unkC, 0.0f);
+    keys = (FloatKey *) (model->file + (track->keysOffset & 0xFFFFFF));
+    if (frame < track->start) {
+        Model_AddPoseWeighted(model, track->pose, 0.0f);
         return;
     }
-    for (i = 0; i < track->unkE; i++) {
-        if (frame <= keys[i].unk0) {
+    for (i = 0; i < track->keyCount; i++) {
+        if (frame <= keys[i].time) {
             break;
         }
     }
-    if (i >= track->unkE) {
-        Model_AddPoseWeighted(model, track->unkC, keys[track->unkE - 1].unk4);
+    if (i >= track->keyCount) {
+        Model_AddPoseWeighted(model, track->pose, keys[track->keyCount - 1].value);
         return;
     }
-    key = (struct S_23060_10 *) ((u8 *) keys + i * sizeof(struct S_23060_10));
-    t1 = key->unk0;
+    key = (FloatKey *) ((u8 *) keys + i * sizeof(FloatKey));
+    t1 = key->time;
     if (frame == t1) {
-        value = key->unk4;
+        value = key->value;
     } else {
-        t0 = key[-1].unk0;
-        v0 = key[-1].unk4;
-        value = (frame - t0) * ((key->unk4 - v0) / (t1 - t0)) + v0;
+        t0 = key[-1].time;
+        v0 = key[-1].value;
+        value = (frame - t0) * ((key->value - v0) / (t1 - t0)) + v0;
     }
-    Model_AddPoseWeighted(model, track->unkC, value);
+    Model_AddPoseWeighted(model, track->pose, value);
 }
 
-void AnimPlayer_Update(struct S_23060_2 *player) {
-    struct S_23060_13 *anim;
-    struct S_23060_8 *track;
+void AnimPlayer_Update(AnimPlayer *player) {
+    Anim *anim;
+    AnimTrack *track;
     s16 i;
 
-    if (player->unk10 == -1) {
-        player->unk10 = Model_FindRootPart(player);
+    if (player->rootPart == -1) {
+        player->rootPart = Model_FindRootPart(player);
     }
-    if (player->unk12 != -1) {
-        if (player->unk0->unk4[player->unk10].unk0 == 1) {
-            player->unk0->unk2C = player->unk0->unk4[player->unk10].unk4;
+    if (player->anim != -1) {
+        if (player->model->parts[player->rootPart].flags == 1) {
+            player->model->rootJoint = player->model->parts[player->rootPart].joint;
         }
-        Model_ResetJoints(player->unk0);
-        anim = &((struct S_23060_13 *) (player->unk0->unk20 + (player->unk0->unk0->unk18 & 0xFFFFFF)))[player->unk12];
-        track = (struct S_23060_8 *) (player->unk0->unk20 + (anim->unk4 & 0xFFFFFF));
-        player->unk4 += player->unkC;
-        if (anim->unk0 < player->unk4) {
-            player->unk4 = 0.0f;
+        Model_ResetJoints(player->model);
+        anim = &((Anim *) (player->model->file + (player->model->header->animsOffset & 0xFFFFFF)))[player->anim];
+        track = (AnimTrack *) (player->model->file + (anim->tracksOffset & 0xFFFFFF));
+        player->frame += player->speed;
+        if (anim->length < player->frame) {
+            player->frame = 0.0f;
         }
-        if (player->unk4 < 0.0f) {
-            player->unk4 = anim->unk0;
+        if (player->frame < 0.0f) {
+            player->frame = anim->length;
         }
-        for (i = 0; i < anim->unk8; i++) {
-            switch (track->unk0) {
+        for (i = 0; i < anim->trackCount; i++) {
+            switch (track->kind) {
                 case 0:
-                    Anim_EvalPoseTrack(player->unk0, track, anim->unk0, player->unk4);
+                    Anim_EvalPoseTrack(player->model, track, anim->length, player->frame);
                     break;
                 case 1:
-                    Anim_EvalWeightTrack(player->unk0, track, player->unk4);
+                    Anim_EvalWeightTrack(player->model, track, player->frame);
                     break;
             }
             track++;
         }
-        if (player->unk8 == player->unk4) {
-            player->unk12 = -1;
+        if (player->endFrame == player->frame) {
+            player->anim = -1;
         }
     }
 }
 
-void AnimPlayer_SavePose(struct S_23060_2 *player) {
-    if (player->unk0->unk14 != NULL) {
-        Mem_FreeDeferred(player->unk0->unk14);
+void AnimPlayer_SavePose(AnimPlayer *player) {
+    if (player->model->savedPose != NULL) {
+        Mem_FreeDeferred(player->model->savedPose);
     }
-    player->unk0->unk14 = Heap_Alloc(player->unk0->unk0->unkC * 0x2C);
-    memcpy(player->unk0->unk14, player->unk0->unk8, player->unk0->unk0->unkC * 0x2C);
+    player->model->savedPose = Heap_Alloc(player->model->header->jointCount * 0x2C);
+    memcpy(player->model->savedPose, player->model->joints, player->model->header->jointCount * 0x2C);
 }
 
-void AnimPlayer_BlendFromSaved(struct S_23060_2 *player, s16 anim, f32 weight) {
-    struct S_23060_6 *dst;
-    struct S_23060_6 *src;
+void AnimPlayer_BlendFromSaved(AnimPlayer *player, s16 anim, f32 weight) {
+    Joint *dst;
+    Joint *src;
     s16 i;
 
-    player->unk12 = anim;
+    player->anim = anim;
     AnimPlayer_Update(player);
-    player->unk12 = -1;
-    src = player->unk0->unk14;
-    dst = player->unk0->unk8;
-    for (i = 0; i < player->unk0->unk0->unkC; i++) {
-        Math_Vec3Lerp(&dst->unk8, &src->unk8, &dst->unk8, weight);
-        Math_Vec3LerpAngles(&dst->unk14, &src->unk14, &dst->unk14, weight);
-        Math_Vec3Lerp(&dst->unk20, &src->unk20, &dst->unk20, weight);
+    player->anim = -1;
+    src = player->model->savedPose;
+    dst = player->model->joints;
+    for (i = 0; i < player->model->header->jointCount; i++) {
+        Math_Vec3Lerp(&dst->translation, &src->translation, &dst->translation, weight);
+        Math_Vec3LerpAngles(&dst->rotation, &src->rotation, &dst->rotation, weight);
+        Math_Vec3Lerp(&dst->scale, &src->scale, &dst->scale, weight);
         src++;
         dst++;
     }
 }
 
-void Model_StorePartMatrix(struct S_23060_0 *model, s16 part) {
-    memcpy(model->unk18[part], gMatrixStack[gMatrixStackTop], 0x40);
+void Model_StorePartMatrix(Model *model, s16 part) {
+    memcpy(model->partMtx[part], gMatrixStack[gMatrixStackTop], 0x40);
 }
 
-void AnimPlayer_ComputePartMatrices(struct S_23060_2 *player) {
-    player->unk0->unk2E = 1;
+void AnimPlayer_ComputePartMatrices(AnimPlayer *player) {
+    player->model->mtxValid = 1;
     AnimPlayer_ForEachPart(player, Model_StorePartMatrix);
 }
 
-void AnimPlayer_GetPartMatrix(struct S_23060_2 *player, s16 part) {
-    if (player->unk0->unk2E == 0) {
+void AnimPlayer_GetPartMatrix(AnimPlayer *player, s16 part) {
+    if (player->model->mtxValid == 0) {
         AnimPlayer_ComputePartMatrices(player);
     }
-    memcpy(gPartMatrix, player->unk0->unk18[part], 0x40);
+    memcpy(gPartMatrix, player->model->partMtx[part], 0x40);
 }
 
 /* Clamps a world point against the view: projects pos through the matrix at gGfx.unkC8;
@@ -1129,53 +1029,53 @@ f32 Camera_SolveScreenY(Vec3 *pos, f32 screenY) {
            (gGfx.unkC8[1][1] - gGfx.unkC8[1][3] * screenY);
 }
 
-void AnimPlayer_SetTranslationScale(struct S_23060_2 *player, f32 scale) {
-    player->unk0->unk28 = scale;
+void AnimPlayer_SetTranslationScale(AnimPlayer *player, f32 scale) {
+    player->model->translationScale = scale;
 }
 
-void AnimPlayer_ScaleTranslations(struct S_23060_2 *player) {
-    struct S_23060_6 *joint;
+void AnimPlayer_ScaleTranslations(AnimPlayer *player) {
+    Joint *joint;
     s16 i;
 
-    if (player->unk0->unk0->unkC != 0) {
-        joint = player->unk0->unk8;
-        for (i = 0; i < player->unk0->unk0->unkC; i++, joint++) {
-            if (joint->unk8.x != 0.0f || joint->unk8.y != 0.0f || joint->unk8.z != 0.0f) {
-                joint->unk8.x *= player->unk0->unk28;
-                joint->unk8.y *= player->unk0->unk28;
+    if (player->model->header->jointCount != 0) {
+        joint = player->model->joints;
+        for (i = 0; i < player->model->header->jointCount; i++, joint++) {
+            if (joint->translation.x != 0.0f || joint->translation.y != 0.0f || joint->translation.z != 0.0f) {
+                joint->translation.x *= player->model->translationScale;
+                joint->translation.y *= player->model->translationScale;
             }
         }
     }
 }
 
-void AnimPlayer_SpreadJoints(struct S_23060_2 *player, f32 scaleX, f32 scaleY) {
+void AnimPlayer_SpreadJoints(AnimPlayer *player, f32 scaleX, f32 scaleY) {
     s32 pad;
     Vec3 v;
-    struct S_23060_0 *model;
-    struct S_23060_6 *dst;
-    struct S_23060_6 *src;
+    Model *model;
+    Joint *dst;
+    Joint *src;
     Vec3 *off;
     s16 i;
     s16 n;
 
-    model = player->unk0;
-    n = model->unk0->unkC;
+    model = player->model;
+    n = model->header->jointCount;
     if (n != 0) {
-        dst = model->unk8;
-        src = (struct S_23060_6 *) (model->unk20 + (model->unk0->unk8 & 0xFFFFFF));
+        dst = model->joints;
+        src = (Joint *) (model->file + (model->header->jointsOffset & 0xFFFFFF));
         for (i = 0; i < n; i++) {
-            if (src->unk0 != -1) {
-                off = (Vec3 *) ((model->unk4[src->unk0].unk8 & 0xFFFFFF) + model->unk20);
-                v = src->unk8;
+            if (src->part != -1) {
+                off = (Vec3 *) ((model->parts[src->part].data & 0xFFFFFF) + model->file);
+                v = src->translation;
                 v.x += off->x;
                 v.y += off->y;
                 v.z = 0.0f;
                 Math_Vec3Normalize(&v);
                 v.x *= scaleX;
                 v.y *= scaleY;
-                dst->unk8 = v;
-                model = player->unk0;
-                n = model->unk0->unkC;
+                dst->translation = v;
+                model = player->model;
+                n = model->header->jointCount;
             }
             src++;
             dst++;

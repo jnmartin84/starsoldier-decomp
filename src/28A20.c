@@ -15,40 +15,17 @@ extern struct S_D_800ABC28 gScreenScratch;
 extern s8 D_800ABC2E;
 void HintScreen_Init(void);
 void HintScreen_Free(void);
-/* A model (src/23060.c S_23060_0): its joint table at 4 (12-byte entries, flags first). */
-struct S_26A20_5 {
-    /* 0x0 */ u16 unk0;
-    /* 0x2 */ char pad2[0x6];
-    /* 0x8 */ u32 unk8;
-};                                                  /* size = 0xC */
-struct S_23060_0 {
-    /* 0x00 */ void *unk0;
-    /* 0x04 */ struct S_26A20_5 *unk4;
-    /* 0x08 */ char pad8[0x18];
-    /* 0x20 */ u8 *unk20;
-};
 /* A joint's bounding box in the model file: centre, positive and negative extents. */
 struct S_26A20_box {
     /* 0x00 */ Vec3 unk0;
     /* 0x0C */ Vec3 unkC;
     /* 0x18 */ Vec3 unk18;
 };
-struct S_23060_2;
 extern s16 *sCollisionCountPtr;
 extern Vec3 *sCollisionOffset;
 extern f32 sCollisionMatrix[4][4];
-void AnimPlayer_ForEachPart(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
-/* A pooled object (src/18EC0.c S_18EC0_0, 0x350 bytes): flags at 0x158. */
-struct S_26A20_0 {
-    /* 0x000 */ char pad0[0x158];
-    /* 0x158 */ s32 unk158;
-    /* 0x15C */ char pad15C[0x1F4];
-};                                                  /* size = 0x350 */
-struct S_D_80090BF0 {
-    /* 0x0000 */ char pad0[0x18];
-    /* 0x0018 */ struct S_26A20_0 unk18[64];
-};
-extern struct S_D_80090BF0 gObjPool;
+void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
+extern ObjPool gObjPool;
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];

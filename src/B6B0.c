@@ -1,92 +1,5 @@
 #include "common.h"
 
-/* An effect slot of an object (0x24 bytes, eleven at 0x184): a timer at 0x1C, negative when free. */
-struct S_B6B0_3 {
-    /* 0x00 */ char pad0[0x1C];
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-};                                                  /* size = 0x24 */
-/* The object as ObjTask_RampAlpha sees it: children at 0x20 (unk34B of them) share its 0x150. */
-struct S_B6B0_6 {
-    /* 0x000 */ char pad0[0x20];
-    /* 0x020 */ struct S_B6B0_6 **unk20;
-    /* 0x024 */ char pad24[0x12C];
-    /* 0x150 */ f32 unk150;
-    /* 0x154 */ char pad154[0x1F7];
-    /* 0x34B */ s8 unk34B;
-};
-/* A slot turning a vector of angles towards a target (ObjTask_TurnTo). */
-struct S_B6B0_7 {
-    /* 0x00 */ Vec3 *unk0;
-    /* 0x04 */ char pad4[0xC];
-    /* 0x10 */ Vec3 unk10;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-};                                                  /* size = 0x24 */
-/* A slot viewed as two vectors (ObjTask_Wobble). */
-struct S_B6B0_4 {
-    /* 0x00 */ Vec3 unk0;
-    /* 0x0C */ char padC[0x4];
-    /* 0x10 */ Vec3 unk10;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-};                                                  /* size = 0x24 */
-struct S_B6B0_0 {
-    /* 0x000 */ f32 unk0;
-    /* 0x004 */ f32 unk4;
-    /* 0x008 */ f32 unk8;
-    /* 0x00C */ char padC[0x4];
-    /* 0x010 */ f32 unk10;
-    /* 0x014 */ f32 unk14;
-    /* 0x018 */ f32 unk18;
-    /* 0x01C */ f32 unk1C;
-    /* 0x020 */ f32 unk20;
-    /* 0x024 */ char pad24[0x40];
-    /* 0x064 */ f32 unk64;
-    /* 0x068 */ f32 unk68;
-    /* 0x06C */ f32 unk6C;
-    /* 0x070 */ char pad70[0xC];
-    /* 0x07C */ Vec3 unk7C;
-    /* 0x088 */ Vec3 unk88;
-    /* 0x094 */ char pad94[0xB0];
-    /* 0x144 */ f32 unk144;
-    /* 0x148 */ char pad148[0x4];
-    /* 0x14C */ f32 unk14C;
-    /* 0x150 */ f32 unk150;
-    /* 0x154 */ char pad154[0x4];
-    /* 0x158 */ s32 unk158;
-    /* 0x15C */ char pad15C[0x18];
-    /* 0x174 */ f32 unk174;
-    /* 0x178 */ f32 unk178;
-    /* 0x17C */ f32 unk17C;
-    /* 0x180 */ char pad180[0x2];
-    /* 0x182 */ s16 unk182;
-    /* 0x184 */ struct S_B6B0_3 unk184[11];
-    /* 0x310 */ char pad310[0x3B];
-    /* 0x34B */ s8 unk34B;
-    /* 0x34C */ char pad34C[0x4B4];
-};
-struct S_B6B0_1 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ s32 unk4;
-    /* 0x008 */ u16 unk8;
-    /* 0x00A */ s8 unkA;
-    /* 0x00B */ s8 unkB;
-    /* 0x00C */ s8 unkC;
-    /* 0x00D */ char padD[0xF];
-    /* 0x01C */ f32 unk1C;
-    /* 0x020 */ f32 unk20;
-    /* 0x024 */ char pad24[0x7DC];
-};
-struct S_B6B0_2 {
-    /* 0x000 */ s8 unk0;
-    /* 0x001 */ char pad1[0xF];
-    /* 0x010 */ f32 unk10;
-    /* 0x014 */ char pad14[0x8];
-    /* 0x01C */ f32 unk1C;
-    /* 0x020 */ f32 unk20;
-    /* 0x024 */ char pad24[0x7DC];
-};
 /* An image drawn in strips (Gfx_DrawImageStripsCI4, Gfx_DrawImageCI8): CI texture and palette addresses, scale, position, size, strip height. */
 struct S_B6B0_8 {
     /* 0x00 */ s32 unk0;
@@ -111,11 +24,11 @@ struct S_B6B0_9 {
 f32 __sinf(f32);
 s32 memcpy(s32 *, s32, s32);
 extern s32 gSpawnTemplate;
-void ObjTask_Push(struct S_B6B0_0 *obj, struct S_B6B0_0 *task);
-void ObjTask_Oscillate(s32 obj, struct S_B6B0_0 *task);
-void ObjTask_SpawnBurst(s32 obj, struct S_B6B0_1 *task);
-void ObjTask_BlendAnimation(s32 obj, struct S_B6B0_2 *task);
-void ObjTask_SetAnimation(struct S_B6B0_0 *obj, struct S_B6B0_2 *task);
+void ObjTask_Push(Obj *obj, ObjTask *task);
+void ObjTask_Oscillate(s32 obj, ObjTask *task);
+void ObjTask_SpawnBurst(s32 obj, ObjTaskSpawnBurst *task);
+void ObjTask_BlendAnimation(s32 obj, ObjTaskAnim *task);
+void ObjTask_SetAnimation(Obj *obj, ObjTaskAnim *task);
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
@@ -131,222 +44,222 @@ struct S_D_8009F670 {
 extern struct S_D_8009F670 gGfx;
 void Gfx_DrawImageStripsCI4(struct S_B6B0_8 *img, void *base);
 
-void ObjTask_TurnTo(struct S_B6B0_0 *obj, struct S_B6B0_7 *task);
+void ObjTask_TurnTo(Obj *obj, ObjTaskTurnTo *task);
 /* The sprite command handlers. */
-void (*sObjTaskHandlers[12])(struct S_B6B0_0 *, struct S_B6B0_3 *) = {
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_Wobble,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_TurnTo,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_Push,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_SplineSpeed,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_Oscillate,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_SplineDepth,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_SpawnBurst,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_BlendAnimation,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_Move,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_RampAlpha,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_SetAnimation,
+void (*sObjTaskHandlers[12])(Obj *, ObjTask *) = {
+    (void (*)(Obj *, ObjTask *)) ObjTask_Wobble,
+    (void (*)(Obj *, ObjTask *)) ObjTask_TurnTo,
+    (void (*)(Obj *, ObjTask *)) ObjTask_Push,
+    (void (*)(Obj *, ObjTask *)) ObjTask_SplineSpeed,
+    (void (*)(Obj *, ObjTask *)) ObjTask_Oscillate,
+    (void (*)(Obj *, ObjTask *)) ObjTask_SplineDepth,
+    (void (*)(Obj *, ObjTask *)) ObjTask_SpawnBurst,
+    (void (*)(Obj *, ObjTask *)) ObjTask_BlendAnimation,
+    (void (*)(Obj *, ObjTask *)) ObjTask_Move,
+    (void (*)(Obj *, ObjTask *)) ObjTask_RampAlpha,
+    (void (*)(Obj *, ObjTask *)) ObjTask_SetAnimation,
     NULL,
 };
 
-void ObjTask_Wobble(struct S_B6B0_0 *obj, struct S_B6B0_4 *task) {
+void ObjTask_Wobble(Obj *obj, ObjTask *task) {
     Vec3 *rot;
     f32 wave;
 
-    if (obj->unk158 & 0x20010) {
-        rot = &obj->unk88;
+    if (obj->flags & 0x20010) {
+        rot = &obj->heading;
     } else {
-        rot = &obj->unk7C;
+        rot = &obj->rot;
     }
-    task->unk1C += 9.0f;
-    if (task->unk1C > 360.0f) {
-        task->unk1C = -1.0f;
-        *rot = task->unk0;
+    task->timer += 9.0f;
+    if (task->timer > 360.0f) {
+        task->timer = -1.0f;
+        *rot = task->a;
         return;
     }
-    wave = __sinf(task->unk1C * 0.017453292519943295) * (1.0f - task->unk1C / 450.0f) * 2;
-    rot->x = task->unk0.x + wave * task->unk10.x;
-    rot->y = task->unk0.y + wave * task->unk10.y;
-    rot->z = task->unk0.z + wave * task->unk10.z;
+    wave = __sinf(task->timer * 0.017453292519943295) * (1.0f - task->timer / 450.0f) * 2;
+    rot->x = task->a.x + wave * task->b.x;
+    rot->y = task->a.y + wave * task->b.y;
+    rot->z = task->a.z + wave * task->b.z;
 }
 
-void ObjTask_TurnTo(struct S_B6B0_0 *obj, struct S_B6B0_7 *task) {
+void ObjTask_TurnTo(Obj *obj, ObjTaskTurnTo *task) {
     f32 dx;
     f32 dy;
     f32 dz;
 
-    dx = task->unk10.x - task->unk0->x;
+    dx = task->target.x - task->angles->x;
     while (dx > 180.0f) {
         dx -= 360.0f;
     }
     while (dx < -180.0f) {
         dx += 360.0f;
     }
-    if (((dx < 0) ? -dx : dx) > obj->unk14C) {
-        dx = ((dx < 0) ? -1 : 1) * obj->unk14C;
+    if (((dx < 0) ? -dx : dx) > obj->turnRate) {
+        dx = ((dx < 0) ? -1 : 1) * obj->turnRate;
     }
-    task->unk0->x += dx;
-    dy = task->unk10.y - task->unk0->y;
+    task->angles->x += dx;
+    dy = task->target.y - task->angles->y;
     while (dy > 180.0f) {
         dy -= 360.0f;
     }
     while (dy < -180.0f) {
         dy += 360.0f;
     }
-    if (((dy < 0) ? -dy : dy) > obj->unk14C) {
-        dy = ((dy < 0) ? -1 : 1) * obj->unk14C;
+    if (((dy < 0) ? -dy : dy) > obj->turnRate) {
+        dy = ((dy < 0) ? -1 : 1) * obj->turnRate;
     }
-    task->unk0->y += dy;
-    dz = task->unk10.z - task->unk0->z;
+    task->angles->y += dy;
+    dz = task->target.z - task->angles->z;
     while (dz > 180.0f) {
         dz -= 360.0f;
     }
     while (dz < -180.0f) {
         dz += 360.0f;
     }
-    if (((dz < 0) ? -dz : dz) > obj->unk14C) {
-        dz = ((dz < 0) ? -1 : 1) * obj->unk14C;
+    if (((dz < 0) ? -dz : dz) > obj->turnRate) {
+        dz = ((dz < 0) ? -1 : 1) * obj->turnRate;
     }
-    task->unk0->z += dz;
+    task->angles->z += dz;
     if (dx == 0.0f && dy == 0.0f && dz == 0.0f) {
-        task->unk1C = -1.0f;
+        task->timer = -1.0f;
     }
 }
 
 
-void ObjTask_Push(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
+void ObjTask_Push(Obj *obj, ObjTask *task) {
     f32 angle;
     f32 scale;
 
-    task->unk1C += 9.0f;
-    angle = task->unk1C;
+    task->timer += 9.0f;
+    angle = task->timer;
     if (angle >= 90.0f) {
-        task->unk1C = -1.0f;
+        task->timer = -1.0f;
         return;
     }
     scale = 1.0f - __sinf((f32) ((f64) angle * 0.017453292519943295));
-    obj->unk64 += scale * task->unk0;
-    obj->unk68 += scale * task->unk4;
-    obj->unk6C += scale * task->unk8;
+    obj->pos.x += scale * task->a.x;
+    obj->pos.y += scale * task->a.y;
+    obj->pos.z += scale * task->a.z;
 }
 
-void ObjTask_SplineSpeed(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
+void ObjTask_SplineSpeed(Obj *obj, ObjTask *task) {
     f32 vals[4];
     f32 times[4];
 
-    task->unk20 += 2.0f;
-    if (task->unk1C < task->unk20) {
-        task->unk1C = -1.0f;
+    task->value += 2.0f;
+    if (task->timer < task->value) {
+        task->timer = -1.0f;
         return;
     }
-    vals[0] = vals[1] = task->unk0;
-    vals[2] = vals[3] = task->unk10;
+    vals[0] = vals[1] = task->a.x;
+    vals[2] = vals[3] = task->b.x;
     times[0] = -1.0f;
     times[1] = 0.0f;
-    times[2] = task->unk1C;
-    times[3] = task->unk1C + 1.0f;
-    obj->unk144 = Spline_Interpolate(vals, times, task->unk20);
+    times[2] = task->timer;
+    times[3] = task->timer + 1.0f;
+    obj->speed = Spline_Interpolate(vals, times, task->value);
 }
 
 
-void ObjTask_Oscillate(s32 obj, struct S_B6B0_0 *task) {
+void ObjTask_Oscillate(s32 obj, ObjTask *task) {
     f32 phase;
 
-    task->unk1C += task->unk20;
-    phase = task->unk1C;
+    task->timer += task->value;
+    phase = task->timer;
     if (phase > 360.0f) {
-        task->unk1C = phase - 360.0f;
+        task->timer = phase - 360.0f;
     }
-    if (task->unk10 != 0.0f) {
-        task->unk0 = __sinf((f32) ((f64) task->unk1C * 0.017453292519943295)) * task->unk10;
+    if (task->b.x != 0.0f) {
+        task->a.x = __sinf((f32) ((f64) task->timer * 0.017453292519943295)) * task->b.x;
     }
-    if (task->unk14 != 0.0f) {
-        task->unk4 = __sinf((f32) ((f64) task->unk1C * 0.017453292519943295)) * task->unk14;
+    if (task->b.y != 0.0f) {
+        task->a.y = __sinf((f32) ((f64) task->timer * 0.017453292519943295)) * task->b.y;
     }
-    if (task->unk18 != 0.0f) {
-        task->unk8 = __sinf((f32) ((f64) task->unk1C * 0.017453292519943295)) * task->unk18;
+    if (task->b.z != 0.0f) {
+        task->a.z = __sinf((f32) ((f64) task->timer * 0.017453292519943295)) * task->b.z;
     }
 }
 
-void ObjTask_SplineDepth(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
+void ObjTask_SplineDepth(Obj *obj, ObjTask *task) {
     f32 vals[4];
     f32 times[4];
 
-    task->unk20 += 2.0f;
-    if (task->unk1C < task->unk20) {
-        task->unk1C = -1.0f;
+    task->value += 2.0f;
+    if (task->timer < task->value) {
+        task->timer = -1.0f;
         return;
     }
-    vals[0] = vals[1] = task->unk0;
-    vals[2] = vals[3] = task->unk10;
+    vals[0] = vals[1] = task->a.x;
+    vals[2] = vals[3] = task->b.x;
     times[0] = -1.0f;
     times[1] = 0.0f;
-    times[2] = task->unk1C;
-    times[3] = task->unk1C + 1.0f;
-    obj->unk6C = Spline_Interpolate(vals, times, task->unk20);
+    times[2] = task->timer;
+    times[3] = task->timer + 1.0f;
+    obj->pos.z = Spline_Interpolate(vals, times, task->value);
 }
 
 
-void ObjTask_SpawnBurst(s32 obj, struct S_B6B0_1 *task) {
+void ObjTask_SpawnBurst(s32 obj, ObjTaskSpawnBurst *task) {
     s32 tmpl;
     s8 repeats;
 
-    task->unk1C -= 2.0f;
-    if ((task->unk1C <= 0.0f) && (tmpl = task->unk4, task->unk4 = tmpl + 0x38, memcpy(&gSpawnTemplate, tmpl, 0x38), Entity_QueueSpawn(obj, obj + 0x70, 0, 0, (s32) task->unk8), task->unkB -= 1, task->unk1C = task->unk20, (task->unkB <= 0))) {
-        repeats = task->unkC;
+    task->timer -= 2.0f;
+    if ((task->timer <= 0.0f) && (tmpl = task->cursor, task->cursor = tmpl + 0x38, memcpy(&gSpawnTemplate, tmpl, 0x38), Entity_QueueSpawn(obj, obj + 0x70, 0, 0, (s32) task->flags), task->left -= 1, task->timer = task->interval, (task->left <= 0))) {
+        repeats = task->repeats;
         if (repeats != -1) {
-            task->unkC = repeats - 1;
-            if (task->unkC <= 0) {
-                task->unk1C = -1.0f;
+            task->repeats = repeats - 1;
+            if (task->repeats <= 0) {
+                task->timer = -1.0f;
                 return;
             }
         }
-        task->unk4 = task->unk0;
-        task->unkB = task->unkA;
+        task->cursor = task->list;
+        task->left = task->perBurst;
     }
 }
 
 
-void ObjTask_BlendAnimation(s32 obj, struct S_B6B0_2 *task) {
+void ObjTask_BlendAnimation(s32 obj, ObjTaskAnim *task) {
     f32 remaining;
 
-    task->unk1C -= 2.0f;
-    remaining = task->unk1C;
+    task->timer -= 2.0f;
+    remaining = task->timer;
     if (remaining < 0.0f) {
-        task->unk1C = -1.0f;
+        task->timer = -1.0f;
         return;
     }
-    AnimPlayer_BlendFromSaved(obj + 0x170, task->unk0, 1.0f - (remaining / task->unk20));
+    AnimPlayer_BlendFromSaved(obj + 0x170, task->anim, 1.0f - (remaining / task->duration));
 }
 
-void ObjTask_Move(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
-    obj->unk64 += 2 * task->unk0;
-    obj->unk68 += 2 * task->unk4;
-    obj->unk6C += 2 * task->unk8;
+void ObjTask_Move(Obj *obj, ObjTask *task) {
+    obj->pos.x += 2 * task->a.x;
+    obj->pos.y += 2 * task->a.y;
+    obj->pos.z += 2 * task->a.z;
 }
 
-void ObjTask_RampAlpha(struct S_B6B0_6 *obj, struct S_B6B0_0 *task) {
+void ObjTask_RampAlpha(Obj *obj, ObjTask *task) {
     s32 done = 0;
     s16 i;
 
-    task->unk0 += task->unk8 * 2;
-    obj->unk150 = task->unk0;
-    if (task->unk8 < 0.0f) {
-        if (task->unk0 < task->unk4) {
+    task->a.x += task->a.z * 2;
+    obj->alpha = task->a.x;
+    if (task->a.z < 0.0f) {
+        if (task->a.x < task->a.y) {
             done = 1;
         }
     } else {
-        if (task->unk4 < task->unk0) {
+        if (task->a.y < task->a.x) {
             done = 1;
         }
     }
     if (done) {
-        obj->unk150 = task->unk4;
-        task->unk1C = -1.0f;
+        obj->alpha = task->a.y;
+        task->timer = -1.0f;
     }
-    if (obj->unk20 != NULL) {
-        for (i = 0; i < obj->unk34B; i++) {
-            if (obj->unk20[i] != NULL) {
-                obj->unk20[i]->unk150 = obj->unk150;
+    if (obj->children != NULL) {
+        for (i = 0; i < obj->childCapacity; i++) {
+            if (obj->children[i] != NULL) {
+                obj->children[i]->alpha = obj->alpha;
             }
         }
     }
@@ -354,32 +267,32 @@ void ObjTask_RampAlpha(struct S_B6B0_6 *obj, struct S_B6B0_0 *task) {
 
 
 
-void ObjTask_SetAnimation(struct S_B6B0_0 *obj, struct S_B6B0_2 *task) {
-    if (obj->unk182 == -1) {
-        obj->unk174 = task->unk1C;
-        obj->unk178 = 0.0f;
-        obj->unk17C = task->unk10;
-        obj->unk182 = (s16) task->unk0;
-        task->unk1C = -1.0f;
+void ObjTask_SetAnimation(Obj *obj, ObjTaskAnim *task) {
+    if (obj->anim.anim == -1) {
+        obj->anim.frame = task->timer;
+        obj->anim.endFrame = 0.0f;
+        obj->anim.speed = task->speed;
+        obj->anim.anim = (s16) task->anim;
+        task->timer = -1.0f;
     }
 }
 
-void ObjTask_UpdateAll(struct S_B6B0_0 *obj) {
+void ObjTask_UpdateAll(Obj *obj) {
     s16 i;
-    struct S_B6B0_3 *task = obj->unk184;
+    ObjTask *task = obj->tasks.slot;
 
     for (i = 0; i < 11; i++, task++) {
-        if (task->unk1C >= 0.0f) {
+        if (task->timer >= 0.0f) {
             sObjTaskHandlers[i](obj, task);
         }
     }
 }
 
-void ObjTask_ClearAll(obj) struct S_B6B0_0 *obj; {
+void ObjTask_ClearAll(obj) Obj *obj; {
     s16 i;
 
     for (i = 0; i < 11; i++) {
-        obj->unk184[i].unk1C = -1.0f;
+        obj->tasks.slot[i].timer = -1.0f;
     }
 }
 

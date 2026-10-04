@@ -32,22 +32,9 @@ struct S_41380_1 {
     /* 0x2 */ s16 unk2;
     /* 0x4 */ char *unk4;
 };
-/* An object definition (0x28 bytes, the layout of src/18EC0.c's struct S_18EC0_5). */
-struct S_41380_3 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ void *unk8;
-    /* 0x0C */ void *unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ Vec3 unk14;
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ s16 unk22;
-    /* 0x24 */ s32 unk24;
-};
 /* A sound list entry (0x30 bytes): an object definition, its name and its sound index. */
 struct S_41380_2 {
-    /* 0x00 */ struct S_41380_3 unk0;
+    /* 0x00 */ ObjDef unk0;
     /* 0x28 */ char *unk28;
     /* 0x2C */ s16 unk2C;
 };

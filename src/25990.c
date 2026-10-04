@@ -14,40 +14,6 @@ struct S_23060_3 {
     /* 0x1 */ s8 unk1;
     /* 0x2 */ s8 unk2;
 };
-/* The header at the start of a loaded model file: offsets are from the file base. */
-struct S_23060_4 {
-    /* 0x00 */ u32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ char pad6[0x2];
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ char padE[0x2];
-    /* 0x10 */ u32 unk10;
-    /* 0x14 */ char pad14[0x4];
-    /* 0x18 */ u32 unk18;
-    /* 0x1C */ char pad1C[0x2];
-    /* 0x1E */ u8 unk1E[3];
-    /* 0x21 */ u8 unk21[3];
-};
-/* An animation table entry (0xC bytes). */
-struct S_23060_5 {
-    /* 0x0 */ u16 unk0;
-    /* 0x2 */ char pad2[0x2];
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ char pad6[0x2];
-    /* 0x8 */ u32 unk8;
-};
-/* A joint (0x2C bytes): two indices, the sibling and child links, then translation,
- * rotation and scale. */
-struct S_23060_6 {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ s16 unk2;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ Vec3 unk8;
-    /* 0x14 */ Vec3 unk14;
-    /* 0x20 */ Vec3 unk20;
-};
 /* The graphics globals (src/1FCA0.c's gGfx): a 4x4 matrix at 0xC8. */
 struct S_D_8009F670 {
     /* 0x000 */ char pad0[0x4];
@@ -72,47 +38,12 @@ struct S_23060_7 {
     /* 0x6 */ u8 unk6;
     /* 0x7 */ u8 unk7[5];
 };
-/* An animation track (src/23060.c Anim_EvalPoseTrack): start frame, length, key count and the
- * offset of its keys in the model file. */
-struct S_23060_8 {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ char pad1[0x3];
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ s16 unkE;
-    /* 0x10 */ u32 unk10;
-};
-/* A key: a pose index and its duration. */
-struct S_23060_9 {
-    /* 0x0 */ s16 unk0;
-    /* 0x2 */ char pad2[0x2];
-    /* 0x4 */ f32 unk4;
-};
 /* The stage state (src/4FFE0.c); only the fields used here. */
 struct S_D_800A94B0 {
     /* 0x00 */ char pad0[0x50];
     /* 0x50 */ s16 unk50;
     /* 0x52 */ char pad52[0x17];
     /* 0x69 */ s8 unk69;
-};
-/* A pose table entry (8 bytes): the offset of its keys and their count. */
-struct S_23060_11 {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ s16 unk4;
-};
-/* A joint pose (0x28 bytes): the offset of the joint path, then three vectors. */
-struct S_23060_12 {
-    /* 0x00 */ u32 unk0;
-    /* 0x04 */ Vec3 unk4;
-    /* 0x10 */ Vec3 unk10;
-    /* 0x1C */ Vec3 unk1C;
-};
-/* An animation (0xC bytes): its length, the offset of its tracks and their count. */
-struct S_23060_13 {
-    /* 0x0 */ f32 unk0;
-    /* 0x4 */ u32 unk4;
-    /* 0x8 */ s16 unk8;
 };
 /* The controller state (src/10110.c, src/41380.c): button words at 0x56, 0x5A and 0x60. */
 struct S_D_800899D0 {
@@ -148,11 +79,6 @@ struct S_D_800A0540 {
     /* 0x12 */ u8 unk12;
     /* 0x14 */ struct S_D_800A0554 unk14;
 };
-/* A float key: a time and a value. */
-struct S_23060_10 {
-    /* 0x0 */ f32 unk0;
-    /* 0x4 */ f32 unk4;
-};
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
@@ -164,37 +90,11 @@ struct S_D_8009F674 {
     /* 0xE0A0 */ char padE0A0[0x2BC];
     /* 0xE35C */ u8 unkE35C;
 };
-/* A model (0x30 bytes, Model_LoadRaw and Model_LoadCompressed allocate one). */
-struct S_23060_0 {
-    /* 0x00 */ struct S_23060_4 *unk0;
-    /* 0x04 */ struct S_23060_5 *unk4;
-    /* 0x08 */ struct S_23060_6 *unk8;
-    /* 0x0C */ struct S_23060_6 *unkC;
-    /* 0x10 */ struct S_23060_6 *unk10;
-    /* 0x14 */ struct S_23060_6 *unk14;
-    /* 0x18 */ f32 (*unk18)[4][4];
-    /* 0x1C */ u8 *unk1C;
-    /* 0x20 */ u8 *unk20;
-    /* 0x24 */ char pad24[0x4];
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ s16 unk2C;
-    /* 0x2E */ u8 unk2E;
-};
-/* An animation player: the model, the current and end frames, the speed, and two animation
- * indices. Entities embed one (0x9C in the src/483C0.c objects, 0xFC in gPlayer). */
-struct S_23060_2 {
-    /* 0x00 */ struct S_23060_0 *unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-};
 /* The player (src/41890.c); only the fields used here: three ship models' animation
  * players at 0x110 and the score fields. */
 struct S_D_800A3580 {
     /* 0x000 */ char pad0[0x110];
-    /* 0x110 */ struct S_23060_2 unk110[3];
+    /* 0x110 */ AnimPlayer unk110[3];
     /* 0x14C */ s32 unk14C;
     /* 0x150 */ s16 unk150;
     /* 0x152 */ char pad152[0x2];
@@ -226,7 +126,7 @@ void Results_SaveScore(void);
 void Results_Draw(void);
 void *File_LoadCompressed(void *, void *);
 void *memcpy(void *, void *, u32);
-void AnimPlayer_ForEachPart(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
+void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
 extern s16 gMatrixStackTop;
 extern struct S_D_8009F670 gGfx;
 extern struct S_23060_7 gScoreTable[];

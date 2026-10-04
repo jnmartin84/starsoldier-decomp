@@ -12,7 +12,7 @@ struct S_3B280_3 {
 /* A course point (0x28 bytes): its model, the model file offset, a position offset and
  * flags (0x80 ends the table, 0x40 spins the model). */
 struct S_3B280_4 {
-    /* 0x00 */ struct S_23060_0 *unk0;
+    /* 0x00 */ Model *unk0;
     /* 0x04 */ char pad4[0x10];
     /* 0x14 */ s32 unk14;
     /* 0x18 */ Vec3 unk18;
@@ -31,7 +31,7 @@ struct S_3B280_5 {
 };
 /* An object slot of gCourse (0xAC bytes, five from +0x70C). */
 struct S_3B280_1 {
-    /* 0x00 */ struct S_23060_0 *unk0;
+    /* 0x00 */ Model *unk0;
     /* 0x04 */ char pad4[0x10];
     /* 0x14 */ void *unk14;
     /* 0x18 */ void *unk18;
@@ -43,7 +43,7 @@ struct S_3B280_1 {
 };
 /* A queued matrix (0x44 bytes, three from +0xA68). */
 struct S_3B280_2 {
-    /* 0x00 */ struct S_23060_2 *unk0;
+    /* 0x00 */ AnimPlayer *unk0;
     /* 0x04 */ f32 unk4[4][4];
 };
 /* (0x30 bytes, seventeen from +0x3DC; -2.0 at +0 marks a free one) */
@@ -104,7 +104,7 @@ void Course_Draw(void);
 struct S_D_800A0C30 gCourse;
 
 void Course_SetRotationOrder(u8 axis0, u8 axis1, u8 axis2) {
-    Math_SetAxisOrder((struct S_23060_0 *) gCourse.unk88, axis0, axis1, axis2);
+    Math_SetAxisOrder(gCourse.unk88, axis0, axis1, axis2);
 }
 
 void Course_BuildPath(s32 offset, Vec3 *pos) {
@@ -263,7 +263,7 @@ void Course_ClearModelQueue(void) {
     }
 }
 
-void Course_QueueModel(f32 mtx[4][4], struct S_23060_2 *model) {
+void Course_QueueModel(f32 mtx[4][4], AnimPlayer *model) {
     struct S_3B280_2 *slot;
     s16 i;
 
@@ -327,7 +327,7 @@ void Course_Init(void) {
     gCourse.unk64.y = 0.2f;
     gCourse.unk64.z = 0.4f;
     Course_SetRotationOrder(0, 1, 2);
-    Script_Start((struct S_D_800A0C20 *) gCourse.unk39C, gCourse.unkC->unk14, gCourse.unk4);
+    Script_Start((ScriptState *) gCourse.unk39C, gCourse.unkC->unk14, gCourse.unk4);
 }
 
 void Course_Free(void) {
@@ -391,10 +391,10 @@ void Course_DrawPath(void) {
         Math_MtxFMul(gMatrixStack, D_8009F674->unkE060, gMatrixStack);
         switch (point->unk24 & ~0xC0) {
         case 1:
-            Course_QueueModel(gMatrixStack, (struct S_23060_2 *) point);
+            Course_QueueModel(gMatrixStack, (AnimPlayer *) point);
             break;
         case 0:
-            AnimPlayer_Draw((struct S_23060_2 *) point);
+            AnimPlayer_Draw((AnimPlayer *) point);
             break;
         }
     }
@@ -413,7 +413,7 @@ void Course_Update(void) {
     struct S_3B280_1 *layer;
     struct S_3B280_4 *point;
 
-    Script_Run((struct S_29F40_0 *) &gCourse.unk8C);
+    Script_Run((Obj *) &gCourse.unk8C);
     tween = gCourse.unk3DC;
     for (i = 0; i < 17; i++, tween++) {
         if (tween->unk0 != -2.0f) {

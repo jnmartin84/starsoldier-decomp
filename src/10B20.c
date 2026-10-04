@@ -1,12 +1,5 @@
 #include "common.h"
 
-/* The block Effect_LoadModel allocates (0x14 bytes) for an object with flag 1. */
-struct S_10B20_3 {
-    /* 0x000 */ struct S_23060_0 *unk0;
-    /* 0x004 */ char pad4[0xC];
-    /* 0x010 */ s16 unk10;
-    /* 0x012 */ char pad12[0x2];
-};                                                  /* size = 0x14 */
 /* What the word at +0 points to for kinds 0x17 and 0x18 (passed to TextBox_Start). */
 struct S_10B20_4 {
     /* 0x000 */ char pad0[0xE];
@@ -97,7 +90,7 @@ struct S_10B20_2 {
         s32 i;
         s32 *p;
         Vtx *v;
-        struct S_10B20_3 *h;
+        AnimPlayer *h;
         struct S_10B20_4 *s;
     } unk0;
     /* 0x004 */ Vec3 *unk4;
@@ -113,14 +106,6 @@ struct S_10B20_2 {
     /* 0x040 */ u8 unk40;
     /* 0x041 */ char pad41[0x3];
 };                                                  /* size = 0x44 */
-/* The trail emitter Effect_AddThruster reads: a position, a size, an angle and its step, flags. */
-struct S_10B20_7 {
-    /* 0x000 */ Vec3 unk0;
-    /* 0x00C */ f32 unkC;
-    /* 0x010 */ f32 unk10;
-    /* 0x014 */ f32 unk14;
-    /* 0x018 */ u8 unk18;
-};
 struct S_D_80089CC0 {
     /* 0x000 */ s32 *unk0;
     /* 0x004 */ u8 *unk4;
@@ -837,7 +822,7 @@ void Effect_ResetThrusters(void) {
     sEffects.unk28 = 0;
 }
 
-void Effect_AddThruster(struct S_10B20_7 *emitter, f32 mtx[4][4]) {
+void Effect_AddThruster(Thruster *emitter, f32 mtx[4][4]) {
     struct S_10B20_2 *p;
     Vtx *v;
     Vec3 tmp;
@@ -851,18 +836,18 @@ void Effect_AddThruster(struct S_10B20_7 *emitter, f32 mtx[4][4]) {
         p = Effect_Alloc();
         if (p != NULL) {
             p->unk3C = 5;
-            if (emitter->unk10 < 180.0f) {
-                emitter->unk10 += emitter->unk14;
+            if (emitter->angle < 180.0f) {
+                emitter->angle += emitter->angleStep;
             }
-            if (emitter->unk18 & 8) {
-                if (emitter->unk10 > 180.0f) {
-                    emitter->unk10 = 180.0f;
+            if (emitter->flags & 8) {
+                if (emitter->angle > 180.0f) {
+                    emitter->angle = 180.0f;
                 }
-            } else if (emitter->unk10 > 150.0f) {
-                emitter->unk10 = 150.0f;
+            } else if (emitter->angle > 150.0f) {
+                emitter->angle = 150.0f;
             }
-            scale = __sinf(emitter->unk10 * 0.017453292519943295) * emitter->unkC * sEffects.unk20;
-            pos = emitter->unk0;
+            scale = __sinf(emitter->angle * 0.017453292519943295) * emitter->size * sEffects.unk20;
+            pos = emitter->offset;
             for (i = 0; i < 3; i++) {
                 v = &sEffects.unk1C[i * 0x48 + sEffects.unk28 * 4];
                 Math_MtxFTransformPoint(mtx, &pos, &tmp);
@@ -877,15 +862,15 @@ void Effect_AddThruster(struct S_10B20_7 *emitter, f32 mtx[4][4]) {
                     v->v.ob[2] = tmp.z;
                     v++;
                 }
-                tmp = emitter->unk0;
+                tmp = emitter->offset;
                 scale *= 1.1;
-                if (emitter->unk18 & 1) {
+                if (emitter->flags & 1) {
                     tmp.x = 0.0f;
                 }
-                if (emitter->unk18 & 2) {
+                if (emitter->flags & 2) {
                     tmp.y = 0.0f;
                 }
-                if (emitter->unk18 & 4) {
+                if (emitter->flags & 4) {
                     tmp.z = 0.0f;
                 }
                 Math_Vec3Normalize(&tmp);
@@ -2375,8 +2360,8 @@ void Effect_KillKind(s8 kind) {
 void Effect_LoadModel(struct S_10B20_2 *effect, s32 modelOffset, s16 rootPart) {
     effect->unk40 |= 1;
     effect->unk0.h = Heap_Alloc(0x14);
-    effect->unk0.h->unk0 = Model_LoadCompressed(modelOffset, D_7BC030, D_7BDDE0);
-    effect->unk0.h->unk10 = rootPart;
+    effect->unk0.h->model = Model_LoadCompressed(modelOffset, D_7BC030, D_7BDDE0);
+    effect->unk0.h->rootPart = rootPart;
 }
 
 void Effect_AllocVertices(struct S_10B20_2 *effect, u16 count) {
@@ -2442,7 +2427,7 @@ void Effect_Destroy(void) {
     p = D_80089CEC;
     for (i = 0; i < 0x60; i++, p++) {
         if (p->unk40 & 1) {
-            Model_Free(p->unk0.h->unk0);
+            Model_Free(p->unk0.h->model);
             Mem_FreeDeferred(p->unk0.p);
         }
         if (p->unk40 & 2) {

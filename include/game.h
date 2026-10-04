@@ -10,4 +10,15 @@ typedef struct Vec3 {
     f32 x, y, z;
 } Vec3;
 
+/* A key of a spline path (0x10 bytes; Spline_EvalVec3Keys, the camera scenes, Obj.splineKeys): a value
+ * and its time (-1 the leading key, negative holds, -2 ends a path). Obj.rotVel and
+ * Obj.headingVel use the same layout for a rate and its duration. */
+typedef struct SplineKey {
+    /* 0x00 */ Vec3 value;
+    /* 0x0C */ f32 time;
+} SplineKey; /* size = 0x10 */
+
+#include "model.h"
+#include "obj.h"
+
 #endif

@@ -1,46 +1,5 @@
 #include "common.h"
 
-struct S_1C530_0 {
-    /* 0x000 */ char pad0[0x6];
-    /* 0x006 */ s16 unk6;
-    /* 0x008 */ char pad8[0x344];
-    /* 0x34C */ s8 unk34C;
-    /* 0x34D */ char pad34D[0x4B3];
-};
-/* A spawn description (0x28 bytes in the course data): a distance, flags, a count, a kind,
- * an interval and a path node. */
-struct S_1C530_5 {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ u16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ char pad8[0x8];
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ char pad14[0xC];
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ s16 unk22;
-    /* 0x24 */ char pad24[0x4];
-};
-/* A pending spawn (0x2C bytes): a copy of the description, a timer and the count left. */
-struct S_1C530_1 {
-    /* 0x00 */ char pad0[0x20];
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ char pad22[0x6];
-    /* 0x28 */ s16 unk28;
-    /* 0x2A */ s16 unk2A;
-};
-/* The spawn script: the course file, the start and current positions of its three lists,
- * flags, and sixteen pending spawns. */
-struct S_D_8009E130 {
-    /* 0x00 */ u8 *unk0;
-    /* 0x04 */ struct S_1C530_5 *unk4;
-    /* 0x08 */ struct S_1C530_5 *unk8;
-    /* 0x0C */ struct S_1C530_5 *unkC;
-    /* 0x10 */ struct S_1C530_5 *unk10;
-    /* 0x14 */ struct S_1C530_5 *unk14;
-    /* 0x18 */ u16 unk18;
-    /* 0x1A */ char pad1A[2];
-    /* 0x1C */ struct S_1C530_1 unk1C[16];
-};
 struct S_1C530_2 {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
@@ -77,10 +36,10 @@ extern s16 D_800A9500;
 extern u16 D_800A94FC;
 extern s16 D_80090BFE;
 void *memcpy(void *, const void *, size_t);
-s32 SpawnList_SpawnOne(struct S_1C530_0 *desc, s16 remaining);
+s32 SpawnList_SpawnOne(ObjDef *desc, s16 remaining);
 void SpawnList_SetLists(s32 list0, s32 list1, s32 list2);
 void SpawnList_ClearPending(void);
-void SpawnList_Queue(struct S_1C530_5 *desc);
+void SpawnList_Queue(ObjDef *desc);
 void SpawnList_UpdatePending(void);
 s32 SpawnList_CanAdvance(u8 list);
 void SpawnList_Free(void);
@@ -403,42 +362,42 @@ struct S_D_80070380 gObjKinds[297] = {
     { 0x00000000, 0x00000000, 0x00000000, 0, 0, 8, 474, 9.0f, 8.0f, 0.8f, 0, 0, 0, 0, "ra2" },
     { 0x00000000, 0x00000000, 0x00000000, 0, 0, 9, 474, 9.0f, 8.0f, 0.8f, 0, 0, 0, 0, "ra3" },
 };
-struct S_D_8009E130 gSpawnList;
+SpawnList gSpawnList;
 
 s32 SpawnList_CanAdvance(u8 list) {
     switch (list) {
     case 0:
-        if (gSpawnList.unk18 & 1) {
-            gSpawnList.unkC = gSpawnList.unk4;
-            gSpawnList.unk18 &= ~1;
+        if (gSpawnList.holdFlags & 1) {
+            gSpawnList.list0 = gSpawnList.list0Start;
+            gSpawnList.holdFlags &= ~1;
             return 0;
         }
-        if (gSpawnList.unk18 & 8) {
+        if (gSpawnList.holdFlags & 8) {
             Obj_CountEnemies();
             if (D_80090BFE != 0) {
                 return 0;
             }
-            gSpawnList.unk18 &= ~8;
+            gSpawnList.holdFlags &= ~8;
         }
         break;
     case 1:
-        if (gSpawnList.unk18 & 2) {
+        if (gSpawnList.holdFlags & 2) {
             return 0;
         }
         break;
     case 2:
-        if (gSpawnList.unk18 & 4) {
+        if (gSpawnList.holdFlags & 4) {
             return 0;
         }
-        if (gSpawnList.unk18 & 0x10) {
+        if (gSpawnList.holdFlags & 0x10) {
             if (gCourse.unk86 != gCourse.unk82 + 1) {
                 return 0;
             }
             gCourse.unkF0 = 0.0f;
             gCourse.unkF4 = 0.0f;
             gCourse.unk70 = 0;
-            gSpawnList.unk14 = gSpawnList.unk8;
-            gSpawnList.unk18 &= ~0x10;
+            gSpawnList.list2 = gSpawnList.list2Start;
+            gSpawnList.holdFlags &= ~0x10;
             return 0;
         }
         break;
@@ -448,40 +407,40 @@ s32 SpawnList_CanAdvance(u8 list) {
 
 
 
-s32 SpawnList_SpawnOne(struct S_1C530_0 *desc, s16 remaining) {
-    struct S_1C530_0 *obj;
+s32 SpawnList_SpawnOne(ObjDef *desc, s16 remaining) {
+    Obj *obj;
 
     obj = Obj_Spawn(desc);
     if (obj == NULL) {
         return 0;
     }
-    obj->unk34C = desc->unk6 - remaining;
+    obj->spawnIndex = desc->count - remaining;
     return 1;
 }
 
 void SpawnList_ClearPending(void) {
-    struct S_1C530_1 *p;
+    PendingSpawn *p;
     s16 i;
 
-    p = gSpawnList.unk1C;
+    p = gSpawnList.pending;
     for (i = 0; i < 16; i++) {
-        p->unk2A = -1;
+        p->remaining = -1;
         p++;
     }
 }
 
-void SpawnList_Queue(struct S_1C530_5 *desc) {
-    struct S_1C530_1 *p;
+void SpawnList_Queue(ObjDef *desc) {
+    PendingSpawn *p;
     s16 i;
 
-    if (desc->unk6 == 1 && SpawnList_SpawnOne((struct S_1C530_0 *) desc, desc->unk6) == 1) {
+    if (desc->count == 1 && SpawnList_SpawnOne((ObjDef *) desc, desc->count) == 1) {
         return;
     }
-    p = gSpawnList.unk1C;
+    p = gSpawnList.pending;
     for (i = 0; i < 16; i++, p++) {
-        if (p->unk2A == -1) {
-            p->unk2A = desc->unk6;
-            p->unk28 = 0;
+        if (p->remaining == -1) {
+            p->remaining = desc->count;
+            p->timer = 0;
             memcpy(p, desc, 0x28);
             return;
         }
@@ -489,21 +448,21 @@ void SpawnList_Queue(struct S_1C530_5 *desc) {
 }
 
 void SpawnList_UpdatePending(void) {
-    struct S_1C530_1 *p;
+    PendingSpawn *p;
     s16 i;
 
-    p = gSpawnList.unk1C;
+    p = gSpawnList.pending;
     for (i = 0; i < 16; i++, p++) {
-        if (p->unk2A != -1) {
-            while ((p->unk28 -= 2) < 0) {
-                if (SpawnList_SpawnOne((struct S_1C530_0 *) p, p->unk2A) == 0) {
-                    p->unk28 = p->unk20;
+        if (p->remaining != -1) {
+            while ((p->timer -= 2) < 0) {
+                if (SpawnList_SpawnOne((ObjDef *) p, p->remaining) == 0) {
+                    p->timer = p->def.interval;
                     break;
                 }
-                if (--p->unk2A > 0) {
-                    p->unk28 = p->unk20;
+                if (--p->remaining > 0) {
+                    p->timer = p->def.interval;
                 } else {
-                    p->unk2A = -1;
+                    p->remaining = -1;
                     break;
                 }
             }
@@ -513,16 +472,16 @@ void SpawnList_UpdatePending(void) {
 
 void SpawnList_SetLists(s32 list0, s32 list1, s32 list2) {
     if (list0 != 0) {
-        gSpawnList.unkC = gSpawnList.unk4 = (struct S_1C530_5 *) ((list0 & 0xFFFFFF) + gSpawnList.unk0);
-        gSpawnList.unk18 &= ~1;
+        gSpawnList.list0 = gSpawnList.list0Start = (ObjDef *) ((list0 & 0xFFFFFF) + gSpawnList.file);
+        gSpawnList.holdFlags &= ~1;
     }
     if (list1 != 0) {
-        gSpawnList.unk10 = (struct S_1C530_5 *) ((list1 & 0xFFFFFF) + gSpawnList.unk0);
-        gSpawnList.unk18 &= ~2;
+        gSpawnList.list1 = (ObjDef *) ((list1 & 0xFFFFFF) + gSpawnList.file);
+        gSpawnList.holdFlags &= ~2;
     }
     if (list2 != 0) {
-        gSpawnList.unk14 = gSpawnList.unk8 = (struct S_1C530_5 *) ((list2 & 0xFFFFFF) + gSpawnList.unk0);
-        gSpawnList.unk18 &= ~4;
+        gSpawnList.list2 = gSpawnList.list2Start = (ObjDef *) ((list2 & 0xFFFFFF) + gSpawnList.file);
+        gSpawnList.holdFlags &= ~4;
     }
 }
 
@@ -531,23 +490,23 @@ void SpawnList_Init(void) {
     struct S_1C530_4 *entry;
 
     file = &D_800A94D8->unk1C;
-    gSpawnList.unk0 = File_Load(file->unk0, file->unk4);
+    gSpawnList.file = File_Load(file->unk0, file->unk4);
     SpawnList_SetLists(file->unk8, file->unkC, file->unk10);
-    gSpawnList.unk18 = 0;
+    gSpawnList.holdFlags = 0;
     SpawnList_ClearPending();
     if (D_800A9500 == 0xD) {
         entry = &gDebugObjectList[gDebugMenu];
         if (entry->unk24 & 4) {
-            memcpy(gSpawnList.unk8, entry, 0x28);
+            memcpy(gSpawnList.list2Start, entry, 0x28);
         } else {
-            memcpy(gSpawnList.unk4, entry, 0x28);
+            memcpy(gSpawnList.list0Start, entry, 0x28);
         }
     }
 }
 
 
 void SpawnList_Free(void) {
-    File_Release(gSpawnList.unk0);
+    File_Release(gSpawnList.file);
 }
 
 void SpawnList_Update(void) {
@@ -557,32 +516,32 @@ void SpawnList_Update(void) {
         return;
     }
     while (SpawnList_CanAdvance(0)) {
-        if (gSpawnList.unkC->unk10 != 0) {
-            SpawnList_Queue(gSpawnList.unkC);
+        if (gSpawnList.list0->script != 0) {
+            SpawnList_Queue(gSpawnList.list0);
         }
-        gSpawnList.unk18 |= gSpawnList.unkC->unk4;
-        gSpawnList.unkC++;
+        gSpawnList.holdFlags |= gSpawnList.list0->listFlags;
+        gSpawnList.list0++;
     }
     while (SpawnList_CanAdvance(1)) {
-        if (gSpawnList.unk10->unk10 != 0) {
-            if (gCourse.unk74 < gSpawnList.unk10->unk0) {
+        if (gSpawnList.list1->script != 0) {
+            if (gCourse.unk74 < gSpawnList.list1->distance) {
                 break;
             }
-            SpawnList_Queue(gSpawnList.unk10);
+            SpawnList_Queue(gSpawnList.list1);
         }
-        gSpawnList.unk18 |= gSpawnList.unk10->unk4;
-        gSpawnList.unk10++;
+        gSpawnList.holdFlags |= gSpawnList.list1->listFlags;
+        gSpawnList.list1++;
     }
     while (SpawnList_CanAdvance(2)) {
-        if (gSpawnList.unk14->unk10 != 0) {
-            n = gSpawnList.unk14->unk22;
+        if (gSpawnList.list2->script != 0) {
+            n = gSpawnList.list2->pathNode;
             if (n < gCourse.unk82 || n >= gCourse.unk82 + gCourse.unk84) {
                 break;
             }
-            SpawnList_Queue(gSpawnList.unk14);
+            SpawnList_Queue(gSpawnList.list2);
         }
-        gSpawnList.unk18 |= gSpawnList.unk14->unk4;
-        gSpawnList.unk14++;
+        gSpawnList.holdFlags |= gSpawnList.list2->listFlags;
+        gSpawnList.list2++;
     }
     SpawnList_UpdatePending();
 }

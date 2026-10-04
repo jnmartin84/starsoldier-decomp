@@ -688,7 +688,7 @@ void Camera_SetRotation(f32 x, f32 y, f32 z) {
 }
 
 void Camera_SetRotationOrder(u8 axis0, u8 axis1, u8 axis2) {
-    Math_SetAxisOrder((struct S_23060_0 *)&gGfx.unk189, axis0, axis1, axis2);
+    Math_SetAxisOrder((u8 *)&gGfx.unk189, axis0, axis1, axis2);
 }
 
 void Gfx_InitTaskState(u8 ucode) {

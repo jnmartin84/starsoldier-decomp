@@ -1,35 +1,5 @@
 #include "common.h"
 
-/* An object (0x350 bytes, src/18EC0.c's S_18EC0_0 layout). */
-struct S_1050_1 {
-    /* 0x000 */ char pad0[0x4];
-    /* 0x004 */ void *unk4;
-    /* 0x008 */ char pad8[0x10];
-    /* 0x018 */ void *unk18;
-    /* 0x01C */ char pad1C[0x48];
-    /* 0x064 */ Vec3 unk64;
-    /* 0x070 */ Vec3 unk70;
-    /* 0x07C */ Vec3 unk7C;
-    /* 0x088 */ char pad88[0xD0];
-    /* 0x158 */ s32 unk158;
-    /* 0x15C */ char pad15C[0x1B4];
-    /* 0x310 */ u8 unk310[0x2C];
-    /* 0x33C */ s16 unk33C;
-    /* 0x33E */ char pad33E[0x6];
-    /* 0x344 */ u8 unk344[3];
-    /* 0x347 */ char pad347[0x6];
-    /* 0x34D */ s8 unk34D;
-    /* 0x34E */ char pad34E[0x2];
-};
-/* An animation player (src/23060.c's S_23060_2). */
-struct S_23060_2 {
-    /* 0x00 */ struct S_23060_0 *unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-};
 /* The cut-scene ships: the course file, a matrix, the script number, two objects and two
  * animation players (each ship is a course script driving the player's position, started by the
  * camera scenes; worker c, names phase A). */
@@ -38,8 +8,8 @@ struct S_D_80087FD8 {
     /* 0x004 */ f32 unk4[4][4];
     /* 0x044 */ s16 unk44;
     /* 0x046 */ char pad46[2];
-    /* 0x048 */ struct S_1050_1 unk48[2];
-    /* 0x6E8 */ struct S_23060_2 unk6E8[2];
+    /* 0x048 */ Obj unk48[2];
+    /* 0x6E8 */ AnimPlayer unk6E8[2];
 };
 /* A cut-scene ship script (0x10 bytes). */
 struct S_1050_2 {
@@ -125,10 +95,10 @@ void CutsceneShip_Stop(void) {
     s16 i;
 
     for (i = 0; i < 2; i++) {
-        if (sCutsceneShip.unk48[i].unk18 != NULL) {
-            Mem_FreeDeferred(sCutsceneShip.unk48[i].unk18);
+        if (sCutsceneShip.unk48[i].thrusters != NULL) {
+            Mem_FreeDeferred(sCutsceneShip.unk48[i].thrusters);
         }
-        sCutsceneShip.unk48[i].unk18 = NULL;
+        sCutsceneShip.unk48[i].thrusters = NULL;
     }
     if (sCutsceneShip.unk0 != NULL) {
         File_Release(sCutsceneShip.unk0);
@@ -150,35 +120,35 @@ void CutsceneShip_Start(s16 index) {
     sCutsceneShip.unk44 = index;
     sCutsceneShip.unk0 = File_Load(desc->unk0, desc->unk4);
     for (i = 0; i < 2; i++) {
-        Obj_Reset((struct S_18EC0_0 *) &sCutsceneShip.unk48[i]);
-        sCutsceneShip.unk48[i].unk4 = sCutsceneShip.unk0;
-        sCutsceneShip.unk48[i].unk158 |= 0x80000000;
-        Script_Start((struct S_D_800A0C20 *) sCutsceneShip.unk48[i].unk310, desc->unk8[i], (s32) sCutsceneShip.unk0);
+        Obj_Reset((Obj *) &sCutsceneShip.unk48[i]);
+        sCutsceneShip.unk48[i].file = sCutsceneShip.unk0;
+        sCutsceneShip.unk48[i].flags |= 0x80000000;
+        Script_Start(&sCutsceneShip.unk48[i].script, desc->unk8[i], (s32) sCutsceneShip.unk0);
     }
 }
 
 void CutsceneShip_UpdateMatrix(void) {
     Vec3 pos;
 
-    pos = sCutsceneShip.unk48[0].unk64;
-    Obj_AddOscillation(&pos, (struct S_18EC0_0 *) &sCutsceneShip.unk48[0]);
+    pos = sCutsceneShip.unk48[0].pos;
+    Obj_AddOscillation(&pos, (Obj *) &sCutsceneShip.unk48[0]);
     Math_MtxFIdentity(sCutsceneShip.unk4);
     Math_MtxFTranslate(sCutsceneShip.unk4, pos.x, pos.y, pos.z);
-    Math_MtxFRotateOrdered(sCutsceneShip.unk4, &sCutsceneShip.unk48[0].unk7C, sCutsceneShip.unk48[0].unk344);
+    Math_MtxFRotateOrdered(sCutsceneShip.unk4, &sCutsceneShip.unk48[0].rot, sCutsceneShip.unk48[0].rotOrder);
 }
 
 void CutsceneShip_Init(void) {
     s16 i;
 
-    sCutsceneShip.unk6E8[0].unk0 = Model_LoadCompressed(0x10143D4, D_7D4480, D_7DEDD0);
-    sCutsceneShip.unk6E8[0].unk10 = -1;
-    sCutsceneShip.unk6E8[0].unk12 = -1;
-    sCutsceneShip.unk6E8[1].unk0 = Model_LoadCompressed(0x100CEA0, D_7D4480, D_7DEDD0);
-    sCutsceneShip.unk6E8[1].unk10 = -1;
-    sCutsceneShip.unk6E8[1].unk12 = -1;
+    sCutsceneShip.unk6E8[0].model = Model_LoadCompressed(0x10143D4, D_7D4480, D_7DEDD0);
+    sCutsceneShip.unk6E8[0].rootPart = -1;
+    sCutsceneShip.unk6E8[0].anim = -1;
+    sCutsceneShip.unk6E8[1].model = Model_LoadCompressed(0x100CEA0, D_7D4480, D_7DEDD0);
+    sCutsceneShip.unk6E8[1].rootPart = -1;
+    sCutsceneShip.unk6E8[1].anim = -1;
     for (i = 0; i < 2; i++) {
-        sCutsceneShip.unk48[i].unk158 = 0;
-        sCutsceneShip.unk48[i].unk18 = NULL;
+        sCutsceneShip.unk48[i].flags = 0;
+        sCutsceneShip.unk48[i].thrusters = NULL;
     }
     sCutsceneShip.unk0 = NULL;
     sCutsceneShip.unk44 = -1;
@@ -195,7 +165,7 @@ void CutsceneShip_Draw(void) {
     if (sCutsceneShip.unk44 == -1) {
         return;
     }
-    if (sCutsceneShip.unk48[0].unk33C == 0) {
+    if (sCutsceneShip.unk48[0].script.cmd == 0) {
         return;
     }
     if (D_800A94FC & 0x8000) {
@@ -215,7 +185,7 @@ s32 CutsceneShip_Update(void) {
     u8 done;
     Vec3 target;
     Vec3 delta;
-    struct S_1050_1 *obj;
+    Obj *obj;
 
     if (sCutsceneShip.unk44 == -1) {
         return 0;
@@ -223,21 +193,21 @@ s32 CutsceneShip_Update(void) {
     done = 0;
     for (i = 0; i < 2; i++) {
         obj = &sCutsceneShip.unk48[i];
-        Script_Run((struct S_29F40_0 *) obj);
-        Obj_UpdateMotion((struct S_18EC0_0 *) obj);
-        if (sCutsceneShip.unk48[i].unk33C == 0) {
+        Script_Run((Obj *) obj);
+        Obj_UpdateMotion((Obj *) obj);
+        if (sCutsceneShip.unk48[i].script.cmd == 0) {
             done++;
         } else if ((gStage.unk4E & 0x200) && (gStage.unk4E & 0x10)) {
-            Entity_FadeOwned((struct S_18EC0_0 *) obj, -1);
+            Entity_FadeOwned((Obj *) obj, -1);
             done++;
         }
-        sCutsceneShip.unk48[i].unk70 = sCutsceneShip.unk48[i].unk64;
+        sCutsceneShip.unk48[i].worldPos = sCutsceneShip.unk48[i].pos;
         if (i == 1) {
             if (gStage.unk4C & 0x20) {
-                target = sCutsceneShip.unk48[0].unk64;
-                delta.x = target.x - obj->unk64.x;
-                delta.y = target.y - obj->unk64.y;
-                delta.z = target.z - obj->unk64.z;
+                target = sCutsceneShip.unk48[0].pos;
+                delta.x = target.x - obj->pos.x;
+                delta.y = target.y - obj->pos.y;
+                delta.z = target.z - obj->pos.z;
                 if (-1.0f != gPlayer.unk94) {
                     if (gPlayer.unk94 < Math_Vec3Length(&delta)) {
                         Math_Vec3Normalize(&delta);
@@ -248,25 +218,25 @@ s32 CutsceneShip_Update(void) {
                         gPlayer.unk94 = -1.0f;
                     }
                 }
-                obj->unk64.x += delta.x;
-                obj->unk64.y += delta.y;
-                obj->unk64.z += delta.z;
-                gPlayer.unk5C = sCutsceneShip.unk48[0].unk7C;
+                obj->pos.x += delta.x;
+                obj->pos.y += delta.y;
+                obj->pos.z += delta.z;
+                gPlayer.unk5C = sCutsceneShip.unk48[0].rot;
             } else {
-                gPlayer.unk5C = obj->unk7C;
+                gPlayer.unk5C = obj->rot;
             }
-            gPlayer.unk44 = obj->unk64;
+            gPlayer.unk44 = obj->pos;
         }
     }
     if (gPlayer.unkAC & 0x400) {
-        sCutsceneShip.unk48[0].unk64 = sCutsceneShip.unk48[1].unk64;
-        sCutsceneShip.unk48[0].unk7C = sCutsceneShip.unk48[1].unk7C;
+        sCutsceneShip.unk48[0].pos = sCutsceneShip.unk48[1].pos;
+        sCutsceneShip.unk48[0].rot = sCutsceneShip.unk48[1].rot;
     }
     if (done == 2) {
         CutsceneShip_Stop();
         return 0;
     }
-    if (sCutsceneShip.unk48[0].unk33C != 0) {
+    if (sCutsceneShip.unk48[0].script.cmd != 0) {
         CutsceneShip_UpdateMatrix();
         if (gPlayer.unkAC & 0x200) {
             AnimPlayer_Update(&sCutsceneShip.unk6E8[1]);
@@ -274,9 +244,9 @@ s32 CutsceneShip_Update(void) {
             AnimPlayer_Update(&sCutsceneShip.unk6E8[0]);
         }
         obj = &sCutsceneShip.unk48[0];
-        if (sCutsceneShip.unk48[0].unk158 & 0x100) {
-            for (i = 0; i < obj->unk34D; i++) {
-                Effect_AddThruster((struct S_10B20_7 *) ((u8 *) obj->unk18 + i * 0x1C), sCutsceneShip.unk4);
+        if (sCutsceneShip.unk48[0].flags & 0x100) {
+            for (i = 0; i < obj->thrusterCount; i++) {
+                Effect_AddThruster((Thruster *) ((u8 *) obj->thrusters + i * 0x1C), sCutsceneShip.unk4);
             }
         }
     }

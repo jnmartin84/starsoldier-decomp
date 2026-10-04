@@ -9,18 +9,9 @@ struct S_3D010_C410 {
     /* 0xA */ s16 unkA;
     /* 0xC */ char padC[0x4];
 };                                                  /* size = 0x10 */
-/* An animation player (src/23060.c S_23060_2). */
-struct S_23060_2 {
-    /* 0x00 */ struct S_23060_0 *unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-};                                                  /* size = 0x14 */
 /* An effect object (0xAC bytes; gCourse holds an array of them at 0x70C). */
 struct S_3D010_0 {
-    /* 0x00 */ struct S_23060_2 unk0;
+    /* 0x00 */ AnimPlayer unk0;
     /* 0x14 */ void *unk14;
     /* 0x18 */ void *unk18;
     /* 0x1C */ struct S_3D010_C410 *unk1C;
@@ -424,11 +415,11 @@ void CourseBackdrop_Draw(struct S_3D010_0 *layer) {
 void CourseModel_Init(s8 model, Vec3 *pos, Vec3 *rot, Vec3 *spin) {
     struct S_3D010_0 *layer = &gCourse.unk70C[2];
 
-    if (layer->unk0.unk0 != NULL) {
+    if (layer->unk0.model != NULL) {
         Course_FreeLayer(2);
     }
-    layer->unk0.unk0 = Model_LoadCompressed(sCourseModelTable[model].unk0, sCourseModelTable[model].unk4, sCourseModelTable[model].unk8);
-    layer->unk0.unk10 = -1;
+    layer->unk0.model = Model_LoadCompressed(sCourseModelTable[model].unk0, sCourseModelTable[model].unk4, sCourseModelTable[model].unk8);
+    layer->unk0.rootPart = -1;
     layer->unk68 = *pos;
     layer->unk8C = *spin;
     layer->unk74 = gCourse.unk108;

@@ -13,57 +13,16 @@ struct S_D_800ABC28 {
 };
 extern struct S_D_800ABC28 gScreenScratch;
 extern s8 D_800ABC2E;
-/* A model (src/23060.c S_23060_0): its joint table at 4 (12-byte entries, flags first). */
-struct S_26A20_5 {
-    /* 0x0 */ u16 unk0;
-    /* 0x2 */ char pad2[0x6];
-    /* 0x8 */ u32 unk8;
-};                                                  /* size = 0xC */
-struct S_23060_0 {
-    /* 0x00 */ void *unk0;
-    /* 0x04 */ struct S_26A20_5 *unk4;
-    /* 0x08 */ char pad8[0x18];
-    /* 0x20 */ u8 *unk20;
-};
 /* A joint's bounding box in the model file: centre, positive and negative extents. */
 struct S_26A20_box {
     /* 0x00 */ Vec3 unk0;
     /* 0x0C */ Vec3 unkC;
     /* 0x18 */ Vec3 unk18;
 };
-struct S_23060_2;
-void AnimPlayer_ForEachPart(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
-void Collision_AddPartCapsule(struct S_23060_0 *model, s16 part);
-/* A pooled object (src/18EC0.c S_18EC0_0, 0x350 bytes): its parent at 0x1C, its matrix at 0x24,
- * flags at 0x158, its animation player at 0x170 (a model pointer first). */
-struct S_26A20_0 {
-    /* 0x000 */ char pad0[0x1C];
-    /* 0x01C */ struct S_26A20_0 *unk1C;
-    /* 0x020 */ char pad20[0x4];
-    /* 0x024 */ f32 unk24[4][4];
-    /* 0x064 */ char pad64[0xC];
-    /* 0x070 */ f32 unk70;
-    /* 0x074 */ char pad74[0x4];
-    /* 0x078 */ f32 unk78;
-    /* 0x07C */ char pad7C[0x3C];
-    /* 0x0B8 */ Vec3 unkB8;
-    /* 0x0C4 */ char padC4[0x90];
-    /* 0x154 */ f32 unk154;
-    /* 0x158 */ s32 unk158;
-    /* 0x15C */ char pad15C[0x14];
-    /* 0x170 */ struct S_23060_0 *unk170;
-    /* 0x174 */ char pad174[0xC];
-    /* 0x180 */ s16 unk180;
-    /* 0x182 */ char pad182[0x1C8];
-    /* 0x34A */ s8 unk34A;
-    /* 0x34B */ char pad34B[0x5];
-};                                                  /* size = 0x350 */
-struct S_D_80090BF0 {
-    /* 0x0000 */ char pad0[0x18];
-    /* 0x0018 */ struct S_26A20_0 unk18[64];
-};
-extern struct S_D_80090BF0 gObjPool;
-void Collision_TestObject(struct S_26A20_0 *obj);
+void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
+void Collision_AddPartCapsule(Model *model, s16 part);
+extern ObjPool gObjPool;
+void Collision_TestObject(Obj *obj);
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
@@ -429,7 +388,7 @@ u8 Collision_PickLongAxis(f32 hx, f32 hy, f32 hz) {
     }
 }
 
-void Collision_AddPartCapsule(struct S_23060_0 *model, s16 part) {
+void Collision_AddPartCapsule(Model *model, s16 part) {
     struct S_26A20_box *box;
     struct S_26A20_8 *body;
     f32 hx;
@@ -439,7 +398,7 @@ void Collision_AddPartCapsule(struct S_23060_0 *model, s16 part) {
     f32 nx;
 
     body = &sCollisionBodyBase[(*sCollisionCountPtr)++];
-    box = (struct S_26A20_box *)((model->unk4[part].unk8 & 0xFFFFFF) + model->unk20);
+    box = (struct S_26A20_box *)((model->parts[part].data & 0xFFFFFF) + model->file);
     memcpy(sCollisionMatrix, gMatrixStack[gMatrixStackTop], 0x40);
     Collision_ExtendBounds(1, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y + box->unkC.y, box->unk0.z + box->unkC.z);
     Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y - box->unk18.y, box->unk0.z + box->unkC.z);
@@ -515,13 +474,13 @@ void Collision_AddPartCapsule(struct S_23060_0 *model, s16 part) {
     Math_MtxFTransformPoint(gMatrixStack[gMatrixStackTop], &body->unk10, &body->unk10);
 }
 
-void Collision_AddPartCapsuleIfShown(struct S_23060_0 *model, s16 part) {
-    if (!(model->unk4[part].unk0 & 0x4000)) {
+void Collision_AddPartCapsuleIfShown(Model *model, s16 part) {
+    if (!(model->parts[part].flags & 0x4000)) {
         Collision_AddPartCapsule(model, part);
     }
 }
 
-void Collision_BuildModelBodies(struct S_23060_2 *player, Vec3 *offset) {
+void Collision_BuildModelBodies(AnimPlayer *player, Vec3 *offset) {
     *sCollisionCountPtr = 0;
     sCollisionOffset = offset;
     AnimPlayer_ForEachPart(player, Collision_AddPartCapsuleIfShown);
@@ -685,7 +644,7 @@ u8 Collision_TestEntity(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 de
     return 0;
 }
 
-void Collision_TestObject(struct S_26A20_0 *obj) {
+void Collision_TestObject(Obj *obj) {
     struct S_26A20_8 *body;
     struct S_26A20_10 *entity;
     s16 i;
@@ -698,33 +657,33 @@ void Collision_TestObject(struct S_26A20_0 *obj) {
     sCollisionCountPtr = &sCollisionBodyCount;
     hit = 0;
     sCollisionBodyBase = sCollisionBodies;
-    memcpy(gMatrixStack, obj->unk24, 0x40);
-    if (obj->unk158 & 0x40000000) {
-        Collision_BuildModelBodies((struct S_23060_2 *) &obj->unk170, &obj->unkB8);
-        scale = obj->unk154;
+    memcpy(gMatrixStack, obj->mtx, 0x40);
+    if (obj->flags & 0x40000000) {
+        Collision_BuildModelBodies((AnimPlayer *) &obj->anim.model, &obj->pivot);
+        scale = obj->scale;
     } else {
         gMatrixStackTop = 0;
         *sCollisionCountPtr = 0;
-        sCollisionOffset = &obj->unkB8;
-        Collision_AddPartCapsule(obj->unk1C->unk170, obj->unk180);
-        scale = obj->unk1C->unk154;
+        sCollisionOffset = &obj->pivot;
+        Collision_AddPartCapsule(obj->parent->anim.model, obj->anim.rootPart);
+        scale = obj->parent->scale;
     }
     body = sCollisionBodies;
     for (i = 0; i < *sCollisionCountPtr; i++, body++) {
         body->unk0 *= scale;
     }
-    if (!(obj->unk158 & 8)) {
+    if (!(obj->flags & 8)) {
         for (entity = D_800A38F0, j = 0; j < 0x60; j++, entity++) {
             if ((entity->unk84 & 1) && !(entity->unk84 & 0xC)) {
                 body = sCollisionBodies;
                 for (i = 0; i < *sCollisionCountPtr; i++, body++) {
-                    if ((obj->unk158 & 4) && ((entity->unk1C < obj->unk78) ? -(entity->unk1C - obj->unk78) : (entity->unk1C - obj->unk78)) < body->unk0 * 2.0f) {
-                        r = obj->unk78;
+                    if ((obj->flags & 4) && ((entity->unk1C < obj->worldPos.z) ? -(entity->unk1C - obj->worldPos.z) : (entity->unk1C - obj->worldPos.z)) < body->unk0 * 2.0f) {
+                        r = obj->worldPos.z;
                     } else {
                         r = 0.0f;
                     }
                     if (Collision_TestEntity((struct S_26A20_9 *) entity, body, r, 1) == 1) {
-                        hit = Obj_TakeDamage((struct S_18EC0_0 *) obj, (entity->unk84 & 0x20000) ? 2 : entity->unk88, (struct S_483C0_0 *) entity);
+                        hit = Obj_TakeDamage((Obj *) obj, (entity->unk84 & 0x20000) ? 2 : entity->unk88, (struct S_483C0_0 *) entity);
                         Entity_Destroy((struct S_483C0_0 *) entity, 1);
                         break;
                     }
@@ -746,43 +705,43 @@ void Collision_TestObject(struct S_26A20_0 *obj) {
     }
     body = sCollisionBodies;
     for (i = 0; i < sCollisionBodyCount; i++, body++) {
-        if ((gPlayer.unkAC & 0x20) && !(obj->unk158 & 8)) {
+        if ((gPlayer.unkAC & 0x20) && !(obj->flags & 8)) {
             pos.x = gPlayer.unk44.x + gPlayer.unkE0.x;
             pos.y = gPlayer.unk44.y + gPlayer.unkE0.y;
             pos.z = gPlayer.unk44.z + gPlayer.unkE0.z;
             if (Collision_PointNearSegment(&body->unk4, &body->unk10, body->unk0 + 10.0f, &pos) == 1) {
-                Obj_TakeDamage((struct S_18EC0_0 *) obj, 2, NULL);
+                Obj_TakeDamage((Obj *) obj, 2, NULL);
                 return;
             }
         }
-        if (!(obj->unk158 & 8) && (gPlayer.unkAC & 8)) {
+        if (!(obj->flags & 8) && (gPlayer.unkAC & 8)) {
             continue;
         }
-        if (obj->unk158 & 0x100000) {
+        if (obj->flags & 0x100000) {
             continue;
         }
-        if ((obj->unk158 & 4) && ((200.0f < obj->unk78) ? -(200.0f - obj->unk78) : (200.0f - obj->unk78)) < body->unk0 * 2.0f) {
+        if ((obj->flags & 4) && ((200.0f < obj->worldPos.z) ? -(200.0f - obj->worldPos.z) : (200.0f - obj->worldPos.z)) < body->unk0 * 2.0f) {
             pos.x = gPlayer.unk44.x;
             pos.y = gPlayer.unk44.y;
-            pos.z = obj->unk78;
+            pos.z = obj->worldPos.z;
             r = 10;
         } else {
             r = 5.0f;
             pos = gPlayer.unk44;
         }
-        if (obj->unk158 & 8) {
+        if (obj->flags & 8) {
             r = 25.0f;
         }
         if (Collision_PointNearSegment(&body->unk4, &body->unk10, body->unk0 + r, &pos) == 1) {
-            if (obj->unk158 & 8) {
-                Player_CollectItem(obj->unk34A);
-                Obj_DestroyCallback((struct S_18EC0_0 *) obj);
+            if (obj->flags & 8) {
+                Player_CollectItem(obj->subtype);
+                Obj_DestroyCallback((Obj *) obj);
                 return;
             }
-            Obj_TakeDamage((struct S_18EC0_0 *) obj, 1, NULL);
+            Obj_TakeDamage((Obj *) obj, 1, NULL);
             Player_Hit(0);
-            if (obj->unk158 & 4) {
-                Player_Push(&obj->unk70, 10.0f);
+            if (obj->flags & 4) {
+                Player_Push(&obj->worldPos.x, 10.0f);
             }
             return;
         }
@@ -792,21 +751,21 @@ void Collision_TestObject(struct S_26A20_0 *obj) {
 }
 
 void Collision_UpdateObjects(void) {
-    struct S_26A20_0 *obj;
+    Obj *obj;
     s16 i;
 
-    obj = gObjPool.unk18;
+    obj = gObjPool.objects;
     for (i = 0; i < 0x40; i++, obj++) {
-        if ((obj->unk158 & 0x80000000) && (obj->unk158 & 0x2000000) && !(obj->unk158 & 0x83000)) {
-            if (!(obj->unk158 & 4) || !(obj->unk158 & 1)) {
+        if ((obj->flags & 0x80000000) && (obj->flags & 0x2000000) && !(obj->flags & 0x83000)) {
+            if (!(obj->flags & 4) || !(obj->flags & 1)) {
                 Collision_TestObject(obj);
             }
         }
     }
-    obj = gObjPool.unk18;
+    obj = gObjPool.objects;
     for (i = 0; i < 0x40; i++, obj++) {
-        if ((obj->unk158 & 0x80000000) && (obj->unk158 & 0x40000000) && !(obj->unk158 & 0x83000)) {
-            if (!(obj->unk158 & 4) || !(obj->unk158 & 1)) {
+        if ((obj->flags & 0x80000000) && (obj->flags & 0x40000000) && !(obj->flags & 0x83000)) {
+            if (!(obj->flags & 4) || !(obj->flags & 1)) {
                 Collision_TestObject(obj);
             }
         }

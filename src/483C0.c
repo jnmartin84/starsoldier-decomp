@@ -1,20 +1,5 @@
 #include "common.h"
 
-/* A model (src/23060.c); only the loaded data base is used here. */
-struct S_23060_0 {
-    /* 0x00 */ char pad0[0x20];
-    /* 0x20 */ u8 *unk20;
-};
-/* An animation player (the object AnimPlayer_Update in src/23060.c advances): the model
- * Model_LoadCompressed loads, the current and end frames, the speed, and two animation indices. */
-struct S_23060_2 {
-    /* 0x00 */ struct S_23060_0 *unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-};
 struct S_483C0_0 {
     /* 0x000 */ char pad0[0x4];
     /* 0x004 */ s32 unk4;
@@ -51,8 +36,8 @@ struct S_483C0_0 {
     /* 0x099 */ s8 unk99;
     /* 0x09A */ s8 unk9A;
     /* 0x09B */ char pad9B[0x1];
-    /* 0x09C */ struct S_23060_2 unk9C;
-    /* 0x0B0 */ struct S_23060_2 *unkB0;
+    /* 0x09C */ AnimPlayer unk9C;
+    /* 0x0B0 */ AnimPlayer *unkB0;
     /* 0x0B4 */ f32 (*unkB4)[4];
     /* 0x0B8 */ s16 unkB8;
     /* 0x0BA */ char padBA[0x746];
@@ -166,14 +151,6 @@ extern s32 D_7B5A30;
 void *File_LoadCompressed(void *, void *);
 void *memcpy(void *, void *, s32);
 extern struct S_D_8009F674 *D_8009F674;
-/* A pool object (src/18EC0.c); only the fields used here. */
-struct S_18EC0_0 {
-    /* 0x000 */ char pad0[0x64];
-    /* 0x064 */ Vec3 unk64;
-    /* 0x070 */ char pad70[0xC];
-    /* 0x07C */ Vec3 unk7C;
-    /* 0x088 */ Vec3 unk88;
-};
 /* The entity pool (src/45860.c); only its first field is used here. */
 struct S_D_800A38E0 {
     /* 0x0000 */ void *unk0;
@@ -205,19 +182,6 @@ void Entity_InitKind39(struct S_483C0_0 *entity);
 void Entity_UpdateKind08(struct S_483C0_0 *entity);
 void Entity_UpdateKind00(struct S_483C0_0 *entity);
 
-/* An object definition (src/18EC0.c's layout, 0x28 bytes). */
-struct S_18EC0_5 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ void *unk8;
-    /* 0x0C */ void *unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ Vec3 unk14;
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ s16 unk22;
-    /* 0x24 */ s32 unk24;
-};
 s16 sKind13Sounds[3] = { 15, 16, -1 };
 /* Spawn templates (copied to gSpawnTemplate). */
 struct S_D_800A9470 sKind29Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 30.0f, 0x100, 1, 255, -1, 29, -1, 8, 0, 255, 255, 255, -1, -1, 0, 0 };
@@ -225,8 +189,8 @@ struct S_D_800A9470 sKind29TemplateB = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0
 struct S_D_800A9470 sKind30Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 30.0f, 0x10000100, 1, 255, -1, 30, -1, 83, 15, 255, 255, 255, -1, -1, 0, 0 };
 struct S_D_800A9470 sKind00Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 20.0f, 0x2100, 1, 255, -1, 0, -1, 86, 16, 255, 255, 255, -1, -1, 0, 0 };
 struct S_D_800A9470 sKind23Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 4.0f, 8.0f, 0x800200, 1, 255, -1, 23, -1, -1, -1, 255, 255, 255, -1, -1, 0, 0 };
-struct S_18EC0_5 sKind26ObjectDef = { 0, 0, 1, (void *) 0xA91780, (void *) 0xA92FC0, 0x0100022C, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 };
-struct S_18EC0_5 sKind27ObjectDef = { 0, 0, 1, (void *) 0xA91780, (void *) 0xA92FC0, 0x01000374, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 };
+ObjDef sKind26ObjectDef = { 0, 0, 1, (void *) 0xA91780, (void *) 0xA92FC0, 0x0100022C, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 };
+ObjDef sKind27ObjectDef = { 0, 0, 1, (void *) 0xA91780, (void *) 0xA92FC0, 0x01000374, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 };
 /* Two scale curves for Spline_EvalFloatKeys: value and time pairs, ended by a time of -2. */
 f32 sLaserScaleCurve[12] = { 0.1f, -1.0f, 0.1f, 0.0f, 0.1f, 20.0f, 1.5f, 40.0f, 1.0f, 60.0f, 1.0f, -2.0f };
 f32 sBurstScaleCurve[10] = { 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 10.0f, 1.0f, 30.0f, 1.0f, -2.0f };
@@ -399,7 +363,7 @@ void Entity_DrawLaserMesh(struct S_483C0_0 *entity, u8 tilt) {
     gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
     if (entity->unk91 == -1) {
-        gSPSegment(gGfx.unk4->unk8++, 1, OS_PHYSICAL_TO_K0(entity->unk9C.unk0->unk20));
+        gSPSegment(gGfx.unk4->unk8++, 1, OS_PHYSICAL_TO_K0(entity->unk9C.model->file));
         gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, 0x01005B28);
         gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, 0x01005920, G_IM_FMT_CI, 32, 32, 0, G_TX_WRAP, G_TX_WRAP, 5,
                                5, G_TX_NOLOD, G_TX_NOLOD);
@@ -768,8 +732,8 @@ void Entity_UpdateKind13(struct S_483C0_0 *entity) {
 void Entity_InitKind14(struct S_483C0_0 *entity) {
     s8 segs;
 
-    entity->unk9C.unk0 = Model_LoadCompressed(0x010034EC, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x010034EC, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     segs = entity->unk97;
     entity->unk99 = segs * 4;
     entity->unk9A = (segs + 1) * entity->unk98;
@@ -882,8 +846,8 @@ void Entity_UpdateKind10(struct S_483C0_0 *entity) {
 void Entity_InitKind15(struct S_483C0_0 *entity) {
     s8 segs;
 
-    entity->unk9C.unk0 = Model_LoadCompressed(0x0100065C, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x0100065C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     segs = entity->unk97;
     entity->unk99 = segs * 4;
     entity->unk9A = (segs + 1) * entity->unk98;
@@ -926,8 +890,8 @@ void Entity_UpdateKind15(struct S_483C0_0 *entity) {
 void Entity_InitKind16(struct S_483C0_0 *entity) {
     s8 segs;
 
-    entity->unk9C.unk0 = Model_LoadCompressed(0x0100065C, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x0100065C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     segs = entity->unk97;
     entity->unk99 = segs * 4;
     entity->unk9A = (segs + 1) * entity->unk98;
@@ -1012,8 +976,8 @@ void Entity_DrawKind16(struct S_483C0_0 *entity) {
 void Entity_InitKind17(struct S_483C0_0 *entity) {
     s8 segs;
 
-    entity->unk9C.unk0 = Model_LoadCompressed(0x0100308C, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x0100308C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     segs = entity->unk97;
     entity->unk99 = segs * 4;
     entity->unk9A = (segs + 1) * entity->unk98;
@@ -1022,8 +986,8 @@ void Entity_InitKind17(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind18(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x0100065C, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x0100065C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk80 = 60.0f;
 }
 
@@ -1057,8 +1021,8 @@ void Entity_DrawKind18(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind19(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x01000C44, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x01000C44, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk80 = 60.0f;
 }
 
@@ -1096,8 +1060,8 @@ void Entity_DrawKind19(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind20(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x0100153C, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x0100153C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk80 = 60.0f;
 }
 
@@ -1150,8 +1114,8 @@ void Entity_DrawKind20(struct S_483C0_0 *entity) {
 }
 
 void Entity_InitKind21(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x0100153C, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x0100153C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk80 = Rand_Int(1, 0x1E);
 }
 
@@ -1180,12 +1144,12 @@ void Entity_DrawKind21(struct S_483C0_0 *entity) {
 }
 
 void Entity_InitKind22(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x01001C54, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
-    entity->unk9C.unk12 = 0;
-    entity->unk9C.unk4 = 0.0f;
-    entity->unk9C.unk8 = -1.0f;
-    entity->unk9C.unkC = 2.0f;
+    entity->unk9C.model = Model_LoadCompressed(0x01001C54, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
+    entity->unk9C.anim = 0;
+    entity->unk9C.frame = 0.0f;
+    entity->unk9C.endFrame = -1.0f;
+    entity->unk9C.speed = 2.0f;
 }
 
 void Entity_UpdateKind22(struct S_483C0_0 *entity) {
@@ -1210,12 +1174,12 @@ void Entity_DrawKind22(struct S_483C0_0 *entity) {
 }
 
 void Entity_InitKind23(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x01004F44, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
-    entity->unk9C.unk12 = 0;
-    entity->unk9C.unk4 = 0.0f;
-    entity->unk9C.unk8 = -1.0f;
-    entity->unk9C.unkC = 2.0f;
+    entity->unk9C.model = Model_LoadCompressed(0x01004F44, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
+    entity->unk9C.anim = 0;
+    entity->unk9C.frame = 0.0f;
+    entity->unk9C.endFrame = -1.0f;
+    entity->unk9C.speed = 2.0f;
 }
 
 void Entity_UpdateKind23(struct S_483C0_0 *entity) {
@@ -1242,8 +1206,8 @@ void Entity_DrawKind23(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind24(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk70.x = 1.0f;
     entity->unk80 = 60.0f;
 }
@@ -1283,8 +1247,8 @@ void Entity_DrawKind24(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind25(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x01006E1C, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x01006E1C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk38.x = 0.0f;
     entity->unk38.y = 0.0f;
     entity->unk38.z = 0.0f;
@@ -1325,8 +1289,8 @@ void Entity_DrawTumblingModel(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind26(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x01006E1C, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x01006E1C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk80 = 0.0f;
     entity->unk38.x = 0.0f;
     entity->unk38.y = 0.0f;
@@ -1335,7 +1299,7 @@ void Entity_InitKind26(struct S_483C0_0 *entity) {
 }
 
 void Entity_UpdateKind26(struct S_483C0_0 *entity) {
-    struct S_18EC0_0 *obj;
+    Obj *obj;
 
     if (!(entity->unk84 & 8)) {
         entity->unk14.x = entity->unk50.x + entity->unk10->x;
@@ -1351,8 +1315,8 @@ void Entity_UpdateKind26(struct S_483C0_0 *entity) {
                 obj = Obj_Spawn(&sKind26ObjectDef);
                 if (obj != NULL) {
                     Sound_Play(0x41);
-                    obj->unk64 = entity->unk14;
-                    obj->unk7C.z = obj->unk88.z = Rand_Int(1, -40);
+                    obj->pos = entity->unk14;
+                    obj->rot.z = obj->heading.z = Rand_Int(1, -40);
                 }
             }
         }
@@ -1363,8 +1327,8 @@ void Entity_UpdateKind26(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind27(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x01006E1C, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x01006E1C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk80 = 0.0f;
     entity->unk38.x = 0.0f;
     entity->unk38.y = 0.0f;
@@ -1373,7 +1337,7 @@ void Entity_InitKind27(struct S_483C0_0 *entity) {
 }
 
 void Entity_UpdateKind27(struct S_483C0_0 *entity) {
-    struct S_18EC0_0 *obj;
+    Obj *obj;
     s16 i;
 
     entity->unk38.x += 32.0f;
@@ -1393,9 +1357,9 @@ void Entity_UpdateKind27(struct S_483C0_0 *entity) {
                     obj = Obj_Spawn(&sKind27ObjectDef);
                     if (obj != NULL) {
                         Sound_Play(0x41);
-                        obj->unk64 = entity->unk14;
-                        obj->unk88.z = entity->unk38.z + i * 90.0f;
-                        obj->unk7C.z = obj->unk88.z;
+                        obj->pos = entity->unk14;
+                        obj->heading.z = entity->unk38.z + i * 90.0f;
+                        obj->rot.z = obj->heading.z;
                     }
                 }
             }
@@ -1408,8 +1372,8 @@ void Entity_UpdateKind27(struct S_483C0_0 *entity) {
 }
 
 void Entity_InitKind28(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x010067FC, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x010067FC, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk8A = 0;
     if (entity->unk84 & 0x800) {
         memcpy(gMatrixStack, entity->unkB4, 0x40);
@@ -1451,8 +1415,8 @@ void Entity_DrawKind28(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind29(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk38.x = 0.0f;
     entity->unk80 = 0.0f;
 }
@@ -1485,8 +1449,8 @@ void Entity_DrawPulsingModel(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind30(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk38.x = 0.0f;
     entity->unk80 = 0.0f;
     entity->unk38.y = 10.0f;
@@ -1520,8 +1484,8 @@ void Entity_UpdateKind30(struct S_483C0_0 *entity) {
 }
 
 void Entity_InitKind31(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk38.x = 0.0f;
     entity->unk80 = 0.0f;
     entity->unk44.z = Rand_Int(1, -10) * 6.0f;
@@ -1561,8 +1525,8 @@ void Entity_InitKind32(struct S_483C0_0 *entity) {
     s8 segs;
 
     entity->unk14.x += Rand_Int(1, -20);
-    entity->unk9C.unk0 = Model_LoadCompressed(0x01003D54, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x01003D54, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     segs = entity->unk97;
     entity->unk99 = segs * 4;
     entity->unk9A = (segs + 1) * entity->unk98;
@@ -1625,8 +1589,8 @@ void Entity_InitKind33(struct S_483C0_0 *entity) {
     f32 dx;
     f32 dy;
 
-    entity->unk9C.unk0 = Model_LoadCompressed(0x010058F4, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x010058F4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk38.x = 0.0f;
     entity->unk80 = 0.0f;
     dx = Rand_Int(1, -1000) / 1000.0f;
@@ -1706,8 +1670,8 @@ void Entity_DrawKind34(struct S_483C0_0 *entity) {
 }
 
 void Entity_InitLaser(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x01005D84, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x01005D84, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk8C = 0;
     entity->unk93 = 0;
     entity->unk38.x = 1.0f;
@@ -1715,8 +1679,8 @@ void Entity_InitLaser(struct S_483C0_0 *entity) {
     entity->unk80 = 0.0f;
     entity->unk38.y = entity->unk68;
     entity->unk8 = Heap_Alloc(0x3E0);
-    memcpy(entity->unk8, entity->unk9C.unk0->unk20 + 0x5B48, 0xB0);
-    memcpy(&entity->unk8[11], entity->unk9C.unk0->unk20 + 0x5C30, 0x140);
+    memcpy(entity->unk8, entity->unk9C.model->file + 0x5B48, 0xB0);
+    memcpy(&entity->unk8[11], entity->unk9C.model->file + 0x5C30, 0x140);
     memcpy(&entity->unk8[31], entity->unk8, 0x1F0);
 }
 
@@ -1821,8 +1785,8 @@ void Entity_UpdateKind36(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind37(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x0100427C, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x0100427C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk44.y = 0.0f;
 }
 
@@ -1856,8 +1820,8 @@ void Entity_DrawTintedModel(struct S_483C0_0 *entity) {
 void Entity_InitKind38(struct S_483C0_0 *entity) {
     s16 i;
 
-    entity->unk9C.unk0 = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk38.x = 0.0f;
     entity->unk80 = 0.0f;
     for (i = 0; i < 14; i++) {
@@ -1891,8 +1855,8 @@ void Entity_UpdateKind38(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind39(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = Model_LoadCompressed(0x010047A4, &D_7C6F10, &D_7CBA50);
-    entity->unk9C.unk10 = -1;
+    entity->unk9C.model = Model_LoadCompressed(0x010047A4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.rootPart = -1;
     entity->unk44.y = 0.0f;
 }
 

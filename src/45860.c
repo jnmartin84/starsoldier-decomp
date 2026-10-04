@@ -1,36 +1,6 @@
 #include "common.h"
 
 /* A model (src/23060.c); only a pointer here. */
-struct S_23060_0;
-/* An animation player (src/23060.c). */
-struct S_23060_2 {
-    /* 0x00 */ struct S_23060_0 *unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-};
-/* An object in the pool at gObjPool (src/18EC0.c, 0x350 bytes); only the fields used here. */
-struct S_18EC0_0 {
-    /* 0x000 */ char pad0[0x1C];
-    /* 0x01C */ struct S_18EC0_0 *unk1C;
-    /* 0x020 */ char pad20[0x4];
-    /* 0x024 */ f32 unk24[4][4];
-    /* 0x064 */ char pad64[0xC];
-    /* 0x070 */ Vec3 unk70;
-    /* 0x07C */ Vec3 unk7C;
-    /* 0x088 */ char pad88[0xD0];
-    /* 0x158 */ s32 unk158;
-    /* 0x15C */ char pad15C[0x1E8];
-    /* 0x344 */ u8 unk344[3];
-    /* 0x347 */ char pad347[0x9];
-};
-/* The object pool (src/18EC0.c). */
-struct S_D_80090BF0 {
-    /* 0x0000 */ char pad0[0x18];
-    /* 0x0018 */ struct S_18EC0_0 unk18[64];
-};
 /* The player object (src/10B20.c). */
 struct S_D_800A3580 {
     /* 0x000 */ char pad0[0xAC];
@@ -38,14 +8,14 @@ struct S_D_800A3580 {
 };
 /* The 0xC-byte attachment an entity copies to 0xB0: an animation player, a matrix and a joint. */
 struct S_45860_2 {
-    /* 0x0 */ struct S_23060_2 *unk0;
+    /* 0x0 */ AnimPlayer *unk0;
     /* 0x4 */ f32 (*unk4)[4];
     /* 0x8 */ s16 unk8;
 };
 /* An entity in the 96-entry pool at gEntityPool + 0x10 (0xBC bytes each; src/483C0.c). */
 struct S_483C0_0 {
     /* 0x000 */ s8 *unk0;
-    /* 0x004 */ struct S_18EC0_0 *unk4;
+    /* 0x004 */ Obj *unk4;
     /* 0x008 */ Vtx *unk8;
     /* 0x00C */ Vec3 *unkC;
     /* 0x010 */ Vec3 *unk10;
@@ -81,7 +51,7 @@ struct S_483C0_0 {
     /* 0x099 */ s8 unk99;
     /* 0x09A */ s8 unk9A;
     /* 0x09B */ char pad9B[0x1];
-    /* 0x09C */ struct S_23060_2 unk9C;
+    /* 0x09C */ AnimPlayer unk9C;
     /* 0x0B0 */ struct S_45860_2 unkB0;
 };
 /* The display state gGfx.unk4 points to (src/483C0.c's D_8009F674). */
@@ -133,7 +103,7 @@ struct S_D_800A9470 {
 };
 /* A deferred spawn request in the 64-entry queue at sSpawnQueue (0x54 bytes each). */
 struct S_45860_1 {
-    /* 0x00 */ struct S_18EC0_0 *unk0;
+    /* 0x00 */ Obj *unk0;
     /* 0x04 */ Vec3 *unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ struct S_D_800A9470 unkC;
@@ -150,7 +120,7 @@ extern struct S_D_8009F670 gGfx;
 extern void (*gEntityDrawFuncs[])(struct S_483C0_0 *);
 extern struct S_D_800A94B0 gStage;
 extern struct S_D_800A3580 gPlayer;
-extern struct S_D_80090BF0 gObjPool;
+extern ObjPool gObjPool;
 extern struct S_D_800A9470 gShotBurstTemplate;
 extern s16 D_800A9500;
 extern void (*gEntityInitFuncs[])(struct S_483C0_0 *);
@@ -159,7 +129,7 @@ extern f32 D_800A0D40;
 extern void (*gEntityUpdateFuncs[])(struct S_483C0_0 *);
 void *memcpy(void *, const void *, s32);
 void Entity_ResetTemplate(void);
-struct S_483C0_0 *Entity_Spawn(struct S_18EC0_0 *owner, Vec3 *pos, s8 *counter, struct S_45860_2 *attach);
+struct S_483C0_0 *Entity_Spawn(Obj *owner, Vec3 *pos, s8 *counter, struct S_45860_2 *attach);
 void Entity_Destroy(struct S_483C0_0 *entity, u8 hit);
 void Entity_StartFade(struct S_483C0_0 *entity);
 void *File_LoadCompressed(void *, void *);
@@ -358,7 +328,7 @@ struct S_483C0_0 *Entity_Alloc(s8 kind, s8 side) {
             entity->unk84 = 1;
             entity->unk8 = NULL;
             entity->unkC = NULL;
-            entity->unk9C.unk0 = NULL;
+            entity->unk9C.model = NULL;
             entity->unk4 = NULL;
             entity->unk0 = NULL;
             entity->unkB0.unk0 = NULL;
@@ -368,7 +338,7 @@ struct S_483C0_0 *Entity_Alloc(s8 kind, s8 side) {
     return NULL;
 }
 
-struct S_483C0_0 *Entity_Spawn(struct S_18EC0_0 *owner, Vec3 *pos, s8 *counter, struct S_45860_2 *attach) {
+struct S_483C0_0 *Entity_Spawn(Obj *owner, Vec3 *pos, s8 *counter, struct S_45860_2 *attach) {
     Vec3 toPlayer;
     struct S_483C0_0 *entity;
 
@@ -453,13 +423,13 @@ void Entity_Destroy(struct S_483C0_0 *entity, u8 hit) {
         if (entity->unkC != NULL) {
             Mem_FreeDeferred(entity->unkC);
         }
-        if (entity->unk9C.unk0 != NULL) {
-            Model_Free(entity->unk9C.unk0);
+        if (entity->unk9C.model != NULL) {
+            Model_Free(entity->unk9C.model);
         }
         entity->unk84 = 0;
         entity->unk8 = NULL;
         entity->unkC = NULL;
-        entity->unk9C.unk0 = NULL;
+        entity->unk9C.model = NULL;
         entity->unk4 = NULL;
         entity->unk0 = NULL;
         gEntityPool.unk8--;
@@ -673,13 +643,13 @@ void Entity_UpdateHoming(struct S_483C0_0 *entity) {
         entity->unk78 = 200.0f;
         return;
     } else {
-        if (entity->unk93 == -1 || (gObjPool.unk18[entity->unk93].unk158 & 0xC0083000) != 0xC0000000) {
+        if (entity->unk93 == -1 || (gObjPool.objects[entity->unk93].flags & 0xC0083000) != 0xC0000000) {
             entity->unk93 = Obj_FindNearest(&entity->unk14);
         }
         if (entity->unk93 == -1) {
             return;
         }
-        target = gObjPool.unk18[entity->unk93].unk70;
+        target = gObjPool.objects[entity->unk93].worldPos;
         entity->unk78 = target.z;
     }
     dir.x = target.x - entity->unk14.x;
@@ -716,13 +686,13 @@ void Entity_UpdateDelayedHoming(struct S_483C0_0 *entity) {
         entity->unk78 = 200.0f;
         return;
     } else {
-        if (entity->unk93 == -1 || (gObjPool.unk18[entity->unk93].unk158 & 0xC0083000) != 0xC0000000) {
+        if (entity->unk93 == -1 || (gObjPool.objects[entity->unk93].flags & 0xC0083000) != 0xC0000000) {
             entity->unk93 = Obj_FindNearest(&entity->unk14);
         }
         if (entity->unk93 == -1) {
             return;
         }
-        target = gObjPool.unk18[entity->unk93].unk70;
+        target = gObjPool.objects[entity->unk93].worldPos;
         entity->unk78 = target.z;
     }
     dir.x = target.x - entity->unk14.x;
@@ -785,7 +755,7 @@ void Entity_StartFade(struct S_483C0_0 *entity) {
     entity->unk8A = (entity->unk8A < 0) ? -entity->unk8A : entity->unk8A;
 }
 
-void Entity_FadeOwned(struct S_18EC0_0 *owner, s8 kind) {
+void Entity_FadeOwned(Obj *owner, s8 kind) {
     s16 i;
     struct S_483C0_0 *entity = gEntityPool.unk10;
 
@@ -797,7 +767,7 @@ void Entity_FadeOwned(struct S_18EC0_0 *owner, s8 kind) {
     }
 }
 
-void Entity_DestroyOwnedKind35(struct S_18EC0_0 *owner) {
+void Entity_DestroyOwnedKind35(Obj *owner) {
     s16 i;
     struct S_483C0_0 *entity = gEntityPool.unk10;
 
@@ -838,7 +808,7 @@ void Entity_DestroyEnemyShots(void) {
     }
 }
 
-void Entity_DetachCounters(struct S_18EC0_0 *owner) {
+void Entity_DetachCounters(Obj *owner) {
     s16 i;
     struct S_483C0_0 *entity = gEntityPool.unk10;
 
@@ -849,14 +819,14 @@ void Entity_DetachCounters(struct S_18EC0_0 *owner) {
     }
 }
 
-f32 Entity_GetOwnerAngle(struct S_18EC0_0 *obj) {
+f32 Entity_GetOwnerAngle(Obj *obj) {
     Vec3 origin;
 
     origin.x = 0.0f;
     origin.y = 0.0f;
     origin.z = 0.0f;
-    Math_MtxFTransformPoint(obj->unk24, &origin, &origin);
-    return Math_Atan2Deg(obj->unk70.x - origin.x, -(obj->unk70.y - origin.y));
+    Math_MtxFTransformPoint(obj->mtx, &origin, &origin);
+    return Math_Atan2Deg(obj->worldPos.x - origin.x, -(obj->worldPos.y - origin.y));
 }
 
 void Entity_DestroyAll(void) {
@@ -883,7 +853,7 @@ void Entity_Init(void) {
         entity->unk84 = 0;
         entity->unk8 = NULL;
         entity->unkC = NULL;
-        entity->unk9C.unk0 = NULL;
+        entity->unk9C.model = NULL;
         entity->unk4 = NULL;
         entity->unk0 = NULL;
     }
@@ -900,8 +870,8 @@ void Entity_Free(void) {
         if (entity->unkC != NULL) {
             Mem_FreeDeferred(entity->unkC);
         }
-        if (entity->unk9C.unk0 != NULL) {
-            Model_Free(entity->unk9C.unk0);
+        if (entity->unk9C.model != NULL) {
+            Model_Free(entity->unk9C.model);
         }
     }
     File_Release(gEntityPool.unk0);
@@ -936,7 +906,7 @@ void Entity_DrawAll(void) {
             tint = 0xC;
         }
         for (i = 0; i < 0x60; i++, entity++) {
-            if ((entity->unk84 & 1) && tex == entity->unk91 && entity->unk9C.unk0 == NULL) {
+            if ((entity->unk84 & 1) && tex == entity->unk91 && entity->unk9C.model == NULL) {
                 if (first) {
                     Gfx_LoadSprite(&gEntityTextures[tex], gEntityPool.unk0, 2, 0, 0);
                     first = 0;
@@ -965,7 +935,7 @@ void Entity_DrawAll(void) {
         }
         entity = gEntityPool.unk10;
         for (i = 0; i < 0x60; i++, entity++) {
-            if ((entity->unk84 & 1) && tex == entity->unk91 && entity->unk9C.unk0 != NULL) {
+            if ((entity->unk84 & 1) && tex == entity->unk91 && entity->unk9C.model != NULL) {
                 if (first) {
                     Gfx_LoadSprite(&gEntityTextures[tex], gEntityPool.unk0, 2, 0, 0);
                     first = 0;
@@ -982,8 +952,8 @@ void Entity_UpdateAll(void) {
     s32 prevSign;
     s32 sign;
     f32 dist;
-    struct S_18EC0_0 *owner;
-    struct S_18EC0_0 *parent;
+    Obj *owner;
+    Obj *parent;
 
     for (i = 0; i < 0x60; i++, entity++) {
         if (!(entity->unk84 & 1)) {
@@ -1004,17 +974,17 @@ void Entity_UpdateAll(void) {
                 entity->unk44.z = Entity_GetOwnerAngle(entity->unk4);
             }
             if ((entity->unk84 & 4) && (entity->unk84 & 0x4000)) {
-                entity->unk44.z = entity->unk4->unk7C.z;
+                entity->unk44.z = entity->unk4->rot.z;
             }
             if ((entity->unk84 & 4) && (entity->unk84 & 0x8000)) {
                 owner = entity->unk4;
-                parent = owner->unk1C;
+                parent = owner->parent;
                 if (parent != NULL) {
-                    entity->unk44.z = parent->unk7C.z;
+                    entity->unk44.z = parent->rot.z;
                 }
             }
             if ((entity->unk84 & 4) && (entity->unk84 & 0x200000)) {
-                entity->unk44.z = entity->unk4->unk7C.z + entity->unk88;
+                entity->unk44.z = entity->unk4->rot.z + entity->unk88;
             }
         }
         if (!(entity->unk84 & 0x40000)) {
@@ -1055,13 +1025,13 @@ void Entity_UpdateAll(void) {
 void Entity_CullOrphans(void) {
     s16 i;
     struct S_483C0_0 *entity = gEntityPool.unk10;
-    struct S_18EC0_0 *owner;
+    Obj *owner;
 
     for (i = 0; i < 0x60; i++, entity++) {
         if (entity->unk84 & 0x100) {
             if (entity->unk84 & 4) {
                 owner = entity->unk4;
-                if (!(owner->unk158 & 0xC0000000)) {
+                if (!(owner->flags & 0xC0000000)) {
                     Entity_Destroy(entity, 0);
                 }
             } else {
@@ -1096,7 +1066,7 @@ struct S_45860_1 *Entity_GetFreeSpawnRequest(void) {
     return NULL;
 }
 
-void Entity_QueueSpawn(struct S_18EC0_0 *owner, Vec3 *pos, s32 counter, struct S_45860_2 *attach, u16 flags) {
+void Entity_QueueSpawn(Obj *owner, Vec3 *pos, s32 counter, struct S_45860_2 *attach, u16 flags) {
     struct S_45860_1 *req;
 
     if ((!(gSpawnTemplate.unk20 & 0x400000) || gStage.unk69 != 0) &&
@@ -1116,7 +1086,7 @@ void Entity_QueueSpawn(struct S_18EC0_0 *owner, Vec3 *pos, s32 counter, struct S
     }
 }
 
-void Entity_CancelQueuedSpawns(struct S_18EC0_0 *owner) {
+void Entity_CancelQueuedSpawns(Obj *owner) {
     s16 i;
     struct S_45860_1 *req = sSpawnQueue;
 
@@ -1130,7 +1100,7 @@ void Entity_CancelQueuedSpawns(struct S_18EC0_0 *owner) {
 void Entity_ProcessSpawnQueue(void) {
     s16 i;
     struct S_45860_1 *req = sSpawnQueue;
-    struct S_18EC0_0 *owner;
+    Obj *owner;
     f32 mtx[4][4];
     struct S_45860_2 *attach;
 
@@ -1153,29 +1123,29 @@ void Entity_ProcessSpawnQueue(void) {
             gSpawnTemplate.unk0.z = Entity_GetOwnerAngle(owner);
         }
         Obj_MirrorVector(owner, (struct S_18EC0_1 *)&gSpawnTemplate);
-        if ((owner->unk158 & 0x40) && !(req->unk50 & 0x800)) {
+        if ((owner->flags & 0x40) && !(req->unk50 & 0x800)) {
             gSpawnTemplate.unkC.x = -gSpawnTemplate.unkC.x;
         }
         if (!(req->unk50 & 2)) {
             if (!(req->unk50 & 0x70)) {
-                gSpawnTemplate.unk0.x += owner->unk7C.x;
-                gSpawnTemplate.unk0.y += owner->unk7C.y;
-                gSpawnTemplate.unk0.z += owner->unk7C.z;
+                gSpawnTemplate.unk0.x += owner->rot.x;
+                gSpawnTemplate.unk0.y += owner->rot.y;
+                gSpawnTemplate.unk0.z += owner->rot.z;
             } else {
                 if (req->unk50 & 0x10) {
-                    gSpawnTemplate.unk0.z += owner->unk7C.x;
+                    gSpawnTemplate.unk0.z += owner->rot.x;
                 }
                 if (req->unk50 & 0x20) {
-                    gSpawnTemplate.unk0.z += owner->unk7C.y;
+                    gSpawnTemplate.unk0.z += owner->rot.y;
                 }
                 if (req->unk50 & 0x40) {
-                    gSpawnTemplate.unk0.z += owner->unk7C.z;
+                    gSpawnTemplate.unk0.z += owner->rot.z;
                 }
             }
             if (req->unk50 & 0x80) {
-                gSpawnTemplate.unk0.z += owner->unk1C->unk7C.z;
+                gSpawnTemplate.unk0.z += owner->parent->rot.z;
             }
-            if (owner->unk158 & 4) {
+            if (owner->flags & 4) {
                 gSpawnTemplate.unk0.z += D_800A0D40;
             }
         }
@@ -1184,7 +1154,7 @@ void Entity_ProcessSpawnQueue(void) {
             if (req->unk50 & 0xC0) {
                 Math_MtxFRotateZ(mtx, gSpawnTemplate.unk0.z);
             } else {
-                Math_MtxFRotateOrdered(mtx, &owner->unk7C, owner->unk344);
+                Math_MtxFRotateOrdered(mtx, &owner->rot, owner->rotOrder);
             }
             Math_MtxFTransformPoint(mtx, &gSpawnTemplate.unkC, &gSpawnTemplate.unkC);
         }

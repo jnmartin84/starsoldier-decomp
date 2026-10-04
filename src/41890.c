@@ -11,15 +11,6 @@ struct S_41890_C3E0 {
     /* 0x04 */ s16 unk4;
     /* 0x06 */ char pad6[0x2];
 };                                                  /* size = 0x8 */
-/* An animation player (src/23060.c S_23060_2): the model, three floats, two halfwords. */
-struct S_23060_2 {
-    /* 0x00 */ struct S_23060_0 *unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-};                                                  /* size = 0x14 */
 /* A text line (0x42 bytes): a timer and the text (Player_ShowMessage prints into it). */
 struct S_41890_160 {
     /* 0x00 */ s16 unk0;
@@ -66,17 +57,6 @@ struct S_D_800A0C30 {
     /* 0x080 */ char pad80[0x8C];
     /* 0x10C */ f32 unk10C;
 };
-/* An effect source (sPlayerSmokePoints, 0x24 bytes, ends with unk22 == -1). */
-struct S_41890_C4E8 {
-    /* 0x00 */ Vec3 unk0;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ s8 unk22;
-};                                                  /* size = 0x24 */
 /* The player's controller input (0x2A bytes, copied from D_80089A14 by Player_Update): stick at
  * 1, buttons pressed at 0x1A, buttons held at 0x1C. */
 struct S_41890_9A14 {
@@ -139,8 +119,8 @@ struct S_D_800A3580 {
     /* 0x0F4 */ f32 unkF4;
     /* 0x0F8 */ u8 unkF8;
     /* 0x0F9 */ char padF9[0x3];
-    /* 0x0FC */ struct S_23060_2 unkFC;
-    /* 0x110 */ struct S_23060_2 unk110[3];
+    /* 0x0FC */ AnimPlayer unkFC;
+    /* 0x110 */ AnimPlayer unk110[3];
     /* 0x14C */ s32 unk14C;
     /* 0x150 */ s16 unk150;
     /* 0x152 */ u16 unk152;
@@ -152,7 +132,7 @@ struct S_D_800A3580 {
     /* 0x15E */ char pad15E[0x2];
     /* 0x160 */ struct S_41890_160 unk160[4];
 };                                                  /* size = 0x268 */
-extern struct S_23060_0 *D_800A367C;
+extern Model *D_800A367C;
 void Player_UpdateCombo(void);
 extern u16 D_800A94FE;
 extern u8 D_80089A14;
@@ -169,7 +149,6 @@ extern s32 D_7DEDD0;
 extern u8 D_8007D8BE;
 extern u8 D_8007D752;
 extern struct S_D_800A94B0 gStage;
-struct S_18EC0_0;
 extern struct S_D_8009F670 gGfx;
 extern struct S_D_8009F674 *D_8009F674;
 extern f32 gMatrixStack[4][4];
@@ -196,21 +175,7 @@ extern u8 D_800ABC18;
 extern u8 D_800A9518;
 extern s8 D_800A953D;
 extern u16 D_80089A48;
-/* A pooled object (src/18EC0.c S_18EC0_0, 0x350 bytes): position at 0x70, flags at 0x158. */
-struct S_41890_obj {
-    /* 0x000 */ char pad0[0x70];
-    /* 0x070 */ Vec3 unk70;
-    /* 0x07C */ char pad7C[0xDC];
-    /* 0x158 */ s32 unk158;
-    /* 0x15C */ char pad15C[0x4];
-    /* 0x160 */ s32 unk160;
-    /* 0x164 */ char pad164[0x1EC];
-};                                                  /* size = 0x350 */
-struct S_D_80090BF0 {
-    /* 0x0000 */ char pad0[0x18];
-    /* 0x0018 */ struct S_41890_obj unk18[64];
-};
-extern struct S_D_80090BF0 gObjPool;
+extern ObjPool gObjPool;
 extern s8 D_800A9519;
 void *memcpy(void *, void *, s32);
 void Player_UpdateControl(struct S_41890_9A14 *input);
@@ -239,7 +204,7 @@ Vec3 D_8007C488 = { 0.0f, -100.0f, 200.0f };
 s32 sExtendScores[3] = { 3000000, 6000000, 9000000 };
 struct S_41890_C4A0 gShipStats[3] = { { 5.5f, 4.0f }, { 7.0f, 4.5f }, { 4.0f, 3.0f } };
 struct S_41890_C4B8 gSpeedLevels[4] = { { "MID", 1.0f, 427 }, { "HIGH", 1.2f, 427 }, { "MID", 1.0f, 428 }, { "LOW", 0.8f, 428 } };
-struct S_41890_C4E8 sPlayerSmokePoints[5] = {
+Emitter sPlayerSmokePoints[5] = {
     { { 20.0f, 20.0f, -10.0f }, -40.0f, 0.0f, 0.0f, 4.0f, 10.0f, -1, 0 },
     { { 20.0f, -20.0f, -10.0f }, -40.0f, 0.0f, 0.0f, 4.0f, 10.0f, -1, 0 },
     { { -20.0f, 20.0f, -10.0f }, -40.0f, 0.0f, 0.0f, 4.0f, 10.0f, -1, 0 },
@@ -252,14 +217,14 @@ void Player_LoadShipModels(void) {
     s16 i;
 
     for (i = 0; i < 3; i++) {
-        gPlayer.unk110[i].unk0 = Model_LoadCompressed(sShipModels[i].unk0, &D_7D4480, &D_7DEDD0);
-        gPlayer.unk110[i].unk12 = 0;
-        gPlayer.unk110[i].unk4 = 0.0f;
-        gPlayer.unk110[i].unk8 = 0.0f;
-        gPlayer.unk110[i].unkC = 0.0f;
-        gPlayer.unk110[i].unk10 = sShipModels[i].unk4;
-        AnimPlayer_Update(&gPlayer.unk110[i].unk0);
-        gPlayer.unk110[i].unk12 = -1;
+        gPlayer.unk110[i].model = Model_LoadCompressed(sShipModels[i].unk0, &D_7D4480, &D_7DEDD0);
+        gPlayer.unk110[i].anim = 0;
+        gPlayer.unk110[i].frame = 0.0f;
+        gPlayer.unk110[i].endFrame = 0.0f;
+        gPlayer.unk110[i].speed = 0.0f;
+        gPlayer.unk110[i].rootPart = sShipModels[i].unk4;
+        AnimPlayer_Update(&gPlayer.unk110[i].model);
+        gPlayer.unk110[i].anim = -1;
     }
 }
 
@@ -267,19 +232,19 @@ void Player_FreeShipModels(void) {
     s16 i;
 
     for (i = 0; i < 3; i++) {
-        Model_Free(gPlayer.unk110[i].unk0);
+        Model_Free(gPlayer.unk110[i].model);
     }
 }
 
 
 
 void Player_ResetAnimation(void) {
-    gPlayer.unkFC.unk12 = 0;
-    gPlayer.unkFC.unk4 = 0.0f;
-    gPlayer.unkFC.unk8 = 0.0f;
-    gPlayer.unkFC.unkC = 0.0f;
+    gPlayer.unkFC.anim = 0;
+    gPlayer.unkFC.frame = 0.0f;
+    gPlayer.unkFC.endFrame = 0.0f;
+    gPlayer.unkFC.speed = 0.0f;
     AnimPlayer_Update(&D_800A367C);
-    gPlayer.unkFC.unk12 = -1;
+    gPlayer.unkFC.anim = -1;
 }
 
 void Player_LoadModel(void) {
@@ -290,7 +255,7 @@ void Player_LoadModel(void) {
     }
     entry = &sShipModels[gPlayer.unkCC];
     D_800A367C = Model_LoadCompressed(entry->unk0, &D_7D4480, &D_7DEDD0);
-    gPlayer.unkFC.unk10 = entry->unk4;
+    gPlayer.unkFC.rootPart = entry->unk4;
     Player_ResetAnimation();
 }
 
@@ -343,7 +308,7 @@ void Player_Init(void) {
     gPlayer.unkC9 = 3;
     gPlayer.unkD9 = 0;
     gPlayer.unk15D = -1;
-    Entity_DetachCounters((struct S_18EC0_0 *)&gPlayer);
+    Entity_DetachCounters((Obj *)&gPlayer);
     for (i = 0; i < 10; i++) {
         gPlayer.unkCE[i] = 0;
     }
@@ -608,17 +573,17 @@ void Player_Push(f32 *from, f32 strength) {
 }
 
 void Player_SetExArms(s16 phase) {
-    if (gPlayer.unkFC.unk12 == -1) {
+    if (gPlayer.unkFC.anim == -1) {
         switch (phase) {
             case 0:
                 gPlayer.unkAC |= 0x80;
                 gPlayer.unkC9--;
-                gPlayer.unkFC.unk12 = 0;
+                gPlayer.unkFC.anim = 0;
                 gPlayer.unkA0 = 120.0f;
-                gPlayer.unkFC.unk8 = 60.0f;
+                gPlayer.unkFC.endFrame = 60.0f;
                 gPlayer.unk9C = 0.0f;
-                gPlayer.unkFC.unk4 = 0.0f;
-                gPlayer.unkFC.unkC = 2.0f;
+                gPlayer.unkFC.frame = 0.0f;
+                gPlayer.unkFC.speed = 2.0f;
                 switch (gPlayer.unkCC * 2 + gPlayer.unkCD) {
                     case 0:
                         break;
@@ -642,10 +607,10 @@ void Player_SetExArms(s16 phase) {
                 break;
             case 1:
                 gPlayer.unkAC &= ~0x80;
-                gPlayer.unkFC.unk12 = 0;
-                gPlayer.unkFC.unk8 = 0.0f;
-                gPlayer.unkFC.unk4 = 60.0f;
-                gPlayer.unkFC.unkC = -2.0f;
+                gPlayer.unkFC.anim = 0;
+                gPlayer.unkFC.endFrame = 0.0f;
+                gPlayer.unkFC.frame = 60.0f;
+                gPlayer.unkFC.speed = -2.0f;
                 break;
         }
     }
@@ -715,7 +680,7 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
             Player_FireSubShots();
             gPlayer.unkA0 -= 2.0f;
             if (gPlayer.unkA0 < 0.0f) {
-                Entity_FadeOwned((struct S_18EC0_0 *)&gPlayer, -1);
+                Entity_FadeOwned((Obj *)&gPlayer, -1);
             }
         } else if (gPlayer.unkDB == 0) {
             Player_SetExArms(1);
@@ -1011,7 +976,7 @@ void Player_FindRank(void) {
 }
 
 void Player_EmitSmoke(void) {
-    struct S_41890_C4E8 *point;
+    Emitter *point;
     Vec3 pos;
     Vec3 dir;
     f32 scale;
@@ -1019,9 +984,9 @@ void Player_EmitSmoke(void) {
     if (D_8009F674->unkE358 & 3) {
         return;
     }
-    for (point = sPlayerSmokePoints; point->unk22 != -1; point++) {
+    for (point = sPlayerSmokePoints; point->kind != -1; point++) {
         if (Rand_Int(0, 5) != 0) {
-            pos = point->unk0;
+            pos = point->offset;
             scale = Rand_Int(0, 1000) / 1000.0f;
             pos.x = scale * pos.x;
             pos.y = scale * pos.y;
@@ -1030,14 +995,14 @@ void Player_EmitSmoke(void) {
             pos.y += gPlayer.unk44.y;
             pos.z += gPlayer.unk44.z;
             Math_MtxFIdentity(gMatrixStack);
-            Math_MtxFRotateX(gMatrixStack, point->unkC);
-            Math_MtxFRotateY(gMatrixStack, point->unk10);
-            Math_MtxFRotateZ(gMatrixStack, point->unk14);
+            Math_MtxFRotateX(gMatrixStack, point->rot.x);
+            Math_MtxFRotateY(gMatrixStack, point->rot.y);
+            Math_MtxFRotateZ(gMatrixStack, point->rot.z);
             dir.x = 0.0f;
-            dir.y = -point->unk18;
+            dir.y = -point->speed;
             dir.z = 0.0f;
             Math_MtxFTransformPoint(gMatrixStack, &dir, &dir);
-            Effect_SpawnBlast(&pos, &dir, point->unk1C, 2.0f, -1, 6);
+            Effect_SpawnBlast(&pos, &dir, point->scale, 2.0f, -1, 6);
         }
     }
 }
@@ -1135,7 +1100,7 @@ void Player_Autopilot(struct S_41890_9A14 *input) {
     s32 found;
     f32 lim;
     Vec3 v;
-    struct S_41890_obj *obj;
+    Obj *obj;
     s32 best;
 
     input->unk1C = 0;
@@ -1146,24 +1111,24 @@ void Player_Autopilot(struct S_41890_9A14 *input) {
         return;
     }
     input->unk1C |= 0x8000;
-    obj = gObjPool.unk18;
+    obj = gObjPool.objects;
     for (i = 0; i < 0x40; i++, obj++) {
-        if (!(obj->unk158 & 0x80000000)) {
+        if (!(obj->flags & 0x80000000)) {
             continue;
         }
-        if (obj->unk158 & 0x83000) {
+        if (obj->flags & 0x83000) {
             continue;
         }
-        if ((obj->unk158 & 4) && (obj->unk158 & 1)) {
+        if ((obj->flags & 4) && (obj->flags & 1)) {
             continue;
         }
-        if (!(obj->unk158 & 0x2000000) && !(obj->unk158 & 0x40000000)) {
+        if (!(obj->flags & 0x2000000) && !(obj->flags & 0x40000000)) {
             continue;
         }
-        if (!(obj->unk158 & 8)) {
+        if (!(obj->flags & 8)) {
             continue;
         }
-        v = obj->unk70;
+        v = obj->worldPos;
         v.x -= gPlayer.unk44.x; v.y -= gPlayer.unk44.y;
         v.z = 0.0f;
         Math_Vec3Normalize(&v);
@@ -1176,24 +1141,24 @@ void Player_Autopilot(struct S_41890_9A14 *input) {
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
-    obj = gObjPool.unk18;
+    obj = gObjPool.objects;
     for (i = 0; i < 0x40; i++, obj++) {
-        if (!(obj->unk158 & 0x80000000) || (obj->unk158 & 0x83000) || ((obj->unk158 & 4) && (obj->unk158 & 1)) ||
-            (!(obj->unk158 & 0x2000000) && !(obj->unk158 & 0x40000000)) || (obj->unk158 & 8) || (obj->unk158 & 0x1000) ||
-            (obj->unk158 & 4)) {
+        if (!(obj->flags & 0x80000000) || (obj->flags & 0x83000) || ((obj->flags & 4) && (obj->flags & 1)) ||
+            (!(obj->flags & 0x2000000) && !(obj->flags & 0x40000000)) || (obj->flags & 8) || (obj->flags & 0x1000) ||
+            (obj->flags & 4)) {
             continue;
         }
-        if (obj->unk160 < 0) {
+        if (obj->hp < 0) {
             continue;
         }
-        if (found && obj->unk160 >= best) {
+        if (found && obj->hp >= best) {
             continue;
         }
         found = 1;
-        best = obj->unk160;
-        v.x += obj->unk70.x;
-        v.y += obj->unk70.y;
-        v.z += obj->unk70.z;
+        best = obj->hp;
+        v.x += obj->worldPos.x;
+        v.y += obj->worldPos.y;
+        v.z += obj->worldPos.z;
     }
     if (input->unk1 == 0 && input->unk2 == 0 && found) {
         v.y -= 100.0f;

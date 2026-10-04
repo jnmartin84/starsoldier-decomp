@@ -2,11 +2,6 @@
 
 #define FABS(x) ((x) < 0.0f ? -(x) : (x))
 f32 Spline_Interpolate(f32 *val, f32 *t, f32 x);
-/* A position key: the position and its time (negative: hold, -2: end). */
-struct S_D750_1 {
-    /* 0x00 */ Vec3 unk0;
-    /* 0x0C */ f32 unkC;
-};
 
 
 f32 Spline_Interpolate(f32 *val, f32 *t, f32 x) {
@@ -80,46 +75,46 @@ f32 Spline_Interpolate(f32 *val, f32 *t, f32 x) {
     return ds / (2.0f * k) * h * h + ((y1 - y0) / k - ds / 2.0f) * h + y0;
 }
 
-u8 Spline_EvalVec3Keys(struct S_D750_1 *keys, Vec3 *out, f32 x) {
+u8 Spline_EvalVec3Keys(SplineKey *keys, Vec3 *out, f32 x) {
     f32 t[4];
     f32 val[4];
 
-    if (keys[0].unkC == -2.0f) {
-        *out = keys[0].unk0;
+    if (keys[0].time == -2.0f) {
+        *out = keys[0].value;
         return 1;
     }
-    while (keys[2].unkC != -2.0f && FABS(keys[2].unkC) <= x) {
+    while (keys[2].time != -2.0f && FABS(keys[2].time) <= x) {
         keys++;
     }
-    if (keys[2].unkC == -2.0f) {
-        *out = keys[2].unk0;
+    if (keys[2].time == -2.0f) {
+        *out = keys[2].value;
         return 1;
     }
-    if (keys[1].unkC < 0 && FABS(keys[1].unkC) <= x) {
-        *out = keys[1].unk0;
+    if (keys[1].time < 0 && FABS(keys[1].time) <= x) {
+        *out = keys[1].value;
         return 0;
     }
-    t[0] = FABS(keys[0].unkC);
-    t[1] = FABS(keys[1].unkC);
-    t[2] = FABS(keys[2].unkC);
-    t[3] = FABS(keys[3].unkC);
+    t[0] = FABS(keys[0].time);
+    t[1] = FABS(keys[1].time);
+    t[2] = FABS(keys[2].time);
+    t[3] = FABS(keys[3].time);
     if (t[3] == -2.0f) {
         t[3] = t[2] + 1.0f;
     }
-    val[0] = keys[0].unk0.x;
-    val[1] = keys[1].unk0.x;
-    val[2] = keys[2].unk0.x;
-    val[3] = keys[3].unk0.x;
+    val[0] = keys[0].value.x;
+    val[1] = keys[1].value.x;
+    val[2] = keys[2].value.x;
+    val[3] = keys[3].value.x;
     out->x = Spline_Interpolate(val, t, x);
-    val[0] = keys[0].unk0.y;
-    val[1] = keys[1].unk0.y;
-    val[2] = keys[2].unk0.y;
-    val[3] = keys[3].unk0.y;
+    val[0] = keys[0].value.y;
+    val[1] = keys[1].value.y;
+    val[2] = keys[2].value.y;
+    val[3] = keys[3].value.y;
     out->y = Spline_Interpolate(val, t, x);
-    val[0] = keys[0].unk0.z;
-    val[1] = keys[1].unk0.z;
-    val[2] = keys[2].unk0.z;
-    val[3] = keys[3].unk0.z;
+    val[0] = keys[0].value.z;
+    val[1] = keys[1].value.z;
+    val[2] = keys[2].value.z;
+    val[3] = keys[3].value.z;
     out->z = Spline_Interpolate(val, t, x);
     return 0;
 }
