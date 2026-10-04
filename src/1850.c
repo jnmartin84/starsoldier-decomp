@@ -4,11 +4,6 @@ s32 func_80001430();
 s32 func_80001488();
 s32 func_800015F4();
 s32 func_80001964();
-s32 func_80003528(s32);
-s32 func_8000871C();
-s32 func_80008BC4(s32);
-s32 func_800095EC(s8);
-s32 func_8000981C(s32);
 extern s8 D_800ABC1A;
 void func_80001D14(void);
 

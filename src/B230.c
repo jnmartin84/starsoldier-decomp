@@ -18,7 +18,6 @@ struct S_D_800ABC28 {
     /* 0x010 */ char pad10[0x7F0];                  /* maybe part of unkF[0x7F1]s32 */
 };                                                  /* size = 0x800 */
 s32 func_8001F9C0(s32, s32, s32, s32, s32);
-s32 func_80040F98();
 s32 func_8004F3E0();
 s32 func_8005186C();
 extern s32 D_8006F4A0;

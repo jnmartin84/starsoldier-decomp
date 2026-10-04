@@ -158,7 +158,6 @@ extern f32 D_80082794; /* 0.1f */
 extern f32 D_800827A8; /* 0.1f */
 extern f32 D_800827AC; /* 0.2f */
 extern u8 D_8009E10A;
-void func_800468B0(void);
 void func_80012DF8(Vec3 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
 void func_8001F9C0(u8, u8, u8, u8, u8);
 extern u8 D_8006FF74[];

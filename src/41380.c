@@ -16,7 +16,6 @@ struct S_D_800A3580 {
 };                                                  /* size = 0x800 */
 void func_80040A18(void);
 s32 func_80040A20(s32);
-s32 func_80040F98();
 extern s16 D_800A3570;
 extern s16 D_800A9500;
 extern struct S_D_800899D0 D_800899D0;

@@ -216,8 +216,6 @@ void *func_800535FC(void *, void *);
 void func_8001A014(struct S_18EC0_0 *, s32, s32);
 u32 func_8001A6FC(s16, f32);
 extern struct S_D_80070380 D_80070380[];
-s32 func_80042510(s32);
-s32 func_800429A8(s32, char *);
 int sprintf(char *, const char *, ...);
 extern char D_8009E430[];
 extern char D_800827EC[]; /* "%s\n BONUS %d" */
@@ -225,7 +223,6 @@ extern char *D_80070210[];
 extern s16 D_800A950A;
 void func_80022DEC(struct S_23060_0 *, s16);
 s32 func_80000D70(s16);
-s32 func_80046660(struct S_18EC0_0 *, s32);
 extern s16 D_8009F860;
 extern s16 D_80070308[];
 void func_800185B8(struct S_18EC0_0 *arg0, s8 arg1, s8 arg2, s8 arg3);

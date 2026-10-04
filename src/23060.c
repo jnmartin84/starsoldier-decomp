@@ -113,7 +113,6 @@ extern struct S_D_800A0528 D_800A0528;
 s32 func_800536D8(void *);
 s32 func_80053B44(void *);
 f32 func_800236E4(f32, f32, f32);
-s32 func_80040D84();
 void *func_8003ECB4(s32);
 void *func_800535FC(void *, void *);
 void *func_80053904(void *, void *);

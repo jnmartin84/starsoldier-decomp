@@ -20,12 +20,10 @@ struct S_D_800A94B0 {
     /* 0x04E */ s16 unk4E;                          /* inferred */
     /* 0x050 */ char pad50[0x7B0];                  /* maybe part of unk4E[0x3D9]s32 */
 };                                                  /* size = 0x800 */
-s32 func_80003040(s16);
 extern u16 D_800A94FC;
 s32 func_80000D70(s16);
 extern s16 D_800A9500;
 s32 func_8003AF2C();
-s32 func_80046AC4();
 s32 func_800536D8(s32);
 extern s8 D_800ABC1C;
 extern struct S_D_8009F670 D_8009F670;
@@ -41,8 +39,6 @@ s32 func_8003B27C();
 s32 func_80042BC0();
 s32 func_80043030();
 s32 func_80046F18();
-s32 func_800471FC();
-s32 func_800472C8();
 s32 func_80047448();
 s32 func_80050E6C();
 extern u8 D_800A9517;

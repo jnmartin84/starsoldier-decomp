@@ -36,7 +36,7 @@ extern s16 D_8009F7E6;
 extern s32 D_8009F7D8;
 s32 func_800536D8(s32);
 extern s32 D_8009F800;
-void func_8001FFBC(s16 arg0, s16 arg1, s16 arg2, s8 arg3);
+void func_8001FFBC(s16 arg0, s16 arg1, s16 arg2, u8 arg3);
 void func_8002053C(s16 arg0);
 void func_8002076C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80020AB4(s32 arg0);
@@ -64,7 +64,7 @@ void func_800221A4(void);
 
 
 
-void func_8001FFBC(s16 arg0, s16 arg1, s16 arg2, s8 arg3) {
+void func_8001FFBC(s16 arg0, s16 arg1, s16 arg2, u8 arg3) {
     D_8009F670.unk170 = arg0;
     D_8009F670.unk172 = arg1;
     D_8009F670.unk174 = arg2;
