@@ -164,6 +164,18 @@ Split units: src/483C0.c was two units: src/483C0.c and the credits, src/4EFD0.c
 0x8004E3D0, INFERRED: the five page drawers are reached only through the credits' table
 D_8007F480 and share its state; first split at 0x8004EC60, moved after the .data pass).
 
+The .data/.bss pass 2 (worker q, MEASURED 2026-10-04, unitchk ALL MATCH): src/547E0.c was two
+units (src/55920.c from 0x80054D20, INFERRED; 0x80054E20 also fits): a float between two runs
+of strings (0x8008617C) ends a unit. IDO puts every .bss definition of 8 bytes or more on an
+8-byte boundary, so an "object" at an address 4 mod 8 is a field of a larger one (src/23060.c's
+D_800A0554 is D_800A0540.unk14). In src/2A70.c every file-scope definition precedes the first
+function in address order, and each function static closes its section: a definition moved
+below a function with a static lands after the static. tools/unitchk.py stops on the
+R_MIPS_PC16 relocations of GLOBAL_ASM branches (work/agent_q/q_unitchk.py handles them).
+src/23060.c is two units (strings after doubles at 0x80082F90; the first unit's .bss is
+0x8009F860-0x800A0540; text boundary one of 0x80024A60, 0x80024AD0, 0x80024B40, 0x80024B50,
+0x80024D90): not split yet.
+
 `cc -S` prints the code generator's output before as1 schedules it, with the final register
 numbers, reload points and alias directives (worker n; helper work/agent_n/n_s.sh): the
 instrument for register-allocation residues. A unit's .rodata is its own constants after another unit's strings when
