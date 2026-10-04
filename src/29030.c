@@ -56,10 +56,8 @@ struct S_D_800899D0 {
     /* 0x76 */ u16 unk76;
     /* 0x78 */ u16 unk78;
 };
-extern struct S_D_800A0BD0 D_800A0BD0;
 extern struct S_D_800899D0 D_800899D0;
 extern u16 D_80089A48;
-extern struct S_29030_1 D_800757C0[35];
 extern struct S_29030_2 D_80070380[];
 extern char D_800833DC[]; /* "R      NEXT" */
 extern char D_800833E8[]; /* "L or Z BACK" */
@@ -72,6 +70,81 @@ void func_8001CBEC(s16, s16, char *, s32);
 
 
 void func_80028CC8(void);
+
+extern char D_80083180[]; /* "VEF-164\nBARLONG" */
+extern char D_80083190[]; /* "VEF-193\nPARAN.IRANG" */
+extern char D_800831A4[]; /* "VEF-238\nKASUTA.NE" */
+extern char D_800831B8[]; /* "VR-16\nDIRK" */
+extern char D_800831C4[]; /* "FEK-37\nJAMBIIYA" */
+extern char D_800831D4[]; /* "VEF-R-16\nFUSET" */
+extern char D_800831E4[]; /* "RA-209\nWAMARA" */
+extern char D_800831F4[]; /* "VEF-241\nZAFARU.TAKIE" */
+extern char D_8008320C[]; /* "WN-31\nKATORAS" */
+extern char D_8008321C[]; /* "NHF-30\nBERDISHE" */
+extern char D_8008322C[]; /* "VEF-223\nKUKRI" */
+extern char D_8008323C[]; /* "VEN-91\nKATAR" */
+extern char D_8008324C[]; /* "VEF-5-39\nFLAMBERGE" */
+extern char D_80083260[]; /* "HT-981\nSPONTOON" */
+extern char D_80083270[]; /* "HTR-110\nCHAKRAM" */
+extern char D_80083280[]; /* "RA-106\nBAGUNAK" */
+extern char D_80083290[]; /* "GR-138\nKUREWANG" */
+extern char D_800832A0[]; /* "GM-90\nCORSEQUE" */
+extern char D_800832B0[]; /* "DSK-47\nFRANCISCA" */
+extern char D_800832C4[]; /* "CV-06\nMONDRAGON" */
+extern char D_800832D4[]; /* "VEF-164-R\nCLAYMORE" */
+extern char D_800832E8[]; /* "NHF-88\nHALBERD" */
+extern char D_800832F8[]; /* "NHF-30-R\nPATISUTANAYA" */
+extern char D_80083310[]; /* "VR-16D\nGARAND" */
+extern char D_80083320[]; /* "VR-37D\nKALTHOFF" */
+extern char D_80083330[]; /* "VR-37\nMAKAHNA" */
+extern char D_80083340[]; /* "RHM-61\nSHUWARUTSUROHZE" */
+extern char D_80083358[]; /* "RFM-34\nJEDOBARAD" */
+extern char D_8008336C[]; /* "FEK-84\nCODARA" */
+extern char D_8008337C[]; /* "AS-10\nHATCHET" */
+extern char D_8008338C[]; /* "DHS-8\nTARUWAHRU" */
+extern char D_8008339C[]; /* "VR-57\nHOUSEVEIL" */
+extern char D_800833AC[]; /* "GM-178\nGEBEIRU" */
+extern char D_800833BC[]; /* "VEF-216\nESUTOK" */
+extern char D_800833CC[]; /* "DSK-68\nAMENTAM" */
+/* The model viewer's list: camera position, model, motion flag, bar scale, name. */
+struct S_29030_1 D_800757C0[35] = {
+    { 0.0f, 0.0f, 100.0f, 70, 1, 100, { 0 }, D_80083180 },
+    { 0.0f, 0.0f, 70.0f, 71, 0, 150, { 0 }, D_80083190 },
+    { 0.0f, 0.0f, 130.0f, 72, 1, 80, { 0 }, D_800831A4 },
+    { 0.0f, 0.0f, 70.0f, 73, 0, 150, { 0 }, D_800831B8 },
+    { 0.0f, 0.0f, 130.0f, 74, 1, 80, { 0 }, D_800831C4 },
+    { 0.0f, 0.0f, 70.0f, 76, 0, 150, { 0 }, D_800831D4 },
+    { 0.0f, 0.0f, 130.0f, 78, 1, 80, { 0 }, D_800831E4 },
+    { 0.0f, 0.0f, 70.0f, 79, 0, 150, { 0 }, D_800831F4 },
+    { 0.0f, 0.0f, 100.0f, 80, 1, 100, { 0 }, D_8008320C },
+    { 0.0f, 0.0f, 130.0f, 81, 1, 80, { 0 }, D_8008321C },
+    { 0.0f, 0.0f, 100.0f, 84, 0, 100, { 0 }, D_8008322C },
+    { 0.0f, 0.0f, 70.0f, 86, 0, 150, { 0 }, D_8008323C },
+    { 0.0f, 0.0f, 200.0f, 87, 1, 50, { 0 }, D_8008324C },
+    { 0.0f, 0.0f, 100.0f, 88, 0, 100, { 0 }, D_80083260 },
+    { 0.0f, 0.0f, 100.0f, 89, 0, 100, { 0 }, D_80083270 },
+    { 0.0f, 0.0f, 100.0f, 90, 1, 100, { 0 }, D_80083280 },
+    { 0.0f, 0.0f, 200.0f, 92, 1, 50, { 0 }, D_80083290 },
+    { 0.0f, 0.0f, 100.0f, 93, 0, 100, { 0 }, D_800832A0 },
+    { 0.0f, 0.0f, 130.0f, 94, 1, 80, { 0 }, D_800832B0 },
+    { 0.0f, 0.0f, 200.0f, 95, 1, 50, { 0 }, D_800832C4 },
+    { 0.0f, 0.0f, 130.0f, 96, 1, 80, { 0 }, D_800832D4 },
+    { 0.0f, 0.0f, 200.0f, 97, 1, 50, { 0 }, D_800832E8 },
+    { 0.0f, 0.0f, 100.0f, 98, 1, 100, { 0 }, D_800832F8 },
+    { 0.0f, 0.0f, 70.0f, 103, 0, 150, { 0 }, D_80083310 },
+    { 0.0f, 0.0f, 100.0f, 104, 0, 100, { 0 }, D_80083320 },
+    { 0.0f, 0.0f, 100.0f, 105, 0, 100, { 0 }, D_80083330 },
+    { 0.0f, 0.0f, 200.0f, 106, 1, 50, { 0 }, D_80083340 },
+    { 0.0f, 0.0f, 100.0f, 107, 1, 100, { 0 }, D_80083358 },
+    { 0.0f, 0.0f, 130.0f, 108, 1, 80, { 0 }, D_8008336C },
+    { 0.0f, 0.0f, 130.0f, 109, 0, 80, { 0 }, D_8008337C },
+    { 0.0f, 0.0f, 130.0f, 110, 1, 80, { 0 }, D_8008338C },
+    { 0.0f, 0.0f, 130.0f, 111, 1, 80, { 0 }, D_8008339C },
+    { 0.0f, 0.0f, 100.0f, 112, 0, 100, { 0 }, D_800833AC },
+    { 0.0f, 0.0f, 100.0f, 113, 0, 100, { 0 }, D_800833BC },
+    { 0.0f, 0.0f, 100.0f, 114, 1, 100, { 0 }, D_800833CC },
+};
+struct S_D_800A0BD0 D_800A0BD0;
 
 void func_80028430(void) {
     struct S_29030_1 *v;

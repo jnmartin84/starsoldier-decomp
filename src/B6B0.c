@@ -121,7 +121,6 @@ void func_8000B03C(s32 arg0, struct S_B6B0_0 *arg1);
 void func_8000B214(s32 arg0, struct S_B6B0_1 *arg1);
 void func_8000B300(s32 arg0, struct S_B6B0_2 *arg1);
 void func_8000B4C4(struct S_B6B0_0 *arg0, struct S_B6B0_2 *arg1);
-extern void (*D_8006F530[])(struct S_B6B0_0 *, struct S_B6B0_3 *);
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
@@ -138,6 +137,23 @@ extern struct S_D_8009F670 D_8009F670;
 void func_80020808(u8, u8);
 void func_8000BFF0(struct S_B6B0_8 *img, void *arg1);
 f32 func_8000CB50(f32 *, f32 *, f32);
+
+void func_8000ABD8();
+/* The sprite command handlers. */
+void (*D_8006F530[12])(struct S_B6B0_0 *, struct S_B6B0_3 *) = {
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000AAB0,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000ABD8,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000AEB8,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000AF80,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B03C,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B158,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B214,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B300,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B388,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B3D0,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B4C4,
+    NULL,
+};
 
 void func_8000AAB0(struct S_B6B0_0 *arg0, struct S_B6B0_4 *arg1) {
     Vec3 *v;

@@ -25,8 +25,8 @@ struct S_D_800AB920 {
     /* 0x00C */ u8 unkC;
     /* 0x00D */ u8 unkD;
     /* 0x00E */ u8 unkE;
-    /* 0x00F */ char padF[0x7F1];
-};                                                  /* size = 0x800 */
+    /* 0x00F */ char padF[0x1];
+};
 struct S_D_800ABC00 {
     /* 0x000 */ s32 unk0;
     /* 0x004 */ s32 unk4;
@@ -127,12 +127,13 @@ extern struct S_D_800899D0 D_800899D0;
 extern u8 D_800A364C;
 extern void *D_8009F800;
 extern struct S_D_800A94B0 D_800A94B0;
-extern struct S_D_800AB920 D_800AB920;
 extern struct S_D_800ABC00 D_800ABC00;
 void func_80053D94(void);
 void func_80054094(void);
 void func_800544A8(void);
 void func_8005489C(void);
+
+struct S_D_800AB920 D_800AB920;
 
 void func_80053BE0(void) {
     struct S_547E0_0230 *e;

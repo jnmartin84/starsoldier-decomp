@@ -272,6 +272,7 @@ void func_8000F644(void);
 void func_8000F75C(void);
 u8 func_8000F810(void);
 void func_8000F850(void);
+void func_8000FAF4(void);
 void func_8000FDB0(void);
 void func_8000FE8C(void);
 void func_8000FF20(void);

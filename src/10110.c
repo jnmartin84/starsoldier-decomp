@@ -245,7 +245,77 @@ void func_8000F850(void) {
     D_80089AC0[0] = func_8000F810();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/10110/func_8000FAF4.s")
+void func_8000FAF4(void) {
+    struct S_10110_1 *e;
+    u8 *p;
+    s16 i;
+    s16 j;
+    u32 v;
+    u16 w;
+
+    p = &D_80089AC0[2];
+    e = D_800A9CA0;
+    for (i = 0; i < 25; i++, e++) {
+        v = 0;
+        w = 0;
+        for (j = 0; j < 4; j++) {
+            v = (*p & 0xFF) | (v << 8);
+            p++;
+        }
+        for (j = 0; j < 2; j++) { w = (*p & 0xFF) | (w << 8); p++; }
+        e->unk6 = *p;
+        p++;
+        for (j = 0; j < 3; j++) {
+            e->unk7[j] = *p;
+            p++;
+        }
+        e->unk0 = v;
+        e->unk4 = w;
+        e->unk7[3] = 0;
+    }
+    p = &D_80089AC0[0xFC];
+    e = D_800A9DD0;
+    for (i = 0; i < 15; i++, e++) {
+        v = 0;
+        w = 0;
+        for (j = 0; j < 4; j++) {
+            v = (*p & 0xFF) | (v << 8);
+            p++;
+        }
+        for (j = 0; j < 2; j++) { w = (*p & 0xFF) | (w << 8); p++; }
+        e->unk6 = *p;
+        p++;
+        for (j = 0; j < 3; j++) {
+            e->unk7[j] = *p;
+            p++;
+        }
+        e->unk0 = v;
+        e->unk4 = w;
+        e->unk7[3] = 0;
+    }
+    D_800ABC00.unk18 = D_80089AC0[0x192];
+    D_800ABC00.unk19 = D_80089AC0[0x193];
+    D_800ABC00.unk4 = (D_80089AC0[0x194] & 0xFF) << 16;
+    D_800ABC00.unk4 |= (D_80089AC0[0x195] & 0xFF) << 8;
+    D_800ABC00.unk4 |= D_80089AC0[0x196] & 0xFF;
+    D_800ABC00.unk8 = (D_80089AC0[0x197] & 0xFF) << 16;
+    D_800ABC00.unk8 |= (D_80089AC0[0x198] & 0xFF) << 8;
+    D_800ABC00.unk8 |= D_80089AC0[0x199] & 0xFF;
+    D_800ABC00.unkC = (D_80089AC0[0x19A] & 0xFF) << 16;
+    D_800ABC00.unkC |= (D_80089AC0[0x19B] & 0xFF) << 8;
+    D_800ABC00.unkC |= D_80089AC0[0x19C] & 0xFF;
+    D_8007D7B8.unk2 = D_80089AC0[0x19E];
+    D_8007D7B8.unk36 = D_80089AC0[0x19F];
+    D_8007D7B8.unk6A = D_80089AC0[0x1A0];
+    D_8007D888.unk2 = D_80089AC0[0x1A1];
+    D_8007D888.unk36 = D_80089AC0[0x1A2];
+    D_8007D888.unk6A = D_80089AC0[0x1A3];
+    D_800A365C = D_80089AC0[0x1A4];
+    D_800A9E84[0] = D_80089AC0[0x1A5];
+    D_800A9E84[1] = D_80089AC0[0x1A6];
+    D_800A9E84[2] = D_80089AC0[0x1A7];
+    func_800439B0(-1);
+}
 
 void func_8000FDB0(void) {
     if ((D_800899D0.unk7E = osEepromProbe(&D_800899D0.unk0)) == 1) {

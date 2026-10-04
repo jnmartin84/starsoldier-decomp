@@ -74,9 +74,8 @@ struct S_41890_C4E8 {
     /* 0x14 */ f32 unk14;
     /* 0x18 */ f32 unk18;
     /* 0x1C */ f32 unk1C;
-    /* 0x20 */ char pad20[0x2];
+    /* 0x20 */ s16 unk20;
     /* 0x22 */ s8 unk22;
-    /* 0x23 */ char pad23[0x1];
 };                                                  /* size = 0x24 */
 /* The player's controller input (0x2A bytes, copied from D_80089A14 by func_80043030): stick at
  * 1, buttons pressed at 0x1A, buttons held at 0x1C. */
@@ -152,10 +151,8 @@ struct S_D_800A3580 {
     /* 0x15D */ s8 unk15D;
     /* 0x15E */ char pad15E[0x2];
     /* 0x160 */ struct S_41890_160 unk160[4];
-    /* 0x268 */ char pad268[0x598];
-};                                                  /* size = 0x800 */
+};                                                  /* size = 0x268 */
 extern struct S_23060_0 *D_800A367C;
-extern struct S_D_800A3580 D_800A3580;
 void func_800425B8(void);
 extern u16 D_800A94FE;
 extern u8 D_80089A14;
@@ -168,8 +165,6 @@ extern u16 D_800A94FC;
 extern u16 D_800A9502;
 extern char D_80084B78[];
 int sprintf(char *, const char *, ...);
-extern struct S_41890_C3E0 D_8007C3E0[];
-extern struct S_41890_C4A0 D_8007C4A0[];
 extern s32 D_7D4480;
 extern s32 D_7DEDD0;
 extern u8 D_8007D8BE;
@@ -208,8 +203,6 @@ void func_8004190C(struct S_41890_9A14 *arg0);
 void func_800427C4(u8 arg0, s16 arg1);
 void func_80043270(struct S_41890_9A14 *arg0);
 void func_800244D8(Vec3 *, f32, s32);
-extern u8 D_8007C3F8[];
-extern u8 D_8007C448[];
 extern u8 D_8007D88A;
 extern u8 D_8007D8F2;
 extern u8 D_800ABC18;
@@ -231,9 +224,7 @@ struct S_D_80090BF0 {
     /* 0x0018 */ struct S_41890_obj unk18[64];
 };
 extern struct S_D_80090BF0 D_80090BF0;
-extern struct S_41890_C4E8 D_8007C4E8[];
 extern char D_80084B9C[];
-extern s32 D_8007C494[];
 extern s8 D_800A9519;
 void *memcpy(void *, void *, s32);
 void func_80041E84(struct S_41890_9A14 *arg0);
@@ -247,6 +238,33 @@ void func_80042B70(void);
 void func_80042E90(void);
 void func_80042EB4(void);
 void func_80042F04(void);
+
+extern char D_80084B40[]; /* "MID" */
+extern char D_80084B44[]; /* "HIGH" */
+extern char D_80084B4C[]; /* "MID" */
+extern char D_80084B50[]; /* "LOW" */
+/* A sound level entry (0xC bytes; the code reads it from +4 as D_8007C4BC): name, volume, sound. */
+struct S_41890_C4B8 {
+    /* 0x0 */ char *unk0;
+    /* 0x4 */ f32 unk4;
+    /* 0x8 */ s16 unk8;
+};
+struct S_41890_C3E0 D_8007C3E0[3] = { { 0x010039A0, -1, { 0 } }, { 0x01007540, -1, { 0 } }, { 0x0100BA6C, -1, { 0 } } };
+/* Two camera paths (position, time; -1 starts, -2 ends) for func_8000CE14, and a point. */
+f32 D_8007C3F8[5][4] = { { 30.0f, -200.0f, 300.0f, -1.0f }, { 30.0f, -200.0f, 300.0f, 0.0f }, { -50.0f, -100.0f, 300.0f, 30.0f }, { 0.0f, -100.0f, 200.0f, 60.0f }, { 0.0f, -100.0f, 200.0f, -2.0f } };
+f32 D_8007C448[4][4] = { { 0.0f, -150.0f, 250.0f, -1.0f }, { 0.0f, -150.0f, 250.0f, 0.0f }, { 0.0f, -100.0f, 200.0f, 16.0f }, { 0.0f, -100.0f, 200.0f, -2.0f } };
+Vec3 D_8007C488 = { 0.0f, -100.0f, 200.0f };
+s32 D_8007C494[3] = { 3000000, 6000000, 9000000 };
+struct S_41890_C4A0 D_8007C4A0[3] = { { 5.5f, 4.0f }, { 7.0f, 4.5f }, { 4.0f, 3.0f } };
+struct S_41890_C4B8 D_8007C4B8[4] = { { D_80084B40, 1.0f, 427 }, { D_80084B44, 1.2f, 427 }, { D_80084B4C, 1.0f, 428 }, { D_80084B50, 0.8f, 428 } };
+struct S_41890_C4E8 D_8007C4E8[5] = {
+    { { 20.0f, 20.0f, -10.0f }, -40.0f, 0.0f, 0.0f, 4.0f, 10.0f, -1, 0 },
+    { { 20.0f, -20.0f, -10.0f }, -40.0f, 0.0f, 0.0f, 4.0f, 10.0f, -1, 0 },
+    { { -20.0f, 20.0f, -10.0f }, -40.0f, 0.0f, 0.0f, 4.0f, 10.0f, -1, 0 },
+    { { -20.0f, -20.0f, -10.0f }, -40.0f, 0.0f, 0.0f, 4.0f, 10.0f, -1, 0 },
+    { { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1, -1 },
+};
+struct S_D_800A3580 D_800A3580;
 
 void func_80040C90(void) {
     s16 i;

@@ -94,7 +94,6 @@ extern u8 D_1000000[];
 extern f32 D_8009F868[4][4];
 void func_8003DA38(struct S_3D010_0 *arg0);
 void func_8003E1CC(s32 arg0);
-extern struct S_3D010_6640 D_80076640[];
 void *func_80053904(void *, void *);
 /* A model entry (D_800766B8, 12 bytes): the arguments of func_80022CF0. */
 struct S_3D010_66B8 {
@@ -102,13 +101,30 @@ struct S_3D010_66B8 {
     /* 0x4 */ void *unk4;
     /* 0x8 */ void *unk8;
 };                                                  /* size = 0xC */
-extern struct S_3D010_66B8 D_800766B8[];
 extern u8 D_972970[];
 extern u8 D_973A70[];
 extern u8 D_971BB0[];
 extern u8 D_1000430[];
 void *memcpy(void *, void *, s32);
 extern f32 D_80083440;
+
+struct S_3D010_6640 D_80076640[6] = {
+    { (void *) 0x973A70, (void *) 0x97A950, 0x01000008, 0x01008010, 0, 82, 156, 1 },
+    { (void *) 0x973A70, (void *) 0x97A950, 0x01008218, 0x01010220, 190, 157, 115, 1 },
+    { (void *) 0x97A950, (void *) 0x9863D0, 0x01000008, 0x01009610, 0, 0, 0, 0 },
+    { (void *) 0x97A950, (void *) 0x9863D0, 0x01009818, 0x0101C420, 0, 0, 0, 1 },
+    { (void *) 0x9863D0, (void *) 0x992CD0, 0x01000008, 0x01012C10, 0, 0, 0, 1 },
+    { (void *) 0x9863D0, (void *) 0x992CD0, 0x01012E18, 0x01025A20, 0, 0, 0, 1 },
+};
+struct S_3D010_66B8 D_800766B8[3] = {
+    { 0x0100188C, (void *) 0x992CD0, (void *) 0x9982E0 },
+    { 0x01006334, (void *) 0x992CD0, (void *) 0x9982E0 },
+    { 0x0100AD30, (void *) 0x992CD0, (void *) 0x9982E0 },
+};
+void func_8003C8C8();
+/* The effect handlers src/3B280.c calls (per kind: start, update). */
+void (*D_800766DC[5])(struct S_3D010_0 *) = { func_8003C6BC, func_8003DA38, func_8003E110, func_8003E374, func_8003E374 };
+void (*D_800766F0[5])(struct S_3D010_0 *) = { (void (*)(struct S_3D010_0 *)) func_8003C8C8, func_8003DA8C, (void (*)(struct S_3D010_0 *)) func_8003E1CC, func_8003E3F8, func_8003E3F8 };
 
 void func_8003C410(f32 *arg0, struct S_3D010_C410 *arg1, s16 arg2) {
     s16 i;

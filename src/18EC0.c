@@ -220,8 +220,7 @@ struct S_D_80090BF0 {
     /* 0xD534 */ u8 unkD534;
     /* 0xD535 */ u8 unkD535;
     /* 0xD536 */ u8 unkD536;
-    /* 0xD537 */ char padD537[0x25];
-    /* 0xD55C */ struct S_18EC0_6 unkD55C[16];
+    /* 0xD537 */ char padD537[0x1];
 };
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
@@ -270,7 +269,6 @@ struct S_18EC0_0 *func_8001879C(struct S_18EC0_5 *arg0);
 extern s8 D_800A3649;
 extern s8 D_800A3658;
 extern struct S_D_800A94B0 D_800A94B0;
-extern struct S_D_80090BF0 D_80090BF0;
 extern s16 D_800A0CB2;
 extern s16 D_800A9500;
 extern s8 D_800A9519;
@@ -335,6 +333,10 @@ struct S_D_800A9470 D_80070334 = {
 };
 void func_8001AC74(struct S_18EC0_0 *arg0);
 void (*D_8007036C[4])(struct S_18EC0_0 *) = { func_8001AAB0, func_8001AB48, func_8001ABA4, func_8001AC74 };
+
+/* src/1C530.c's sixteen pending spawns (its D_8009E130 + 0x1C). */
+extern struct S_18EC0_6 D_8009E14C[16];
+struct S_D_80090BF0 D_80090BF0;
 
 void func_800182C0(struct S_18EC0_0 *arg0, u8 arg1) {
     struct S_18EC0_0 *parent;
@@ -618,7 +620,7 @@ void func_80018B18(void) {
             }
         }
     }
-    q = D_80090BF0.unkD55C;
+    q = D_8009E14C;
     for (i = 0; i < 16; i++, q++) {
         if (q->unk2A != -1 && !(q->unk24 & 0x40000C)) {
             D_80090BF0.unkE += q->unk2A;

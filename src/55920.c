@@ -44,7 +44,6 @@ struct S_D_800ABC00 {
     /* 0x01D */ s8 unk1D;
     /* 0x01E */ char pad1E[0x2];
 };                                                  /* size = 0x800 */
-extern struct S_530E0_0 D_800ABAE0;
 /* A flag description (12 bytes; a list ends with unk0 == 0): mask, value, name. */
 struct S_547E0_5630 {
     /* 0x0 */ u32 unk0;
@@ -54,7 +53,6 @@ struct S_547E0_5630 {
 extern char D_8009E430[];
 int sprintf(char *, const char *, ...);
 u32 strlen(const char *);
-extern u8 *D_800ABC20;
 extern OSMesgQueue D_800ABBE4;
 extern u8 D_80089A4B;
 /* (D_800A9A20: two flags that hold the main loop) */
@@ -157,15 +155,31 @@ struct S_547E0_5630 D_80080514[23] = {
 extern s8 D_800A365C;
 extern struct S_D_800A94B0 D_800A94B0;
 extern struct S_D_800AB920 D_800AB920;
-extern struct S_D_800ABC00 D_800ABC00;
 extern u16 D_80089A44;
 void func_80055368(void *arg0);
-extern OSThread D_800AB930;
 extern s32 D_800B47B0;
 void func_80054D20(void);
 void func_80054DD4(s8 arg0);
 void func_80054E20(void);
 void func_80055594(void);
+
+/* The scheduler client of src/530E0.c (its message queue at 0x104 is D_800ABBE4). */
+struct S_530E0_0 {
+    /* 0x000 */ struct S_530E0_0 *unk0;
+    /* 0x004 */ OSMesg unk4;
+    /* 0x008 */ OSMesg unk8[0x3F];
+    /* 0x104 */ OSMesgQueue unk104;
+    /* 0x11C */ u8 unk11C;
+    /* 0x11D */ u8 unk11D;
+    /* 0x11E */ u8 unk11E;
+};
+OSThread D_800AB930;
+struct S_530E0_0 D_800ABAE0;
+struct S_D_800ABC00 D_800ABC00;
+u8 *D_800ABC20;
+/* The per-screen scratch D_800ABC28 (other units name its first 0x14 bytes; the block runs to
+ * src/56810.c's first object). */
+u8 D_800ABC28[0x28];
 
 void func_80054D20(void) {
     D_800ABC00.unk18 = 0;

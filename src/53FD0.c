@@ -25,29 +25,12 @@ struct S_53FD0_2 {
     /* 0x4 */ s8 unk4;
 };
 s32 memcpy(s32 *, s32 *, s32);
-extern s32 D_80080008;
-extern s32 D_80080134;
-extern s32 D_800801E8;
-extern s32 D_800A9CA0;
-extern s32 D_800A9DD0;
-extern s32 D_800A9E84;
 extern struct S_D_800ABC00 D_800ABC00;
 s32 func_8005E100(s32, s32 *, s32 *, s32);
-extern s32 D_800A9E90;
-extern s32 D_800AA090;
-extern void *D_800AA0A8;
-extern OSMesgQueue D_800AA0B0;
-extern struct S_53FD0_1 D_800AA120[0x80];
-extern struct S_53FD0_2 D_800AA920[0x200];
-extern u32 D_800AA118;
-extern OSIoMesg D_800AA0C8;
 void func_80053748(u8 *src, u8 *dst, s32 arg2);
 void *func_8005359C(u32 arg0, u32 arg1);
 void func_80053B44(void *arg0);
-extern void *D_800AA0E4;
-extern OSMesgQueue D_800AA0E8;
 s32 func_8005CCD0(void *, u32);
-extern void *D_800AA0E0;
 s32 func_8005E480();
 u32 __osSetFpcCsr(u32);
 void func_800533D0(void);
@@ -56,6 +39,82 @@ void func_80053470(void);
 void func_800534D4(void *arg0, void *arg1, u32 arg2, s32 arg3, OSIoMesg *arg4, OSMesgQueue *arg5, u8 arg6);
 void func_80053BA8(void);
 
+
+/* A score entry (0xC bytes, src/23060.c's S_D_800A0554): score, hits, ship, name, rank, cursor. */
+struct S_53FD0_3 {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s16 unk4;
+    /* 0x6 */ u8 unk6;
+    /* 0x7 */ char unk7[3];
+    /* 0xA */ u8 unkA;
+    /* 0xB */ u8 unkB;
+};
+/* The mode names and rank suffixes (read by src/23060.c, 445B0 and 4FFE0). */
+char *D_8007FFE0[5] = { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" };
+char *D_8007FFF4[5] = { "ST", "ND", "RD", "TH", "TH" };
+/* The default score tables func_800533D0 copies into D_800A9CA0 and D_800A9DD0, and the
+ * default name. */
+struct S_53FD0_3 D_80080008[25] = {
+    { 1000000, 100, 0, "STA", 0, 0 },
+    { 900000, 90, 1, "RSO", 0, 0 },
+    { 800000, 80, 2, "LDI", 0, 0 },
+    { 700000, 70, 0, "ERV", 0, 0 },
+    { 600000, 60, 1, "ANI", 0, 0 },
+    { 1000000, 100, 2, "SHI", 0, 0 },
+    { 900000, 90, 0, "NGE", 0, 0 },
+    { 800000, 80, 1, "ART", 0, 0 },
+    { 700000, 70, 2, "H.I", 0, 0 },
+    { 600000, 60, 0, "TWA", 0, 0 },
+    { 10000000, 300, 1, "SWE", 0, 0 },
+    { 9000000, 200, 2, "LLC", 0, 0 },
+    { 8000000, 100, 0, "ONS", 0, 0 },
+    { 7000000, 90, 1, "IDE", 0, 0 },
+    { 6000000, 80, 2, "RAT", 0, 0 },
+    { 15000000, 400, 0, "EIN", 0, 0 },
+    { 14000000, 300, 1, "SUC", 0, 0 },
+    { 13000000, 200, 2, "HAP", 0, 0 },
+    { 12000000, 100, 0, "LAC", 0, 0 },
+    { 11000000, 90, 1, "E.Y", 0, 0 },
+    { 20000000, 500, 2, "OUA", 0, 0 },
+    { 19000000, 400, 0, "RET", 0, 0 },
+    { 18000000, 300, 1, "ERR", 0, 0 },
+    { 17000000, 200, 2, "IFI", 0, 0 },
+    { 16000000, 100, 0, "C..", 0, 0 },
+};
+struct S_53FD0_3 D_80080134[15] = {
+    { 1000000, 100, 0, "STA", 0, 0 },
+    { 1000000, 100, 5, "RSO", 0, 0 },
+    { 1000000, 100, 10, "LDI", 0, 0 },
+    { 2000000, 100, 12, "ERV", 0, 0 },
+    { 2000000, 100, 1, "ANI", 0, 0 },
+    { 2000000, 100, 6, "SHI", 0, 0 },
+    { 3000000, 100, 8, "NGE", 0, 0 },
+    { 3000000, 100, 13, "ART", 0, 0 },
+    { 3000000, 100, 2, "H..", 0, 0 },
+    { 4000000, 100, 4, "..Y", 0, 0 },
+    { 4000000, 100, 9, "OUA", 0, 0 },
+    { 4000000, 100, 14, "RET", 0, 0 },
+    { 5000000, 100, 0, "ERR", 0, 0 },
+    { 5000000, 100, 5, "IFI", 0, 0 },
+    { 5000000, 100, 10, "C..", 0, 0 },
+};
+u8 D_800801E8[3] = { 0, 0, 0 };
+struct S_53FD0_3 D_800A9CA0[25];
+struct S_53FD0_3 D_800A9DD0[15];
+u8 D_800A9E84[3];
+u8 D_800A9E88[8]; /* no code names it */
+OSMesg D_800A9E90[0x80];
+OSMesgQueue D_800AA090;
+void *D_800AA0A8;
+OSMesgQueue D_800AA0B0;
+OSIoMesg D_800AA0C8;
+void *D_800AA0E0;
+void *D_800AA0E4;
+OSMesgQueue D_800AA0E8;
+OSIoMesg D_800AA100; /* no code names it */
+u32 D_800AA118;
+struct S_53FD0_1 D_800AA120[0x80];
+struct S_53FD0_2 D_800AA920[0x200];
 
 void func_800533D0(void) {
     memcpy(&D_800A9CA0, &D_80080008, 0x12C);

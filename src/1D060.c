@@ -56,12 +56,9 @@ struct S_D_8009E4C8 {
     /* 0x009 */ u8 unk9[0x800];
 };
 s32 func_80053904(s32 *, s32 *);
-extern s32 D_8009E4C0;
 extern s32 D_8A6E0;
 extern s32 D_9F130;
 extern s8 D_8009E4D1;
-extern struct S_D_8009E4C8 D_8009E4C8;
-extern struct S_D_8009E4B0 D_8009E4B0;
 extern struct S_D_8009F670 D_8009F670;
 void func_8001C4C4(f32 arg0);
 void func_80020808(u8, u8);
@@ -71,8 +68,6 @@ extern u8 D_88BD0[];
 extern u32 D_800AA118;
 extern OSIoMesg D_800AA0C8;
 extern OSMesgQueue D_800AA0B0;
-extern u8 D_80075010[];
-extern u8 D_8009E430[];
 void *memcpy(void *, const void *, s32);
 void func_8001D174(struct S_1D060_0 *arg0);
 void func_8001DE2C(void);
@@ -81,7 +76,21 @@ void func_8001E354(void);
 void func_8001E39C(void);
 void func_8001E3C4(void);
 u16 func_8001DC60(u16);
-extern u16 D_80074FC0[];
+
+/* The x offsets of the 39 font rows (a zero after them). */
+u16 D_80074FC0[40] = {
+    0x0, 0x5E, 0x6C, 0xAA, 0xFD, 0x153, 0x183, 0x1C5, 0x223, 0x281,
+    0x2DF, 0x33D, 0x39B, 0x3F9, 0x457, 0x4B5, 0x513, 0x571, 0x5CF, 0x62D,
+    0x68B, 0x6E9, 0x747, 0x7A5, 0x803, 0x861, 0x8BF, 0x91D, 0x97B, 0x9D9,
+    0xA37, 0xA95, 0xAF3, 0xB51, 0xBAF, 0xC0D, 0xC6B, 0xCC9, 0xD27, 0x0,
+};
+/* The Shift-JIS characters of the font, in font order. */
+u8 D_80075010[192] = "\201@\201I\201h\201\224\201\220\201\223\201\225\201f\201i\201j\201\226\201{\201C\201|\201D\201^\202O\202P\202Q\202R\202S\202T\202U\202V\202W\202X\201F\201G\201\203\201\201\201\204\201H\201\227\202`\202a\202b\202c\202d\202e\202f\202g\202h\202i\202j\202k\202l\202m\202n\202o\202p\202q\202r\202s\202t\202u\202v\202w\202x\202y\201m\201\217\201n\201O\201Q\201M\202\201\202\202\202\203\202\204\202\205\202\206\202\207\202\210\202\211\202\212\202\213\202\214\202\215\202\216\202\217\202\220\202\221\202\222\202\223\202\224\202\225\202\226\202\227\202\230\202\231\202\232\201o\201b\201p\201P";
+/* The text buffer sprintf writes into (src/445B0.c and others). */
+u8 D_8009E430[0x80];
+struct S_D_8009E4B0 D_8009E4B0;
+s32 D_8009E4C0;
+struct S_D_8009E4C8 D_8009E4C8;
 
 void func_8001C460(void) {
     D_800AA118 = (u32)&D_8A6E0 - (u32)D_88BD0;
