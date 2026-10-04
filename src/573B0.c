@@ -11,7 +11,6 @@ struct S_D_800754FC {
     /* 0x40 */ s32 theight;
 };
 
-f32 func_80056250(f32);
 
 void func_800567B0(f32 mf[4][4], LookAt *l, Hilite *h, struct S_D_800754FC *p) {
     Vec3 axes[3];

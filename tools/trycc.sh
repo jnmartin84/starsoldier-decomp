@@ -15,6 +15,8 @@ CC=$(python3 "$ROOT/tools/setup_ido.py" --cc-path)
 # (a definition: the line ends with "{"; a declaration ends with ";")
 if [ -z "$MIPS" ] && grep -Eq '^[A-Za-z].*\bfunc_8005[5-7][0-9A-F]{3} *\(.*\) *\{ *$' "$src"; then
   for a in $(grep -E '^[A-Za-z].*\bfunc_8005[5-7][0-9A-F]{3} *\(.*\) *\{ *$' "$src" | grep -Eo '\bfunc_8005[5-7][0-9A-F]{3}' | sed 's/func_//' | sort -u); do
+    # func_80056250 (src/56E50.c, the sqrt.s wrapper) is -mips2
+    [ "$a" = 80056250 ] && continue
     if [ $((0x$a)) -ge $((0x80055FE0)) ] && [ $((0x$a)) -lt $((0x800577B0)) ]; then MIPS=-mips1; break; fi
   done
 fi

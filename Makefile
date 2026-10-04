@@ -64,7 +64,9 @@ MIPSISET  = -mips2 -32
 # delay nops after lwc1, the MIPS I float-to-int rounding sequence, no branch-likely (MEASURED
 # 2026-10-03: three of five probe functions exact at -mips1 -O2 -g0, operand-order residues in
 # the other two).
-MIPS1_FILES := 56BE0 56DA0 56DD0 56E50 56E60 56EA0 571D0 573B0 57760 579D0 57AC0 57AF0 57CA0 57CF0 57D30 57D70 58140
+MIPS1_FILES := 56BE0 56DA0 56DD0 56E60 56EA0 571D0 573B0 57760 579D0 57AC0 57AF0 57CA0 57CF0 57D30 57D70 58140
+# src/56E50.c (func_80056250, the sqrt.s wrapper) is -mips2: sqrt.s is a MIPS II instruction, so no
+# -mips1 compile emits it (MEASURED by worker g, 2026-10-04).
 DEFINES   = -D_LANGUAGE_C -D_FINALROM -DNDEBUG -DF3DEX_GBI
 INCLUDE_CFLAGS = -I include -I tools/ultralib/include -I tools/ultralib/include/PR
 CFLAGS  = -Wab,-r4300_mul -non_shared -G 0 -Xcpluscomm -fullwarn -nostdinc $(GFLAG)

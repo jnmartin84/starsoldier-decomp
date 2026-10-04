@@ -31,9 +31,11 @@ struct S_D_8009F670 {
 struct S_D_8009E4C8 {
     /* 0x000 */ s16 unk0;
     /* 0x002 */ s16 unk2;
-    /* 0x004 */ s8 unk4;
+    /* 0x004 */ u8 unk4;
     /* 0x005 */ u8 unk5;
-    /* 0x006 */ char pad6[0x3];
+    /* 0x006 */ u8 unk6;
+    /* 0x007 */ u8 unk7;
+    /* 0x008 */ u8 unk8;
     /* 0x009 */ u8 unk9[0x800];
 };
 s32 func_80053904(s32 *, s32 *);
@@ -218,7 +220,53 @@ void func_8001E3E4(u8 **arg0, s16 *arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001E440.s")
+void func_8001E440(u8 *str, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
+    s16 i;
+    s16 pos;
+    u8 *p;
+
+    pos = D_8009E4C8.unk2;
+    p = &D_8009E4C8.unk9[D_8009E4C8.unk2];
+    for (i = 0; i < 0x15; i++) {
+        pos--;
+        p--;
+        func_8001E3E4(&p, &pos);
+        if (*p == 0) {
+            *p = ' ';
+        }
+    }
+    p = &D_8009E4C8.unk9[D_8009E4C8.unk2];
+    *p = 9;
+    p++;
+    D_8009E4C8.unk2++;
+    func_8001E3E4(&p, &D_8009E4C8.unk2);
+    *p = arg1;
+    p++;
+    D_8009E4C8.unk2++;
+    func_8001E3E4(&p, &D_8009E4C8.unk2);
+    *p = arg2;
+    p++;
+    D_8009E4C8.unk2++;
+    func_8001E3E4(&p, &D_8009E4C8.unk2);
+    *p = arg3;
+    p++;
+    D_8009E4C8.unk2++;
+    func_8001E3E4(&p, &D_8009E4C8.unk2);
+    *p = arg4;
+    p++;
+    D_8009E4C8.unk2++;
+    func_8001E3E4(&p, &D_8009E4C8.unk2);
+    while (*str != 0) {
+        *p = *str;
+        str++;
+        p++;
+        D_8009E4C8.unk2++;
+        func_8001E3E4(&p, &D_8009E4C8.unk2);
+    }
+    if (D_8009E4C8.unk5 < arg1) {
+        D_8009E4C8.unk5 = arg1;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001E670.s")
 

@@ -96,7 +96,6 @@ struct S_D_8009F674 {
 };
 extern struct S_D_8009F674 *D_8009F674;
 void *memcpy(void *, const void *, size_t);
-f32 func_80056250(f32);
 s32 func_80053904(s32, s32);
 void func_8003AB60(void);
 void func_8003AD08(void);

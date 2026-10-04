@@ -84,7 +84,6 @@ struct S_3D010_66B8 {
     /* 0x8 */ void *unk8;
 };                                                  /* size = 0xC */
 extern struct S_3D010_66B8 D_800766B8[];
-f32 func_80056250(f32);
 extern u8 D_972970[];
 extern u8 D_973A70[];
 extern u8 D_971BB0[];

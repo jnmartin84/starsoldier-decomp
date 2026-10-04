@@ -187,7 +187,6 @@ struct S_1FCA0_3 {
 };
 extern struct S_1FCA0_3 D_800754D8[];
 void func_8001CBEC(s16, s16, char *, s32);
-void func_8004F4A0(void);
 void func_8001FFE8(void);
 void func_8001FB5C(void);
 extern s16 D_8009F7E0;

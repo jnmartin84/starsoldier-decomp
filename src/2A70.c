@@ -220,6 +220,12 @@ extern ALCSeq *D_800888F8;
 extern s32 D_80088904;
 extern s32 D_80088DA0;
 extern u8 D_8006F498;
+/* A node of the free list D_80088920 heads (0x14 bytes; 52 of them at D_80088928). */
+struct S_D_80088928 {
+    /* 0x000 */ struct S_D_80088928 *unk0;
+    /* 0x004 */ char pad4[0x10];
+};                                                  /* size = 0x14 */
+extern struct S_D_80088928 D_80088928[];
 extern OSMesg D_80088800[];
 extern u8 *D_800888E0;
 extern s32 D_800888E4;
@@ -520,7 +526,121 @@ s32 func_8000238C(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_80002450.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_80002550.s")
+s32 func_80002550(void) {
+    s32 i;
+    s32 pad;
+    s32 bankSize;
+    s32 bankMax;
+    s32 seqMax;
+    s32 last;
+    s32 rom;
+    u8 *tbl;
+    s16 n;
+    struct S_D_80088928 *p;
+
+    D_800888F0 = func_80009ED8(0x7C);
+    if (D_800888F0 == NULL) {
+        return 1;
+    }
+    alCSPNew(D_800888F0, (ALSeqpConfig *) &D_8006F3F8);
+    D_8008890C = 0;
+    D_80088908 = 0;
+    D_80088910 = 0.0f;
+    D_8008891E = 0x7FFF;
+    if (D_8006F470 == 0) {
+        return 0;
+    }
+    if (func_80002A60(4) != 0) {
+        return 1;
+    }
+    n = D_800888FC->unk2;
+    switch (D_800888FC->unk0) {
+    case 0x5331:
+        if (func_80002A60(n * 8 + 4) != 0) {
+            return 1;
+        }
+        alSeqFileNew((ALSeqFile *) D_800888FC, (u8 *) D_8006F470);
+        seqMax = 0;
+        for (i = 0; i < n; i++) {
+            if (seqMax < D_800888FC->unk4[i].unk4) {
+                seqMax = D_800888FC->unk4[i].unk4;
+            }
+        }
+        bankSize = bankMax = D_8006F47C - D_8006F478;
+        rom = D_8006F478;
+        tbl = (u8 *) D_8006F480;
+        goto load;
+    case 0x5332:
+        if (func_80002A60(n * 0x18 + 4) != 0) {
+            return 1;
+        }
+        D_80088900 = (struct S_D_80088900 *) &D_800888FC->unk4[n];
+        seqMax = 0;
+        bankMax = 0;
+        for (i = 0; i < n; i++) {
+            if (D_800888FC->unk4[i].unk4 < 0) {
+                continue;
+            }
+            last = i;
+            D_800888FC->unk4[i].unk0 += D_8006F470;
+            D_80088900[i].unk4 += D_8006F470;
+            D_80088900[i].unkC += D_8006F470;
+            if (bankMax < D_80088900[i].unk8) {
+                bankMax = D_80088900[i].unk8;
+            }
+            if (seqMax < D_800888FC->unk4[i].unk4) {
+                seqMax = D_800888FC->unk4[i].unk4;
+            }
+        }
+        rom = D_80088900[last].unk4;
+        tbl = D_80088900[last].unkC;
+        bankSize = D_80088900[last].unk8;
+        goto load;
+    }
+    seqMax = D_8006F474 - D_8006F470;
+    bankMax = D_8006F47C - D_8006F478;
+    D_800888FC->unk2 = 1;
+    bankSize = bankMax;
+    rom = D_8006F478;
+    tbl = (u8 *) D_8006F480;
+load:
+    if (bankMax == 0 || seqMax == 0) {
+        D_8006F470 = 0;
+        return 0;
+    }
+    D_800888F8 = func_80009ED8(0xF8);
+    if (D_800888F8 == NULL) {
+        return 1;
+    }
+    if (seqMax & 1) {
+        seqMax++;
+    }
+    D_800888F4 = func_80009ED8(seqMax);
+    if (D_800888F4 == NULL) {
+        return 1;
+    }
+    if (bankMax & 1) {
+        bankMax++;
+    }
+    D_800888EC = func_80009ED8(bankMax);
+    if (D_800888EC == NULL) {
+        return 1;
+    }
+    if (bankSize & 1) {
+        bankSize++;
+    }
+    func_80001E70(rom, D_800888EC, bankSize);
+    alBnkfNew(D_800888EC, tbl);
+    D_80088904 = rom;
+    D_80088920 = (s32 *) D_80088928;
+    p = D_80088928;
+    for (i = 0; i < 51; i++) {
+        p->unk0 = &D_80088928[i + 1];
+        p = p->unk0;
+    }
+    p->unk0 = NULL;
+    return 0;
+}
 
 s32 func_80002A60(u32 arg0) {
     if (arg0 & 1) {

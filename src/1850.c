@@ -59,7 +59,6 @@ extern u8 D_800A9A20[];
 extern u8 D_8039F300[];
 extern struct S_56E60_0 D_8009F6A0;
 s16 func_80008054(s16);
-f32 func_80056250(f32);
 f32 __cosf(f32);
 void func_800010FC(s16 arg0);
 

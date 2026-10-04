@@ -142,6 +142,7 @@ void func_80017E60(struct S_10B20_2 *arg0);
 extern f32 D_800827A4;
 extern f32 D_800827A0;
 extern f32 D_800827B4;
+extern f32 D_800827B0; /* 0.4f */
 void func_8001D180(struct S_10B20_4 *);
 void func_8001D67C(struct S_10B20_4 *);
 void func_80017CF0(s8 arg0);
@@ -175,6 +176,8 @@ extern u8 D_8009E10A;
 extern u8 D_8006FFA8[];
 extern Vec3 D_8006FF78[];
 extern Vec3 D_8006F7C0[];
+extern Vec3 D_8006F790[];
+extern f32 D_80082730; /* 0.1f */
 extern f32 D_8009F778[4][4];
 extern f64 D_80082748; /* pi / 180 */
 extern f64 D_80082750; /* 1.1 */
@@ -1246,7 +1249,38 @@ void func_8001672C(struct S_10B20_2 *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/10B20/func_800167F0.s")
+void func_800167F0(struct S_10B20_2 *arg0) {
+    f32 m[4][4];
+    f32 s;
+
+    gSPSegment(D_8009F670.unk4->unk8++, 1, OS_K0_TO_PHYSICAL(D_80089CC0.unk4));
+    func_80020808(3, 2);
+    func_80055FE0(m);
+    func_80022560(m, arg0->unk8.x, arg0->unk8.y, arg0->unk8.z);
+    func_800228C4(m, arg0->unk2C.z);
+    func_800226D4(m, arg0->unk2C.x);
+    func_80022630(m, arg0->unk20.x * arg0->unk20.z * 2.0f, arg0->unk20.y, arg0->unk20.x * arg0->unk20.z * 2.0f);
+    func_80056030(m, D_8009F670.unk4->unkE060, m);
+    func_80056670(m, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
+    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    D_8009F670.unk4->unkE35C++;
+    func_800207A8(arg0->unk14.x, arg0->unk14.y, arg0->unk14.z, arg0->unk38 * D_800827B0);
+    gSPDisplayList(D_8009F670.unk4->unk8++, 0x010001B0);
+    func_80055FE0(m);
+    func_80022560(m, arg0->unk8.x, arg0->unk8.y, arg0->unk8.z);
+    func_800228C4(m, arg0->unk2C.z);
+    func_800226D4(m, arg0->unk2C.x);
+    s = arg0->unk20.x * arg0->unk20.z * 0.5f;
+    func_80022630(m, s, arg0->unk20.y, s);
+    func_80056030(m, D_8009F670.unk4->unkE060, m);
+    func_80056670(m, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
+    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    D_8009F670.unk4->unkE35C++;
+    func_800207A8(0xFF, 0xFF, 0xFF, arg0->unk38);
+    gSPDisplayList(D_8009F670.unk4->unk8++, 0x010001B0);
+}
 
 void func_80016D7C(struct S_10B20_6 *arg0) {
     struct S_10B20_2 *p;

@@ -185,7 +185,6 @@ extern char D_8009E430[];
 extern char D_80084B54[];
 extern char D_80084B64[];
 extern f32 D_80084BE8; /* 0.8f */
-f32 func_80056250(f32);
 extern char D_80084B7C[];
 extern char D_80084B8C[];
 extern f64 D_80084BB0; /* 0.0174532925199432955 */

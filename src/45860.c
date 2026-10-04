@@ -168,7 +168,6 @@ extern f32 D_80084EB8; /* 1.3f */
 extern f32 D_80084EB0; /* 0.9f */
 extern u8 D_8007E46C[][2];
 extern void (*D_8007E7A4[])(struct S_483C0_0 *);
-f32 func_80056250(f32);
 void *memcpy(void *, const void *, s32);
 void func_80044C60(void);
 struct S_483C0_0 *func_80044D88(struct S_18EC0_0 *arg0, Vec3 *arg1, s32 arg2, struct S_45860_2 *arg3);
