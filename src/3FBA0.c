@@ -198,13 +198,13 @@ void ShipSelect_Init(void) {
     gGfx.bg.b.frameX = 0;
     gGfx.bg.b.frameY = 0;
     gGfx.bg.b.imagePtr = 0x1000008;
-    gGfx.bg.b.imageLoad = 0xFFF4;
-    gGfx.bg.b.imageFmt = 2;
-    gGfx.bg.b.imageSiz = 1;
+    gGfx.bg.b.imageLoad = G_BGLT_LOADTILE;
+    gGfx.bg.b.imageFmt = G_IM_FMT_CI;
+    gGfx.bg.b.imageSiz = G_IM_SIZ_8b;
     gGfx.bg.b.imagePal = 0;
     gGfx.bg.b.imageFlip = 0;
     guS2DInitBg(&gGfx.bg);
-    gGfx.bgTlut.tlut.type = 0x30;
+    gGfx.bgTlut.tlut.type = G_OBJLT_TLUT;
     gGfx.bgTlut.tlut.image = (u64 *) 0x1012C10;
     gGfx.bgTlut.tlut.phead = 0x100;
     gGfx.bgTlut.tlut.pnum = 0xFF;
