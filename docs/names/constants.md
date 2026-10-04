@@ -1035,7 +1035,7 @@ every flag test, set and clear in the pool code and the kind handlers, the templ
 fork children's `flags | ENTITY_FLAG_APPROACH_DEPTH | ENTITY_FLAG_OWNER_BOUND`; the generation
 field as `(flags & ENTITY_FLAG_GENERATION_MASK) * 2`, and kind 7's `& 0x0FFFFFFF` as
 `& ~ENTITY_FLAG_GENERATION_MASK` (byte-identical). ENTITY_SPAWN_ (19): Entity_QueueSpawn and
-Entity_ProcessSpawnQueue, the masks 0x70 and 0xC0 as ORs. Counts: ENTITY_POOL_SIZE (13 pool
+Entity_ProcessSpawnQueue, the masks 0x70 and 0xC0 as ORs. Counts: ENTITY_POOL_SIZE (12 pool
 loops and Entity_Alloc's end), ENTITY_PLAYER_SLOTS (2), SPAWN_QUEUE_SIZE (sSpawnQueue and its 4
 loops). Left as literals: bit 0x80000 (Entity_InitKind40, Entity_UpdateKind40: not named, no
 measured meaning), sKind30Template's generation count 0x10000000 (written `0x10000000 |
@@ -1724,6 +1724,13 @@ The comment on the player's input copy that swapped the held and pressed words n
 phase B moved the copy into PadInput (include/input.h), which names +0x1A `held` and +0x1C
 `pressed` as measured above.
 
+**Applied, group b (worker g):** 61 uses. 50 CONT_ (src/445B0.c, 4FFE0.c, 547E0.c), the combined
+masks as ORs: 0x9000, 0x9300 (the options' value change), 0x9C00 (Title_Update's idle test), 0xC00.
+11 PAD_REQUEST_: the save write after a change (Game_RecordClear, Save_ResetProgress,
+Options_Update, Stage_Clear), the save read at boot, GAME_MODE_BOOT's and GAME_MODE_TRANSITION's
+waits (`requests & (PAD_REQUEST_SAVE_WRITE | PAD_REQUEST_SAVE_READ)`), Options_Draw's and
+Options_Update's "NOW SAVING" waits, Stage_Init's PAD_REQUEST_RUMBLE_PROBE.
+
 **Applied, group c (worker h):** 67 uses. 49 button masks (src/25990.c, 28A20.c, 29030.c,
 B230.c, DF80.c, E6C0.c; the combined masks 0x9000, 0x300, 0xC00 and 0x2020 as ORs of CONT_*,
 highest bit first), sPadRepeatButtons and sStickDirections written with CONT_*; PAD_REQUEST_ (5);
@@ -1755,6 +1762,10 @@ ScriptCmd_WaitFade pass and test the same bits; ScriptCmd_ResetScreenEffects and
 
 **Applied, group a (worker f):** 7 uses: Fade_Start's modes (`FADE_OUT | FADE_HOLD` for 6) and
 FADE_BUSY_MASK (src/3FBA0.c, 29F40.c).
+
+**Applied, group b (worker g):** 21 uses (src/445B0.c, 4EFD0.c, 4FFE0.c, 547E0.c): every
+Fade_Start mode (6 written `FADE_OUT | FADE_HOLD`) and the screens' FADE_BUSY_MASK waits. Left as
+literals: the `fadeMode = 0` resets (no "none" mode is named).
 
 **Applied, group c (worker h):** 45 uses (src/10B20.c, 205C0.c, 25990.c, 28A20.c, 29030.c,
 B230.c, DF80.c, E6C0.c, F440.c): every Fade_Start mode (6 written FADE_OUT | FADE_HOLD),
@@ -1824,6 +1835,17 @@ Left as literals: the S2DEX background fields in ShipSelect_Init (imageFmt 2, im
 imageLoad 0xFFF4, tlut.type 0x30). Libultra names them (G_IM_FMT_CI, G_IM_SIZ_8b,
 G_BGLT_LOADTILE, G_OBJLT_TLUT), but this document does not.
 
+**Applied, group b (worker g):** 38 uses. Gfx_SetRenderMode's arguments (15 render modes and 15
+combiners: src/4EFD0.c, 4FFE0.c, 45860.c, 483C0.c, 547E0.c, 445B0.c) and Gfx_BeginTask's
+microcodes (8: the screens' S2DEX background tasks, Game_ClearFrame's, Crash_Draw's and
+Stage_Update's F3DLX). Options_Init's S2DEX background fields (src/445B0.c) take libultra's
+G_BGLT_LOADTILE, G_IM_FMT_CI, G_IM_SIZ_8b and G_OBJLT_TLUT, as Title_Init, NoController_Init and
+MissionSelect_Init in src/547E0.c already spelled them before phase C (the same fields, the same
+values); this differs from worker f's choice for ShipSelect_Init above, and either spelling
+matches. Left as literals: Gfx_SetColorImage's argument, Gfx_SetupSpriteMode's and
+Gfx_LoadSprite's arguments (not covered), the background images' sizes (`640 << 2`, `320 << 2`:
+image dimensions, not the screen mode).
+
 **Applied, group c (worker h):** 168 uses. Gfx_SetRenderMode's two switches (src/205C0.c) name
 their cases and now spell the commands with libultra's macros: gDPSetRenderMode(G_RM_*_SURF,
 G_RM_*_SURF2), gDPSetCombineMode(G_CC_*, G_CC_*) for combiners 1 to 7 and gDPSetCombineLERP with
@@ -1854,6 +1876,9 @@ match no G_CC_ pair that worker e's decoding probe lists.
 Form: #define.
 
 **Applied, group a (worker f):** 4 uses, Heap_Alloc and Heap_Free (src/3F880.c).
+
+**Applied, group b (worker g):** 1 use, Mem_FreeDeferred's FATAL_ERROR_DEFERRED_FREE_FULL
+(src/53FD0.c).
 
 **Applied, group c (worker h):** 4 uses: Gfx_EndFrame and Gfx_BeginTask (src/205C0.c).
 
@@ -1893,6 +1918,17 @@ OS_VI_GAMMA_DITHER_ON, OS_VI_DIVOT_ON, OS_VI_DITHER_FILTER_ON; PadMgr_Init's `os
 ...)` is OS_EVENT_SI. MEASURED, certain (os_vi.h, os_message.h, os_system.h): use the libultra
 names. Frame buffers: `FRAMEBUFFER_COUNT 5` (gFramebuffers; 0-2 low resolution, 3-4 high, 5 = "none"
 from Sched_GetFramebufferIndex). Form: #define.
+
+**Applied, group b (worker g):** 67 uses, all in src/530E0.c except one in src/56810.c:
+SCHED_MSG_ (8: Sched_ThreadMain's cases and Sched_Init's event messages), SCHED_TASK_ (20; the
+masks 0xC and 0x300 as ORs), SCHED_FLAG_ (11; Sched_EnterHiRes' 6 as `SCHED_FLAG_HIRES |
+SCHED_FLAG_RESOLUTION_CHANGE`; Sched_UpdateBlankScreen's complement 0xFFFE matches as the plain
+`&= ~SCHED_FLAG_BLANKING`), FRAMEBUFFER_COUNT (10: the two arrays, the loops,
+Sched_GetFramebufferIndex's "none"), the libultra video modes and special features (17 OS_VI_,
+OS_TV_MPAL; Boot_MainThread's `Sched_Init(sDebugFlag, OS_VI_NTSC_LPN1)` in src/56810.c), and
+HIRES_ / SCREEN_ WIDTH and HEIGHT for Sched_EnterHiRes and Sched_ExitHiRes. Left as literals:
+Sched_AllocFramebuffer's low-resolution bounds (`i = 3`, `i < 3`: no name for 3),
+Sched_GetTaskQueue's `+ 0x218` (a field offset) and the thread and manager priorities.
 
 **Applied, group c (worker h):** 12 uses: SCHED_FLAG_HIRES (src/1FCA0.c, 205C0.c); Gfx_EndFrame's
 SCHED_TASK_GFX and `Gfx_EndTask(SCHED_TASK_RELEASE_FRAMEBUFFER | SCHED_TASK_SWAP)` (src/205C0.c);
@@ -1963,6 +1999,21 @@ short), `AUDIO_ERROR_DMA_MESSAGE 2`, `AUDIO_ERROR_CMD_LIST_LONG 8`, `AUDIO_ERROR
 (MEASURED: c.txt). Counts: `SFX_HANDLE_COUNT 13` (2 shared + 11 fixed), `ECHO_SLOT_COUNT 13`,
 `TRACKED_SOUND_COUNT 9`, `FADING_SOUND_COUNT 4`, `PANNING_SOUND_COUNT 2`, `DUCKING_SOUND_COUNT 3`,
 `OUTPUT_RATE 32000`. Form: #define throughout.
+
+**Applied, group b (worker g):** 186 uses, src/2A70.c and src/1850.c. SFX_HANDLE_ flags (77: every
+test, set and clear of a handle's flag word; Sfx_StartHandle's and Sfx_Update's 0xF as the OR of
+the four dirty bits). SFX_PARAM_ (4: Sfx_GetParams, Sfx_HasRetriggerDelay). SEQ_FLAG_ (16:
+sSeqFlags). The table magics (19: SEQ_TABLE_S1/S2, SFX_TABLE_T1/T2/T3, BANK_FILE_REVISION_B1).
+SFX_SCRIPT_OP_ (21): Sfx_RunScript switches on `op - 0x80`, so its cases are written
+`case SFX_SCRIPT_OP_SET_VOLUME - 0x80:`. VIBRATO_ (5): Sfx_ScriptUpdatePitch's shape switch.
+Counts (23): sSfxHandleCount's SFX_HANDLE_COUNT, sEchoSlotCount's ECHO_SLOT_COUNT,
+sOutputRate's OUTPUT_RATE, and in src/1850.c the five sound-slot arrays and their loops
+(SFX_HANDLE_COUNT for sSoundCooldowns, which is indexed by handle, TRACKED_, FADING_, PANNING_ and
+DUCKING_SOUND_COUNT). libaudio's AL_PAN_CENTER for the default and mono pan (src/2A70.c,
+56A20.c, 56AD0.c). Left as literals: the sound script's own flag word (2, 8, 0x10, 0x20, 0x100,
+0x200, 0x300: no names), the table entry bits 0x8000, 0x4000, 0x2000 and the index mask 0x1FFF
+(named in the text above but not defined), Audio_InitOsc's oscillator types, Audio_GetInternal's
+ids, sSfxSharedHandleCount 2 and sSfxFixedHandleCount 0xB, Sound_PlayFromList's modes 0-2.
 
 **Applied, group c (worker h):** 4 uses: the audio error flags in AudioMgr_Alloc,
 AudioMgr_HandleFrame and AudioMgr_ClearDma (src/A640.c).
@@ -2044,6 +2095,29 @@ MEASURED. Form for this whole section: #define.
 The button-config items' indices (gOptionsButtons[0] MOVE, [1] ROLLING, [2] RAPID FIRE) have no
 names here and stay numbers.
 
+**Applied, group b (worker g):** 183 uses.
+- Options (src/445B0.c): the item tables' action and drawer columns (OPTION_ACTION_ 29,
+  OPTION_DRAW_ 26, including Options_Draw's `drawer != OPTION_DRAW_VALUE`), the defaults
+  (DIFFICULTY_REGULAR, SOUND_MODE_STEREO, MOVE_CONTROL_STICK, ROLLING_R_BUTTON, RAPID_FIRE_ON),
+  VOLUME_STEP_COUNT, OPTIONS_ITEM_ (5: the main cursor's start, wrap and tests),
+  Options_HandleInput's switch on the action, Options_Apply's `which` (OPTIONS_APPLY_, 5, with
+  Options_HandleInput's `subCursor == OPTIONS_APPLY_SOUND_VOLUME`, the value it passes on) and
+  Options_Free's OPTIONS_APPLY_ALL.
+- Title (src/547E0.c, 55920.c): TITLE_ITEM_NORMAL_MODE (the cursor's start, Game_InitDefaults),
+  Title_Init's item range (`itemEnd = TITLE_ITEM_OPTION + 1` or `TITLE_ITEM_MISSION_SELECT + 1`),
+  TITLE_IDLE_TIME, GAME_CLEAR_NONE (Title_Init, Save_ResetProgress).
+- PAUSE_ITEM_ (14: Stage_DrawPause, Stage_Update's cursor, its wraps and its EXIT test).
+- CREDITS_PAGE_ (74): the kind column of sCreditsPages (73 pages; the end marker's kind 0 stays a
+  literal) and Credits_DrawBackdrop's `backdropIndex < CREDITS_PAGE_BACKDROP_0` and
+  `- CREDITS_PAGE_BACKDROP_0`.
+- HUD_IMAGE_ (10, src/4FFE0.c), GAME_CLEAR_MASTER and GAME_CLEAR_NORMAL in Stage_Clear's
+  Game_RecordClear.
+
+Left as literals: the item tables' help-text column (indices into gOptionHelpTexts), the value
+counts 2 and the default volume 9, Options_Draw's help indices 9 and 18, the 8 main items
+(`< 8`, `>= 8`), MissionSelect's 6 missions, the mission cursor's 0..5, Stage_Update's
+`pauseCursor ^= 1` and its `>= 3` wraps.
+
 **Applied, group c (worker h):** 3 uses: Save_Unpack's `Options_Apply(OPTIONS_APPLY_ALL)`
 (src/10110.c), Continue_Update's CONTINUE_YES (src/E6C0.c), Logos_Update's
 `Game_RecordClear(GAME_CLEAR_NORMAL)` (src/DF80.c). Group c's files use no HUD image index.
@@ -2100,6 +2174,31 @@ should replace only literals with the same meaning, never a coincidental equal v
 
 Left as literals: the data tables' coordinates (sStageStartTable, the player's paths), the
 debug lists' lengths, sExtendScores' values, and the rolling bonus cap 999.
+
+**Applied, group b (worker g):** 137 uses.
+- TIME_STEP (40): the stage timers (end, demonstration, pause lock and blink, hit rate, ranking),
+  Title_Update's idle timer, the sound cooldowns (src/1850.c), the credits' end wait, the entity
+  timers (homing, depth approach, the kind handlers' timers, phases and curve times in
+  src/45860.c and 483C0.c). Written as the int even where the source had 2.0f; every object is
+  byte-identical. Left as literals: the `* 2` per-frame steps of speeds and depths
+  (Entity_MoveStraight, Entity_ApproachDepth's `dz / div * 2`, Entity_UpdateKind01).
+- PLAY_DEPTH (9): Entity_Spawn's target depth, the deflected and delayed homing depth, kinds 18,
+  19 and 20 stopping at it, kind 18's bob around it, the attached beam's end.
+- RAND_GEN_ (30) and RAND_SEED (3): every Rand_Int and Rand_Seed generator argument in group b
+  (the kind handlers draw from both RAND_GEN_SYSTEM and RAND_GEN_STAGE).
+- STAGE_TIME_UNLIMITED (25: gStageTable's untimed stages, Stage_Clear, Stage_Update's clamp),
+  ROUTE_CHANGE_BONUS (2), TIME_BONUS_PER_SECOND, PLAY_COUNT_MAX (2), CLEAR_COLOR_BLACK (9),
+  ENTITY_CULL_DISTANCE, CREDITS_SCROLL_SPEED, CREDITS_SCROLL_END, CREDITS_END_WAIT,
+  LOADED_FILE_SLOTS (6), DEFERRED_FREE_SLOTS (4), DEFERRED_FREE_DELAY, AUDIO_HEAP_SIZE
+  (Sound_Init).
+- Libultra names for the remaining system values: OS_MESG_BLOCK (File_DmaRead,
+  Sched_ReleaseFramebuffer, Sched_CheckTaskDone), OS_READ (osPiStartDma), OS_PRIORITY_IDLE
+  (Boot_MainThread) and Sys_DisableFpuExceptions' `~(FPCSR_EV | FPCSR_EZ | FPCSR_EO | FPCSR_EU |
+  FPCSR_EI)` for ~0xF80.
+
+Left as literals: Stage_BuildResults' bonus factors other than the two named, the result phases'
+timers, the score steps of the tally, the HUD and result layout coordinates, the background
+image sizes.
 
 **Applied, group c (worker h):** 121 uses. TIME_STEP (39): the timers counted down or up by 2
 (effect, object, task, spawn, scene, menu and screen timers in src/10B20.c, 18EC0.c, 1C530.c,
