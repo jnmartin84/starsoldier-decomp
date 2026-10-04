@@ -14,3 +14,5 @@ D_80139300 gHeapMemory  # MEASURED: Heap_Init's single block and the range Heap_
 D_8039F300 gAudioHeapMemory  # MEASURED: the heap Audio_Init receives (AUDIO_HEAP_SIZE bytes)
 # Name chosen by the user (2026-10-04), after the alias D_800702BC turned out to index this table:
 D_800702A4 sKindSoundRows  # MEASURED: three rows of three sound ids and a zero; ScriptCmd_PlayKindSound0, 1, 2 read row (death sound + 4) of it
+# Switched to the g prefix at the user's choice (two files use it: src/obj.c defines it, src/script.c reads it):
+sKindSoundRows gKindSoundRows

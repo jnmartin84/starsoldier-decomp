@@ -1980,4 +1980,4 @@ gGfxYieldBuffer = 0x8010DC00;
 gDisplayStates = 0x8010E800;
 gHeapMemory = 0x80139300;
 gAudioHeapMemory = 0x8039F300;
-sKindSoundRows = 0x800702A4;
+gKindSoundRows = 0x800702A4;
