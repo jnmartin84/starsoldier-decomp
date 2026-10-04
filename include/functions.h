@@ -856,6 +856,7 @@ void func_8003B410(struct S_3C010_1 *arg0);
 void func_8003B4D0(struct S_3C010_1 *arg0);
 void func_8003B61C(struct S_3C010_1 *arg0);
 void func_8003B7D8(struct S_3C010_1 *arg0);
+void func_8003B8A4(struct S_3C010_1 *arg0);
 void func_8003BB08(struct S_3C010_1 *arg0);
 void func_8003BBC8(struct S_3C010_1 *arg0);
 void func_8003BC88(struct S_3C010_1 *arg0);

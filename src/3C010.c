@@ -144,7 +144,62 @@ void func_8003B7D8(struct S_3C010_1 *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003B8A4.s")
+void func_8003B8A4(struct S_3C010_1 *arg0) {
+    f32 d;
+    f32 vals[5];
+    f32 times[5];
+    s32 k;
+    s32 sign;
+
+    vals[1] = d = arg0->unk18;
+    vals[0] = d;
+    vals[3] = d = arg0->unk1C;
+    vals[2] = d;
+    times[0] = -1.0f;
+    times[1] = 0.0f;
+    times[2] = arg0->unk0;
+    times[3] = arg0->unk0 + 1.0f;
+    D_800A0C30.unk11C = func_8000CB50(vals, times, arg0->unk20);
+    if (D_800A0C30.unk80 & 2) {
+        vals[0] = vals[1] = 0.0f;
+        vals[3] = vals[4] = 0.0f;
+        vals[2] = arg0->unk28;
+        times[1] = 0.0f;
+        times[0] = -1.0f;
+        times[2] = arg0->unk0 * 0.5f;
+        times[3] = arg0->unk0;
+        times[4] = arg0->unk0 + 1.0f;
+        if (arg0->unk20 < arg0->unk0 * 0.5f) {
+            k = 0;
+        } else {
+            k = 1;
+        }
+        if (func_8000CB50(&vals[k], &times[k], arg0->unk20) < 0) {
+            d = -func_8000CB50(&vals[k], &times[k], arg0->unk20);
+        } else {
+            d = func_8000CB50(&vals[k], &times[k], arg0->unk20);
+        }
+        if (-arg0->unk1C < arg0->unk2C) {
+            sign = -1;
+        } else {
+            sign = 1;
+        }
+        D_800A0C30.unk10C = sign * d + D_800A0C30.unk78;
+        vals[1] = d = arg0->unk2C;
+        vals[0] = d;
+        vals[3] = d = -arg0->unk1C;
+        vals[2] = d;
+        times[0] = -1.0f;
+        times[1] = 0.0f;
+        times[2] = arg0->unk0;
+        times[3] = arg0->unk0 + 1.0f;
+        D_800A0C30.unk110 = func_8000CB50(vals, times, arg0->unk20);
+    }
+    arg0->unk20 += 2.0f;
+    if (arg0->unk0 < arg0->unk20) {
+        arg0->unk0 = -2.0f;
+    }
+}
 
 void func_8003BB08(struct S_3C010_1 *arg0) {
     f32 vals[4];
