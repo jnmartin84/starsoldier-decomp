@@ -228,7 +228,50 @@ void func_8003DA38(struct S_3D010_0 *arg0) {
     arg0->unk68.z += arg0->unk74.z * D_800A0C30.unk1D0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3D010/func_8003DA8C.s")
+void func_8003DA8C(struct S_3D010_0 *arg0) {
+    s16 j;
+    s16 i;
+    f32 m[4][4];
+    u32 img;
+    u32 vtx;
+    struct S_3D010_6640 *e;
+
+    e = &D_80076640[(s8)arg0->unkA4];
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)arg0->unk14 + 0x80000000);
+    gDPSetRenderMode(D_8009F670.unk4->unk8++, 0x552230, 0);
+    gSPTexture(D_8009F670.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
+    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
+    gDPLoadTLUT_pal256(D_8009F670.unk4->unk8++, e->unkC);
+    func_80055FE0(m);
+    func_80022560(m, 0.0f, 0.0f, arg0->unk9C + D_800A0D28);
+    func_800226D4(m, arg0->unk68.x);
+    func_800227D0(m, arg0->unk68.y);
+    func_800228C4(m, arg0->unk68.z);
+    func_80022630(m, arg0->unk80.x, arg0->unk80.y, arg0->unk80.z);
+    func_80056030(m, D_8009F670.unk4->unkE060, m);
+    func_80056670(m, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
+    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    D_8009F670.unk4->unkE35C++;
+    vtx = (u32)arg0->unk18 + ((u32)D_1000000 & 0xFFFFFF);
+    for (j = 0; j < 4; j++) {
+        img = (u32)arg0->unk14 + (e->unk8 & 0xFFFFFF);
+        gDPSetCombine(D_8009F670.unk4->unk8++, 0xFFFFFF, 0xFFFCF87C);
+        for (i = 0; i < 0x80; i += 8) {
+            gDPLoadTextureBlock(D_8009F670.unk4->unk8++, (i << 8) + img, G_IM_FMT_CI, G_IM_SIZ_8b, 256, 8, 0,
+                                G_TX_CLAMP, G_TX_CLAMP, 8, 4, G_TX_NOLOD, G_TX_NOLOD);
+            gSPVertex(D_8009F670.unk4->unk8++, vtx, 4, 0);
+            gSP2Triangles(D_8009F670.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
+            vtx += 0x40;
+        }
+        func_800207A8(e->unk10, e->unk11, e->unk12, 0xFF);
+        gDPSetCombineMode(D_8009F670.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+        gSPVertex(D_8009F670.unk4->unk8++, vtx, 4, 0);
+        vtx += 0x40;
+        gSP2Triangles(D_8009F670.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
+    }
+}
 
 void func_8003DFF4(s8 arg0, Vec3 *arg1, Vec3 *arg2, Vec3 *arg3) {
     struct S_3D010_0 *p = &D_800A0C30.unk70C[2];

@@ -379,6 +379,8 @@ segments:
       - [0x88010, rodatabin, gspF3DLX_NoN_data]
       - [0x88810, rodatabin, gspS2DEX_data]
       - { type: bss, vram: 0x80087FD0, name: bss_80087FD0 }
+      - { type: .bss, vram: 0x80089A50, name: 10110 }
+      - { type: bss, vram: 0x80089CC0, name: bss_80089CC0 }
       - { type: .bss, vram: 0x800C17D0, name: libultra/os/seteventmesg }
       - { type: .bss, vram: 0x800C1850, name: libultra/io/controller }
       - { type: bss, vram: 0x800C18E0, name: bss_800C18E0 }

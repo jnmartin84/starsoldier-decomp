@@ -19,11 +19,15 @@ s = open(path).read()
 for fn in sys.argv[2:]:
     c = open(f"work/cand/{fn}.c").read()
     m = re.search(r"^[A-Za-z_][\w\s\*]*\b%s\(" % fn, c, re.M)
-    head, body = c[:m.start()], c[m.start():]
+    head = c[:m.start()]
+    # the function alone: up to its closing brace in column 0 (a candidate file can hold several)
+    end = c.find("\n}\n", m.start())
+    body = c[m.start():end + 3] if end >= 0 else c[m.start():]
     for line in head.split("\n"):
         line = line.rstrip()
         sym = re.search(r"\b((?:D|func)_[0-9A-F]{8})\b", line)
-        if not sym or line.startswith("#") or line.lstrip().startswith(("/*", "*")):
+        # declarations only (a candidate file holding several functions has their headers too)
+        if not sym or line.startswith("#") or line.lstrip().startswith(("/*", "*")) or not line.endswith(";"):
             continue
         if not re.search(r"^[^\n]*\b%s\b[^\n]*;" % sym.group(1), s.split("#pragma")[0] if False else s, re.M) \
                 or not re.search(r"^(extern |[A-Za-z_][\w\s\*]*\b%s\()" % sym.group(1), s, re.M):

@@ -266,7 +266,7 @@ extern s32 D_80088D50;
 extern s32 D_8006F41C;
 extern struct S_D_80088D70 *D_80088D70;
 extern f32 D_800821E8;
-s16 func_80008054(s16);
+s16 func_80008054(s16 arg0);
 void func_80008CD8(s16 arg0, s16 arg1, f32 arg2);
 extern OSIoMesg D_800AA0C8;
 extern OSMesgQueue D_800888C8;
@@ -1896,7 +1896,63 @@ void func_80008030(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_8006F490 = arg3;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_80008054.s")
+s16 func_80008054(s16 arg0) {
+    struct S_D_80088D44 *p;
+    struct S_D_80088D70 *e;
+    struct S_2A70_2 params;
+    s16 h;
+
+    if (D_8006F488 == 0) {
+        return -1;
+    }
+    if (arg0 >= D_80088D40->unk2 || arg0 < 0) {
+        return -1;
+    }
+    func_8000562C(arg0, &params);
+    if (D_80088D40->unk0 == 0x5431 || D_80088D40->unk0 == 0x5432 || D_80088D40->unk0 == 0x5433) {
+        h = func_80005A88(&params, 0);
+        if (h < 0) {
+            return -1;
+        }
+    } else {
+        h = params.unk13 & 0xF;
+    }
+    p = &D_80088D44[h];
+    if (p->unkC == 1 && !(p->unk8 & 0x1000)) {
+        func_80008284(h);
+    } else {
+        p->unk8 = 0;
+    }
+    p->unk14 = arg0;
+    p->unk22 = D_80088D62;
+    p->unk20 = func_80001EB0(params.unk10);
+    p->unk23 = 0x7F;
+    p->unk25 = D_80088D63;
+    p->unk24 = params.unk12;
+    p->unk1A = D_80088D60;
+    p->unk18 = 0;
+    p->unk1C = 1.0f;
+    p->unk4 = params.unk4;
+    p->unkC = 1;
+    p->unk26 = (params.unk13 >> 4) & 0xF;
+    if (params.unk15 != 0) {
+        p->unk28 = params.unk15;
+    } else {
+        p->unk28 = D_80088D64;
+    }
+    e = &D_80088D70[h];
+    e->unk4 = 0.0f;
+    e->unk0 = 0.0f;
+    e->unkE = params.unk14;
+    e->unk8 = -1.0f;
+    if (params.unkE < 0) {
+        p->unk29 = 1;
+    } else {
+        p->unk29 = 2;
+    }
+    p->unk8 = p->unk8 | 0x1000 | params.unk8;
+    return h;
+}
 
 void func_80008284(s16 arg0) {
     struct S_D_80088D44 *p;

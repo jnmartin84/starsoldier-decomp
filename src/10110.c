@@ -53,7 +53,12 @@ struct S_D_80089AB8 {
     /* 0x008 */ u8 unk8;
     /* 0x009 */ u8 unk9[0x1FF];
 };
-extern struct S_D_80089AB8 D_80089AB8;
+/* This unit's .bss, 0x80089A50-0x80089CC0 (MEASURED 2026-10-04 with tools/unitchk.py): an
+   object only assembly reads so far, then the rumble state with the EEPROM image at +8. The
+   code also names the image D_80089AC0 and its second byte D_80089AC1: linker aliases in
+   undefined_syms.txt. */
+u8 D_80089A50[0x68];
+struct S_D_80089AB8 D_80089AB8;
 extern u8 D_80089AC0[0x200];
 extern u8 D_80089AC1;
 extern struct S_10110_1 D_800A9CA0[25];
@@ -100,11 +105,72 @@ void func_8000F568(OSPfs *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/10110/func_8000F600.s")
+void func_8000F600(s8 arg0) {
+    struct S_D_80089AB8 *r = &D_80089AB8;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/10110/func_8000F644.s")
+    if (D_800ABC00.unk1C == 0 && r->unk4 == 0) {
+        r->unk4 = 1;
+        r->unk5 = 0;
+        r->unk6 = arg0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/10110/func_8000F75C.s")
+void func_8000F644(void) {
+    struct S_D_80089AB8 *r = &D_80089AB8;
+    s32 on;
+    s32 old;
+
+    if (!(D_800899D0.unk7D & 1)) {
+        return;
+    }
+    if (r->unk4 == 0) {
+        if (r->unk6 != 0) {
+            r->unk6--;
+            func_8000F568(&D_800899D0.unk80);
+        } else {
+            r->unk6 = 0;
+            r->unk5 = 0;
+            if (D_800899D0.unk70 % 10 < 2) {
+                func_8000F568(&D_800899D0.unk80);
+            }
+        }
+        return;
+    }
+    on = 0;
+    if (--r->unk6 <= 0) {
+        on = 1;
+        r->unk4 = 0;
+        r->unk6 = 3;
+    }
+    old = r->unk5;
+    if (old != on) {
+        r->unk5 = on;
+        if (r->unk5) {
+            func_8000F510(&D_800899D0.unk80);
+        } else {
+            func_8000F568(&D_800899D0.unk80);
+        }
+    }
+}
+
+void func_8000F75C(void) {
+    struct S_D_80089AB8 *r = &D_80089AB8;
+
+    osPfsIsPlug(&D_800899D0.unk0, &D_800899D0.unk7C);
+    D_800899D0.unk7D = 0;
+    if (!(D_800899D0.unk7C & 1)) {
+        r->unk0 = 1;
+        return;
+    }
+    if ((r->unk0 = func_8005CAB0(&D_800899D0.unk0, &D_800899D0.unk80, 0)) != 0) {
+        if (func_8005C614(&D_800899D0.unk0, &D_800899D0.unk80, 0) == 0) {
+            D_800899D0.unk7D |= 1;
+            r->unk0 = 99;
+            r->unk4 = 0;
+            r->unk6 = 0;
+        }
+    }
+}
 
 u8 func_8000F810(void) {
     u8 *p;

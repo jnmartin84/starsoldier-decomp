@@ -134,7 +134,6 @@ extern OSMesgQueue D_800899B4;
 extern u8 D_800A9C87;
 /* The handlers for the requests in D_800899D0.unk74. */
 extern void (*D_8006F57C[3])(void);
-void func_8000F644(void);
 void func_8000DAC0(void *arg0);
 extern OSThread D_80089700;
 extern void *D_800899E8;

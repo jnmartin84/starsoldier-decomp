@@ -387,7 +387,6 @@ void func_80044350(void) {
     }
 }
 
-s16 func_80008054(s16);
 extern u16 D_80089A48;
 
 s32 func_800447D4(void) {

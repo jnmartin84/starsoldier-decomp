@@ -11,3 +11,12 @@ D_800702C0 = D_800702B8 + 8;
    0x714610 ends where the one at 0x7159B0 begins (func_8000F0C4): second names, as above. */
 D_8006B7D0_end = 0x8006B7D0;
 D_7159B0_end = 0x7159B0;
+/* Symbols the code and the remaining assembly name inside src/10110.c's D_80089AB8 (the rumble
+   state, EEPROM image from +8) */
+D_80089ABC = D_80089AB8 + 0x4;
+D_80089ABD = D_80089AB8 + 0x5;
+D_80089ABE = D_80089AB8 + 0x6;
+D_80089AC0 = D_80089AB8 + 0x8;
+D_80089AC1 = D_80089AB8 + 0x9;
+D_80089AC2 = D_80089AB8 + 0xA;
+D_80089BBC = D_80089AB8 + 0x104;
