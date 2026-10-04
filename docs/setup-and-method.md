@@ -89,6 +89,20 @@ seen on this ROM.
   exception handler is the older branch, which points `$sp` at leoDiskStack (0x800C42C0)
   directly. alSynSetPan (0x80055E20) and alSynStartVoiceParams (0x80055ED0) are linked before
   the vector library, in src/56A20.c and src/56AD0.c, and match no ultralib build.
+- 2026-10-04 (worker o): 17 more objects placed from modified copies (tools/ulland.py with
+  `src=` rows, pending/libultra/placements.tsv): most are the 2.0J revision (each file defines
+  BUILD_VERSION as VERSION_J before its headers), some with local differences (pfsinitpak
+  without __osPfsCheckRamArea; contpfs's __osRepairPackId returning PFS_ERR_ID_FATAL;
+  pfschecker's corrupted_init index without `& 0x7F`; leodiskinit without its PI domain 2
+  writes; pimgr with a static that reads the PI domain timing registers). The library is
+  therefore a mix of 2.0I and 2.0J objects (MEASURED per object); the 2.0J objects call the
+  PI raw DMA routines by their 2.0J names, aliased to the 2.0I objects in undefined_syms.txt.
+  0x8005E580 is osUnmapTLBAll (hand-written), not __createSpeedParam.
+- Splitting a residue between the code generator and the scheduler (worker o, MEASURED):
+  `cc -S` gives ugen's text; `as0` then `as1 -elf -G 0 -p0 -mips2 -r4300_mul -EB -g0 -O2`
+  rebuild the object word for word (on a .s input cc passes -noglobal to as1, which
+  differs, so run as0/as1 by hand: work/agent_o/o_ugen.sh, o_asm.sh). Hand-editing that text
+  shows whether the source must change what uopt hands ugen or only the schedule.
 - Still assembly in the library: ultralib's hand-written .s code (exception and interrupt
   handling, bcopy, bzero, cache and CP0 routines) and objects that differ from 2.0I (EEPROM
   and Controller Pak code around 0x80063E80-0x80066FF0, 0x8005BA80-0x8005E580, the two
