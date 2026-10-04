@@ -20,7 +20,7 @@ void Rumble_Start(OSPfs *pfs) {
     if (gController.rumblePresent & 1) {
         if (__osMotorAccess(pfs, 1) != 0) {
             gController.rumblePresent &= ~1;
-            PadMgr_Request(4);
+            PadMgr_Request(PAD_REQUEST_RUMBLE_PROBE);
         }
     }
 }
@@ -30,11 +30,11 @@ void Rumble_Stop(OSPfs *pfs) {
 
     if (gController.rumblePresent & 1) {
         if ((ret = osMotorInit(&gController.siQueue, pfs, 0)) != 0) {
-            if (ret != 4) {
+            if (ret != PFS_ERR_CONTRFAIL) {
                 gController.rumblePresent &= ~1;
             }
         } else if ((ret = __osMotorAccess(pfs, 0)) != 0) {
-            if (ret != 4) {
+            if (ret != PFS_ERR_CONTRFAIL) {
                 gController.rumblePresent &= ~1;
             }
         }
@@ -114,11 +114,11 @@ u8 Save_Checksum(void) {
     s16 i;
 
     ptr = &sRumbleSave.eeprom[1];
-    sum = 0x18;
+    sum = SAVE_MAGIC;
     i = 0;
     do {
         sum ^= *ptr++;
-    } while (++i < 0x1FF);
+    } while (++i < SAVE_SIZE - 1);
     return sum;
 }
 
@@ -130,11 +130,11 @@ void Save_Pack(void) {
     u32 v;
     u16 w;
 
-    Lib_MemSet(D_80089AC0, 0, 0x200);
-    D_80089AC0[1] = 0x18;
+    Lib_MemSet(D_80089AC0, 0, SAVE_SIZE);
+    D_80089AC0[1] = SAVE_MAGIC;
     ptr = &D_80089AC0[2];
     entry = gScoreTable;
-    for (i = 0; i < 25; i++, entry++) {
+    for (i = 0; i < SCORE_MODE_COUNT * SCORE_TABLE_ROW; i++, entry++) {
         v = entry->score;
         w = entry->hits;
         for (j = 0; j < 4; j++, v <<= 8) { *ptr = (v >> 24) & 0xFF; ptr++; }
@@ -146,7 +146,7 @@ void Save_Pack(void) {
     }
     ptr = &D_80089AC0[0xFC];
     entry = gPasswordTable;
-    for (i = 0; i < 15; i++, entry++) {
+    for (i = 0; i < SCORE_MODE_COUNT * PASSWORD_TABLE_ROW; i++, entry++) {
         v = entry->score;
         w = entry->hits;
         for (j = 0; j < 4; j++, v <<= 8) { *ptr = (v >> 24) & 0xFF; ptr++; }
@@ -191,7 +191,7 @@ void Save_Unpack(void) {
 
     ptr = &D_80089AC0[2];
     entry = gScoreTable;
-    for (i = 0; i < 25; i++, entry++) {
+    for (i = 0; i < SCORE_MODE_COUNT * SCORE_TABLE_ROW; i++, entry++) {
         v = 0;
         w = 0;
         for (j = 0; j < 4; j++) {
@@ -211,7 +211,7 @@ void Save_Unpack(void) {
     }
     ptr = &D_80089AC0[0xFC];
     entry = gPasswordTable;
-    for (i = 0; i < 15; i++, entry++) {
+    for (i = 0; i < SCORE_MODE_COUNT * PASSWORD_TABLE_ROW; i++, entry++) {
         v = 0;
         w = 0;
         for (j = 0; j < 4; j++) {
@@ -250,18 +250,18 @@ void Save_Unpack(void) {
     gLastName[0] = D_80089AC0[0x1A5];
     gLastName[1] = D_80089AC0[0x1A6];
     gLastName[2] = D_80089AC0[0x1A7];
-    Options_Apply(-1);
+    Options_Apply(OPTIONS_APPLY_ALL);
 }
 
 void Save_Read(void) {
-    if ((gController.eepromType = osEepromProbe(&gController.siQueue)) == 1) {
+    if ((gController.eepromType = osEepromProbe(&gController.siQueue)) == EEPROM_TYPE_4K) {
         osWritebackDCacheAll();
-        osInvalDCache(sRumbleSave.eeprom, 0x200);
-        osInvalICache(sRumbleSave.eeprom, 0x200);
-        if (osEepromLongRead(&gController.siQueue, 0, sRumbleSave.eeprom, 0x200) != 0) {
-            Lib_MemSet(sRumbleSave.eeprom, 0, 0x200);
+        osInvalDCache(sRumbleSave.eeprom, SAVE_SIZE);
+        osInvalICache(sRumbleSave.eeprom, SAVE_SIZE);
+        if (osEepromLongRead(&gController.siQueue, 0, sRumbleSave.eeprom, SAVE_SIZE) != 0) {
+            Lib_MemSet(sRumbleSave.eeprom, 0, SAVE_SIZE);
         }
-        if (sRumbleSave.eeprom[0] != Save_Checksum() || D_80089AC1 != 0x18) {
+        if (sRumbleSave.eeprom[0] != Save_Checksum() || D_80089AC1 != SAVE_MAGIC) {
             Save_ResetProgress();
         } else {
             Save_Unpack();
@@ -270,11 +270,11 @@ void Save_Read(void) {
 }
 
 void Save_Write(void) {
-    if ((gController.eepromType = osEepromProbe(&gController.siQueue)) == 1) {
+    if ((gController.eepromType = osEepromProbe(&gController.siQueue)) == EEPROM_TYPE_4K) {
         Save_Pack();
         osWritebackDCacheAll();
-        osInvalDCache(sRumbleSave.eeprom, 0x200);
-        osInvalICache(sRumbleSave.eeprom, 0x200);
-        osEepromLongWrite(&gController.siQueue, 0, sRumbleSave.eeprom, 0x200);
+        osInvalDCache(sRumbleSave.eeprom, SAVE_SIZE);
+        osInvalICache(sRumbleSave.eeprom, SAVE_SIZE);
+        osEepromLongWrite(&gController.siQueue, 0, sRumbleSave.eeprom, SAVE_SIZE);
     }
 }

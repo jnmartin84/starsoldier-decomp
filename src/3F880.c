@@ -11,7 +11,7 @@ HeapBlock *sHeapHintBlock;
 void Heap_Init(void) {
     sHeapFirstBlock.data = D_80139300;
     sHeapFirstBlock.size = 0;
-    sHeapFirstBlock.free = 0x1D0000;
+    sHeapFirstBlock.free = HEAP_SIZE;
     sHeapFirstBlock.prev = 0;
     sHeapFirstBlock.next = 0;
     sHeapHintBlock = &sHeapFirstBlock;
@@ -25,9 +25,9 @@ void *Heap_Alloc(u32 size) {
     HeapBlock *next;
     u32 used;
 
-    need = size + 0x20;
-    if (need & 0xF) {
-        need = need - (need & 0xF) + 0x10;
+    need = size + HEAP_HEADER_SIZE;
+    if (need & (HEAP_ALIGN - 1)) {
+        need = need - (need & (HEAP_ALIGN - 1)) + HEAP_ALIGN;
     }
     found = NULL;
     if (sHeapHintBlock->free >= need) {
@@ -41,19 +41,19 @@ void *Heap_Alloc(u32 size) {
             }
         }
         if (found == NULL) {
-            Game_FatalError(4);
+            Game_FatalError(FATAL_ERROR_OUT_OF_MEMORY);
         }
     }
     used = found->size;
     if (used != 0) {
-        used -= 0x20;
+        used -= HEAP_HEADER_SIZE;
     }
     newBlock = (HeapBlock *) (found->data + used);
     next = found->next;
-    if ((u32) newBlock < (u32) D_80139300 || (u32) newBlock >= (u32) D_80139300 + 0x1D0000) {
-        Game_FatalError(5);
+    if ((u32) newBlock < (u32) D_80139300 || (u32) newBlock >= (u32) D_80139300 + HEAP_SIZE) {
+        Game_FatalError(FATAL_ERROR_ALLOC_OUTSIDE_HEAP);
     }
-    newBlock->data = (u8 *) newBlock + 0x20;
+    newBlock->data = (u8 *) newBlock + HEAP_HEADER_SIZE;
     newBlock->size = need;
     newBlock->free = found->free - need;
     newBlock->prev = found;
@@ -75,14 +75,14 @@ void Heap_Free(void *ptr) {
     HeapBlock *prev;
     HeapBlock *next;
 
-    block = (HeapBlock *) ((u32) ptr - 0x20);
+    block = (HeapBlock *) ((u32) ptr - HEAP_HEADER_SIZE);
     prev = block->prev;
     next = block->next;
-    if ((u32) block < (u32) D_80139300 || (u32) block >= (u32) D_80139300 + 0x1D0000) {
-        Game_FatalError(6);
+    if ((u32) block < (u32) D_80139300 || (u32) block >= (u32) D_80139300 + HEAP_SIZE) {
+        Game_FatalError(FATAL_ERROR_FREE_OUTSIDE_HEAP);
     }
     if (prev->next != block || block->data != ptr || (next != NULL && next->prev != block)) {
-        Game_FatalError(7);
+        Game_FatalError(FATAL_ERROR_HEAP_CORRUPT);
     }
     prev->free = prev->free + block->size + block->free;
     prev->next = next;

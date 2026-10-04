@@ -160,10 +160,10 @@ StripImage sScreenImages[10] = {
 u8 sDelayedShotTemplate[0x38] = {
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x41, 0xA0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x0, 0x0, 0x1, 0x0, 0x80, 0x2, 0x51, 0x1D, 0xFF, 0x8, 0x0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x0, 0x0, 0x0, 0x0, 0x0,
 };
-void (*sEffectUpdateFuncs[28])(Effect *) = {
+void (*sEffectUpdateFuncs[EFFECT_KIND_COUNT])(Effect *) = {
     Effect_UpdateSprite, Effect_UpdateDelayedShot, Effect_UpdateDebris, Effect_UpdateExplosion, Effect_UpdateShockwave, NULL, Effect_UpdateCharge, Effect_UpdateTimedCharge, Effect_UpdateRipple, Effect_UpdateFlashRing, Effect_UpdatePlayerAura, Effect_UpdateVortex, Effect_UpdateTube, Effect_UpdateBigVortex, Effect_UpdateVortex2, Effect_UpdateVortex3, Effect_UpdateVortex4, Effect_UpdateGlow, Effect_UpdateSlowRing, Effect_UpdateRingStack, Effect_UpdateDriftModel, Effect_UpdateBeam, Effect_UpdateLensFlare, Effect_UpdateText, Effect_UpdateTextLarge, Effect_UpdateScreenNoise, Effect_UpdateShakeRamp, Effect_UpdateScreenImage,
 };
-void (*sEffectDrawFuncs[28])(Effect *) = {
+void (*sEffectDrawFuncs[EFFECT_KIND_COUNT])(Effect *) = {
     NULL, NULL, NULL, NULL, NULL, NULL, Effect_DrawCharge, Effect_DrawCharge, Effect_DrawRipple, Effect_DrawFlashRing, Effect_DrawPlayerAura, Effect_DrawVortex, Effect_DrawTube, Effect_DrawVortex, Effect_DrawVortex, Effect_DrawVortex, Effect_DrawVortex, Effect_DrawGlow, Effect_DrawSlowRing, Effect_DrawRingStack, Effect_DrawDriftModel, Effect_DrawBeam, Effect_DrawLensFlare, Effect_DrawTextSmall, Effect_DrawTextLarge, Effect_DrawScreenNoise, NULL, NULL,
 };
 /* The object state: the header, the object table (+0x2C) and the particle table
@@ -176,7 +176,7 @@ void Particle_ClearAll(void) {
     s16 i;
 
     p = sEffects.particles;
-    for (i = 0; i < 0x60; i++) {
+    for (i = 0; i < PARTICLE_POOL_SIZE; i++) {
         p->alpha = -1;
         p++;
     }
@@ -187,7 +187,7 @@ void Particle_UpdateAll(void) {
     s16 i;
 
     p = sEffects.particles;
-    for (i = 0; i < 0x60; i++, p++) {
+    for (i = 0; i < PARTICLE_POOL_SIZE; i++, p++) {
         if (p->alpha >= 0) {
             p->alpha -= p->fadeRate;
             p->pos.x += 2 * p->vel.x;
@@ -213,11 +213,11 @@ void Particle_DrawAll(void) {
     s16 n;
     DisplayState *dispState;
 
-    angle = Rand_Int(0, 360);
+    angle = Rand_Int(RAND_GEN_SYSTEM, 360);
     v = base = &sEffects.particleVtx[gGfx.disp->slot * 0x180];
     count = 0;
     p = sEffects.particles;
-    for (i = 0; i < 0x60; i++, p++) {
+    for (i = 0; i < PARTICLE_POOL_SIZE; i++, p++) {
         if (p->alpha < 0) {
             continue;
         }
@@ -247,7 +247,7 @@ void Particle_DrawAll(void) {
         dispState->mtxCount++;
         dispState = gGfx.disp;
         gSPClearGeometryMode(dispState->gfxHead++, G_LIGHTING | G_CULL_BOTH);
-        Gfx_SetRenderMode(3, 1);
+        Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_SHADE);
         n = count;
         for (i = 0; i < count; i += 4) {
             if (!(i & 0x1F)) {
@@ -278,7 +278,7 @@ void Particle_Spawn(Vec3 *pos, Vec3 *rot, f32 speed, f32 scale, f32 fadeRate, u8
     f32 dist;
 
     p = sEffects.particles;
-    for (i = 0; i < 0x60; i++, p++) {
+    for (i = 0; i < PARTICLE_POOL_SIZE; i++, p++) {
         if (p->alpha < 0) {
             dist = Math_Sqrtf(Math_Vec3DistSq(&gGfx.position, pos));
             if (dist < 400.0f) {
@@ -291,7 +291,7 @@ void Particle_Spawn(Vec3 *pos, Vec3 *rot, f32 speed, f32 scale, f32 fadeRate, u8
             p->alpha = 0xFF;
             p->fadeRate = fadeRate;
             p->scale = scale;
-            dist = Rand_Int(0, -0xC8);
+            dist = Rand_Int(RAND_GEN_SYSTEM, -0xC8);
             p->vel.x = 0.0f;
             p->vel.y = -speed * (dist / 1000.0f + 1.0f);
             p->vel.z = 0.0f;
@@ -311,7 +311,7 @@ void Effect_SpawnSprite(Vec3 *pos, Vec3 *scale, Vec3 *rot, f32 speed, f32 life, 
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0;
+        p->kind = EFFECT_KIND_SPRITE;
         p->alpha = 255.0f;
         p->anim = anim;
         p->frame = sEffectAnims[p->anim].first;
@@ -338,7 +338,7 @@ void Effect_UpdateSprite(Effect *effect) {
     if (!(effect->flags & 8)) {
         effect->frame++;
         if (!(effect->flags & 0x10)) {
-            effect->data.life -= 2;
+            effect->data.life -= TIME_STEP;
             if (effect->data.life < 0.0f) {
                 Effect_Free(effect);
             } else {
@@ -362,15 +362,15 @@ void Effect_SpawnDelayedShot(owner) s32 owner; {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 1;
+        p->kind = EFFECT_KIND_DELAYED_SHOT;
         p->anim = 0x12;
         p->alpha = 255.0f;
         p->frame = sEffectAnims[p->anim].first;
         p->rot.z = 60.0f;
         p->data.i = owner;
-        radius = Rand_Int(1, 0x32);
-        p->pos.x = __sinf(Rand_Int(1, 0x168) * 0.017453292519943295) * radius + gPlayer.pos.x;
-        p->pos.y = __sinf(Rand_Int(1, 0x168) * 0.017453292519943295) * radius + gPlayer.pos.y;
+        radius = Rand_Int(RAND_GEN_STAGE, 0x32);
+        p->pos.x = __sinf(Rand_Int(RAND_GEN_STAGE, 0x168) * 0.017453292519943295) * radius + gPlayer.pos.x;
+        p->pos.y = __sinf(Rand_Int(RAND_GEN_STAGE, 0x168) * 0.017453292519943295) * radius + gPlayer.pos.y;
         p->pos.z = gPlayer.pos.z;
         p->scale.z = p->scale.y = p->scale.x = 10.0f;
     }
@@ -378,7 +378,7 @@ void Effect_SpawnDelayedShot(owner) s32 owner; {
 
 void Effect_UpdateDelayedShot(Effect *effect) {
     Effect_StepAnim(effect);
-    effect->rot.z -= 2;
+    effect->rot.z -= TIME_STEP;
     if (effect->rot.z < 0.0f) {
         memcpy(&gSpawnTemplate, sDelayedShotTemplate, 0x38);
         Entity_Spawn(effect->data.image, &effect->pos, 0, 0);
@@ -400,10 +400,10 @@ void Effect_SpawnDebris(Vec3 *pos, f32 size, s8 anim) {
             break;
         }
         sEffects.debrisCount++;
-        p->kind = 2;
+        p->kind = EFFECT_KIND_DEBRIS;
         p->alpha = 255.0f;
         if (anim < 0) {
-            p->anim = Rand_Int(0, 3) + 8;
+            p->anim = Rand_Int(RAND_GEN_SYSTEM, 3) + 8;
         } else {
             p->anim = anim;
         }
@@ -413,7 +413,7 @@ void Effect_SpawnDebris(Vec3 *pos, f32 size, s8 anim) {
         p->scale.x = size * 6.0f; p->scale.y = size * 6.0f; p->scale.z = size * 6.0f;
         p->vel.x = 0.0f; p->vel.y = -10.0f; p->vel.z = -2.0f;
         Math_MtxFIdentity(m);
-        Math_MtxFRotateZ(m, Rand_Int(0, 0x168));
+        Math_MtxFRotateZ(m, Rand_Int(RAND_GEN_SYSTEM, 0x168));
         Math_MtxFTransformPoint(m, &p->vel, &p->vel);
         p->vel.x = (size * 1.0f) * p->vel.x;
         p->vel.y = (size * 1.0f) * p->vel.y;
@@ -454,11 +454,11 @@ void Effect_SpawnBlast(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx, s16
     if (sEffects.blastCount < 0x18) {
         p = Effect_Alloc();
         if (p != NULL) {
-            if (sfx != -1) {
+            if (sfx != SFX_NONE) {
                 Sound_Play(sfx);
             }
             sEffects.blastCount++;
-            p->kind = 3;
+            p->kind = EFFECT_KIND_BLAST;
             p->alpha = 128.0f;
             p->anim = anim;
             p->frame = sEffectAnims[p->anim].first;
@@ -466,7 +466,7 @@ void Effect_SpawnBlast(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx, s16
             off.x = 0.0f;
             off.y = spread;
             Math_MtxFIdentity(m);
-            Math_MtxFRotateZ(m, Rand_Int(0, 0x168));
+            Math_MtxFRotateZ(m, Rand_Int(RAND_GEN_SYSTEM, 0x168));
             Math_MtxFTransformPoint(m, &off, &off);
             p->pos = *pos;
             p->vel = *vel;
@@ -484,7 +484,7 @@ void Effect_SpawnExplosion(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx)
 
     if (pos == &gPlayer.pos && sEffects.blastCount >= 0x18) {
         p = sEffects.slots;
-        for (i = 0; i < 0x60; i++, p++) {
+        for (i = 0; i < EFFECT_POOL_SIZE; i++, p++) {
             if (p->kind == 3) {
                 Effect_Free(p);
                 break;
@@ -494,19 +494,19 @@ void Effect_SpawnExplosion(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx)
     if (pos == &gPlayer.pos || sEffects.blastCount < 0x18) {
         p = Effect_Alloc();
         if (p != NULL) {
-            if (sfx != -1) {
+            if (sfx != SFX_NONE) {
                 Sound_PlayAt(sfx, pos);
             }
             sEffects.blastCount++;
-            p->kind = 3;
+            p->kind = EFFECT_KIND_BLAST;
             p->alpha = 255.0f;
-            p->anim = Rand_Int(0, 2) + 5;
+            p->anim = Rand_Int(RAND_GEN_SYSTEM, 2) + 5;
             p->frame = sEffectAnims[p->anim].first;
             off.z = 0.0f;
             off.x = 0.0f;
             off.y = spread;
             Math_MtxFIdentity(m);
-            Math_MtxFRotateZ(m, Rand_Int(0, 0x168));
+            Math_MtxFRotateZ(m, Rand_Int(RAND_GEN_SYSTEM, 0x168));
             Math_MtxFTransformPoint(m, &off, &off);
             p->pos = *pos;
             p->vel = *vel;
@@ -539,13 +539,13 @@ void Effect_UpdateExplosion(Effect *effect) {
 void Effect_SpawnShockwave(Vec3 *pos, f32 scale) {
     Effect *p;
 
-    if (Rand_Int(0, 2) == 0 && sEffects.shockwaveCount < 8) {
+    if (Rand_Int(RAND_GEN_SYSTEM, 2) == 0 && sEffects.shockwaveCount < 8) {
         p = Effect_Alloc();
         if (p != NULL) {
             sEffects.shockwaveCount++;
-            p->kind = 4;
+            p->kind = EFFECT_KIND_SHOCKWAVE;
             p->alpha = 128.0f;
-            p->frame = sShockwaveFrames[Rand_Int(0, 2)];
+            p->frame = sShockwaveFrames[Rand_Int(RAND_GEN_SYSTEM, 2)];
             p->pos = *pos;
             p->scale.z = p->scale.y = p->scale.x = scale * 2.0f;
         }
@@ -587,14 +587,14 @@ void Effect_DrawSprites(void) {
         *fl++ = 0;
     }
     p = sEffects.slots;
-    for (c = 0; c < 0x60; c++, p++) {
-        if (p->kind != -1 && p->kind < 5) {
+    for (c = 0; c < EFFECT_POOL_SIZE; c++, p++) {
+        if (p->kind != EFFECT_KIND_NONE && p->kind < EFFECT_KIND_THRUSTER) {
             flags[p->frame] = 1;
         }
     }
     gSPSegment(gGfx.disp->gfxHead++, 1, OS_K0_TO_PHYSICAL(sEffects.spriteBlock));
-    Gfx_SetupSpriteMode(6);
-    Gfx_SetRenderMode(4, 0);
+    Gfx_SetupSpriteMode(GFX_COMBINER_MODULATEIA);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_ZB_XLU, GFX_COMBINER_KEEP);
     Math_MtxFToMtx(gGfx.disp->viewMtxF, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
     gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
@@ -610,8 +610,8 @@ void Effect_DrawSprites(void) {
             continue;
         }
         first = -1;
-        for (i = 0; i < 0x60; i++, p++) {
-            if (p->kind == -1 || p->kind >= 5 || f != p->frame) {
+        for (i = 0; i < EFFECT_POOL_SIZE; i++, p++) {
+            if (p->kind == EFFECT_KIND_NONE || p->kind >= EFFECT_KIND_THRUSTER || f != p->frame) {
                 continue;
             }
             if (first == -1) {
@@ -661,9 +661,9 @@ void Effect_ResetThrusters(void) {
     s16 i;
 
     p = sEffects.slots;
-    for (i = 0; i < 0x60; i++, p++) {
-        if (p->kind == 5) {
-            p->kind = -1;
+    for (i = 0; i < EFFECT_POOL_SIZE; i++, p++) {
+        if (p->kind == EFFECT_KIND_THRUSTER) {
+            p->kind = EFFECT_KIND_NONE;
             sEffects.thrusterCount--;
         }
     }
@@ -689,7 +689,7 @@ void Effect_AddThruster(Thruster *emitter, f32 mtx[4][4]) {
     if (sEffects.thrusterCount < 0x18) {
         p = Effect_Alloc();
         if (p != NULL) {
-            p->kind = 5;
+            p->kind = EFFECT_KIND_THRUSTER;
             if (emitter->angle < 180.0f) {
                 emitter->angle += emitter->angleStep;
             }
@@ -748,13 +748,13 @@ void Effect_DrawThrusters(void) {
     Vtx *v;
 
     if (sEffects.thrusterCount != 0) {
-        Gfx_SetupSpriteMode(7);
+        Gfx_SetupSpriteMode(GFX_COMBINER_MODULATEIA_PRIM);
         Gfx_LoadSprite(sEffectSprites, sEffects.spriteBlock, 2, 0, 0);
         Math_MtxFToMtx(gGfx.disp->viewMtxF, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
         gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
                   G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
         gGfx.disp->mtxCount++;
-        Gfx_SetRenderMode(4, 0);
+        Gfx_SetRenderMode(GFX_RENDER_MODE_ZB_XLU, GFX_COMBINER_KEEP);
         for (layer = 2; layer >= 0; layer--) {
             alpha = layer * 4 + 0x80;
             if (layer > 0 && (gGfx.disp->frameCount & layer)) {
@@ -788,7 +788,7 @@ void Effect_SpawnCharge(Vec3 *pos) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 6;
+        p->kind = EFFECT_KIND_CHARGE;
         p->follow = pos;
         p->anim = 7;
         p->alpha = 0.0f;
@@ -868,7 +868,7 @@ void Effect_DrawCharge(Effect *effect) {
     Math_MtxFScale(m, s, s, s);
     Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(effect->rot.x, effect->rot.y, effect->rot.z, effect->alpha);
-    Gfx_SetRenderMode(4, 8);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_ZB_XLU, GFX_COMBINER_MODULATEI_ALPHA_PRIM);
     Gfx_LoadSprite(&sEffectSprites[effect->frame], sEffects.spriteBlock, 2, 0, 0);
     AnimPlayer_Draw(effect->data.image);
 }
@@ -878,7 +878,7 @@ void Effect_SpawnTimedCharge(Vec3 *pos) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 7;
+        p->kind = EFFECT_KIND_TIMED_CHARGE;
         p->follow = pos;
         p->anim = 7;
         p->alpha = 0.0f;
@@ -948,7 +948,7 @@ void Effect_SpawnRipple(Vec3 *pos, Vec3 *vel, f32 angle, f32 width, u8 r, u8 g, 
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 8;
+        p->kind = EFFECT_KIND_RIPPLE;
         p->alpha = 192.0f;
         p->follow = pos;
         Effect_LoadModel(p, 0x010012FC, -1);
@@ -1001,7 +1001,7 @@ void Effect_SpawnFlashRing(Vec3 *pos, u8 rate, u8 r, u8 g, u8 b) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 9;
+        p->kind = EFFECT_KIND_FLASH_RING;
         p->alpha = 255.0f;
         p->state = rate;
         p->pos = *pos;
@@ -1052,17 +1052,17 @@ void Effect_DrawFlashRing(Effect *effect) {
     Math_MtxFScale(m, effect->scale.x, effect->scale.y, effect->scale.z);
     Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(effect->vel.x, effect->vel.y, effect->vel.z, effect->alpha);
-    Gfx_SetRenderMode(3, 2);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
     AnimPlayer_Draw(effect->data.image);
 }
 
 void Effect_SpawnPlayerAura(void) {
     Effect *p;
 
-    Effect_KillKind(0xA);
+    Effect_KillKind(EFFECT_KIND_PLAYER_AURA);
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0xA;
+        p->kind = EFFECT_KIND_PLAYER_AURA;
         p->alpha = 0.0f;
         p->pos = gPlayer.pos;
         p->rot.z = 0.0f;
@@ -1076,7 +1076,7 @@ void Effect_SpawnPlayerAura(void) {
 }
 
 void Effect_UpdatePlayerAura(Effect *effect) {
-    if (gPlayer.flags & 8) {
+    if (gPlayer.flags & PLAYER_FLAG_ROLLING) {
         effect->pos = gPlayer.pos;
         effect->rot.y += gPlayer.rollSpeed * -2.0f;
         effect->alpha += 16.0f;
@@ -1108,7 +1108,7 @@ void Effect_SpawnVortex(Vec3 *pos) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0xB;
+        p->kind = EFFECT_KIND_VORTEX;
         p->state = 0;
         p->frame = 0x59;
         p->alpha = 0.0f;
@@ -1138,7 +1138,7 @@ void Effect_UpdateVortex(Effect *effect) {
         }
         break;
     case 1:
-        effect->vel.x -= 2.0f;
+        effect->vel.x -= TIME_STEP;
         if (effect->vel.x < 0.0f) {
             effect->state++;
         }
@@ -1180,7 +1180,7 @@ void Effect_DrawVortex(Effect *effect) {
     gGfx.disp->mtxCount++;
     Gfx_SetPrimColor(0, 0, 0, effect->alpha);
     gSPSegment(gGfx.disp->gfxHead++, 1, OS_K0_TO_PHYSICAL(sEffects.spriteBlock));
-    Gfx_SetRenderMode(4, 8);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_ZB_XLU, GFX_COMBINER_MODULATEI_ALPHA_PRIM);
     gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
@@ -1242,7 +1242,7 @@ void Effect_SpawnTube(Vec3 *pos) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0xC;
+        p->kind = EFFECT_KIND_TUBE;
         p->state = 0;
         p->alpha = 255.0f;
         p->pos = *pos;
@@ -1271,7 +1271,7 @@ void Effect_UpdateTube(Effect *effect) {
         effect->vel.x -= 2.0f;
         if (effect->vel.x < 0.0f) {
             effect->state++;
-            Fade_Start(1, 0x10, 0xFF, 0xFF, 0xFF);
+            Fade_Start(FADE_IN, 0x10, 0xFF, 0xFF, 0xFF);
         }
         break;
     case 1:
@@ -1309,7 +1309,7 @@ void Effect_DrawTube(Effect *effect) {
     gGfx.disp->mtxCount++;
     Gfx_SetPrimColor(0, 0, 0, effect->alpha);
     gSPSegment(gGfx.disp->gfxHead++, 1, OS_K0_TO_PHYSICAL(sEffects.modelBlock));
-    Gfx_SetRenderMode(4, 8);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_ZB_XLU, GFX_COMBINER_MODULATEI_ALPHA_PRIM);
     gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
@@ -1344,7 +1344,7 @@ void Effect_SpawnBigVortex(Vec3 *pos) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0xD;
+        p->kind = EFFECT_KIND_BIG_VORTEX;
         p->state = 0;
         p->frame = 0x59;
         p->alpha = 0.0f;
@@ -1354,7 +1354,7 @@ void Effect_SpawnBigVortex(Vec3 *pos) {
         Effect_AllocVertices(p, 0x5D);
         memcpy(p->data.image, sEffects.modelBlock + 0x1908, 0x5D0);
         Effect_SpawnShakeRamp(0.0f, 5.0f, 0.1f);
-        Sound_Play(0x17F);
+        Sound_Play(SFX_BIG_VORTEX);
     }
 }
 
@@ -1376,12 +1376,12 @@ void Effect_UpdateBigVortex(Effect *effect) {
         }
         break;
     case 1:
-        effect->vel.x -= 2.0f;
+        effect->vel.x -= TIME_STEP;
         if (effect->vel.x < 0.0f) {
             effect->state++;
             Effect_SpawnShakeRamp(5.0f, 0.0f, -0.1f);
-            Fade_Start(1, 0x10, 0xFF, 0xFF, 0xFF);
-            Sound_Play(0x17D);
+            Fade_Start(FADE_IN, 0x10, 0xFF, 0xFF, 0xFF);
+            Sound_Play(SFX_BIG_VORTEX_END);
         }
         break;
     case 2:
@@ -1401,7 +1401,7 @@ void Effect_SpawnVortex2(Vec3 *pos) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0xE;
+        p->kind = EFFECT_KIND_VORTEX_2;
         p->state = 0;
         p->frame = 0x5A;
         p->alpha = 0.0f;
@@ -1431,7 +1431,7 @@ void Effect_UpdateVortex2(Effect *effect) {
         }
         break;
     case 1:
-        effect->vel.x -= 2.0f;
+        effect->vel.x -= TIME_STEP;
         if (effect->vel.x < 0.0f) {
             effect->state++;
         }
@@ -1453,7 +1453,7 @@ void Effect_SpawnVortex3(Vec3 *pos) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0xF;
+        p->kind = EFFECT_KIND_VORTEX_3;
         p->state = 0;
         p->frame = 0x59;
         p->alpha = 0.0f;
@@ -1483,7 +1483,7 @@ void Effect_UpdateVortex3(Effect *effect) {
         }
         break;
     case 1:
-        effect->vel.x -= 2.0f;
+        effect->vel.x -= TIME_STEP;
         if (effect->vel.x < 0.0f) {
             effect->state++;
         }
@@ -1505,7 +1505,7 @@ void Effect_SpawnVortex4(Vec3 *pos) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0x10;
+        p->kind = EFFECT_KIND_VORTEX_4;
         p->state = 0;
         p->frame = 0x59;
         p->alpha = 0.0f;
@@ -1535,7 +1535,7 @@ void Effect_UpdateVortex4(Effect *effect) {
         }
         break;
     case 1:
-        effect->vel.x -= 2.0f;
+        effect->vel.x -= TIME_STEP;
         if (effect->vel.x < 0.0f) {
             effect->state++;
         }
@@ -1555,10 +1555,10 @@ void Effect_UpdateVortex4(Effect *effect) {
 void Effect_SpawnGlow(Vec3 *pos) {
     Effect *p;
 
-    Effect_KillKind(0x11);
+    Effect_KillKind(EFFECT_KIND_GLOW);
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0x11;
+        p->kind = EFFECT_KIND_GLOW;
         p->anim = 0x15;
         p->alpha = 0.0f;
         p->frame = sEffectAnims[p->anim].first;
@@ -1598,7 +1598,7 @@ void Effect_DrawGlow(Effect *effect) {
     Math_MtxFScale(m, s, s, s);
     Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->alpha);
-    Gfx_SetRenderMode(3, 8);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_MODULATEI_ALPHA_PRIM);
     Gfx_LoadSprite(&sEffectSprites[effect->frame], sEffects.spriteBlock, 2, 0, 0);
     AnimPlayer_Draw(effect->data.image);
 }
@@ -1606,10 +1606,10 @@ void Effect_DrawGlow(Effect *effect) {
 void Effect_SpawnSlowRing(Vec3 *pos) {
     Effect *p;
 
-    Effect_KillKind(0x12);
+    Effect_KillKind(EFFECT_KIND_SLOW_RING);
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0x12;
+        p->kind = EFFECT_KIND_SLOW_RING;
         p->state = 0;
         p->follow = pos;
         p->alpha = 32.0f;
@@ -1625,9 +1625,9 @@ void Effect_UpdateSlowRing(Effect *effect) {
     switch (effect->state) {
     case 0:
         effect->scale.x += 0.04f;
-        effect->rot.x -= 2.0f;
+        effect->rot.x -= TIME_STEP;
         if (effect->rot.x < 0.0f) {
-            Sound_Play(0x16C);
+            Sound_Play(SFX_SLOW_RING_BURST);
             effect->state++;
         }
         break;
@@ -1651,17 +1651,17 @@ void Effect_DrawSlowRing(Effect *effect) {
     Math_MtxFScale(m, s, s, s);
     Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->alpha);
-    Gfx_SetRenderMode(3, 2);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
     AnimPlayer_Draw(effect->data.image);
 }
 
 void Effect_SpawnRingStack(Vec3 *pos) {
     Effect *p;
 
-    Effect_KillKind(0x13);
+    Effect_KillKind(EFFECT_KIND_RING_STACK);
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0x13;
+        p->kind = EFFECT_KIND_RING_STACK;
         p->state = 0;
         p->alpha = 32.0f;
         p->scale.x = 0.1f;
@@ -1731,7 +1731,7 @@ void Effect_DrawRingStack(Effect *effect) {
         Math_MtxFScale(m, s, s, s);
         Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
         Gfx_SetPrimColor(r, g, b, a);
-        Gfx_SetRenderMode(3, 2);
+        Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
         AnimPlayer_Draw(effect->data.image);
         r += dr;
         b += db;
@@ -1749,24 +1749,24 @@ void Effect_SpawnDriftModel(Vec3 *area, Vec3 *vel) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0x14;
+        p->kind = EFFECT_KIND_DRIFT_MODEL;
         p->state = 0;
         p->alpha = 128.0f;
         Effect_LoadModel(p, 0x01002C24, -1);
         p->pos.x = 0.0f;
         p->pos.y = 0.0f;
         p->pos.z = 0.0f;
-        p->pos.x = ((f32) Rand_Int(0, -0x3E8) / 1000.0f) * area->x;
+        p->pos.x = ((f32) Rand_Int(RAND_GEN_SYSTEM, -0x3E8) / 1000.0f) * area->x;
         p->pos.y = area->y;
-        p->pos.z = (f32) Rand_Int(0, (u32) area->z & 0xFFFF) + 200.0f;
-        scale = ((f32) Rand_Int(0, 0xC8) / 1000.0f) + 0.2f;
+        p->pos.z = (f32) Rand_Int(RAND_GEN_SYSTEM, (u32) area->z & 0xFFFF) + 200.0f;
+        scale = ((f32) Rand_Int(RAND_GEN_SYSTEM, 0xC8) / 1000.0f) + 0.2f;
         p->scale.x = scale;
         p->scale.y = scale;
         p->scale.z = scale;
         p->vel.x = vel->x;
-        p->vel.y = (((f32) Rand_Int(0, 0x7D0) / 1000.0f) + 1.0f) * -vel->y;
+        p->vel.y = (((f32) Rand_Int(RAND_GEN_SYSTEM, 0x7D0) / 1000.0f) + 1.0f) * -vel->y;
         p->vel.z = vel->z;
-        p->rot.z = (f32) Rand_Int(0, 0x168);
+        p->rot.z = (f32) Rand_Int(RAND_GEN_SYSTEM, 0x168);
         p->scale.x *= 10.0f;
         p->scale.y *= 10.0f;
         p->scale.z *= 10.0f;
@@ -1807,13 +1807,13 @@ void Effect_SpawnBeam(Vec3 *pos, Vec3 *color, f32 length, f32 width, f32 life) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0x15;
+        p->kind = EFFECT_KIND_BEAM;
         p->alpha = 255.0f;
         p->follow = pos;
         p->data.life = life;
-        p->rot.x = Rand_Int(0, -0x14);
+        p->rot.x = Rand_Int(RAND_GEN_SYSTEM, -0x14);
         p->rot.y = 0.0f;
-        p->rot.z = Rand_Int(0, 0xB4) * 2.0f;
+        p->rot.z = Rand_Int(RAND_GEN_SYSTEM, 0xB4) * 2.0f;
         p->pos = *pos;
         p->scale.x = width * 0.1f;
         p->scale.y = length * 0.1f;
@@ -1833,7 +1833,7 @@ void Effect_UpdateBeam(Effect *effect) {
             Effect_Free(effect);
         }
     } else {
-        effect->data.life -= 2.0f;
+        effect->data.life -= TIME_STEP;
     }
 }
 
@@ -1842,7 +1842,7 @@ void Effect_DrawBeam(Effect *effect) {
     f32 s;
 
     gSPSegment(gGfx.disp->gfxHead++, 1, OS_K0_TO_PHYSICAL(sEffects.modelBlock));
-    Gfx_SetRenderMode(3, 2);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
     Math_MtxFIdentity(m);
     Math_MtxFTranslate(m, effect->pos.x, effect->pos.y, effect->pos.z);
     Math_MtxFRotateZ(m, effect->rot.z);
@@ -1875,7 +1875,7 @@ void Effect_SpawnLensFlare(LensFlareDesc *desc) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0x16;
+        p->kind = EFFECT_KIND_LENS_FLARE;
         p->alpha = 0.0f;
         p->state = desc->state;
         p->frame = desc->frame;
@@ -1915,7 +1915,7 @@ void Effect_DrawLensFlare(Effect *effect) {
     if (effect->alpha != 0.0f) {
         Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->alpha);
         gSPSegment(gGfx.disp->gfxHead++, 1, OS_K0_TO_PHYSICAL(sEffects.modelBlock));
-        Gfx_SetRenderMode(3, 2);
+        Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
         if (effect->frame != 0) {
             gDPFillRectangle(gGfx.disp->gfxHead++, 0, 0, gGfx.screenWidth - 1, gGfx.screenHeight - 1);
             gDPPipeSync(gGfx.disp->gfxHead++);
@@ -1965,7 +1965,7 @@ void Effect_SpawnTextSmall(TextBox *box, f32 alpha) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0x17;
+        p->kind = EFFECT_KIND_TEXT_SMALL;
         p->data.box = box;
         p->alpha = alpha;
         TextBox_Start(box);
@@ -1995,7 +1995,7 @@ void Effect_SpawnTextLarge(TextBox *box, f32 alpha) {
 
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0x18;
+        p->kind = EFFECT_KIND_TEXT_LARGE;
         p->data.box = box;
         p->alpha = alpha;
         TextBox_Start(box);
@@ -2023,10 +2023,10 @@ void Effect_DrawTextLarge(Effect *effect) {
 void Effect_SpawnScreenNoise(f32 duration, u8 lines) {
     Effect *p;
 
-    Effect_KillKind(0x19);
+    Effect_KillKind(EFFECT_KIND_SCREEN_NOISE);
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0x19;
+        p->kind = EFFECT_KIND_SCREEN_NOISE;
         p->data.life = duration;
         p->state = lines;
     }
@@ -2035,7 +2035,7 @@ void Effect_SpawnScreenNoise(f32 duration, u8 lines) {
 
 void Effect_UpdateScreenNoise(Effect *effect) {
     if (effect->data.life != -1.0f) {
-        effect->data.life = effect->data.life - 2.0f;
+        effect->data.life = effect->data.life - TIME_STEP;
         if (effect->data.life < 0.0f) {
             Effect_Free(effect);
         }
@@ -2049,13 +2049,13 @@ void Effect_DrawScreenNoise(Effect *effect) {
     s16 y;
 
     gDPPipeSync(gGfx.disp->gfxHead++);
-    Gfx_SetRenderMode(1, 0);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_NOOP, GFX_COMBINER_KEEP);
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_FILL);
     gDPSetFillColor(gGfx.disp->gfxHead++, 0xFFFFFFFF);
     for (i = 0; i < effect->state; i++) {
-        x0 = 0xA0 - Rand_Int(0, 0x96);
-        x1 = Rand_Int(0, 0x96) + 0xA0;
-        y = Rand_Int(0, 0xDC) + 0xA;
+        x0 = 0xA0 - Rand_Int(RAND_GEN_SYSTEM, 0x96);
+        x1 = Rand_Int(RAND_GEN_SYSTEM, 0x96) + 0xA0;
+        y = Rand_Int(RAND_GEN_SYSTEM, 0xDC) + 0xA;
         gDPFillRectangle(gGfx.disp->gfxHead++, x0, y, x1, y);
     }
     gDPPipeSync(gGfx.disp->gfxHead++);
@@ -2067,10 +2067,10 @@ void Effect_DrawScreenNoise(Effect *effect) {
 void Effect_SpawnShakeRamp(f32 start, f32 end, f32 step) {
     Effect *p;
 
-    Effect_KillKind(0x1A);
+    Effect_KillKind(EFFECT_KIND_SHAKE_RAMP);
     p = Effect_Alloc();
     if (p != NULL) {
-        p->kind = 0x1A;
+        p->kind = EFFECT_KIND_SHAKE_RAMP;
         p->pos.x = start;
         p->pos.y = end;
         p->pos.z = step;
@@ -2104,12 +2104,12 @@ void Effect_UpdateShakeRamp(Effect *effect) {
 void Effect_SpawnScreenImage(s16 image, s16 sfx) {
     Effect *p;
 
-    Effect_KillKind(0x1B);
+    Effect_KillKind(EFFECT_KIND_SCREEN_IMAGE);
     p = Effect_Alloc();
     if (p != NULL) {
         sEffects.screenImage = p;
         Effect_LoadImage(p, sScreenImageRoms[image * 2], sScreenImageRoms[image * 2 + 1]);
-        p->kind = 0x1B;
+        p->kind = EFFECT_KIND_SCREEN_IMAGE;
         p->frame = image;
         p->state = 0;
         p->alpha = 255.0f;
@@ -2119,18 +2119,18 @@ void Effect_SpawnScreenImage(s16 image, s16 sfx) {
 }
 
 void Effect_UpdateScreenImage(Effect *effect) {
-    if (gStage.flags2 & 0x10) {
-        gStage.flags2 |= 0x400;
+    if (gStage.flags2 & STAGE_EVENT_SKIPPING) {
+        gStage.flags2 |= STAGE_EVENT_SCREEN_IMAGE_DONE;
         Effect_Free(effect);
         return;
     }
     switch (effect->state) {
     case 0:
-        effect->pos.x -= 2.0f;
+        effect->pos.x -= TIME_STEP;
         if (effect->pos.x < 0.0f) {
             effect->state++;
         } else if (effect->pos.x < 6.0f) {
-            gStage.flags2 |= 0x400;
+            gStage.flags2 |= STAGE_EVENT_SCREEN_IMAGE_DONE;
         }
         break;
     case 1:
@@ -2154,8 +2154,8 @@ Effect *Effect_Alloc(void) {
     s16 i;
 
     p = sEffects.slots;
-    for (i = 0; i < 0x60; i++, p++) {
-        if (p->kind == -1) {
+    for (i = 0; i < EFFECT_POOL_SIZE; i++, p++) {
+        if (p->kind == EFFECT_KIND_NONE) {
             p->flags = 0;
             p->data.image = NULL;
             return p;
@@ -2171,16 +2171,16 @@ void Effect_Free(Effect *effect) {
 
     kind = effect->kind;
     switch (kind) {                              /* irregular */
-    case 2:
+    case EFFECT_KIND_DEBRIS:
         sEffects.debrisCount -= 1;
         break;
-    case 3:
+    case EFFECT_KIND_BLAST:
         sEffects.blastCount -= 1;
         break;
-    case 4:
+    case EFFECT_KIND_SHOCKWAVE:
         sEffects.shockwaveCount -= 1;
         break;
-    case 27:
+    case EFFECT_KIND_SCREEN_IMAGE:
         sEffects.screenImage = 0;
         break;
     }
@@ -2194,7 +2194,7 @@ void Effect_Free(Effect *effect) {
     if (effect->flags & 4) {
         File_Release(effect->data.image);
     }
-    effect->kind = -1;
+    effect->kind = EFFECT_KIND_NONE;
     effect->flags = 0;
     effect->data.image = NULL;
 }
@@ -2204,7 +2204,7 @@ void Effect_KillKind(s8 kind) {
     s16 i;
 
     p = sEffects.slots;
-    for (i = 0; i < 0x60; i++, p++) {
+    for (i = 0; i < EFFECT_POOL_SIZE; i++, p++) {
         if (p->kind == kind) {
             Effect_Free(p);
         }
@@ -2243,8 +2243,8 @@ void Effect_Init(void) {
     sEffects.spriteBlock = File_LoadCompressed(D_7B5A30, D_7BC030_end);
     sEffects.modelBlock = File_LoadCompressed(D_7BC030, D_7BDDE0);
     p = sEffects.slots;
-    for (i = 0; i < 0x60; i++, p++) {
-        p->kind = -1;
+    for (i = 0; i < EFFECT_POOL_SIZE; i++, p++) {
+        p->kind = EFFECT_KIND_NONE;
         p->flags = 0;
         p->data.image = NULL;
     }
@@ -2279,7 +2279,7 @@ void Effect_Destroy(void) {
 
     sEffects.screenImage = NULL;
     p = sEffects.slots;
-    for (i = 0; i < 0x60; i++, p++) {
+    for (i = 0; i < EFFECT_POOL_SIZE; i++, p++) {
         if (p->flags & 1) {
             Model_Free(p->data.model->model);
             Mem_FreeDeferred(p->data.image);
@@ -2306,10 +2306,10 @@ void Effect_DrawAll(void) {
     sEffects.spriteHead = &sSpriteVtxBuffer[gGfx.disp->slot * 0x180];
     Effect_DrawSprites();
     Effect_DrawThrusters();
-    for (kind = 0; kind < 0x1C; kind++) {
+    for (kind = 0; kind < EFFECT_KIND_COUNT; kind++) {
         if (sEffectDrawFuncs[kind] != NULL) {
             p = sEffects.slots;
-            for (i = 0; i < 0x60; i++, p++) {
+            for (i = 0; i < EFFECT_POOL_SIZE; i++, p++) {
                 if (p->kind == kind) {
                     sEffectDrawFuncs[p->kind](p);
                 }
@@ -2328,8 +2328,8 @@ void Effect_UpdateAll(void) {
     s16 i;
 
     p = sEffects.slots;
-    for (i = 0; i < 0x60; i++, p++) {
-        if (p->kind != -1 && sEffectUpdateFuncs[p->kind] != NULL) {
+    for (i = 0; i < EFFECT_POOL_SIZE; i++, p++) {
+        if (p->kind != EFFECT_KIND_NONE && sEffectUpdateFuncs[p->kind] != NULL) {
             sEffectUpdateFuncs[p->kind](p);
         }
     }

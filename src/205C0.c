@@ -132,7 +132,7 @@ void Fade_Start(u8 mode, s8 speed, u8 r, u8 g, u8 b) {
     gGfx.fadeG = g;
     gGfx.fadeB = b;
     if (oldMode == 0) {
-        if (mode & 1) {
+        if (mode & FADE_IN) {
             gGfx.fadeAlpha = 255.0f;
         } else {
             gGfx.fadeAlpha = 0.0f;
@@ -157,8 +157,8 @@ void Fade_Draw(void) {
     if (gGfx.fadeMode == 0) {
         return;
     }
-    if (gGfx.fadeMode != 4) {
-        if (gGfx.fadeMode & 8) {
+    if (gGfx.fadeMode != FADE_HOLD) {
+        if (gGfx.fadeMode & FADE_TO_ALPHA) {
             done = 0;
             gGfx.fadeAlpha += gGfx.fadeSpeed;
             if (gGfx.fadeSpeed < 0) {
@@ -174,10 +174,10 @@ void Fade_Draw(void) {
             }
             if (done) {
                 gGfx.fadeAlpha = target;
-                gGfx.fadeMode &= ~8;
+                gGfx.fadeMode &= ~FADE_TO_ALPHA;
             }
         } else {
-            if (gGfx.fadeMode & 1) {
+            if (gGfx.fadeMode & FADE_IN) {
                 gGfx.fadeAlpha -= gGfx.fadeSpeed;
             } else {
                 gGfx.fadeAlpha += gGfx.fadeSpeed;
@@ -189,16 +189,16 @@ void Fade_Draw(void) {
                 gGfx.fadeAlpha = 255.0f;
             }
             if (gGfx.fadeAlpha <= 0.0f) {
-                gGfx.fadeMode &= ~1;
+                gGfx.fadeMode &= ~FADE_IN;
             }
             if (gGfx.fadeAlpha >= 255.0f) {
-                gGfx.fadeMode &= ~2;
+                gGfx.fadeMode &= ~FADE_OUT;
             }
         }
     }
     gDPPipeSync(gGfx.disp->gfxHead++);
     Gfx_SetPrimColor(gGfx.fadeR, gGfx.fadeG, gGfx.fadeB, gGfx.fadeAlpha);
-    Gfx_SetRenderMode(3, 2);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
     gDPFillRectangle(gGfx.disp->gfxHead++, 0, 0, gGfx.screenWidth - 1, gGfx.screenHeight - 1);
     gDPPipeSync(gGfx.disp->gfxHead++);
 }
@@ -259,7 +259,7 @@ void Gfx_SetFlash(s16 alpha) {
 void Gfx_DrawFlash(void) {
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, gGfx.flashAlpha);
     gDPSetColorDither(gGfx.disp->gfxHead++, G_CD_NOISE);
-    gDPSetRenderMode(gGfx.disp->gfxHead++, 0x504A50, 0);
+    gDPSetRenderMode(gGfx.disp->gfxHead++, G_RM_ZB_XLU_SURF, G_RM_ZB_XLU_SURF2);
     gDPSetCombine(gGfx.disp->gfxHead++, 0x73FEE7, 0xFFFDF6FB);
     gDPFillRectangle(gGfx.disp->gfxHead++, 0, 0, gGfx.screenWidth - 1, gGfx.screenHeight - 1);
     gDPPipeSync(gGfx.disp->gfxHead++);
@@ -290,50 +290,52 @@ void Gfx_SetPrimColor(u8 r, u8 g, u8 b, u8 a) {
 
 void Gfx_SetRenderMode(u8 renderMode, u8 combiner) {
     switch (renderMode) {
-    case 0:
+    case GFX_RENDER_MODE_KEEP:
         break;
-    case 1:
-        gDPSetRenderMode(gGfx.disp->gfxHead++, 0, 0);
+    case GFX_RENDER_MODE_NOOP:
+        gDPSetRenderMode(gGfx.disp->gfxHead++, G_RM_NOOP, G_RM_NOOP2);
         break;
-    case 2:
-        gDPSetRenderMode(gGfx.disp->gfxHead++, 0x0F0A4000, 0);
+    case GFX_RENDER_MODE_OPA:
+        gDPSetRenderMode(gGfx.disp->gfxHead++, G_RM_OPA_SURF, G_RM_OPA_SURF2);
         break;
-    case 3:
-        gDPSetRenderMode(gGfx.disp->gfxHead++, 0x504240, 0);
+    case GFX_RENDER_MODE_XLU:
+        gDPSetRenderMode(gGfx.disp->gfxHead++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
         break;
-    case 4:
-        gDPSetRenderMode(gGfx.disp->gfxHead++, 0x504A50, 0);
+    case GFX_RENDER_MODE_ZB_XLU:
+        gDPSetRenderMode(gGfx.disp->gfxHead++, G_RM_ZB_XLU_SURF, G_RM_ZB_XLU_SURF2);
         break;
     }
     switch (combiner) {
-    case 0:
+    case GFX_COMBINER_KEEP:
         break;
-    case 1:
-        gDPSetCombine(gGfx.disp->gfxHead++, 0xFFFFFF, 0xFFFE793C);
+    case GFX_COMBINER_SHADE:
+        gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_SHADE, G_CC_SHADE);
         break;
-    case 2:
-        gDPSetCombine(gGfx.disp->gfxHead++, 0xFFFFFF, 0xFFFDF6FB);
+    case GFX_COMBINER_PRIMITIVE:
+        gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
         break;
-    case 3:
-        gDPSetCombine(gGfx.disp->gfxHead++, 0xFFFFFF, 0xFFFCF87C);
+    case GFX_COMBINER_DECALRGB:
+        gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_DECALRGB, G_CC_DECALRGB);
         break;
-    case 4:
-        gDPSetCombine(gGfx.disp->gfxHead++, 0xFFFFFF, 0xFFFCF279);
+    case GFX_COMBINER_DECALRGBA:
+        gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_DECALRGBA, G_CC_DECALRGBA);
         break;
-    case 5:
-        gDPSetCombine(gGfx.disp->gfxHead++, 0x127E24, 0xFFFFF9FC);
+    case GFX_COMBINER_MODULATEI:
+        gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_MODULATEI, G_CC_MODULATEI);
         break;
-    case 6:
-        gDPSetCombine(gGfx.disp->gfxHead++, 0x121824, 0xFF33FFFF);
+    case GFX_COMBINER_MODULATEIA:
+        gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_MODULATEIA, G_CC_MODULATEIA);
         break;
-    case 7:
-        gDPSetCombine(gGfx.disp->gfxHead++, 0x119623, 0xFF2FFFFF);
+    case GFX_COMBINER_MODULATEIA_PRIM:
+        gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
         break;
-    case 8:
-        gDPSetCombine(gGfx.disp->gfxHead++, 0x121624, 0xFF2FFFFF);
+    case GFX_COMBINER_MODULATEI_ALPHA_PRIM:
+        gDPSetCombineLERP(gGfx.disp->gfxHead++, TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0,
+                          TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0);
         break;
-    case 9:
-        gDPSetCombine(gGfx.disp->gfxHead++, 0x30B261, 0xFF67FFFF);
+    case GFX_COMBINER_PRIM_TIMES_TEXEL:
+        gDPSetCombineLERP(gGfx.disp->gfxHead++, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0,
+                          PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0);
         break;
     }
 }
@@ -429,7 +431,7 @@ void Gfx_DisableFog(void) {
 }
 
 void Gfx_ClearDepth(void) {
-    if (!(gScheduler.flags & 2)) {
+    if (!(gScheduler.flags & SCHED_FLAG_HIRES)) {
         gDPPipeSync(gGfx.disp->gfxHead++);
         gDPSetRenderMode(gGfx.disp->gfxHead++, G_RM_NOOP, G_RM_NOOP2);
         gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_FILL);
@@ -467,8 +469,8 @@ void Camera_Update(void) {
     v.z = 0.0f;
     if (0.0f != gGfx.shake) {
         Game_Rumble(2);
-        v.x = Rand_Int(0, -100) / 1000.0f;
-        v.y = Rand_Int(0, -100) / 1000.0f;
+        v.x = Rand_Int(RAND_GEN_SYSTEM, -100) / 1000.0f;
+        v.y = Rand_Int(RAND_GEN_SYSTEM, -100) / 1000.0f;
         v.x += 0.9f * (v.x < 0 ? -1 : 1);
         v.y += 0.9f * (v.y < 0 ? -1 : 1);
         v.x *= gGfx.shake;
@@ -534,19 +536,19 @@ void Camera_SetRotationOrder(u8 axis0, u8 axis1, u8 axis2) {
 
 void Gfx_InitTaskState(u8 ucode) {
     switch (ucode) {
-    case 0:
+    case GFX_UCODE_F3DLX:
         gSPDisplayList(gGfx.disp->gfxHead++, sRspInitDisplayList);
         gSPDisplayList(gGfx.disp->gfxHead++, sRdpInitDisplayList);
         Gfx_SetDefaultLights();
         Gfx_SetViewport();
         break;
-    case 1:
+    case GFX_UCODE_S2DEX:
         gSPSegment(gGfx.disp->gfxHead++, 0, 0);
         gSPDisplayList(gGfx.disp->gfxHead++, sRdpInitDisplayList);
         break;
     }
     gDPSetScissor(gGfx.disp->gfxHead++, G_SC_NON_INTERLACE, 0, 0, gGfx.screenWidth - 1, gGfx.screenHeight - 1);
-    if (!(gScheduler.flags & 2)) {
+    if (!(gScheduler.flags & SCHED_FLAG_HIRES)) {
         gDPSetDepthImage(gGfx.disp->gfxHead++, D_DA800);
     }
     gDPSetColorImage(gGfx.disp->gfxHead++, G_IM_FMT_RGBA, G_IM_SIZ_16b, gGfx.screenWidth,
@@ -563,7 +565,7 @@ void Gfx_Init(void) {
     gGfx.flashAlpha = 0;
     gGfx.dispSlot = 0;
     gGfx.shake = 0.0f;
-    Gfx_SetClearColor(0x10001);
+    Gfx_SetClearColor(CLEAR_COLOR_BLACK);
     Gfx_SetHiliteColor(0xFF, 0xFF, 0xFF, 0xFF);
 }
 
@@ -581,12 +583,12 @@ s32 Gfx_BeginFrame(u32 frameCount) {
         gGfx.dispSlot = (gGfx.dispSlot + 1) % 3;
         slot = gGfx.dispSlot;
     }
-    if (gScheduler.flags & 2) {
-        gGfx.screenWidth = 640;
-        gGfx.screenHeight = 480;
+    if (gScheduler.flags & SCHED_FLAG_HIRES) {
+        gGfx.screenWidth = HIRES_WIDTH;
+        gGfx.screenHeight = HIRES_HEIGHT;
     } else {
-        gGfx.screenWidth = 320;
-        gGfx.screenHeight = 240;
+        gGfx.screenWidth = SCREEN_WIDTH;
+        gGfx.screenHeight = SCREEN_HEIGHT;
     }
     gGfx.disp = &D_8010E800[slot];
     gGfx.disp->frameBuffer = gFramebuffers[fbIndex];
@@ -597,7 +599,7 @@ s32 Gfx_BeginFrame(u32 frameCount) {
     gGfx.disp->lookAtCount = 0;
     gGfx.disp->fogOn = 0;
     gGfx.disp->slot = slot;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < GFX_TASKS_PER_FRAME; i++) {
         task = &gGfx.disp->tasks[i];
         task->listStart = NULL;
         task->listEnd = NULL;
@@ -621,13 +623,13 @@ void Gfx_BeginTask(u8 ucode) {
     u8 i;
 
     Gfx_EndTask(0);
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < GFX_TASKS_PER_FRAME; i++) {
         if (gGfx.disp->tasks[i].ucode == -1) {
             break;
         }
     }
-    if (i == 3) {
-        Game_FatalError(3);
+    if (i == GFX_TASKS_PER_FRAME) {
+        Game_FatalError(FATAL_ERROR_TOO_MANY_TASKS);
     }
     gGfx.disp->curTask = &gGfx.disp->tasks[i];
     gGfx.disp->curTask->listStart = gGfx.disp->gfxHead;
@@ -650,23 +652,23 @@ void Gfx_EndFrame(void) {
         }
         Fade_Draw();
         Stage_DrawPause();
-        if (gGame.mode != 0 && (gController.requests & 1)) {
+        if (gGame.mode != GAME_MODE_BOOT && (gController.requests & PAD_REQUEST_SAVE_WRITE)) {
             Text_SetupLargeFont();
             Text_DrawLarge(20, 20, gNowSavingText, 0);
         }
     }
-    Gfx_EndTask(0xC0);
+    Gfx_EndTask(SCHED_TASK_RELEASE_FRAMEBUFFER | SCHED_TASK_SWAP);
     gGfx.prevFrameBuffer = (s32) gGfx.disp->frameBuffer;
     if (gGfx.disp->gfxHead - gGfx.disp->gfxBuf >= 0x1400) {
-        Game_FatalError(0);
+        Game_FatalError(FATAL_ERROR_DISPLAY_LIST_FULL);
     }
     if (gGfx.disp->mtxCount >= 0x100) {
-        Game_FatalError(1);
+        Game_FatalError(FATAL_ERROR_MATRIX_FULL);
     }
     if (gGfx.disp->lookAtCount >= 8) {
-        Game_FatalError(2);
+        Game_FatalError(FATAL_ERROR_LOOKAT_FULL);
     }
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < GFX_TASKS_PER_FRAME; i++) {
         rec = &gGfx.disp->tasks[i];
         if (rec->ucode == -1) {
             break;
@@ -676,7 +678,7 @@ void Gfx_EndFrame(void) {
         task->sched.framebuffer = gGfx.disp->frameBuffer;
         task->sched.doneMsg = 3;
         task->sched.doneQueue = &gGameSchedClient.queue;
-        task->sched.flags = task->endFlags | 4;
+        task->sched.flags = task->endFlags | SCHED_TASK_GFX;
         task->sched.task.t.type = M_GFXTASK;
         task->sched.task.t.flags = 0;
         task->sched.task.t.data_size = (task->listEnd - task->listStart) * sizeof(Gfx);
@@ -698,7 +700,7 @@ void Gfx_EndFrame(void) {
 
 void HardEndImage_Init(void) {
     gScreenScratch.hardEnd.state = 0;
-    Fade_Start(1, 0x10, 0, 0, 0);
+    Fade_Start(FADE_IN, 0x10, 0, 0, 0);
     gGfx.bgImage = File_LoadCompressed(D_78DD70, D_7910F0);
     gGfx.bg.b.imageW = 320 << 2;
     gGfx.bg.b.imageH = 240 << 2;
@@ -731,13 +733,13 @@ void HardEndImage_Free(void) {
 }
 
 void HardEndImage_Draw(void) {
-    Gfx_BeginTask(1);
+    Gfx_BeginTask(GFX_UCODE_S2DEX);
     Gfx_ClearDepth();
     Gfx_SetColorImage(0);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_COPY);
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32)gGfx.bgImage + 0x80000000);
-    Gfx_SetRenderMode(1, 3);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_NOOP, GFX_COMBINER_DECALRGB);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gSPObjLoadTxtr(gGfx.disp->gfxHead++, &gGfx.bgTlut);
@@ -750,28 +752,28 @@ void HardEndImage_Draw(void) {
 s32 HardEndImage_Update(void) {
     switch (gScreenScratch.hardEnd.state) {
     case 0:
-        if (!(gGfx.fadeMode & 0xB)) {
+        if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
             gScreenScratch.hardEnd.state++;
             gScreenScratch.hardEnd.timer = 0xB4;
-            Sound_Play(0x2E9);
+            Sound_Play(SFX_VOICE_HARD_END);
         }
         break;
     case 1:
-        gScreenScratch.hardEnd.timer -= 2;
+        gScreenScratch.hardEnd.timer -= TIME_STEP;
         if (gScreenScratch.hardEnd.timer < 0) {
             gScreenScratch.hardEnd.state++;
-            Fade_Start(2, 0x10, 0, 0, 0);
+            Fade_Start(FADE_OUT, 0x10, 0, 0, 0);
         }
         break;
     case 2:
-        if (!(gGfx.fadeMode & 0xB)) {
+        if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
             gGfx.fadeMode = 0;
             HardEndImage_Free();
             Game_ClearFrame();
-            return 0x1F;
+            return GAME_MODE_RESULTS_INIT;
         }
         break;
     }
     HardEndImage_Draw();
-    return 0x10;
+    return GAME_MODE_HARD_END_IMAGE;
 }

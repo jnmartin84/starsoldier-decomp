@@ -135,26 +135,26 @@ void Password_Encode(score, maxHits, ship, mode, key)
     mode &= 7;
     ship &= 3;
     key &= 3;
-    div = 64000000;
+    div = PASSWORD_SCORE_DIVISOR;
     for (i = 0; i < 7; i++) {
         digit = score / div;
-        c = (*keys + digit) % 20;
+        c = (*keys + digit) % PASSWORD_BASE;
         *p = c;
         sum ^= c;
         p++;
         keys++;
         score -= digit * div;
-        div /= 20;
+        div /= PASSWORD_BASE;
     }
-    div = 8000;
+    div = PASSWORD_HITS_DIVISOR;
     for (i = 0; i < 4; i++) {
         digit = maxHits / div;
-        c = (*keys + digit) % 20; sum ^= c;
+        c = (*keys + digit) % PASSWORD_BASE; sum ^= c;
         *p = c;
         p++;
         keys++;
         maxHits -= digit * div;
-        div /= 20;
+        div /= PASSWORD_BASE;
     }
     *p = mode;
     sum ^= mode;
@@ -162,7 +162,7 @@ void Password_Encode(score, maxHits, ship, mode, key)
     sum ^= t;
     p[1] = t;
     p += 2;
-    *p = sum % 20;
+    *p = sum % PASSWORD_BASE;
     p = gPassword;
     for (i = 0; i < 14; i++) {
         *p = sPasswordAlphabet[*p];
@@ -173,14 +173,14 @@ void Password_Encode(score, maxHits, ship, mode, key)
 u8 Password_Generate(s32 score, u16 maxHits, u8 ship, u8 mode) {
     u8 key;
 
-    key = Rand_Int(0, 4);
+    key = Rand_Int(RAND_GEN_SYSTEM, 4);
     Password_InitKeys();
     Password_Encode(score, maxHits, ship, mode, key);
     return key;
 }
 
 void ShipSelect_Init(void) {
-    Fade_Start(1, 0x20, 0, 0, 0);
+    Fade_Start(FADE_IN, 0x20, 0, 0, 0);
     Stage_ResetRun();
     Options_UpdateRollingLabel();
     gScreenScratch.shipSelect.state = 0;
@@ -219,8 +219,8 @@ void ShipSelect_Init(void) {
     Camera_SetPosition(0.0f, 0.0f, 80.0f);
     Camera_SetRotation(-9.0f, -13.0f, 0.0f);
     Camera_SetRotationOrder(2, 1, 0);
-    Music_Play(0xD);
-    Sound_Play(0x2B5);
+    Music_Play(SEQ_SHIP_SELECT);
+    Sound_Play(SFX_VOICE_SHIP_SELECT);
 }
 
 
@@ -238,13 +238,13 @@ void ShipSelect_Draw(void) {
     s16 i;
     ShipStats *stats;
 
-    Gfx_BeginTask(1);
+    Gfx_BeginTask(GFX_UCODE_S2DEX);
     Gfx_ClearDepth();
     Gfx_SetColorImage(0);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_COPY);
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32) gGfx.bgImage + 0x80000000);
-    Gfx_SetRenderMode(1, 3);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_NOOP, GFX_COMBINER_DECALRGB);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gSPObjLoadTxtr(gGfx.disp->gfxHead++, &gGfx.bgTlut);
@@ -263,19 +263,19 @@ void ShipSelect_Draw(void) {
         Text_DrawSmall(176, y += 8, sShipSpecLabels[0]);
         Text_DrawSmall(RIGHT(names[0]), y += 8, names[0]);
         Text_DrawSmall(176, y += 8, "MOVE");
-        sprintf(gTextBuffer, "%s", gOptionsButtons[0].value != 0 ? "CONTROL PAD\0" : "CONTROL STICK");
+        sprintf(gTextBuffer, "%s", gOptionsButtons[0].value != MOVE_CONTROL_STICK ? "CONTROL PAD\0" : "CONTROL STICK");
         Text_DrawSmall(RIGHT(gTextBuffer), y += 8, gTextBuffer);
         Text_DrawSmall(176, y += 8, "NORMAL ATTACK");
         sprintf(gTextBuffer, "%s", "A BUTTON");
         Text_DrawSmall(RIGHT(gTextBuffer), y += 8, gTextBuffer);
         Text_DrawSmall(176, y += 8, "ExARMS ATTACK 1");
-        sprintf(gTextBuffer, "%s BUTTON", gOptionsButtons[0].value != 0 ? "L" : "Z");
+        sprintf(gTextBuffer, "%s BUTTON", gOptionsButtons[0].value != MOVE_CONTROL_STICK ? "L" : "Z");
         Text_DrawSmall(RIGHT(gTextBuffer), y += 8, gTextBuffer);
         Text_DrawSmall(176, y += 8, "ExARMS ATTACK 2");
         sprintf(gTextBuffer, "%s", "B BUTTON");
         Text_DrawSmall(RIGHT(gTextBuffer), y += 8, gTextBuffer);
         Text_DrawSmall(176, y += 8, "ROLLING");
-        sprintf(gTextBuffer, "%s", gOptionsButtons[1].value != 0 ? gOptionsButtons[1].values[1] : "R BUTTON");
+        sprintf(gTextBuffer, "%s", gOptionsButtons[1].value != ROLLING_R_BUTTON ? gOptionsButtons[1].values[1] : "R BUTTON");
         Text_DrawSmall(RIGHT(gTextBuffer), y += 8, gTextBuffer);
         Text_DrawSmall(176, y += 8, "SPEED");
         sprintf(gTextBuffer, "%s", "C\177 BUTTON");
@@ -290,13 +290,13 @@ void ShipSelect_Draw(void) {
     f = stats->moveSpeed / 7.0f;
     Gfx_SetPrimColor(0, 0xFF, 0, 0xFF);
     gDPPipeSync(gGfx.disp->gfxHead++);
-    Gfx_SetRenderMode(3, 2);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
     gDPFillRectangle(gGfx.disp->gfxHead++, 62, 140, 84.0f * f + 62.0f, 147);
     gDPPipeSync(gGfx.disp->gfxHead++);
     f = stats->rollSpeed / 4.5f;
     Gfx_SetPrimColor(0xFF, 0xFF, 0, 0xFF);
     gDPPipeSync(gGfx.disp->gfxHead++);
-    Gfx_SetRenderMode(3, 2);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
     gDPFillRectangle(gGfx.disp->gfxHead++, 62, 148, 84.0f * f + 62.0f, 155);
     gDPPipeSync(gGfx.disp->gfxHead++);
     Text_SetupLargeFont();
@@ -318,7 +318,7 @@ void ShipSelect_Draw(void) {
         sprintf(gTextBuffer, "EXIT");
         Text_DrawLarge(20, 188, gTextBuffer, 0);
     }
-    Gfx_BeginTask(0);
+    Gfx_BeginTask(GFX_UCODE_F3DLX);
     Camera_ApplyProjection();
     Math_MtxFIdentity(mtx);
     Math_MtxFTranslate(mtx, 0.0f, 0.0f, 0.0f);
@@ -343,7 +343,7 @@ void ShipSelect_Draw(void) {
 
 s32 ShipSelect_Update(void) {
     Player_CheckController();
-    gScreenScratch.shipSelect.pageTimer -= 2;
+    gScreenScratch.shipSelect.pageTimer -= TIME_STEP;
     if (gScreenScratch.shipSelect.pageTimer < 0) {
         gScreenScratch.shipSelect.pageTimer = 300;
         gScreenScratch.shipSelect.page ^= 1;
@@ -356,80 +356,80 @@ s32 ShipSelect_Update(void) {
     if (gScreenScratch.shipSelect.rotY > 360.0f) {
         gScreenScratch.shipSelect.rotY -= 360.0f;
     }
-    gScreenScratch.shipSelect.blinkTimer += 2;
+    gScreenScratch.shipSelect.blinkTimer += TIME_STEP;
     if (gScreenScratch.shipSelect.blinkTimer >= 40) {
         gScreenScratch.shipSelect.blinkTimer = 0;
     }
     switch (gScreenScratch.shipSelect.state) {
     case 0:
-        if (!(gGfx.fadeMode & 0xB)) {
+        if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
             gScreenScratch.shipSelect.state++;
         }
         break;
     case 1:
-        if (gController.pressedAll & 0xC00) {
+        if (gController.pressedAll & (CONT_UP | CONT_DOWN)) {
             gScreenScratch.shipSelect.okCursor ^= 1;
-            Sound_Play(0xDC);
+            Sound_Play(SFX_MENU_CURSOR);
         }
         if (gScreenScratch.shipSelect.okCursor == 0) {
-            if (gController.pressedAll & 0x100) {
+            if (gController.pressedAll & CONT_RIGHT) {
                 gPlayer.shipCursor++;
             }
-            if (gController.pressedAll & 0x200) {
+            if (gController.pressedAll & CONT_LEFT) {
                 gPlayer.shipCursor--;
             }
-            if (gController.pressedAll & 0x300) {
-                Sound_Play(0xDC);
+            if (gController.pressedAll & (CONT_LEFT | CONT_RIGHT)) {
+                Sound_Play(SFX_MENU_CURSOR);
             }
             if (gPlayer.shipCursor < 0) {
-                gPlayer.shipCursor = 2;
+                gPlayer.shipCursor = SHIP_COUNT - 1;
             }
-            if (gPlayer.shipCursor >= 3) {
+            if (gPlayer.shipCursor >= SHIP_COUNT) {
                 gPlayer.shipCursor = 0;
             }
         }
-        if (gController.pressedAll & 0x9000) {
+        if (gController.pressedAll & (CONT_A | CONT_START)) {
             gScreenScratch.shipSelect.state++;
             if (gScreenScratch.shipSelect.okCursor == 0) {
                 gPlayer.ship = gPlayer.shipCursor;
                 Player_Init();
-                Sound_Play(0x2B7);
-                Sound_Play(0x12);
-                if (gStage.stage > 0 && gStage.stage < 3) {
+                Sound_Play(SFX_VOICE_SHIP_CONFIRM);
+                Sound_Play(SFX_SHIP_CONFIRM);
+                if (gStage.stage > STAGE_OPENING && gStage.stage < STAGE_MISSION_1) {
                     gGame.caravanPlays++;
                 }
-                if (gStage.stage >= 3 && gStage.stage < 13) {
+                if (gStage.stage >= STAGE_MISSION_1 && gStage.stage < STAGE_DEBUG) {
                     gGame.normalPlays++;
                 }
-                if (gGame.normalPlays >= 9999999) {
-                    gGame.normalPlays = 9999999;
+                if (gGame.normalPlays >= PLAY_COUNT_MAX) {
+                    gGame.normalPlays = PLAY_COUNT_MAX;
                 }
-                if (gGame.caravanPlays >= 9999999) {
-                    gGame.caravanPlays = 9999999;
+                if (gGame.caravanPlays >= PLAY_COUNT_MAX) {
+                    gGame.caravanPlays = PLAY_COUNT_MAX;
                 }
-                PadMgr_Request(1);
+                PadMgr_Request(PAD_REQUEST_SAVE_WRITE);
             } else {
-                Sound_Play(0xDD);
+                Sound_Play(SFX_MENU_CANCEL);
             }
         }
         break;
     case 2:
         gScreenScratch.shipSelect.state++;
         Music_FadeOut(0x10);
-        Fade_Start(6, 0xE, 0, 0, 0);
+        Fade_Start(FADE_OUT | FADE_HOLD, 0xE, 0, 0, 0);
         break;
     case 3:
-        if (!(gGfx.fadeMode & 0xB)) {
+        if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
             gGfx.fadeMode = 0;
             ShipSelect_Free();
             Game_ClearFrame();
             if (gScreenScratch.shipSelect.okCursor == 0) {
-                return 0x1B;
+                return GAME_MODE_STAGE_INIT;
             }
-            return 5;
+            return GAME_MODE_TITLE_INIT;
         }
         break;
     }
     ShipSelect_Draw();
-    return 0x1A;
+    return GAME_MODE_SHIP_SELECT;
 }

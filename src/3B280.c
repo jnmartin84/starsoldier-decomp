@@ -69,7 +69,7 @@ void Course_FindSegment(void) {
 void Course_ClearLayers(void) {
     s16 i;
 
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < COURSE_LAYER_COUNT; i++) {
         gCourse.layers[i].anim.model = NULL;
         gCourse.layers[i].imageBank = 0;
         gCourse.layers[i].vertexBank = 0;
@@ -83,7 +83,7 @@ void Course_ClearLayers(void) {
 void Course_FreeLayers(void) {
     s16 i;
 
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < COURSE_LAYER_COUNT; i++) {
         if (gCourse.layers[i].anim.model != NULL) {
             Model_Free(gCourse.layers[i].anim.model);
         }
@@ -142,8 +142,8 @@ void Course_DrawLayers(void) {
     s16 i;
 
     layer = gCourse.layers;
-    for (i = 0; i < 5; i++, layer++) {
-        if (i < 3 && layer->active != 0) {
+    for (i = 0; i < COURSE_LAYER_COUNT; i++, layer++) {
+        if (i < COURSE_LAYER_IMAGE_0 && layer->active != 0) {
             gCourseLayerDrawHandlers[i](layer);
         }
     }
@@ -154,8 +154,8 @@ void Course_DrawBackgrounds(void) {
     s16 i;
 
     layer = gCourse.layers;
-    for (i = 0; i < 5; i++, layer++) {
-        if (i >= 3 && layer->active != 0) {
+    for (i = 0; i < COURSE_LAYER_COUNT; i++, layer++) {
+        if (i >= COURSE_LAYER_IMAGE_0 && layer->active != 0) {
             gCourseLayerDrawHandlers[i](layer);
         }
     }
@@ -166,7 +166,7 @@ void Course_ClearModelQueue(void) {
     s16 i;
 
     slot = gCourse.modelQueue;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < COURSE_MODEL_QUEUE_SIZE; i++) {
         slot->anim = NULL;
         slot++;
     }
@@ -177,7 +177,7 @@ void Course_QueueModel(f32 mtx[4][4], AnimPlayer *model) {
     s16 i;
 
     slot = gCourse.modelQueue;
-    for (i = 0; i < 3; i++, slot++) {
+    for (i = 0; i < COURSE_MODEL_QUEUE_SIZE; i++, slot++) {
         if (slot->anim == NULL) {
             slot->anim = model;
             memcpy(slot->mtx, mtx, 0x40);
@@ -190,8 +190,8 @@ void Course_DrawModelQueue(void) {
     CourseQueuedModel *slot;
     s16 i;
 
-    slot = &gCourse.modelQueue[2];
-    for (i = 3; i > 0; i--, slot--) {
+    slot = &gCourse.modelQueue[COURSE_MODEL_QUEUE_SIZE - 1];
+    for (i = COURSE_MODEL_QUEUE_SIZE; i > 0; i--, slot--) {
         if (slot->anim != NULL) {
             memcpy(gMatrixStack[0], slot->mtx, 0x40);
             AnimPlayer_Draw(slot->anim);
@@ -216,12 +216,12 @@ void Course_Init(void) {
     gCourse.distance = 0.0f;
     gCourse.totalDistance = 0.0f;
     gCourse.tilt = 0.0f;
-    for (i = 0; i < 17; i++) {
-        gCourse.tweens[i].duration = -2.0f;
+    for (i = 0; i < COURSE_TWEEN_COUNT; i++) {
+        gCourse.tweens[i].duration = COURSE_TWEEN_FREE;
     }
     Course_ClearLayers();
     point = gCourse.points;
-    for (i = 0; !(point->flags & 0x80); i++, point++) {
+    for (i = 0; !(point->flags & COURSE_POINT_FLAG_LAST); i++, point++) {
         if (point->modelOffset != 0) {
             point->anim.model = Model_LoadRaw(point->modelOffset, gCourse.stageInfo->modelRomStart, gCourse.stageInfo->modelRomEnd);
         } else {
@@ -294,15 +294,15 @@ void Course_DrawPath(void) {
         memcpy(gMatrixStack[0], gCourse.mtx, 0x40);
         Math_MtxFTranslate(gMatrixStack[0], node->pos.x, node->pos.y, node->pos.z);
         Math_MtxFTranslate(gMatrixStack[0], off[0], off[1], off[2]);
-        if (point->flags & 0x40) {
+        if (point->flags & COURSE_POINT_FLAG_SPIN) {
             Math_MtxFRotateOrdered(gMatrixStack[0], &gCourse.spin, gCourse.rotOrder);
         }
         Math_MtxFMul(gMatrixStack[0], gGfx.disp->viewMtxF, gMatrixStack[0]);
-        switch (point->flags & ~0xC0) {
-        case 1:
+        switch (point->flags & ~(COURSE_POINT_FLAG_LAST | COURSE_POINT_FLAG_SPIN)) {
+        case COURSE_POINT_DRAW_LAST:
             Course_QueueModel(gMatrixStack[0], (AnimPlayer *) point);
             break;
-        case 0:
+        case COURSE_POINT_DRAW_NOW:
             AnimPlayer_Draw((AnimPlayer *) point);
             break;
         }
@@ -324,13 +324,13 @@ void Course_Update(void) {
 
     Script_Run((Obj *) &gCourse.obj.scratch);
     tween = gCourse.tweens;
-    for (i = 0; i < 17; i++, tween++) {
-        if (tween->duration != -2.0f) {
+    for (i = 0; i < COURSE_TWEEN_COUNT; i++, tween++) {
+        if (tween->duration != COURSE_TWEEN_FREE) {
             gCourseTweenHandlers[i](tween);
         }
     }
     layer = gCourse.layers;
-    for (i = 0; i < 5; i++, layer++) {
+    for (i = 0; i < COURSE_LAYER_COUNT; i++, layer++) {
         if (layer->active != 0) {
             gCourseLayerUpdateHandlers[i](layer);
         }

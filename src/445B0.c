@@ -21,45 +21,45 @@ void Options_Free(void);
    in the ROM (5 NULs): written with two explicit NULs, the size of "CONTROL STICK", which
    Options_UpdateRollingLabel prints over gOptionsButtons[1].values[1]. */
 OptionItem sOptionsItems[8] = {
-    { 0, 0, 0, 0, 0, "DIFFICULTY", { NULL } },
-    { 0, 0, 0, 0, 1, "SOUND", { NULL } },
-    { 0, 0, 0, 0, 2, "BUTTON CONFIG", { NULL } },
-    { 0, 0, 0, 0, 3, "SCORE", { NULL } },
-    { 0, 0, 0, 0, 4, "PASSWORD", { NULL } },
-    { 0, 0, 0, 0, 5, "WAR CAREER", { NULL } },
-    { 0, 0, 0, 0, 6, "BACKUP CLEAR", { NULL } },
-    { 1, 0, 0, 0, 7, "EXIT", { NULL } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, 0, 0, 0, "DIFFICULTY", { NULL } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, 0, 0, 1, "SOUND", { NULL } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, 0, 0, 2, "BUTTON CONFIG", { NULL } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, 0, 0, 3, "SCORE", { NULL } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, 0, 0, 4, "PASSWORD", { NULL } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, 0, 0, 5, "WAR CAREER", { NULL } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, 0, 0, 6, "BACKUP CLEAR", { NULL } },
+    { OPTION_ACTION_BACK, OPTION_DRAW_VALUE, 0, 0, 7, "EXIT", { NULL } },
 };
 OptionItem gOptionsDifficulty[2] = {
-    { 0, 0, 1, 3, 9, "DIFFICULTY", { "BEGINNER", "REGULAR", "MASTER" } },
-    { 1, 0, 0, 0, 8, "EXIT", { NULL } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, DIFFICULTY_REGULAR, DIFFICULTY_COUNT, 9, "DIFFICULTY", { "BEGINNER", "REGULAR", "MASTER" } },
+    { OPTION_ACTION_BACK, OPTION_DRAW_VALUE, 0, 0, 8, "EXIT", { NULL } },
 };
 OptionItem gOptionsSound[4] = {
-    { 0, 0, 0, 2, 12, "SOUND", { "STEREO", "MONAURAL" } },
-    { 0, 0, 9, 10, 13, "MUSIC VOL", { " 1", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " 9", "10" } },
-    { 0, 0, 9, 10, 14, "SOUND VOL", { " 1", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " 9", "10" } },
-    { 1, 0, 0, 0, 8, "EXIT", { NULL } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, SOUND_MODE_STEREO, 2, 12, "SOUND", { "STEREO", "MONAURAL" } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, 9, VOLUME_STEP_COUNT, 13, "MUSIC VOL", { " 1", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " 9", "10" } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, 9, VOLUME_STEP_COUNT, 14, "SOUND VOL", { " 1", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " 9", "10" } },
+    { OPTION_ACTION_BACK, OPTION_DRAW_VALUE, 0, 0, 8, "EXIT", { NULL } },
 };
 OptionItem gOptionsButtons[4] = {
-    { 0, 0, 0, 2, 15, "MOVE", { "CONTROL STICK", "CONTROL PAD\0\0" } },
-    { 0, 0, 0, 2, 16, "ROLLING", { "R BUTTON", "CONTROL STICK" } },
-    { 0, 0, 1, 2, 17, "RAPID FIRE", { "OFF", "ON" } },
-    { 1, 0, 0, 0, 8, "EXIT", { NULL } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, MOVE_CONTROL_STICK, 2, 15, "MOVE", { "CONTROL STICK", "CONTROL PAD\0\0" } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, ROLLING_R_BUTTON, 2, 16, "ROLLING", { "R BUTTON", "CONTROL STICK" } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_VALUE, RAPID_FIRE_ON, 2, 17, "RAPID FIRE", { "OFF", "ON" } },
+    { OPTION_ACTION_BACK, OPTION_DRAW_VALUE, 0, 0, 8, "EXIT", { NULL } },
 };
 OptionItem sOptionsScore[2] = {
-    { 0, 1, 0, 5, -1, "SCORE", { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" } },
-    { 1, 0, 0, 0, 8, "EXIT", { NULL } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_SCORES, SCORE_MODE_2_MINUTES, SCORE_MODE_COUNT, -1, "SCORE", { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" } },
+    { OPTION_ACTION_BACK, OPTION_DRAW_VALUE, 0, 0, 8, "EXIT", { NULL } },
 };
 OptionItem sOptionsPassword[2] = {
-    { 0, 2, 0, 5, -1, "PASSWORD", { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" } },
-    { 1, 0, 0, 0, 8, "EXIT", { NULL } },
+    { OPTION_ACTION_OPEN, OPTION_DRAW_PASSWORDS, SCORE_MODE_2_MINUTES, SCORE_MODE_COUNT, -1, "PASSWORD", { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" } },
+    { OPTION_ACTION_BACK, OPTION_DRAW_VALUE, 0, 0, 8, "EXIT", { NULL } },
 };
 OptionItem sOptionsWarCareer[1] = {
-    { 1, 3, 0, 0, 8, "EXIT", { NULL } },
+    { OPTION_ACTION_BACK, OPTION_DRAW_WAR_CAREER, 0, 0, 8, "EXIT", { NULL } },
 };
 OptionItem sOptionsBackupClear[2] = {
-    { 2, 4, 0, 0, 18, "YES", { NULL } },
-    { 1, 0, 0, 0, 8, "NO", { NULL } },
+    { OPTION_ACTION_CONFIRM, OPTION_DRAW_BACKUP_CLEAR, 0, 0, 18, "YES", { NULL } },
+    { OPTION_ACTION_BACK, OPTION_DRAW_VALUE, 0, 0, 8, "NO", { NULL } },
 };
 OptionMenu sOptionsSubmenus[7] = {
     { gOptionsDifficulty, 2 },
@@ -87,13 +87,13 @@ void (*sOptionsValueDrawers[5])(OptionItem *, s16, s16) = {
 char sPasswords[16 * 15];
 
 void Options_Apply(s8 which) {
-    if (which == 0 || which < 0) {
+    if (which == OPTIONS_APPLY_SOUND_MODE || which < 0) {
         Audio_SetMono(gOptionsSound[0].value);
     }
-    if (which == 1 || which < 0) {
+    if (which == OPTIONS_APPLY_MUSIC_VOLUME || which < 0) {
         Music_SetMasterVolume(sMusicVolumeSteps[gOptionsSound[1].value]);
     }
-    if (which == 2 || which < 0) {
+    if (which == OPTIONS_APPLY_SOUND_VOLUME || which < 0) {
         gGame.sfxVolume = sSoundVolumeSteps[gOptionsSound[2].value];
         Sfx_SetMasterVolume(gGame.sfxVolume);
         Sfx_SetDefaultVolume(gGame.sfxVolume);
@@ -111,13 +111,13 @@ void Options_DrawScores(OptionItem *item, s16 x, s16 y) {
 
     Options_DrawValue(item, x, y);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-    entry = &gScoreTable[item->value * 5];
-    for (i = 0; i < 5; i++, entry++) {
+    entry = &gScoreTable[item->value * SCORE_TABLE_ROW];
+    for (i = 0; i < SCORE_TABLE_ROW; i++, entry++) {
         sprintf(gTextBuffer, "%d%s\t%s\t%9d\t%5d", i + 1, gRankSuffixes[i], entry->name, entry->score, entry->hits);
         Text_DrawLarge(20, i * 16 + 100, gTextBuffer, 1);
     }
-    entry = &gScoreTable[item->value * 5];
-    for (i = 0; i < 5; i++, entry++) {
+    entry = &gScoreTable[item->value * SCORE_TABLE_ROW];
+    for (i = 0; i < SCORE_TABLE_ROW; i++, entry++) {
         spr = &sShipIcons[entry->flags & 3];
         spr->x = 280;
         spr->y = i * 16 + 100;
@@ -133,15 +133,15 @@ void Options_DrawPasswords(OptionItem *item, s16 x, s16 y) {
 
     Options_DrawValue(item, x, y);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-    entry = &gPasswordTable[item->value * 3];
-    for (i = 0; i < 3; i++, entry++) {
+    entry = &gPasswordTable[item->value * PASSWORD_TABLE_ROW];
+    for (i = 0; i < PASSWORD_TABLE_ROW; i++, entry++) {
         sprintf(gTextBuffer, "  %9d %5d %s", entry->score, entry->hits, entry->name);
         Text_DrawLarge(20, (i << 5) + 100, gTextBuffer, 1);
     }
     Kanji_SetupDraw();
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-    for (i = 0; i < 3; i++) {
-        sprintf(gTextBuffer, "%s", &sPasswords[(item->value * 3 + i) * 15]);
+    for (i = 0; i < PASSWORD_TABLE_ROW; i++) {
+        sprintf(gTextBuffer, "%s", &sPasswords[(item->value * PASSWORD_TABLE_ROW + i) * 15]);
         Text_ToShiftJis(gTextBuffer);
         Kanji_DrawString(0x68, (i << 5) + 0x74, gTextBuffer);
     }
@@ -183,7 +183,7 @@ void Options_DrawBackupClear(s32 item, s32 x, s32 y) {
 
 
 void Options_UpdateRollingLabel(void) {
-    if (gOptionsButtons[0].value != 0) {
+    if (gOptionsButtons[0].value != MOVE_CONTROL_STICK) {
         sprintf(gOptionsButtons[1].values[1], "%s", "CONTROL PAD\0\0");
         return;
     }
@@ -194,9 +194,9 @@ void Options_Init(void) {
     s16 i;
     ScoreEntry *entry;
 
-    Fade_Start(1, 0x10, 0, 0, 0);
+    Fade_Start(FADE_IN, 0x10, 0, 0, 0);
     gScreenScratch.options.phase = 0;
-    gScreenScratch.options.mainCursor = 0;
+    gScreenScratch.options.mainCursor = OPTIONS_ITEM_DIFFICULTY;
     gScreenScratch.options.subCursor = -1;
     gScreenScratch.options.iconBlock = File_LoadCompressed((u32) D_7CBA50, (u32) D_7CE180);
     gGfx.bgImage = File_LoadCompressed((u32) D_7736D0, (u32) D_77BC80);
@@ -209,13 +209,13 @@ void Options_Init(void) {
     gGfx.bg.b.frameX = 0;
     gGfx.bg.b.frameY = 0;
     gGfx.bg.b.imagePtr = 0x1000008;
-    gGfx.bg.b.imageLoad = 0xFFF4;
-    gGfx.bg.b.imageFmt = 2;
-    gGfx.bg.b.imageSiz = 1;
+    gGfx.bg.b.imageLoad = G_BGLT_LOADTILE;
+    gGfx.bg.b.imageFmt = G_IM_FMT_CI;
+    gGfx.bg.b.imageSiz = G_IM_SIZ_8b;
     gGfx.bg.b.imagePal = 0;
     gGfx.bg.b.imageFlip = 0;
     guS2DInitBg(&gGfx.bg);
-    gGfx.bgTlut.tlut.type = 0x30;
+    gGfx.bgTlut.tlut.type = G_OBJLT_TLUT;
     gGfx.bgTlut.tlut.image = (u64 *) 0x1012C10;
     gGfx.bgTlut.tlut.phead = 0x100;
     gGfx.bgTlut.tlut.pnum = 0xFF;
@@ -225,8 +225,8 @@ void Options_Init(void) {
     gGfx.bgTlut.tlut.mask = -1;
     Password_InitKeys();
     entry = gPasswordTable;
-    for (i = 0; i < 15; i++, entry++) {
-        Password_Encode(entry->score, entry->hits, entry->flags & 3, i / 3, (entry->flags >> 2) & 3);
+    for (i = 0; i < SCORE_MODE_COUNT * PASSWORD_TABLE_ROW; i++, entry++) {
+        Password_Encode(entry->score, entry->hits, entry->flags & 3, i / PASSWORD_TABLE_ROW, (entry->flags >> 2) & 3);
         memcpy(&sPasswords[i * 15], gPassword, 15);
     }
     Kanji_LoadFont();
@@ -234,7 +234,7 @@ void Options_Init(void) {
 
 
 void Options_Free(void) {
-    Options_Apply(-1);
+    Options_Apply(OPTIONS_APPLY_ALL);
     File_Release(gScreenScratch.options.iconBlock);
     Kanji_FreeFont();
     File_Release(gGfx.bgImage);
@@ -249,13 +249,13 @@ void Options_Draw(void) {
     s16 y;
     char *help;
 
-    Gfx_BeginTask(1);
+    Gfx_BeginTask(GFX_UCODE_S2DEX);
     Gfx_ClearDepth();
     Gfx_SetColorImage(0);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_COPY);
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32) gGfx.bgImage + 0x80000000);
-    Gfx_SetRenderMode(1, 3);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_NOOP, GFX_COMBINER_DECALRGB);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gSPObjLoadTxtr(gGfx.disp->gfxHead++, &gGfx.bgTlut);
@@ -275,7 +275,7 @@ void Options_Draw(void) {
             }
             y = i * 16 + 52;
             Text_DrawLarge(20, y, item->label, 0);
-            if (item->drawer != 0 || item->valueCount != 0) {
+            if (item->drawer != OPTION_DRAW_VALUE || item->valueCount != 0) {
                 sOptionsValueDrawers[item->drawer](item, 154, y);
             }
         }
@@ -301,7 +301,7 @@ void Options_Draw(void) {
             if (i == 9) {
                 i += item->value;
             }
-            if (i == 18 && (gController.requests & 1)) {
+            if (i == 18 && (gController.requests & PAD_REQUEST_SAVE_WRITE)) {
                 i++;
             }
             help = gOptionHelpTexts[i];
@@ -316,48 +316,48 @@ s32 Options_HandleInput(void) {
     OptionMenu *sub;
 
     if (gScreenScratch.options.subCursor == -1) {
-        if (gController.pressedAll & 0x400) {
+        if (gController.pressedAll & CONT_DOWN) {
             gScreenScratch.options.mainCursor++;
         }
-        if (gController.pressedAll & 0x800) {
+        if (gController.pressedAll & CONT_UP) {
             gScreenScratch.options.mainCursor--;
         }
-        if (gController.pressedAll & 0xC00) {
-            Sound_Play(0xDC);
+        if (gController.pressedAll & (CONT_UP | CONT_DOWN)) {
+            Sound_Play(SFX_MENU_CURSOR);
         }
         if (gScreenScratch.options.mainCursor < 0) {
-            gScreenScratch.options.mainCursor = 7;
+            gScreenScratch.options.mainCursor = OPTIONS_ITEM_EXIT;
         }
         if (gScreenScratch.options.mainCursor >= 8) {
             gScreenScratch.options.mainCursor = 0;
         }
-        if (gController.pressedAll & 0x9300) {
-            if (sOptionsItems[gScreenScratch.options.mainCursor].action == 1) {
+        if (gController.pressedAll & (CONT_A | CONT_START | CONT_LEFT | CONT_RIGHT)) {
+            if (sOptionsItems[gScreenScratch.options.mainCursor].action == OPTION_ACTION_BACK) {
                 return 1;
             }
-            if (gScreenScratch.options.mainCursor == 6) {
+            if (gScreenScratch.options.mainCursor == OPTIONS_ITEM_BACKUP_CLEAR) {
                 gScreenScratch.options.subCursor = 1;
             } else {
                 gScreenScratch.options.subCursor = 0;
             }
-            if (gScreenScratch.options.mainCursor == 1) {
-                Music_Play(0xD);
+            if (gScreenScratch.options.mainCursor == OPTIONS_ITEM_SOUND) {
+                Music_Play(SEQ_SHIP_SELECT);
             }
         }
-        if (gController.pressedAll & 0x4000) {
-            Sound_Play(0xDD);
+        if (gController.pressedAll & CONT_B) {
+            Sound_Play(SFX_MENU_CANCEL);
             return 1;
         }
     } else {
     sub = &sOptionsSubmenus[gScreenScratch.options.mainCursor];
-    if (gController.pressedAll & 0x400) {
+    if (gController.pressedAll & CONT_DOWN) {
         gScreenScratch.options.subCursor++;
     }
-    if (gController.pressedAll & 0x800) {
+    if (gController.pressedAll & CONT_UP) {
         gScreenScratch.options.subCursor--;
     }
-    if (gController.pressedAll & 0xC00) {
-        Sound_Play(0xDC);
+    if (gController.pressedAll & (CONT_UP | CONT_DOWN)) {
+        Sound_Play(SFX_MENU_CURSOR);
     }
     if (gScreenScratch.options.subCursor < 0) {
         gScreenScratch.options.subCursor = sub->count - 1;
@@ -367,10 +367,10 @@ s32 Options_HandleInput(void) {
     }
     item = &sub->items[gScreenScratch.options.subCursor];
     switch (item->action) {
-    case 0:
-        if (gController.pressedAll & 0x9300) {
-            Sound_Play(0xDC);
-            if (gController.pressedAll & 0x200) {
+    case OPTION_ACTION_OPEN:
+        if (gController.pressedAll & (CONT_A | CONT_START | CONT_LEFT | CONT_RIGHT)) {
+            Sound_Play(SFX_MENU_CURSOR);
+            if (gController.pressedAll & CONT_LEFT) {
                 item->value--;
                 if (item->value >= item->valueCount) {
                     item->value = item->valueCount - 1;
@@ -381,30 +381,30 @@ s32 Options_HandleInput(void) {
                     item->value = 0;
                 }
             }
-            if (gScreenScratch.options.mainCursor == 1) {
+            if (gScreenScratch.options.mainCursor == OPTIONS_ITEM_SOUND) {
                 Options_Apply(gScreenScratch.options.subCursor);
-                if (gScreenScratch.options.subCursor == 2) {
-                    Sfx_Play(0x58);
+                if (gScreenScratch.options.subCursor == OPTIONS_APPLY_SOUND_VOLUME) {
+                    Sfx_Play(SFX_OPTIONS_VOLUME_TEST);
                 }
             }
         }
         break;
-    case 1:
-        if (gController.pressedAll & 0x9000) {
+    case OPTION_ACTION_BACK:
+        if (gController.pressedAll & (CONT_A | CONT_START)) {
             gScreenScratch.options.subCursor = -1;
-            Sound_Play(0xDD);
+            Sound_Play(SFX_MENU_CANCEL);
         }
         break;
-    case 2:
-        if (gController.pressedAll & 0x9000) {
+    case OPTION_ACTION_CONFIRM:
+        if (gController.pressedAll & (CONT_A | CONT_START)) {
             Save_ResetProgress();
             gScreenScratch.options.phase = 3;
         }
         break;
     }
-    if (gController.pressedAll & 0x4000) {
+    if (gController.pressedAll & CONT_B) {
         gScreenScratch.options.subCursor = -1;
-        Sound_Play(0xDD);
+        Sound_Play(SFX_MENU_CANCEL);
     }
     if (gScreenScratch.options.subCursor == -1) {
         Music_Stop();
@@ -416,32 +416,32 @@ s32 Options_HandleInput(void) {
 s32 Options_Update(void) {
     switch (gScreenScratch.options.phase) {
     case 0:
-        if (!(gGfx.fadeMode & 0xB)) {
+        if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
             gScreenScratch.options.phase++;
         }
         break;
     case 1:
         if (Options_HandleInput() != 0) {
             gScreenScratch.options.phase++;
-            Fade_Start(6, 0x10, 0, 0, 0);
-            PadMgr_Request(1);
+            Fade_Start(FADE_OUT | FADE_HOLD, 0x10, 0, 0, 0);
+            PadMgr_Request(PAD_REQUEST_SAVE_WRITE);
         }
         Options_UpdateRollingLabel();
         break;
     case 2:
-        if (!(gGfx.fadeMode & 0xB)) {
+        if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
             gGfx.fadeMode = 0;
             Options_Free();
             Game_ClearFrame();
-            return 5;
+            return GAME_MODE_TITLE_INIT;
         }
         break;
     case 3:
-        if (!(gController.requests & 1)) {
+        if (!(gController.requests & PAD_REQUEST_SAVE_WRITE)) {
             gScreenScratch.options.phase = 1;
         }
         break;
     }
     Options_Draw();
-    return 10;
+    return GAME_MODE_OPTIONS;
 }

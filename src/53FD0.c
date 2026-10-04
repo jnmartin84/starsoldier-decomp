@@ -14,11 +14,11 @@ void Sys_DisableFpuExceptions(void);
 
 
 /* The mode names and rank suffixes (read by src/23060.c, 445B0 and 4FFE0). */
-char *gModeNames[5] = { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" };
-char *gRankSuffixes[5] = { "ST", "ND", "RD", "TH", "TH" };
+char *gModeNames[SCORE_MODE_COUNT] = { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" };
+char *gRankSuffixes[SCORE_TABLE_ROW] = { "ST", "ND", "RD", "TH", "TH" };
 /* The default score tables Scores_SetDefaults copies into gScoreTable and gPasswordTable, and the
  * default name. */
-ScoreEntry sDefaultScoreTable[25] = {
+ScoreEntry sDefaultScoreTable[SCORE_MODE_COUNT * SCORE_TABLE_ROW] = {
     { 1000000, 100, 0, "STA", 0, 0 },
     { 900000, 90, 1, "RSO", 0, 0 },
     { 800000, 80, 2, "LDI", 0, 0 },
@@ -45,7 +45,7 @@ ScoreEntry sDefaultScoreTable[25] = {
     { 17000000, 200, 2, "IFI", 0, 0 },
     { 16000000, 100, 0, "C..", 0, 0 },
 };
-ScoreEntry sDefaultPasswordTable[15] = {
+ScoreEntry sDefaultPasswordTable[SCORE_MODE_COUNT * PASSWORD_TABLE_ROW] = {
     { 1000000, 100, 0, "STA", 0, 0 },
     { 1000000, 100, 5, "RSO", 0, 0 },
     { 1000000, 100, 10, "LDI", 0, 0 },
@@ -63,8 +63,8 @@ ScoreEntry sDefaultPasswordTable[15] = {
     { 5000000, 100, 10, "C..", 0, 0 },
 };
 u8 sDefaultLastName[3] = { 0, 0, 0 };
-ScoreEntry gScoreTable[25];
-ScoreEntry gPasswordTable[15];
+ScoreEntry gScoreTable[SCORE_MODE_COUNT * SCORE_TABLE_ROW];
+ScoreEntry gPasswordTable[SCORE_MODE_COUNT * PASSWORD_TABLE_ROW];
 u8 gLastName[3];
 u8 D_800A9E88[8]; /* no code names it */
 OSMesg sPiMsgs[0x80];
@@ -77,8 +77,8 @@ void *sDma2Msg;
 OSMesgQueue sDma2Queue;
 OSIoMesg sDma2IoMesg; /* no code names it */
 u32 gLoadSize;
-LoadedFile sLoadedFiles[0x80];
-DeferredFree sDeferredFrees[0x200];
+LoadedFile sLoadedFiles[LOADED_FILE_SLOTS];
+DeferredFree sDeferredFrees[DEFERRED_FREE_SLOTS];
 
 void Scores_SetDefaults(void) {
     memcpy(&gScoreTable, &sDefaultScoreTable, 0x12C);
@@ -89,13 +89,13 @@ void Scores_SetDefaults(void) {
 
 
 void Save_ResetProgress(void) {
-    gGame.clearRank = 0;
+    gGame.clearRank = GAME_CLEAR_NONE;
     gGame.progress = 0;
     gGame.normalPlays = 0;
     gGame.caravanPlays = 0;
     gGame.caravanRestarts = 0;
     Scores_SetDefaults();
-    PadMgr_Request(1);
+    PadMgr_Request(PAD_REQUEST_SAVE_WRITE);
 }
 
 
@@ -108,9 +108,9 @@ void File_Init(void) {
 
 void File_DmaRead(void *romAddr, void *dest, u32 size, s32 pri, OSIoMesg *ioMesg, OSMesgQueue *queue, u8 wait) {
     osWritebackDCache(dest, size);
-    osPiStartDma(ioMesg, pri, 0, (u32) romAddr, dest, size, queue);
+    osPiStartDma(ioMesg, pri, OS_READ, (u32) romAddr, dest, size, queue);
     if (wait != 0) {
-        osRecvMesg(queue, &sDmaRecvMsg, 1);
+        osRecvMesg(queue, &sDmaRecvMsg, OS_MESG_BLOCK);
     }
     osInvalDCache(dest, size);
     osInvalICache(dest, size);
@@ -119,7 +119,7 @@ void File_DmaRead(void *romAddr, void *dest, u32 size, s32 pri, OSIoMesg *ioMesg
 void File_ClearCache(void) {
     s16 i;
 
-    for (i = 0; i < 0x80; i++) {
+    for (i = 0; i < LOADED_FILE_SLOTS; i++) {
         sLoadedFiles[i].refCount = 0;
     }
 }
@@ -129,7 +129,7 @@ void *File_FindLoaded(u32 romStart, u32 romEnd) {
     s16 i;
 
     file = sLoadedFiles;
-    for (i = 0; i < 0x80; i++, file++) {
+    for (i = 0; i < LOADED_FILE_SLOTS; i++, file++) {
         if (file->refCount != 0 && file->romStart == romStart && file->romEnd == romEnd) {
             file->refCount++;
             return file->buf;
@@ -148,7 +148,7 @@ void *File_Load(u32 romStart, u32 romEnd) {
         return buf;
     }
     file = sLoadedFiles;
-    for (i = 0; i < 0x80; i++, file++) {
+    for (i = 0; i < LOADED_FILE_SLOTS; i++, file++) {
         if (file->refCount == 0) {
             file->romEnd = romEnd;
             file->refCount++;
@@ -168,7 +168,7 @@ void File_Release(void *buf) {
     s16 i;
 
     file = sLoadedFiles;
-    for (i = 0; i < 0x80; i++, file++) {
+    for (i = 0; i < LOADED_FILE_SLOTS; i++, file++) {
         if (file->refCount != 0 && file->buf == buf) {
             if (--file->refCount == 0) {
                 Mem_FreeDeferred(file->buf);
@@ -244,7 +244,7 @@ void *File_LoadCompressed(romStart, romEnd) u32 romStart; u32 romEnd; {
         return cached;
     }
     file = sLoadedFiles;
-    for (i = 0; i < 0x80; i++, file++) {
+    for (i = 0; i < LOADED_FILE_SLOTS; i++, file++) {
         if (file->refCount == 0) {
             file->romStart = romStart;
             file->romEnd = romEnd;
@@ -274,7 +274,7 @@ void Mem_ClearDeferredFrees(void) {
     s16 i;
 
     entry = sDeferredFrees;
-    for (i = 0; i < 0x200; i++, entry++) {
+    for (i = 0; i < DEFERRED_FREE_SLOTS; i++, entry++) {
         entry->buf = NULL;
         entry->frames = -1;
     }
@@ -285,7 +285,7 @@ void Mem_UpdateDeferredFrees(void) {
     s16 i;
 
     entry = sDeferredFrees;
-    for (i = 0; i < 0x200; i++, entry++) {
+    for (i = 0; i < DEFERRED_FREE_SLOTS; i++, entry++) {
         if (entry->frames != -1) {
             entry->frames--;
             if (entry->frames < 0) {
@@ -302,17 +302,17 @@ void Mem_FreeDeferred(void *ptr) {
     s16 i;
 
     entry = sDeferredFrees;
-    for (i = 0; i < 0x200; i++, entry++) {
+    for (i = 0; i < DEFERRED_FREE_SLOTS; i++, entry++) {
         if (entry->frames == -1) {
             entry->buf = ptr;
-            entry->frames = 3;
+            entry->frames = DEFERRED_FREE_DELAY;
             return;
         }
     }
-    Game_FatalError(8);
+    Game_FatalError(FATAL_ERROR_DEFERRED_FREE_FULL);
 }
 
 
 void Sys_DisableFpuExceptions(void) {
-    __osSetFpcCsr(__osGetFpcCsr() & ~0xF80);
+    __osSetFpcCsr(__osGetFpcCsr() & ~(FPCSR_EV | FPCSR_EZ | FPCSR_EO | FPCSR_EU | FPCSR_EI));
 }

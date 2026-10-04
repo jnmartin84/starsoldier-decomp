@@ -15,11 +15,11 @@ s32 Sched_GetTaskQueue(s32 sched);
 
 
 /* The frame buffers; the fifth is allocated by Sched_EnterHiRes. */
-void *gFramebuffers[5] = { (void *) 0x8032EB00, (void *) 0x80354300, (void *) 0x80379B00, (void *) 0x80309300, NULL };
+void *gFramebuffers[FRAMEBUFFER_COUNT] = { (void *) 0x8032EB00, (void *) 0x80354300, (void *) 0x80379B00, (void *) 0x80309300, NULL };
 OSThread *sFaultedThread = NULL;
 OSThread sSchedThread;
 Scheduler gScheduler;
-u8 sFramebufferInUse[5];
+u8 sFramebufferInUse[FRAMEBUFFER_COUNT];
 
 void Sched_SetYScale(f32 yScale) {
     if (yScale != gScheduler.yScale) {
@@ -29,57 +29,57 @@ void Sched_SetYScale(f32 yScale) {
 }
 
 void Sched_BlankScreen(s8 frames) {
-    gScheduler.flags |= 1;
+    gScheduler.flags |= SCHED_FLAG_BLANKING;
     gScheduler.blankFrames = frames;
     Sched_SetYScale(1.0f);
     osViBlack(1);
 }
 
 void Sched_SetViMode(u8 mode) {
-    if (osTvType == 2) {
+    if (osTvType == OS_TV_MPAL) {
         switch (mode) {
-        case 8:
-            mode = 0x24;
+        case OS_VI_NTSC_HPN1:
+            mode = OS_VI_MPAL_HPN1;
             break;
-        case 9:
-            mode = 0x25;
+        case OS_VI_NTSC_HPF1:
+            mode = OS_VI_MPAL_HPF1;
             break;
-        case 0:
+        case OS_VI_NTSC_LPN1:
         default:
-            mode = 0x1C;
+            mode = OS_VI_MPAL_LPN1;
             break;
         }
     }
     osViSetMode(&D_80080980[mode]);
     Sched_BlankScreen(3);
-    osViSetSpecialFeatures(2);
-    osViSetSpecialFeatures(8);
-    osViSetSpecialFeatures(0x20);
-    osViSetSpecialFeatures(0x80);
-    osViSetSpecialFeatures(4);
-    osViSetSpecialFeatures(0x10);
-    osViSetSpecialFeatures(0x40);
+    osViSetSpecialFeatures(OS_VI_GAMMA_OFF);
+    osViSetSpecialFeatures(OS_VI_GAMMA_DITHER_OFF);
+    osViSetSpecialFeatures(OS_VI_DIVOT_OFF);
+    osViSetSpecialFeatures(OS_VI_DITHER_FILTER_OFF);
+    osViSetSpecialFeatures(OS_VI_GAMMA_DITHER_ON);
+    osViSetSpecialFeatures(OS_VI_DIVOT_ON);
+    osViSetSpecialFeatures(OS_VI_DITHER_FILTER_ON);
 }
 
 s16 Sched_GetFramebufferIndex(void *fb) {
     s16 i;
 
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < FRAMEBUFFER_COUNT; i++) {
         if (fb == gFramebuffers[i]) {
             return i;
         }
     }
-    return 5;
+    return FRAMEBUFFER_COUNT;
 }
 
 s16 Sched_AllocFramebuffer(void) {
     s16 i;
     s16 busy;
-    u8 used[5];
+    u8 used[FRAMEBUFFER_COUNT];
 
-    memcpy(used, sFramebufferInUse, 5);
-    if (gScheduler.flags & 2) {
-        for (i = 3; i < 5; i++) {
+    memcpy(used, sFramebufferInUse, FRAMEBUFFER_COUNT);
+    if (gScheduler.flags & SCHED_FLAG_HIRES) {
+        for (i = 3; i < FRAMEBUFFER_COUNT; i++) {
             if (sFramebufferInUse[i] == 0) {
                 sFramebufferInUse[i] = 1;
                 return i;
@@ -111,7 +111,7 @@ s16 Sched_AllocFramebuffer(void) {
 void Sched_ReleaseFramebuffer(SchedTask *task) {
     sFramebufferInUse[Sched_GetFramebufferIndex(task->framebuffer)] = 0;
     if (gScheduler.faulted == 0) {
-        osSendMesg(task->doneQueue, task->doneMsg, 1);
+        osSendMesg(task->doneQueue, task->doneMsg, OS_MESG_BLOCK);
     }
 }
 
@@ -160,8 +160,8 @@ void Sched_YieldGfxTask(void) {
 
     if (gScheduler.curRspTask != NULL) {
         flags = gScheduler.curRspTask->flags;
-        if (!(flags & 8)) {
-            gScheduler.curRspTask->flags = flags | 0x10;
+        if (!(flags & SCHED_TASK_AUDIO)) {
+            gScheduler.curRspTask->flags = flags | SCHED_TASK_YIELD;
             osSpTaskYield();
         }
     }
@@ -170,7 +170,7 @@ void Sched_YieldGfxTask(void) {
 
 
 void Sched_StartTask(void) {
-    if (gScheduler.curRspTask->flags & 8) {
+    if (gScheduler.curRspTask->flags & SCHED_TASK_AUDIO) {
         PerfMeter_Mark(1, 0x07FF07FF);
     } else {
         PerfMeter_Mark(1, 0x3F003F);
@@ -211,22 +211,22 @@ void Sched_RunNextTask(void) {
 
 
 void Sched_UpdateBlankScreen(void) {
-    if (gScheduler.flags & 1) {
+    if (gScheduler.flags & SCHED_FLAG_BLANKING) {
         gScheduler.blankFrames -= 1;
         if (gScheduler.blankFrames <= 0) {
             osViBlack(0U);
             gScheduler.blankFrames = 0;
-            gScheduler.flags &= 0xFFFE;
+            gScheduler.flags &= ~SCHED_FLAG_BLANKING;
         }
     }
 }
 
 void Sched_FinishGfxTask(SchedTask *task) {
-    if (task->flags & 0x80) {
+    if (task->flags & SCHED_TASK_SWAP) {
         Sched_UpdateBlankScreen();
         osViSwapBuffer(task->framebuffer);
     }
-    if (task->flags & 0x40) {
+    if (task->flags & SCHED_TASK_RELEASE_FRAMEBUFFER) {
         Sched_ReleaseFramebuffer(task);
     }
 }
@@ -235,17 +235,17 @@ void Sched_CheckTaskDone(SchedTask *task) {
     s32 flags;
 
     flags = task->flags;
-    switch (flags & 0xC) {
-    case 4:
-        if ((flags & 0x300) == 0x300) {
+    switch (flags & (SCHED_TASK_GFX | SCHED_TASK_AUDIO)) {
+    case SCHED_TASK_GFX:
+        if ((flags & (SCHED_TASK_RSP_DONE | SCHED_TASK_RDP_DONE)) == (SCHED_TASK_RSP_DONE | SCHED_TASK_RDP_DONE)) {
             Sched_FinishGfxTask(task);
             gScheduler.curRspTask = gScheduler.curRdpTask = NULL;
             Sched_RunNextTask();
         }
         break;
-    case 8:
-        if ((flags & 0x100) == 0x100) {
-            osSendMesg(task->doneQueue, task->doneMsg, 1);
+    case SCHED_TASK_AUDIO:
+        if ((flags & SCHED_TASK_RSP_DONE) == SCHED_TASK_RSP_DONE) {
+            osSendMesg(task->doneQueue, task->doneMsg, OS_MESG_BLOCK);
             gScheduler.curRspTask = NULL;
             Sched_RunNextTask();
         }
@@ -270,7 +270,7 @@ void Sched_HandleRetrace(void) {
         PerfMeter_Begin(1, 0x10001);
         PerfMeter_Begin(2, 0x10001);
         while (osRecvMesg(&gScheduler.taskQueue, (OSMesg *) &task, OS_MESG_NOBLOCK) != -1) {
-            if (task->flags & 8) {
+            if (task->flags & SCHED_TASK_AUDIO) {
                 Sched_EnqueueTask(&gScheduler.audioTasks, task);
             } else {
                 Sched_EnqueueTask(&gScheduler.gfxTasks, task);
@@ -279,20 +279,20 @@ void Sched_HandleRetrace(void) {
         Sched_YieldGfxTask();
         Sched_RunNextTask();
         for (client = gScheduler.clients; client != NULL; client = client->next) {
-            if ((!(gScheduler.flags & 4) || client->pauseOnModeChange == 0) && client->enabled) {
+            if ((!(gScheduler.flags & SCHED_FLAG_RESOLUTION_CHANGE) || client->pauseOnModeChange == 0) && client->enabled) {
                 osSendMesg(&client->queue, NULL, OS_MESG_NOBLOCK);
             }
         }
         i = 0;
         freeCount = 0;
-        if (gScheduler.flags & 4) {
-            for (; i < 5; i++) {
+        if (gScheduler.flags & SCHED_FLAG_RESOLUTION_CHANGE) {
+            for (; i < FRAMEBUFFER_COUNT; i++) {
                 if (sFramebufferInUse[i] == 0) {
                     freeCount++;
                 }
             }
-            if (freeCount == 5) {
-                gScheduler.flags &= ~4;
+            if (freeCount == FRAMEBUFFER_COUNT) {
+                gScheduler.flags &= ~SCHED_FLAG_RESOLUTION_CHANGE;
             }
         }
     }
@@ -300,20 +300,20 @@ void Sched_HandleRetrace(void) {
 
 void Sched_HandleRspDone(void) {
     PerfMeter_Mark(1, 0x10001);
-    if ((gScheduler.curRspTask->flags & 0x10) && osSpTaskYielded(&gScheduler.curRspTask->task) == 1) {
-        gScheduler.curRspTask->flags |= 0x20;
+    if ((gScheduler.curRspTask->flags & SCHED_TASK_YIELD) && osSpTaskYielded(&gScheduler.curRspTask->task) == 1) {
+        gScheduler.curRspTask->flags |= SCHED_TASK_YIELDED;
         Sched_PushTask(&gScheduler.gfxTasks, gScheduler.curRspTask);
         gScheduler.curRspTask = NULL;
         Sched_RunNextTask();
         return;
     }
-    gScheduler.curRspTask->flags |= 0x100;
+    gScheduler.curRspTask->flags |= SCHED_TASK_RSP_DONE;
     Sched_CheckTaskDone(gScheduler.curRspTask);
 }
 
 void Sched_HandleRdpDone(void) {
     PerfMeter_Mark(2, 0x10001);
-    gScheduler.curRdpTask->flags |= 0x200;
+    gScheduler.curRdpTask->flags |= SCHED_TASK_RDP_DONE;
     Sched_CheckTaskDone(gScheduler.curRdpTask);
 }
 
@@ -330,7 +330,7 @@ void Sched_ThreadMain(void *arg) {
     while (TRUE) {
         osRecvMesg(&gScheduler.eventQueue, &msg, OS_MESG_BLOCK);
         switch ((s32) msg) {
-        case 0:
+        case SCHED_MSG_RETRACE:
             gScheduler.retraceTime = osGetTime();
             gScheduler.retraceCount++;
             Sched_HandleRetrace();
@@ -338,16 +338,16 @@ void Sched_ThreadMain(void *arg) {
                 Crash_Draw(sFaultedThread);
             }
             break;
-        case 1:
+        case SCHED_MSG_SP_DONE:
             Sched_HandleRspDone();
             break;
-        case 2:
+        case SCHED_MSG_DP_DONE:
             Sched_HandleRdpDone();
             break;
-        case 4:
+        case SCHED_MSG_PRENMI:
             gScheduler.preNmi = 1;
             break;
-        case 5:
+        case SCHED_MSG_FAULT:
             gScheduler.faulted = 1;
             sFaultedThread = __osGetCurrFaultedThread();
             break;
@@ -372,16 +372,16 @@ void Sched_Init(s32 dontStart, u8 viMode) {
     Sched_BlankScreen(3);
     Sched_ClearQueue(&gScheduler.gfxTasks);
     Sched_ClearQueue(&gScheduler.audioTasks);
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < FRAMEBUFFER_COUNT; i++) {
         sFramebufferInUse[i] = 0;
     }
     osCreateMesgQueue(&gScheduler.eventQueue, gScheduler.eventMsgs, 0x40);
     osCreateMesgQueue(&gScheduler.taskQueue, gScheduler.taskMsgs, 0x40);
     osCreateViManager(0xFE);
     Sched_SetViMode(viMode);
-    osSetEventMesg(OS_EVENT_SP, &gScheduler.eventQueue, (OSMesg) 1);
-    osSetEventMesg(OS_EVENT_DP, &gScheduler.eventQueue, (OSMesg) 2);
-    osSetEventMesg(OS_EVENT_PRENMI, &gScheduler.eventQueue, (OSMesg) 4);
+    osSetEventMesg(OS_EVENT_SP, &gScheduler.eventQueue, (OSMesg) SCHED_MSG_SP_DONE);
+    osSetEventMesg(OS_EVENT_DP, &gScheduler.eventQueue, (OSMesg) SCHED_MSG_DP_DONE);
+    osSetEventMesg(OS_EVENT_PRENMI, &gScheduler.eventQueue, (OSMesg) SCHED_MSG_PRENMI);
     osViSetEvent(&gScheduler.eventQueue, NULL, 1);
     osCreateThread(&sSchedThread, 5, Sched_ThreadMain, NULL, gAudioThreadStack, 0xD);
     if (dontStart == 0) {
@@ -435,24 +435,24 @@ s32 Sched_GetTaskQueue(s32 sched) {
 }
 
 void Sched_EnterHiRes(u8 noDeflicker) {
-    gGfx.screenWidth = 640;
-    gGfx.screenHeight = 480;
-    gScheduler.flags |= 6;
+    gGfx.screenWidth = HIRES_WIDTH;
+    gGfx.screenHeight = HIRES_HEIGHT;
+    gScheduler.flags |= SCHED_FLAG_HIRES | SCHED_FLAG_RESOLUTION_CHANGE;
     if (noDeflicker) {
-        Sched_SetViMode(8);
+        Sched_SetViMode(OS_VI_NTSC_HPN1);
     } else {
-        Sched_SetViMode(9);
+        Sched_SetViMode(OS_VI_NTSC_HPF1);
     }
     gScheduler.hiResBuffer = (s32) Heap_Alloc(0x96100);
     gFramebuffers[4] = gScheduler.hiResBuffer - (gScheduler.hiResBuffer & 0xFF) + 0x100;
 }
 
 void Sched_ExitHiRes(void) {
-    gGfx.screenWidth = 320;
-    gGfx.screenHeight = 240;
-    gScheduler.flags &= ~2;
-    gScheduler.flags |= 4;
-    Sched_SetViMode(0);
+    gGfx.screenWidth = SCREEN_WIDTH;
+    gGfx.screenHeight = SCREEN_HEIGHT;
+    gScheduler.flags &= ~SCHED_FLAG_HIRES;
+    gScheduler.flags |= SCHED_FLAG_RESOLUTION_CHANGE;
+    Sched_SetViMode(OS_VI_NTSC_LPN1);
     Mem_FreeDeferred(gScheduler.hiResBuffer);
     gScheduler.hiResBuffer = 0;
 }

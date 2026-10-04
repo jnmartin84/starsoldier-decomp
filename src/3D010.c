@@ -28,8 +28,8 @@ CourseModelDef sCourseModelTable[3] = {
 };
 void CourseWave_Draw(CourseLayer *layer);
 /* The effect handlers src/3B280.c calls (per kind: start, update). */
-void (*gCourseLayerUpdateHandlers[5])(CourseLayer *) = { CourseWave_Update, CourseBackdrop_Update, CourseModel_Update, CourseImage_Update, CourseImage_Update };
-void (*gCourseLayerDrawHandlers[5])(CourseLayer *) = { (void (*)(CourseLayer *)) CourseWave_Draw, CourseBackdrop_Draw, (void (*)(CourseLayer *)) CourseModel_Draw, CourseImage_Draw, CourseImage_Draw };
+void (*gCourseLayerUpdateHandlers[COURSE_LAYER_COUNT])(CourseLayer *) = { CourseWave_Update, CourseBackdrop_Update, CourseModel_Update, CourseImage_Update, CourseImage_Update };
+void (*gCourseLayerDrawHandlers[COURSE_LAYER_COUNT])(CourseLayer *) = { (void (*)(CourseLayer *)) CourseWave_Draw, CourseBackdrop_Draw, (void (*)(CourseLayer *)) CourseModel_Draw, CourseImage_Draw, CourseImage_Draw };
 
 void CourseWave_ComputeDistances(f32 *out, Vtx *points, s16 center) {
     s16 i;
@@ -48,13 +48,13 @@ void CourseWave_ComputeDistances(f32 *out, Vtx *points, s16 center) {
 }
 
 void CourseWave_Init(void) {
-    CourseLayer *layer = &gCourse.layers[0];
+    CourseLayer *layer = &gCourse.layers[COURSE_LAYER_WAVE];
     s16 i;
     Vtx *src;
 
-    gCourse.flags &= 0xFFF3;
-    if (gCourse.layers[0].imageBank != NULL) {
-        Course_FreeLayer(0);
+    gCourse.flags &= (0xFFFF & ~(COURSE_FLAG_WAVE_ANCHORED_NODE | COURSE_FLAG_WAVE_ANCHORED_HERE));
+    if (gCourse.layers[COURSE_LAYER_WAVE].imageBank != NULL) {
+        Course_FreeLayer(COURSE_LAYER_WAVE);
     }
     layer->imageBank = File_Load((u32)D_971BB0, (u32)D_972970);
     layer->waveVerts = Heap_Alloc(0x13B0);
@@ -87,19 +87,19 @@ void CourseWave_Update(CourseLayer *layer) {
     Vec3 v;
     f32 speed;
 
-    if (!(gCourse.flags & 0xC)) {
+    if (!(gCourse.flags & (COURSE_FLAG_WAVE_ANCHORED_NODE | COURSE_FLAG_WAVE_ANCHORED_HERE))) {
         speed = gCourse.obj.speed * 2 * 2.482425f;
     } else {
         speed = 1.0f;
-        if (gCourse.flags & 4) {
+        if (gCourse.flags & COURSE_FLAG_WAVE_ANCHORED_NODE) {
             if (((layer->pos.x < 0) ? -layer->pos.x : layer->pos.x) <= ((gCourse.obj.pos.x < 0) ? -gCourse.obj.pos.x : gCourse.obj.pos.x) &&
                 ((layer->pos.y < 0) ? -layer->pos.y : layer->pos.y) <= ((gCourse.obj.pos.y < 0) ? -gCourse.obj.pos.y : gCourse.obj.pos.y)) {
-                gCourse.flags &= 0xFFFB;
+                gCourse.flags &= (0xFFFF & ~COURSE_FLAG_WAVE_ANCHORED_NODE);
             }
         }
     }
     if (layer->driftTimer > 0.0f) {
-        layer->driftTimer -= 2.0f;
+        layer->driftTimer -= TIME_STEP;
         speed *= 2.0f;
         Math_MtxFIdentity(m);
         Math_MtxFRotateX(m, gCourse.obj.heading.x);
@@ -139,7 +139,7 @@ void CourseWave_Draw(CourseLayer *layer) {
         dst->v.ob[2] += layer->amplitude * __sinf((*b + layer->wavePhase * 0.4f) * 0.017453292519943295);
     }
     memcpy(gMatrixStack[0], gCourse.mtx, 0x40);
-    if (!(gCourse.flags & 0xC)) {
+    if (!(gCourse.flags & (COURSE_FLAG_WAVE_ANCHORED_NODE | COURSE_FLAG_WAVE_ANCHORED_HERE))) {
         e = &gCourse.path[gCourse.curNode];
         Math_MtxFTranslate(gMatrixStack[0], gCourse.obj.pos.x, gCourse.obj.pos.y, e->pos.z);
     } else {
@@ -240,10 +240,10 @@ void CourseLayer_PreloadImageBank(u8 index) {
 }
 
 void CourseBackdrop_Init(u8 image, Vec3 *rotSpeed, Vec3 *scale) {
-    CourseLayer *layer = &gCourse.layers[1];
+    CourseLayer *layer = &gCourse.layers[COURSE_LAYER_BACKDROP];
 
     if (layer->imageBank != NULL) {
-        Course_FreeLayer(1);
+        Course_FreeLayer(COURSE_LAYER_BACKDROP);
     }
     layer->imageBank = File_LoadCompressed(sCourseImageTable[image].romStart, sCourseImageTable[image].romEnd);
     layer->vertexBank = File_Load((u32)D_972970, (u32)D_973A70);
@@ -294,7 +294,7 @@ void CourseBackdrop_Draw(CourseLayer *layer) {
     vtx = (u32)layer->vertexBank + ((u32)D_1000000 & 0xFFFFFF);
     for (j = 0; j < 4; j++) {
         img = (u32)layer->imageBank + (e->imageOffset & 0xFFFFFF);
-        gDPSetCombine(gGfx.disp->gfxHead++, 0xFFFFFF, 0xFFFCF87C);
+        gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_DECALRGB, G_CC_DECALRGB);
         for (i = 0; i < 0x80; i += 8) {
             gDPLoadTextureBlock(gGfx.disp->gfxHead++, (i << 8) + img, G_IM_FMT_CI, G_IM_SIZ_8b, 256, 8, 0,
                                 G_TX_CLAMP, G_TX_CLAMP, 8, 4, G_TX_NOLOD, G_TX_NOLOD);
@@ -311,10 +311,10 @@ void CourseBackdrop_Draw(CourseLayer *layer) {
 }
 
 void CourseModel_Init(s8 model, Vec3 *pos, Vec3 *rot, Vec3 *spin) {
-    CourseLayer *layer = &gCourse.layers[2];
+    CourseLayer *layer = &gCourse.layers[COURSE_LAYER_MODEL];
 
     if (layer->anim.model != NULL) {
-        Course_FreeLayer(2);
+        Course_FreeLayer(COURSE_LAYER_MODEL);
     }
     layer->anim.model = Model_LoadCompressed(sCourseModelTable[model].modelOffset, sCourseModelTable[model].romStart, sCourseModelTable[model].romEnd);
     layer->anim.rootPart = -1;
@@ -401,7 +401,7 @@ void CourseImage_Draw(CourseLayer *layer) {
 
     e = &sCourseImageTable[(s8)layer->phase];
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32)layer->imageBank + 0x80000000);
-    Gfx_SetRenderMode(2, 3);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_OPA, GFX_COMBINER_DECALRGB);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     switch (e->format) {

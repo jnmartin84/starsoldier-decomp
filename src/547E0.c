@@ -8,14 +8,14 @@ extern u8 D_722FF0[];
 int sprintf(char *, const char *, ...);
 void MissionSelect_Draw(void);
 TitleMenuItem sTitleMenuItems[8] = {
-    { "ENEMY SELECT", 0x23, -1 },
-    { "STAGE SELECT", 0x21, -1 },
-    { "NORMAL MODE", 0x19, 3 },
-    { "2 MINUTES MODE", 0x19, 1 },
-    { "5 MINUTES MODE", 0x19, 2 },
-    { "OPTION", 9, -1 },
-    { "ENEMY LIST", 0x17, -1 },
-    { "MISSION SELECT", 0x15, -1 },
+    { "ENEMY SELECT", GAME_MODE_DEBUG_OBJECT_SELECT_INIT, -1 },
+    { "STAGE SELECT", GAME_MODE_DEBUG_STAGE_SELECT_INIT, -1 },
+    { "NORMAL MODE", GAME_MODE_SHIP_SELECT_INIT, STAGE_MISSION_1 },
+    { "2 MINUTES MODE", GAME_MODE_SHIP_SELECT_INIT, STAGE_CARAVAN_2_MINUTES },
+    { "5 MINUTES MODE", GAME_MODE_SHIP_SELECT_INIT, STAGE_CARAVAN_5_MINUTES },
+    { "OPTION", GAME_MODE_OPTIONS_INIT, -1 },
+    { "ENEMY LIST", GAME_MODE_MODEL_VIEWER_INIT, -1 },
+    { "MISSION SELECT", GAME_MODE_MISSION_SELECT_INIT, -1 },
 };
 TitleBackground sTitleBackgrounds[2] = {
     { (void *)0x722FF0, (void *)0x750210, (u64 *)0x01000008, (u64 *)0x0104B010 },
@@ -37,16 +37,16 @@ void Title_Init(void) {
     Sched_EnterHiRes(0);
     Gfx_SetMotionBlur(0, 0, 0, 0);
     Gfx_SetFlash(0);
-    gMenuState.returnMode = 5;
+    gMenuState.returnMode = GAME_MODE_TITLE_INIT;
     gMenuState.alpha = 0xFF;
     gMenuState.phase = 0;
-    gMenuState.idleTimer = 900;
-    if (gGame.clearRank > 0) {
-        gMenuState.itemEnd = 8;
+    gMenuState.idleTimer = TITLE_IDLE_TIME;
+    if (gGame.clearRank > GAME_CLEAR_NONE) {
+        gMenuState.itemEnd = TITLE_ITEM_MISSION_SELECT + 1;
     } else {
-        gMenuState.itemEnd = 6;
+        gMenuState.itemEnd = TITLE_ITEM_OPTION + 1;
     }
-    gMenuState.itemStart = 2;
+    gMenuState.itemStart = TITLE_ITEM_NORMAL_MODE;
     gMenuState.firstRow = 15;
     bgIndex = gGame.clearRank;
     if (bgIndex > 0) {
@@ -92,14 +92,14 @@ void Title_Draw(void) {
     s16 y;
     TitleMenuItem *item;
 
-    Gfx_BeginTask(1);
+    Gfx_BeginTask(GFX_UCODE_S2DEX);
     Gfx_ClearDepth();
-    Gfx_SetClearColor(0x10001);
+    Gfx_SetClearColor(CLEAR_COLOR_BLACK);
     Gfx_SetColorImage(0);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_COPY);
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32)gGfx.bgImage + 0x80000000);
-    Gfx_SetRenderMode(1, 3);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_NOOP, GFX_COMBINER_DECALRGB);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gSPObjLoadTxtr(gGfx.disp->gfxHead++, &gGfx.bgTlut);
@@ -133,21 +133,21 @@ void Title_Exit(void) {
 s32 Title_Update(void) {
     s16 i;
 
-    if (gController.presentAtBoot && gMenuState.phase == 0 && !(gController.pressedAll & 0x9C00)) {
-        gMenuState.idleTimer -= 2;
+    if (gController.presentAtBoot && gMenuState.phase == 0 && !(gController.pressedAll & (CONT_A | CONT_START | CONT_UP | CONT_DOWN))) {
+        gMenuState.idleTimer -= TIME_STEP;
         if (gMenuState.idleTimer < 0) {
             gMenuState.phase = 2;
         }
     }
     if (gMenuState.phase == 0) {
-        if (gController.pressedAll & 0x800) {
+        if (gController.pressedAll & CONT_UP) {
             gMenuState.cursor--;
         }
-        if (gController.pressedAll & 0x400) {
+        if (gController.pressedAll & CONT_DOWN) {
             gMenuState.cursor++;
         }
-        if (gController.pressedAll & 0xC00) {
-            Sound_Play(0xD4);
+        if (gController.pressedAll & (CONT_UP | CONT_DOWN)) {
+            Sound_Play(SFX_TITLE_CURSOR);
         }
         if (gMenuState.cursor < gMenuState.itemStart) {
             gMenuState.cursor = gMenuState.itemEnd - 1;
@@ -158,9 +158,9 @@ s32 Title_Update(void) {
     }
     switch (gMenuState.phase) {
         case 0:
-            if (gController.presentAtBoot && (gController.pressedAll & 0x9000)) {
+            if (gController.presentAtBoot && (gController.pressedAll & (CONT_A | CONT_START))) {
                 gMenuState.phase++;
-                Sound_Play(0xD5);
+                Sound_Play(SFX_TITLE_SELECT);
             }
             break;
         case 1:
@@ -178,33 +178,33 @@ s32 Title_Update(void) {
                 gMenuState.alpha = 0;
                 Title_Exit();
                 if (gMenuState.demoToggle ^= 1) {
-                    return 1;
+                    return GAME_MODE_LOGOS_INIT;
                 }
                 Stage_ResetRun();
                 gPlayer.ship = gStage.demoShip;
-                gStage.demoShip = (gStage.demoShip + 1) % 3;
+                gStage.demoShip = (gStage.demoShip + 1) % SHIP_COUNT;
                 gStage.demoStart = 1;
                 for (i = 0; i < 27; i++) {
-                    gStage.stage = Rand_Int(0, 6) + 3;
+                    gStage.stage = Rand_Int(RAND_GEN_SYSTEM, 6) + STAGE_MISSION_1;
                     if (i != 0 && gMenuState.lastDemoStage != gStage.stage) {
                         gMenuState.lastDemoStage = gStage.stage;
                         break;
                     }
                 }
                 Player_Init();
-                return 0x1B;
+                return GAME_MODE_STAGE_INIT;
             }
             break;
     }
     Title_Draw();
-    return 6;
+    return GAME_MODE_TITLE;
 }
 
 void NoController_Init(void) {
     Sched_SetClientEnabled(&gGameSchedClient, 0);
     Gfx_SetMotionBlur(0, 0, 0, 0);
     Gfx_SetFlash(0);
-    Fade_Start(1, 0x10, 0, 0, 0);
+    Fade_Start(FADE_IN, 0x10, 0, 0, 0);
     gGfx.bgImage = File_LoadCompressed(D_71A790, D_722FF0);
     gGfx.bg.b.imageW = 320 << 2;
     gGfx.bg.b.imageH = 240 << 2;
@@ -230,7 +230,7 @@ void NoController_Init(void) {
     gGfx.bgTlut.tlut.flag = 0x01012C10;
     gGfx.bgTlut.tlut.mask = -1;
     Kanji_LoadFont();
-    Sound_Play(3);
+    Sound_Play(SFX_NO_CONTROLLER);
     Sched_SetClientEnabled(&gGameSchedClient, 1);
 }
 
@@ -243,14 +243,14 @@ void NoController_Free(void) {
 s32 NoController_Update(void) {
     s16 red;
 
-    Gfx_BeginTask(1);
+    Gfx_BeginTask(GFX_UCODE_S2DEX);
     Gfx_ClearDepth();
-    Gfx_SetClearColor(0x10001);
+    Gfx_SetClearColor(CLEAR_COLOR_BLACK);
     Gfx_SetColorImage(0);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_COPY);
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32)gGfx.bgImage + 0x80000000);
-    Gfx_SetRenderMode(1, 3);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_NOOP, GFX_COMBINER_DECALRGB);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gSPObjLoadTxtr(gGfx.disp->gfxHead++, &gGfx.bgTlut);
@@ -265,19 +265,19 @@ s32 NoController_Update(void) {
     red += 0x7F;
     Gfx_SetPrimColor(red, 0, 0, 0x80);
     gDPPipeSync(gGfx.disp->gfxHead++);
-    Gfx_SetRenderMode(3, 2);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
     gDPFillRectangle(gGfx.disp->gfxHead++, 56, 180, 264, 204);
     gDPPipeSync(gGfx.disp->gfxHead++);
     Kanji_SetupDraw();
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     Kanji_DrawString((gGfx.screenWidth >> 1) - ((Text_GetWidth(gNoControllerText) * gTextMetrics.kanjiHalf) >> 1), 0xBA, gNoControllerText);
-    return 8;
+    return GAME_MODE_NO_CONTROLLER;
 }
 
 void MissionSelect_Init(void) {
     Stage_ResetRun();
     gMenuState.phase = 0;
-    Fade_Start(1, 0x10, 0, 0, 0);
+    Fade_Start(FADE_IN, 0x10, 0, 0, 0);
     gGfx.bgImage = File_LoadCompressed(D_7888B0, D_78DD70);
     gGfx.bg.b.imageW = 320 << 2;
     gGfx.bg.b.imageH = 240 << 2;
@@ -312,13 +312,13 @@ void MissionSelect_Free(void) {
 void MissionSelect_Draw(void) {
     s16 i;
 
-    Gfx_BeginTask(1);
+    Gfx_BeginTask(GFX_UCODE_S2DEX);
     Gfx_ClearDepth();
     Gfx_SetColorImage(0);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_COPY);
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32)gGfx.bgImage + 0x80000000);
-    Gfx_SetRenderMode(1, 3);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_NOOP, GFX_COMBINER_DECALRGB);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gSPObjLoadTxtr(gGfx.disp->gfxHead++, &gGfx.bgTlut);
@@ -343,19 +343,19 @@ void MissionSelect_Draw(void) {
 s32 MissionSelect_Update(void) {
     switch (gMenuState.phase) {
         case 0:
-            if (!(gGfx.fadeMode & 0xB)) {
+            if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
                 gMenuState.phase++;
             }
             break;
         case 1:
-            if (gController.pressedAll & 0x800) {
+            if (gController.pressedAll & CONT_UP) {
                 gMenuState.missionCursor--;
             }
-            if (gController.pressedAll & 0x400) {
+            if (gController.pressedAll & CONT_DOWN) {
                 gMenuState.missionCursor++;
             }
-            if (gController.pressedAll & 0xC00) {
-                Sound_Play(0xDC);
+            if (gController.pressedAll & (CONT_UP | CONT_DOWN)) {
+                Sound_Play(SFX_MENU_CURSOR);
             }
             if (gMenuState.missionCursor < 0) {
                 gMenuState.missionCursor = 5;
@@ -363,22 +363,22 @@ s32 MissionSelect_Update(void) {
             if (gMenuState.missionCursor >= 6) {
                 gMenuState.missionCursor = 0;
             }
-            if (gController.pressedAll & 0x9000) {
+            if (gController.pressedAll & (CONT_A | CONT_START)) {
                 gMenuState.phase++;
-                Sound_Play(0xD9);
-                Fade_Start(2, 8, 0, 0, 0);
-                gStage.stage = gMenuState.missionCursor + 3;
+                Sound_Play(SFX_MENU_CONFIRM);
+                Fade_Start(FADE_OUT, 8, 0, 0, 0);
+                gStage.stage = gMenuState.missionCursor + STAGE_MISSION_1;
                 gStage.continueLevel = 2;
             }
             break;
         case 2:
-            if (!(gGfx.fadeMode & 0xB)) {
+            if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
                 MissionSelect_Free();
                 Game_ClearFrame();
-                return 0x19;
+                return GAME_MODE_SHIP_SELECT_INIT;
             }
             break;
     }
     MissionSelect_Draw();
-    return 0x16;
+    return GAME_MODE_MISSION_SELECT;
 }

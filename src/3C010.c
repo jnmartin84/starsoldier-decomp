@@ -4,7 +4,7 @@ void CourseTween_UpdateHeadingZ(CourseTween *tween);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /* The handlers src/3B280.c calls for each course object kind. */
-void (*gCourseTweenHandlers[18])(CourseTween *) = {
+void (*gCourseTweenHandlers[COURSE_TWEEN_COUNT + 1])(CourseTween *) = {
     CourseTween_UpdateSpeed,
     CourseTween_UpdateScroll,
     CourseTween_UpdateHeadingX,
@@ -36,9 +36,9 @@ void CourseTween_UpdateSpeed(CourseTween *tween) {
     times[2] = tween->duration;
     times[3] = tween->duration + 1.0f;
     gCourse.obj.speed = Spline_Interpolate(vals, times, tween->time);
-    tween->time += 2.0f;
+    tween->time += TIME_STEP;
     if (tween->duration < tween->time) {
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -59,10 +59,10 @@ void CourseTween_UpdateScroll(CourseTween *tween) {
     gCourse.obj.pos.z += v.z;
     gCourse.distance += gCourse.obj.speed * 2;
     gCourse.totalDistance += ABS(gCourse.obj.speed) * 2;
-    if (tween->duration != -1.0f) {
-        tween->duration -= 2;
+    if (tween->duration != COURSE_TWEEN_FOREVER) {
+        tween->duration -= TIME_STEP;
         if (tween->duration <= 0.0f) {
-            tween->duration = -2.0f;
+            tween->duration = COURSE_TWEEN_FREE;
         }
     }
 }
@@ -78,7 +78,7 @@ void CourseTween_UpdateHeadingX(CourseTween *tween) {
     times[2] = tween->duration;
     times[3] = tween->duration + 1.0f;
     gCourse.obj.heading.x = Spline_Interpolate(vals, times, tween->time);
-    if (gCourse.flags & 1) {
+    if (gCourse.flags & COURSE_FLAG_HEADING_TURNS_ROTATION) {
         vals[0] = vals[1] = tween->startValue2;
         vals[2] = vals[3] = tween->endValue;
         times[0] = -1.0f;
@@ -91,9 +91,9 @@ void CourseTween_UpdateHeadingX(CourseTween *tween) {
             gCourse.tilt = ((gCourse.tilt < 0) ? -1 : 1) * 90.0f - gCourse.tilt;
         }
     }
-    tween->time += 2.0f;
+    tween->time += TIME_STEP;
     if (tween->duration < tween->time) {
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -109,9 +109,9 @@ void CourseTween_UpdateRotationY(CourseTween *tween) {
     times[3] = tween->duration + 1.0f;
     gCourse.obj.rot.y = Spline_Interpolate(vals, times, tween->time);
     gCourse.rotYBase = gCourse.obj.rot.y;
-    tween->time += 2.0f;
+    tween->time += TIME_STEP;
     if (tween->duration < tween->time) {
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -131,7 +131,7 @@ void CourseTween_UpdateHeadingZ(CourseTween *tween) {
     times[2] = tween->duration;
     times[3] = tween->duration + 1.0f;
     gCourse.obj.heading.z = Spline_Interpolate(vals, times, tween->time);
-    if (gCourse.flags & 2) {
+    if (gCourse.flags & COURSE_FLAG_BANK) {
         vals[0] = vals[1] = 0.0f;
         vals[3] = vals[4] = 0.0f;
         vals[2] = tween->bank;
@@ -166,9 +166,9 @@ void CourseTween_UpdateHeadingZ(CourseTween *tween) {
         times[3] = tween->duration + 1.0f;
         gCourse.obj.rot.z = Spline_Interpolate(vals, times, tween->time);
     }
-    tween->time += 2.0f;
+    tween->time += TIME_STEP;
     if (tween->duration < tween->time) {
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -183,9 +183,9 @@ void CourseTween_UpdatePosX(CourseTween *tween) {
     times[2] = tween->duration;
     times[3] = tween->duration + 1.0f;
     gCourse.obj.pos.x = Spline_Interpolate(vals, times, tween->time);
-    tween->time += 2.0f;
+    tween->time += TIME_STEP;
     if (tween->duration < tween->time) {
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -200,9 +200,9 @@ void CourseTween_UpdatePosY(CourseTween *tween) {
     times[2] = tween->duration;
     times[3] = tween->duration + 1.0f;
     gCourse.obj.pos.y = Spline_Interpolate(vals, times, tween->time);
-    tween->time += 2.0f;
+    tween->time += TIME_STEP;
     if (tween->duration < tween->time) {
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -217,9 +217,9 @@ void CourseTween_UpdatePosZ(CourseTween *tween) {
     times[2] = tween->duration;
     times[3] = tween->duration + 1.0f;
     gCourse.obj.pos.z = Spline_Interpolate(vals, times, tween->time);
-    tween->time += 2.0f;
+    tween->time += TIME_STEP;
     if (tween->duration < tween->time) {
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -236,7 +236,7 @@ void CourseTween_UpdateCameraPosX(CourseTween *tween) {
     gGfx.position.x = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
         gGfx.position.x = tween->to;
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -253,7 +253,7 @@ void CourseTween_UpdateCameraPosY(CourseTween *tween) {
     gGfx.position.y = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
         gGfx.position.y = tween->to;
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -270,7 +270,7 @@ void CourseTween_UpdateCameraPosZ(CourseTween *tween) {
     gGfx.position.z = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
         gGfx.position.z = tween->to;
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -287,7 +287,7 @@ void CourseTween_UpdateCameraAngleX(CourseTween *tween) {
     gGfx.rotation.x = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
         gGfx.rotation.x = tween->to;
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -304,7 +304,7 @@ void CourseTween_UpdateCameraAngleY(CourseTween *tween) {
     gGfx.rotation.y = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
         gGfx.rotation.y = tween->to;
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -321,7 +321,7 @@ void CourseTween_UpdateCameraAngleZ(CourseTween *tween) {
     gGfx.rotation.z = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
         gGfx.rotation.z = tween->to;
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -338,7 +338,7 @@ void CourseTween_UpdatePosXByDistance(CourseTween *tween) {
     gCourse.obj.pos.x = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
         gCourse.obj.pos.x = tween->to;
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -355,7 +355,7 @@ void CourseTween_UpdatePosZByDistance(CourseTween *tween) {
     gCourse.obj.pos.z = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
         gCourse.obj.pos.z = tween->to;
-        tween->duration = -2.0f;
+        tween->duration = COURSE_TWEEN_FREE;
     }
 }
 
@@ -366,9 +366,9 @@ void CourseTween_UpdateTurnAtX(CourseTween *tween) {
         }
     } else {
         CourseTween_UpdateHeadingZ(tween);
-        if (tween->duration == -2.0f) {
-            gCourse.tweens[5].startValue = gCourse.obj.pos.x;
-            gCourse.tweens[5].duration = tween->endDistance;
+        if (tween->duration == COURSE_TWEEN_FREE) {
+            gCourse.tweens[COURSE_TWEEN_POS_X].startValue = gCourse.obj.pos.x;
+            gCourse.tweens[COURSE_TWEEN_POS_X].duration = tween->endDistance;
         }
     }
 }

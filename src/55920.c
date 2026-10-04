@@ -111,20 +111,20 @@ void Game_InitDefaults(void) {
     gGame.caravanPlays = 0;
     gGame.caravanRestarts = 0;
     gGame.paused = 0;
-    gMenuState.returnMode = 5;
+    gMenuState.returnMode = GAME_MODE_TITLE_INIT;
     gMenuState.lastDemoStage = -1;
-    gMenuState.cursor = 2;
+    gMenuState.cursor = TITLE_ITEM_NORMAL_MODE;
     gMenuState.missionCursor = 0;
     gMenuState.demoToggle = 1;
-    gStage.demoShip = 0;
+    gStage.demoShip = SHIP_VENIDIUM;
     gStage.continueLevel = 0;
-    gPlayer.shipCursor = 0;
+    gPlayer.shipCursor = SHIP_VENIDIUM;
 }
 
 s32 Game_RecordClear(u8 level) {
     if (gGame.clearRank < level) {
         gGame.clearRank = level;
-        PadMgr_Request(1);
+        PadMgr_Request(PAD_REQUEST_SAVE_WRITE);
         return 1;
     }
     return 0;
@@ -133,15 +133,15 @@ s32 Game_RecordClear(u8 level) {
 
 
 void Game_Rumble(s8 duration) {
-    if ((gStage.stage != 0) && !(gStage.flags & 0x800)) {
+    if ((gStage.stage != STAGE_OPENING) && !(gStage.flags & STAGE_FLAG_DEMO)) {
         Rumble_Request(duration);
     }
 }
 
 
 void Game_ClearFrame(void) {
-    Gfx_SetClearColor(0x10001);
-    Gfx_BeginTask(0);
+    Gfx_SetClearColor(CLEAR_COLOR_BLACK);
+    Gfx_BeginTask(GFX_UCODE_F3DLX);
     Gfx_ClearDepth();
     Gfx_SetColorImage(1);
 }
@@ -149,152 +149,152 @@ void Game_ClearFrame(void) {
 void Game_UpdateMode(void) {
     gGame.prevMode = gGame.mode;
     switch (gGame.mode) {
-        case 0:
+        case GAME_MODE_BOOT:
             Game_ClearFrame();
-            if (!(gController.requests & 3)) {
-                gGame.mode = 1;
+            if (!(gController.requests & (PAD_REQUEST_SAVE_WRITE | PAD_REQUEST_SAVE_READ))) {
+                gGame.mode = GAME_MODE_LOGOS_INIT;
             }
             break;
-        case 1:
+        case GAME_MODE_LOGOS_INIT:
             Game_ClearFrame();
             Logos_Init();
-            gGame.mode = 2;
+            gGame.mode = GAME_MODE_LOGOS;
             break;
-        case 2:
+        case GAME_MODE_LOGOS:
             gGame.mode = Logos_Update();
             break;
-        case 3:
+        case GAME_MODE_OPENING_INIT:
             Game_ClearFrame();
             Opening_Init();
-            gGame.mode = 4;
+            gGame.mode = GAME_MODE_OPENING;
             break;
-        case 4:
+        case GAME_MODE_OPENING:
             gGame.mode = Opening_Update();
             break;
-        case 5:
+        case GAME_MODE_TITLE_INIT:
             Title_Init();
-            gGame.mode = 6;
+            gGame.mode = GAME_MODE_TITLE;
             break;
-        case 6:
+        case GAME_MODE_TITLE:
             gGame.mode = Title_Update();
             break;
-        case 7:
+        case GAME_MODE_NO_CONTROLLER_INIT:
             Game_ClearFrame();
             NoController_Init();
-            gGame.mode = 8;
+            gGame.mode = GAME_MODE_NO_CONTROLLER;
             break;
-        case 8:
+        case GAME_MODE_NO_CONTROLLER:
             gGame.mode = NoController_Update();
             break;
-        case 9:
+        case GAME_MODE_OPTIONS_INIT:
             Game_ClearFrame();
             Options_Init();
-            gGame.mode = 10;
+            gGame.mode = GAME_MODE_OPTIONS;
             break;
-        case 10:
+        case GAME_MODE_OPTIONS:
             gGame.mode = Options_Update();
             break;
-        case 11:
+        case GAME_MODE_CREDITS_INIT:
             Credits_Init();
-            gGame.mode = 12;
+            gGame.mode = GAME_MODE_CREDITS;
             break;
-        case 12:
+        case GAME_MODE_CREDITS:
             gGame.mode = Credits_Update();
             break;
-        case 13:
+        case GAME_MODE_STAFF_ROLL_INIT:
             Game_ClearFrame();
             StaffRoll_Init();
-            gGame.mode = 14;
+            gGame.mode = GAME_MODE_STAFF_ROLL;
             break;
-        case 14:
+        case GAME_MODE_STAFF_ROLL:
             gGame.mode = StaffRoll_Update();
             break;
-        case 15:
+        case GAME_MODE_HARD_END_IMAGE_INIT:
             Game_ClearFrame();
             HardEndImage_Init();
-            gGame.mode = 16;
+            gGame.mode = GAME_MODE_HARD_END_IMAGE;
             break;
-        case 16:
+        case GAME_MODE_HARD_END_IMAGE:
             gGame.mode = HardEndImage_Update();
             break;
-        case 17:
-        case 18:
-        case 19:
+        case GAME_MODE_HINTS_INIT_THEN_LOGOS:
+        case GAME_MODE_HINTS_INIT_THEN_TITLE:
+        case GAME_MODE_HINTS_INIT_THEN_SHIP_SELECT:
             Game_ClearFrame();
             HintScreen_Init();
-            gGame.mode = 20;
+            gGame.mode = GAME_MODE_HINTS;
             break;
-        case 20:
+        case GAME_MODE_HINTS:
             gGame.mode = HintScreen_Update();
             break;
-        case 21:
+        case GAME_MODE_MISSION_SELECT_INIT:
             Game_ClearFrame();
             MissionSelect_Init();
-            gGame.mode = 22;
+            gGame.mode = GAME_MODE_MISSION_SELECT;
             break;
-        case 22:
+        case GAME_MODE_MISSION_SELECT:
             gGame.mode = MissionSelect_Update();
             break;
-        case 23:
+        case GAME_MODE_MODEL_VIEWER_INIT:
             Game_ClearFrame();
             ModelViewer_Init();
-            gGame.mode = 24;
+            gGame.mode = GAME_MODE_MODEL_VIEWER;
             break;
-        case 24:
+        case GAME_MODE_MODEL_VIEWER:
             gGame.mode = ModelViewer_Update();
             break;
-        case 25:
+        case GAME_MODE_SHIP_SELECT_INIT:
             Game_ClearFrame();
             ShipSelect_Init();
-            gGame.mode = 26;
+            gGame.mode = GAME_MODE_SHIP_SELECT;
             break;
-        case 26:
+        case GAME_MODE_SHIP_SELECT:
             gGame.mode = ShipSelect_Update();
             break;
-        case 27:
+        case GAME_MODE_STAGE_INIT:
             Game_ClearFrame();
             Stage_Init();
-            gGame.mode = 28;
+            gGame.mode = GAME_MODE_STAGE;
             break;
-        case 28:
+        case GAME_MODE_STAGE:
             gGame.mode = Stage_Update();
             break;
-        case 29:
+        case GAME_MODE_CONTINUE_INIT:
             Game_ClearFrame();
             Continue_Init();
-            gGame.mode = 30;
+            gGame.mode = GAME_MODE_CONTINUE;
             break;
-        case 30:
+        case GAME_MODE_CONTINUE:
             gGame.mode = Continue_Update();
             break;
-        case 31:
+        case GAME_MODE_RESULTS_INIT:
             Game_ClearFrame();
             Results_Init();
-            gGame.mode = 32;
+            gGame.mode = GAME_MODE_RESULTS;
             break;
-        case 32:
+        case GAME_MODE_RESULTS:
             gGame.mode = Results_Update();
             break;
-        case 33:
+        case GAME_MODE_DEBUG_STAGE_SELECT_INIT:
             Game_ClearFrame();
             DebugStageSelect_Init();
-            gGame.mode = 34;
+            gGame.mode = GAME_MODE_DEBUG_STAGE_SELECT;
             break;
-        case 34:
+        case GAME_MODE_DEBUG_STAGE_SELECT:
             gGame.mode = DebugStageSelect_Update();
             break;
-        case 35:
+        case GAME_MODE_DEBUG_OBJECT_SELECT_INIT:
             Game_ClearFrame();
             DebugObjectSelect_Init();
-            gGame.mode = 36;
+            gGame.mode = GAME_MODE_DEBUG_OBJECT_SELECT;
             break;
-        case 36:
+        case GAME_MODE_DEBUG_OBJECT_SELECT:
             gGame.mode = DebugObjectSelect_Update();
             break;
-        case 37:
+        case GAME_MODE_TRANSITION:
             Game_ClearFrame();
             gGame.transitionTimer--;
-            if (gGame.transitionTimer < 0 && !(gController.requests & 1)) {
+            if (gGame.transitionTimer < 0 && !(gController.requests & PAD_REQUEST_SAVE_WRITE)) {
                 osSetTime(0);
                 gGame.prevMode = gGame.mode = gGame.pendingMode;
             }
@@ -302,25 +302,25 @@ void Game_UpdateMode(void) {
     }
     if (gGame.prevMode != gGame.mode) {
         switch (gGame.mode) {
-            case 1:
-            case 3:
-            case 5:
-            case 9:
-            case 11:
-            case 13:
-            case 15:
-            case 17:
-            case 18:
-            case 19:
-            case 21:
-            case 23:
-            case 25:
-            case 27:
-            case 29:
-            case 31:
+            case GAME_MODE_LOGOS_INIT:
+            case GAME_MODE_OPENING_INIT:
+            case GAME_MODE_TITLE_INIT:
+            case GAME_MODE_OPTIONS_INIT:
+            case GAME_MODE_CREDITS_INIT:
+            case GAME_MODE_STAFF_ROLL_INIT:
+            case GAME_MODE_HARD_END_IMAGE_INIT:
+            case GAME_MODE_HINTS_INIT_THEN_LOGOS:
+            case GAME_MODE_HINTS_INIT_THEN_TITLE:
+            case GAME_MODE_HINTS_INIT_THEN_SHIP_SELECT:
+            case GAME_MODE_MISSION_SELECT_INIT:
+            case GAME_MODE_MODEL_VIEWER_INIT:
+            case GAME_MODE_SHIP_SELECT_INIT:
+            case GAME_MODE_STAGE_INIT:
+            case GAME_MODE_CONTINUE_INIT:
+            case GAME_MODE_RESULTS_INIT:
                 gGame.pendingMode = gGame.mode;
                 gGame.transitionTimer = 4;
-                gGame.mode = 37;
+                gGame.mode = GAME_MODE_TRANSITION;
                 Sound_StopAll();
                 break;
         }
@@ -334,22 +334,22 @@ void Game_ThreadMain(void *arg) {
     Sys_DisableFpuExceptions();
     Scores_SetDefaults();
     Game_InitDefaults();
-    PadMgr_Request(2);
+    PadMgr_Request(PAD_REQUEST_SAVE_READ);
     gGame.frameCount = 0;
     gGame.unk17 = 0;
     gGame.firstBoot = 1;
     Heap_Init();
     File_ClearCache();
     Mem_ClearDeferredFrees();
-    Rand_Seed(0, 0x1105);
+    Rand_Seed(RAND_GEN_SYSTEM, RAND_SEED);
     if (osResetType != 0) {
         sNmiBuffer = (u8 *)osAppNMIBuffer;
         (*sNmiBuffer)++;
         for (i = 0; i < *sNmiBuffer; i++) {
-            Rand_Int(0, 1);
+            Rand_Int(RAND_GEN_SYSTEM, 1);
         }
     }
-    gGame.mode = 0;
+    gGame.mode = GAME_MODE_BOOT;
     Sched_AddClient(&gGameSchedClient, 1, 0);
     while (1) {
         osRecvMesg(&gGameSchedClient.queue, &msg, OS_MESG_BLOCK);
@@ -360,7 +360,7 @@ void Game_ThreadMain(void *arg) {
         if (gScheduler.faulted) {
             continue;
         }
-        Rand_Int(0, 1);
+        Rand_Int(RAND_GEN_SYSTEM, 1);
         switch ((s32)msg) {
             case 0:
                 Sound_UpdateCooldowns();
@@ -423,8 +423,8 @@ void Crash_Draw(OSThread *thread) {
     __OSThreadContext *ctx = &thread->context;
 
     if (Gfx_BeginFrame(gGame.frameCount)) {
-        Gfx_SetClearColor(0x10001);
-        Gfx_BeginTask(0);
+        Gfx_SetClearColor(CLEAR_COLOR_BLACK);
+        Gfx_BeginTask(GFX_UCODE_F3DLX);
         Gfx_ClearDepth();
         Gfx_SetColorImage(1);
         Text_SetupSmallFont();

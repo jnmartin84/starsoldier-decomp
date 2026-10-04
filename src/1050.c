@@ -62,7 +62,7 @@ void CutsceneShip_Start(s16 index) {
     CutsceneShipScript *desc;
     s16 i;
 
-    gStage.flags |= 0x8000;
+    gStage.flags |= STAGE_FLAG_HIDE_CUTSCENE_SHIP;
     if (index < 0) {
         CutsceneShip_Stop();
         return;
@@ -73,7 +73,7 @@ void CutsceneShip_Start(s16 index) {
     for (i = 0; i < 2; i++) {
         Obj_Reset(&gCutsceneShip.objects[i]);
         gCutsceneShip.objects[i].file = gCutsceneShip.file;
-        gCutsceneShip.objects[i].flags |= 0x80000000;
+        gCutsceneShip.objects[i].flags |= OBJ_FLAG_LIVE;
         Script_Start(&gCutsceneShip.objects[i].script, desc->script[i], (s32) gCutsceneShip.file);
     }
 }
@@ -93,10 +93,10 @@ void CutsceneShip_Init(void) {
 
     gCutsceneShip.anims[0].model = Model_LoadCompressed(0x10143D4, D_7D4480, D_7DEDD0);
     gCutsceneShip.anims[0].rootPart = -1;
-    gCutsceneShip.anims[0].anim = -1;
+    gCutsceneShip.anims[0].anim = ANIM_NONE;
     gCutsceneShip.anims[1].model = Model_LoadCompressed(0x100CEA0, D_7D4480, D_7DEDD0);
     gCutsceneShip.anims[1].rootPart = -1;
-    gCutsceneShip.anims[1].anim = -1;
+    gCutsceneShip.anims[1].anim = ANIM_NONE;
     for (i = 0; i < 2; i++) {
         gCutsceneShip.objects[i].flags = 0;
         gCutsceneShip.objects[i].thrusters = NULL;
@@ -116,15 +116,15 @@ void CutsceneShip_Draw(void) {
     if (gCutsceneShip.index == -1) {
         return;
     }
-    if (gCutsceneShip.objects[0].script.cmd == 0) {
+    if (gCutsceneShip.objects[0].script.cmd == SCRIPT_CMD_HALT) {
         return;
     }
-    if (gStage.flags & 0x8000) {
+    if (gStage.flags & STAGE_FLAG_HIDE_CUTSCENE_SHIP) {
         return;
     }
     Math_MtxFMul(gCutsceneShip.mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0xFFFFFF00);
-    if (gPlayer.flags & 0x200) {
+    if (gPlayer.flags & PLAYER_FLAG_CUTSCENE_SHIP_ALT) {
         AnimPlayer_Draw(&gCutsceneShip.anims[1]);
     } else {
         AnimPlayer_Draw(&gCutsceneShip.anims[0]);
@@ -146,15 +146,15 @@ s32 CutsceneShip_Update(void) {
         obj = &gCutsceneShip.objects[i];
         Script_Run(obj);
         Obj_UpdateMotion(obj);
-        if (gCutsceneShip.objects[i].script.cmd == 0) {
+        if (gCutsceneShip.objects[i].script.cmd == SCRIPT_CMD_HALT) {
             done++;
-        } else if ((gStage.flags2 & 0x200) && (gStage.flags2 & 0x10)) {
+        } else if ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && (gStage.flags2 & STAGE_EVENT_SKIPPING)) {
             Entity_FadeOwned(obj, -1);
             done++;
         }
         gCutsceneShip.objects[i].worldPos = gCutsceneShip.objects[i].pos;
         if (i == 1) {
-            if (gStage.flags & 0x20) {
+            if (gStage.flags & STAGE_FLAG_PLAYER_FOLLOWS_SHIP) {
                 target = gCutsceneShip.objects[0].pos;
                 delta.x = target.x - obj->pos.x;
                 delta.y = target.y - obj->pos.y;
@@ -179,7 +179,7 @@ s32 CutsceneShip_Update(void) {
             gPlayer.pos = obj->pos;
         }
     }
-    if (gPlayer.flags & 0x400) {
+    if (gPlayer.flags & PLAYER_FLAG_CUTSCENE_SHIP_FOLLOWS) {
         gCutsceneShip.objects[0].pos = gCutsceneShip.objects[1].pos;
         gCutsceneShip.objects[0].rot = gCutsceneShip.objects[1].rot;
     }
@@ -187,15 +187,15 @@ s32 CutsceneShip_Update(void) {
         CutsceneShip_Stop();
         return 0;
     }
-    if (gCutsceneShip.objects[0].script.cmd != 0) {
+    if (gCutsceneShip.objects[0].script.cmd != SCRIPT_CMD_HALT) {
         CutsceneShip_UpdateMatrix();
-        if (gPlayer.flags & 0x200) {
+        if (gPlayer.flags & PLAYER_FLAG_CUTSCENE_SHIP_ALT) {
             AnimPlayer_Update(&gCutsceneShip.anims[1]);
         } else {
             AnimPlayer_Update(&gCutsceneShip.anims[0]);
         }
         obj = &gCutsceneShip.objects[0];
-        if (gCutsceneShip.objects[0].flags & 0x100) {
+        if (gCutsceneShip.objects[0].flags & OBJ_FLAG_THRUSTERS) {
             for (i = 0; i < obj->thrusterCount; i++) {
                 Effect_AddThruster((Thruster *) ((u8 *) obj->thrusters + i * 0x1C), gCutsceneShip.mtx);
             }

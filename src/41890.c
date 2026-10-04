@@ -26,14 +26,19 @@ void Player_StartEntry(void);
 void Player_StartStage(void);
 void Player_FreeModel(void);
 
-ShipModel sShipModels[3] = { { 0x010039A0, -1, { 0 } }, { 0x01007540, -1, { 0 } }, { 0x0100BA6C, -1, { 0 } } };
+ShipModel sShipModels[SHIP_COUNT] = { { 0x010039A0, -1, { 0 } }, { 0x01007540, -1, { 0 } }, { 0x0100BA6C, -1, { 0 } } };
 /* Two camera paths (position, time; -1 starts, -2 ends) for Spline_EvalVec3Keys, and a point. */
 f32 sPlayerRespawnPath[5][4] = { { 30.0f, -200.0f, 300.0f, -1.0f }, { 30.0f, -200.0f, 300.0f, 0.0f }, { -50.0f, -100.0f, 300.0f, 30.0f }, { 0.0f, -100.0f, 200.0f, 60.0f }, { 0.0f, -100.0f, 200.0f, -2.0f } };
 f32 sPlayerEntryPath[4][4] = { { 0.0f, -150.0f, 250.0f, -1.0f }, { 0.0f, -150.0f, 250.0f, 0.0f }, { 0.0f, -100.0f, 200.0f, 16.0f }, { 0.0f, -100.0f, 200.0f, -2.0f } };
 Vec3 D_8007C488 = { 0.0f, -100.0f, 200.0f };
-s32 sExtendScores[3] = { 3000000, 6000000, 9000000 };
-ShipStats gShipStats[3] = { { 5.5f, 4.0f }, { 7.0f, 4.5f }, { 4.0f, 3.0f } };
-SpeedLevel gSpeedLevels[4] = { { "MID", 1.0f, 427 }, { "HIGH", 1.2f, 427 }, { "MID", 1.0f, 428 }, { "LOW", 0.8f, 428 } };
+s32 sExtendScores[DIFFICULTY_COUNT] = { 3000000, 6000000, 9000000 };
+ShipStats gShipStats[SHIP_COUNT] = { { 5.5f, 4.0f }, { 7.0f, 4.5f }, { 4.0f, 3.0f } };
+SpeedLevel gSpeedLevels[SPEED_LEVEL_COUNT] = {
+    { "MID", 1.0f, SFX_SPEED_UP },
+    { "HIGH", 1.2f, SFX_SPEED_UP },
+    { "MID", 1.0f, SFX_SPEED_DOWN },
+    { "LOW", 0.8f, SFX_SPEED_DOWN },
+};
 Emitter sPlayerSmokePoints[5] = {
     { { 20.0f, 20.0f, -10.0f }, -40.0f, 0.0f, 0.0f, 4.0f, 10.0f, -1, 0 },
     { { 20.0f, -20.0f, -10.0f }, -40.0f, 0.0f, 0.0f, 4.0f, 10.0f, -1, 0 },
@@ -46,7 +51,7 @@ Player gPlayer;
 void Player_LoadShipModels(void) {
     s16 i;
 
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < SHIP_COUNT; i++) {
         gPlayer.shipModels[i].model = Model_LoadCompressed(sShipModels[i].modelOffset, &D_7D4480, &D_7DEDD0);
         gPlayer.shipModels[i].anim = 0;
         gPlayer.shipModels[i].frame = 0.0f;
@@ -54,14 +59,14 @@ void Player_LoadShipModels(void) {
         gPlayer.shipModels[i].speed = 0.0f;
         gPlayer.shipModels[i].rootPart = sShipModels[i].rootPart;
         AnimPlayer_Update(&gPlayer.shipModels[i].model);
-        gPlayer.shipModels[i].anim = -1;
+        gPlayer.shipModels[i].anim = ANIM_NONE;
     }
 }
 
 void Player_FreeShipModels(void) {
     s16 i;
 
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < SHIP_COUNT; i++) {
         Model_Free(gPlayer.shipModels[i].model);
     }
 }
@@ -74,7 +79,7 @@ void Player_ResetAnimation(void) {
     gPlayer.model.endFrame = 0.0f;
     gPlayer.model.speed = 0.0f;
     AnimPlayer_Update(&gPlayer.model);
-    gPlayer.model.anim = -1;
+    gPlayer.model.anim = ANIM_NONE;
 }
 
 void Player_LoadModel(void) {
@@ -106,10 +111,10 @@ void Player_ResetState(void) {
     gPlayer.rumble = 0;
     gPlayer.pos.x = 0.0f;
     gPlayer.pos.y = 0.0f;
-    gPlayer.pos.z = 200.0f;
+    gPlayer.pos.z = PLAY_DEPTH;
     gPlayer.prevPos.x = 0.0f;
     gPlayer.prevPos.y = 0.0f;
-    gPlayer.prevPos.z = 200.0f;
+    gPlayer.prevPos.z = PLAY_DEPTH;
     gPlayer.rot.x = 0.0f;
     gPlayer.rot.y = 0.0f;
     gPlayer.rot.z = 0.0f;
@@ -121,10 +126,10 @@ void Player_ResetState(void) {
     for (i = 0; i < 4; i++) {
         gPlayer.messages[i].timer = -1;
     }
-    if (gOptionsButtons[1].value != 0) {
-        gPlayer.flags |= 0x100000;
+    if (gOptionsButtons[1].value != ROLLING_R_BUTTON) {
+        gPlayer.flags |= PLAYER_FLAG_STICK_ROLL;
     }
-    gPlayer.flags &= ~0x20;
+    gPlayer.flags &= ~PLAYER_FLAG_THRUSTER;
 }
 
 void Player_Init(void) {
@@ -134,8 +139,8 @@ void Player_Init(void) {
     gPlayer.stats = &gShipStats[gPlayer.ship];
     gPlayer.score = 0;
     gPlayer.nextExtend = -1;
-    gPlayer.lives = 2;
-    gPlayer.exArmsStock = 3;
+    gPlayer.lives = START_LIVES;
+    gPlayer.exArmsStock = START_EXARMS;
     gPlayer.powerStep = 0;
     gPlayer.rankPlace = -1;
     Entity_DetachCounters((Obj *)&gPlayer);
@@ -143,19 +148,19 @@ void Player_Init(void) {
         gPlayer.shotCounters[i] = 0;
     }
     gPlayer.exArmsShots = 0;
-    if (gStage.stage < 3) {
-        v = 1;
+    if (gStage.stage < STAGE_MISSION_1) {
+        v = DIFFICULTY_REGULAR;
     } else {
         v = gOptionsDifficulty[0].value;
     }
-    if (v == 0) {
-        gPlayer.power = 3;
+    if (v == DIFFICULTY_BEGINNER) {
+        gPlayer.power = MAX_SHOT_LEVEL;
         gPlayer.powerStep = 2;
-        gPlayer.lives = 9;
-        gPlayer.exArmsStock = 3;
+        gPlayer.lives = MAX_LIVES;
+        gPlayer.exArmsStock = START_EXARMS;
     }
-    if (gStage.stage < 3) {
-        gPlayer.power = 3;
+    if (gStage.stage < STAGE_MISSION_1) {
+        gPlayer.power = MAX_SHOT_LEVEL;
         gPlayer.powerStep = 2;
     }
     Player_ResetState();
@@ -173,34 +178,35 @@ void Player_FinishRun(void) {
 }
 
 void Player_Retire(void) {
-    gPlayer.flags &= 0x400000;
-    gPlayer.flags |= 0x200000;
+    gPlayer.flags &= PLAYER_FLAG_PRESENT;
+    gPlayer.flags |= PLAYER_FLAG_RETIRED;
     Player_FinishRun();
 }
 
 s32 Player_TryFinishStage(void) {
-    if (gPlayer.flags & 0x86) {
+    if (gPlayer.flags & (PLAYER_FLAG_RESPAWNING | PLAYER_FLAG_FALLING | PLAYER_FLAG_EXARMS)) {
         return 0;
     }
     gPlayer.routeFlags = gStage.route;
-    gPlayer.flags &= 0x600000;
+    gPlayer.flags &= (PLAYER_FLAG_RETIRED | PLAYER_FLAG_PRESENT);
     return 1;
 }
 
 
 
 void Player_StopRoll(void) {
-    gPlayer.flags &= ~0x108;
+    gPlayer.flags &= ~(PLAYER_FLAG_ROLLING | PLAYER_FLAG_ROLL_COOLDOWN);
     gPlayer.rollSpeed = 0;
     gPlayer.rollStick = 0.0f;
     gPlayer.rollAngle = 0.0f;
 }
 
 void Player_StartInvincibility(u8 blink) {
-    if (!(gPlayer.flags & 2)) {
-        gPlayer.flags &= ~0x7A;
-        gPlayer.flags |= 1;
-        gPlayer.invincibleTimer = 0x78;
+    if (!(gPlayer.flags & PLAYER_FLAG_RESPAWNING)) {
+        gPlayer.flags &= ~(PLAYER_FLAG_RESPAWNING | PLAYER_FLAG_ROLLING | PLAYER_FLAG_PUSHED |
+                           PLAYER_FLAG_THRUSTER | PLAYER_FLAG_FIRING);
+        gPlayer.flags |= PLAYER_FLAG_INVINCIBLE;
+        gPlayer.invincibleTimer = INVINCIBLE_TIME;
         if (blink) {
             gPlayer.blinkTimer = 0x78;
         }
@@ -209,13 +215,14 @@ void Player_StartInvincibility(u8 blink) {
 }
 
 void Player_LoseLife(void) {
-    gPlayer.flags &= ~0xF8;
-    gPlayer.flags |= 2;
+    gPlayer.flags &= ~(PLAYER_FLAG_ROLLING | PLAYER_FLAG_PUSHED | PLAYER_FLAG_THRUSTER |
+                       PLAYER_FLAG_FIRING | PLAYER_FLAG_EXARMS);
+    gPlayer.flags |= PLAYER_FLAG_RESPAWNING;
     gPlayer.pathTime = 0.0f;
     Player_StopRoll();
     Player_ResetAnimation();
     Player_StartRoll(1.0f);
-    Sound_Play(0x1AF);
+    Sound_Play(SFX_PLAYER_RESPAWN);
     gStage.spawnTimer1 = 0;
     gStage.spawnTimer0 = 0xB4;
     if (gPlayer.power > 0) {
@@ -227,27 +234,32 @@ void Player_LoseLife(void) {
 }
 
 void Player_StartGameOver(void) {
-    gPlayer.flags &= ~0xFF;
-    gPlayer.flags |= 4;
+    gPlayer.flags &= ~(PLAYER_FLAG_INVINCIBLE | PLAYER_FLAG_RESPAWNING | PLAYER_FLAG_FALLING |
+                       PLAYER_FLAG_ROLLING | PLAYER_FLAG_PUSHED | PLAYER_FLAG_THRUSTER |
+                       PLAYER_FLAG_FIRING | PLAYER_FLAG_EXARMS);
+    gPlayer.flags |= PLAYER_FLAG_FALLING;
     gPlayer.invincibleTimer = 0x78;
     gPlayer.blinkTimer = 0x78;
     gPlayer.pathTime = 0.0f;
     Player_StopRoll();
     Player_ResetAnimation();
-    Sound_Play(0x1AA);
+    Sound_Play(SFX_PLAYER_GAME_OVER);
 }
 
 void Player_Hit(u8 byShot) {
-    if (gStage.flags & 0x800) {
+    if (gStage.flags & STAGE_FLAG_DEMO) {
         if (byShot) {
-            gPlayer.flags |= 0x80000;
+            gPlayer.flags |= PLAYER_FLAG_DEMO_SHOT;
         } else {
-            gPlayer.flags |= 0x40000;
+            gPlayer.flags |= PLAYER_FLAG_DEMO_RAMMED;
         }
     }
-    if (!(gStage.flags & 0x836)) {
-        if (!(gPlayer.flags & 0x200087)) {
-            if (gStage.endState == 0) {
+    if (!(gStage.flags & (STAGE_FLAG_CAMERA_POS_PATH | STAGE_FLAG_CAMERA_ROT_PATH |
+                          STAGE_FLAG_PLAYER_ON_PATH | STAGE_FLAG_PLAYER_FOLLOWS_SHIP |
+                          STAGE_FLAG_DEMO))) {
+        if (!(gPlayer.flags & (PLAYER_FLAG_INVINCIBLE | PLAYER_FLAG_RESPAWNING | PLAYER_FLAG_FALLING |
+                               PLAYER_FLAG_EXARMS | PLAYER_FLAG_RETIRED))) {
+            if (gStage.endState == STAGE_END_NONE) {
                 Effect_SpawnExplosion(&gPlayer.pos, &gPlayer.vel, 10.0f, 0.0f, -1);
                 Effect_SpawnFlashRing(&gPlayer.pos, 0xC, 0xE6, 0x91, 0x28);
                 gPlayer.lives--;
@@ -266,14 +278,14 @@ void Player_UpdateMatrix(void) {
     Vec3 rot;
 
     v = gPlayer.rot;
-    if (gPlayer.flags & 8) {
+    if (gPlayer.flags & PLAYER_FLAG_ROLLING) {
         v.y += gPlayer.rollAngle;
     }
     v.x -= gCourse.tilt;
-    if (!(gPlayer.flags & 0x1000)) {
+    if (!(gPlayer.flags & PLAYER_FLAG_IGNORE_COURSE_YAW)) {
         v.y += gCourse.obj.rot.y;
     }
-    if ((gPlayer.flags & 0x80) && gPlayer.exArmsVariant == 0) {
+    if ((gPlayer.flags & PLAYER_FLAG_EXARMS) && gPlayer.exArmsVariant == EXARMS_ATTACK_1) {
         gPlayer.exArmsWobble += 27.0f;
         rot.x = __sinf(gPlayer.exArmsWobble * 1.5f * 0.017453292519943295) * 2.0f;
         rot.y = __sinf(gPlayer.exArmsWobble * 0.017453292519943295) * 2.0f;
@@ -291,18 +303,18 @@ void Player_UpdateMatrix(void) {
 }
 
 void Player_StartRoll(f32 dir) {
-    gPlayer.flags |= 8;
+    gPlayer.flags |= PLAYER_FLAG_ROLLING;
     gPlayer.rollSpeed = -(dir < 0.0f ? -1 : 1) * (gPlayer.stats->rollSpeed * 2);
     gPlayer.rollAngle = -(dir < 0.0f ? -1 : 1) * 45.0f;
-    Sound_Play(0x1AD);
+    Sound_Play(SFX_ROLL);
     Effect_SpawnPlayerAura();
 }
 
 void Player_UpdateRoll(f32 stickX, u16 buttons) {
-    if ((gPlayer.flags & 0x100000) && !(gStage.flags & 0x800)) {
-        if (!(gPlayer.flags & 8)) {
+    if ((gPlayer.flags & PLAYER_FLAG_STICK_ROLL) && !(gStage.flags & STAGE_FLAG_DEMO)) {
+        if (!(gPlayer.flags & PLAYER_FLAG_ROLLING)) {
             if (0.0f == gPlayer.rollStick) {
-                if (((stickX < 0) ? -stickX : stickX) > 42.7f) {
+                if (((stickX < 0) ? -stickX : stickX) > STICK_ROLL_THRESHOLD) {
                     gPlayer.rollStick = stickX;
                     gPlayer.rollSpeed = 0x10;
                 }
@@ -310,7 +322,7 @@ void Player_UpdateRoll(f32 stickX, u16 buttons) {
                 gPlayer.rollSpeed -= 2;
                 if (gPlayer.rollSpeed < 0.0f) {
                     gPlayer.rollStick = 0.0f;
-                } else if (((stickX < 0) ? -stickX : stickX) > 42.7f) {
+                } else if (((stickX < 0) ? -stickX : stickX) > STICK_ROLL_THRESHOLD) {
                     if (((stickX < 0) ? -1 : 1) != ((gPlayer.rollStick < 0) ? -1 : 1)) {
                         Player_StartRoll(gPlayer.rollStick);
                     }
@@ -321,18 +333,18 @@ void Player_UpdateRoll(f32 stickX, u16 buttons) {
                 Player_StopRoll();
             }
         }
-    } else if (gPlayer.flags & 0x100) {
+    } else if (gPlayer.flags & PLAYER_FLAG_ROLL_COOLDOWN) {
         gPlayer.rollSpeed -= 2;
         if (gPlayer.rollSpeed <= 0) {
             Player_StopRoll();
         }
-    } else if (!(gPlayer.flags & 8)) {
-        if (buttons & 0x10) {
+    } else if (!(gPlayer.flags & PLAYER_FLAG_ROLLING)) {
+        if (buttons & CONT_R) {
             Player_StartRoll(-stickX);
         }
     } else if (((gPlayer.rollAngle += gPlayer.rollSpeed) < 0 ? -(gPlayer.rollAngle += gPlayer.rollSpeed) : (gPlayer.rollAngle += gPlayer.rollSpeed)) >= 360.0f) {
         Player_StopRoll();
-        gPlayer.flags |= 0x100;
+        gPlayer.flags |= PLAYER_FLAG_ROLL_COOLDOWN;
         gPlayer.rollSpeed = 0x28;
     }
 }
@@ -357,7 +369,7 @@ void Player_Move(PadInput *input) {
     gPlayer.vel.x = __cosf(ang * 0.017453292519943295) * (speed * mag);
     gPlayer.vel.y = __sinf(ang * 0.017453292519943295) * (speed * mag);
     gPlayer.vel.z = 0.0f;
-    if (gPlayer.flags & 0x10) {
+    if (gPlayer.flags & PLAYER_FLAG_PUSHED) {
         v.x = gPlayer.pos.x - gPlayer.pushFromX;
         v.y = gPlayer.pos.y - gPlayer.pushFromY;
         v.z = 0.0f;
@@ -365,11 +377,11 @@ void Player_Move(PadInput *input) {
             v.y = -1.0f;
         }
         Math_Vec3Normalize(&v);
-        gPlayer.flags &= ~0x10;
+        gPlayer.flags &= ~PLAYER_FLAG_PUSHED;
         gPlayer.vel.x += gPlayer.pushStrength * v.x;
         gPlayer.vel.y += gPlayer.pushStrength * v.y;
     }
-    flag = gStage.flags & 0x100;
+    flag = gStage.flags & STAGE_FLAG_LIMIT_PLAYER_X;
     if (flag) {
         if (((gPlayer.pos.x < 0) ? -gPlayer.pos.x : gPlayer.pos.x) > gStage.playerXLimit) {
             gPlayer.vel.x = 0.0f;
@@ -392,9 +404,9 @@ void Player_Move(PadInput *input) {
 }
 
 void Player_Push(f32 *from, f32 strength) {
-    if (!(gStage.flags & 8)) {
-        if (!(gPlayer.flags & 0xE)) {
-            gPlayer.flags |= 0x10;
+    if (!(gStage.flags & STAGE_FLAG_CUTSCENE_SHIP)) {
+        if (!(gPlayer.flags & (PLAYER_FLAG_RESPAWNING | PLAYER_FLAG_FALLING | PLAYER_FLAG_ROLLING))) {
+            gPlayer.flags |= PLAYER_FLAG_PUSHED;
             gPlayer.pushFromX = from[0];
             gPlayer.pushFromY = from[1];
             gPlayer.pushStrength = strength;
@@ -403,40 +415,40 @@ void Player_Push(f32 *from, f32 strength) {
 }
 
 void Player_SetExArms(s16 phase) {
-    if (gPlayer.model.anim == -1) {
+    if (gPlayer.model.anim == ANIM_NONE) {
         switch (phase) {
-            case 0:
-                gPlayer.flags |= 0x80;
+            case EXARMS_PHASE_START:
+                gPlayer.flags |= PLAYER_FLAG_EXARMS;
                 gPlayer.exArmsStock--;
                 gPlayer.model.anim = 0;
-                gPlayer.exArmsTimer = 120.0f;
+                gPlayer.exArmsTimer = EXARMS_TIME;
                 gPlayer.model.endFrame = 60.0f;
                 gPlayer.exArmsWobble = 0.0f;
                 gPlayer.model.frame = 0.0f;
                 gPlayer.model.speed = 2.0f;
                 switch (gPlayer.ship * 2 + gPlayer.exArmsVariant) {
-                    case 0:
+                    case SHIP_VENIDIUM * 2 + EXARMS_ATTACK_1:
                         break;
-                    case 1:
-                        Stage_PlaySound(0x1CA);
+                    case SHIP_VENIDIUM * 2 + EXARMS_ATTACK_2:
+                        Stage_PlaySound(SFX_EXARMS_VENIDIUM_2);
                         Effect_SpawnFlashRing(&gPlayer.pos, 0x10, 0xFF, 0, 0);
                         break;
-                    case 2:
-                        Stage_PlaySound(0x1C5);
+                    case SHIP_LATHYRUS * 2 + EXARMS_ATTACK_1:
+                        Stage_PlaySound(SFX_EXARMS_LATHYRUS_1);
                         break;
-                    case 3:
-                        Stage_PlaySound(0x1C7);
+                    case SHIP_LATHYRUS * 2 + EXARMS_ATTACK_2:
+                        Stage_PlaySound(SFX_EXARMS_LATHYRUS_2);
                         break;
-                    case 4:
-                        Stage_PlaySound(0x1CE);
+                    case SHIP_WISTERIA * 2 + EXARMS_ATTACK_1:
+                        Stage_PlaySound(SFX_EXARMS_WISTERIA_1);
                         break;
-                    case 5:
-                        Stage_PlaySound(0x1C8);
+                    case SHIP_WISTERIA * 2 + EXARMS_ATTACK_2:
+                        Stage_PlaySound(SFX_EXARMS_WISTERIA_2);
                         break;
                 }
                 break;
-            case 1:
-                gPlayer.flags &= ~0x80;
+            case EXARMS_PHASE_END:
+                gPlayer.flags &= ~PLAYER_FLAG_EXARMS;
                 gPlayer.model.anim = 0;
                 gPlayer.model.endFrame = 0.0f;
                 gPlayer.model.frame = 60.0f;
@@ -452,37 +464,37 @@ void Player_UpdateControl(PadInput *input) {
     u32 n;
     f32 d;
 
-    if (gPlayer.flags & 1) {
-        gPlayer.invincibleTimer -= 2;
+    if (gPlayer.flags & PLAYER_FLAG_INVINCIBLE) {
+        gPlayer.invincibleTimer -= TIME_STEP;
         if (gPlayer.invincibleTimer < 0) {
-            gPlayer.flags &= ~1;
+            gPlayer.flags &= ~PLAYER_FLAG_INVINCIBLE;
         }
     }
     if (gPlayer.blinkTimer != 0) {
-        gPlayer.blinkTimer -= 2;
+        gPlayer.blinkTimer -= TIME_STEP;
     }
-    if (gPlayer.flags & 0x20000) {
-        gPlayer.pathTime += 2.0f;
+    if (gPlayer.flags & PLAYER_FLAG_ENTERING) {
+        gPlayer.pathTime += TIME_STEP;
         if (Spline_EvalVec3Keys(sPlayerEntryPath, &gPlayer.pos, gPlayer.pathTime) == 1) {
-            gPlayer.flags &= ~0x20000;
+            gPlayer.flags &= ~PLAYER_FLAG_ENTERING;
         }
         return;
     }
-    if (gPlayer.flags & 2) {
+    if (gPlayer.flags & PLAYER_FLAG_RESPAWNING) {
         Game_Rumble(3);
-        gPlayer.pathTime += 2.0f;
+        gPlayer.pathTime += TIME_STEP;
         if (Spline_EvalVec3Keys(sPlayerRespawnPath, &gPlayer.pos, gPlayer.pathTime) == 1) {
-            gPlayer.flags &= ~2;
+            gPlayer.flags &= ~PLAYER_FLAG_RESPAWNING;
             Player_StartInvincibility(1);
         }
         return;
     }
-    if (gPlayer.flags & 4) {
+    if (gPlayer.flags & PLAYER_FLAG_FALLING) {
         Game_Rumble(1);
         if (gGfx.disp->frameCount % 3 == 0) {
             Effect_SpawnExplosion(&gPlayer.pos, &gPlayer.vel, 10.0f, 10.0f, -1);
         }
-        gPlayer.pathTime += 2.0f;
+        gPlayer.pathTime += TIME_STEP;
         if (gPlayer.pathTime < 60.0f) {
             gPlayer.pos.y += 4.0f;
             gPlayer.pos.z -= 4.0f;
@@ -491,16 +503,16 @@ void Player_UpdateControl(PadInput *input) {
         }
         return;
     }
-    if (gPlayer.flags & 0x200004) {
+    if (gPlayer.flags & (PLAYER_FLAG_FALLING | PLAYER_FLAG_RETIRED)) {
         return;
     }
     if (gPlayer.speedCooldown != 0) {
-        gPlayer.speedCooldown -= 2;
+        gPlayer.speedCooldown -= TIME_STEP;
         if (gPlayer.speedCooldown <= 0) {
             gPlayer.speedCooldown = 0;
         }
     }
-    if (gPlayer.flags & 0x80) {
+    if (gPlayer.flags & PLAYER_FLAG_EXARMS) {
         if (0.0f <= gPlayer.exArmsTimer) {
             if (gPlayer.exArmsVariant) {
                 Entity_ClearEnemyShots();
@@ -508,59 +520,61 @@ void Player_UpdateControl(PadInput *input) {
             }
             Game_Rumble(2);
             Player_FireSubShots();
-            gPlayer.exArmsTimer -= 2.0f;
+            gPlayer.exArmsTimer -= TIME_STEP;
             if (gPlayer.exArmsTimer < 0.0f) {
                 Entity_FadeOwned((Obj *)&gPlayer, -1);
             }
         } else if (gPlayer.exArmsShots == 0) {
-            Player_SetExArms(1);
+            Player_SetExArms(EXARMS_PHASE_END);
         }
     }
-    gPlayer.flags &= ~0x40;
-    if (gStage.flags & 0x800) {
+    gPlayer.flags &= ~PLAYER_FLAG_FIRING;
+    if (gStage.flags & STAGE_FLAG_DEMO) {
         Player_Autopilot(input);
     }
     if (gOptionsButtons[0].value) {
         input->stickX = 0;
         input->stickY = 0;
-        if (input->held & 0x200) {
-            input->stickX = -61;
+        if (input->held & CONT_LEFT) {
+            input->stickX = -PAD_STICK_MAX_X;
         }
-        if (input->held & 0x100) {
-            input->stickX = 61;
+        if (input->held & CONT_RIGHT) {
+            input->stickX = PAD_STICK_MAX_X;
         }
-        if (input->held & 0x800) {
-            input->stickY = 63;
+        if (input->held & CONT_UP) {
+            input->stickY = PAD_STICK_MAX_Y;
         }
-        if (input->held & 0x400) {
-            input->stickY = -63;
+        if (input->held & CONT_DOWN) {
+            input->stickY = -PAD_STICK_MAX_Y;
         }
     }
     stickX = input->stickX;
-    if (!(gStage.flags & 0x36) && gStage.endState == 0) {
+    if (!(gStage.flags & (STAGE_FLAG_CAMERA_POS_PATH | STAGE_FLAG_CAMERA_ROT_PATH |
+                          STAGE_FLAG_PLAYER_ON_PATH | STAGE_FLAG_PLAYER_FOLLOWS_SHIP)) &&
+        gStage.endState == STAGE_END_NONE) {
         Player_Move(input);
         Camera_ClipPoint(&gPlayer.pos, 0.8f, 1);
-        if (!(gPlayer.flags & 0x80)) {
-            mask = gOptionsButtons[0].value ? 0x20 : 0x2000;
-            if (gPlayer.exArmsStock > 0 && ((mask | 0x4000) & input->pressed)) {
-                if (input->pressed & 0x4000) {
-                    gPlayer.exArmsVariant = 1;
+        if (!(gPlayer.flags & PLAYER_FLAG_EXARMS)) {
+            mask = gOptionsButtons[0].value ? CONT_L : CONT_G;
+            if (gPlayer.exArmsStock > 0 && ((mask | CONT_B) & input->pressed)) {
+                if (input->pressed & CONT_B) {
+                    gPlayer.exArmsVariant = EXARMS_ATTACK_2;
                 } else {
-                    gPlayer.exArmsVariant = 0;
+                    gPlayer.exArmsVariant = EXARMS_ATTACK_1;
                 }
-                Player_SetExArms(0);
+                Player_SetExArms(EXARMS_PHASE_START);
             }
-            if (gOptionsButtons[2].value && (input->held & 0x8000)) {
+            if (gOptionsButtons[2].value && (input->held & CONT_A)) {
                 n = 2;
-                if (gGame.clearRank == 2 || (gStage.stage > 0 && gStage.stage < 3)) {
+                if (gGame.clearRank == GAME_CLEAR_MASTER || (gStage.stage > STAGE_OPENING && gStage.stage < STAGE_MISSION_1)) {
                     n = 10;
                 }
                 if (gGfx.disp->frameCount % n != 0) {
-                    input->pressed |= 0x8000;
+                    input->pressed |= CONT_A;
                 }
             }
-            if (input->pressed & 0x8000) {
-                gPlayer.flags |= 0x40;
+            if (input->pressed & CONT_A) {
+                gPlayer.flags |= PLAYER_FLAG_FIRING;
                 Player_FireShots();
             }
         }
@@ -568,17 +582,18 @@ void Player_UpdateControl(PadInput *input) {
         stickX = 0;
         Player_UpdateRoll(0.0f, 0);
     }
-    if (gStage.endState == 0) {
-        if (gPlayer.speedCooldown == 0 && (input->held & 4)) {
+    if (gStage.endState == STAGE_END_NONE) {
+        if (gPlayer.speedCooldown == 0 && (input->held & CONT_D)) {
             gPlayer.speedLevel = (gPlayer.speedLevel + 1) & 3;
             gPlayer.speedCooldown = 20;
-            if (!(gStage.flags & 0x1018)) {
+            if (!(gStage.flags & (STAGE_FLAG_CUTSCENE_SHIP | STAGE_FLAG_PLAYER_ON_PATH |
+                                  STAGE_FLAG_PLAYER_HIDDEN))) {
                 Player_IgniteThruster(8, gSpeedLevels[gPlayer.speedLevel].sound);
             }
         }
-        if (gController.pressedAll & 8) {
+        if (gController.pressedAll & CONT_E) {
             gStage.hudOn = gStage.hudOn ^ 1;
-            Sound_Play(0xE3);
+            Sound_Play(SFX_HUD_TOGGLE);
         }
     }
     if (stickX == 0) {
@@ -589,16 +604,16 @@ void Player_UpdateControl(PadInput *input) {
         gPlayer.rot.y += d;
     }
     AnimPlayer_Update(&gPlayer.model);
-    if (input->pressed & 0x8000) {
+    if (input->pressed & CONT_A) {
         gStage.hitCount++;
     }
 }
 
 void Player_AddScore(s32 points) {
-    if (gStage.endState != 3) {
+    if (gStage.endState != STAGE_END_CARAVAN_TIME_UP) {
         gPlayer.score += points;
-        if (gPlayer.score >= 1000000000) {
-            gPlayer.score = 999999999;
+        if (gPlayer.score >= SCORE_MAX + 1) {
+            gPlayer.score = SCORE_MAX;
         }
     }
 }
@@ -606,7 +621,7 @@ void Player_AddScore(s32 points) {
 
 
 void Player_UpdateMaxHits(void) {
-    if (gStage.flags2 & 0x40) {
+    if (gStage.flags2 & STAGE_EVENT_BOSS_FIGHT) {
         if (gPlayer.bossMaxHits < (u32) gPlayer.hits) {
             gPlayer.bossMaxHits = (u32) gPlayer.hits;
         }
@@ -620,22 +635,22 @@ void Player_UpdateCombo(void) {
     s32 bonus;
 
     if (gPlayer.hits > 0) {
-        gPlayer.hitsTimer -= 2;
+        gPlayer.hitsTimer -= TIME_STEP;
         if (gPlayer.hitsTimer < 0) {
             Player_UpdateMaxHits();
             if (gPlayer.maxHits < gPlayer.hits) {
                 gPlayer.maxHits = gPlayer.hits;
             }
-            if (gPlayer.hits >= 100) {
+            if (gPlayer.hits >= COMBO_MIN_HITS) {
                 f = gPlayer.hits;
                 bonus = Math_Sqrtf(f * 0.8f) * f * 20.0f;
                 sprintf(gTextBuffer, "%dHITS\n COMBO", gPlayer.hits);
-                Player_ShowMessage(0, gTextBuffer);
+                Player_ShowMessage(PLAYER_MSG_LINE_COMBO, gTextBuffer);
                 sprintf(gTextBuffer, "+ %9d\n HIT BONUS", bonus);
-                Player_ShowMessage(1, gTextBuffer);
+                Player_ShowMessage(PLAYER_MSG_LINE_HIT_BONUS, gTextBuffer);
                 Player_AddScore(bonus);
-                if (!(gStage.flags & 0x800)) {
-                    Sound_Play(0xE0);
+                if (!(gStage.flags & STAGE_FLAG_DEMO)) {
+                    Sound_Play(SFX_COMBO_BONUS);
                 }
             }
             gPlayer.hits = 0;
@@ -648,9 +663,9 @@ void Player_AddHits(s32 hits) {
         hits = 1;
     }
     gPlayer.hits += hits;
-    gPlayer.hitsTimer = 0x30;
+    gPlayer.hitsTimer = COMBO_TIME;
     Player_UpdateMaxHits();
-    if (gPlayer.hits > 20000) {
+    if (gPlayer.hits > COMBO_MAX_HITS) {
         gPlayer.hitsTimer = 0;
         Player_UpdateCombo();
     }
@@ -671,7 +686,7 @@ void Player_AddAttackBonus(void) {
 
 Vec3 *Player_GetTargetPos(void) {
     gPlayer.targetPos = gPlayer.pos;
-    gPlayer.targetPos.z = 200.0f;
+    gPlayer.targetPos.z = PLAY_DEPTH;
     return &gPlayer.targetPos;
 }
 
@@ -680,8 +695,8 @@ void Player_IgniteThruster(u8 flags, s16 sound) {
     Vec3 pos;
     Vec3 vel;
 
-    if (!(gStage.flags & 0x1000)) {
-        gPlayer.flags |= 0x20;
+    if (!(gStage.flags & STAGE_FLAG_PLAYER_HIDDEN)) {
+        gPlayer.flags |= PLAYER_FLAG_THRUSTER;
         Sound_Play(sound);
         gPlayer.thruster.flags = flags | 4;
         gPlayer.thruster.offset.y = -20.0f;
@@ -695,8 +710,8 @@ void Player_IgniteThruster(u8 flags, s16 sound) {
         vel.y = 0.0f;
         vel.x = 0.0f;
         for (i = 0; i < 5; i++) {
-            vel.x = Rand_Int(0, -10);
-            vel.z = Rand_Int(0, -30);
+            vel.x = Rand_Int(RAND_GEN_SYSTEM, -10);
+            vel.z = Rand_Int(RAND_GEN_SYSTEM, -30);
             Particle_Spawn(&pos, &vel, 3.0f, 0.075f, 10.0f, 0xFF, 0xFF, 0xFF);
         }
     }
@@ -714,13 +729,13 @@ void Player_UpdateMessages(void) {
 
     for (i = 0; i < 4; i++, line++) {
         if (line->timer >= 0) {
-            line->timer -= 2;
+            line->timer -= TIME_STEP;
         }
     }
 }
 
 void Player_ShowMessage(u8 line, char *text) {
-    gPlayer.messages[line].timer = 0x78;
+    gPlayer.messages[line].timer = MESSAGE_TIME;
     sprintf(gPlayer.messages[line].text, "%s", text);
 }
 
@@ -728,7 +743,7 @@ void Player_CollectItem(s8 kind) {
     u8 flag;
 
     switch (kind) {
-        case 0:
+        case ITEM_KIND_POWER:
             flag = 1;
             Player_StartInvincibility(0);
             if (gPlayer.power * 3 + gPlayer.powerStep < 11) {
@@ -736,27 +751,27 @@ void Player_CollectItem(s8 kind) {
                 if (gPlayer.powerStep >= 3) {
                     gPlayer.power++;
                     gPlayer.powerStep -= 3;
-                    Sound_Play(0x1CC);
+                    Sound_Play(SFX_POWER_LEVEL_UP);
                     flag = 0;
                 }
             } else {
-                Player_AddScore(10000);
-                sprintf(gTextBuffer, "ITEM BONUS\n %d", 10000);
-                Player_ShowMessage(2, gTextBuffer);
-                Sound_Play(0xE1);
+                Player_AddScore(ITEM_BONUS);
+                sprintf(gTextBuffer, "ITEM BONUS\n %d", ITEM_BONUS);
+                Player_ShowMessage(PLAYER_MSG_LINE_BONUS, gTextBuffer);
+                Sound_Play(SFX_ITEM_BONUS);
             }
-            Sound_Play(flag ? 0x1C2 : 0x1CD);
+            Sound_Play(flag ? SFX_POWER_PIECE : SFX_POWER_ITEM);
             break;
-        case 1:
+        case ITEM_KIND_EXARMS:
             Player_StartInvincibility(0);
-            Sound_Play(0x1CB);
-            if (gPlayer.exArmsStock < 3) {
+            Sound_Play(SFX_ITEM_EXARMS);
+            if (gPlayer.exArmsStock < EXARMS_MAX_STOCK) {
                 gPlayer.exArmsStock++;
             } else {
-                Player_AddScore(10000);
-                sprintf(gTextBuffer, "ITEM BONUS\n %d", 10000);
-                Player_ShowMessage(2, gTextBuffer);
-                Sound_Play(0xE1);
+                Player_AddScore(ITEM_BONUS);
+                sprintf(gTextBuffer, "ITEM BONUS\n %d", ITEM_BONUS);
+                Player_ShowMessage(PLAYER_MSG_LINE_BONUS, gTextBuffer);
+                Sound_Play(SFX_ITEM_BONUS);
             }
             break;
     }
@@ -766,10 +781,10 @@ void Player_CollectItem(s8 kind) {
 
 void Player_CheckController(void) {
     if (gController.input.connected != 0) {
-        gPlayer.flags |= 0x400000;
+        gPlayer.flags |= PLAYER_FLAG_PRESENT;
         return;
     }
-    gPlayer.flags &= 0xFFBFFFFF;
+    gPlayer.flags &= (u32) ~PLAYER_FLAG_PRESENT;
 }
 
 void Player_FindRank(void) {
@@ -778,15 +793,15 @@ void Player_FindRank(void) {
     s16 i;
     ScoreEntry *entry;
 
-    if (gStage.stage < 3) {
+    if (gStage.stage < STAGE_MISSION_1) {
         row = gStage.stage;
     } else {
         row = gOptionsDifficulty[0].value + 3;
     }
     row--;
     rank = -1;
-    entry = &gScoreTable[row * 5];
-    for (i = 0; i < 5; i++, entry++) {
+    entry = &gScoreTable[row * SCORE_TABLE_ROW];
+    for (i = 0; i < SCORE_TABLE_ROW; i++, entry++) {
         if (entry->score < gPlayer.score) {
             rank = i;
             break;
@@ -794,12 +809,12 @@ void Player_FindRank(void) {
     }
     gPlayer.rankPlace = rank;
     if (rank == -1) {
-        rank = 5;
+        rank = SCORE_TABLE_ROW;
     }
     rank--;
     gPlayer.rank = rank;
     if (rank != -1) {
-        gPlayer.nextRankScore = gScoreTable[row * 5 + rank].score;
+        gPlayer.nextRankScore = gScoreTable[row * SCORE_TABLE_ROW + rank].score;
     } else {
         gPlayer.nextRankScore = 0;
     }
@@ -815,9 +830,9 @@ void Player_EmitSmoke(void) {
         return;
     }
     for (point = sPlayerSmokePoints; point->kind != -1; point++) {
-        if (Rand_Int(0, 5) != 0) {
+        if (Rand_Int(RAND_GEN_SYSTEM, 5) != 0) {
             pos = point->offset;
-            scale = Rand_Int(0, 1000) / 1000.0f;
+            scale = Rand_Int(RAND_GEN_SYSTEM, 1000) / 1000.0f;
             pos.x = scale * pos.x;
             pos.y = scale * pos.y;
             pos.z = scale * pos.z;
@@ -840,7 +855,7 @@ void Player_EmitSmoke(void) {
 
 
 void Player_StartEntry(void) {
-    gPlayer.flags |= 0x20000;
+    gPlayer.flags |= PLAYER_FLAG_ENTERING;
     gPlayer.pathTime = 0.0f;
 }
 
@@ -849,7 +864,7 @@ void Player_StartStage(void) {
     Player_CheckController();
     Player_LoadModel();
     Player_ResetState();
-    if ((gStage.stage > 0) && (gStage.stage < 3)) {
+    if ((gStage.stage > STAGE_OPENING) && (gStage.stage < STAGE_MISSION_1)) {
         Player_StartEntry();
     }
 }
@@ -865,9 +880,10 @@ void Player_FreeModel(void) {
 void Player_Draw(void) {
     s32 color;
 
-    if (!(gStage.flags & 0x1000) && !(gPlayer.flags & 0x200000)) {
+    if (!(gStage.flags & STAGE_FLAG_PLAYER_HIDDEN) && !(gPlayer.flags & PLAYER_FLAG_RETIRED)) {
         color = -0x100;
-        if (gStage.endState < 4 && (gPlayer.flags & 0x81) && (gGfx.disp->frameCount & 3) >= 2) {
+        if (gStage.endState < STAGE_END_FINAL_CLEAR && (gPlayer.flags & (PLAYER_FLAG_INVINCIBLE |
+                                                                         PLAYER_FLAG_EXARMS)) && (gGfx.disp->frameCount & 3) >= 2) {
             color = 0;
         }
         Math_MtxFMul(gPlayer.mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
@@ -883,7 +899,7 @@ void Player_Update(void) {
     memcpy(&buf, &gController.input.connected, 0x2A);
     Player_CheckController();
     if (gPlayer.fireCooldown >= 0) {
-        gPlayer.fireCooldown -= 2;
+        gPlayer.fireCooldown -= TIME_STEP;
     }
     Player_UpdateCombo();
     gPlayer.prevPos = gPlayer.pos;
@@ -893,31 +909,31 @@ void Player_Update(void) {
     gPlayer.vel.z = 0.0f;
     Player_UpdateMatrix();
     Player_UpdateMessages();
-    if ((gPlayer.flags & 0x20) && !(gPlayer.flags & 0x200000) && !(gStage.flags & 0x1000)) {
+    if ((gPlayer.flags & PLAYER_FLAG_THRUSTER) && !(gPlayer.flags & PLAYER_FLAG_RETIRED) && !(gStage.flags & STAGE_FLAG_PLAYER_HIDDEN)) {
         Effect_AddThruster(&gPlayer.thruster.offset.x, gPlayer.mtx);
         if (180.0f == gPlayer.thruster.angle) {
-            gPlayer.flags &= ~0x20;
+            gPlayer.flags &= ~PLAYER_FLAG_THRUSTER;
         }
     }
-    if (!(gPlayer.flags & 0x200004)) {
+    if (!(gPlayer.flags & (PLAYER_FLAG_FALLING | PLAYER_FLAG_RETIRED))) {
         if (gPlayer.nextExtend < 0) {
             gPlayer.nextExtend = sExtendScores[gStage.difficulty];
         }
         n = 0;
         while (gPlayer.score >= gPlayer.nextExtend) {
             gPlayer.nextExtend += sExtendScores[gStage.difficulty];
-            if (gPlayer.lives + n < 9) {
+            if (gPlayer.lives + n < MAX_LIVES) {
                 n++;
             }
         }
         if (n != 0) {
             gPlayer.lives += n;
-            Sound_Play(0xDE);
+            Sound_Play(SFX_EXTEND);
             sprintf(gTextBuffer, "%dUP\n NEXT %d", n, gPlayer.nextExtend);
-            Player_ShowMessage(3, gTextBuffer);
+            Player_ShowMessage(PLAYER_MSG_LINE_EXTEND, gTextBuffer);
         }
     }
-    if (gPlayer.flags & 0x800) {
+    if (gPlayer.flags & PLAYER_FLAG_SMOKING) {
         Player_EmitSmoke();
     }
     if (gPlayer.rumble) {
@@ -937,33 +953,35 @@ void Player_Autopilot(PadInput *input) {
     input->held = 0;
     input->stickX = 0;
     input->stickY = 0;
-    if (gStage.flags & 0x3E) {
+    if (gStage.flags & (STAGE_FLAG_CAMERA_POS_PATH | STAGE_FLAG_CAMERA_ROT_PATH |
+                        STAGE_FLAG_CUTSCENE_SHIP | STAGE_FLAG_PLAYER_ON_PATH |
+                        STAGE_FLAG_PLAYER_FOLLOWS_SHIP)) {
         return;
     }
-    input->pressed |= 0x8000;
+    input->pressed |= CONT_A;
     obj = gObjPool.objects;
-    for (i = 0; i < 0x40; i++, obj++) {
-        if (!(obj->flags & 0x80000000)) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if (!(obj->flags & OBJ_FLAG_LIVE)) {
             continue;
         }
-        if (obj->flags & 0x83000) {
+        if (obj->flags & (OBJ_FLAG_INVULNERABLE | OBJ_FLAG_FREE | OBJ_FLAG_DEAD)) {
             continue;
         }
-        if ((obj->flags & 4) && (obj->flags & 1)) {
+        if ((obj->flags & OBJ_FLAG_ON_COURSE) && (obj->flags & OBJ_FLAG_APPEAR_CHECK)) {
             continue;
         }
-        if (!(obj->flags & 0x2000000) && !(obj->flags & 0x40000000)) {
+        if (!(obj->flags & OBJ_FLAG_JOINT_PART) && !(obj->flags & OBJ_FLAG_HAS_MODEL)) {
             continue;
         }
-        if (!(obj->flags & 8)) {
+        if (!(obj->flags & OBJ_FLAG_ITEM)) {
             continue;
         }
         v = obj->worldPos;
         v.x -= gPlayer.pos.x; v.y -= gPlayer.pos.y;
         v.z = 0.0f;
         Math_Vec3Normalize(&v);
-        input->stickX = v.x * 61.0f;
-        input->stickY = v.y * 63.0f;
+        input->stickX = v.x * PAD_STICK_MAX_X;
+        input->stickY = v.y * PAD_STICK_MAX_Y;
         break;
     }
     found = 0;
@@ -972,10 +990,12 @@ void Player_Autopilot(PadInput *input) {
     v.y = 0.0f;
     v.z = 0.0f;
     obj = gObjPool.objects;
-    for (i = 0; i < 0x40; i++, obj++) {
-        if (!(obj->flags & 0x80000000) || (obj->flags & 0x83000) || ((obj->flags & 4) && (obj->flags & 1)) ||
-            (!(obj->flags & 0x2000000) && !(obj->flags & 0x40000000)) || (obj->flags & 8) || (obj->flags & 0x1000) ||
-            (obj->flags & 4)) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if (!(obj->flags & OBJ_FLAG_LIVE) || (obj->flags & (OBJ_FLAG_INVULNERABLE | OBJ_FLAG_FREE |
+                                                            OBJ_FLAG_DEAD)) ||
+            ((obj->flags & OBJ_FLAG_ON_COURSE) && (obj->flags & OBJ_FLAG_APPEAR_CHECK)) ||
+            (!(obj->flags & OBJ_FLAG_JOINT_PART) && !(obj->flags & OBJ_FLAG_HAS_MODEL)) ||
+            (obj->flags & OBJ_FLAG_ITEM) || (obj->flags & OBJ_FLAG_INVULNERABLE) || (obj->flags & OBJ_FLAG_ON_COURSE)) {
             continue;
         }
         if (obj->hp < 0) {
@@ -1002,28 +1022,28 @@ void Player_Autopilot(PadInput *input) {
         }
         if (v.x != 0.0f || v.y != 0.0f) {
             Math_Vec3Normalize(&v);
-            input->stickX = v.x * 61.0f;
-            input->stickY = v.y * 63.0f;
+            input->stickX = v.x * PAD_STICK_MAX_X;
+            input->stickY = v.y * PAD_STICK_MAX_Y;
         }
     }
-    if ((gPlayer.flags & 0x40000) || gPlayer.speedLevel != 1) {
-        if (gPlayer.speedLevel == 1 && gPlayer.exArmsStock != 0) {
+    if ((gPlayer.flags & PLAYER_FLAG_DEMO_RAMMED) || gPlayer.speedLevel != SPEED_LEVEL_HIGH) {
+        if (gPlayer.speedLevel == SPEED_LEVEL_HIGH && gPlayer.exArmsStock != 0) {
             switch (gGfx.disp->frameCount % 40) {
                 case 0:
                 case 1:
-                    input->pressed |= 0x2020;
+                    input->pressed |= CONT_G | CONT_L;
                     break;
                 case 2:
                 case 3:
-                    input->pressed |= 0x4000;
+                    input->pressed |= CONT_B;
                     break;
             }
         }
-        input->held |= 4;
+        input->held |= CONT_D;
     }
-    if (gPlayer.flags & 0xC0000) {
-        gPlayer.flags &= ~0xC0000;
-        input->pressed |= 0x10;
+    if (gPlayer.flags & (PLAYER_FLAG_DEMO_RAMMED | PLAYER_FLAG_DEMO_SHOT)) {
+        gPlayer.flags &= ~(PLAYER_FLAG_DEMO_RAMMED | PLAYER_FLAG_DEMO_SHOT);
+        input->pressed |= CONT_R;
     }
     input->held |= PadMgr_StickToDirection(input->stickX, input->stickY);
 }

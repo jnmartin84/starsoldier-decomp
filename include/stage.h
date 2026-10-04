@@ -93,6 +93,10 @@
 #define ROUTE_COND_MISSION_4_PART_4 0x2000
 #define ROUTE_COND_MISSION_4_PART_5 0x4000
 #define ROUTE_COND_MISSION_4_BLOCKED 0x8000
+/* All five conditions of mission 4's secret path (ScriptCmd_CheckSecretPath). */
+#define ROUTE_COND_MISSION_4_PARTS                                                                \
+    (ROUTE_COND_MISSION_4_PART_1 | ROUTE_COND_MISSION_4_PART_2 | ROUTE_COND_MISSION_4_PART_3 |    \
+     ROUTE_COND_MISSION_4_PART_4 | ROUTE_COND_MISSION_4_PART_5)
 
 /* The special missions unlocked (StageState.progress, GameState.progress; saved). */
 #define SPECIAL_MISSION_UNLOCK_1 0x01

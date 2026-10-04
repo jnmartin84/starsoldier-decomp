@@ -21,78 +21,78 @@ void Credits_Draw(void);
 /* The credits pages (ended by a height of -1), the six background images (indexed from 4) and
    the page drawers: this unit's .data. The strings open the unit's .rodata. */
 CreditsPage sCreditsPages[73] = {
-    { 0, 260, -300, 1, { { 0 }, { 0 } } },
-    { 0, 64, -32, 0, { { "\202r\202s\202`\202q\201@\202r\202n\202k\202c\202h\202d\202q", -1, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202u\202`\202m\202h\202r\202g\202h\202m\202f\201@\202d\202`\202q\202s\202g", -1, 0x20, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 128, -32, 0, { { "\202o\202q\202n\202i\202d\202b\202s\201@\202r\202s\202`\202e\202e", -1, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 128, -16, 0, { { "\202d\202w\202d\202b\202t\202s\202h\202u\202d\201@\202o\202q\202n\202c\202t\202b\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202x\202t\202i\202h\201@\202j\202t\202c\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 128, -16, 0, { { "\202o\202q\202n\202c\202t\202b\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202n\202r\202g\202h\202x\202t\202j\202h\201@\202s\202`\202j\202`\202g\202`\202r\202g\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 128, -16, 0, { { "\202r\202t\202o\202d\202q\202u\202h\202r\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202r\202g\202h\202m\202h\202b\202g\202h\201@\202m\202`\202j\202`\202l\202n\202s\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 16, -16, 0, { { "\202o\202q\202n\202c\202t\202b\202s\201@\202l\202`\202m\202`\202f\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 128, -16, 0, { { "\202`\202s\202r\202t\202r\202g\202h\201@\202h\202j\202d\202c\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202l\202`\202r\202`\202m\202n\202q\202h\201@\202v\202`\202j\202d", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 16, -16, 0, { { "\202c\202h\202q\202d\202b\202s\202n\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 128, -16, 0, { { "\202j\202`\202y\202t\202n\201@\202s\202r\202t\202a\202n\202s\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202l\202h\202s\202r\202t\202q\202t\201@\202m\202`\202j\202`\202l\202t\202q\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 0, 0, 4, { { 0 }, { 0 } } },
-    { 0, 64, -16, 0, { { "\202o\202k\202`\202m\202m\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202l\202h\202s\202r\202t\202q\202t\201@\202m\202`\202j\202`\202l\202t\202q\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 64, -16, 0, { { "\202c\202d\202r\202h\202f\202m\201@\202c\202h\202q\202d\202b\202s\202n\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202x\202t\202s\202`\202j\202`\201@\202r\202`\202s\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 16, -16, 0, { { "\202`\202q\202s\201@\202b\202q\202d\202`\202s\202n\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 64, -16, 0, { { "\202g\202h\202c\202d\202j\202h\201@\202r\202n\202l\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202c\202d\202j\202h\201@\202x\202`\202l\202`\202f\202t\202b\202g\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 16, -16, 0, { { "\202c\202d\202r\202h\202f\202m\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 32, -16, 0, { { "\202g\202h\202c\202d\202x\202t\202j\202h\201@\202n\202f\202t\202q\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202q\202n\202x\202t\202j\202h\201@\202j\202h\202l\202n\202s\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202j\202d\202h\202r\202t\202j\202d\201@\202j\202`\202r\202`\202g\202`\202q\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202r\202`\202s\202n\202r\202g\202h\201@\202g\202`\202f\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202l\202`\202r\202`\202j\202`\202y\202t\201@\202d\202b\202g\202h\202f\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202s\202n\202r\202g\202h\201@\202s\202`\202j\202h\202x\202`\202l\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202l\202h\202g\202n\201@\202x\202n\202r\202g\202h\202c\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202l\202`\202r\202`\202g\202h\202q\202n\201@\202j\202`\202l\202n\202g\202`\202q\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202l\202d\202f\202t\202l\202h\201@\202n\202j\202`\202y\202`\202j\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202c\202d\202j\202h\201@\202r\202n\202l\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 64, -16, 0, { { "\202`\202j\202h\202g\202h\202q\202n\201@\202m\202`\202j\202`\202l\202t\202q\202`\201i\202`\202c\202r\201j", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 0, 0, 5, { { 0 }, { 0 } } },
-    { 0, 64, -16, 0, { { "\202r\202n\202t\202m\202c\201@\202c\202h\202q\202d\202b\202s\202n\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202n\202r\202`\202l\202t\201@\202m\202`\202q\202h\202s\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 64, -16, 0, { { "\202l\202t\202r\202h\202b", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202h\202b\202g\202h\202q\202n\201@\202r\202g\202h\202l\202`\202j\202t\202q\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 64, -16, 0, { { "\202r\202n\202t\202m\202c\201@\202d\202e\202e\202d\202b\202s", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202n\202r\202`\202l\202t\201@\202m\202`\202q\202h\202s\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 16, -16, 0, { { "\202r\202n\202t\202m\202c\201@\202o\202q\202n\202f\202q\202`\202l\202l\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 64, -16, 0, { { "\202s\202`\202j\202`\202x\202t\202j\202h\201@\202h\202v\202`\202a\202t\202b\202g\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202c\202d\202j\202h\201@\202n\202j\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 64, -16, 0, { { "\202r\202n\202t\202m\202c\201@\202s\202d\202b\202g\202m\202h\202b\202`\202k\201@\202`\202c\202u\202h\202r\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202l\202`\202r\202`\202`\202j\202h\201@\202h\202m\202n\202t\202d", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 16, -16, 0, { { "\202o\202q\202n\202f\202q\202`\202l\202l\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 64, -16, 0, { { "\202j\202`\202y\202t\202n\201@\202s\202r\202t\202a\202n\202s\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202l\202`\202x\202t\202l\202h\201@\202l\202t\202q\202`\202s\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 0, 0, 6, { { 0 }, { 0 } } },
-    { 0, 32, -16, 0, { { "\202o\202t\202a\202k\202h\202b\202h\202s\202x", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202`\202q\202t\202j\202h\201@\202l\202h\202s\202`\202m\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 64, -16, 0, { { "\202r\202`\202s\202n\202r\202g\202h\201@\202j\202n\202a\202`\202x\202`\202r\202g\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202n\202r\202g\202h\202s\202d\202q\202t\201@\202g\202n\202q\202h\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202l\202`\202r\202s\202d\202q\202h\202m\202f", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202c\202d\202j\202h\201@\202l\202h\202e\202t\202i\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 64, -16, 0, { { "\202s\202r\202t\202x\202n\202r\202g\202h\201@\202m\202`\202j\202`\202f\202`\202v\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202d\202s\202r\202t\202x\202`\201@\202j\202n\202l\202`\202s\202r\202t", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202m\202`\202q\202q\202`\202s\202h\202n\202m", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202q\202h\202s\202b\202g\201@\202v\202h\202k\202r\202n\202m\201@\202j\202t\202m\202h\202g\202h\202j\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 64, -16, 0, { { "\202d\202q\202h\202j\202n\201@\202h\202a\202d", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 32, -16, 0, { { "\202b\202n\202n\202o\202d\202q\202`\202s\202h\202n\202m", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202e\202q\202`\202l\202d\202v\202n\202q\202j\202r", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 94, -16, 0, { { "\202d\202m\202s\202d\202q\202s\202`\202h\202m\202l\202d\202m\202s\201@\202h\202m\202b\201D", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 0, 0, 7, { { 0 }, { 0 } } },
-    { 0, 16, -16, 0, { { "\202s\202d\202b\202g\202m\202h\202b\202`\202k\201@\202r\202t\202o\202o\202n\202q\202s", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 32, -16, 0, { { "\202r\202`\202s\202n\202q\202t\201@\202r\202t\202f\202h\202l\202n\202s\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202n\202r\202g\202h\202l\202`\202r\202`\201@\202d\202a\202h\202m\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202j\202n\202t\202i\202h\201@\202`\202n\202x\202`\202l\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202s\202n\202r\202g\202h\201@\202n\202j\202t\202m\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 94, -16, 0, { { "\202j\202h\202l\202h\202g\202h\202q\202n\201@\202m\202h\202r\202g\202h\202m\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202j\202`\202s\202r\202t\202m\202n\202q\202h\201@\202s\202`\202j\202`\202g\202`\202r\202g\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202s\202d\202r\202s\201@\202o\202k\202`\202x\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202x\202`\202x\202n\202h\201@\202x\202`\202y\202`\202j\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202l\202h\202m\202`\201@\202r\202t\202y\202t\202j\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202`\202j\202`\202s\202r\202t\202f\202t\201@\202m\202`\202f\202`\202x\202`\202l\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202m\202`\202n\202s\202n\201@\202m\202`\202q\202t\202r\202d", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202`\202j\202t\202q\202n\202t\201@\202r\202`\202r\202`\202j\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202s\202d\202q\202t\202`\202j\202h\201@\202s\202`\202j\202`\202m\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202r\202g\202h\202m\202s\202`\202q\202n\202t\201@\202j\202n\202f\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202r\202`\202s\202n\202r\202g\202h\201@\202h\202v\202`\202l\202t\202q\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202`\202j\202`\202r\202g\202h\201@\202l\202`\202s\202r\202t\202y\202`\202v\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202s\202`\202s\202r\202t\202x\202`\201@\202h\202r\202n\202y\202`\202j\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202c\202d\202j\202h\201@\202t\202q\202`\202l\202n\202s\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202l\202`\202m\202`\202a\202t\201@\202h\202l\202`\202c\202`\202s\202d", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202x\202n\202t\202h\202b\202g\202h\201@\202x\202`\202l\202`\202j\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 94, -16, 0, { { "\202s\202`\202s\202r\202t\202q\202t\201@\202s\202n\202y\202`\202j\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202n\202t\202f\202n\201@\202r\202g\202h\202n\202y\202`\202j\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 0, 0, 8, { { 0 }, { 0 } } },
-    { 0, 16, -16, 0, { { "\202r\202o\202d\202b\202h\202`\202k\201@\202s\202g\202`\202m\202j\202r", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 32, -16, 0, { { "\202g\202h\202c\202d\202s\202n\202r\202g\202h\201@\202d\202m\202c\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202q\202n\202x\202t\202j\202h\201@\202l\202h\202j\202`\202l\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202j\202h\202l\202h\202n\201@\202x\202`\202l\202`\202l\202t\202q\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202j\202`\202y\202t\202g\202h\202j\202n\201@\202m\202n\202m\202`\202j\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 94, -16, 0, { { "\202g\202h\202s\202n\202r\202g\202h\201@\202j\202h\202l\202n\202s\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202j\202`\202y\202t\202m\202n\202q\202h\201@\202x\202`\202r\202t\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202r\202g\202h\202m\202h\202b\202g\202h\201@\202s\202r\202t\202i\202h\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202b\202g\202h\202d\201@\202n\202g\202r\202g\202h\202l\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 94, -16, 0, { { "\202r\202s\202t\202`\202q\202s\201@\202i\201D\202q\202`\202m\202j\202h\202m", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 32, -16, 0, { { "\202r\202g\202h\202m\202h\202b\202g\202h\201@\202m\202`\202j\202`\202s\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202n\202l\202n\202m\202n\202q\202h\201@\202l\202`\202s\202r\202t\202m\202`\202f\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202m\202`\202n\202s\202n\201@\202x\202n\202r\202g\202h\202l\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202`\202s\202r\202t\202r\202g\202h\201@\202j\202`\202j\202t\202s\202`\202m\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202s\202r\202t\202s\202n\202l\202t\201@\202j\202n\202l\202h\202x\202`\202l\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202m\202`\202n\202j\202h\201@\202x\202n\202r\202g\202h\202c\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 94, -16, 0, { { "\202i\202h\202m\201@\202j\202`\202l\202n\202g\202`\202q\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202m\202`\202`\202r\202`\201@\202l\202n\202q\202h\202s\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 0, 0, 9, { { 0 }, { 0 } } },
-    { 0, 32, -16, 0, { { "\202P\202X\202X\202V\201@\202r\202t\202o\202d\202q\201@\202b\202`\202q\202`\202u\202`\202m\201@\202r\202s\202`\202e\202e", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202n\202n\202k\201@\202r\202t\202o\202o\202n\202q\202s\201@\202s\202d\202`\202l", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 32, -16, 0, { { "\202l\202t\202r\202h\202b\201\225\202r\202n\202t\202m\202c\201@\202b\202q\202d\202`\202s\202d\202c\201@\202a\202x", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202t\202c\202r\202n\202m\201@\202r\202n\202t\202m\202c\201@\202s\202d\202`\202l", 362, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
-    { 0, 94, -16, 0, { { "\201h\202n\202s\202n\202x\202`\201h", 512, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 480, -16, 0, { { "\202`\202m\202c\201@\202g\202t\202c\202r\202n\202m\201@\202`\202k\202k\201@\202r\202s\202`\202e\202e", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
-    { 0, 0, 0, 3, { { 0 }, { 0 } } },
-    { 0, 300, 0, 2, { { 0 }, { 0 } } },
-    { 0, 0, 0, 0, { { "\201\227\202P\202X\202X\202W\201@\202g\202t\202c\202r\202n\202m\201@\202r\202n\202e\202s", -1, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 260, -300, CREDITS_PAGE_IMAGE_CI8, { { 0 }, { 0 } } },
+    { 0, 64, -32, CREDITS_PAGE_TEXT, { { "\202r\202s\202`\202q\201@\202r\202n\202k\202c\202h\202d\202q", -1, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202u\202`\202m\202h\202r\202g\202h\202m\202f\201@\202d\202`\202q\202s\202g", -1, 0x20, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 128, -32, CREDITS_PAGE_TEXT, { { "\202o\202q\202n\202i\202d\202b\202s\201@\202r\202s\202`\202e\202e", -1, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 128, -16, CREDITS_PAGE_TEXT, { { "\202d\202w\202d\202b\202t\202s\202h\202u\202d\201@\202o\202q\202n\202c\202t\202b\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202x\202t\202i\202h\201@\202j\202t\202c\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 128, -16, CREDITS_PAGE_TEXT, { { "\202o\202q\202n\202c\202t\202b\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202n\202r\202g\202h\202x\202t\202j\202h\201@\202s\202`\202j\202`\202g\202`\202r\202g\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 128, -16, CREDITS_PAGE_TEXT, { { "\202r\202t\202o\202d\202q\202u\202h\202r\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202r\202g\202h\202m\202h\202b\202g\202h\201@\202m\202`\202j\202`\202l\202n\202s\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 16, -16, CREDITS_PAGE_TEXT, { { "\202o\202q\202n\202c\202t\202b\202s\201@\202l\202`\202m\202`\202f\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 128, -16, CREDITS_PAGE_TEXT, { { "\202`\202s\202r\202t\202r\202g\202h\201@\202h\202j\202d\202c\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202l\202`\202r\202`\202m\202n\202q\202h\201@\202v\202`\202j\202d", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 16, -16, CREDITS_PAGE_TEXT, { { "\202c\202h\202q\202d\202b\202s\202n\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 128, -16, CREDITS_PAGE_TEXT, { { "\202j\202`\202y\202t\202n\201@\202s\202r\202t\202a\202n\202s\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202l\202h\202s\202r\202t\202q\202t\201@\202m\202`\202j\202`\202l\202t\202q\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 0, 0, CREDITS_PAGE_BACKDROP_0, { { 0 }, { 0 } } },
+    { 0, 64, -16, CREDITS_PAGE_TEXT, { { "\202o\202k\202`\202m\202m\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202l\202h\202s\202r\202t\202q\202t\201@\202m\202`\202j\202`\202l\202t\202q\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 64, -16, CREDITS_PAGE_TEXT, { { "\202c\202d\202r\202h\202f\202m\201@\202c\202h\202q\202d\202b\202s\202n\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202x\202t\202s\202`\202j\202`\201@\202r\202`\202s\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 16, -16, CREDITS_PAGE_TEXT, { { "\202`\202q\202s\201@\202b\202q\202d\202`\202s\202n\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 64, -16, CREDITS_PAGE_TEXT, { { "\202g\202h\202c\202d\202j\202h\201@\202r\202n\202l\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202c\202d\202j\202h\201@\202x\202`\202l\202`\202f\202t\202b\202g\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 16, -16, CREDITS_PAGE_TEXT, { { "\202c\202d\202r\202h\202f\202m\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202g\202h\202c\202d\202x\202t\202j\202h\201@\202n\202f\202t\202q\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202q\202n\202x\202t\202j\202h\201@\202j\202h\202l\202n\202s\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202j\202d\202h\202r\202t\202j\202d\201@\202j\202`\202r\202`\202g\202`\202q\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202r\202`\202s\202n\202r\202g\202h\201@\202g\202`\202f\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202l\202`\202r\202`\202j\202`\202y\202t\201@\202d\202b\202g\202h\202f\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202s\202n\202r\202g\202h\201@\202s\202`\202j\202h\202x\202`\202l\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202l\202h\202g\202n\201@\202x\202n\202r\202g\202h\202c\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202l\202`\202r\202`\202g\202h\202q\202n\201@\202j\202`\202l\202n\202g\202`\202q\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202l\202d\202f\202t\202l\202h\201@\202n\202j\202`\202y\202`\202j\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202c\202d\202j\202h\201@\202r\202n\202l\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 64, -16, CREDITS_PAGE_TEXT, { { "\202`\202j\202h\202g\202h\202q\202n\201@\202m\202`\202j\202`\202l\202t\202q\202`\201i\202`\202c\202r\201j", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 0, 0, CREDITS_PAGE_BACKDROP_1, { { 0 }, { 0 } } },
+    { 0, 64, -16, CREDITS_PAGE_TEXT, { { "\202r\202n\202t\202m\202c\201@\202c\202h\202q\202d\202b\202s\202n\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202n\202r\202`\202l\202t\201@\202m\202`\202q\202h\202s\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 64, -16, CREDITS_PAGE_TEXT, { { "\202l\202t\202r\202h\202b", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202h\202b\202g\202h\202q\202n\201@\202r\202g\202h\202l\202`\202j\202t\202q\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 64, -16, CREDITS_PAGE_TEXT, { { "\202r\202n\202t\202m\202c\201@\202d\202e\202e\202d\202b\202s", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202n\202r\202`\202l\202t\201@\202m\202`\202q\202h\202s\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 16, -16, CREDITS_PAGE_TEXT, { { "\202r\202n\202t\202m\202c\201@\202o\202q\202n\202f\202q\202`\202l\202l\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 64, -16, CREDITS_PAGE_TEXT, { { "\202s\202`\202j\202`\202x\202t\202j\202h\201@\202h\202v\202`\202a\202t\202b\202g\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202c\202d\202j\202h\201@\202n\202j\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 64, -16, CREDITS_PAGE_TEXT, { { "\202r\202n\202t\202m\202c\201@\202s\202d\202b\202g\202m\202h\202b\202`\202k\201@\202`\202c\202u\202h\202r\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202l\202`\202r\202`\202`\202j\202h\201@\202h\202m\202n\202t\202d", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 16, -16, CREDITS_PAGE_TEXT, { { "\202o\202q\202n\202f\202q\202`\202l\202l\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 64, -16, CREDITS_PAGE_TEXT, { { "\202j\202`\202y\202t\202n\201@\202s\202r\202t\202a\202n\202s\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202l\202`\202x\202t\202l\202h\201@\202l\202t\202q\202`\202s\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 0, 0, CREDITS_PAGE_BACKDROP_2, { { 0 }, { 0 } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202o\202t\202a\202k\202h\202b\202h\202s\202x", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202`\202q\202t\202j\202h\201@\202l\202h\202s\202`\202m\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 64, -16, CREDITS_PAGE_TEXT, { { "\202r\202`\202s\202n\202r\202g\202h\201@\202j\202n\202a\202`\202x\202`\202r\202g\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202n\202r\202g\202h\202s\202d\202q\202t\201@\202g\202n\202q\202h\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202l\202`\202r\202s\202d\202q\202h\202m\202f", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202c\202d\202j\202h\201@\202l\202h\202e\202t\202i\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 64, -16, CREDITS_PAGE_TEXT, { { "\202s\202r\202t\202x\202n\202r\202g\202h\201@\202m\202`\202j\202`\202f\202`\202v\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202d\202s\202r\202t\202x\202`\201@\202j\202n\202l\202`\202s\202r\202t", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202m\202`\202q\202q\202`\202s\202h\202n\202m", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202q\202h\202s\202b\202g\201@\202v\202h\202k\202r\202n\202m\201@\202j\202t\202m\202h\202g\202h\202j\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 64, -16, CREDITS_PAGE_TEXT, { { "\202d\202q\202h\202j\202n\201@\202h\202a\202d", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202b\202n\202n\202o\202d\202q\202`\202s\202h\202n\202m", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202e\202q\202`\202l\202d\202v\202n\202q\202j\202r", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 94, -16, CREDITS_PAGE_TEXT, { { "\202d\202m\202s\202d\202q\202s\202`\202h\202m\202l\202d\202m\202s\201@\202h\202m\202b\201D", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 0, 0, CREDITS_PAGE_BACKDROP_3, { { 0 }, { 0 } } },
+    { 0, 16, -16, CREDITS_PAGE_TEXT, { { "\202s\202d\202b\202g\202m\202h\202b\202`\202k\201@\202r\202t\202o\202o\202n\202q\202s", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202r\202`\202s\202n\202q\202t\201@\202r\202t\202f\202h\202l\202n\202s\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202n\202r\202g\202h\202l\202`\202r\202`\201@\202d\202a\202h\202m\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202j\202n\202t\202i\202h\201@\202`\202n\202x\202`\202l\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202s\202n\202r\202g\202h\201@\202n\202j\202t\202m\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 94, -16, CREDITS_PAGE_TEXT, { { "\202j\202h\202l\202h\202g\202h\202q\202n\201@\202m\202h\202r\202g\202h\202m\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202j\202`\202s\202r\202t\202m\202n\202q\202h\201@\202s\202`\202j\202`\202g\202`\202r\202g\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202s\202d\202r\202s\201@\202o\202k\202`\202x\202d\202q", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202x\202`\202x\202n\202h\201@\202x\202`\202y\202`\202j\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202l\202h\202m\202`\201@\202r\202t\202y\202t\202j\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202`\202j\202`\202s\202r\202t\202f\202t\201@\202m\202`\202f\202`\202x\202`\202l\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202m\202`\202n\202s\202n\201@\202m\202`\202q\202t\202r\202d", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202`\202j\202t\202q\202n\202t\201@\202r\202`\202r\202`\202j\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202s\202d\202q\202t\202`\202j\202h\201@\202s\202`\202j\202`\202m\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202r\202g\202h\202m\202s\202`\202q\202n\202t\201@\202j\202n\202f\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202r\202`\202s\202n\202r\202g\202h\201@\202h\202v\202`\202l\202t\202q\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202`\202j\202`\202r\202g\202h\201@\202l\202`\202s\202r\202t\202y\202`\202v\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202s\202`\202s\202r\202t\202x\202`\201@\202h\202r\202n\202y\202`\202j\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202c\202d\202j\202h\201@\202t\202q\202`\202l\202n\202s\202n", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202l\202`\202m\202`\202a\202t\201@\202h\202l\202`\202c\202`\202s\202d", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202x\202n\202t\202h\202b\202g\202h\201@\202x\202`\202l\202`\202j\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 94, -16, CREDITS_PAGE_TEXT, { { "\202s\202`\202s\202r\202t\202q\202t\201@\202s\202n\202y\202`\202j\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202n\202t\202f\202n\201@\202r\202g\202h\202n\202y\202`\202j\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 0, 0, CREDITS_PAGE_BACKDROP_4, { { 0 }, { 0 } } },
+    { 0, 16, -16, CREDITS_PAGE_TEXT, { { "\202r\202o\202d\202b\202h\202`\202k\201@\202s\202g\202`\202m\202j\202r", 80, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202g\202h\202c\202d\202s\202n\202r\202g\202h\201@\202d\202m\202c\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202h\202q\202n\202x\202t\202j\202h\201@\202l\202h\202j\202`\202l\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202j\202h\202l\202h\202n\201@\202x\202`\202l\202`\202l\202t\202q\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202j\202`\202y\202t\202g\202h\202j\202n\201@\202m\202n\202m\202`\202j\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 94, -16, CREDITS_PAGE_TEXT, { { "\202g\202h\202s\202n\202r\202g\202h\201@\202j\202h\202l\202n\202s\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202j\202`\202y\202t\202m\202n\202q\202h\201@\202x\202`\202r\202t\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202r\202g\202h\202m\202h\202b\202g\202h\201@\202s\202r\202t\202i\202h\202n", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202b\202g\202h\202d\201@\202n\202g\202r\202g\202h\202l\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 94, -16, CREDITS_PAGE_TEXT, { { "\202r\202s\202t\202`\202q\202s\201@\202i\201D\202q\202`\202m\202j\202h\202m", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202r\202g\202h\202m\202h\202b\202g\202h\201@\202m\202`\202j\202`\202s\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202n\202l\202n\202m\202n\202q\202h\201@\202l\202`\202s\202r\202t\202m\202`\202f\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202m\202`\202n\202s\202n\201@\202x\202n\202r\202g\202h\202l\202h", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202`\202s\202r\202t\202r\202g\202h\201@\202j\202`\202j\202t\202s\202`\202m\202h", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202s\202r\202t\202s\202n\202l\202t\201@\202j\202n\202l\202h\202x\202`\202l\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202m\202`\202n\202j\202h\201@\202x\202n\202r\202g\202h\202c\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 94, -16, CREDITS_PAGE_TEXT, { { "\202i\202h\202m\201@\202j\202`\202l\202n\202g\202`\202q\202`", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202m\202`\202`\202r\202`\201@\202l\202n\202q\202h\202s\202`", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 0, 0, CREDITS_PAGE_BACKDROP_5, { { 0 }, { 0 } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202P\202X\202X\202V\201@\202r\202t\202o\202d\202q\201@\202b\202`\202q\202`\202u\202`\202m\201@\202r\202s\202`\202e\202e", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202s\202n\202n\202k\201@\202r\202t\202o\202o\202n\202q\202s\201@\202s\202d\202`\202l", 320, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 32, -16, CREDITS_PAGE_TEXT, { { "\202l\202t\202r\202h\202b\201\225\202r\202n\202t\202m\202c\201@\202b\202q\202d\202`\202s\202d\202c\201@\202a\202x", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202g\202t\202c\202r\202n\202m\201@\202r\202n\202t\202m\202c\201@\202s\202d\202`\202l", 362, 0x10, 0xFF, 0xFF, 0xFF, 0xFF } } },
+    { 0, 94, -16, CREDITS_PAGE_TEXT, { { "\201h\202n\202s\202n\202x\202`\201h", 512, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 480, -16, CREDITS_PAGE_TEXT, { { "\202`\202m\202c\201@\202g\202t\202c\202r\202n\202m\201@\202`\202k\202k\201@\202r\202s\202`\202e\202e", 320, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
+    { 0, 0, 0, CREDITS_PAGE_BACKDROP_OFF, { { 0 }, { 0 } } },
+    { 0, 300, 0, CREDITS_PAGE_IMAGE_CI4, { { 0 }, { 0 } } },
+    { 0, 0, 0, CREDITS_PAGE_TEXT, { { "\201\227\202P\202X\202X\202W\201@\202g\202t\202c\202r\202n\202m\201@\202r\202n\202e\202s", -1, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
     { 0, -1, 0, 0, { { 0 }, { 0 } } },
 };
 u32 sCreditsBackdrops[6] = { 0x01000008, 0x01015190, 0x0102A318, 0x0103F4A0, 0x01054628, 0x010697B0 };
@@ -129,7 +129,7 @@ void Credits_DrawImageCI8(CreditsPage *page, s32 top) {
 
     Gfx_SetPrimColor(0, 0, 0, 0xFF);
     gSPSegment(gGfx.disp->gfxHead++, 1, OS_PHYSICAL_TO_K0(gScreenScratch.credits.imageBlock0));
-    Gfx_SetRenderMode(2, 3);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_OPA, GFX_COMBINER_DECALRGB);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPLoadTLUT_pal256(gGfx.disp->gfxHead++, 0x01012C10);
@@ -154,7 +154,7 @@ void Credits_DrawImageCI4(CreditsPage *page, s32 top) {
 
     Gfx_SetPrimColor(0, 0, 0, 0xFF);
     gSPSegment(gGfx.disp->gfxHead++, 1, OS_PHYSICAL_TO_K0(gScreenScratch.credits.imageBlock1));
-    Gfx_SetRenderMode(2, 3);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_OPA, GFX_COMBINER_DECALRGB);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, 0x01009610);
@@ -196,7 +196,7 @@ void Credits_DrawBackdrop(void) {
     s16 i;
     u32 img;
 
-    if (gScreenScratch.credits.backdropIndex < 4 || gScreenScratch.credits.backdropState == 0) {
+    if (gScreenScratch.credits.backdropIndex < CREDITS_PAGE_BACKDROP_0 || gScreenScratch.credits.backdropState == 0) {
         return;
     }
     switch (gScreenScratch.credits.backdropState) {
@@ -218,11 +218,11 @@ void Credits_DrawBackdrop(void) {
     }
     Gfx_SetPrimColor(0x70, 0x70, 0x70, gScreenScratch.credits.backdropAlpha);
     gSPSegment(gGfx.disp->gfxHead++, 1, OS_PHYSICAL_TO_K0(gScreenScratch.credits.backdropBlock));
-    Gfx_SetRenderMode(3, 7);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_MODULATEIA_PRIM);
     gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_NONE);
-    img = sCreditsBackdrops[gScreenScratch.credits.backdropIndex - 4];
+    img = sCreditsBackdrops[gScreenScratch.credits.backdropIndex - CREDITS_PAGE_BACKDROP_0];
     for (i = 0; i < 344; i += 16, img += 480 * 16 / 2) {
         gDPLoadTextureTile_4b(gGfx.disp->gfxHead++, img, G_IM_FMT_IA, 480, 0, 0, 0, 480, 16, 0, G_TX_WRAP,
                               G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
@@ -237,7 +237,7 @@ void Credits_Init(void) {
 
     Game_ClearFrame();
     Sched_EnterHiRes(0);
-    gMenuState.returnMode = 0x11;
+    gMenuState.returnMode = GAME_MODE_HINTS_INIT_THEN_LOGOS;
     gScreenScratch.credits.scroll = -gGfx.screenHeight * 1.1f;
     gScreenScratch.credits.phase = 0;
     gScreenScratch.credits.backdropIndex = 0;
@@ -251,7 +251,7 @@ void Credits_Init(void) {
     gScreenScratch.credits.imageBlock1 = File_LoadCompressed(&D_714610, &D_7159B0);
     gScreenScratch.credits.backdropBlock = File_LoadCompressed(&D_797BC0, &D_7B5A30);
     Kanji_LoadFont();
-    Music_Play(0xE);
+    Music_Play(SEQ_CREDITS);
 }
 
 
@@ -270,8 +270,8 @@ void Credits_Draw(void) {
     s32 top;
     s32 bottom;
 
-    Gfx_SetClearColor(0x10001);
-    Gfx_BeginTask(1);
+    Gfx_SetClearColor(CLEAR_COLOR_BLACK);
+    Gfx_BeginTask(GFX_UCODE_S2DEX);
     Gfx_ClearDepth();
     Gfx_SetColorImage(1);
     Credits_DrawBackdrop();
@@ -289,30 +289,30 @@ void Credits_Draw(void) {
 s32 Credits_Update(void) {
     switch (gScreenScratch.credits.phase) {
         case 0:
-            gScreenScratch.credits.scroll += 0.68136f;
-            if (gScreenScratch.credits.scroll >= 3900.0f) {
+            gScreenScratch.credits.scroll += CREDITS_SCROLL_SPEED;
+            if (gScreenScratch.credits.scroll >= CREDITS_SCROLL_END) {
                 gScreenScratch.credits.phase++;
-                gScreenScratch.credits.endTimer = 300.0f;
+                gScreenScratch.credits.endTimer = CREDITS_END_WAIT;
             }
             break;
         case 1:
             gScreenScratch.credits.endTimer -= 2.0f;
             if (gScreenScratch.credits.endTimer < 0.0f) {
                 gScreenScratch.credits.phase++;
-                Fade_Start(6, 0x10, 0, 0, 0);
+                Fade_Start(FADE_OUT | FADE_HOLD, 0x10, 0, 0, 0);
             }
             break;
         case 2:
-            if (!(gGfx.fadeMode & 0xB)) {
+            if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
                 gGfx.fadeMode = 0;
                 Credits_Free();
-                if (gStage.difficulty == 2) {
-                    return 0xF;
+                if (gStage.difficulty == DIFFICULTY_MASTER) {
+                    return GAME_MODE_HARD_END_IMAGE_INIT;
                 }
-                return 0x1F;
+                return GAME_MODE_RESULTS_INIT;
             }
             break;
     }
     Credits_Draw();
-    return 0xC;
+    return GAME_MODE_CREDITS;
 }

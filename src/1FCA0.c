@@ -116,7 +116,7 @@ void PerfMeter_Draw(void) {
         sPerfMeter.frames = 2;
     }
     if ((u32) sPerfMeter.frames < 6) {
-        if (gScheduler.flags & 2) {
+        if (gScheduler.flags & SCHED_FLAG_HIRES) {
             sPerfMeter.x0 = 60;
             sPerfMeter.x1 = gGfx.screenWidth - 60;
             sPerfMeter.y0 = gGfx.screenHeight - 34;
@@ -130,7 +130,7 @@ void PerfMeter_Draw(void) {
         scale = (u64) (u32) sPerfMeter.frames * 0xB9B31 / (sPerfMeter.x1 - sPerfMeter.x0 + 1);
         h = (sPerfMeter.y1 - sPerfMeter.y0 + 1) / 3;
         gDPPipeSync(gGfx.disp->gfxHead++);
-        Gfx_SetRenderMode(2, 2);
+        Gfx_SetRenderMode(GFX_RENDER_MODE_OPA, GFX_COMBINER_PRIMITIVE);
         y = sPerfMeter.y0;
         x = sPerfMeter.x0;
         for (i = 0; i < 3; i++) {
