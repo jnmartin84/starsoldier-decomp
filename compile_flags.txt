@@ -1,0 +1,11 @@
+-Iinclude
+-Itools/ultralib/include
+-Itools/ultralib/include/PR
+-D_LANGUAGE_C
+-D_FINALROM
+-DNDEBUG
+-DF3DEX_GBI
+-D_MIPS_SZLONG=32
+-nostdinc
+-m32
+-D__sgi
