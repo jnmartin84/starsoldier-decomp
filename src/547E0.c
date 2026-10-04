@@ -74,18 +74,9 @@ extern u8 D_7888B0[];
 extern u8 D_78DD70[];
 extern u8 D_71A790[];
 extern u8 D_722FF0[];
-/* A flag description (12 bytes; a list ends with unk0 == 0): mask, value, name. */
-struct S_547E0_5630 {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ u32 unk4;
-    /* 0x8 */ char *unk8;
-};                                                  /* size = 0xC */
 extern char D_8009E430[];
-extern char D_80086518[];
-extern char D_80086524[];
 extern u16 D_80089A48;
 int sprintf(char *, const char *, ...);
-u32 strlen(const char *);
 void func_800548C0(void);
 /* A background entry (D_80080230, 16 bytes): the ROM range of its data, its image and palette. */
 struct S_547E0_0230 {
@@ -94,29 +85,28 @@ struct S_547E0_0230 {
     /* 0x8 */ u64 *unk8;
     /* 0xC */ u64 *unkC;
 };                                                  /* size = 0x10 */
-extern struct S_547E0_0230 D_80080230[];
-extern u8 *D_800ABC20;
-extern OSMesgQueue D_800ABBE4;
-extern u8 D_80089A4B;
-/* (D_800A9A20: two flags that hold the main loop) */
-struct S_D_800A9A20 {
-    /* 0x000 */ char pad0[0x267];
-    /* 0x267 */ u8 unk267;
-    /* 0x268 */ u8 unk268;
-};
-extern struct S_D_800A9A20 D_800A9A20;
-void func_80054E5C(void);
-void func_80021DEC(void);
 void func_80020808(u8, u8);
 void func_8001CBEC(s16, s16, char *, s32);
-extern f32 D_8008617C;
 /* A menu line (D_800801F0, 8 bytes): its text first. */
 struct S_547E0_01F0 {
     /* 0x0 */ char *unk0;
     /* 0x4 */ u16 unk4;
     /* 0x6 */ s16 unk6;
 };                                                  /* size = 0x8 */
-extern struct S_547E0_01F0 D_800801F0[];
+struct S_547E0_01F0 D_800801F0[8] = {
+    { "ENEMY SELECT", 0x23, -1 },
+    { "STAGE SELECT", 0x21, -1 },
+    { "NORMAL MODE", 0x19, 3 },
+    { "2 MINUTES MODE", 0x19, 1 },
+    { "5 MINUTES MODE", 0x19, 2 },
+    { "OPTION", 9, -1 },
+    { "ENEMY LIST", 0x17, -1 },
+    { "MISSION SELECT", 0x15, -1 },
+};
+struct S_547E0_0230 D_80080230[2] = {
+    { (void *)0x722FF0, (void *)0x750210, (u64 *)0x01000008, (u64 *)0x0104B010 },
+    { (void *)0x750210, (void *)0x7736D0, (u64 *)0x01000008, (u64 *)0x0104B010 },
+};
 /* The font (D_8009E4B0): character width and line height at 8. */
 struct S_D_8009E4B0 {
     /* 0x0 */ char pad0[0x8];
@@ -127,32 +117,6 @@ struct S_D_8009E4B0 {
 };
 extern struct S_D_8009E4B0 D_8009E4B0;
 extern char D_8007676C[];
-extern char D_80086160[];
-extern char D_8008652C[];
-extern char D_80086538[];
-extern char D_80086548[];
-extern char D_80086558[];
-extern char D_80086564[];
-extern char D_80086570[];
-extern char D_8008657C[];
-extern char D_80086594[];
-extern char D_800865AC[];
-extern char D_800865C4[];
-extern char D_800865DC[];
-extern char D_800865F4[];
-extern char D_8008660C[];
-extern char D_80086624[];
-extern char D_8008663C[];
-extern char D_80086654[];
-extern char D_8008666C[];
-extern char D_80086684[];
-extern char D_8008669C[];
-extern char D_800866B4[];
-extern char D_800866CC[];
-extern struct S_547E0_5630 D_80080250[];
-extern struct S_547E0_5630 D_800803A0[];
-extern struct S_547E0_5630 D_80080514[];
-extern char D_80086170[];
 /* The controller state (D_800899D0): buttons pressed at 0x78, a ready flag at 0x7A. */
 struct S_D_800899D0 {
     /* 0x00 */ char pad0[0x78];
@@ -162,23 +126,13 @@ struct S_D_800899D0 {
 extern struct S_D_800899D0 D_800899D0;
 extern u8 D_800A364C;
 extern void *D_8009F800;
-extern s8 D_800A365C;
 extern struct S_D_800A94B0 D_800A94B0;
 extern struct S_D_800AB920 D_800AB920;
 extern struct S_D_800ABC00 D_800ABC00;
-extern u16 D_80089A44;
-void func_80025248(void);
-void func_80055368(void *arg0);
-extern OSThread D_800AB930;
-extern s32 D_800B47B0;
 void func_80053D94(void);
 void func_80054094(void);
 void func_800544A8(void);
 void func_8005489C(void);
-void func_80054D20(void);
-void func_80054DD4(s8 arg0);
-void func_80054E20(void);
-void func_80055594(void);
 
 void func_80053BE0(void) {
     struct S_547E0_0230 *e;
@@ -262,7 +216,7 @@ void func_80053DC0(void) {
     func_8001DE80();
     func_800207A8(0xFF, 0xFF, 0xFF, D_800AB920.unk6);
     func_8001CA24();
-    func_8001C4C4(D_8008617C);
+    func_8001C4C4(1.3f);
     y = D_800AB920.unkE;
     for (i = D_800AB920.unkD; i < D_800AB920.unkC; i++) {
         if (i == D_800AB920.unk9) {
@@ -479,7 +433,7 @@ void func_800548C0(void) {
     gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
     gDPPipeSync(D_8009F670.unk4->unk8++);
     func_8001CA24();
-    sprintf(D_8009E430, D_80086160);
+    sprintf(D_8009E430, "MISSION SELECT");
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), 0x14, D_8009E430, 0);
     for (i = 0; i < 6; i++) {
         if (i == D_800AB920.unkA) {
@@ -487,7 +441,7 @@ void func_800548C0(void) {
         } else {
             func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
         }
-        sprintf(D_8009E430, D_80086170, i + 1);
+        sprintf(D_8009E430, "MISSION %d", i + 1);
         func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), i * 20 + 0x3C, D_8009E430, 0);
     }
 }
@@ -533,195 +487,4 @@ s32 func_80054BA8(void) {
     }
     func_800548C0();
     return 0x16;
-}
-
-
-
-void func_80054D20(void) {
-    D_800ABC00.unk18 = 0;
-    D_800ABC00.unk19 = 0;
-    D_800ABC00.unk4 = 0;
-    D_800ABC00.unk8 = 0;
-    D_800ABC00.unkC = 0;
-    D_800ABC00.unk1C = 0;
-    D_800AB920.unk0 = 5;
-    D_800AB920.unk4 = -1;
-    D_800AB920.unk9 = 2;
-    D_800AB920.unkA = 0;
-    D_800AB920.unkB = 1;
-    D_800A94B0.unk6A = 0;
-    D_800A94B0.unk6D = 0;
-    D_800A365C = 0;
-}
-
-s32 func_80054D88(u8 arg0) {
-    if (D_800ABC00.unk18 < arg0) {
-        D_800ABC00.unk18 = arg0;
-        func_8000E298(1);
-        return 1;
-    }
-    return 0;
-}
-
-
-
-void func_80054DD4(s8 arg0) {
-    if ((D_800A94B0.unk50 != 0) && !(D_800A94B0.unk4C & 0x800)) {
-        func_8000F600(arg0);
-    }
-}
-
-
-void func_80054E20(void) {
-    func_80020AB4(0x10001);
-    func_80021D04(0);
-    func_800211BC();
-    func_80021338(1);
-}
-
-#pragma GLOBAL_ASM("asm/nonmatchings/547E0/func_80054E5C.s")
-
-void func_80055368(void *arg0) {
-    s16 i;
-    OSMesg msg;
-
-    func_80053BA8();
-    func_800533D0();
-    func_80054D20();
-    func_8000E298(2);
-    D_800ABC00.unk0 = 0;
-    D_800ABC00.unk17 = 0;
-    D_800ABC00.unk1D = 1;
-    func_8003EC80();
-    func_80053568();
-    func_80053A8C();
-    func_80040480(0, 0x1105);
-    if (osResetType != 0) {
-        D_800ABC20 = (u8 *)osAppNMIBuffer;
-        (*D_800ABC20)++;
-        for (i = 0; i < *D_800ABC20; i++) {
-            func_800406E8(0, 1);
-        }
-    }
-    D_800ABC00.unk10 = 0;
-    func_800531A4(&D_800ABAE0, 1, 0);
-    while (1) {
-        osRecvMesg(&D_800ABBE4, &msg, OS_MESG_BLOCK);
-        if (D_800A9A20.unk267) {
-            func_800524E0(1.0f);
-            continue;
-        }
-        if (D_800A9A20.unk268) {
-            continue;
-        }
-        func_800406E8(0, 1);
-        switch ((s32)msg) {
-            case 0:
-                func_80000CBC();
-                func_800011A0();
-                func_80001548();
-                func_80001790();
-                func_80001B34();
-                if (func_80021B08(D_800ABC00.unk0) != 0) {
-                    if (D_80089A4B) {
-                        func_8000DFF0();
-                    }
-                    func_8001F0F8(0, 0xF801F801);
-                    func_80054E5C();
-                    func_8001F0F8(0, 0x10001);
-                    D_800ABC00.unk0++;
-                    func_80053AC4();
-                    func_80021DEC();
-                }
-                break;
-            case 3:
-                break;
-        }
-    }
-}
-
-
-void func_80055594(void) {
-    osCreateThread(&D_800AB930, 2, func_80055368, NULL, &D_800B47B0, 0xA);
-    osStartThread(&D_800AB930);
-}
-
-void func_800555E8(s32 arg0) {
-    while (1) {
-        osViBlack(0);
-    }
-}
-
-void func_80055630(u32 arg0, char *arg1, struct S_547E0_5630 *arg2, s16 arg3) {
-    s32 first = 1;
-    s16 x;
-
-    sprintf(D_8009E430, D_80086518, arg1, arg0);
-    func_8001C72C(0x10, arg3, D_8009E430);
-    x = 0x10;
-    arg3 += 8;
-    while (arg2->unk0 != 0) {
-        if ((arg2->unk0 & arg0) == arg2->unk4) {
-            sprintf(D_8009E430, D_80086524, first ? ' ' : ',', arg2->unk8);
-            func_8001C72C(x, arg3, D_8009E430);
-            x += strlen(D_8009E430) * 7;
-            if (first) {
-                first = 0;
-            }
-        }
-        arg2++;
-    }
-}
-
-void func_80055780(OSThread *arg0) {
-    __OSThreadContext *ctx = &arg0->context;
-
-    if (func_80021B08(D_800ABC00.unk0)) {
-        func_80020AB4(0x10001);
-        func_80021D04(0);
-        func_800211BC();
-        func_80021338(1);
-        func_8001C564();
-        sprintf(D_8009E430, D_8008652C, arg0->id);
-        func_8001C72C(0x10, 0x10, D_8009E430);
-        sprintf(D_8009E430, D_80086538, ctx->pc);
-        func_8001C72C(0x10, 0x18, D_8009E430);
-        sprintf(D_8009E430, D_80086548, ctx->badvaddr);
-        func_8001C72C(0xA0, 0x18, D_8009E430);
-        func_80055630(ctx->cause, D_80086558, D_80080250, 0x20);
-        func_80055630(ctx->sr, D_80086564, D_800803A0, 0x30);
-        func_80055630(ctx->fpcsr, D_80086570, D_80080514, 0x40);
-        sprintf(D_8009E430, D_8008657C, ctx->v0, ctx->v1);
-        func_8001C72C(0x10, 0x58, D_8009E430);
-        sprintf(D_8009E430, D_80086594, ctx->at, ctx->a0);
-        func_8001C72C(0x10, 0x60, D_8009E430);
-        sprintf(D_8009E430, D_800865AC, ctx->a1, ctx->a2);
-        func_8001C72C(0x10, 0x68, D_8009E430);
-        sprintf(D_8009E430, D_800865C4, ctx->a3, ctx->t0);
-        func_8001C72C(0x10, 0x70, D_8009E430);
-        sprintf(D_8009E430, D_800865DC, ctx->t1, ctx->t2);
-        func_8001C72C(0x10, 0x78, D_8009E430);
-        sprintf(D_8009E430, D_800865F4, ctx->t3, ctx->t4);
-        func_8001C72C(0x10, 0x80, D_8009E430);
-        sprintf(D_8009E430, D_8008660C, ctx->t5, ctx->t6);
-        func_8001C72C(0x10, 0x88, D_8009E430);
-        sprintf(D_8009E430, D_80086624, ctx->t7, ctx->t8);
-        func_8001C72C(0x10, 0x90, D_8009E430);
-        sprintf(D_8009E430, D_8008663C, ctx->t9, ctx->s0);
-        func_8001C72C(0x10, 0x98, D_8009E430);
-        sprintf(D_8009E430, D_80086654, ctx->s1, ctx->s2);
-        func_8001C72C(0x10, 0xA0, D_8009E430);
-        sprintf(D_8009E430, D_8008666C, ctx->s3, ctx->s4);
-        func_8001C72C(0x10, 0xA8, D_8009E430);
-        sprintf(D_8009E430, D_80086684, ctx->s5, ctx->s6);
-        func_8001C72C(0x10, 0xB0, D_8009E430);
-        sprintf(D_8009E430, D_8008669C, ctx->s7, ctx->s8);
-        func_8001C72C(0x10, 0xB8, D_8009E430);
-        sprintf(D_8009E430, D_800866B4, ctx->gp, ctx->sp);
-        func_8001C72C(0x10, 0xC0, D_8009E430);
-        sprintf(D_8009E430, D_800866CC, ctx->ra);
-        func_8001C72C(0x10, 0xC8, D_8009E430);
-        D_800ABC00.unk0++;
-        func_80021DEC();
-    }
 }

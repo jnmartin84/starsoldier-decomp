@@ -110,6 +110,7 @@ SECTIONS
         build/src/530E0.o(.text);
         build/src/53FD0.o(.text);
         build/src/547E0.o(.text);
+        build/src/55920.o(.text);
         build/src/56810.o(.text);
         build/src/56A20.o(.text);
         build/src/56AD0.o(.text);
@@ -351,7 +352,10 @@ SECTIONS
         build/src/4FFE0.o(.data);
         build/src/530E0.o(.data);
         build/src/53FD0.o(.data);
+        build/src/800B0.o(.data);
+        build/asm/data/data_80BC0.data.o(.data);
         build/src/547E0.o(.data);
+        build/src/55920.o(.data);
         build/src/56810.o(.data);
         build/src/56A20.o(.data);
         build/src/56AD0.o(.data);
@@ -407,8 +411,7 @@ SECTIONS
         build/src/libultra/audio/sndpgetstate.o(.data);
         build/src/libultra/audio/sndpdeallocate.o(.data);
         build/src/libultra/audio/sndpstop.o(.data);
-        build/src/800B0.o(.data);
-        build/asm/data/data_80BC0.data.o(.data);
+        build/asm/data/data_81230.data.o(.data);
         build/src/libultra/gu/random.o(.data);
         build/src/libultra/io/aisetfreq.o(.data);
         build/src/libultra/audio/sl.o(.data);
@@ -608,7 +611,9 @@ SECTIONS
         build/src/4FFE0.o(.rodata);
         build/src/530E0.o(.rodata);
         build/src/53FD0.o(.rodata);
+        build/asm/data/rodata_86CA0.rodata.o(.rodata);
         build/src/547E0.o(.rodata);
+        build/src/55920.o(.rodata);
         build/src/56810.o(.rodata);
         build/src/56A20.o(.rodata);
         build/src/56AD0.o(.rodata);
@@ -617,8 +622,6 @@ SECTIONS
         build/src/56DD0.o(.rodata);
         build/src/56E50.o(.rodata);
         build/src/56E60.o(.rodata);
-        build/asm/data/rodata_86CA0.rodata.o(.rodata);
-        build/asm/data/rodata_547E0.rodata.o(.rodata);
         build/src/56EA0.o(.rodata);
         build/src/571D0.o(.rodata);
         build/src/573B0.o(.rodata);
@@ -860,6 +863,7 @@ SECTIONS
         build/src/530E0.o(.bss);
         build/src/53FD0.o(.bss);
         build/src/547E0.o(.bss);
+        build/src/55920.o(.bss);
         build/src/56810.o(.bss);
         build/src/56A20.o(.bss);
         build/src/56AD0.o(.bss);

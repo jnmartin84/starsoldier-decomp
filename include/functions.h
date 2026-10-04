@@ -1183,6 +1183,7 @@ void func_80054D20(void);
 s32 func_80054D88(u8 arg0);
 void func_80054DD4(s8 arg0);
 void func_80054E20(void);
+void func_80054E5C(void);
 void func_80055368(void *arg0);
 void func_80055594(void);
 void func_800555E8(s32 arg0);
