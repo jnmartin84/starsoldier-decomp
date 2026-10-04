@@ -276,6 +276,15 @@ tools/trycc.sh; evidence that the original named a separate object there):
 
 undefined_syms.txt keeps them in one block with this explanation.
 
+Correction (main window, 2026-10-04, MEASURED): D_800702BC was not inside sExplosionSounds in
+any meaningful sense. ScriptCmd_PlayKindSound0..2 index it with the kind's death sound, which
+is negative (-2, -3 or -4), so every read lands in the table before it, src/obj.c's
+D_800702A4 (three rows of three sounds and a zero); 0x800702BC is D_800702A4 + 4 rows of 6
+bytes, the constant IDO folds `D_800702A4[sound + 4]` into. Spelled that way, through an
+`extern ExplosionSoundRow D_800702A4[]` in src/script.c, every function matches and the
+alias is gone. So this alias was an array indexed with an offset, not a separate global; the
+inference above should be re-measured for each of the others before splitting anything.
+
 What the kept aliases suggest (INFERRED from the measurements above): IDO only produces these
 functions' code when the address is named through a symbol of its own, so the original
 program most likely had separate globals there: the controller thread's raw read buffers and

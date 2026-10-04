@@ -446,8 +446,8 @@ typedef struct DebugObjectEntry {
     /* 0x2C */ s16 kind;
 } DebugObjectEntry; /* size = 0x30 */
 
-/* A row of three sounds in sExplosionSounds (src/script.c reads the rows from +4 through the
- * alias D_800702BC; ScriptCmd_PlayKindSound0, 1, 2). */
+/* A row of three sounds: src/script.c's ScriptCmd_PlayKindSound0, 1, 2 read src/obj.c's
+ * D_800702A4 as these rows, at index death sound + 4. */
 typedef struct ExplosionSoundRow {
     /* 0x0 */ s16 sound0;
     /* 0x2 */ s16 sound1;

@@ -22,9 +22,6 @@ D_800C17B8 = gBootStack + 0x1008;
    other use became a field access). Each of these functions changes when the access is
    spelled as the field (MEASURED with tools/trycc.sh, docs/names/types.md "Aliases kept"), which
    is evidence that the original named a separate object there. */
-/* src/script.c's ScriptCmd_PlayKindSound0..2 read rows of three sounds from +4 of src/obj.c's
-   sExplosionSounds[40] */
-D_800702BC = sExplosionSounds + 4;
 /* src/rumble_save.c's EEPROM image in sRumbleSave (Save_Pack, Save_Unpack, Save_Read) */
 D_80089AC0 = sRumbleSave + 0x8;
 D_80089AC1 = sRumbleSave + 0x9;

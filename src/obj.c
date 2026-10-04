@@ -17,9 +17,9 @@ s32 Obj_DestroyCallback(Obj *obj);
 void Obj_UpdateTimedSpawns(void);
 
 /* This unit's .data, 0x80070210-0x80070380 (MEASURED 2026-10-04: tools/unitchk.py; the four
-   strings sGroupBonusNames points at open the unit's .rodata at 0x800827C0). D_800702BC, which
-   src/script.c addresses inside sExplosionSounds as rows of three, is a linker alias
-   (undefined_syms.txt). */
+   strings sGroupBonusNames points at open the unit's .rodata at 0x800827C0). D_800702A4 is three
+   rows of three sounds and a zero; src/script.c reads it as ExplosionSoundRow rows indexed with
+   a kind's death sound + 4. */
 char *sGroupBonusNames[4] = { "ANNIHILATION", "SIMULTANEOUS", "LAZARO", "ZEG" };
 ObjDef sTimedSpawnDef = { 0.0f, 0, 1, D_9DA470, D_A06900, 0x01001A78, { 0.0f, 0.0f, 0.0f }, 0, -1, OBJ_FLAG_ITEM };
 ObjDef sTimedSpawnDef2 = { 0.0f, 0, 1, D_9DA470, D_A06900, 0x01001AF8, { 0.0f, 0.0f, 0.0f }, 0, -1, OBJ_FLAG_ITEM };
