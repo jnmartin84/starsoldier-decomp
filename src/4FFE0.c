@@ -674,6 +674,7 @@ void Stage_DrawDemoRanking(void) {
                   gTextBuffer, 0);
     entry = &gScoreTable[gStage.rankingMode * SCORE_TABLE_ROW];
     for (i = 0; i < rows; i++, entry++) {
+        /* the format has no conversion for entry->hits, but the match needs the argument */
         sprintf(gTextBuffer, "%d%s %s %9d  ", i + 1, gRankSuffixes[i], entry->name, (unsigned int) entry->score, entry->hits);
         Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                       (i << 5) + 0x24, gTextBuffer, 0);

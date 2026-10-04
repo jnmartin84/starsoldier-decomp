@@ -124,7 +124,7 @@ typedef struct AudioConfig {
     /* 0x08 */ s32 maxUpdates;
     /* 0x0C */ s32 outputRate;
     /* 0x10 */ u8 fxType;
-    /* 0x14 */ s32 fxParams;
+    /* 0x14 */ s32 *fxParams;
     /* 0x18 */ s32 seqMaxVoices;
     /* 0x1C */ s32 seqMaxEvents;
     /* 0x20 */ s32 sfxSharedHandles;

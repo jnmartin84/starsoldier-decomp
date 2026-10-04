@@ -227,7 +227,7 @@ void Continue_Init(void) {
     gGfx.bg.b.imageY = 0;
     gGfx.bg.b.frameX = 0;
     gGfx.bg.b.frameY = 0;
-    gGfx.bg.b.imagePtr = 0x1000008;
+    gGfx.bg.b.imagePtr = (u64 *) 0x1000008;
     gGfx.bg.b.imageLoad = G_BGLT_LOADTILE;
     gGfx.bg.b.imageFmt = G_IM_FMT_CI;
     gGfx.bg.b.imageSiz = G_IM_SIZ_8b;
@@ -270,9 +270,9 @@ void Continue_Draw(void) {
     Text_DrawLarge(40, 180, "YES", 0);
     Text_DrawLarge(40, 196, "NO ", 0);
     Text_DrawLarge(28, gScreenScratch.continueMenu.cursor * 16 + 180, ">", 0);
-    sprintf(gTextBuffer, "LAST SCORE %9d", gPlayer.score);
+    sprintf(gTextBuffer, "LAST SCORE %9d", (int) gPlayer.score);
     Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 88, gTextBuffer, 0);
-    sprintf(gTextBuffer, "HIGH SCORE %9d", gPlayer.bestScore);
+    sprintf(gTextBuffer, "HIGH SCORE %9d", (int) gPlayer.bestScore);
     Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 104, gTextBuffer, 0);
     sprintf(gTextBuffer, "MAX  HIT   %9d", gPlayer.maxHits);
     Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 120, gTextBuffer, 0);

@@ -1,9 +1,9 @@
 #include "common.h"
 
 void ObjTask_Push(Obj *obj, ObjTask *task);
-void ObjTask_Oscillate(s32 obj, ObjTask *task);
-void ObjTask_SpawnBurst(s32 obj, ObjTaskSpawnBurst *task);
-void ObjTask_BlendAnimation(s32 obj, ObjTaskAnim *task);
+void ObjTask_Oscillate(Obj *obj, ObjTask *task);
+void ObjTask_SpawnBurst(Obj *obj, ObjTaskSpawnBurst *task);
+void ObjTask_BlendAnimation(Obj *obj, ObjTaskAnim *task);
 void ObjTask_SetAnimation(Obj *obj, ObjTaskAnim *task);
 void Gfx_DrawImageStripsCI4(StripImage *img, void *base);
 
@@ -124,7 +124,7 @@ void ObjTask_SplineSpeed(Obj *obj, ObjTask *task) {
 }
 
 
-void ObjTask_Oscillate(s32 obj, ObjTask *task) {
+void ObjTask_Oscillate(Obj *obj, ObjTask *task) {
     f32 phase;
 
     task->timer += task->value;
@@ -162,12 +162,12 @@ void ObjTask_SplineDepth(Obj *obj, ObjTask *task) {
 }
 
 
-void ObjTask_SpawnBurst(s32 obj, ObjTaskSpawnBurst *task) {
+void ObjTask_SpawnBurst(Obj *obj, ObjTaskSpawnBurst *task) {
     s32 tmpl;
     s8 repeats;
 
     task->timer -= TIME_STEP;
-    if ((task->timer <= 0.0f) && (tmpl = task->cursor, task->cursor = tmpl + 0x38, memcpy(&gSpawnTemplate, tmpl, 0x38), Entity_QueueSpawn(obj, obj + 0x70, 0, 0, (s32) task->flags), task->left -= 1, task->timer = task->interval, (task->left <= 0))) {
+    if ((task->timer <= 0.0f) && (tmpl = task->cursor, task->cursor = tmpl + 0x38, memcpy(&gSpawnTemplate, (void *) tmpl, 0x38), Entity_QueueSpawn(obj, &obj->worldPos, 0, 0, (s32) task->flags), task->left -= 1, task->timer = task->interval, (task->left <= 0))) {
         repeats = task->repeats;
         if (repeats != -1) {
             task->repeats = repeats - 1;
@@ -182,7 +182,7 @@ void ObjTask_SpawnBurst(s32 obj, ObjTaskSpawnBurst *task) {
 }
 
 
-void ObjTask_BlendAnimation(s32 obj, ObjTaskAnim *task) {
+void ObjTask_BlendAnimation(Obj *obj, ObjTaskAnim *task) {
     f32 remaining;
 
     task->timer -= TIME_STEP;
@@ -191,7 +191,7 @@ void ObjTask_BlendAnimation(s32 obj, ObjTaskAnim *task) {
         task->timer = -1.0f;
         return;
     }
-    AnimPlayer_BlendFromSaved(obj + 0x170, task->anim, 1.0f - (remaining / task->duration));
+    AnimPlayer_BlendFromSaved(&obj->anim, task->anim, 1.0f - (remaining / task->duration));
 }
 
 void ObjTask_Move(Obj *obj, ObjTask *task) {
@@ -251,7 +251,7 @@ void ObjTask_UpdateAll(Obj *obj) {
     }
 }
 
-void ObjTask_ClearAll(obj) Obj *obj; {
+void ObjTask_ClearAll(Obj *obj) {
     s16 i;
 
     for (i = 0; i < OBJ_TASK_COUNT; i++) {

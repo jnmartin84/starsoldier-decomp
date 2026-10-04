@@ -30,7 +30,7 @@ void Logos_Init(void) {
     gGfx.bg.b.imageY = 0;
     gGfx.bg.b.frameX = 0;
     gGfx.bg.b.frameY = 0;
-    gGfx.bg.b.imagePtr = 0x1000008;
+    gGfx.bg.b.imagePtr = (u64 *) 0x1000008;
     gGfx.bg.b.imageLoad = G_BGLT_LOADTILE;
     gGfx.bg.b.imageFmt = G_IM_FMT_CI;
     gGfx.bg.b.imageSiz = G_IM_SIZ_8b;

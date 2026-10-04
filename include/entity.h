@@ -196,7 +196,7 @@ typedef struct EntityPool {
 typedef struct EntitySpawnRequest {
     /* 0x00 */ Obj *owner;
     /* 0x04 */ Vec3 *pos;
-    /* 0x08 */ s32 counter;
+    /* 0x08 */ s8 *counter;
     /* 0x0C */ EntityTemplate tmpl;
     /* 0x44 */ EntityAttach attach;
     /* 0x50 */ u16 flags;     /* ENTITY_SPAWN_* (bit 0: the slot is used) */

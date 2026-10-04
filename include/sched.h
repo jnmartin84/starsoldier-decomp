@@ -69,7 +69,7 @@ typedef struct Scheduler {
     /* 0x238 */ SchedTaskQueue audioTasks;
     /* 0x240 */ SchedTask *curRspTask;
     /* 0x244 */ SchedTask *curRdpTask;
-    /* 0x248 */ s32 hiResBuffer;          /* Sched_EnterHiRes */
+    /* 0x248 */ void *hiResBuffer;        /* Sched_EnterHiRes */
     /* 0x24C */ SchedClient *clients;
     /* 0x250 */ u64 retraceTime;          /* osGetTime at the last retrace */
     /* 0x258 */ f32 yScale;

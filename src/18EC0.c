@@ -9,7 +9,6 @@ extern u8 D_9D5FD0[];
 extern u8 D_9DA470[];
 extern u8 D_A06900[];
 void Obj_SetHitLight(Obj *obj);
-s32 ObjTask_ClearAll(Obj *);
 void Obj_Reset(Obj *obj);
 s32 Obj_TakeDamage(Obj *obj, s32 damage, Entity *shot);
 u32 Obj_ScaleHitPoints(s16 kind, f32 hp);
@@ -60,7 +59,7 @@ void Obj_AwardGroupBonus(u8 bonusName, s32 bonus, u8 total, u8 killed, f32 timeU
     }
     if (total == killed) {
         Player_AddScore(bonus);
-        sprintf(gTextBuffer, "%s\n BONUS %d", sGroupBonusNames[bonusName], bonus);
+        sprintf(gTextBuffer, "%s\n BONUS %d", sGroupBonusNames[bonusName], (int) bonus);
         Player_ShowMessage(PLAYER_MSG_LINE_BONUS, gTextBuffer);
         Sound_Play(SFX_GROUP_BONUS);
         if (bonusName != BONUS_ZEG) {

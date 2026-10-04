@@ -17,7 +17,6 @@ extern f32 D_800A115C;
 extern f32 D_800A1174;
 extern f32 D_800A1178;
 extern f32 D_800A117C;
-void ObjTask_ClearAll(Obj *obj);
 u32 Script_ResolveAddress(u32 addr, u8 *base);
 s32 Script_ReadWord(f32 *word);
 void *Script_AllocScratch(void **scratch, s32 size);
