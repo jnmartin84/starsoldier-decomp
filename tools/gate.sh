@@ -8,6 +8,7 @@ cd "$ROOT" || exit 1
 .venv/bin/python tools/genproto.py >/dev/null || exit 1
 .venv/bin/python tools/dedupe_decls.py
 gmake clean
+mkdir -p work
 gmake -j8 > work/gate.log 2>&1
 if grep -q "FULL ROM MATCH" work/gate.log; then
   grep "FULL ROM MATCH" work/gate.log

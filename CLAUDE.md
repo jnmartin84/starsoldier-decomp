@@ -10,7 +10,7 @@ Quake-specific reference-source rule).
 - **Repo:** `~/starsoldier-decomp` on the Mac (git; remote `origin` =
   git@github.com:jnmartin84/starsoldier-decomp.git, a PRIVATE repository (user, 2026-10-04);
   if it is ever made public, rule 19's scrub comes first: the home paths here and the RAM-disk
-  path /Volumes/StarRAM in the Makefile, tools and one commit message). ROM `baserom.us.z64`
+  path /Volumes/StarRAM in old commits' Makefile, tools and one commit message). ROM `baserom.us.z64`
   (gitignored), 12,582,912 bytes, SHA-1 14dfd0172567b47c819b3e61d1ce13281e0ffed6, game code
   NS6E, libultra 2.0I (ROM header release word 0x1449).
 - **Build:** `gmake` (GNU make 4; Apple's make 3.81 is refused). IDO 5.3 recomp in
@@ -18,11 +18,10 @@ Quake-specific reference-source rule).
   pinned in `tools/requirements.txt`. `gmake` builds and runs `tools/rom.py verify`
   (`FULL ROM MATCH`).
 - **Gate = clean rebuild:** `tools/gate.sh` (genproto, dedupe_decls, `gmake clean && gmake -j8`; exits non-zero unless the ROM matches) before every commit, chained: `tools/gate.sh && git commit ...`.
-- **RAM disk (user, 2026-10-03):** `build/` and `work/` are symlinks to `/Volumes/StarRAM`
-  (`tools/ramdisk.sh`; run it again after a reboot, it restores from the checkpoint), and
-  compiler temp files go there (`TMPDIR`). Regular checkpoints go back to the real disk:
-  `tools/checkpoint.sh` mirrors both into `checkpoint/` (gitignored); git's post-commit hook
-  runs it after every commit, and it is run by hand at the end of every landing round.
+- **Disk (user, 2026-10-04):** `build/` and `work/` are plain directories on the SSD. During
+  the decompilation (2026-10-03 to 2026-10-04) they lived on a RAM disk with checkpoints back
+  to the SSD; the user retired it once every game function matched (`tools/ramdisk.sh`,
+  `tools/checkpoint.sh` and the post-commit hook are gone).
 - **Scratch:** probe variants, m2c drafts and scratch objects go in `work/` (gitignored), never
   in the session scratchpad or `/tmp`. `ref/` (gitignored) holds tool checkouts (m2c,
   ultralib). Anything that took thinking goes in `docs/` or `pending/` (local, gitignored, on

@@ -242,7 +242,7 @@ the strings come from .data initialisers of the other unit.
 | `tools/landctx.py FILE CAND.c [--land]` | scores a candidate inside its file (GLOBAL_ASM replaced) and lands it when EXACT |
 | `tools/arity.py FUNC` | argument registers a function reads, following pass-through calls |
 | `tools/romdiff.py` | after a failed gate: the symbols the differing ROM words fall in |
-| `tools/ramdisk.sh`, `tools/checkpoint.sh` | build/ and work/ on /Volumes/StarRAM; mirror them to checkpoint/ (post-commit hook) |
+| (retired 2026-10-04) `tools/ramdisk.sh`, `tools/checkpoint.sh` | during the decompilation build/ and work/ lived on a RAM disk, mirrored to checkpoint/ after every commit; both are plain directories on the SSD now |
 
 ## The automated pass (MEASURED 2026-10-03)
 
