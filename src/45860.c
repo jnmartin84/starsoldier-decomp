@@ -929,7 +929,7 @@ EntitySpawnRequest *Entity_GetFreeSpawnRequest(void) {
     return NULL;
 }
 
-void Entity_QueueSpawn(Obj *owner, Vec3 *pos, s32 counter, EntityAttach *attach, u16 flags) {
+void Entity_QueueSpawn(Obj *owner, Vec3 *pos, s8 *counter, EntityAttach *attach, u16 flags) {
     EntitySpawnRequest *req;
 
     if ((!(gSpawnTemplate.flags & ENTITY_FLAG_NOT_BEGINNER) || gStage.difficulty != DIFFICULTY_BEGINNER) &&

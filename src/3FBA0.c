@@ -4,7 +4,7 @@ extern u8 D_77BC80[];
 extern u8 D_781D80[];
 
 void Password_InitKeys(void);
-void Password_Encode();
+void Password_Encode(s32 score, u16 maxHits, u8 ship, u8 mode, u8 key);
 void ShipSelect_Draw(void);
 void ShipSelect_Free(void);
 
@@ -107,14 +107,8 @@ void Password_InitKeys(void) {
 
 #define RIGHT(s) (gGfx.screenWidth - Text_GetWidth(s) * gTextMetrics.smallW - 24)
 
-void Password_Encode(score, maxHits, ship, mode, key)
-    u32 score;
-    u16 maxHits;
-    u8 ship;
-    u8 mode;
-    u8 key;
-{
-    u8 *p;
+void Password_Encode(s32 score, u16 maxHits, u8 ship, u8 mode, u8 key) {
+    char *p;
     s16 i;
     u16 *keys;
     u32 div;
@@ -196,7 +190,7 @@ void ShipSelect_Init(void) {
     gGfx.bg.b.imageY = 0;
     gGfx.bg.b.frameX = 0;
     gGfx.bg.b.frameY = 0;
-    gGfx.bg.b.imagePtr = 0x1000008;
+    gGfx.bg.b.imagePtr = (u64 *) 0x1000008;
     gGfx.bg.b.imageLoad = G_BGLT_LOADTILE;
     gGfx.bg.b.imageFmt = G_IM_FMT_CI;
     gGfx.bg.b.imageSiz = G_IM_SIZ_8b;

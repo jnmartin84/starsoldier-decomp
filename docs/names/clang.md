@@ -36,6 +36,11 @@ without errors, so a file whose last error goes away can show new warnings of th
 
 ### compile_flags.txt (clang's view only; the IDO build is unchanged)
 
+- `--target=mips-linux-gnu` (group a step): clangd reads compile_flags.txt alone, and without a
+  target it parsed for the host, where `size_t` is `unsigned long`, so it reported include/libc.h's
+  memcpy and strlen as incompatible redeclarations (main window's report). With the target
+  `clangd --check=src/3C010.c` reports 0 errors (MEASURED 2026-10-04); the counts above already
+  passed the target on the command line, so they do not change.
 - `-DMODERN_CC`: ultralib's <PR/os_libc.h> declares bcopy, bcmp and bzero with `int` sizes
   unless MODERN_CC is defined, and with `size_t` when it is (its own switch for modern
   compilers). The three `int` declarations were 189 of the 207 library redeclaration warnings
@@ -115,3 +120,64 @@ game is compiled without BUILD_VERSION (identical object, MEASURED).
   where the player is meant.
 - src/B6B0.c line 170: memcpy's source is the `s32` task cursor (before the shared step the same
   line warned about its destination instead).
+
+## Group a (worker i): src/29F40.c, 3B280, 3C010, 3D010, 3F880, 3FBA0, 41080, 41380, 41890
+
+| file | before | after the shared step | after |
+| --- | ---: | ---: | ---: |
+| src/29F40.c | 139 | 47 | 0 |
+| src/3B280.c | 10 | 1 | 0 |
+| src/3C010.c | 4 | 0 | 0 |
+| src/3D010.c | 5 | 0 | 0 |
+| src/3F880.c | 3 | 0 | 0 |
+| src/3FBA0.c | 11 | 6 | 0 |
+| src/41080.c | 3 | 0 | 0 |
+| src/41380.c | 9 | 6 | 0 |
+| src/41890.c | 11 | 6 | 0 |
+
+Every object identical to its object before the pass (MEASURED with work/agent_clang_i/chk.sh),
+tools/trycc.sh all OK. No diagnostic is kept in these files.
+
+src/29F40.c (the script interpreter):
+
+- Script_AllocScratch and Script_FreeScratch take `void **scratch` (Obj.scratch's address) and
+  the allocation returns `void *`; the nine callers' casts of the result went (identical).
+- The 25 command handlers declared `(s32 obj)` take `Obj *obj` like the others; four used the
+  integer for an address, `obj + 0x64` and `obj + 0x70`, now `&obj->pos` and `&obj->worldPos`,
+  ScriptCmd_SetStageEndScript stores it in gObjPool.stageEndObj, and the 20 others never read
+  it (identical).
+- A script word that is an address keeps the integer the script reads and gets the pointer type
+  where it is used: `(StageTimedCall *) Script_ReadWord(...)`, `(ObjDef *)`, `(LensFlareDesc *)`,
+  `(Vec3 *)` at the call; ScriptCmd_SpawnTextSmall/Large, ScriptCmd_PlayFreeSound and
+  ScriptCmd_LoadStageBank keep the resolved address in a `TextBox *`, `s16 *` or `void *` local
+  (identical).
+- ScriptCmd_SpawnRepeated passes `&buf->def` (the ObjDef at the start of its SpawnRepeat);
+  `Mem_FreeDeferred(obj->thrusters)` without the `(s32)` cast; the animation calls pass the
+  AnimPlayer (`&obj->anim`, `&point->anim`) instead of the address of its first member.
+- ObjTask_ClearAll (an old-style definition in src/B6B0.c): src/29F40.c declares it
+  `void ObjTask_ClearAll(Obj *obj)` and ScriptCmd_StopMotion, which called it with no argument,
+  passes `obj` (identical: the object is already in the first argument register there). Every
+  caller now passes the object, so src/B6B0.c's definition can take a prototype too.
+
+The other files:
+
+- src/3F880.c: Lib_MemSet takes `void *dst` (its byte cursor `u8 *p = dst` already did the
+  work), so src/E6C0.c's `Lib_MemSet(&gController.input, ...)` passes the PadInput as it is
+  (identical: src/3F880.c and every caller, 10110, 29F40, 56810, E6C0).
+- src/3B280.c: `AnimPlayer_Update(&point->anim)`.
+- src/3FBA0.c: Password_Encode is a prototyped definition `(s32 score, u16 maxHits, u8 ship,
+  u8 mode, u8 key)`, the types src/445B0.c's declaration already gave it (it was old-style;
+  identical, MEASURED, and so is src/445B0.c); its cursor over gPassword is `char *`;
+  `gGfx.bg.b.imagePtr = (u64 *) 0x1000008` (libultra's uObjBg field is a pointer).
+- src/41380.c: DebugStageSelect_Draw and DebugObjectSelect_Draw take `(void)` and their callers
+  pass nothing. MEASURED: the callers' `buttons` argument was not needed (identical without it),
+  while a named parameter `s32 buttons` in the definitions makes IDO store a0 in the frame
+  (83 of 85 and 98 of 100 words change). The debug object list prints `(int) kind->score` and
+  `(int) kind->hp`.
+- src/41890.c: sPlayerRespawnPath and sPlayerEntryPath are `SplineKey` arrays (they were
+  `f32 [n][4]`; the .data words are the same); `AnimPlayer_Update(&gPlayer.shipModels[i])`;
+  `Effect_AddThruster(&gPlayer.thruster, ...)`; the combo bonus and the next extend print
+  through `(int)`.
+
+The `-Wformat` spelling in these files: an `s32` argument of a `%d` gets `(int)` at the call
+(IDO emits nothing for it); ultralib's `s32` is `long`, and the format strings are .rodata.

@@ -479,9 +479,9 @@ void Camera_Update(void) {
     sCameraPrevLookAt = gGfx.lookAt.v;
     Math_MtxFIdentity(m);
     Math_MtxFRotateOrdered(m, &gGfx.rotation, gGfx.axisOrder);
-    Math_MtxFIdentity(gGfx.cameraMtx[0]);
-    Math_MtxFTranslate(gGfx.cameraMtx[0], v.x, v.y, v.z);
-    Math_MtxFMul(m, gGfx.cameraMtx[0], gGfx.cameraMtx[0]);
+    Math_MtxFIdentity(gGfx.cameraMtx);
+    Math_MtxFTranslate(gGfx.cameraMtx, v.x, v.y, v.z);
+    Math_MtxFMul(m, gGfx.cameraMtx, gGfx.cameraMtx);
     gGfx.up.x = 0.0f;
     gGfx.up.z = 0.0f;
     gGfx.up.y = 1.0f;
@@ -494,7 +494,7 @@ void Camera_Update(void) {
     v.x = gGfx.lookAt.v.x - gGfx.eye.v.x;
     v.y = gGfx.lookAt.v.y - gGfx.eye.v.y;
     v.z = gGfx.lookAt.v.z - gGfx.eye.v.z;
-    Math_AlignF(gGfx.billboardMtx[0], 0.0f, &v);
+    Math_AlignF(gGfx.billboardMtx, 0.0f, &v);
 }
 
 void Camera_ApplyProjection(void) {
@@ -659,7 +659,8 @@ void Gfx_EndFrame(void) {
     if (gGfx.disp->gfxHead - gGfx.disp->gfxBuf >= 0x1400) {
         Game_FatalError(FATAL_ERROR_DISPLAY_LIST_FULL);
     }
-    if (gGfx.disp->mtxCount >= 0x100) {
+    /* never true for the u8 count, but IDO emits the compare (the match needs it); the cast says it is meant */
+    if ((s32) gGfx.disp->mtxCount >= 0x100) {
         Game_FatalError(FATAL_ERROR_MATRIX_FULL);
     }
     if (gGfx.disp->lookAtCount >= 8) {
@@ -673,7 +674,7 @@ void Gfx_EndFrame(void) {
         task = rec;
         ucode = &sGfxMicrocodes[task->ucode];
         task->sched.framebuffer = gGfx.disp->frameBuffer;
-        task->sched.doneMsg = 3;
+        task->sched.doneMsg = (OSMesg) 3;
         task->sched.doneQueue = &gGameSchedClient.queue;
         task->sched.flags = task->endFlags | SCHED_TASK_GFX;
         task->sched.task.t.type = M_GFXTASK;

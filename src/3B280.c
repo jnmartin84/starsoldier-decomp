@@ -340,7 +340,7 @@ void Course_Update(void) {
         point = gCourse.points;
         for (i = 0; i < gCourse.stageInfo->pointCount; i++, point++) {
             if (point->anim.model != NULL) {
-                AnimPlayer_Update(point);
+                AnimPlayer_Update(&point->anim);
             }
         }
     }

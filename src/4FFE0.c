@@ -105,11 +105,11 @@ void Stage_DrawPause(void) {
         Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.smallW) >> 1), y,
                       gTextBuffer);
         y += 8;
-        sprintf(gTextBuffer, "ENEMY MAXHIT        %5d", gPlayer.enemyMaxHits);
+        sprintf(gTextBuffer, "ENEMY MAXHIT        %5d", (unsigned int) gPlayer.enemyMaxHits);
         Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.smallW) >> 1), y,
                       gTextBuffer);
         y += 8;
-        sprintf(gTextBuffer, "BOSS  MAXHIT        %5d", gPlayer.bossMaxHits);
+        sprintf(gTextBuffer, "BOSS  MAXHIT        %5d", (unsigned int) gPlayer.bossMaxHits);
         Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.smallW) >> 1), y,
                       gTextBuffer);
         y += 8;
@@ -124,7 +124,7 @@ void Stage_DrawPause(void) {
         if (gPlayer.rank == -1) {
             sprintf(gTextBuffer, "YOUR TOP PLAYER          ");
         } else {
-            sprintf(gTextBuffer, "NEXT RANK SCORE %9d", gPlayer.nextRankScore);
+            sprintf(gTextBuffer, "NEXT RANK SCORE %9d", (unsigned int) gPlayer.nextRankScore);
         }
         Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.smallW) >> 1), y,
                       gTextBuffer);
@@ -192,7 +192,7 @@ void Stage_DrawHud(void) {
         Text_SetupSmallFont();
         if (gPlayer.flags & PLAYER_FLAG_PRESENT) {
             Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-            sprintf(gTextBuffer, "SC %9d", gPlayer.score);
+            sprintf(gTextBuffer, "SC %9d", (int) gPlayer.score);
             Text_DrawSmall(0xD8, 0x24, gTextBuffer);
             Text_DrawSmall(0x14, 0x18, gSpeedLevels[gPlayer.speedLevel].name);
             Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -321,37 +321,37 @@ void Stage_BuildResults(void) {
     line++;
     bonus = gPlayer.lives * 500000;
     gStage.bonusTotal += bonus;
-    sprintf(line->text, "PLAYER REMAINING       %d %+9d", gPlayer.lives, bonus);
+    sprintf(line->text, "PLAYER REMAINING       %d %+9d", gPlayer.lives, (int) bonus);
     Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = gPlayer.exArmsStock * 1000000;
     gStage.bonusTotal += bonus;
-    sprintf(line->text, "ExARMS REMAINING       %d %+9d", gPlayer.exArmsStock, bonus);
+    sprintf(line->text, "ExARMS REMAINING       %d %+9d", gPlayer.exArmsStock, (int) bonus);
     Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = gPlayer.rollingBonusCount * 10000;
     gStage.bonusTotal += bonus;
-    sprintf(line->text, "ROLLING BONUS    %7d %+9d", gPlayer.rollingBonusCount, bonus);
+    sprintf(line->text, "ROLLING BONUS    %7d %+9d", (unsigned int) gPlayer.rollingBonusCount, (int) bonus);
     Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = gPlayer.attackBonusCount * 1000;
     gStage.bonusTotal += bonus;
-    sprintf(line->text, "ATTACK  BONUS    %7d %+9d", gPlayer.attackBonusCount, bonus);
+    sprintf(line->text, "ATTACK  BONUS    %7d %+9d", (int) gPlayer.attackBonusCount, (int) bonus);
     Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = gPlayer.enemyMaxHits * 1000;
     gStage.bonusTotal += bonus;
-    sprintf(line->text, "ENEMY MAXHIT BONUS %5d %+9d", gPlayer.enemyMaxHits, bonus);
+    sprintf(line->text, "ENEMY MAXHIT BONUS %5d %+9d", (unsigned int) gPlayer.enemyMaxHits, (int) bonus);
     Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = gPlayer.bossMaxHits * 1000;
     gStage.bonusTotal += bonus;
-    sprintf(line->text, "BOSS  MAXHIT BONUS %5d %+9d", gPlayer.bossMaxHits, bonus);
+    sprintf(line->text, "BOSS  MAXHIT BONUS %5d %+9d", (unsigned int) gPlayer.bossMaxHits, (int) bonus);
     Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
@@ -359,7 +359,7 @@ void Stage_BuildResults(void) {
         time = gStage.remainingMs / 1000;
         bonus = time * TIME_BONUS_PER_SECOND;
         gStage.bonusTotal += bonus;
-        sprintf(line->text, "TIME   REMAINING    %1d'%02d %+9d", time / 60, time % 60, bonus);
+        sprintf(line->text, "TIME   REMAINING    %1d'%02d %+9d", (unsigned int) (time / 60), (unsigned int) (time % 60), (int) bonus);
         Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8,
                       0xFF, 0xFF, 0xFF);
         line++;
@@ -372,12 +372,12 @@ void Stage_BuildResults(void) {
     }
     gStage.bonusLine = line;
     y += 0x10;
-    sprintf(line->text, "CLEAR BONUS TOTAL        %+9d", gStage.bonusTotal);
+    sprintf(line->text, "CLEAR BONUS TOTAL        %+9d", (int) gStage.bonusTotal);
     Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 0x10, 0xFF,
                   0xFF, 0xFF);
     line++;
     gStage.scoreLine = line;
-    sprintf(line->text, "YOUR SCORE               %9d", gPlayer.score);
+    sprintf(line->text, "YOUR SCORE               %9d", (int) gPlayer.score);
     Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 0x10, 0xFF,
                   0xFF, 0xFF);
     gStage.resultBottom = y;
@@ -577,8 +577,8 @@ s16 Stage_UpdateResults(void) {
             gStage.bonusTotal -= amount;
         }
         Player_FinishRun();
-        sprintf(gStage.bonusLine->text, "CLEAR BONUS TOTAL        %+9d", gStage.bonusTotal);
-        sprintf(gStage.scoreLine->text, "YOUR SCORE               %9d", gPlayer.score);
+        sprintf(gStage.bonusLine->text, "CLEAR BONUS TOTAL        %+9d", (int) gStage.bonusTotal);
+        sprintf(gStage.scoreLine->text, "YOUR SCORE               %9d", (int) gPlayer.score);
         break;
     case 5:
         for (i = 0, line = gStage.resultLines; i < 11; i++, line++) {
@@ -674,7 +674,7 @@ void Stage_DrawDemoRanking(void) {
                   gTextBuffer, 0);
     entry = &gScoreTable[gStage.rankingMode * SCORE_TABLE_ROW];
     for (i = 0; i < rows; i++, entry++) {
-        sprintf(gTextBuffer, "%d%s %s %9d  ", i + 1, gRankSuffixes[i], entry->name, entry->score, entry->hits);
+        sprintf(gTextBuffer, "%d%s %s %9d  ", i + 1, gRankSuffixes[i], entry->name, (unsigned int) entry->score, entry->hits);
         Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                       (i << 5) + 0x24, gTextBuffer, 0);
         sprintf(gTextBuffer, "            %5d  ", entry->hits);

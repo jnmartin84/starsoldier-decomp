@@ -108,7 +108,7 @@ void Player_FireShots(void) {
                 }
                 memcpy(&gSpawnTemplate, &entry->tmpl, 0x38);
                 gSpawnTemplate.side = 0;
-                shot = Entity_Spawn(&gPlayer, &gPlayer.pos, counter, 0);
+                shot = Entity_Spawn((Obj *) &gPlayer, &gPlayer.pos, counter, 0);
                 if (shot != NULL) {
                     (*counter)++;
                     shot->flags |= ENTITY_FLAG_PLAYER_SHOT;
@@ -143,7 +143,7 @@ void Player_FireSubShots(void) {
                 if (gStage.stage == STAGE_OPENING) {
                     gSpawnTemplate.soundId = SFX_NONE;
                 }
-                if (Entity_Spawn(&gPlayer, &gPlayer.pos, &gPlayer.exArmsShots, 0) != NULL) {
+                if (Entity_Spawn((Obj *) &gPlayer, &gPlayer.pos, &gPlayer.exArmsShots, 0) != NULL) {
                     gPlayer.exArmsShots++;
                 }
                 fired++;

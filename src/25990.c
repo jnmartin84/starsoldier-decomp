@@ -73,7 +73,7 @@ s32 Results_UpdateNameEntry(void) {
 void Results_SaveScore(void) {
     NewScoreEntry *entry = &sResults.newEntry;
     ScoreEntry *p;
-    u8 *dst;
+    char *dst;
     s16 i;
     s16 j;
 
@@ -212,7 +212,7 @@ void Results_Draw(void) {
         Math_MtxFRotateX(mtx, sResults.shipAngles.x);
         Math_MtxFRotateY(mtx, sResults.shipAngles.y);
         Math_MtxFScale(mtx, 1.0f, 1.0f, 1.0f);
-        Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+        Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
         gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0x7F7F7F00);
         AnimPlayer_Draw(&gPlayer.shipModels[sResults.newEntry.flags]);
         Text_SetupLargeFont();
@@ -221,7 +221,7 @@ void Results_Draw(void) {
         Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 20,
                      gTextBuffer, 0);
         if (*rank == -1) {
-            sprintf(gTextBuffer, "SCORE %9d", sResults.newEntry.score);
+            sprintf(gTextBuffer, "SCORE %9d", (int) sResults.newEntry.score);
             Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                          gTextMetrics.largeH * 4, gTextBuffer, 0);
             line[1] = 5;
@@ -238,7 +238,7 @@ void Results_Draw(void) {
             Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                          line[1] * gTextMetrics.largeH, gTextBuffer, 0);
             line[1]++;
-            sprintf(gTextBuffer, "SCORE %9d", sResults.newEntry.score);
+            sprintf(gTextBuffer, "SCORE %9d", (int) sResults.newEntry.score);
             Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                          line[1] * gTextMetrics.largeH, gTextBuffer, 0);
             line[1]++;

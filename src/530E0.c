@@ -361,7 +361,7 @@ void Sched_Init(s32 dontStart, u8 viMode) {
     gScheduler.curRspTask = NULL;
     gScheduler.curRdpTask = NULL;
     gScheduler.clients = NULL;
-    gScheduler.hiResBuffer = 0;
+    gScheduler.hiResBuffer = NULL;
     gScheduler.retraceCount = 0;
     gScheduler.meterRetrace = 0;
     gScheduler.flags = 0;
@@ -442,8 +442,8 @@ void Sched_EnterHiRes(u8 noDeflicker) {
     } else {
         Sched_SetViMode(OS_VI_NTSC_HPF1);
     }
-    gScheduler.hiResBuffer = (s32) Heap_Alloc(0x96100);
-    gFramebuffers[4] = gScheduler.hiResBuffer - (gScheduler.hiResBuffer & 0xFF) + 0x100;
+    gScheduler.hiResBuffer = Heap_Alloc(0x96100);
+    gFramebuffers[4] = (void *) ((u32) gScheduler.hiResBuffer - ((u32) gScheduler.hiResBuffer & 0xFF) + 0x100);
 }
 
 void Sched_ExitHiRes(void) {
@@ -453,5 +453,5 @@ void Sched_ExitHiRes(void) {
     gScheduler.flags |= SCHED_FLAG_RESOLUTION_CHANGE;
     Sched_SetViMode(OS_VI_NTSC_LPN1);
     Mem_FreeDeferred(gScheduler.hiResBuffer);
-    gScheduler.hiResBuffer = 0;
+    gScheduler.hiResBuffer = NULL;
 }

@@ -45,7 +45,7 @@ s8 Music_GetVolume(void);
 s16 Music_GetTempo(void);
 void Music_Pause(void);
 void Music_GetChannelState(u8 chan, MusicChannelState *info);
-void Audio_StopOsc(s32 *oscState);
+void Audio_StopOsc(void *oscState);
 void Sfx_Shutdown(void);
 void Sfx_SetRom(s32 tableRom, s32 bankRom, s32 bankRomEnd, s32 tblRom);
 void Sfx_SetDoppler(f32 speedOfSound, s32 scale, s16 rampFrames);
@@ -84,7 +84,7 @@ s16 sSeqIndex;
 s16 sSeqCurVolume;
 s16 sSeqVolume;
 s16 sSeqMasterVolume;
-s32 *sOscFreeList;
+AudioOsc *sOscFreeList;
 AudioOsc sOscStates[52];
 ALSound *sSfxSounds; /* an array of ALSound (Sfx_LoadSounds), or a bank file (Sfx_LoadBankFile) */
 ALSndPlayer *sSndPlayer;
@@ -178,7 +178,7 @@ s32 Audio_Init(s32 threadPri, s32 threadId, s32 sched, u8 *heapBase, s32 heapSiz
     alHeapInit(&sSoundHeap, sSoundHeapBase, sSoundHeapSize);
     sAudioMgrConfig.sched = sched;
     sSynConfig.fxType = 6;
-    sSynConfig.params = (s32) sReverbParams;
+    sSynConfig.params = sReverbParams;
     sAudioMgrConfig.threadPriority = threadPri;
     sAudioMgrConfig.threadId = threadId;
     sAudioMgrConfig.outputRate = sOutputRate;
@@ -483,7 +483,7 @@ load:
     Audio_DmaRead(rom, sSeqBankFile, bankSize);
     alBnkfNew(sSeqBankFile, tbl);
     sSeqLoadedBankRom = rom;
-    sOscFreeList = (s32 *) sOscStates;
+    sOscFreeList = sOscStates;
     osc = sOscStates;
     for (i = 0; i < 51; i++) {
         osc->next = &sOscStates[i + 1];
@@ -555,7 +555,7 @@ void Music_LoadAndPlay(void) {
         if (size & 1) {
             size++;
         }
-        Audio_DmaRead(seqEntry->offset, sSeqData, size);
+        Audio_DmaRead((u32) seqEntry->offset, sSeqData, size);
     } else {
         rom = sSeqRom;
         size = sSeqRomEnd - rom;
@@ -833,8 +833,8 @@ ALMicroTime Audio_InitOsc(void **oscState, f32 *initVal, u8 oscType, u8 oscRate,
 
     ret = 0;
     if (sOscFreeList != NULL) {
-        osc = (AudioOsc *) sOscFreeList;
-        sOscFreeList = (s32 *) osc->next;
+        osc = sOscFreeList;
+        sOscFreeList = osc->next;
         osc->type = oscType;
         *oscState = osc;
         ret = oscDelay << 14;
@@ -1226,9 +1226,11 @@ ALMicroTime Audio_UpdateOsc(void *oscState, f32 *updateVal) {
 }
 
 
-void Audio_StopOsc(s32 *oscState) {
-    *oscState = sOscFreeList;
-    sOscFreeList = oscState;
+void Audio_StopOsc(void *oscState) {
+    AudioOsc *osc = oscState;
+
+    osc->next = sOscFreeList;
+    sOscFreeList = osc;
 }
 
 f32 Audio_DepthToCents(u8 depth) {
@@ -1401,7 +1403,7 @@ s32 Sfx_LoadBankFile(void) {
         sSfxBankRom = 0;
         return 1;
     }
-    alBnkfNew(sSfxSounds, (u8 *) sSfxTblRom);
+    alBnkfNew((ALBankFile *) sSfxSounds, (u8 *) sSfxTblRom);
     return 0;
 }
 

@@ -200,7 +200,8 @@ void Collision_ExtendBounds(u8 first, Vec3 *boundsMax, Vec3 *boundsMin, f32 x, f
     v[0] += sCollisionOffset->x;
     v[1] += sCollisionOffset->y;
     v[2] += sCollisionOffset->z;
-    Math_MtxFTransformPoint(sCollisionMatrix, v, v);
+    /* an f32[3] local, not a Vec3: IDO lays out and fills a Vec3 local differently (109 of 112 words) */
+    Math_MtxFTransformPoint(sCollisionMatrix, (Vec3 *) v, (Vec3 *) v);
     if (first) {
         boundsMin->x = v[0];
         boundsMax->x = boundsMin->x;
@@ -650,7 +651,7 @@ void Collision_TestPlayer(void) {
     Entity *entity;
     CollisionBody *body;
 
-    body = &sCollisionBodies;
+    body = sCollisionBodies;
     if (gPlayer.flags & PLAYER_FLAG_ROLLING) {
         body->radius = 20.0f;
     } else {

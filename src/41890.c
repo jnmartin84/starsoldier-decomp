@@ -24,8 +24,8 @@ void Player_FreeModel(void);
 
 ShipModel sShipModels[SHIP_COUNT] = { { 0x010039A0, -1, { 0 } }, { 0x01007540, -1, { 0 } }, { 0x0100BA6C, -1, { 0 } } };
 /* Two camera paths (position, time; -1 starts, -2 ends) for Spline_EvalVec3Keys, and a point. */
-f32 sPlayerRespawnPath[5][4] = { { 30.0f, -200.0f, 300.0f, -1.0f }, { 30.0f, -200.0f, 300.0f, 0.0f }, { -50.0f, -100.0f, 300.0f, 30.0f }, { 0.0f, -100.0f, 200.0f, 60.0f }, { 0.0f, -100.0f, 200.0f, -2.0f } };
-f32 sPlayerEntryPath[4][4] = { { 0.0f, -150.0f, 250.0f, -1.0f }, { 0.0f, -150.0f, 250.0f, 0.0f }, { 0.0f, -100.0f, 200.0f, 16.0f }, { 0.0f, -100.0f, 200.0f, -2.0f } };
+SplineKey sPlayerRespawnPath[5] = { { { 30.0f, -200.0f, 300.0f }, -1.0f }, { { 30.0f, -200.0f, 300.0f }, 0.0f }, { { -50.0f, -100.0f, 300.0f }, 30.0f }, { { 0.0f, -100.0f, 200.0f }, 60.0f }, { { 0.0f, -100.0f, 200.0f }, -2.0f } };
+SplineKey sPlayerEntryPath[4] = { { { 0.0f, -150.0f, 250.0f }, -1.0f }, { { 0.0f, -150.0f, 250.0f }, 0.0f }, { { 0.0f, -100.0f, 200.0f }, 16.0f }, { { 0.0f, -100.0f, 200.0f }, -2.0f } };
 Vec3 D_8007C488 = { 0.0f, -100.0f, 200.0f };
 s32 sExtendScores[DIFFICULTY_COUNT] = { 3000000, 6000000, 9000000 };
 ShipStats gShipStats[SHIP_COUNT] = { { 5.5f, 4.0f }, { 7.0f, 4.5f }, { 4.0f, 3.0f } };
@@ -54,7 +54,7 @@ void Player_LoadShipModels(void) {
         gPlayer.shipModels[i].endFrame = 0.0f;
         gPlayer.shipModels[i].speed = 0.0f;
         gPlayer.shipModels[i].rootPart = sShipModels[i].rootPart;
-        AnimPlayer_Update(&gPlayer.shipModels[i].model);
+        AnimPlayer_Update(&gPlayer.shipModels[i]);
         gPlayer.shipModels[i].anim = ANIM_NONE;
     }
 }
@@ -642,7 +642,7 @@ void Player_UpdateCombo(void) {
                 bonus = Math_Sqrtf(f * 0.8f) * f * 20.0f;
                 sprintf(gTextBuffer, "%dHITS\n COMBO", gPlayer.hits);
                 Player_ShowMessage(PLAYER_MSG_LINE_COMBO, gTextBuffer);
-                sprintf(gTextBuffer, "+ %9d\n HIT BONUS", bonus);
+                sprintf(gTextBuffer, "+ %9d\n HIT BONUS", (int) bonus);
                 Player_ShowMessage(PLAYER_MSG_LINE_HIT_BONUS, gTextBuffer);
                 Player_AddScore(bonus);
                 if (!(gStage.flags & STAGE_FLAG_DEMO)) {
@@ -906,7 +906,7 @@ void Player_Update(void) {
     Player_UpdateMatrix();
     Player_UpdateMessages();
     if ((gPlayer.flags & PLAYER_FLAG_THRUSTER) && !(gPlayer.flags & PLAYER_FLAG_RETIRED) && !(gStage.flags & STAGE_FLAG_PLAYER_HIDDEN)) {
-        Effect_AddThruster(&gPlayer.thruster.offset.x, gPlayer.mtx);
+        Effect_AddThruster(&gPlayer.thruster, gPlayer.mtx);
         if (180.0f == gPlayer.thruster.angle) {
             gPlayer.flags &= ~PLAYER_FLAG_THRUSTER;
         }
@@ -925,7 +925,7 @@ void Player_Update(void) {
         if (n != 0) {
             gPlayer.lives += n;
             Sound_Play(SFX_EXTEND);
-            sprintf(gTextBuffer, "%dUP\n NEXT %d", n, gPlayer.nextExtend);
+            sprintf(gTextBuffer, "%dUP\n NEXT %d", n, (int) gPlayer.nextExtend);
             Player_ShowMessage(PLAYER_MSG_LINE_EXTEND, gTextBuffer);
         }
     }

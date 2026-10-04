@@ -616,7 +616,7 @@ void Effect_DrawSprites(void) {
             Math_MtxFIdentity(m);
             Math_MtxFTranslate(m, p->pos.x, p->pos.y, p->pos.z);
             Math_MtxFScale(m, p->scale.x * 0.1f, p->scale.y * 0.1f, p->scale.z * 0.1f);
-            Math_MtxFMul(gGfx.billboardMtx[0], m, m);
+            Math_MtxFMul(gGfx.billboardMtx, m, m);
             for (j = 0; j < 4; j++) {
                 Math_MtxFTransformPoint(m, &sSpriteCorners[j], &tmp);
                 sEffects.spriteHead->v.ob[0] = tmp.x;
@@ -704,7 +704,7 @@ void Effect_AddThruster(Thruster *emitter, f32 mtx[4][4]) {
                 Math_MtxFIdentity(m);
                 Math_MtxFTranslate(m, tmp.x, tmp.y, tmp.z);
                 Math_MtxFScale(m, scale, scale, scale);
-                Math_MtxFMul(gGfx.billboardMtx[0], m, m);
+                Math_MtxFMul(gGfx.billboardMtx, m, m);
                 for (j = 0; j < 4; j++) {
                     Math_MtxFTransformPoint(m, &sThrusterCorners[j], &tmp);
                     v->v.ob[0] = tmp.x;
@@ -866,7 +866,7 @@ void Effect_DrawCharge(Effect *effect) {
     Gfx_SetPrimColor(effect->rot.x, effect->rot.y, effect->rot.z, effect->alpha);
     Gfx_SetRenderMode(GFX_RENDER_MODE_ZB_XLU, GFX_COMBINER_MODULATEI_ALPHA_PRIM);
     Gfx_LoadSprite(&sEffectSprites[effect->frame], sEffects.spriteBlock, 2, 0, 0);
-    AnimPlayer_Draw(effect->data.image);
+    AnimPlayer_Draw(effect->data.model);
 }
 
 void Effect_SpawnTimedCharge(Vec3 *pos) {
@@ -988,7 +988,7 @@ void Effect_DrawRipple(Effect *effect) {
     Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(effect->scale.x, effect->scale.y, effect->scale.z, effect->alpha);
     gSPClearGeometryMode(gGfx.disp->gfxHead++, G_CULL_BOTH);
-    AnimPlayer_Draw(effect->data.image);
+    AnimPlayer_Draw(effect->data.model);
     gSPSetGeometryMode(gGfx.disp->gfxHead++, G_CULL_BACK);
 }
 
@@ -1049,7 +1049,7 @@ void Effect_DrawFlashRing(Effect *effect) {
     Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(effect->vel.x, effect->vel.y, effect->vel.z, effect->alpha);
     Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
-    AnimPlayer_Draw(effect->data.image);
+    AnimPlayer_Draw(effect->data.model);
 }
 
 void Effect_SpawnPlayerAura(void) {
@@ -1096,7 +1096,7 @@ void Effect_DrawPlayerAura(Effect *effect) {
     Math_MtxFScale(m, effect->scale.x, effect->scale.y, effect->scale.z);
     Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(0, 0, 0, effect->alpha);
-    AnimPlayer_Draw(effect->data.image);
+    AnimPlayer_Draw(effect->data.model);
 }
 
 void Effect_SpawnVortex(Vec3 *pos) {
@@ -1596,7 +1596,7 @@ void Effect_DrawGlow(Effect *effect) {
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->alpha);
     Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_MODULATEI_ALPHA_PRIM);
     Gfx_LoadSprite(&sEffectSprites[effect->frame], sEffects.spriteBlock, 2, 0, 0);
-    AnimPlayer_Draw(effect->data.image);
+    AnimPlayer_Draw(effect->data.model);
 }
 
 void Effect_SpawnSlowRing(Vec3 *pos) {
@@ -1648,7 +1648,7 @@ void Effect_DrawSlowRing(Effect *effect) {
     Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->alpha);
     Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
-    AnimPlayer_Draw(effect->data.image);
+    AnimPlayer_Draw(effect->data.model);
 }
 
 void Effect_SpawnRingStack(Vec3 *pos) {
@@ -1728,7 +1728,7 @@ void Effect_DrawRingStack(Effect *effect) {
         Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
         Gfx_SetPrimColor(r, g, b, a);
         Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_PRIMITIVE);
-        AnimPlayer_Draw(effect->data.image);
+        AnimPlayer_Draw(effect->data.model);
         r += dr;
         b += db;
         s += ds;
@@ -1795,7 +1795,7 @@ void Effect_DrawDriftModel(Effect *effect) {
     Math_MtxFScale(m, s, s, s);
     Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->alpha);
-    AnimPlayer_Draw(effect->data.image);
+    AnimPlayer_Draw(effect->data.model);
 }
 
 void Effect_SpawnBeam(Vec3 *pos, Vec3 *color, f32 length, f32 width, f32 life) {
@@ -1890,8 +1890,9 @@ void Effect_UpdateLensFlare(Effect *effect) {
     a[0] = gGfx.lookAt.a[0] + effect->vel.x; a[1] = gGfx.lookAt.a[1] + effect->vel.y; a[2] = gGfx.lookAt.a[2] + effect->vel.z;
     c[0] = a[0] - effect->pos.x; c[1] = a[1] - effect->pos.y; c[2] = a[2] - effect->pos.z;
     b[0] = a[0] - gGfx.eye.a[0]; b[1] = a[1] - gGfx.eye.a[1]; b[2] = a[2] - gGfx.eye.a[2];
-    Math_Vec3Normalize(c);
-    Math_Vec3Normalize(b);
+    /* f32[3] locals, not Vec3: with Vec3 locals the dot product's loads come in another order */
+    Math_Vec3Normalize((Vec3 *) c);
+    Math_Vec3Normalize((Vec3 *) b);
     d = c[2] * b[2] + (c[1] * b[1] + b[0] * c[0]);
     if (d >= 0.0f) {
         effect->alpha = 0.0f;
@@ -2181,7 +2182,7 @@ void Effect_Free(Effect *effect) {
         break;
     }
     if (effect->flags & 1) {
-        Model_Free(*effect->data.image);
+        Model_Free(effect->data.model->model);
         Mem_FreeDeferred(effect->data.image);
     }
     if (effect->flags & 2) {

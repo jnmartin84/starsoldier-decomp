@@ -1,3 +1,4 @@
+--target=mips-linux-gnu
 -Iinclude
 -Itools/ultralib/include
 -Itools/ultralib/include/PR

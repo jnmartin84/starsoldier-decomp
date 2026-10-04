@@ -99,7 +99,7 @@ void Save_ResetProgress(void) {
 
 
 void File_Init(void) {
-    osCreatePiManager(0x96, &sPiCmdQueue, &sPiMsgs, 0x80);
+    osCreatePiManager(0x96, &sPiCmdQueue, sPiMsgs, 0x80);
     osCreateMesgQueue(&gDmaQueue, &sDmaMsg, 1);
     osCreateMesgQueue(&sDma2Queue, &sDma2Msg, 1);
 }

@@ -1,8 +1,8 @@
 #include "common.h"
 
 void DebugObjectSelect_Exit(void);
-void DebugObjectSelect_Draw();
-void DebugStageSelect_Draw();
+void DebugObjectSelect_Draw(void);
+void DebugStageSelect_Draw(void);
 void DebugStageSelect_Exit(void);
 s32 DebugObjectSelect_Update(void);
 
@@ -446,7 +446,7 @@ void DebugStageSelect_Init(void) {
 void DebugStageSelect_Exit(void) {
 }
 
-void DebugStageSelect_Draw() {
+void DebugStageSelect_Draw(void) {
     s16 i;
     s16 y;
     s16 x;
@@ -499,7 +499,7 @@ s32 DebugStageSelect_Update(void) {
     if (gDebugMenu.stageCursor >= 28) {
         gDebugMenu.stageCursor = 0;
     }
-    DebugStageSelect_Draw(buttons);
+    DebugStageSelect_Draw();
     return GAME_MODE_DEBUG_STAGE_SELECT;
 }
 
@@ -510,7 +510,7 @@ void DebugObjectSelect_Init(void) {
 void DebugObjectSelect_Exit(void) {
 }
 
-void DebugObjectSelect_Draw() {
+void DebugObjectSelect_Draw(void) {
     s16 i;
     s16 y;
     DebugObjectEntry *entry;
@@ -527,7 +527,7 @@ void DebugObjectSelect_Draw() {
     for (i = gDebugMenu.objectCursor; i < 0x189U; i++, y += 8, entry++) {
         if (entry->kind != -1) {
             kind = &gObjKinds[entry->kind];
-            sprintf(gTextBuffer, "%-6s %9d %3d", entry->label, kind->score, kind->hp);
+            sprintf(gTextBuffer, "%-6s %9d %3d", entry->label, (int) kind->score, (int) kind->hp);
         } else {
             sprintf(gTextBuffer, "%s", entry->label);
         }
@@ -564,6 +564,6 @@ s32 DebugObjectSelect_Update(void) {
     if ((u32) gDebugMenu.objectCursor >= 0x189U) {
         gDebugMenu.objectCursor = 0;
     }
-    DebugObjectSelect_Draw(buttons);
+    DebugObjectSelect_Draw();
     return GAME_MODE_DEBUG_OBJECT_SELECT;
 }

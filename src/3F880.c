@@ -97,7 +97,7 @@ void Heap_Free(void *ptr) {
     }
 }
 
-void *Lib_MemSet(u8 *dst, s32 value, s32 count) {
+void *Lib_MemSet(void *dst, s32 value, s32 count) {
     u8 *p;
 
     p = dst;

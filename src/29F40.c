@@ -17,32 +17,32 @@ extern f32 D_800A115C;
 extern f32 D_800A1174;
 extern f32 D_800A1178;
 extern f32 D_800A117C;
-s32 ObjTask_ClearAll();
+void ObjTask_ClearAll(Obj *obj);
 u32 Script_ResolveAddress(u32 addr, u8 *base);
 s32 Script_ReadWord(f32 *word);
-s32 Script_AllocScratch(s32 *scratch, s32 size);
-void Script_FreeScratch(s32 *scratch);
-void ScriptCmd_Halt(s32 obj);
-void ScriptCmd_SetSpawnLists(s32 obj);
-void ScriptCmd_SetTimeAnnouncements(s32 obj);
-void ScriptCmd_ClearTicker(s32 obj);
-void ScriptCmd_PlayModeMusic(s32 obj);
+void *Script_AllocScratch(void **scratch, s32 size);
+void Script_FreeScratch(void **scratch);
+void ScriptCmd_Halt(Obj *obj);
+void ScriptCmd_SetSpawnLists(Obj *obj);
+void ScriptCmd_SetTimeAnnouncements(Obj *obj);
+void ScriptCmd_ClearTicker(Obj *obj);
+void ScriptCmd_PlayModeMusic(Obj *obj);
 void ScriptCmd_RunDeathScript(Obj *obj);
 void ScriptCmd_Jump(Obj *obj);
 void ScriptCmd_WaitUntilOnScreen(Obj *obj);
-void ScriptCmd_WaitCameraPaths(s32 obj);
-void ScriptCmd_WaitCameraSceneScripts(s32 obj);
-void ScriptCmd_WaitSignal2(s32 obj);
+void ScriptCmd_WaitCameraPaths(Obj *obj);
+void ScriptCmd_WaitCameraSceneScripts(Obj *obj);
+void ScriptCmd_WaitSignal2(Obj *obj);
 void ScriptCmd_SetBranchTable(Obj *obj);
 void ScriptCmd_JumpToResumePoint(Obj *obj);
 void ScriptCmd_FreeSelf(void);
-void ScriptCmd_SetStageEndScript(s32 obj);
+void ScriptCmd_SetStageEndScript(Obj *obj);
 void ScriptCmd_StartAppearCheck(Obj *obj);
-void ScriptCmd_ClearStage(s32 obj);
-void ScriptCmd_UnlimitPlayerX(s32 obj);
-void ScriptCmd_DisableClear(s32 obj);
-void ScriptCmd_FreezeTimeLimit(s32 obj);
-void ScriptCmd_StopTimedSpawns(s32 obj);
+void ScriptCmd_ClearStage(Obj *obj);
+void ScriptCmd_UnlimitPlayerX(Obj *obj);
+void ScriptCmd_DisableClear(Obj *obj);
+void ScriptCmd_FreezeTimeLimit(Obj *obj);
+void ScriptCmd_StopTimedSpawns(Obj *obj);
 void ScriptCmd_DisableThrusters(Obj *obj);
 void ScriptCmd_AlignPivotDepth(Obj *obj);
 void ScriptCmd_MirrorIfLeftOfPlayer(Obj *obj);
@@ -51,21 +51,21 @@ void ScriptCmd_SetPosYToPlayer(Obj *obj);
 void ScriptCmd_StopTimeoutSpiral(Obj *obj);
 void ScriptCmd_StopMotion(Obj *obj);
 void ScriptCmd_StopSpawnBurst(Obj *obj);
-void ScriptCmd_StopCourseWave(s32 obj);
-void ScriptCmd_ShutOffPlayerThruster(s32 obj);
-void ScriptCmd_FirePlayerExArms2(s32 obj);
-void ScriptCmd_WaitPlayerExArms(s32 obj);
-void ScriptCmd_SpawnCharge(s32 obj);
-void ScriptCmd_SpawnTimedCharge(s32 obj);
+void ScriptCmd_StopCourseWave(Obj *obj);
+void ScriptCmd_ShutOffPlayerThruster(Obj *obj);
+void ScriptCmd_FirePlayerExArms2(Obj *obj);
+void ScriptCmd_WaitPlayerExArms(Obj *obj);
+void ScriptCmd_SpawnCharge(Obj *obj);
+void ScriptCmd_SpawnTimedCharge(Obj *obj);
 void ScriptCmd_SpawnLensFlare(Obj *obj);
-void ScriptCmd_WaitFade(s32 obj);
-void ScriptCmd_SpawnVortex4(s32 obj);
-void ScriptCmd_SpawnSlowRing(s32 obj);
+void ScriptCmd_WaitFade(Obj *obj);
+void ScriptCmd_SpawnVortex4(Obj *obj);
+void ScriptCmd_SpawnSlowRing(Obj *obj);
 void ScriptCmd_PlayPickedSound(Obj *obj);
 void ScriptCmd_FadeOutPickedSound(Obj *obj);
 void ScriptCmd_LeaveParent(Obj *obj);
-void ScriptCmd_ClearSignals(s32 obj);
-void ScriptCmd_ResetScreenEffects(s32 obj);
+void ScriptCmd_ClearSignals(Obj *obj);
+void ScriptCmd_ResetScreenEffects(Obj *obj);
 
 /* The behaviours (sCurScript->unk2C indexes it). */
 void (*sScriptCmdTable[SCRIPT_CMD_COUNT + 1])(Obj *) = {
@@ -474,14 +474,14 @@ s32 Script_ReadWord(f32 *word) {
 }
 
 
-s32 Script_AllocScratch(s32 *scratch, s32 size) {
+void *Script_AllocScratch(void **scratch, s32 size) {
     return *scratch = Heap_Alloc(size);
 }
 
 
-void Script_FreeScratch(s32 *scratch) {
+void Script_FreeScratch(void **scratch) {
     Mem_FreeDeferred(*scratch);
-    *scratch = 0;
+    *scratch = NULL;
 }
 
 void Script_Run(Obj *obj) {
@@ -531,7 +531,7 @@ void Script_PushSplineKey(Obj *obj, SplineKey *key, u8 fromScreen) {
     obj->splineKeys[4].time = -2.0f;
 }
 
-void ScriptCmd_Halt(s32 obj) {
+void ScriptCmd_Halt(Obj *obj) {
 
 }
 
@@ -621,7 +621,7 @@ void ScriptCmd_WaitStageEventFlags(Obj *obj) {
 
 
 
-void ScriptCmd_SetSpawnLists(s32 obj) {
+void ScriptCmd_SetSpawnLists(Obj *obj) {
     s32 listA;
     s32 listB;
 
@@ -652,7 +652,7 @@ void ScriptCmd_SpreadJoints(Obj *obj) {
     if (scaleX < 0.0f) {
         scaleX = 0.0f;
     }
-    AnimPlayer_SpreadJoints(&obj->anim.model, scaleX, scaleY);
+    AnimPlayer_SpreadJoints(&obj->anim, scaleX, scaleY);
 }
 
 void ScriptCmd_AwardZegBonus(Obj *obj) {
@@ -678,8 +678,8 @@ void ScriptCmd_AwardBonus(Obj *obj) {
 
 
 
-void ScriptCmd_SetTimeAnnouncements(s32 obj) {
-    gStage.timedCalls = Script_ReadWord(sCurScript->pc++);
+void ScriptCmd_SetTimeAnnouncements(Obj *obj) {
+    gStage.timedCalls = (StageTimedCall *) Script_ReadWord(sCurScript->pc++);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
@@ -703,14 +703,14 @@ void ScriptCmd_AddTickerMessage(Obj *obj) {
 
 
 
-void ScriptCmd_ClearTicker(s32 obj) {
+void ScriptCmd_ClearTicker(Obj *obj) {
     Ticker_Clear();
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
 
 
-void ScriptCmd_PlayModeMusic(s32 obj) {
+void ScriptCmd_PlayModeMusic(Obj *obj) {
     if (gStage.stage < STAGE_CARAVAN_5_MINUTES) {
         Stage_PlayMusic(SEQ_CARAVAN_2_MINUTES);
     } else {
@@ -852,7 +852,7 @@ void ScriptCmd_WaitBonusGroup(Obj *obj) {
 
 
 
-void ScriptCmd_WaitCameraPaths(s32 obj) {
+void ScriptCmd_WaitCameraPaths(Obj *obj) {
     if (!(gStage.flags & (STAGE_FLAG_CAMERA_POS_PATH | STAGE_FLAG_CAMERA_ROT_PATH))) {
         sCurScript->cmd = SCRIPT_CMD_NONE;
     }
@@ -860,7 +860,7 @@ void ScriptCmd_WaitCameraPaths(s32 obj) {
 
 
 
-void ScriptCmd_WaitCameraSceneScripts(s32 obj) {
+void ScriptCmd_WaitCameraSceneScripts(Obj *obj) {
     if (!(gStage.flags & STAGE_FLAG_CUTSCENE_SHIP)) {
         sCurScript->cmd = SCRIPT_CMD_NONE;
     }
@@ -887,7 +887,7 @@ void ScriptCmd_WaitGrandchildGone(Obj *obj) {
 
     if (sCurScript->cmdFlags & SCRIPT_CMD_FLAG_FIRST_FRAME) {
         sCurScript->cmdFlags &= ~SCRIPT_CMD_FLAG_FIRST_FRAME;
-        buf = (u8 *) Script_AllocScratch(&obj->scratch, 2);
+        buf = Script_AllocScratch(&obj->scratch, 2);
         buf[0] = *sCurScript->pc;
         sCurScript->pc++;
         buf[1] = *sCurScript->pc;
@@ -949,7 +949,7 @@ void ScriptCmd_WaitSiblingsIdle(Obj *obj) {
 
 
 
-void ScriptCmd_WaitSignal2(s32 obj) {
+void ScriptCmd_WaitSignal2(Obj *obj) {
     if (gObjPool.signals[2] != 0) {
         sCurScript->cmd = SCRIPT_CMD_NONE;
     }
@@ -1138,7 +1138,7 @@ void ScriptCmd_WaitPlayerNearY(Obj *obj) {
 
 
 
-void ScriptCmd_SetStageEndScript(s32 obj) {
+void ScriptCmd_SetStageEndScript(Obj *obj) {
     gObjPool.stageEndObj = obj;
     gObjPool.stageEndScript = Script_ReadWord(sCurScript->pc++);
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -1149,7 +1149,7 @@ void ScriptCmd_BranchOnStageEnd(Obj *obj) {
 
     if (sCurScript->cmdFlags & SCRIPT_CMD_FLAG_FIRST_FRAME) {
         sCurScript->cmdFlags &= ~SCRIPT_CMD_FLAG_FIRST_FRAME;
-        buf = (s32 *) Script_AllocScratch(&obj->scratch, 8);
+        buf = Script_AllocScratch(&obj->scratch, 8);
         buf[0] = Script_ReadWord(sCurScript->pc++);
         buf[1] = Script_ReadWord(sCurScript->pc++);
     }
@@ -1167,7 +1167,7 @@ void ScriptCmd_WaitKindNearX(Obj *obj) {
 
     if (sCurScript->cmdFlags & SCRIPT_CMD_FLAG_FIRST_FRAME) {
         sCurScript->cmdFlags &= ~SCRIPT_CMD_FLAG_FIRST_FRAME;
-        buf = (f32 *) Script_AllocScratch(&obj->scratch, 8);
+        buf = Script_AllocScratch(&obj->scratch, 8);
         buf[0] = *sCurScript->pc;
         sCurScript->pc++;
         buf[1] = *sCurScript->pc;
@@ -1187,7 +1187,7 @@ void ScriptCmd_WaitKindNearY(Obj *obj) {
 
     if (sCurScript->cmdFlags & SCRIPT_CMD_FLAG_FIRST_FRAME) {
         sCurScript->cmdFlags &= ~SCRIPT_CMD_FLAG_FIRST_FRAME;
-        buf = (f32 *) Script_AllocScratch(&obj->scratch, 8);
+        buf = Script_AllocScratch(&obj->scratch, 8);
         buf[0] = *sCurScript->pc;
         sCurScript->pc++;
         buf[1] = *sCurScript->pc;
@@ -1279,7 +1279,7 @@ void ScriptCmd_StartAppearCheck(Obj *obj) {
 
 
 
-void ScriptCmd_ClearStage(s32 obj) {
+void ScriptCmd_ClearStage(Obj *obj) {
     Stage_Clear();
     if ((s32) gStage.endState > STAGE_END_NONE) {
         sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -1291,7 +1291,7 @@ void ScriptCmd_SetTranslationScale(Obj *obj) {
 
     value = *sCurScript->pc;
     sCurScript->pc++;
-    AnimPlayer_SetTranslationScale(&obj->anim.model, value);
+    AnimPlayer_SetTranslationScale(&obj->anim, value);
     obj->flags |= OBJ_FLAG_SCALE_JOINTS;
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
@@ -1321,7 +1321,7 @@ void ScriptCmd_LimitPlayerX(Obj *obj) {
 
 
 
-void ScriptCmd_UnlimitPlayerX(s32 obj) {
+void ScriptCmd_UnlimitPlayerX(Obj *obj) {
     gStage.flags &= (0xFFFF & ~STAGE_FLAG_LIMIT_PLAYER_X);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
@@ -1343,7 +1343,7 @@ void ScriptCmd_SetClearColor(Obj *obj) {
 
 
 
-void ScriptCmd_DisableClear(s32 obj) {
+void ScriptCmd_DisableClear(Obj *obj) {
     gStage.flags &= (0xFFFF & ~STAGE_FLAG_CLEAR_FRAME);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
@@ -1402,7 +1402,7 @@ void ScriptCmd_StartTimeLimit(Obj *obj) {
 
 
 
-void ScriptCmd_FreezeTimeLimit(s32 obj) {
+void ScriptCmd_FreezeTimeLimit(Obj *obj) {
     gStage.flags |= STAGE_FLAG_TIME_FROZEN;
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
@@ -1418,7 +1418,7 @@ void ScriptCmd_StartTimedSpawns(Obj *obj) {
 
 
 
-void ScriptCmd_StopTimedSpawns(s32 obj) {
+void ScriptCmd_StopTimedSpawns(Obj *obj) {
     gStage.flags2 &= (0xFFFF & ~STAGE_EVENT_TIMED_SPAWNS);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
@@ -1775,7 +1775,7 @@ void ScriptCmd_AllocThrusters(Obj *obj) {
     count = (u32) *sCurScript->pc++;
     if (obj->thrusters == NULL || count != obj->thrusterCount) {
         if (obj->thrusters != NULL) {
-            Mem_FreeDeferred((s32) obj->thrusters);
+            Mem_FreeDeferred(obj->thrusters);
         }
         obj->thrusters = (Thruster *) Heap_Alloc(count * 0x1C);
         obj->thrusterCount = count;
@@ -1858,7 +1858,7 @@ void ScriptCmd_SpawnRepeated(Obj *obj) {
     if (sCurScript->cmdFlags & SCRIPT_CMD_FLAG_FIRST_FRAME) {
         sCurScript->cmdFlags &= ~SCRIPT_CMD_FLAG_FIRST_FRAME;
         def = (SpawnRepeat *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
-        buf = (SpawnRepeat *) Script_AllocScratch(&obj->scratch, sizeof(SpawnRepeat));
+        buf = Script_AllocScratch(&obj->scratch, sizeof(SpawnRepeat));
         buf->atSelf = *sCurScript->pc++;
         buf->asChild = *sCurScript->pc;
         sCurScript->pc++;
@@ -1884,7 +1884,7 @@ void ScriptCmd_SpawnRepeated(Obj *obj) {
             buf->left = -1;
             break;
         }
-        child = Obj_Spawn(buf);
+        child = Obj_Spawn(&buf->def);
         if (child == NULL) {
             buf->timer = buf->def.interval;
             break;
@@ -1927,7 +1927,7 @@ void ScriptCmd_Spawn(Obj *obj) {
 
     addr = Script_ReadWord(sCurScript->pc++);
     flag = *sCurScript->pc++;
-    child = Obj_Spawn(Script_ResolveAddress(addr, obj->file));
+    child = Obj_Spawn((ObjDef *) Script_ResolveAddress(addr, obj->file));
     if (child != NULL) {
         child->pos = obj->pos;
         if (flag) {
@@ -2208,7 +2208,7 @@ void ScriptCmd_SplineMove(Obj *obj) {
 
 
 void ScriptCmd_StopMotion(Obj *obj) {
-    ObjTask_ClearAll();
+    ObjTask_ClearAll(obj);
     obj->rotVel.value.x = 0.0f;
     obj->rotVel.value.y = 0.0f;
     obj->rotVel.value.z = 0.0f;
@@ -2435,7 +2435,7 @@ void ScriptCmd_SpawnEntityVolley(Obj *obj) {
     if (sCurScript->cmdFlags & SCRIPT_CMD_FLAG_FIRST_FRAME) {
         sCurScript->cmdFlags &= ~SCRIPT_CMD_FLAG_FIRST_FRAME;
         sCurScript->timer = 0.0f;
-        volley = (EntityVolley *) Script_AllocScratch(&obj->scratch, sizeof(EntityVolley));
+        volley = Script_AllocScratch(&obj->scratch, sizeof(EntityVolley));
         volley->count = (u32) *sCurScript->pc;
         sCurScript->pc++;
         volley->tmpl = (EntityTemplate *) Script_ReadWord(sCurScript->pc++);
@@ -2527,13 +2527,13 @@ void ScriptCmd_SetAnimPose(Obj *obj) {
         gCutsceneShip.anims[0].frame = frame;
         gCutsceneShip.anims[0].anim = anim;
         gCutsceneShip.anims[0].speed = 0.0f;
-        AnimPlayer_Update(&gCutsceneShip.anims[0].model);
+        AnimPlayer_Update(&gCutsceneShip.anims[0]);
         gCutsceneShip.anims[0].anim = ANIM_NONE;
     } else {
         obj->anim.frame = frame;
         obj->anim.anim = anim;
         obj->anim.speed = 0.0f;
-        AnimPlayer_Update(&obj->anim.model);
+        AnimPlayer_Update(&obj->anim);
         obj->anim.anim = ANIM_NONE;
     }
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -2582,7 +2582,7 @@ void ScriptCmd_SetCoursePointPose(Obj *obj) {
     point->anim.anim = anim;
     point->anim.frame = frame;
     point->anim.speed = 0.0f;
-    AnimPlayer_Update(point);
+    AnimPlayer_Update(&point->anim);
     point->anim.anim = ANIM_NONE;
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
@@ -2621,7 +2621,7 @@ void ScriptCmd_StartBlendAnimation(Obj *obj) {
     obj->tasks.named.blendAnim.timer = *sCurScript->pc;
     sCurScript->pc++;
     obj->tasks.named.blendAnim.duration = obj->tasks.named.blendAnim.timer;
-    AnimPlayer_SavePose(&obj->anim.model);
+    AnimPlayer_SavePose(&obj->anim);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
@@ -3045,7 +3045,7 @@ void ScriptCmd_StartCourseWave(Obj *obj) {
 
 
 
-void ScriptCmd_StopCourseWave(s32 obj) {
+void ScriptCmd_StopCourseWave(Obj *obj) {
     Course_FreeLayer(COURSE_LAYER_WAVE);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
@@ -3163,7 +3163,7 @@ void ScriptCmd_StartCourseModel(Obj *obj) {
     pos = Script_ResolveAddress(pos, obj->file);
     rot = Script_ResolveAddress(rot, obj->file);
     spin = Script_ResolveAddress(spin, obj->file);
-    CourseModel_Init(model, pos, rot, spin);
+    CourseModel_Init(model, (Vec3 *) pos, (Vec3 *) rot, (Vec3 *) spin);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
@@ -3209,7 +3209,7 @@ void ScriptCmd_IgnitePlayerThruster(Obj *obj) {
 
 
 
-void ScriptCmd_ShutOffPlayerThruster(s32 obj) {
+void ScriptCmd_ShutOffPlayerThruster(Obj *obj) {
     Player_ShutOffThruster();
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
@@ -3232,7 +3232,7 @@ void ScriptCmd_FlashRingAtPlayer(Obj *obj) {
 
 
 
-void ScriptCmd_FirePlayerExArms2(s32 obj) {
+void ScriptCmd_FirePlayerExArms2(Obj *obj) {
     gPlayer.exArmsVariant = EXARMS_ATTACK_2;
     Player_SetExArms(EXARMS_PHASE_START);
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -3240,7 +3240,7 @@ void ScriptCmd_FirePlayerExArms2(s32 obj) {
 
 
 
-void ScriptCmd_WaitPlayerExArms(s32 obj) {
+void ScriptCmd_WaitPlayerExArms(Obj *obj) {
     if (!(gPlayer.flags & PLAYER_FLAG_EXARMS)) {
         sCurScript->cmd = SCRIPT_CMD_NONE;
     }
@@ -3263,38 +3263,38 @@ void ScriptCmd_KillEffectKind(Obj *obj) {
 
 
 
-void ScriptCmd_SpawnCharge(s32 obj) {
-    Effect_SpawnCharge(obj + 0x64);
+void ScriptCmd_SpawnCharge(Obj *obj) {
+    Effect_SpawnCharge(&obj->pos);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
 
 
-void ScriptCmd_SpawnTimedCharge(s32 obj) {
-    Effect_SpawnTimedCharge(obj + 0x64);
+void ScriptCmd_SpawnTimedCharge(Obj *obj) {
+    Effect_SpawnTimedCharge(&obj->pos);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
 void ScriptCmd_SpawnTextSmall(Obj *obj) {
-    s32 addr;
+    TextBox *box;
     f32 value;
 
-    addr = Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
+    box = (TextBox *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
     value = *sCurScript->pc;
     sCurScript->pc++;
-    Effect_SpawnTextSmall(addr, value);
+    Effect_SpawnTextSmall(box, value);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
 void ScriptCmd_SpawnTextLarge(Obj *obj) {
-    s32 addr;
+    TextBox *box;
     f32 value;
 
-    addr = Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
+    box = (TextBox *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
     value = *sCurScript->pc;
     sCurScript->pc++;
     if (STAGE_NOT_SKIPPING()) {
-        Effect_SpawnTextLarge(addr, value);
+        Effect_SpawnTextLarge(box, value);
     }
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
@@ -3533,7 +3533,7 @@ void ScriptCmd_SpawnBeam(Obj *obj) {
 
 
 void ScriptCmd_SpawnLensFlare(Obj *obj) {
-    Effect_SpawnLensFlare(Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file));
+    Effect_SpawnLensFlare((LensFlareDesc *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file));
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
@@ -3590,7 +3590,7 @@ void ScriptCmd_StartFadeToAlpha(Obj *obj) {
 
 
 
-void ScriptCmd_WaitFade(s32 obj) {
+void ScriptCmd_WaitFade(Obj *obj) {
     if (STAGE_SKIPPING()) {
         sCurScript->cmd = SCRIPT_CMD_NONE;
     }
@@ -3716,8 +3716,8 @@ void ScriptCmd_SpawnVortex3(Obj *obj) {
 
 
 
-void ScriptCmd_SpawnVortex4(s32 obj) {
-    Effect_SpawnVortex4(obj + 0x64);
+void ScriptCmd_SpawnVortex4(Obj *obj) {
+    Effect_SpawnVortex4(&obj->pos);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
@@ -3739,8 +3739,8 @@ void ScriptCmd_SpawnGlow(Obj *obj) {
 
 
 
-void ScriptCmd_SpawnSlowRing(s32 obj) {
-    Effect_SpawnSlowRing(obj + 0x70);
+void ScriptCmd_SpawnSlowRing(Obj *obj) {
+    Effect_SpawnSlowRing(&obj->worldPos);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
@@ -3831,7 +3831,7 @@ void ScriptCmd_WaitMusicChannelVolume(Obj *obj) {
 
     if (sCurScript->cmdFlags & SCRIPT_CMD_FLAG_FIRST_FRAME) {
         sCurScript->cmdFlags &= ~SCRIPT_CMD_FLAG_FIRST_FRAME;
-        buf = (u8 *) Script_AllocScratch(&obj->scratch, 2);
+        buf = Script_AllocScratch(&obj->scratch, 2);
         buf[0] = *sCurScript->pc;
         sCurScript->pc++;
         buf[1] = *sCurScript->pc;
@@ -3910,10 +3910,10 @@ void ScriptCmd_PlayKindSound2(Obj *obj) {
 }
 
 void ScriptCmd_PlayFreeSound(Obj *obj) {
-    s32 list;
+    s16 *list;
     u8 mode;
 
-    list = Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
+    list = (s16 *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
     mode = *sCurScript->pc++;
     obj->soundId = Sound_PlayFromList(list, mode, &obj->worldPos);
     sCurScript->cmd = SCRIPT_CMD_NONE;
@@ -4128,12 +4128,12 @@ void ScriptCmd_FlagParentJoint(Obj *obj) {
 
 void ScriptCmd_LoadStageBank(Obj *obj) {
     u8 bank;
-    s32 romStart;
-    s32 romEnd;
+    void *romStart;
+    void *romEnd;
 
     bank = *sCurScript->pc++;
-    romStart = Script_ReadWord(sCurScript->pc++);
-    romEnd = Script_ReadWord(sCurScript->pc++);
+    romStart = (void *) Script_ReadWord(sCurScript->pc++);
+    romEnd = (void *) Script_ReadWord(sCurScript->pc++);
     if (bank == 0) {
         if (gStage.extraBlock0 != 0) {
             File_Release(gStage.extraBlock0);
@@ -4150,7 +4150,7 @@ void ScriptCmd_LoadStageBank(Obj *obj) {
 
 
 
-void ScriptCmd_ClearSignals(s32 obj) {
+void ScriptCmd_ClearSignals(Obj *obj) {
     Lib_MemSet(gObjPool.signals, 0, 3);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
@@ -4201,7 +4201,7 @@ void ScriptCmd_WaitByte(Obj *obj) {
 
     if (sCurScript->cmdFlags & SCRIPT_CMD_FLAG_FIRST_FRAME) {
         sCurScript->cmdFlags &= ~SCRIPT_CMD_FLAG_FIRST_FRAME;
-        buf = (u8 **) Script_AllocScratch(&obj->scratch, 4);
+        buf = Script_AllocScratch(&obj->scratch, 4);
         *buf = (u8 *) Script_ReadWord(sCurScript->pc++);
         sCurScript->timer = *sCurScript->pc;
         sCurScript->pc++;
@@ -4381,7 +4381,7 @@ void ScriptCmd_SpawnEntityVolleyByDifficulty(Obj *obj) {
     if (sCurScript->cmdFlags & SCRIPT_CMD_FLAG_FIRST_FRAME) {
         sCurScript->cmdFlags &= ~SCRIPT_CMD_FLAG_FIRST_FRAME;
         sCurScript->timer = 0.0f;
-        volley = (EntityVolley *) Script_AllocScratch(&obj->scratch, sizeof(EntityVolley));
+        volley = Script_AllocScratch(&obj->scratch, sizeof(EntityVolley));
         volley->count = (u32) *sCurScript->pc;
         sCurScript->pc++;
         countNormal = (u32) *sCurScript->pc++;
@@ -4608,7 +4608,7 @@ void ScriptCmd_CallIfSkipping(Obj *obj) {
 
 
 
-void ScriptCmd_ResetScreenEffects(s32 obj) {
+void ScriptCmd_ResetScreenEffects(Obj *obj) {
     gGfx.fadeMode = 0;
     gGfx.blurAlpha = 0;
     gGfx.shake = 0.0f;

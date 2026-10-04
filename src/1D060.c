@@ -26,7 +26,7 @@ u8 sAsciiToShiftJis[192] = "\201@\201I\201h\201\224\201\220\201\223\201\225\201f
 /* The text buffer sprintf writes into (src/445B0.c and others). */
 char gTextBuffer[0x80];
 TextMetrics gTextMetrics;
-s32 sKanjiFont;
+void *sKanjiFont;
 Ticker sTicker;
 
 void Font_Load(void) {
@@ -203,7 +203,7 @@ void TextBox_Start(TextBox *box) {
 
 void TextBox_DrawSmall(TextBox *box) {
     f32 alpha;
-    u8 *str;
+    char *str;
     s16 x;
     s16 y;
     s16 rem;
@@ -262,7 +262,7 @@ void TextBox_DrawSmall(TextBox *box) {
 
 void TextBox_DrawLarge(TextBox *box) {
     f32 alpha;
-    u8 *str;
+    char *str;
     s16 x;
     s16 y;
     s16 rem;
@@ -420,7 +420,7 @@ void Kanji_FreeFont(void) {
 void Kanji_SetupDraw(void) {
     Text_SetScale(1.0f);
     gDPPipeSync(gGfx.disp->gfxHead++);
-    gSPSegment(gGfx.disp->gfxHead++, 1, sKanjiFont + 0x80000000);
+    gSPSegment(gGfx.disp->gfxHead++, 1, (u32) sKanjiFont + 0x80000000);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_MODULATEIA_PRIM);
     gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
@@ -465,7 +465,7 @@ void Kanji_DrawString(s16 x, s16 y, char *str) {
 
 void Ticker_Clear(void) {
     s16 i;
-    s8 *p;
+    u8 *p;
 
     p = &sTicker.ring[0];
     i = 0;
@@ -740,7 +740,7 @@ s32 Text_GetWidth(char *str) {
     return max;
 }
 
-s16 Text_GetLineLength(u8 *str) {
+s16 Text_GetLineLength(char *str) {
     s16 n = 0;
 
     while (*str != '\0' && *str != '\n') {

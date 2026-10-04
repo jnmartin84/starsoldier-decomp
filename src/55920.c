@@ -400,7 +400,7 @@ void Crash_PrintFlags(u32 value, char *label, CrashFlagName *descs, s16 y) {
     s32 first = 1;
     s16 x;
 
-    sprintf(gTextBuffer, "%s x%08x", label, value);
+    sprintf(gTextBuffer, "%s x%08x", label, (unsigned int) value);
     Text_DrawSmall(0x10, y, gTextBuffer);
     x = 0x10;
     y += 8;
@@ -426,11 +426,11 @@ void Crash_Draw(OSThread *thread) {
         Gfx_ClearDepth();
         Gfx_SetColorImage(1);
         Text_SetupSmallFont();
-        sprintf(gTextBuffer, "thread   %d", thread->id);
+        sprintf(gTextBuffer, "thread   %d", (int) thread->id);
         Text_DrawSmall(0x10, 0x10, gTextBuffer);
-        sprintf(gTextBuffer, "epc      x%08x", ctx->pc);
+        sprintf(gTextBuffer, "epc      x%08x", (unsigned int) ctx->pc);
         Text_DrawSmall(0x10, 0x18, gTextBuffer);
-        sprintf(gTextBuffer, "badvaddr x%08x", ctx->badvaddr);
+        sprintf(gTextBuffer, "badvaddr x%08x", (unsigned int) ctx->badvaddr);
         Text_DrawSmall(0xA0, 0x18, gTextBuffer);
         Crash_PrintFlags(ctx->cause, "cause   ", sCrashCauseFlags, 0x20);
         Crash_PrintFlags(ctx->sr, "sr      ", sCrashSrFlags, 0x30);

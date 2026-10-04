@@ -326,7 +326,7 @@ void Entity_DrawSprite(Entity *entity) {
     scale = entity->size * 0.1f;
     Math_MtxFScale(mtx, scale, scale, scale);
     if ((entity->flags & ENTITY_FLAG_BILLBOARD) && entity->pos.x != 0.0f) {
-        Math_MtxFMul(gGfx.billboardMtx[0], mtx, mtx);
+        Math_MtxFMul(gGfx.billboardMtx, mtx, mtx);
     }
     v = vtx;
     for (i = 0; i < 4; i++) {

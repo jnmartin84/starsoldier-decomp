@@ -5,7 +5,6 @@ extern u8 D_7CBA50[];
 extern u8 D_7CE180[];
 extern u8 D_7736D0[];
 extern u8 D_77BC80[];
-void Password_Encode(s32, u16, u8, u8, u8);
 s32 Options_HandleInput(void);
 void Options_Draw(void);
 void Options_DrawBackupClear(s32 item, s32 x, s32 y);
@@ -111,7 +110,7 @@ void Options_DrawScores(OptionItem *item, s16 x, s16 y) {
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     entry = &gScoreTable[item->value * SCORE_TABLE_ROW];
     for (i = 0; i < SCORE_TABLE_ROW; i++, entry++) {
-        sprintf(gTextBuffer, "%d%s\t%s\t%9d\t%5d", i + 1, gRankSuffixes[i], entry->name, entry->score, entry->hits);
+        sprintf(gTextBuffer, "%d%s\t%s\t%9d\t%5d", i + 1, gRankSuffixes[i], entry->name, (unsigned int) entry->score, entry->hits);
         Text_DrawLarge(20, i * 16 + 100, gTextBuffer, 1);
     }
     entry = &gScoreTable[item->value * SCORE_TABLE_ROW];
@@ -133,7 +132,7 @@ void Options_DrawPasswords(OptionItem *item, s16 x, s16 y) {
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     entry = &gPasswordTable[item->value * PASSWORD_TABLE_ROW];
     for (i = 0; i < PASSWORD_TABLE_ROW; i++, entry++) {
-        sprintf(gTextBuffer, "  %9d %5d %s", entry->score, entry->hits, entry->name);
+        sprintf(gTextBuffer, "  %9d %5d %s", (unsigned int) entry->score, entry->hits, entry->name);
         Text_DrawLarge(20, (i << 5) + 100, gTextBuffer, 1);
     }
     Kanji_SetupDraw();
@@ -157,13 +156,13 @@ void Options_DrawWarCareer(OptionItem *item, s16 x, s16 y) {
 
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     i = 0;
-    sprintf(gTextBuffer, "NORMAL  MODE    %7d", gGame.normalPlays);
+    sprintf(gTextBuffer, "NORMAL  MODE    %7d", (unsigned int) gGame.normalPlays);
     Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), i * 16 + 100, gTextBuffer, 0);
     i++;
-    sprintf(gTextBuffer, "CARAVAN MODE    %7d", gGame.caravanPlays);
+    sprintf(gTextBuffer, "CARAVAN MODE    %7d", (unsigned int) gGame.caravanPlays);
     Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), i * 16 + 100, gTextBuffer, 0);
     i++;
-    sprintf(gTextBuffer, "CARAVAN RESTART %7d", gGame.caravanRestarts);
+    sprintf(gTextBuffer, "CARAVAN RESTART %7d", (unsigned int) gGame.caravanRestarts);
     Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), i * 16 + 100, gTextBuffer, 0);
 }
 
@@ -171,11 +170,11 @@ void Options_DrawWarCareer(OptionItem *item, s16 x, s16 y) {
 void Options_DrawBackupClear(s32 item, s32 x, s32 y) {
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     if (gScreenScratch.options.phase == 1) {
-        sprintf(&gTextBuffer, "ALL DATA CLEAR");
+        sprintf(gTextBuffer, "ALL DATA CLEAR");
     } else {
-        sprintf(&gTextBuffer, "PLEASE WAIT");
+        sprintf(gTextBuffer, "PLEASE WAIT");
     }
-    Text_DrawLarge(0x14, 0xB4, &gTextBuffer, 0);
+    Text_DrawLarge(0x14, 0xB4, gTextBuffer, 0);
 }
 
 
@@ -206,7 +205,7 @@ void Options_Init(void) {
     gGfx.bg.b.imageY = 0;
     gGfx.bg.b.frameX = 0;
     gGfx.bg.b.frameY = 0;
-    gGfx.bg.b.imagePtr = 0x1000008;
+    gGfx.bg.b.imagePtr = (u64 *) 0x01000008;
     gGfx.bg.b.imageLoad = G_BGLT_LOADTILE;
     gGfx.bg.b.imageFmt = G_IM_FMT_CI;
     gGfx.bg.b.imageSiz = G_IM_SIZ_8b;
