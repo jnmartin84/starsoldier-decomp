@@ -152,9 +152,9 @@ typedef struct Course {
     /* 0x08B */ char pad8B[0x1];
     /* 0x08C */ Obj obj;                  /* the course's own script object: its position,
                                            * rotation, heading and speed move the course */
-    /* 0x3DC */ CourseTween tweens[17];
-    /* 0x70C */ CourseLayer layers[5];
-    /* 0xA68 */ CourseQueuedModel modelQueue[3];
+    /* 0x3DC */ CourseTween tweens[COURSE_TWEEN_COUNT];
+    /* 0x70C */ CourseLayer layers[COURSE_LAYER_COUNT];
+    /* 0xA68 */ CourseQueuedModel modelQueue[COURSE_MODEL_QUEUE_SIZE];
 } Course; /* size = 0xB34 */
 
 /* A course image (0x14 bytes, sCourseImageTable): its ROM file, the image and palette offsets,

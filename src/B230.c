@@ -37,16 +37,16 @@ void Opening_DrawCredit(CreditEntry *entry) {
 
 
 void Opening_Init(void) {
-    Fade_Start(1, 0x10, 0, 0, 0);
+    Fade_Start(FADE_IN, 0x10, 0, 0, 0);
     gScreenScratch.opening.entry = sOpeningCredits;
     gScreenScratch.opening.clock = 0;
     gScreenScratch.opening.state = 0;
     gScreenScratch.opening.phase = -1;
     Stage_ResetRun();
     gPlayer.ship = gStage.demoShip;
-    gStage.demoShip = (u8) ((s32) (gStage.demoShip + 1) % 3);
+    gStage.demoShip = (u8) ((s32) (gStage.demoShip + 1) % SHIP_COUNT);
     gStage.demoStart = 0;
-    gStage.stage = 0;
+    gStage.stage = STAGE_OPENING;
     Player_Init();
     Stage_Init();
 }
@@ -77,7 +77,7 @@ void Opening_UpdateCredits(void) {
             }
             break;
         case 1:
-            gScreenScratch.opening.hold -= 2;
+            gScreenScratch.opening.hold -= TIME_STEP;
             if (gScreenScratch.opening.hold < 0) {
                 gScreenScratch.opening.phase++;
             }
@@ -100,29 +100,29 @@ void Opening_UpdateCredits(void) {
 }
 
 s32 Opening_Update(void) {
-    gScreenScratch.opening.clock += 2;
+    gScreenScratch.opening.clock += TIME_STEP;
     switch (gScreenScratch.opening.state) {
     case 0:
-        if (!(gGfx.fadeMode & 0xB)) {
+        if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
             gScreenScratch.opening.state++;
         }
         break;
     case 1:
-        if ((gStage.flags & 0x2000) || (gController.heldAll & 0x9000)) {
+        if ((gStage.flags & STAGE_FLAG_SCENE_DONE) || (gController.heldAll & (CONT_A | CONT_START))) {
             gScreenScratch.opening.state++;
-            Fade_Start(2, 0x10, 0, 0, 0);
+            Fade_Start(FADE_OUT, 0x10, 0, 0, 0);
             Music_FadeOut(0x1E);
         }
         break;
     case 2:
-        if (!(gGfx.fadeMode & 0xB)) {
+        if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
             Opening_Destroy();
             Game_ClearFrame();
-            return 5;
+            return GAME_MODE_TITLE_INIT;
         }
         break;
     }
     Stage_Update();
     Opening_UpdateCredits();
-    return 4;
+    return GAME_MODE_OPENING;
 }

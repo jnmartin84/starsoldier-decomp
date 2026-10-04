@@ -188,7 +188,7 @@ typedef struct EntityPool {
     /* 0x0008 */ s16 count;
     /* 0x000A */ char padA[0x2];
     /* 0x000C */ f32 maxDist;
-    /* 0x0010 */ Entity entities[0x60];
+    /* 0x0010 */ Entity entities[ENTITY_POOL_SIZE];
 } EntityPool; /* size = 0x4690 */
 
 /* A deferred spawn (0x54 bytes, the 64-entry sSpawnQueue; Entity_QueueSpawn,

@@ -7,41 +7,41 @@ void ModelViewer_Free(void);
 
 /* The model viewer's list: camera position, model, motion flag, bar scale, name. */
 ModelViewerEntry sModelViewerEntries[35] = {
-    { 0.0f, 0.0f, 100.0f, 70, 1, 100, { 0 }, "VEF-164\nBARLONG" },
-    { 0.0f, 0.0f, 70.0f, 71, 0, 150, { 0 }, "VEF-193\nPARAN.IRANG" },
-    { 0.0f, 0.0f, 130.0f, 72, 1, 80, { 0 }, "VEF-238\nKASUTA.NE" },
-    { 0.0f, 0.0f, 70.0f, 73, 0, 150, { 0 }, "VR-16\nDIRK" },
-    { 0.0f, 0.0f, 130.0f, 74, 1, 80, { 0 }, "FEK-37\nJAMBIIYA" },
-    { 0.0f, 0.0f, 70.0f, 76, 0, 150, { 0 }, "VEF-R-16\nFUSET" },
-    { 0.0f, 0.0f, 130.0f, 78, 1, 80, { 0 }, "RA-209\nWAMARA" },
-    { 0.0f, 0.0f, 70.0f, 79, 0, 150, { 0 }, "VEF-241\nZAFARU.TAKIE" },
-    { 0.0f, 0.0f, 100.0f, 80, 1, 100, { 0 }, "WN-31\nKATORAS" },
-    { 0.0f, 0.0f, 130.0f, 81, 1, 80, { 0 }, "NHF-30\nBERDISHE" },
-    { 0.0f, 0.0f, 100.0f, 84, 0, 100, { 0 }, "VEF-223\nKUKRI" },
-    { 0.0f, 0.0f, 70.0f, 86, 0, 150, { 0 }, "VEN-91\nKATAR" },
-    { 0.0f, 0.0f, 200.0f, 87, 1, 50, { 0 }, "VEF-5-39\nFLAMBERGE" },
-    { 0.0f, 0.0f, 100.0f, 88, 0, 100, { 0 }, "HT-981\nSPONTOON" },
-    { 0.0f, 0.0f, 100.0f, 89, 0, 100, { 0 }, "HTR-110\nCHAKRAM" },
-    { 0.0f, 0.0f, 100.0f, 90, 1, 100, { 0 }, "RA-106\nBAGUNAK" },
-    { 0.0f, 0.0f, 200.0f, 92, 1, 50, { 0 }, "GR-138\nKUREWANG" },
-    { 0.0f, 0.0f, 100.0f, 93, 0, 100, { 0 }, "GM-90\nCORSEQUE" },
-    { 0.0f, 0.0f, 130.0f, 94, 1, 80, { 0 }, "DSK-47\nFRANCISCA" },
-    { 0.0f, 0.0f, 200.0f, 95, 1, 50, { 0 }, "CV-06\nMONDRAGON" },
-    { 0.0f, 0.0f, 130.0f, 96, 1, 80, { 0 }, "VEF-164-R\nCLAYMORE" },
-    { 0.0f, 0.0f, 200.0f, 97, 1, 50, { 0 }, "NHF-88\nHALBERD" },
-    { 0.0f, 0.0f, 100.0f, 98, 1, 100, { 0 }, "NHF-30-R\nPATISUTANAYA" },
-    { 0.0f, 0.0f, 70.0f, 103, 0, 150, { 0 }, "VR-16D\nGARAND" },
-    { 0.0f, 0.0f, 100.0f, 104, 0, 100, { 0 }, "VR-37D\nKALTHOFF" },
-    { 0.0f, 0.0f, 100.0f, 105, 0, 100, { 0 }, "VR-37\nMAKAHNA" },
-    { 0.0f, 0.0f, 200.0f, 106, 1, 50, { 0 }, "RHM-61\nSHUWARUTSUROHZE" },
-    { 0.0f, 0.0f, 100.0f, 107, 1, 100, { 0 }, "RFM-34\nJEDOBARAD" },
-    { 0.0f, 0.0f, 130.0f, 108, 1, 80, { 0 }, "FEK-84\nCODARA" },
-    { 0.0f, 0.0f, 130.0f, 109, 0, 80, { 0 }, "AS-10\nHATCHET" },
-    { 0.0f, 0.0f, 130.0f, 110, 1, 80, { 0 }, "DHS-8\nTARUWAHRU" },
-    { 0.0f, 0.0f, 130.0f, 111, 1, 80, { 0 }, "VR-57\nHOUSEVEIL" },
-    { 0.0f, 0.0f, 100.0f, 112, 0, 100, { 0 }, "GM-178\nGEBEIRU" },
-    { 0.0f, 0.0f, 100.0f, 113, 0, 100, { 0 }, "VEF-216\nESUTOK" },
-    { 0.0f, 0.0f, 100.0f, 114, 1, 100, { 0 }, "DSK-68\nAMENTAM" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_BARLONG, 1, 100, { 0 }, "VEF-164\nBARLONG" },
+    { 0.0f, 0.0f, 70.0f, OBJ_KIND_PARANIRANG, 0, 150, { 0 }, "VEF-193\nPARAN.IRANG" },
+    { 0.0f, 0.0f, 130.0f, OBJ_KIND_KASUTANE, 1, 80, { 0 }, "VEF-238\nKASUTA.NE" },
+    { 0.0f, 0.0f, 70.0f, OBJ_KIND_DIRK, 0, 150, { 0 }, "VR-16\nDIRK" },
+    { 0.0f, 0.0f, 130.0f, OBJ_KIND_JAMBIIYA, 1, 80, { 0 }, "FEK-37\nJAMBIIYA" },
+    { 0.0f, 0.0f, 70.0f, OBJ_KIND_FUSET, 0, 150, { 0 }, "VEF-R-16\nFUSET" },
+    { 0.0f, 0.0f, 130.0f, OBJ_KIND_WAMARA, 1, 80, { 0 }, "RA-209\nWAMARA" },
+    { 0.0f, 0.0f, 70.0f, OBJ_KIND_ZAFARUTAKIE, 0, 150, { 0 }, "VEF-241\nZAFARU.TAKIE" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_KATORAS, 1, 100, { 0 }, "WN-31\nKATORAS" },
+    { 0.0f, 0.0f, 130.0f, OBJ_KIND_BERDISHE, 1, 80, { 0 }, "NHF-30\nBERDISHE" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_KUKRI, 0, 100, { 0 }, "VEF-223\nKUKRI" },
+    { 0.0f, 0.0f, 70.0f, OBJ_KIND_KATAR, 0, 150, { 0 }, "VEN-91\nKATAR" },
+    { 0.0f, 0.0f, 200.0f, OBJ_KIND_FLAMBERGE, 1, 50, { 0 }, "VEF-5-39\nFLAMBERGE" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_SPONTOON, 0, 100, { 0 }, "HT-981\nSPONTOON" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_CHAKRAM, 0, 100, { 0 }, "HTR-110\nCHAKRAM" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_BAGUNAK, 1, 100, { 0 }, "RA-106\nBAGUNAK" },
+    { 0.0f, 0.0f, 200.0f, OBJ_KIND_KUREWANG, 1, 50, { 0 }, "GR-138\nKUREWANG" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_CORSEQUE, 0, 100, { 0 }, "GM-90\nCORSEQUE" },
+    { 0.0f, 0.0f, 130.0f, OBJ_KIND_FRANCISCA, 1, 80, { 0 }, "DSK-47\nFRANCISCA" },
+    { 0.0f, 0.0f, 200.0f, OBJ_KIND_MONDRAGON, 1, 50, { 0 }, "CV-06\nMONDRAGON" },
+    { 0.0f, 0.0f, 130.0f, OBJ_KIND_CLAYMORE, 1, 80, { 0 }, "VEF-164-R\nCLAYMORE" },
+    { 0.0f, 0.0f, 200.0f, OBJ_KIND_HALBERD, 1, 50, { 0 }, "NHF-88\nHALBERD" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_PATISUTANAYA, 1, 100, { 0 }, "NHF-30-R\nPATISUTANAYA" },
+    { 0.0f, 0.0f, 70.0f, OBJ_KIND_GARAND, 0, 150, { 0 }, "VR-16D\nGARAND" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_KALTHOFF, 0, 100, { 0 }, "VR-37D\nKALTHOFF" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_MAKAHNA, 0, 100, { 0 }, "VR-37\nMAKAHNA" },
+    { 0.0f, 0.0f, 200.0f, OBJ_KIND_SHUWARUTSUROHZE, 1, 50, { 0 }, "RHM-61\nSHUWARUTSUROHZE" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_JEDOBARAD, 1, 100, { 0 }, "RFM-34\nJEDOBARAD" },
+    { 0.0f, 0.0f, 130.0f, OBJ_KIND_CODARA, 1, 80, { 0 }, "FEK-84\nCODARA" },
+    { 0.0f, 0.0f, 130.0f, OBJ_KIND_HATCHET, 0, 80, { 0 }, "AS-10\nHATCHET" },
+    { 0.0f, 0.0f, 130.0f, OBJ_KIND_TARUWAHRU, 1, 80, { 0 }, "DHS-8\nTARUWAHRU" },
+    { 0.0f, 0.0f, 130.0f, OBJ_KIND_HOUSEVEIL, 1, 80, { 0 }, "VR-57\nHOUSEVEIL" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_GEBEIRU, 0, 100, { 0 }, "GM-178\nGEBEIRU" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_ESUTOK, 0, 100, { 0 }, "VEF-216\nESUTOK" },
+    { 0.0f, 0.0f, 100.0f, OBJ_KIND_AMENTAM, 1, 100, { 0 }, "DSK-68\nAMENTAM" },
 };
 ModelViewer sModelViewer;
 
@@ -63,7 +63,7 @@ void ModelViewer_LoadEntry(void) {
         sModelViewer.anim.model = Model_LoadRaw(kind->modelOffset, kind->romStart, kind->romEnd);
     }
     sModelViewer.anim.rootPart = -1;
-    sModelViewer.anim.anim = -1;
+    sModelViewer.anim.anim = ANIM_NONE;
     sModelViewer.camera.x = entry->camera.x;
     sModelViewer.camera.y = entry->camera.y;
     sModelViewer.camera.z = entry->camera.z;
@@ -166,7 +166,7 @@ void ModelViewer_Init(void) {
             sModelViewer.maxMobility = kind->score / kind->hp;
         }
     }
-    Fade_Start(1, 0x10, 0, 0, 0);
+    Fade_Start(FADE_IN, 0x10, 0, 0, 0);
     Gfx_SetMotionBlur(0, 0, 0, 0);
     Gfx_SetFlash(0);
     sModelViewer.entry = 0;
@@ -193,12 +193,12 @@ void ModelViewer_Draw(void) {
     s16 y;
     f32 mtx[4][4];
 
-    Gfx_BeginTask(0);
+    Gfx_BeginTask(GFX_UCODE_F3DLX);
     Gfx_ClearDepth();
-    Gfx_SetClearColor(0x10001);
+    Gfx_SetClearColor(CLEAR_COLOR_BLACK);
     Gfx_SetColorImage(1);
     Gfx_SetPrimColor(0, 0xFF, 0, 0x80);
-    gDPSetRenderMode(gGfx.disp->gfxHead++, 0x504240, 0);
+    gDPSetRenderMode(gGfx.disp->gfxHead++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
     gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
     step = sModelViewerEntries[sModelViewer.entry].gridStep / 5;
     for (x = 0; x < gGfx.screenWidth - 1; x += step) {
@@ -229,15 +229,15 @@ s32 ModelViewer_Update(void) {
     s32 pressed;
 
     held = gController.heldAll;
-    if (held & 0x1000) {
+    if (held & CONT_START) {
         ModelViewer_Free();
         Game_ClearFrame();
-        return 5;
+        return GAME_MODE_TITLE_INIT;
     }
-    if (held & 8) {
+    if (held & CONT_E) {
         sModelViewer.camera.z -= 2.0f;
     }
-    if (held & 4) {
+    if (held & CONT_D) {
         sModelViewer.camera.z += 2.0f;
     }
     if (sModelViewer.camera.z < sModelViewer.zoomMin) {
@@ -248,13 +248,13 @@ s32 ModelViewer_Update(void) {
     }
     if (sModelViewerEntries[sModelViewer.entry].motion > 0) {
         pressed = gController.pressedAll;
-        if (pressed & 0x8000) {
+        if (pressed & CONT_A) {
             sModelViewer.anim.anim = 0;
             sModelViewer.anim.speed = 2.0f;
             sModelViewer.anim.frame = 0.0f;
             sModelViewer.anim.endFrame = 60.0f;
         }
-        if (pressed & 0x4000) {
+        if (pressed & CONT_B) {
             sModelViewer.anim.anim = 0;
             sModelViewer.anim.endFrame = 0.0f;
             sModelViewer.anim.frame = 60.0f;
@@ -262,19 +262,19 @@ s32 ModelViewer_Update(void) {
         }
     }
     pressed = D_80089A48;
-    if (held & 0x800) {
+    if (held & CONT_UP) {
         sModelViewer.manual = 1;
         sModelViewer.angles.x -= 2.0f;
     }
-    if (held & 0x400) {
+    if (held & CONT_DOWN) {
         sModelViewer.manual = 1;
         sModelViewer.angles.x += 2.0f;
     }
-    if (held & 0x200) {
+    if (held & CONT_LEFT) {
         sModelViewer.manual = 1;
         sModelViewer.angles.z -= 2.0f;
     }
-    if (held & 0x100) {
+    if (held & CONT_RIGHT) {
         sModelViewer.manual = 1;
         sModelViewer.angles.z += 2.0f;
     }
@@ -290,14 +290,14 @@ s32 ModelViewer_Update(void) {
     if (sModelViewer.angles.z >= 360.0f) {
         sModelViewer.angles.z = 0.0f;
     }
-    if (pressed & 0x2020) {
+    if (pressed & (CONT_G | CONT_L)) {
         sModelViewer.manual = 0;
         sModelViewer.angles.x = 126.0f;
         sModelViewer.angles.z = 150.0f;
         Model_Free(sModelViewer.anim.model);
         sModelViewer.entry--;
         ModelViewer_LoadEntry();
-    } else if (pressed & 0x10) {
+    } else if (pressed & CONT_R) {
         sModelViewer.manual = 0;
         sModelViewer.angles.x = 126.0f;
         sModelViewer.angles.z = 150.0f;
@@ -309,5 +309,5 @@ s32 ModelViewer_Update(void) {
         sModelViewer.angles.z += 1.0f;
     }
     ModelViewer_Draw();
-    return 0x18;
+    return GAME_MODE_MODEL_VIEWER;
 }

@@ -140,7 +140,7 @@ typedef struct Player {
     /* 0x0DE */ char padDE[0x2];
     /* 0x0E0 */ Thruster thruster;        /* Player_IgniteThruster */
     /* 0x0FC */ AnimPlayer model;         /* Player_LoadModel */
-    /* 0x110 */ AnimPlayer shipModels[3]; /* Player_LoadShipModels */
+    /* 0x110 */ AnimPlayer shipModels[SHIP_COUNT]; /* Player_LoadShipModels */
     /* 0x14C */ s32 bestScore;            /* Player_FinishRun; Password_Generate */
     /* 0x150 */ s16 maxHits;              /* "MAXHIT" (Player_UpdateCombo) */
     /* 0x152 */ u16 routeFlags;           /* ROUTE_* (Player_TryFinishStage) */

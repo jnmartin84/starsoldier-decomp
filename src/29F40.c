@@ -1818,7 +1818,7 @@ void ScriptCmd_EnableThrusters(Obj *obj) {
     s16 value;
 
     value = *sCurScript->pc++;
-    if (value != -1) {
+    if (value != SFX_NONE) {
         Sound_Play(value);
     }
     obj->flags |= OBJ_FLAG_THRUSTERS;

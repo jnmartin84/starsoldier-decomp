@@ -96,8 +96,8 @@ typedef struct EffectState {
     /* 0x0020 */ f32 flicker;
     /* 0x0024 */ f32 flickerPhase;
     /* 0x0028 */ s16 thrusterCount;
-    /* 0x002C */ Effect slots[0x60];
-    /* 0x19AC */ Particle particles[0x60];
+    /* 0x002C */ Effect slots[EFFECT_POOL_SIZE];
+    /* 0x19AC */ Particle particles[PARTICLE_POOL_SIZE];
 } EffectState; /* size = 0x272C */
 
 /* A lens flare (Effect_SpawnLensFlare, from script data): copied into the effect. */

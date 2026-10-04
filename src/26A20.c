@@ -18,7 +18,7 @@ s16 *sCollisionCountPtr;
 CollisionBody *sCollisionBodyBase;
 Vec3 *sCollisionOffset;
 s16 sCollisionBodyCount;
-CollisionBody sCollisionBodies[30];
+CollisionBody sCollisionBodies[COLLISION_BODY_COUNT];
 f32 sCollisionMatrix[4][4];
 
 u8 Collision_PointNearSegment(Vec3 *segStart, Vec3 *segEnd, f32 radius, Vec3 *point) {
@@ -351,7 +351,7 @@ void Collision_AddPartCapsule(Model *model, s16 part) {
 }
 
 void Collision_AddPartCapsuleIfShown(Model *model, s16 part) {
-    if (!(model->parts[part].flags & 0x4000)) {
+    if (!(model->parts[part].flags & MODEL_PART_FLAG_HIDDEN)) {
         Collision_AddPartCapsule(model, part);
     }
 }
@@ -427,34 +427,34 @@ u8 Collision_TestEntity(Entity *entity, CollisionBody *body, f32 depth, u8 check
     f32 r;
 
     switch (entity->kind) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 14:
-        case 15:
-        case 16:
-        case 17:
-        case 18:
-        case 19:
-        case 20:
-        case 21:
-        case 22:
-        case 23:
-        case 24:
-        case 25:
-        case 26:
-        case 27:
-        case 28:
-        case 29:
-        case 30:
-        case 31:
-        case 32:
-        case 33:
-        case 37:
-        case 38:
-        case 39:
+        case ENTITY_KIND_FLASH:
+        case ENTITY_KIND_SLOWING:
+        case ENTITY_KIND_SPINNING:
+        case ENTITY_KIND_U_TURN:
+        case ENTITY_KIND_BULLET:
+        case ENTITY_KIND_MISSILE:
+        case ENTITY_KIND_TIMED_MISSILE:
+        case ENTITY_KIND_DASH_MISSILE:
+        case ENTITY_KIND_MISSILE_2:
+        case ENTITY_KIND_BOBBING_MINE:
+        case ENTITY_KIND_DIVING_BOMB:
+        case ENTITY_KIND_SPLITTING_BOMB:
+        case ENTITY_KIND_TIMED_BOMB:
+        case ENTITY_KIND_ANIMATED_MODEL:
+        case ENTITY_KIND_ANIMATED_MODEL_2:
+        case ENTITY_KIND_RING_SPAWNER:
+        case ENTITY_KIND_TUMBLING_MODEL:
+        case ENTITY_KIND_OBJECT_SPAWNER:
+        case ENTITY_KIND_OBJECT_SPAWNER_RING:
+        case ENTITY_KIND_ATTACHED_GLOW:
+        case ENTITY_KIND_BURST:
+        case ENTITY_KIND_CHAIN_BURST:
+        case ENTITY_KIND_CURVING_BURST:
+        case ENTITY_KIND_EXARMS_MISSILE:
+        case ENTITY_KIND_EXARMS_BURST:
+        case ENTITY_KIND_TINTED_MODEL:
+        case ENTITY_KIND_LIGHTNING_CORE:
+        case ENTITY_KIND_SPINNING_MODEL:
             a.x = entity->pos.x;
             a.y = entity->pos.y;
             if (depth == 0.0f) {
@@ -473,27 +473,27 @@ u8 Collision_TestEntity(Entity *entity, CollisionBody *body, f32 depth, u8 check
                 return 0;
             }
             return Collision_CapsuleCapsule(&a, &b, entity->size, &body->segStart, &body->segEnd, body->radius);
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 36:
-        case 40:
-        case 41:
+        case ENTITY_KIND_SPLIT_TRAIL:
+        case ENTITY_KIND_BURST_TRAIL:
+        case ENTITY_KIND_FORK_TRAIL:
+        case ENTITY_KIND_REVERSE_TRAIL:
+        case ENTITY_KIND_U_TURN_TRAIL:
+        case ENTITY_KIND_SPINNING_TRAIL:
+        case ENTITY_KIND_TRAIL:
+        case ENTITY_KIND_SPARK_TRAIL:
+        case ENTITY_KIND_LIGHTNING:
+        case ENTITY_KIND_LIGHTNING_TO_TARGET:
             return Collision_TestTrail(entity, body, depth, checkBounds);
-        case 42:
+        case ENTITY_KIND_FLICKERING_LIGHTNING:
             if (entity->alpha != 0xFF) {
                 return 0;
             }
             return Collision_TestTrail(entity, body, depth, checkBounds);
-        case 12:
-        case 13:
+        case ENTITY_KIND_BEAM:
+        case ENTITY_KIND_AIMED_BEAM:
             return Collision_TestPointPairs(entity, body, depth, checkBounds);
-        case 34:
-        case 35:
+        case ENTITY_KIND_LASER:
+        case ENTITY_KIND_MEGA_LASER:
             if (entity->timer < 40.0f) {
                 return 0;
             }
@@ -534,7 +534,7 @@ void Collision_TestObject(Obj *obj) {
     hit = 0;
     sCollisionBodyBase = sCollisionBodies;
     memcpy(gMatrixStack, obj->mtx, 0x40);
-    if (obj->flags & 0x40000000) {
+    if (obj->flags & OBJ_FLAG_HAS_MODEL) {
         Collision_BuildModelBodies((AnimPlayer *) &obj->anim.model, &obj->pivot);
         scale = obj->scale;
     } else {
@@ -548,18 +548,18 @@ void Collision_TestObject(Obj *obj) {
     for (i = 0; i < *sCollisionCountPtr; i++, body++) {
         body->radius *= scale;
     }
-    if (!(obj->flags & 8)) {
-        for (entity = gEntityPool.entities, j = 0; j < 0x60; j++, entity++) {
-            if ((entity->flags & 1) && !(entity->flags & 0xC)) {
+    if (!(obj->flags & OBJ_FLAG_ITEM)) {
+        for (entity = gEntityPool.entities, j = 0; j < ENTITY_POOL_SIZE; j++, entity++) {
+            if ((entity->flags & ENTITY_FLAG_LIVE) && !(entity->flags & (ENTITY_FLAG_ENEMY_SIDE | ENTITY_FLAG_FADING))) {
                 body = sCollisionBodies;
                 for (i = 0; i < *sCollisionCountPtr; i++, body++) {
-                    if ((obj->flags & 4) && ((entity->pos.z < obj->worldPos.z) ? -(entity->pos.z - obj->worldPos.z) : (entity->pos.z - obj->worldPos.z)) < body->radius * 2.0f) {
+                    if ((obj->flags & OBJ_FLAG_ON_COURSE) && ((entity->pos.z < obj->worldPos.z) ? -(entity->pos.z - obj->worldPos.z) : (entity->pos.z - obj->worldPos.z)) < body->radius * 2.0f) {
                         r = obj->worldPos.z;
                     } else {
                         r = 0.0f;
                     }
                     if (Collision_TestEntity(entity, body, r, 1) == 1) {
-                        hit = Obj_TakeDamage(obj, (entity->flags & 0x20000) ? 2 : entity->param, entity);
+                        hit = Obj_TakeDamage(obj, (entity->flags & ENTITY_FLAG_DEFLECTED) ? 2 : entity->param, entity);
                         Entity_Destroy(entity, 1);
                         break;
                     }
@@ -573,15 +573,15 @@ void Collision_TestObject(Obj *obj) {
     if (hit) {
         return;
     }
-    if (gStage.flags & 0x10) {
+    if (gStage.flags & STAGE_FLAG_PLAYER_ON_PATH) {
         return;
     }
-    if (gPlayer.flags & 6) {
+    if (gPlayer.flags & (PLAYER_FLAG_RESPAWNING | PLAYER_FLAG_FALLING)) {
         return;
     }
     body = sCollisionBodies;
     for (i = 0; i < sCollisionBodyCount; i++, body++) {
-        if ((gPlayer.flags & 0x20) && !(obj->flags & 8)) {
+        if ((gPlayer.flags & PLAYER_FLAG_THRUSTER) && !(obj->flags & OBJ_FLAG_ITEM)) {
             pos.x = gPlayer.pos.x + gPlayer.thruster.offset.x;
             pos.y = gPlayer.pos.y + gPlayer.thruster.offset.y;
             pos.z = gPlayer.pos.z + gPlayer.thruster.offset.z;
@@ -590,13 +590,13 @@ void Collision_TestObject(Obj *obj) {
                 return;
             }
         }
-        if (!(obj->flags & 8) && (gPlayer.flags & 8)) {
+        if (!(obj->flags & OBJ_FLAG_ITEM) && (gPlayer.flags & PLAYER_FLAG_ROLLING)) {
             continue;
         }
-        if (obj->flags & 0x100000) {
+        if (obj->flags & OBJ_FLAG_NO_RAM) {
             continue;
         }
-        if ((obj->flags & 4) && ((200.0f < obj->worldPos.z) ? -(200.0f - obj->worldPos.z) : (200.0f - obj->worldPos.z)) < body->radius * 2.0f) {
+        if ((obj->flags & OBJ_FLAG_ON_COURSE) && ((PLAY_DEPTH < obj->worldPos.z) ? -(PLAY_DEPTH - obj->worldPos.z) : (PLAY_DEPTH - obj->worldPos.z)) < body->radius * 2.0f) {
             pos.x = gPlayer.pos.x;
             pos.y = gPlayer.pos.y;
             pos.z = obj->worldPos.z;
@@ -605,18 +605,18 @@ void Collision_TestObject(Obj *obj) {
             r = 5.0f;
             pos = gPlayer.pos;
         }
-        if (obj->flags & 8) {
+        if (obj->flags & OBJ_FLAG_ITEM) {
             r = 25.0f;
         }
         if (Collision_PointNearSegment(&body->segStart, &body->segEnd, body->radius + r, &pos) == 1) {
-            if (obj->flags & 8) {
+            if (obj->flags & OBJ_FLAG_ITEM) {
                 Player_CollectItem(obj->subtype);
                 Obj_DestroyCallback(obj);
                 return;
             }
             Obj_TakeDamage(obj, 1, NULL);
             Player_Hit(0);
-            if (obj->flags & 4) {
+            if (obj->flags & OBJ_FLAG_ON_COURSE) {
                 Player_Push(&obj->worldPos.x, 10.0f);
             }
             return;
@@ -631,17 +631,17 @@ void Collision_UpdateObjects(void) {
     s16 i;
 
     obj = gObjPool.objects;
-    for (i = 0; i < 0x40; i++, obj++) {
-        if ((obj->flags & 0x80000000) && (obj->flags & 0x2000000) && !(obj->flags & 0x83000)) {
-            if (!(obj->flags & 4) || !(obj->flags & 1)) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if ((obj->flags & OBJ_FLAG_LIVE) && (obj->flags & OBJ_FLAG_JOINT_PART) && !(obj->flags & (OBJ_FLAG_INVULNERABLE | OBJ_FLAG_FREE | OBJ_FLAG_DEAD))) {
+            if (!(obj->flags & OBJ_FLAG_ON_COURSE) || !(obj->flags & OBJ_FLAG_APPEAR_CHECK)) {
                 Collision_TestObject(obj);
             }
         }
     }
     obj = gObjPool.objects;
-    for (i = 0; i < 0x40; i++, obj++) {
-        if ((obj->flags & 0x80000000) && (obj->flags & 0x40000000) && !(obj->flags & 0x83000)) {
-            if (!(obj->flags & 4) || !(obj->flags & 1)) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if ((obj->flags & OBJ_FLAG_LIVE) && (obj->flags & OBJ_FLAG_HAS_MODEL) && !(obj->flags & (OBJ_FLAG_INVULNERABLE | OBJ_FLAG_FREE | OBJ_FLAG_DEAD))) {
+            if (!(obj->flags & OBJ_FLAG_ON_COURSE) || !(obj->flags & OBJ_FLAG_APPEAR_CHECK)) {
                 Collision_TestObject(obj);
             }
         }
@@ -654,54 +654,54 @@ void Collision_TestPlayer(void) {
     CollisionBody *body;
 
     body = &sCollisionBodies;
-    if (gPlayer.flags & 8) {
+    if (gPlayer.flags & PLAYER_FLAG_ROLLING) {
         body->radius = 20.0f;
     } else {
         body->radius = 5.0f;
     }
-    if (gStage.flags & 0x800) {
+    if (gStage.flags & STAGE_FLAG_DEMO) {
         body->radius = 20.0f;
     }
     body->segStart = gPlayer.pos;
     body->segEnd = gPlayer.pos;
     body->segEnd.y -= 1.0f;
     entity = gEntityPool.entities;
-    for (i = 0; i < 0x60; i++, entity++) {
-        if (!(entity->flags & 1) || (entity->flags & 0x20000) || (entity->flags & 0xA)) {
+    for (i = 0; i < ENTITY_POOL_SIZE; i++, entity++) {
+        if (!(entity->flags & ENTITY_FLAG_LIVE) || (entity->flags & ENTITY_FLAG_DEFLECTED) || (entity->flags & (ENTITY_FLAG_PLAYER_SIDE | ENTITY_FLAG_FADING))) {
             continue;
         }
-        if (entity->kind == 0x1A || entity->kind == 0x1C) {
+        if (entity->kind == ENTITY_KIND_OBJECT_SPAWNER || entity->kind == ENTITY_KIND_ATTACHED_GLOW) {
             continue;
         }
         if (Collision_TestEntity(entity, body, 0.0f, 0) != 1) {
             continue;
         }
-        if (gPlayer.flags & 8) {
+        if (gPlayer.flags & PLAYER_FLAG_ROLLING) {
             switch (entity->kind) {
-                case 12:
-                case 13:
-                case 34:
-                case 35:
-                case 40:
-                case 41:
-                case 42:
+                case ENTITY_KIND_BEAM:
+                case ENTITY_KIND_AIMED_BEAM:
+                case ENTITY_KIND_LASER:
+                case ENTITY_KIND_MEGA_LASER:
+                case ENTITY_KIND_LIGHTNING:
+                case ENTITY_KIND_LIGHTNING_TO_TARGET:
+                case ENTITY_KIND_FLICKERING_LIGHTNING:
                     Player_AddRollingBonus();
                     break;
-                case 26:
-                case 28:
+                case ENTITY_KIND_OBJECT_SPAWNER:
+                case ENTITY_KIND_ATTACHED_GLOW:
                     break;
                 default:
-                    entity->flags |= 0x20002;
+                    entity->flags |= ENTITY_FLAG_PLAYER_SIDE | ENTITY_FLAG_DEFLECTED;
                     entity->side = 0;
                     entity->counter = 0;
-                    entity->flags &= ~4;
-                    entity->rot.z += Rand_Int(1, -20) + 180;
+                    entity->flags &= ~ENTITY_FLAG_ENEMY_SIDE;
+                    entity->rot.z += Rand_Int(RAND_GEN_STAGE, -20) + 180;
                     Player_AddRollingBonus();
                     break;
             }
         } else {
             Player_Hit(1);
-            if (!(gStage.flags & 0x800)) {
+            if (!(gStage.flags & STAGE_FLAG_DEMO)) {
                 Entity_Destroy(entity, 1);
             }
         }

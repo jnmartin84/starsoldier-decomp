@@ -86,7 +86,7 @@ typedef struct DisplayState {
     /* 0xE060 */ f32 viewMtxF[4][4];      /* objects multiply their matrices by it */
     /* 0xE0A0 */ LookAt lookAt[8];
     /* 0xE1A0 */ Hilite hilite[8];
-    /* 0xE220 */ GfxTask tasks[3];
+    /* 0xE220 */ GfxTask tasks[GFX_TASKS_PER_FRAME];
     /* 0xE358 */ u32 frameCount;          /* blinking and alternation read it */
     /* 0xE35C */ u8 mtxCount;
     /* 0xE35D */ u8 lookAtCount;

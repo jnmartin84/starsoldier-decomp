@@ -71,7 +71,7 @@ typedef struct RumbleSave {
     /* 0x005 */ u8 motorOn;
     /* 0x006 */ s8 countdown;
     /* 0x007 */ char pad7[0x1];
-    /* 0x008 */ u8 eeprom[0x200];         /* [0] the checksum (Save_Checksum), then the saved
+    /* 0x008 */ u8 eeprom[SAVE_SIZE];         /* [0] the checksum (Save_Checksum), then the saved
                                            * score tables and settings (Save_Pack) */
 } RumbleSave; /* size = 0x208 */
 

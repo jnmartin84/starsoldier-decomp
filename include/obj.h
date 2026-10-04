@@ -235,7 +235,7 @@ typedef struct ObjTaskAnim {
 
 /* The eleven task slots of an object, by index (OBJ_TASK_*, sObjTaskHandlers) or by task. */
 typedef union ObjTasks {
-    ObjTask slot[11];
+    ObjTask slot[OBJ_TASK_COUNT];
     struct {
         /* 0x000 */ ObjTask wobble;
         /* 0x024 */ ObjTaskTurnTo turnTo;
@@ -357,7 +357,7 @@ typedef struct SpawnList {
     /* 0x014 */ ObjDef *list2;
     /* 0x018 */ u16 holdFlags;        /* SPAWN_HOLD_* */
     /* 0x01A */ char pad1A[0x2];
-    /* 0x01C */ PendingSpawn pending[16];
+    /* 0x01C */ PendingSpawn pending[SPAWN_PENDING_COUNT];
 } SpawnList; /* size = 0x2DC */
 
 /* The object pool (0xD538 bytes, gObjPool). */
@@ -369,8 +369,8 @@ typedef struct ObjPool {
     /* 0x000E */ s16 enemyCount;
     /* 0x0010 */ f32 farthest;
     /* 0x0014 */ f32 spinAngle;
-    /* 0x0018 */ Obj objects[64];
-    /* 0xD418 */ Obj *lateDraw[64];
+    /* 0x0018 */ Obj objects[OBJ_POOL_SIZE];
+    /* 0xD418 */ Obj *lateDraw[LATE_DRAW_SIZE];
     /* 0xD518 */ u8 signals[3];           /* ScriptCmd_SetSignal and its waits */
     /* 0xD51B */ char padD51B[0x1];
     /* 0xD51C */ Obj *stageEndObj;        /* ScriptCmd_SetStageEndScript */

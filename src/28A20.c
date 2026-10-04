@@ -35,7 +35,7 @@ void HintScreen_DrawFrame(StripImage *box) {
     y1 = box->y + box->height;
     Gfx_SetPrimColor(0xFF, gScreenScratch.hint.blink, gScreenScratch.hint.blink, 0xFF);
     gDPPipeSync(gGfx.disp->gfxHead++);
-    Gfx_SetRenderMode(2, 2);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_OPA, GFX_COMBINER_PRIMITIVE);
     gDPFillRectangle(gGfx.disp->gfxHead++, x0, y0, x1, y0 + 2);
     gDPFillRectangle(gGfx.disp->gfxHead++, x0, y1 - 2, x1, y1);
     gDPFillRectangle(gGfx.disp->gfxHead++, x0, y0, x0 + 2, y1);
@@ -46,17 +46,17 @@ void HintScreen_DrawFrame(StripImage *box) {
 
 void HintScreen_Init(void) {
     gScreenScratch.options.subCursor = 0;
-    Fade_Start(1, 0x10, 0, 0, 0);
+    Fade_Start(FADE_IN, 0x10, 0, 0, 0);
     gScreenScratch.hint.images = File_LoadCompressed(&D_7CE180, &D_7D4480);
     switch (gGame.mode) {                           /* irregular */
-    case 17:
-        gMenuState.returnMode = 1;
+    case GAME_MODE_HINTS_INIT_THEN_LOGOS:
+        gMenuState.returnMode = GAME_MODE_LOGOS_INIT;
         return;
-    case 18:
-        gMenuState.returnMode = 5;
+    case GAME_MODE_HINTS_INIT_THEN_TITLE:
+        gMenuState.returnMode = GAME_MODE_TITLE_INIT;
         return;
-    case 19:
-        gMenuState.returnMode = 0x19;
+    case GAME_MODE_HINTS_INIT_THEN_SHIP_SELECT:
+        gMenuState.returnMode = GAME_MODE_SHIP_SELECT_INIT;
         return;
     }
 }
@@ -72,7 +72,7 @@ void HintScreen_Draw(void) {
     StripImage *anim;
     u8 bits;
 
-    Gfx_BeginTask(1);
+    Gfx_BeginTask(GFX_UCODE_S2DEX);
     Gfx_ClearDepth();
     Gfx_SetColorImage(1);
     Text_SetupLargeFont();
@@ -113,18 +113,18 @@ s32 HintScreen_Update(void) {
     }
     switch (gScreenScratch.hint.state) {
         case 0:
-            if (!(gGfx.fadeMode & 0xB)) {
+            if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
                 gScreenScratch.hint.state++;
             }
             break;
         case 1:
-            if (gController.pressedAll & 0x1000) {
+            if (gController.pressedAll & CONT_START) {
                 gScreenScratch.hint.state++;
-                Fade_Start(2, 0x10, 0, 0, 0);
+                Fade_Start(FADE_OUT, 0x10, 0, 0, 0);
             }
             break;
         case 2:
-            if (!(gGfx.fadeMode & 0xB)) {
+            if (!(gGfx.fadeMode & FADE_BUSY_MASK)) {
                 HintScreen_Free();
                 Game_ClearFrame();
                 return (u16) gMenuState.returnMode;
@@ -132,5 +132,5 @@ s32 HintScreen_Update(void) {
             break;
     }
     HintScreen_Draw();
-    return 0x14;
+    return GAME_MODE_HINTS;
 }

@@ -141,7 +141,7 @@ s32 *AudioMgr_GetStats(void) {
 
 void *AudioMgr_Alloc(s32 size) {
     if ((sAudioHeap->len - (sAudioHeap->cur - sAudioHeap->base)) < size) {
-        sAudioStats.errorFlags |= 1;
+        sAudioStats.errorFlags |= AUDIO_ERROR_HEAP;
         return NULL;
     }
     return alHeapDBAlloc(NULL, 0, sAudioHeap, 1, size);
@@ -164,7 +164,7 @@ void AudioMgr_ThreadEntry(void *arg) {
             Sfx_Shutdown();
         } else {
             switch (msg.type) {
-            case 0:
+            case AUDIO_MSG_FRAME:
                 if (AudioMgr_HandleFrame(sAudioBuffers.frames[sAudioFrameCount % 3], lastInfo) != 0) {
                     osRecvMesg(&sAudioReplyQueue, &lastInfo, OS_MESG_BLOCK);
                     Music_Update();
@@ -172,7 +172,7 @@ void AudioMgr_ThreadEntry(void *arg) {
                 }
                 sAudioFramesDone++;
                 break;
-            case 10:
+            case AUDIO_MSG_QUIT:
                 done = 1;
                 break;
             }
@@ -203,7 +203,7 @@ s32 AudioMgr_HandleFrame(AudioFrame *frame, AudioFrame *lastFrame) {
         sAudioStats.maxCmdLen = cmdLen;
     }
     if (sAudioMaxCmdListLen < cmdLen) {
-        sAudioStats.errorFlags |= 8;
+        sAudioStats.errorFlags |= AUDIO_ERROR_CMD_LIST_LONG;
         return 0;
     }
     if (cmdLen == 0) {
@@ -213,7 +213,7 @@ s32 AudioMgr_HandleFrame(AudioFrame *frame, AudioFrame *lastFrame) {
         return 0;
     }
     task = &frame->task;
-    task->flags = 8;
+    task->flags = SCHED_TASK_AUDIO;
     task->doneQueue = &sAudioReplyQueue;
     task->doneMsg = frame;
     task->task.t.data_ptr = (u64 *) sAudioBuffers.cmdList[sAudioCmdListIndex];
@@ -224,7 +224,7 @@ s32 AudioMgr_HandleFrame(AudioFrame *frame, AudioFrame *lastFrame) {
     task->task.t.flags = 0;
     task->task.t.ucode = (u64 *) D_8006B7D0;
     task->task.t.ucode_data = (u64 *) D_80087150;
-    task->task.t.ucode_data_size = 0x800;
+    task->task.t.ucode_data_size = SP_UCODE_DATA_SIZE;
     task->task.t.dram_stack = NULL;
     task->task.t.dram_stack_size = 0;
     task->task.t.output_buff = NULL;
@@ -310,11 +310,11 @@ void AudioMgr_ClearDma(void) {
         sAudioStats.maxBuffersUsed = i;
     }
     if (!(i < sAudioDmaBufferCount)) {
-        sAudioStats.errorFlags |= 0x10;
+        sAudioStats.errorFlags |= AUDIO_ERROR_NO_DMA_BUFFER;
     }
     for (i = 0; i < sAudioDmaCount; i++) {
         if (osRecvMesg(&sAudioDmaQueue, (OSMesg *) &iomsg, OS_MESG_NOBLOCK) == -1) {
-            sAudioStats.errorFlags |= 2;
+            sAudioStats.errorFlags |= AUDIO_ERROR_DMA_MESSAGE;
         }
     }
     dmaPtr = sAudioDmaState.used;

@@ -143,11 +143,11 @@ Vtx sEntityQuadVtx[4] = {
 };
 Vec3 gEntityQuadCorners[4] = { { 10.0f, -10.0f, 0.0f }, { 10.0f, 10.0f, 0.0f }, { -10.0f, 10.0f, 0.0f }, { -10.0f, -10.0f, 0.0f } };
 /* Tints. */
-u8 sStageShotTints[13][3] = {
+u8 sStageShotTints[STAGE_NAME_COUNT][3] = {
     { 255, 0, 120 }, { 255, 0, 120 }, { 255, 255, 0 }, { 255, 255, 0 }, { 0, 255, 255 }, { 128, 255, 128 }, { 255, 128, 128 }, { 255, 255, 0 }, { 255, 255, 0 }, { 0, 255, 255 }, { 255, 255, 0 }, { 32, 255, 196 }, { 255, 255, 255 },
 };
 EntityPool gEntityPool;
-EntitySpawnRequest sSpawnQueue[0x40];
+EntitySpawnRequest sSpawnQueue[SPAWN_QUEUE_SIZE];
 EntityTemplate gSpawnTemplate;
 
 void Entity_ResetTemplate(void) {
@@ -180,17 +180,17 @@ Entity *Entity_Alloc(s8 kind, s8 side) {
     Entity *entity;
 
     if (side < 0) {
-        start = 0x40;
-        end = 0x60;
+        start = ENTITY_PLAYER_SLOTS;
+        end = ENTITY_POOL_SIZE;
     } else {
         start = 0;
-        end = 0x40;
+        end = ENTITY_PLAYER_SLOTS;
     }
     entity = &gEntityPool.entities[start];
     for (i = start; i < end; i++, entity++) {
-        if (!(entity->flags & 1)) {
+        if (!(entity->flags & ENTITY_FLAG_LIVE)) {
             gEntityPool.count++;
-            entity->flags = 1;
+            entity->flags = ENTITY_FLAG_LIVE;
             entity->vtx = NULL;
             entity->trail = NULL;
             entity->animPlayer.model = NULL;
@@ -219,7 +219,7 @@ Entity *Entity_Spawn(Obj *owner, Vec3 *pos, s8 *counter, EntityAttach *attach) {
     entity->baseSpeed = gSpawnTemplate.speed;
     entity->size = gSpawnTemplate.size;
     entity->depthFrames = 30.0f;
-    entity->targetDepth = 200.0f;
+    entity->targetDepth = PLAY_DEPTH;
     entity->param = gSpawnTemplate.param;
     entity->alpha = gSpawnTemplate.alpha;
     entity->kind = gSpawnTemplate.kind;
@@ -246,18 +246,18 @@ Entity *Entity_Spawn(Obj *owner, Vec3 *pos, s8 *counter, EntityAttach *attach) {
     entity->colorR = gSpawnTemplate.colorR;
     entity->colorG = gSpawnTemplate.colorG;
     entity->colorB = gSpawnTemplate.colorB;
-    entity->flags &= ~0x800;
+    entity->flags &= ~ENTITY_FLAG_ATTACHED;
     if (attach != NULL) {
         memcpy(&entity->attach, attach, 0xC);
-        entity->flags |= 0x800;
+        entity->flags |= ENTITY_FLAG_ATTACHED;
     }
     if (gSpawnTemplate.side < 0) {
-        entity->flags |= 4;
+        entity->flags |= ENTITY_FLAG_ENEMY_SIDE;
     } else {
-        entity->flags |= 2;
+        entity->flags |= ENTITY_FLAG_PLAYER_SIDE;
     }
-    if (entity->flags & 0x40) {
-        entity->flags &= ~0x40;
+    if (entity->flags & ENTITY_FLAG_AIM_AT_PLAYER) {
+        entity->flags &= ~ENTITY_FLAG_AIM_AT_PLAYER;
         toPlayer.x = Player_GetTargetPos()->x - entity->pos.x;
         toPlayer.y = Player_GetTargetPos()->y - entity->pos.y;
         toPlayer.z = Player_GetTargetPos()->z - entity->pos.z;
@@ -269,16 +269,16 @@ Entity *Entity_Spawn(Obj *owner, Vec3 *pos, s8 *counter, EntityAttach *attach) {
 }
 
 void Entity_Destroy(Entity *entity, u8 hit) {
-    if (hit && entity->kind == 0x20) {
+    if (hit && entity->kind == ENTITY_KIND_EXARMS_MISSILE) {
         memcpy(&gSpawnTemplate, &gShotBurstTemplate, 0x38);
         gSpawnTemplate.side = entity->side;
-        if (gStage.stage == 0) {
-            gSpawnTemplate.soundId = -1;
+        if (gStage.stage == STAGE_OPENING) {
+            gSpawnTemplate.soundId = SFX_NONE;
         }
         Entity_Spawn(entity->owner, &entity->pos, 0, NULL);
         hit = 0;
     }
-    if (hit == 0 || !(entity->flags & 0x100)) {
+    if (hit == 0 || !(entity->flags & ENTITY_FLAG_OWNER_BOUND)) {
         if (entity->counter != NULL) {
             (*entity->counter)--;
         }
@@ -495,20 +495,20 @@ void Entity_UpdateHoming(Entity *entity) {
     Vec3 target;
     Vec3 dir;
 
-    entity->homingTimer -= 2.0f;
+    entity->homingTimer -= TIME_STEP;
     if (entity->homingTimer < -60.0f) {
-        entity->flags &= ~0x10;
+        entity->flags &= ~ENTITY_FLAG_HOMING;
     } else if (entity->homingTimer > 0.0f) {
         return;
     }
-    if (entity->flags & 4) {
+    if (entity->flags & ENTITY_FLAG_ENEMY_SIDE) {
         target = *Player_GetTargetPos();
         entity->targetDepth = target.z;
-    } else if (entity->flags & 0x20000) {
-        entity->targetDepth = 200.0f;
+    } else if (entity->flags & ENTITY_FLAG_DEFLECTED) {
+        entity->targetDepth = PLAY_DEPTH;
         return;
     } else {
-        if (entity->target == -1 || (gObjPool.objects[entity->target].flags & 0xC0083000) != 0xC0000000) {
+        if (entity->target == -1 || (gObjPool.objects[entity->target].flags & (OBJ_FLAG_INVULNERABLE | OBJ_FLAG_FREE | OBJ_FLAG_DEAD | OBJ_FLAG_HAS_MODEL | OBJ_FLAG_LIVE)) != (OBJ_FLAG_HAS_MODEL | OBJ_FLAG_LIVE)) {
             entity->target = Obj_FindNearest(&entity->pos);
         }
         if (entity->target == -1) {
@@ -530,9 +530,9 @@ void Entity_UpdateDelayedHoming(Entity *entity) {
     s32 prevSign;
     s32 sign;
 
-    entity->homingTimer -= 2;
+    entity->homingTimer -= TIME_STEP;
     if (entity->homingTimer < -60.0f) {
-        entity->flags &= ~0x20;
+        entity->flags &= ~ENTITY_FLAG_DELAYED_HOMING;
     } else if (entity->homingTimer > 0.0f) {
         entity->speed = entity->baseSpeed * (entity->homingTimer / (30.0f * (2.0f / entity->baseSpeed)));
         return;
@@ -544,14 +544,14 @@ void Entity_UpdateDelayedHoming(Entity *entity) {
     if (sign == prevSign) {
         return;
     }
-    if (entity->flags & 4) {
+    if (entity->flags & ENTITY_FLAG_ENEMY_SIDE) {
         target = *Player_GetTargetPos();
-        entity->targetDepth = target.z = 200.0f;
-    } else if (entity->flags & 0x20000) {
-        entity->targetDepth = 200.0f;
+        entity->targetDepth = target.z = PLAY_DEPTH;
+    } else if (entity->flags & ENTITY_FLAG_DEFLECTED) {
+        entity->targetDepth = PLAY_DEPTH;
         return;
     } else {
-        if (entity->target == -1 || (gObjPool.objects[entity->target].flags & 0xC0083000) != 0xC0000000) {
+        if (entity->target == -1 || (gObjPool.objects[entity->target].flags & (OBJ_FLAG_INVULNERABLE | OBJ_FLAG_FREE | OBJ_FLAG_DEAD | OBJ_FLAG_HAS_MODEL | OBJ_FLAG_LIVE)) != (OBJ_FLAG_HAS_MODEL | OBJ_FLAG_LIVE)) {
             entity->target = Obj_FindNearest(&entity->pos);
         }
         if (entity->target == -1) {
@@ -573,7 +573,7 @@ void Entity_ApproachDepth(Entity *entity) {
 
     entity->rot.x = 0.0f;
     dz = entity->pos.z - entity->targetDepth;
-    entity->depthFrames -= 2;
+    entity->depthFrames -= TIME_STEP;
     div = (entity->depthFrames <= 0.0f) ? 2 : entity->depthFrames;
     if (dz != 0.0f) {
         step = dz / div * 2;
@@ -594,7 +594,7 @@ void Entity_ApproachDepthArc(Entity *entity) {
 
     entity->rot.x = 0.0f;
     dz = entity->pos.z - entity->targetDepth;
-    entity->depthFrames -= 2;
+    entity->depthFrames -= TIME_STEP;
     div = (entity->depthFrames < 0.0f) ? 2 : entity->depthFrames;
     if (dz != 0.0f) {
         step = dz / div * 2;
@@ -615,8 +615,8 @@ void Entity_ApproachDepthArc(Entity *entity) {
 }
 
 void Entity_StartFade(Entity *entity) {
-    entity->flags &= ~0x100;
-    entity->flags |= 8;
+    entity->flags &= ~ENTITY_FLAG_OWNER_BOUND;
+    entity->flags |= ENTITY_FLAG_FADING;
     entity->alpha = (entity->alpha < 0) ? -entity->alpha : entity->alpha;
 }
 
@@ -624,8 +624,8 @@ void Entity_FadeOwned(Obj *owner, s8 kind) {
     s16 i;
     Entity *entity = gEntityPool.entities;
 
-    for (i = 0; i < 0x60; i++, entity++) {
-        if ((entity->flags & 1) && (entity->flags & 0x100) && !(entity->flags & 0x20000) && entity->owner == owner &&
+    for (i = 0; i < ENTITY_POOL_SIZE; i++, entity++) {
+        if ((entity->flags & ENTITY_FLAG_LIVE) && (entity->flags & ENTITY_FLAG_OWNER_BOUND) && !(entity->flags & ENTITY_FLAG_DEFLECTED) && entity->owner == owner &&
             (kind == -1 || entity->kind == kind)) {
             Entity_StartFade(entity);
         }
@@ -636,8 +636,8 @@ void Entity_DestroyOwnedKind35(Obj *owner) {
     s16 i;
     Entity *entity = gEntityPool.entities;
 
-    for (i = 0; i < 0x60; i++, entity++) {
-        if ((entity->flags & 1) && entity->owner == owner && entity->kind == 0x23) {
+    for (i = 0; i < ENTITY_POOL_SIZE; i++, entity++) {
+        if ((entity->flags & ENTITY_FLAG_LIVE) && entity->owner == owner && entity->kind == ENTITY_KIND_MEGA_LASER) {
             Entity_Destroy(entity, 0);
         }
     }
@@ -647,9 +647,9 @@ void Entity_ClearEnemyShots(void) {
     s16 i;
     Entity *entity = gEntityPool.entities;
 
-    for (i = 0; i < 0x60; i++, entity++) {
-        if (!(entity->flags & 0x4000000) && (entity->flags & 4) && entity->kind != 0x23) {
-            if (entity->kind == 0xD) {
+    for (i = 0; i < ENTITY_POOL_SIZE; i++, entity++) {
+        if (!(entity->flags & ENTITY_FLAG_PROTECTED) && (entity->flags & ENTITY_FLAG_ENEMY_SIDE) && entity->kind != ENTITY_KIND_MEGA_LASER) {
+            if (entity->kind == ENTITY_KIND_AIMED_BEAM) {
                 entity->speed -= 5.0f;
                 if (entity->speed < 1.0f) {
                     entity->speed = 1.0f;
@@ -666,8 +666,8 @@ void Entity_DestroyEnemyShots(void) {
     s16 i;
     Entity *entity = gEntityPool.entities;
 
-    for (i = 0; i < 0x60; i++, entity++) {
-        if (entity->flags & 4) {
+    for (i = 0; i < ENTITY_POOL_SIZE; i++, entity++) {
+        if (entity->flags & ENTITY_FLAG_ENEMY_SIDE) {
             Entity_Destroy(entity, 0);
         }
     }
@@ -677,8 +677,8 @@ void Entity_DetachCounters(Obj *owner) {
     s16 i;
     Entity *entity = gEntityPool.entities;
 
-    for (i = 0; i < 0x60; i++, entity++) {
-        if ((entity->flags & 1) && entity->owner == owner) {
+    for (i = 0; i < ENTITY_POOL_SIZE; i++, entity++) {
+        if ((entity->flags & ENTITY_FLAG_LIVE) && entity->owner == owner) {
             entity->counter = NULL;
         }
     }
@@ -698,8 +698,8 @@ void Entity_DestroyAll(void) {
     s16 i;
     Entity *entity = gEntityPool.entities;
 
-    for (i = 0; i < 0x60; i++, entity++) {
-        if (entity->flags & 1) {
+    for (i = 0; i < ENTITY_POOL_SIZE; i++, entity++) {
+        if (entity->flags & ENTITY_FLAG_LIVE) {
             Entity_Destroy(entity, 0);
         }
     }
@@ -714,7 +714,7 @@ void Entity_Init(void) {
     gEntityPool.count = 0;
     gEntityPool.maxDist = 0.0f;
     entity = gEntityPool.entities;
-    for (i = 0; i < 0x60; i++, entity++) {
+    for (i = 0; i < ENTITY_POOL_SIZE; i++, entity++) {
         entity->flags = 0;
         entity->vtx = NULL;
         entity->trail = NULL;
@@ -728,7 +728,7 @@ void Entity_Free(void) {
     s16 i;
     Entity *entity = gEntityPool.entities;
 
-    for (i = 0; i < 0x60; i++, entity++) {
+    for (i = 0; i < ENTITY_POOL_SIZE; i++, entity++) {
         if (entity->vtx != NULL) {
             Mem_FreeDeferred(entity->vtx);
         }
@@ -770,21 +770,21 @@ void Entity_DrawAll(void) {
         if (tint >= 0xC) {
             tint = 0xC;
         }
-        for (i = 0; i < 0x60; i++, entity++) {
-            if ((entity->flags & 1) && tex == entity->texture && entity->animPlayer.model == NULL) {
+        for (i = 0; i < ENTITY_POOL_SIZE; i++, entity++) {
+            if ((entity->flags & ENTITY_FLAG_LIVE) && tex == entity->texture && entity->animPlayer.model == NULL) {
                 if (first) {
                     Gfx_LoadSprite(&gEntityTextures[tex], gEntityPool.textures0, 2, 0, 0);
                     first = 0;
                 }
-                if ((entity->flags & 0x100000) || entity->texture >= 0x65) {
-                    if (entity->flags & 0x100000) {
+                if ((entity->flags & ENTITY_FLAG_STAGE_TINT) || entity->texture >= 0x65) {
+                    if (entity->flags & ENTITY_FLAG_STAGE_TINT) {
                         Gfx_SetPrimColor(sStageShotTints[tint][0], sStageShotTints[tint][1], sStageShotTints[tint][2], 0xFF);
                     } else {
                         Gfx_SetPrimColor(entity->colorR, entity->colorG, entity->colorB, 0xFF);
                     }
-                    Gfx_SetRenderMode(0, 7);
+                    Gfx_SetRenderMode(GFX_RENDER_MODE_KEEP, GFX_COMBINER_MODULATEIA_PRIM);
                     gEntityDrawFuncs[entity->kind](entity);
-                    Gfx_SetRenderMode(0, 6);
+                    Gfx_SetRenderMode(GFX_RENDER_MODE_KEEP, GFX_COMBINER_MODULATEIA);
                 } else {
                     gEntityDrawFuncs[entity->kind](entity);
                 }
@@ -799,8 +799,8 @@ void Entity_DrawAll(void) {
             first = 0;
         }
         entity = gEntityPool.entities;
-        for (i = 0; i < 0x60; i++, entity++) {
-            if ((entity->flags & 1) && tex == entity->texture && entity->animPlayer.model != NULL) {
+        for (i = 0; i < ENTITY_POOL_SIZE; i++, entity++) {
+            if ((entity->flags & ENTITY_FLAG_LIVE) && tex == entity->texture && entity->animPlayer.model != NULL) {
                 if (first) {
                     Gfx_LoadSprite(&gEntityTextures[tex], gEntityPool.textures0, 2, 0, 0);
                     first = 0;
@@ -820,44 +820,44 @@ void Entity_UpdateAll(void) {
     Obj *owner;
     Obj *parent;
 
-    for (i = 0; i < 0x60; i++, entity++) {
-        if (!(entity->flags & 1)) {
+    for (i = 0; i < ENTITY_POOL_SIZE; i++, entity++) {
+        if (!(entity->flags & ENTITY_FLAG_LIVE)) {
             continue;
         }
-        if (entity->flags & 8) {
+        if (entity->flags & ENTITY_FLAG_FADING) {
             entity->size *= 0.9f;
             prevSign = (entity->alpha < 0) ? -1 : 1;
             entity->alpha -= prevSign * 16;
             sign = (entity->alpha < 0) ? -1 : 1;
             if (sign != prevSign) {
-                entity->flags &= ~8;
+                entity->flags &= ~ENTITY_FLAG_FADING;
                 Entity_Destroy(entity, 0);
                 continue;
             }
         } else {
-            if ((entity->flags & 4) && (entity->flags & 0x1000)) {
+            if ((entity->flags & ENTITY_FLAG_ENEMY_SIDE) && (entity->flags & ENTITY_FLAG_HEADING_FROM_OWNER_ANGLE)) {
                 entity->rot.z = Entity_GetOwnerAngle(entity->owner);
             }
-            if ((entity->flags & 4) && (entity->flags & 0x4000)) {
+            if ((entity->flags & ENTITY_FLAG_ENEMY_SIDE) && (entity->flags & ENTITY_FLAG_HEADING_FROM_OWNER)) {
                 entity->rot.z = entity->owner->rot.z;
             }
-            if ((entity->flags & 4) && (entity->flags & 0x8000)) {
+            if ((entity->flags & ENTITY_FLAG_ENEMY_SIDE) && (entity->flags & ENTITY_FLAG_HEADING_FROM_OWNER_PARENT)) {
                 owner = entity->owner;
                 parent = owner->parent;
                 if (parent != NULL) {
                     entity->rot.z = parent->rot.z;
                 }
             }
-            if ((entity->flags & 4) && (entity->flags & 0x200000)) {
+            if ((entity->flags & ENTITY_FLAG_ENEMY_SIDE) && (entity->flags & ENTITY_FLAG_HEADING_FROM_OWNER_PLUS)) {
                 entity->rot.z = entity->owner->rot.z + entity->param;
             }
         }
-        if (!(entity->flags & 0x40000)) {
+        if (!(entity->flags & ENTITY_FLAG_NO_RANGE_CULL)) {
             dist = Math_Sqrtf(Math_Vec3DistSq(&entity->pos, &entity->spawnPos));
             if (gEntityPool.maxDist < dist) {
                 gEntityPool.maxDist = dist;
             }
-            if (1000.0f < dist) {
+            if (ENTITY_CULL_DISTANCE < dist) {
                 Entity_Destroy(entity, 0);
                 continue;
             }
@@ -868,20 +868,20 @@ void Entity_UpdateAll(void) {
                 entity->texture = sEntityAnimRanges[entity->anim][0];
             }
         }
-        if (entity->flags & 0x10) {
+        if (entity->flags & ENTITY_FLAG_HOMING) {
             Entity_UpdateHoming(entity);
         }
-        if (entity->flags & 0x20) {
+        if (entity->flags & ENTITY_FLAG_DELAYED_HOMING) {
             Entity_UpdateDelayedHoming(entity);
         }
-        if (entity->flags & 0x200) {
+        if (entity->flags & ENTITY_FLAG_APPROACH_DEPTH) {
             Entity_ApproachDepth(entity);
         }
-        if (entity->flags & 0x400) {
+        if (entity->flags & ENTITY_FLAG_APPROACH_DEPTH_ARC) {
             Entity_ApproachDepthArc(entity);
         }
         gEntityUpdateFuncs[entity->kind](entity);
-        if ((entity->flags & 0x10000) && !(entity->flags & 0x10)) {
+        if ((entity->flags & ENTITY_FLAG_DIE_AFTER_HOMING) && !(entity->flags & ENTITY_FLAG_HOMING)) {
             Entity_Destroy(entity, 0);
         }
     }
@@ -892,16 +892,16 @@ void Entity_CullOrphans(void) {
     Entity *entity = gEntityPool.entities;
     Obj *owner;
 
-    for (i = 0; i < 0x60; i++, entity++) {
-        if (entity->flags & 0x100) {
-            if (entity->flags & 4) {
+    for (i = 0; i < ENTITY_POOL_SIZE; i++, entity++) {
+        if (entity->flags & ENTITY_FLAG_OWNER_BOUND) {
+            if (entity->flags & ENTITY_FLAG_ENEMY_SIDE) {
                 owner = entity->owner;
-                if (!(owner->flags & 0xC0000000)) {
+                if (!(owner->flags & (OBJ_FLAG_HAS_MODEL | OBJ_FLAG_LIVE))) {
                     Entity_Destroy(entity, 0);
                 }
             } else {
                 owner = entity->owner;
-                if ((void *)&gPlayer == (void *)owner && (((Player *)owner)->flags & 6)) {
+                if ((void *)&gPlayer == (void *)owner && (((Player *)owner)->flags & (PLAYER_FLAG_RESPAWNING | PLAYER_FLAG_FALLING))) {
                     Entity_Destroy(entity, 0);
                 }
             }
@@ -913,7 +913,7 @@ void Entity_ClearSpawnQueue(void) {
     s16 i;
     EntitySpawnRequest *req = sSpawnQueue;
 
-    for (i = 0; i < 0x40; i++) {
+    for (i = 0; i < SPAWN_QUEUE_SIZE; i++) {
         req->flags = 0;
         req++;
     }
@@ -923,7 +923,7 @@ EntitySpawnRequest *Entity_GetFreeSpawnRequest(void) {
     s16 i;
     EntitySpawnRequest *req = sSpawnQueue;
 
-    for (i = 0; i < 0x40; i++, req++) {
+    for (i = 0; i < SPAWN_QUEUE_SIZE; i++, req++) {
         if (req->flags == 0) {
             return req;
         }
@@ -934,8 +934,8 @@ EntitySpawnRequest *Entity_GetFreeSpawnRequest(void) {
 void Entity_QueueSpawn(Obj *owner, Vec3 *pos, s32 counter, EntityAttach *attach, u16 flags) {
     EntitySpawnRequest *req;
 
-    if ((!(gSpawnTemplate.flags & 0x400000) || gStage.difficulty != 0) &&
-        (!(gSpawnTemplate.flags & 0x2000000) || gStage.difficulty == 2)) {
+    if ((!(gSpawnTemplate.flags & ENTITY_FLAG_NOT_BEGINNER) || gStage.difficulty != DIFFICULTY_BEGINNER) &&
+        (!(gSpawnTemplate.flags & ENTITY_FLAG_MASTER_ONLY) || gStage.difficulty == DIFFICULTY_MASTER)) {
         req = Entity_GetFreeSpawnRequest();
         if (req != NULL) {
             req->flags = flags | 1;
@@ -943,7 +943,7 @@ void Entity_QueueSpawn(Obj *owner, Vec3 *pos, s32 counter, EntityAttach *attach,
             req->pos = pos;
             req->counter = counter;
             if (attach != NULL) {
-                req->flags |= 2;
+                req->flags |= ENTITY_SPAWN_ATTACHED;
                 memcpy(&req->attach, attach, 0xC);
             }
             memcpy(&req->tmpl, &gSpawnTemplate, 0x38);
@@ -955,7 +955,7 @@ void Entity_CancelQueuedSpawns(Obj *owner) {
     s16 i;
     EntitySpawnRequest *req = sSpawnQueue;
 
-    for (i = 0; i < 0x40; i++, req++) {
+    for (i = 0; i < SPAWN_QUEUE_SIZE; i++, req++) {
         if (req->flags != 0 && req->owner == owner) {
             req->flags = 0;
         }
@@ -969,73 +969,73 @@ void Entity_ProcessSpawnQueue(void) {
     f32 mtx[4][4];
     EntityAttach *attach;
 
-    for (i = 0; i < 0x40; i++, req++) {
+    for (i = 0; i < SPAWN_QUEUE_SIZE; i++, req++) {
         if (req->flags == 0) {
             continue;
         }
-        if (gPlayer.blinkTimer != 0 && !(req->flags & 0x100)) {
+        if (gPlayer.blinkTimer != 0 && !(req->flags & ENTITY_SPAWN_PROTECTED)) {
             continue;
         }
-        if ((req->flags & 0x200) && gStage.difficulty == 0) {
+        if ((req->flags & ENTITY_SPAWN_NOT_BEGINNER) && gStage.difficulty == DIFFICULTY_BEGINNER) {
             continue;
         }
-        if ((req->flags & 0x400) && gStage.difficulty != 2) {
+        if ((req->flags & ENTITY_SPAWN_MASTER_ONLY) && gStage.difficulty != DIFFICULTY_MASTER) {
             continue;
         }
         memcpy(&gSpawnTemplate, &req->tmpl, 0x38);
         owner = req->owner;
-        if (req->flags & 4) {
+        if (req->flags & ENTITY_SPAWN_AIM_FROM_OWNER) {
             gSpawnTemplate.rot.z = Entity_GetOwnerAngle(owner);
         }
         Obj_MirrorVector(owner, (Vec3 *)&gSpawnTemplate);
-        if ((owner->flags & 0x40) && !(req->flags & 0x800)) {
+        if ((owner->flags & OBJ_FLAG_MIRRORED) && !(req->flags & ENTITY_SPAWN_NO_MIRROR)) {
             gSpawnTemplate.offset.x = -gSpawnTemplate.offset.x;
         }
-        if (!(req->flags & 2)) {
-            if (!(req->flags & 0x70)) {
+        if (!(req->flags & ENTITY_SPAWN_ATTACHED)) {
+            if (!(req->flags & (ENTITY_SPAWN_ADD_OWNER_ROT_X | ENTITY_SPAWN_ADD_OWNER_ROT_Y | ENTITY_SPAWN_ADD_OWNER_ROT_Z))) {
                 gSpawnTemplate.rot.x += owner->rot.x;
                 gSpawnTemplate.rot.y += owner->rot.y;
                 gSpawnTemplate.rot.z += owner->rot.z;
             } else {
-                if (req->flags & 0x10) {
+                if (req->flags & ENTITY_SPAWN_ADD_OWNER_ROT_X) {
                     gSpawnTemplate.rot.z += owner->rot.x;
                 }
-                if (req->flags & 0x20) {
+                if (req->flags & ENTITY_SPAWN_ADD_OWNER_ROT_Y) {
                     gSpawnTemplate.rot.z += owner->rot.y;
                 }
-                if (req->flags & 0x40) {
+                if (req->flags & ENTITY_SPAWN_ADD_OWNER_ROT_Z) {
                     gSpawnTemplate.rot.z += owner->rot.z;
                 }
             }
-            if (req->flags & 0x80) {
+            if (req->flags & ENTITY_SPAWN_ADD_PARENT_ROT_Z) {
                 gSpawnTemplate.rot.z += owner->parent->rot.z;
             }
-            if (owner->flags & 4) {
+            if (owner->flags & OBJ_FLAG_ON_COURSE) {
                 gSpawnTemplate.rot.z += gCourse.obj.rot.z;
             }
         }
-        if (gSpawnTemplate.kind != 0xC && gSpawnTemplate.kind != 0x23) {
+        if (gSpawnTemplate.kind != ENTITY_KIND_BEAM && gSpawnTemplate.kind != ENTITY_KIND_MEGA_LASER) {
             Math_MtxFIdentity(mtx);
-            if (req->flags & 0xC0) {
+            if (req->flags & (ENTITY_SPAWN_ADD_OWNER_ROT_Z | ENTITY_SPAWN_ADD_PARENT_ROT_Z)) {
                 Math_MtxFRotateZ(mtx, gSpawnTemplate.rot.z);
             } else {
                 Math_MtxFRotateOrdered(mtx, &owner->rot, owner->rotOrder);
             }
             Math_MtxFTransformPoint(mtx, &gSpawnTemplate.offset, &gSpawnTemplate.offset);
         }
-        if (req->flags & 8) {
+        if (req->flags & ENTITY_SPAWN_AIM_ALONG_OFFSET) {
             gSpawnTemplate.rot.z += Math_Atan2Deg(gSpawnTemplate.offset.x, -gSpawnTemplate.offset.y);
         }
-        if ((gSpawnTemplate.flags & 0x800000) && gStage.difficulty == 0) {
+        if ((gSpawnTemplate.flags & ENTITY_FLAG_SLOW_ON_BEGINNER) && gStage.difficulty == DIFFICULTY_BEGINNER) {
             gSpawnTemplate.speed *= 0.7f;
         }
-        if ((gSpawnTemplate.flags & 0x1000000) && gStage.difficulty == 2) {
+        if ((gSpawnTemplate.flags & ENTITY_FLAG_FAST_ON_MASTER) && gStage.difficulty == DIFFICULTY_MASTER) {
             gSpawnTemplate.speed *= 1.3f;
         }
-        if (req->flags & 0x100) {
-            gSpawnTemplate.flags |= 0x4000000;
+        if (req->flags & ENTITY_SPAWN_PROTECTED) {
+            gSpawnTemplate.flags |= ENTITY_FLAG_PROTECTED;
         }
-        attach = (req->flags & 2) ? &req->attach : NULL;
+        attach = (req->flags & ENTITY_SPAWN_ATTACHED) ? &req->attach : NULL;
         Entity_Spawn(req->owner, req->pos, req->counter, attach);
         req->flags = 0;
     }
