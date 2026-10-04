@@ -15,9 +15,15 @@ Quake-specific reference-source rule).
   pinned in `tools/requirements.txt`. `gmake` builds and runs `tools/rom.py verify`
   (`FULL ROM MATCH`).
 - **Gate = clean rebuild:** `gmake clean && gmake -j8` before every commit.
+- **RAM disk (user, 2026-10-03):** `build/` and `work/` are symlinks to `/Volumes/StarRAM`
+  (`tools/ramdisk.sh`; run it again after a reboot, it restores from the checkpoint), and
+  compiler temp files go there (`TMPDIR`). Regular checkpoints go back to the real disk:
+  `tools/checkpoint.sh` mirrors both into `checkpoint/` (gitignored); git's post-commit hook
+  runs it after every commit, and it is run by hand at the end of every landing round.
 - **Scratch:** probe variants, m2c drafts and scratch objects go in `work/` (gitignored), never
   in the session scratchpad or `/tmp`. `ref/` (gitignored) holds tool checkouts (m2c,
-  ultralib). Anything that took thinking goes in `docs/` or `pending/` (local, gitignored).
+  ultralib). Anything that took thinking goes in `docs/` or `pending/` (local, gitignored, on
+  the SSD).
 - **Method and ROM layout:** `docs/setup-and-method.md`.
 
 ## ROM structure (MEASURED 2026-10-03)

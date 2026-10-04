@@ -12,6 +12,7 @@ CC=$(python3 "$ROOT/tools/setup_ido.py" --cc-path)
 out="$ROOT/work/trycc/$(basename "${src%.c}").o"
 mkdir -p "$ROOT/work/trycc"
 rm -f "$out"
+[ -d /Volumes/StarRAM/tmp ] && export TMPDIR=/Volumes/StarRAM/tmp
 "$ROOT/$CC" -c -Wab,-r4300_mul -non_shared -G 0 -Xcpluscomm -fullwarn -nostdinc \
   ${GFLAG:--g0} ${OPT:--O2} ${MIPS:--mips2} -32 \
   -woff 624,649,838,712,516,513,596,564,594,709,807,835 \

@@ -29,6 +29,15 @@ ifeq ($(firstword $(subst ., ,$(MAKE_VERSION))),3)
 $(error GNU make 4 or newer is required; use gmake)
 endif
 
+# build/ is a symlink to the RAM disk (tools/ramdisk.sh); refuse to build into a dangling one
+ifneq ($(shell [ -L $(BUILD_DIR) ] && [ ! -e $(BUILD_DIR) ] && echo dangling),)
+$(error $(BUILD_DIR)/ points at a RAM disk that is not mounted: run tools/ramdisk.sh)
+endif
+# compiler and asm-processor temp files go to the RAM disk when it is mounted (tools/ramdisk.sh)
+ifneq ($(wildcard /Volumes/StarRAM/tmp/.),)
+export TMPDIR := /Volumes/StarRAM/tmp
+endif
+
 ### Sources
 
 ASM_DIRS   := $(shell find asm -type d -not -path "asm/nonmatchings*" 2>/dev/null)
@@ -111,8 +120,10 @@ resplit:
 progress:
 	@.venv/bin/python tools/progress.py
 
+# delete the contents, not the directory: build/ is a symlink to the RAM disk (tools/ramdisk.sh);
+# the marker file tools/checkpoint.sh looks for is kept
 clean:
-	rm -rf $(BUILD_DIR)
+	@[ -e $(BUILD_DIR) ] && find $(BUILD_DIR)/ -mindepth 1 ! -name .starram -delete; true
 
 distclean: clean
 	rm -rf assets
