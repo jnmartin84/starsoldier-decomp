@@ -220,7 +220,7 @@ void func_80025530(void);
 f32 func_800236E4(f32, f32, f32);
 void *func_80053904(void *, void *);
 void *memcpy(void *, void *, s32);
-void func_80022B50(struct S_23060_0 *, s32);
+void func_80022B50(struct S_23060_0 *arg0, s32 arg1);
 void func_80022DEC(struct S_23060_0 *arg0, s16 arg1);
 void func_800234C8(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
 extern s16 D_8009F860;
@@ -363,7 +363,31 @@ void func_800228C4(f32 arg0[4][4], f32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/23060/func_800229C0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80022B50.s")
+void func_80022B50(struct S_23060_0 *arg0, s32 arg1) {
+    u8 *src;
+
+    arg0->unk2E = 0;
+    arg0->unk8 = NULL;
+    arg0->unkC = NULL;
+    arg0->unk10 = NULL;
+    arg0->unk14 = NULL;
+    arg0->unk18 = NULL;
+    arg0->unk1C = NULL;
+    arg0->unk28 = D_80082F60;
+    if (arg1 != 0) {
+        arg0->unk0 = (struct S_23060_4 *) (arg0->unk20 + ((u32) arg1 & 0xFFFFFF));
+        arg0->unk4 = (struct S_23060_5 *) (arg0->unk20 + (arg0->unk0->unk0 & 0xFFFFFF));
+        arg0->unk18 = func_8003ECB4(arg0->unk0->unk4 * sizeof(f32[4][4]));
+        if (arg0->unk0->unkC != 0) {
+            arg0->unk1C = func_8003ECB4(arg0->unk0->unkC);
+            arg0->unk8 = func_8003ECB4(arg0->unk0->unkC * sizeof(struct S_23060_6));
+            arg0->unkC = func_8003ECB4(arg0->unk0->unkC * sizeof(struct S_23060_6));
+            arg0->unk10 = func_8003ECB4(arg0->unk0->unkC * sizeof(struct S_23060_6));
+            src = arg0->unk20 + (arg0->unk0->unk8 & 0xFFFFFF);
+            memcpy(arg0->unk8, src, arg0->unk0->unkC * sizeof(struct S_23060_6));
+        }
+    }
+}
 
 struct S_23060_0 *func_80022CA0(s32 arg0, void *arg1, void *arg2) {
     struct S_23060_0 *sp1C;

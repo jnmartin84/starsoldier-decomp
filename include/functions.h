@@ -441,6 +441,7 @@ void func_80022630(f32 arg0[4][4], f32 arg1, f32 arg2, f32 arg3);
 void func_800226D4(f32 arg0[4][4], f32 arg1);
 void func_800227D0(f32 arg0[4][4], f32 arg1);
 void func_800228C4(f32 arg0[4][4], f32 arg1);
+void func_80022B50(struct S_23060_0 *arg0, s32 arg1);
 struct S_23060_0 *func_80022CA0(s32 arg0, void *arg1, void *arg2);
 struct S_23060_0 *func_80022CF0(s32 arg0, void *arg1, void *arg2);
 void func_80022D40(struct S_23060_0 *arg0);

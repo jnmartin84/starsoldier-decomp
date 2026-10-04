@@ -1,10 +1,25 @@
 #include "common.h"
 
+/* A text box drawn a few characters at a time (func_8001D180, func_8001D67C): the string,
+ * scale, position, characters shown, done flag, speed, fade length, colours. */
 struct S_1D060_0 {
-    /* 0x000 */ char pad0[0xC];
+    /* 0x000 */ u8 *unk0;
+    /* 0x004 */ f32 unk4;
+    /* 0x008 */ s16 unk8;
+    /* 0x00A */ s16 unkA;
     /* 0x00C */ s16 unkC;
     /* 0x00E */ s8 unkE;
-    /* 0x00F */ char padF[0x7F1];
+    /* 0x00F */ u8 unkF;
+    /* 0x010 */ u8 unk10;
+    /* 0x011 */ char pad11[0x1];
+    /* 0x012 */ s16 unk12;
+    /* 0x014 */ s16 unk14;
+    /* 0x016 */ s16 unk16;
+    /* 0x018 */ s16 unk18;
+    /* 0x01A */ u8 unk1A;
+    /* 0x01B */ u8 unk1B;
+    /* 0x01C */ u8 unk1C;
+    /* 0x01D */ char pad1D[0x7E3];
 };
 /* The text metrics: the scale and character sizes it gives. */
 struct S_D_8009E4B0 {
@@ -26,6 +41,8 @@ struct S_D_8009F674 {
 struct S_D_8009F670 {
     /* 0x000 */ s32 unk0;
     /* 0x004 */ struct S_D_8009F674 *unk4;
+    /* 0x008 */ char pad8[0x170];
+    /* 0x178 */ s16 unk178;
 };
 /* The text ring buffer: 0x800 bytes from 0x9. */
 struct S_D_8009E4C8 {
