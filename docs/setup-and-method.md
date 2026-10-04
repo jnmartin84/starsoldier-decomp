@@ -552,6 +552,23 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
     the destination of `move D, S` is dead at the block's end, as1 forwards S into D's reads
     and deletes the move; when D is live out, it renames S's definition to D; when S is
     redefined before D's reads, the move stays.
+- Worker aa (round 7):
+  - The code generator builds a register variable's right-hand side in the variable's own
+    register: the first operation goes into the variable, each later one through a temporary and
+    a move (MEASURED on about 100 probes: casts, other types, intermediate variables, chains,
+    dead stores, switch and conditional forms do not avoid it). func_8003C8C8's s16 phase, the
+    only saved-register s16 in the ROM built wholly in temporaries, is
+    `(s32) f & 0x7FF & 0xFFFF & 0x7FFF`: the redundant masks vanish from the object and move the
+    conversion onto the ROM's temporaries (INFERRED: the assembler renames the chain while
+    deleting them). as1 folds `li $t, 2047; and $d, $s, $t` into `andi`; a conversion's scratch
+    temporary returns to the code generator's queue as soon as it is allocated.
+  - Computing a base pointer first and copying it into the loop pointer (`vtx = &...; dst =
+    vtx;`) splits the base's range and puts its spill store at the loop entry, after the hoisted
+    float constants; `vtx = dst` keeps the store at the statement.
+  - One u8 for a switch's character and its glyph index (as in func_8001D180) keeps the switch
+    temporary's priority low; a separate index raises it to 27.5 and it takes $v0
+    (func_8001D67C). `a = 1.0f - q; a *= 255.0f;` puts a in $f0; the same expression passed as
+    the argument does the opposite.
 - Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
   limit no game function prints uopt's "procedure not optimized" warning; forcing
   `-Olimit 50` does, and changes the code completely (func_8000ABD8).
