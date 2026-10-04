@@ -4,6 +4,7 @@
 #include <ultra64.h>
 #include "vec.h"
 #include "model.h"
+#include "obj.h"
 #include "text.h"
 
 /* The effects: explosions, debris, sprites, lens flares, particles (src/10B20.c). */
@@ -52,6 +53,7 @@ typedef struct Effect {
         f32 life;
         s32 i;
         s32 *image;               /* flag 4 */
+        Obj *owner;               /* EFFECT_KIND_DELAYED_SHOT: the object whose shot it spawns */
         Vtx *verts;               /* flag 2 */
         AnimPlayer *model;        /* flag 1 */
         TextBox *box;

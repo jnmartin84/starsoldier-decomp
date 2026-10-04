@@ -271,3 +271,99 @@ rule. src/55920.c's `%08x` arguments (`u32`) are `(unsigned int)` and the thread
   more than the format converts (`-Wformat-extra-args`). The next line prints entry->hits on
   its own. MEASURED: without the extra argument, 114 of 215 words of the function differ. A
   one-line comment at the call says the match needs it.
+
+## Group c (worker k): src/1050.c, 10110, 10B20, 18EC0, 1C530, 1CB70, 1D060, 1FCA0, 205C0, 23060, 25990, 26A20, 28A20, 29030, A640, B230, B6B0, D750, DF80, E6C0, F440
+
+Counted with work/agent_clang_k/cl.sh and checked with work/agent_clang_k/chk.sh (worker i's
+tools with worker k's paths; chk.sh takes an `INC` include directory, as worker j's does). The
+"before" column is work/clang-all.txt (before the shared step), the middle one is the same files
+measured after the shared step (commit a7edd40).
+
+| file | before | after the shared step | after |
+| --- | ---: | ---: | ---: |
+| src/1C530.c | 342 | 340 | 0 |
+| src/10B20.c | 30 | 15 | 0 |
+| src/18EC0.c | 22 | 4 | 0 |
+| src/205C0.c | 10 | 7 | 0 |
+| src/25990.c | 9 | 5 | 0 |
+| src/26A20.c | 7 | 3 | 0 |
+| src/B6B0.c | 6 | 5 | 0 |
+| src/E6C0.c | 6 | 4 | 0 |
+| src/1D060.c | 5 | 5 | 0 |
+| src/23060.c | 5 | 0 | 0 |
+| src/DF80.c | 3 | 1 | 0 |
+| src/F440.c | 3 | 0 | 0 |
+| src/10110.c, 29030 | 2 each | 0 | 0 |
+| src/1FCA0.c, 28A20 | 1 each | 0 | 0 |
+| src/1050.c, 1CB70, A640, B230, D750 | 0 | 0 | 0 |
+| **total** | **454** | **389** | **0** |
+
+By category, after the shared step and after: integer to pointer conversion initialising 340 to
+0; other integer/pointer conversions 10 to 0; incompatible pointer types 23 to 0; format 5 to 0;
+pointer sign 5 to 0; old-style definitions 4 to 0; other (a missing return, an always-false
+compare) 2 to 0. No diagnostic is kept in these files. With them and src/29F40.c's two handlers
+below, clang over every src/*.c reports one diagnostic (src/4FFE0.c's, kept above; MEASURED
+2026-10-04).
+
+Every object is identical to its object before the pass (MEASURED, .text, .data, .rodata, .bss
+size and every relocation, every function against the ROM); tools/trycc.sh all OK. The
+include/effect.h change was checked against all 63 src/*.c objects (identical) and every header
+still compiles on its own (work/agent_types_d/hdrchk.sh's check).
+
+### Header change (applied with the main window's approval)
+
+- include/effect.h: Effect.data's union has `Obj *owner` (EFFECT_KIND_DELAYED_SHOT: the object
+  whose shot it spawns), and the header includes obj.h for it (obj.h does not include effect.h).
+  Effect_SpawnDelayedShot stores `p->data.owner = owner` and Effect_UpdateDelayedShot passes
+  `effect->data.owner` to Entity_Spawn (it passed the `s32 *image` member).
+
+### Old-style definitions that take a prototype now
+
+The script handlers that called them with no argument run with the object in the first
+argument register, so passing it on emits nothing (MEASURED: src/29F40.c identical):
+
+| function | was | now | callers |
+| --- | --- | --- | --- |
+| Obj_Destroy (src/18EC0.c) | `s32 Obj_Destroy(obj) Obj *obj;`, returning no value | `void Obj_Destroy(Obj *obj)` | src/29F40.c's ScriptCmd_FreeSelf takes `Obj *obj` and passes it (it was `(void)` calling `Obj_Destroy()`); the local `s32 Obj_Destroy();` declarations in src/18EC0.c and src/29F40.c went |
+| Effect_SpawnDelayedShot (src/10B20.c) | `void Effect_SpawnDelayedShot(owner) s32 owner;` | `void Effect_SpawnDelayedShot(Obj *owner)` | src/29F40.c's ScriptCmd_SpawnDelayedShot takes `Obj *obj` and passes it; its local `void Effect_SpawnDelayedShot();` went |
+| ObjTask_ClearAll (src/B6B0.c) | `void ObjTask_ClearAll(obj) Obj *obj;` | `void ObjTask_ClearAll(Obj *obj)` | every caller passes the object since worker i's step; src/18EC0.c's local `s32 ObjTask_ClearAll(Obj *)` (wrong return type) went |
+
+### Changes by file
+
+- src/1C530.c: gObjKinds' romStart and romEnd (`void *`) are written `(void *) 0x81A2D0`, and
+  `NULL` where the kind has no file of its own (297 rows, 340 values); modelOffset stays a `u32`
+  number. The .data words are the same.
+- src/10B20.c: the model effects draw and free `effect->data.model` (the `AnimPlayer *` member,
+  as Effect_Destroy already did; Effect_Free: `Model_Free(effect->data.model->model)`) instead of
+  the `s32 *image` member; `Math_MtxFMul(gGfx.billboardMtx, m, m)` (the matrix, not its first
+  row).
+- src/B6B0.c: ObjTask_Oscillate, ObjTask_SpawnBurst and ObjTask_BlendAnimation take `Obj *obj`
+  (they took `s32`): `&obj->worldPos` for `obj + 0x70`, `&obj->anim` for `obj + 0x170`.
+  ObjTaskSpawnBurst.list and cursor stay `s32` (src/29F40.c fills them from
+  Script_ResolveAddress), so the template copy is `memcpy(&gSpawnTemplate, (void *) tmpl, 0x38)`.
+- src/1D060.c: sKanjiFont is the `void *` File_LoadCompressed returns (it was `s32`), with
+  `(u32) sKanjiFont + 0x80000000` for the segment as the other files write it; the text cursors
+  of TextBox_DrawSmall and TextBox_DrawLarge are `char *` (TextBox.text's type), and so is
+  Text_GetLineLength's parameter (its only callers); Ticker_Clear's cursor is `u8 *` (Ticker.ring's
+  type; it only stores zeros).
+- src/205C0.c: `gGfx.cameraMtx` and `gGfx.billboardMtx` for the matrices (not `[0]`);
+  `task->sched.doneMsg = (OSMesg) 3`.
+- src/25990.c: the name cursor is `char *` (ScoreEntry.name's type); `gMatrixStack[0]` for the
+  result matrix; the `u32` score of a `%9d` is `(unsigned int)`, worker j's rule.
+- src/26A20.c: `body = sCollisionBodies` (the array, not its address).
+- src/DF80.c, src/E6C0.c: `gGfx.bg.b.imagePtr = (u64 *) 0x1000008`.
+- src/18EC0.c, src/E6C0.c: the `s32` arguments of a `%d` are `(int)` (bonus, gPlayer.score,
+  gPlayer.bestScore).
+
+### Casts the match needs (no diagnostic left, a comment at each)
+
+- src/10B20.c, Effect_UpdateLensFlare: `Math_Vec3Normalize((Vec3 *) c)` and `((Vec3 *) b)` on
+  `f32 [3]` locals. MEASURED: with `Vec3` locals (`c.x` for `c[0]`) the dot product's loads come
+  in another order, 9 of 71 words differ.
+- src/26A20.c, Collision_ExtendBounds: `Math_MtxFTransformPoint(sCollisionMatrix, (Vec3 *) v,
+  (Vec3 *) v)` on an `f32 [3]` local. MEASURED: with a `Vec3` local 109 of 112 words differ (IDO
+  fills and lays out the struct local differently).
+- src/205C0.c, Gfx_EndFrame: `if ((s32) gGfx.disp->mtxCount >= 0x100)`. mtxCount is a `u8`, so
+  the check can never fire (`-Wtautological-constant-out-of-range-compare` without the cast), but
+  IDO emits the load and the compare (MEASURED: `lbu`, `slti at, t2, 256`, `bnel`), so the
+  check stays; the explicit cast tells clang it is meant.

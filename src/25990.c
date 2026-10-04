@@ -221,7 +221,7 @@ void Results_Draw(void) {
         Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 20,
                      gTextBuffer, 0);
         if (*rank == -1) {
-            sprintf(gTextBuffer, "SCORE %9d", (int) sResults.newEntry.score);
+            sprintf(gTextBuffer, "SCORE %9d", (unsigned int) sResults.newEntry.score);
             Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                          gTextMetrics.largeH * 4, gTextBuffer, 0);
             line[1] = 5;
@@ -238,7 +238,7 @@ void Results_Draw(void) {
             Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                          line[1] * gTextMetrics.largeH, gTextBuffer, 0);
             line[1]++;
-            sprintf(gTextBuffer, "SCORE %9d", (int) sResults.newEntry.score);
+            sprintf(gTextBuffer, "SCORE %9d", (unsigned int) sResults.newEntry.score);
             Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                          line[1] * gTextMetrics.largeH, gTextBuffer, 0);
             line[1]++;

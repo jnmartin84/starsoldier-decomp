@@ -352,7 +352,7 @@ void Effect_UpdateSprite(Effect *effect) {
     effect->alpha *= 0.9f;
 }
 
-void Effect_SpawnDelayedShot(owner) s32 owner; {
+void Effect_SpawnDelayedShot(Obj *owner) {
     Effect *p;
     f32 radius;
 
@@ -363,7 +363,7 @@ void Effect_SpawnDelayedShot(owner) s32 owner; {
         p->alpha = 255.0f;
         p->frame = sEffectAnims[p->anim].first;
         p->rot.z = 60.0f;
-        p->data.i = owner;
+        p->data.owner = owner;
         radius = Rand_Int(RAND_GEN_STAGE, 0x32);
         p->pos.x = __sinf(Rand_Int(RAND_GEN_STAGE, 0x168) * 0.017453292519943295) * radius + gPlayer.pos.x;
         p->pos.y = __sinf(Rand_Int(RAND_GEN_STAGE, 0x168) * 0.017453292519943295) * radius + gPlayer.pos.y;
@@ -377,7 +377,7 @@ void Effect_UpdateDelayedShot(Effect *effect) {
     effect->rot.z -= TIME_STEP;
     if (effect->rot.z < 0.0f) {
         memcpy(&gSpawnTemplate, sDelayedShotTemplate, 0x38);
-        Entity_Spawn(effect->data.image, &effect->pos, 0, 0);
+        Entity_Spawn(effect->data.owner, &effect->pos, 0, 0);
         Effect_Free(effect);
     }
 }

@@ -1,6 +1,5 @@
 #include "common.h"
 
-s32 Obj_Destroy();
 Obj *Obj_Spawn(ObjDef *def);
 void Obj_UpdateMatrix(Obj *obj);
 void Obj_UpdateMotion(Obj *obj);
@@ -243,9 +242,7 @@ void Obj_RemoveFromParent(Obj *obj) {
     }
 }
 
-s32 Obj_Destroy(obj)
-    Obj *obj;
-{
+void Obj_Destroy(Obj *obj) {
     s16 i;
 
     Entity_FadeOwned(obj, -1);

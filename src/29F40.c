@@ -1,10 +1,8 @@
 #include "common.h"
 
 void Script_Start(ScriptState *script, s32 addr, u8 *base);
-s32 Obj_Destroy();
 extern ExplosionSoundRow D_800702BC[];
 extern CutsceneShip gCutsceneShip;
-void Effect_SpawnDelayedShot();
 extern f32 D_800A10FC;
 extern f32 D_800A1114;
 extern f32 D_800A1118;
@@ -34,7 +32,7 @@ void ScriptCmd_WaitCameraSceneScripts(Obj *obj);
 void ScriptCmd_WaitSignal2(Obj *obj);
 void ScriptCmd_SetBranchTable(Obj *obj);
 void ScriptCmd_JumpToResumePoint(Obj *obj);
-void ScriptCmd_FreeSelf(void);
+void ScriptCmd_FreeSelf(Obj *obj);
 void ScriptCmd_SetStageEndScript(Obj *obj);
 void ScriptCmd_StartAppearCheck(Obj *obj);
 void ScriptCmd_ClearStage(Obj *obj);
@@ -1108,8 +1106,8 @@ void ScriptCmd_FreeKind(Obj *obj) {
 
 
 
-void ScriptCmd_FreeSelf(void) {
-    Obj_Destroy();
+void ScriptCmd_FreeSelf(Obj *obj) {
+    Obj_Destroy(obj);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
@@ -3490,8 +3488,8 @@ void ScriptCmd_DisableEmitter(Obj *obj) {
 
 
 
-void ScriptCmd_SpawnDelayedShot(void) {
-    Effect_SpawnDelayedShot();
+void ScriptCmd_SpawnDelayedShot(Obj *obj) {
+    Effect_SpawnDelayedShot(obj);
     sCurScript->cmd = SCRIPT_CMD_NONE;
 }
 
