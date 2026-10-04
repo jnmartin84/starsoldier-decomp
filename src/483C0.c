@@ -70,7 +70,9 @@ struct S_D_800A9470 {
 };
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0xE060];
+    /* 0x0000 */ char pad0[0x8];
+    /* 0x0008 */ Gfx *unk8;
+    /* 0x000C */ char padC[0xE054];
     /* 0xE060 */ f32 unkE060[4][4];
 };
 struct S_D_800ABC28 {
@@ -87,7 +89,7 @@ struct S_D_800ABC28 {
 s32 func_8004518C(struct S_483C0_0 *);
 s32 func_800482E8(struct S_483C0_0 *);
 s32 func_80048720(struct S_483C0_0 *);
-struct S_23060_0 *func_80022CF0(s32, s32 *, s32 *);
+struct S_23060_0 *func_80022CF0(s32, void *, void *);
 extern s32 D_7C6F10;
 extern s32 D_7CBA50;
 s32 func_800406E8(s32, s32);
@@ -107,8 +109,8 @@ s32 func_8000D11C(f32 *, f32 *, f32);
 extern f32 D_8007E6D0[];
 extern struct S_D_8009F674 *D_8009F674;
 extern f32 D_8009F868[4][4];
-void func_80055FE0(f32 (*)[4]);
-void func_80056030(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
+void func_80055FE0 (f32 (*)[4]);
+void func_80056030 (f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 void func_80022560(f32 (*)[4], f32, f32, f32);
 void func_80022630(f32 (*)[4], f32, f32, f32);
 void func_800226D4(f32 (*)[4], f32);
@@ -310,7 +312,17 @@ void func_8004A298(struct S_483C0_0 *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/483C0/func_8004A2F0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/483C0/func_8004A3D8.s")
+void func_8004A3D8(struct S_483C0_0 *arg0) {
+    f32 sp20[4][4];
+
+    func_80055FE0(sp20);
+    func_80022560(sp20, arg0->unk14.x, arg0->unk14.y, arg0->unk14.z);
+    func_800226D4(sp20, arg0->unk44);
+    func_800228C4(sp20, arg0->unk4C);
+    func_80022630(sp20, arg0->unk70 * D_80084EF0, arg0->unk70 * D_80084EF0, arg0->unk70 * D_80084EF0);
+    func_80056030(sp20, D_8009F674->unkE060, D_8009F868);
+    func_80023598(&arg0->unk9C);
+}
 
 
 void func_8004A488(struct S_483C0_0 *arg0) {
@@ -321,7 +333,18 @@ void func_8004A488(struct S_483C0_0 *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/483C0/func_8004A4E0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/483C0/func_8004A5A8.s")
+void func_8004A5A8(struct S_483C0_0 *arg0) {
+    f32 sp28[4][4];
+    f32 temp_fv0;
+
+    func_80055FE0(sp28);
+    func_80022560(sp28, arg0->unk14.x, arg0->unk14.y, arg0->unk14.z);
+    func_800228C4(sp28, arg0->unk4C);
+    temp_fv0 = arg0->unk70 * D_80084EF4;
+    func_80022630(sp28, temp_fv0, temp_fv0, temp_fv0);
+    func_80056030(sp28, D_8009F674->unkE060, D_8009F868);
+    func_80023598(&arg0->unk9C);
+}
 
 
 void func_8004A644(struct S_483C0_0 *arg0) {
@@ -351,7 +374,18 @@ void func_8004A9A8(struct S_483C0_0 *arg0) {
     func_800482E8(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/483C0/func_8004AA1C.s")
+void func_8004AA1C(struct S_483C0_0 *arg0) {
+    f32 sp28[4][4];
+    f32 temp_fv0;
+
+    func_80055FE0(sp28);
+    func_80022560(sp28, arg0->unk14.x, arg0->unk14.y, arg0->unk14.z);
+    func_800228C4(sp28, arg0->unk4C);
+    temp_fv0 = arg0->unk70 * D_80084F00;
+    func_80022630(sp28, temp_fv0, temp_fv0, temp_fv0);
+    func_80056030(sp28, D_8009F674->unkE060, D_8009F868);
+    func_80023598(&arg0->unk9C);
+}
 
 void func_8004AAB8(struct S_483C0_0 *arg0) {
     arg0->unk9C.unk0 = func_80022CF0(0x01001C54, &D_7C6F10, &D_7CBA50);
@@ -370,7 +404,18 @@ void func_8004AB28(struct S_483C0_0 *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/483C0/func_8004AB7C.s")
+void func_8004AB7C(struct S_483C0_0 *arg0) {
+    f32 sp28[4][4];
+    f32 temp_fv0;
+
+    func_80055FE0(sp28);
+    func_80022560(sp28, arg0->unk14.x, arg0->unk14.y, arg0->unk14.z);
+    func_800228C4(sp28, arg0->unk4C);
+    temp_fv0 = arg0->unk70 * D_80084F04;
+    func_80022630(sp28, temp_fv0, temp_fv0, temp_fv0);
+    func_80056030(sp28, D_8009F674->unkE060, D_8009F868);
+    func_80023598(&arg0->unk9C);
+}
 
 void func_8004AC18(struct S_483C0_0 *arg0) {
     arg0->unk9C.unk0 = func_80022CF0(0x01004F44, &D_7C6F10, &D_7CBA50);
@@ -401,7 +446,18 @@ void func_8004AD8C(struct S_483C0_0 *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/483C0/func_8004ADF0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/483C0/func_8004AF54.s")
+void func_8004AF54(struct S_483C0_0 *arg0) {
+    f32 sp28[4][4];
+    f32 temp_fv0;
+
+    func_80055FE0(sp28);
+    func_80022560(sp28, arg0->unk14.x, arg0->unk14.y, arg0->unk14.z);
+    func_800228C4(sp28, arg0->unk4C);
+    temp_fv0 = arg0->unk70 * D_80084F10;
+    func_80022630(sp28, temp_fv0, temp_fv0, temp_fv0);
+    func_80056030(sp28, D_8009F674->unkE060, D_8009F868);
+    func_80023598(&arg0->unk9C);
+}
 
 
 void func_8004AFF0(struct S_483C0_0 *arg0) {
