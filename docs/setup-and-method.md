@@ -626,6 +626,17 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
     gave the split).
   - Zero-code block makers: `if (1) {}` and `do {} while (0);` add 2 uopt blocks each;
     `while (0) {}`, `if (0) {}`, `for (;0;) {}` and `goto L; L:` add 1 each.
+- Worker ee (round 10, func_8002608C, the last game function; instrument work/agent_ee/ee_ud.sh
+  dumps the front end's and uopt's output ucode as text, observation only):
+  - uopt rewrites `x <= y` as `y >= x` and `x > y` as `y < x` and reverses the operands of
+    `!=`; `==` and `<` keep their order. A ROM `c.eq.d X, 0` from a `!=` test was written
+    `0.0 != X` with X a plain variable.
+  - The front end puts the heavier operand of a commutative node first only when nothing else
+    waits on its stack (the first product of a sum, the root of `k = D / (a * c)`); with an
+    operand already waiting it keeps source order (MEASURED on this function; general rule
+    INFERRED). Naming a subexpression (`px = wx - sc * ux;`) keeps source order.
+  - An expression assigned once before a branch and copy-propagated into both arms keeps the
+    range number of its first appearance, which breaks ties in the colouring order.
 - Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
   limit no game function prints uopt's "procedure not optimized" warning; forcing
   `-Olimit 50` does, and changes the code completely (func_8000ABD8).
