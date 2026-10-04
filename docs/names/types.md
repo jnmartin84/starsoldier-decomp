@@ -295,6 +295,16 @@ the measurement supports the image being a field of the struct, against the spli
 still needs the separate symbol D_80089AC1 for the magic byte, and Save_Pack and Save_Unpack
 D_80089AC0, is not explained; both aliases stay.
 
+gController and gCourse, ruled out (main window, 2026-10-04): the separate-globals inference above
+contradicts a law measured earlier on this ROM (docs/setup-and-method.md: IDO puts every .bss
+definition of 8 bytes or more on an 8-byte boundary, so an object at an address 4 mod 8 is a
+field of a larger one). The controller pieces the aliases address would start at 0x800899EC
+(status[4], 16 bytes), 0x800899FC (pad[4], 24 bytes) and 0x80089A14 (input, 0x2A bytes), and
+course tweens 5, 6 and 7 (0x30 bytes each) at 0x800A10FC, 0x800A112C and 0x800A115C: all 4 mod 8.
+None of them can be a separate .bss definition, so neither object splits. What the aliases do
+reflect is open: gKindSoundRows showed one kind of cause (an offset index IDO folds into a
+constant address); whether the others have a spelling like that has not been looked at.
+
 What the kept aliases suggest (INFERRED from the measurements above): IDO only produces these
 functions' code when the address is named through a symbol of its own, so the original
 program most likely had separate globals there: the controller thread's raw read buffers and
