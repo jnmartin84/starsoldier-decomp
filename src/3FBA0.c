@@ -68,7 +68,7 @@ extern u8 D_781D80[];
 void func_8005BA80(struct S_3FBA0_4 *);
 
 void func_8003EFA0(void);
-void func_8003F02C(s32, u16, u8, u8, u8);
+void func_8003F02C();
 /* An animation player (src/23060.c's S_23060_2). */
 struct S_23060_2 {
     /* 0x00 */ struct S_23060_0 *unk0;
@@ -243,7 +243,67 @@ int sprintf(char *, const char *, ...);
 #define gSPBgRectCopy(pkt, m) gDma0p(pkt, 0x02, m, 0)
 #define RIGHT(s) (D_8009F670.unk178 - func_8001EF3C(s) * D_8009E4B0.unk4 - 24)
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3FBA0/func_8003F02C.s")
+void func_8003F02C(arg0, arg1, arg2, arg3, arg4)
+    u32 arg0;
+    u16 arg1;
+    u8 arg2;
+    u8 arg3;
+    u8 arg4;
+{
+    u8 *p;
+    s16 i;
+    u16 *k;
+    u32 div;
+    u8 sum;
+    s16 d;
+    u8 c;
+    s16 t;
+
+    p = D_800A1800;
+    for (i = 0; i < 15; i++) {
+        *p = 0;
+        p++;
+    }
+    sum = 0;
+    p = D_800A1800;
+    k = D_800A17A0[arg4];
+    arg3 &= 7;
+    arg2 &= 3;
+    arg4 &= 3;
+    div = 64000000;
+    for (i = 0; i < 7; i++) {
+        d = arg0 / div;
+        c = (*k + d) % 20;
+        *p = c;
+        sum ^= c;
+        p++;
+        k++;
+        arg0 -= d * div;
+        div /= 20;
+    }
+    div = 8000;
+    for (i = 0; i < 4; i++) {
+        d = arg1 / div;
+        c = (*k + d) % 20; sum ^= c;
+        *p = c;
+        p++;
+        k++;
+        arg1 -= d * div;
+        div /= 20;
+    }
+    *p = arg3;
+    sum ^= arg3;
+    t = (arg2 << 2) | arg4;
+    sum ^= t;
+    p[1] = t;
+    p += 2;
+    *p = sum % 20;
+    p = D_800A1800;
+    for (i = 0; i < 14; i++) {
+        *p = D_80077910[*p];
+        p++;
+    }
+}
 
 u8 func_8003F304(s32 arg0, u16 arg1, u8 arg2, u8 arg3) {
     u8 r;
