@@ -124,6 +124,20 @@ before touching the yaml (`[rom, .data, FILE]` plus a `[end, data, data_<end>]` 
 Arrays written with their trailing zeros (`s16 x[10] = { ..., 0 }`) make the layout
 independent of IDO's alignment of the next object.
 
+A unit's .bss (MEASURED on src/10110.c, 2026-10-04): when a match needs a variable DEFINED in
+its unit (one shared `lui $at` across stores to a global's fields only happens for a
+definition), find the unit's .bss range from the references around it (the previous unit's
+block padded to 16, the next unit's first symbol), define every object in declaration order
+(`u8 D_X[size];` for one only assembly reads), add linker aliases for interior symbols the code
+or the remaining assembly names, pin it in the yaml (`{ type: .bss, vram: A, name: FILE }`
+plus a `{ type: bss, vram: END, name: bss_END }` continuation), and check with the full gate
+and `mips-linux-gnu-nm` (tools/unitchk.py on a tools/trycc.sh object is off by the missing
+GLOBAL_ASM bodies while the file still has some).
+
+Split units: src/483C0.c was two units, split at 0x8004EC60 (src/4F860.c, INFERRED boundary,
+see its header). A unit's .rodata is its own constants after another unit's strings when
+the strings come from .data initialisers of the other unit.
+
 ## Tools
 
 | tool | what it does |
