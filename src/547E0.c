@@ -125,7 +125,6 @@ struct S_D_8009E4B0 {
 };
 extern struct S_D_8009E4B0 D_8009E4B0;
 extern char D_8007676C[];
-void func_8001DF74(s16, s16, char *);
 extern char D_80086160[];
 extern char D_8008652C[];
 extern char D_80086538[];

@@ -142,7 +142,6 @@ extern char D_80084E30[]; /* "NORMAL  MODE    %7d" */
 extern char D_80084E44[]; /* "CARAVAN MODE    %7d" */
 extern char D_80084E58[]; /* "CARAVAN RESTART %7d" */
 void func_8001F000(char *);
-void func_8001DF74(s16, s16, char *);
 s32 func_800447D4(void);
 void func_80044350(void);
 void func_80044004(s32 arg0, s32 arg1, s32 arg2);

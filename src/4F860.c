@@ -173,7 +173,6 @@ extern void (*D_8007F480[])(struct S_483C0_1 *, s32);
 extern s16 D_8009F7EA;
 extern struct S_D_8009F670 D_8009F670;
 extern struct S_D_8009E4B0 D_8009E4B0;
-void func_8001DF74(s16, s16, char *);
 extern s16 D_800AB920;
 extern f32 D_80085C8C; /* 1.1f */
 extern s32 D_7159B0;
@@ -230,7 +229,6 @@ extern f32 D_80084EF4; /* 0.2f */
 extern f32 D_80084F00; /* 0.2f */
 extern f32 D_80084F04; /* 0.2f */
 extern f32 D_80084F10; /* 0.2f */
-struct S_483C0_0 *func_80044D88(s32, Vec3 *, s32, s32);
 void func_8004F150(void);
 
 void func_8004EC60(void) {

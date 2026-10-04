@@ -357,4 +357,51 @@ void func_8003E374(struct S_3D010_0 *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3D010/func_8003E3F8.s")
+void func_8003E3F8(struct S_3D010_0 *arg0) {
+    s16 y;
+    s16 sy;
+    struct S_3D010_6640 *e;
+
+    e = &D_80076640[(s8)arg0->unkA4];
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)arg0->unk14 + 0x80000000);
+    func_80020808(2, 3);
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
+    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
+    switch (e->unk13) {
+    case 0:
+        gDPLoadTLUT_pal16(D_8009F670.unk4->unk8++, 0, e->unkC);
+        for (y = 0; y < D_8009F670.unk17A; y += 8) {
+            sy = y + arg0->unk68.y;
+            if (sy < 0) {
+                continue;
+            }
+            if (sy >= D_8009F670.unk17A) {
+                break;
+            }
+            gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, e->unk8 + y * 0xA0, G_IM_FMT_CI, D_8009F670.unk178, 8, 0,
+                                   G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK,
+                                   G_TX_NOLOD, G_TX_NOLOD);
+            gSPTextureRectangle(D_8009F670.unk4->unk8++, 0, sy << 2, (D_8009F670.unk178 - 1) << 2, (sy + 8) << 2,
+                                G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
+        }
+        break;
+    case 1:
+        gDPLoadTLUT_pal256(D_8009F670.unk4->unk8++, e->unkC);
+        for (y = 0; y < D_8009F670.unk17A; y += 6) {
+            sy = y + arg0->unk68.y;
+            if (sy < 0) {
+                continue;
+            }
+            if (sy >= D_8009F670.unk17A) {
+                break;
+            }
+            gDPLoadTextureBlock(D_8009F670.unk4->unk8++, e->unk8 + y * D_8009F670.unk178, G_IM_FMT_CI, G_IM_SIZ_8b,
+                                D_8009F670.unk178, 6, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP,
+                                G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+            gSPTextureRectangle(D_8009F670.unk4->unk8++, 0, sy << 2, (D_8009F670.unk178 - 1) << 2, (sy + 6) << 2,
+                                G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
+        }
+        break;
+    }
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
+}

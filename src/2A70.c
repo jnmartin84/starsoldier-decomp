@@ -221,10 +221,29 @@ extern ALCSeq *D_800888F8;
 extern s32 D_80088904;
 extern s32 D_80088DA0;
 extern u8 D_8006F498;
-/* A node of the free list D_80088920 heads (0x14 bytes; 52 of them at D_80088928). */
+/* A node of the free list D_80088920 heads (0x14 bytes; 52 of them at D_80088928): the state
+ * func_80003680 sets up and func_80003CB8 steps. +0xC holds bytes, a float or an int by kind. */
 struct S_D_80088928 {
     /* 0x000 */ struct S_D_80088928 *unk0;
-    /* 0x004 */ char pad4[0x10];
+    /* 0x004 */ u8 unk4;
+    /* 0x005 */ u8 unk5;
+    /* 0x006 */ u16 unk6;
+    /* 0x008 */ u16 unk8;
+    /* 0x00A */ char padA[0x2];
+    /* 0x00C */ union {
+        struct {
+            u8 unk0;
+            u8 unk1;
+            u8 unk2;
+            u8 unk3;
+        } b;
+        f32 f;
+        s32 i;
+    } unkC;
+    /* 0x010 */ union {
+        f32 f;
+        s32 i;
+    } unk10;
 };                                                  /* size = 0x14 */
 extern struct S_D_80088928 D_80088928[];
 extern OSMesg D_80088800[];

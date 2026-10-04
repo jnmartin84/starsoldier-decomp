@@ -205,7 +205,6 @@ extern f64 D_80082710; /* pi / 180 */
 extern struct S_D_800A3580 D_800A3580;
 extern u8 D_800A9470[];
 extern u8 D_800700F4[];
-void func_80044D88(s32 *, Vec3 *, s32, s32);
 extern f32 D_8009F868[4][4];
 /* A 0x14-byte entry of the table D_8006F7F0 (indexed by the object's frame, +0x3F). */
 struct S_D_8006F7F0 {

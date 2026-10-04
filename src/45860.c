@@ -231,7 +231,70 @@ struct S_483C0_0 *func_80044CC4(s8 arg0, s8 arg1) {
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/45860/func_80044D88.s")
+struct S_483C0_0 *func_80044D88(struct S_18EC0_0 *arg0, Vec3 *arg1, s32 arg2, struct S_45860_2 *arg3) {
+    Vec3 d;
+    struct S_483C0_0 *p;
+
+    p = func_80044CC4(D_800A9470.unk2A, D_800A9470.unk2B);
+    if (p == NULL) {
+        return NULL;
+    }
+    p->unk84 |= D_800A9470.unk20;
+    p->unk0 = (s8 *)arg2;
+    p->unk4 = arg0;
+    p->unk10 = arg1;
+    p->unk68 = D_800A9470.unk18;
+    p->unk6C = D_800A9470.unk18;
+    p->unk70 = D_800A9470.unk1C;
+    p->unk7C = 30.0f;
+    p->unk78 = 200.0f;
+    p->unk88 = D_800A9470.unk24;
+    p->unk8A = D_800A9470.unk26;
+    p->unk8E = D_800A9470.unk2A;
+    p->unk8F = D_800A9470.unk2B;
+    p->unk91 = D_800A9470.unk2C;
+    p->unk92 = D_800A9470.unk2D;
+    p->unk93 = -1;
+    if (p->unk68 == 0.0f) {
+        p->unk74 = 60.0f;
+    } else {
+        p->unk74 = 2.0f / p->unk68 * 30.0f;
+    }
+    memcpy(&p->unk97, &D_800A9470.unk31, 4);
+    p->unk2C.z = 0.0f;
+    p->unk2C.y = 0.0f;
+    p->unk2C.x = 0.0f;
+    p->unk44 = D_800A9470.unk0;
+    p->unk50 = D_800A9470.unkC;
+    p->unk14.x = p->unk50.x + arg1->x;
+    p->unk14.y = p->unk50.y + arg1->y;
+    p->unk14.z = p->unk50.z + arg1->z;
+    p->unk20 = p->unk14;
+    p->unk5C = p->unk14;
+    p->unk94 = D_800A9470.unk2E;
+    p->unk95 = D_800A9470.unk2F;
+    p->unk96 = D_800A9470.unk30;
+    p->unk84 &= ~0x800;
+    if (arg3 != NULL) {
+        memcpy(&p->unkB0, arg3, 0xC);
+        p->unk84 |= 0x800;
+    }
+    if (D_800A9470.unk2B < 0) {
+        p->unk84 |= 4;
+    } else {
+        p->unk84 |= 2;
+    }
+    if (p->unk84 & 0x40) {
+        p->unk84 &= ~0x40;
+        d.x = func_80042788()->x - p->unk14.x;
+        d.y = func_80042788()->y - p->unk14.y;
+        d.z = func_80042788()->z - p->unk14.z;
+        p->unk44.z = func_800565A4(d.x, -d.y);
+    }
+    D_8007E6F8[p->unk8E](p);
+    func_80000D70(D_800A9470.unk28);
+    return p;
+}
 
 void func_80045060(struct S_483C0_0 *arg0, u8 arg1) {
     if (arg1 && arg0->unk8E == 0x20) {

@@ -179,7 +179,6 @@ extern f32 D_8009F6B8[4][4];
 extern f32 D_8009F778[4][4];
 extern u8 D_8009F7F9[];
 extern Vec3 D_8009F848;
-void func_80056B80(f32 [4][4], f32, Vec3 *);
 /* A microcode table entry (text, data). */
 struct S_1FCA0_3 {
     /* 0x0 */ u64 *unk0;

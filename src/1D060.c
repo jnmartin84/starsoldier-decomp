@@ -219,7 +219,39 @@ void func_8001DE80(void) {
     gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_NONE);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001DF74.s")
+void func_8001DF74(s16 x, s16 y, u8 *str) {
+    s16 xs;
+    u16 code;
+    s32 n;
+
+    xs = x;
+    while (*str != 0) {
+        if (*str >= 0x81) {
+            code = ((*str << 8) & 0xFF00) | (str[1] & 0xFF);
+            str++;
+            if (code == 0x8140) {
+                x += D_8009E4B0.unkC;
+                continue;
+            }
+            n = func_8001DC60(code);
+            gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, (s16)(n / 16) * 0x480 + 0x1000008, G_IM_FMT_IA, 192, 12,
+                                   0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+            gSPTextureRectangle(D_8009F670.unk4->unk8++, x << 2, y << 2, (x + D_8009E4B0.unkC - 1) << 2,
+                                (y + D_8009E4B0.unkC) << 2, G_TX_RENDERTILE, (s16)((n % 16) * 12) << 5, 0,
+                                1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
+            x += D_8009E4B0.unkC;
+        } else {
+            if (*str == '\n') {
+                x = xs;
+                y += D_8009E4B0.unkC;
+            }
+            if (*str == ' ') {
+                x += D_8009E4B0.unkC / 2;
+            }
+        }
+        str++;
+    }
+}
 
 
 
@@ -386,7 +418,98 @@ void func_8001E670(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001E92C.s")
+void func_8001E92C(s16 x, s16 y) {
+    s16 i;
+    s16 pos;
+    s16 cx;
+    s16 u;
+    s16 x0;
+    u16 w;
+    u16 code;
+    s16 row;
+    u8 *p;
+    u8 col[3];
+
+    if (D_8009E4C8.unk9[D_8009E4C8.unk0] == 0) {
+        return;
+    }
+    func_8001DE80();
+    cx = x - D_8009E4C8.unk4;
+    p = &D_8009E4C8.unk9[D_8009E4C8.unk0];
+    pos = D_8009E4C8.unk0;
+    col[0] = D_8009E4C8.unk6;
+    col[1] = D_8009E4C8.unk7;
+    col[2] = D_8009E4C8.unk8;
+    for (i = 0; i < 21; i++) {
+        if (*p == 0) {
+            return;
+        }
+        switch (*p) {
+        case 9:
+            p += 2;
+            pos += 2;
+            func_8001E3E4(&p, &pos);
+            col[0] = *p;
+            p++;
+            pos++;
+            func_8001E3E4(&p, &pos);
+            col[1] = *p;
+            p++;
+            pos++;
+            func_8001E3E4(&p, &pos);
+            col[2] = *p;
+            p++;
+            pos++;
+            func_8001E3E4(&p, &pos);
+            i--;
+            break;
+        case 10:
+            i--;
+            p++;
+            pos++;
+            func_8001E3E4(&p, &pos);
+            break;
+        case 32:
+            cx += D_8009E4B0.unkC;
+            p++;
+            pos++;
+            func_8001E3E4(&p, &pos);
+            break;
+        default:
+            if (*p >= 0x81) {
+                code = (s32)*p;
+                code <<= 8;
+                p++;
+                pos++;
+                func_8001E3E4(&p, &pos);
+                code |= *p & 0xFF;
+                p++;
+                pos++;
+                func_8001E3E4(&p, &pos);
+                code = func_8001DC60(code);
+                u = (code % 16) * 12;
+                row = code / 16;
+                x0 = cx;
+                w = D_8009E4B0.unkC - 1;
+                if (cx < x) {
+                    x0 += x - cx;
+                    u += x - cx;
+                }
+                if (x + D_8009E4B0.unkC * 19 < cx) {
+                    w = x + D_8009E4B0.unkC * 20 - cx;
+                }
+                func_800207A8(col[0], col[1], col[2], 0xFF);
+                gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, row * 0x480 + 0x1000008, G_IM_FMT_IA, 192, 12, 0,
+                                       G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+                gSPTextureRectangle(D_8009F670.unk4->unk8++, x0 << 2, y << 2, (cx + w) << 2,
+                                    (y + D_8009E4B0.unkC) << 2, G_TX_RENDERTILE, u << 5, 0,
+                                    1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
+                cx += D_8009E4B0.unkC;
+            }
+            break;
+        }
+    }
+}
 
 s32 func_8001EF3C(char *arg0) {
     s16 max = 0;

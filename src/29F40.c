@@ -1147,7 +1147,22 @@ void func_8002BDC4(s32 arg0) {
     D_800A0C20->unk2C = -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_8002BE14.s")
+void func_8002BE14(struct S_29F40_0 *arg0) {
+    s32 *buf;
+
+    if (D_800A0C20->unk2E & 1) {
+        D_800A0C20->unk2E &= ~1;
+        buf = (s32 *) func_800293C8(&arg0->unk0, 8);
+        buf[0] = func_800293C0(D_800A0C20->unk0++);
+        buf[1] = func_800293C0(D_800A0C20->unk0++);
+    }
+    if (D_800A9517 >= 4) {
+        buf = (s32 *) arg0->unk0;
+        func_80029370(D_800A0C20, buf[D_800A9517 - 4], arg0->unk4);
+        func_800293F4(&arg0->unk0);
+        D_800A0C20->unk2C = -1;
+    }
+}
 
 void func_8002BEE8(struct S_29F40_0 *arg0) {
     f32 *buf;

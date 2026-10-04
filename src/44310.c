@@ -43,7 +43,6 @@ extern struct S_44310_1 *D_8007D590[];
 extern struct S_44310_1 *D_8007D59C[];
 extern s16 D_8007C5A0[];
 void *memcpy(void *, const void *, size_t);
-struct S_44310_2 *func_80044D88(void *, Vec3 *, s8 *, s32);
 
 
 void func_80043710(void) {
