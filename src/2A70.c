@@ -260,12 +260,10 @@ void func_80007E5C(s16 arg0, s16 arg1);
 void func_80007F30(s16 arg0, s8 arg1);
 void func_80009444(s16 arg0, s16 arg1);
 void func_800094F0(s16 arg0, s8 arg1);
-extern f32 D_800821E8;
 s16 func_80008054(s16 arg0);
 void func_80008CD8(s16 arg0, s16 arg1, f32 arg2);
 extern OSIoMesg D_800AA0C8;
 s16 func_80001EB0(s8 arg0);
-extern f32 D_80082114;
 void func_8000871C(void);
 void func_80005474(void);
 void func_80006748(void);
@@ -571,7 +569,52 @@ void func_800023B0(u8 arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_80002450.s")
+void *func_80002450(s32 arg0) {
+    void *ret;
+
+    switch (arg0) {
+    case 10:
+        ret = D_800888F0;
+        break;
+    case 11:
+        ret = D_800888EC;
+        break;
+    case 12:
+        ret = D_800888F4;
+        break;
+    case 13:
+        ret = D_800888F8;
+        break;
+    case 14:
+        ret = D_800888FC;
+        break;
+    case 15:
+        ret = D_80088900;
+        break;
+    case 20:
+        ret = D_80088D3C;
+        break;
+    case 21:
+        ret = D_80088D38;
+        break;
+    case 22:
+        ret = D_80088D40;
+        break;
+    case 23:
+        ret = D_80088D44;
+        break;
+    case 24:
+        ret = D_80088D48;
+        break;
+    case 25:
+        ret = D_80088D68;
+        break;
+    case 26:
+        ret = D_80088D6C;
+        break;
+    }
+    return ret;
+}
 
 s32 func_80002550(void) {
     s32 i;
@@ -968,7 +1011,7 @@ s16 func_80003420(void) {
     if (temp_v0 == 0) {
         return 0;
     }
-    return (s16) (s32) (60.0f / ((f32) temp_v0 / D_80082114));
+    return (s16) (s32) (60.0f / ((f32) temp_v0 / 1e+06f));
 }
 /* Warning: struct ALParam_s is not defined (only forward-declared) */
 /* Warning: struct ALMainBus_s is not defined (only forward-declared) */
@@ -1022,9 +1065,404 @@ void func_800035F0(u8 arg0, struct S_2A70_1 *arg1) {
 /* Warning: struct ALFilter_s is not defined (only forward-declared) */
 /* Warning: struct PVoice_s is not defined (only forward-declared) */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_80003680.s")
+ALMicroTime func_80003680(void **oscState, f32 *initVal, u8 oscType, u8 oscRate, u8 oscDepth, u8 oscDelay) {
+    struct S_D_80088928 *p;
+    s32 ret;
+    s32 c;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_80003CB8.s")
+    ret = 0;
+    if (D_80088920 != NULL) {
+        p = (struct S_D_80088928 *) D_80088920;
+        D_80088920 = (s32 *) p->unk0;
+        p->unk4 = oscType;
+        *oscState = p;
+        ret = oscDelay << 14;
+        switch (oscType) {
+        case 1:
+            p->unk8 = 0;
+            p->unk6 = 0x103 - oscRate;
+            p->unkC.b.unk0 = oscDepth >> 1;
+            p->unkC.b.unk1 = 0x7F - p->unkC.b.unk0;
+            *initVal = p->unkC.b.unk1;
+            break;
+        case 6:
+        case 7:
+            p->unk8 = 0;
+            p->unk6 = 0x103 - oscRate;
+            p->unkC.b.unk0 = oscDepth >> 1;
+            p->unkC.b.unk1 = 0x7F;
+            *initVal = p->unkC.b.unk1;
+            break;
+        case 2:
+            p->unk6 = 0x100 - oscRate;
+            p->unk8 = p->unk6;
+            p->unk5 = 0;
+            p->unkC.b.unk2 = 0x7F - oscDepth;
+            p->unkC.b.unk1 = 0x7F;
+            p->unkC.b.unk0 = 0x7F;
+            *initVal = 127.0f;
+            break;
+        case 3:
+            p->unk6 = 0x100 - oscRate;
+            p->unk8 = 0;
+            p->unkC.b.unk0 = 0x7F;
+            p->unkC.b.unk1 = oscDepth;
+            *initVal = p->unkC.b.unk0;
+            break;
+        case 4:
+            p->unk6 = 0x100 - oscRate;
+            p->unk8 = 0;
+            p->unkC.b.unk0 = 0x7F - oscDepth;
+            p->unkC.b.unk1 = oscDepth;
+            *initVal = p->unkC.b.unk0;
+            break;
+        case 5:
+            p->unk8 = 0;
+            p->unk6 = (0x103 - oscRate) / 4;
+            p->unkC.b.unk0 = oscDepth >> 1;
+            p->unkC.b.unk1 = 0x7F - p->unkC.b.unk0;
+            p->unk5 = 0;
+            *initVal = p->unkC.b.unk1;
+            break;
+        case 8:
+        case 9:
+            p->unk8 = 0;
+            p->unk6 = (0x103 - oscRate) / 4;
+            p->unkC.b.unk0 = oscDepth >> 1;
+            p->unkC.b.unk1 = 0x7F;
+            p->unk5 = 0;
+            *initVal = p->unkC.b.unk1;
+            break;
+        case 0x80:
+        case 0x8A:
+            p->unkC.f = func_80004BD8(oscDepth);
+            p->unk8 = 0;
+            p->unk6 = 0x103 - oscRate;
+            *initVal = 1.0f;
+            break;
+        case 0x81:
+            p->unk6 = 0x100 - oscRate;
+            p->unk8 = p->unk6;
+            p->unk5 = 0;
+            c = func_80004BD8(oscDepth);
+            p->unkC.f = alCents2Ratio(-c);
+            p->unk10.f = alCents2Ratio(c);
+            *initVal = p->unk10.f;
+            break;
+        case 0x82:
+            p->unk6 = 0x100 - oscRate;
+            p->unk8 = p->unk6;
+            c = func_80004BD8(oscDepth);
+            p->unkC.i = c;
+            p->unk10.i = c * 2;
+            *initVal = alCents2Ratio(c);
+            break;
+        case 0x83:
+            p->unk6 = 0x100 - oscRate;
+            p->unk8 = p->unk6;
+            c = func_80004BD8(oscDepth);
+            p->unkC.i = -c;
+            p->unk10.i = c * 2;
+            *initVal = alCents2Ratio(p->unkC.i);
+            break;
+        case 0x85:
+            p->unk6 = 0x100 - oscRate;
+            p->unk8 = p->unk6;
+            p->unk5 = 0;
+            c = func_80004BD8(oscDepth);
+            p->unkC.f = alCents2Ratio(-c);
+            p->unk10.f = alCents2Ratio(c);
+            *initVal = 1.0f;
+            break;
+        case 0x86:
+            p->unk6 = 0x100 - oscRate;
+            p->unk8 = p->unk6;
+            p->unk5 = 1;
+            c = func_80004BD8(oscDepth);
+            p->unkC.f = alCents2Ratio(-c);
+            p->unk10.f = alCents2Ratio(c);
+            *initVal = 1.0f;
+            break;
+        case 0x87:
+            p->unk6 = 0x100 - oscRate;
+            p->unk8 = 0;
+            c = func_80004BD8(oscDepth);
+            p->unkC.i = c;
+            p->unk10.i = c * 2;
+            *initVal = 1.0f;
+            break;
+        case 0x88:
+            p->unk6 = 0x100 - oscRate;
+            p->unk8 = 0;
+            c = func_80004BD8(oscDepth);
+            p->unkC.i = -c;
+            p->unk10.i = c * 2;
+            *initVal = 1.0f;
+            break;
+        case 0x84:
+            p->unkC.f = func_80004BD8(oscDepth);
+            p->unk5 = 0;
+            p->unk8 = 0;
+            p->unk6 = (0x103 - oscRate) / 4;
+            *initVal = 1.0f;
+            break;
+        case 0x89:
+            p->unkC.f = func_80004BD8(oscDepth);
+            p->unk5 = 2;
+            p->unk8 = 0;
+            p->unk6 = (0x103 - oscRate) / 4;
+            *initVal = 1.0f;
+            break;
+        case 0xC9:
+            c = func_80004BD8(oscDepth);
+            p->unkC.f = c;
+            p->unk8 = 0;
+            p->unk6 = 0x103 - oscRate;
+            p->unk5 = oscDelay;
+            *initVal = alCents2Ratio(-c);
+            ret = 0x4000;
+            break;
+        default:
+            ret = 0x3FC000;
+            break;
+        }
+    }
+    return ret;
+}
+
+ALMicroTime func_80003CB8(void *oscState, f32 *updateVal) {
+    struct S_D_80088928 *p = oscState;
+    f32 t;
+    s32 ret;
+    f32 u;
+
+    ret = 0x3E80;
+    switch (p->unk4) {
+    case 1:
+        p->unk8++;
+        if (p->unk8 >= p->unk6) {
+            p->unk8 = 0;
+        }
+        t = (f32) p->unk8 / (f32) p->unk6;
+        t = __sinf(t * 6.2831853);
+        t = p->unkC.b.unk0 * t;
+        *updateVal = p->unkC.b.unk1 + t;
+        break;
+    case 6:
+        p->unk8++;
+        if (p->unk8 >= p->unk6) {
+            p->unk8 = 0;
+        }
+        t = (f32) p->unk8 / (f32) p->unk6;
+        t = __sinf(t * 3.14159265);
+        t = p->unkC.b.unk0 * t;
+        if (t < 0.0f) {
+            *updateVal = p->unkC.b.unk1 + t;
+        } else {
+            *updateVal = p->unkC.b.unk1 - t;
+        }
+        break;
+    case 7:
+        p->unk8++;
+        if (p->unk8 >= p->unk6) {
+            p->unk8 = 0;
+        }
+        t = (f32) p->unk8 / (f32) p->unk6;
+        t = __sinf(t * 3.14159265);
+        t = p->unkC.b.unk0 * t;
+        if (t < 0.0f) {
+            *updateVal = p->unkC.b.unk1 - t;
+        } else {
+            *updateVal = p->unkC.b.unk1 + t;
+        }
+        break;
+    case 2:
+        if (p->unk5 == 0) {
+            *updateVal = p->unkC.b.unk2;
+            p->unk5 = 1;
+        } else {
+            *updateVal = p->unkC.b.unk1;
+            p->unk5 = 0;
+        }
+        ret = p->unk6 * 0x3E80;
+        break;
+    case 3:
+        p->unk8++;
+        if (p->unk8 > p->unk6) {
+            p->unk8 = 0;
+        }
+        t = (f32) p->unk8 / (f32) p->unk6;
+        t = (t * 1.0f) * p->unkC.b.unk1;
+        *updateVal = p->unkC.b.unk0 - t;
+        break;
+    case 4:
+        p->unk8++;
+        if (p->unk8 > p->unk6) {
+            p->unk8 = 0;
+        }
+        t = (f32) p->unk8 / (f32) p->unk6;
+        t = (t * 1.0f) * p->unkC.b.unk1;
+        *updateVal = p->unkC.b.unk0 + t;
+        break;
+    case 5:
+        p->unk8++;
+        if (p->unk8 >= p->unk6) {
+            p->unk8 = 0;
+            p->unk5 = (p->unk5 + 1) & 3;
+        }
+        t = (f32) p->unk8 / (f32) p->unk6;
+        switch (p->unk5) {
+        case 0:
+            t = p->unkC.b.unk0 * t;
+            break;
+        case 1:
+            t = ((1.0f - t) * 1.0f) * p->unkC.b.unk0;
+            break;
+        case 2:
+            t = (-t * 1.0f) * p->unkC.b.unk0;
+            break;
+        case 3:
+            t = ((t - 1.0f) * 1.0f) * p->unkC.b.unk0;
+            break;
+        }
+        *updateVal = p->unkC.b.unk1 + t;
+        break;
+    case 8:
+        p->unk8++;
+        if (p->unk8 >= p->unk6) {
+            p->unk8 = 0;
+            p->unk5 = (p->unk5 + 1) & 1;
+        }
+        t = (f32) p->unk8 / (f32) p->unk6;
+        switch (p->unk5) {
+        case 0:
+            t = (-t * 1.0f) * p->unkC.b.unk0;
+            break;
+        case 1:
+            t = ((t - 1.0f) * 1.0f) * p->unkC.b.unk0;
+            break;
+        }
+        *updateVal = p->unkC.b.unk1 + t;
+        break;
+    case 9:
+        p->unk8++;
+        if (p->unk8 >= p->unk6) {
+            p->unk8 = 0;
+            p->unk5 = (p->unk5 + 1) & 1;
+        }
+        t = (f32) p->unk8 / (f32) p->unk6;
+        switch (p->unk5) {
+        case 0:
+            t = p->unkC.b.unk0 * t;
+            break;
+        case 1:
+            t = ((1.0f - t) * 1.0f) * p->unkC.b.unk0;
+            break;
+        }
+        *updateVal = p->unkC.b.unk1 + t;
+        break;
+    case 0x80:
+        p->unk8++;
+        if (p->unk8 >= p->unk6) {
+            p->unk8 = 0;
+        }
+        t = (f32) p->unk8 / (f32) p->unk6;
+        t = (__sinf(t * 6.2831853) * 1.0f) * p->unkC.f;
+        *updateVal = alCents2Ratio(t);
+        break;
+    case 0x8A:
+        p->unk8++;
+        if (p->unk8 >= p->unk6) {
+            p->unk8 = 0;
+        }
+        t = (f32) p->unk8 / (f32) p->unk6;
+        t = (__sinf(t * 6.2831853) * 1.0f) * (p->unkC.f * -1.0f);
+        *updateVal = alCents2Ratio(t);
+        break;
+    case 0x81:
+    case 0x85:
+    case 0x86:
+        if (p->unk5 == 0) {
+            p->unk5 = 1;
+            *updateVal = p->unkC.f;
+        } else {
+            p->unk5 = 0;
+            *updateVal = p->unk10.f;
+        }
+        ret = p->unk6 * 0x3E80;
+        break;
+    case 0x82:
+    case 0x87:
+        p->unk8++;
+        if (p->unk8 > p->unk6) {
+            p->unk8 = 0;
+        }
+        t = (f32) p->unk8 / (f32) p->unk6;
+        t = (t * 1.0f) * p->unk10.i;
+        t = p->unkC.i - t;
+        *updateVal = alCents2Ratio(t);
+        break;
+    case 0x83:
+    case 0x88:
+        p->unk8++;
+        if (p->unk8 > p->unk6) {
+            p->unk8 = 0;
+        }
+        t = (f32) p->unk8 / (f32) p->unk6;
+        t = (t * 1.0f) * p->unk10.i;
+        t = (t * 1.0f) + p->unkC.i;
+        *updateVal = alCents2Ratio(t);
+        break;
+    case 0x84:
+    case 0x89:
+        p->unk8++;
+        if (p->unk8 >= p->unk6) {
+            p->unk8 = 0;
+            p->unk5 = (p->unk5 + 1) & 3;
+        }
+        t = (f32) p->unk8 / (f32) p->unk6;
+        switch (p->unk5) {
+        case 0:
+            t = p->unkC.f * t;
+            break;
+        case 1:
+            t = (1.0f - t) * p->unkC.f;
+            break;
+        case 2:
+            t = -t * p->unkC.f;
+            break;
+        case 3:
+            t = (t - 1.0f) * p->unkC.f;
+            break;
+        }
+        *updateVal = alCents2Ratio(t);
+        break;
+    case 0xC9:
+        p->unk8++;
+        if (p->unk8 >= p->unk6) {
+            p->unk8 = 0;
+        }
+        if (p->unk5 != 0) {
+            if (p->unk8 == 0) {
+                p->unkC.f = func_80004BD8(0x61);
+                p->unk6 = 0xE;
+                *updateVal = 1.0f;
+                ret = p->unk5 << 14;
+                p->unk5 = 0;
+            } else {
+                t = (f32) p->unk8 / (f32) p->unk6;
+                t = p->unkC.f - t * p->unkC.f;
+                *updateVal = alCents2Ratio(-1.0f * t);
+            }
+        } else {
+            t = (f32) p->unk8 / (f32) p->unk6;
+            t = (__sinf(t * 6.2831853) * 1.0f) * p->unkC.f;
+            *updateVal = alCents2Ratio(t);
+        }
+        break;
+    }
+    return ret;
+}
 
 
 void func_80004BC0(s32 *arg0) {
@@ -1036,7 +1474,7 @@ f32 func_80004BD8(u8 arg0) {
     f32 base;
     f32 result;
 
-    base = D_800821E8;
+    base = 1.030993f;
     result = 1.0f;
     while (arg0) {
         if (arg0 & 1) {
@@ -1924,7 +2362,222 @@ void func_80006CD4(s16 arg0, s16 arg1, s8 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_80006DA0.s")
+void func_80006DA0(s16 arg0) {
+    struct S_D_80088D6C *g;
+    struct S_D_80088D44 *p;
+    u8 *s;
+    s16 n;
+    s16 h;
+    u8 t;
+    u8 *tbl;
+    s32 pad;
+
+    if (D_80088D68 == NULL) {
+        return;
+    }
+    g = &D_80088D6C[arg0];
+    if (g->unk8 < 0) {
+        return;
+    }
+    if (D_80088D65 != 0) {
+        if (g->unk53 != 0) {
+            g->unk53--;
+            return;
+        }
+        g->unk53 = D_80088D65;
+    }
+    p = &D_80088D44[arg0];
+    s = g->unk0;
+    while (g->unkC == 0) {
+        t = s[0];
+        g->unkC = (s[1] << 8) + s[2];
+        s += 3;
+        switch (t - 0x80) {
+        case 2:
+            break;
+        case 3:
+            n = (s[0] << 8) + s[1];
+            s += 2;
+            if (n == p->unk14) {
+                break;
+            }
+            if (g->unkA >= 0) {
+                break;
+            }
+            if (g->unk1A >= 3) {
+                break;
+            }
+            h = func_80007514(n);
+            if (h < 0) {
+                break;
+            }
+            if (h == arg0) {
+                break;
+            }
+            n = func_80008054(n);
+            g->unk14[g->unk1A] = n;
+            g->unk1A++;
+            D_80088D44[n].unk29 = 3;
+            D_80088D6C[n].unkA = arg0;
+            D_80088D44[n].unk22 = p->unk22;
+            D_80088D44[n].unk23 = p->unk23;
+            D_80088D44[n].unk25 = p->unk25;
+            D_80088D44[n].unk1A = p->unk1A;
+            D_80088D44[n].unk28 = p->unk28;
+            break;
+        case 4:
+            tbl = &g->unk1C;
+            if (*tbl == 1) {
+                *tbl = 0;
+                s += 3;
+            } else {
+                if (*tbl != 0) {
+                    (*tbl)--;
+                } else if (s[0] == 0) {
+                    s += 3;
+                    break;
+                } else {
+                    *tbl = s[0];
+                }
+                s = s + (s16) ((s[1] << 8) + s[2]) - 3;
+            }
+            break;
+        case 5:
+            s = s + (s16) ((s[0] << 8) + s[1]) - 3;
+            break;
+        case 8:
+            g->unk1D = s[0];
+            g->unk1F = s[1];
+            g->unk1E = s[2];
+            s += 3;
+            break;
+        case 9:
+            n = (s[0] << 8) + s[1];
+            s += 2;
+            g->unk2C = n / 100.0f;
+            break;
+        case 0x10:
+            g->unk10 = *s++;
+            break;
+        case 0x11:
+            g->unk10 += (s8) *s++;
+            break;
+        case 0x18:
+            g->unk12 = *s++;
+            break;
+        case 0x19:
+            g->unk12 += (s8) *s++;
+            break;
+        case 0x1A:
+            t = *s++;
+            if (t & 1) {
+                g->unk4 |= 8;
+            } else {
+                g->unk4 |= 0x10;
+            }
+            g->unk50 = (s[0] << 8) + s[1];
+            s += 2;
+            g->unk4E = g->unk50 * g->unk12 / 127;
+            break;
+        case 0x20:
+            g->unkE = (s[0] << 8) + s[1];
+            s += 2;
+            break;
+        case 0x21:
+            g->unkE += (s16) ((s[0] << 8) + s[1]);
+            s += 2;
+            break;
+        case 0x22:
+            t = *s++;
+            if (t != 0) {
+                g->unk26 = 0;
+                g->unk28 = -200.0f;
+                g->unk22 = 0x105 - g->unk1F;
+                g->unk24 = func_80004BD8(g->unk1E);
+                g->unk20 = 0;
+                g->unk4 |= 2;
+            } else {
+                g->unk4 &= ~2;
+            }
+            break;
+        case 0x23:
+            g->unk30 = s[0];
+            g->unk32 = (s[1] << 8) + s[2];
+            g->unk36 = (s[3] << 8) + s[4];
+            g->unk34 = 0;
+            s += 5;
+            break;
+        case 0x24:
+            g->unk3C = g->unk38 = D_80088D68->unk4 + ((u16 *) D_80088D68->unk4)[s[0]];
+            g->unk44 = (s[1] << 8) + s[2];
+            g->unk46 = (s[3] << 8) + s[4];
+            g->unk4C = 0;
+            g->unk4A = 0;
+            g->unk4 |= 0x20;
+            s += 5;
+            break;
+        case 0x25:
+            n = (s[0] << 8) + s[1];
+            s += 2;
+            g->unk40 = n / 100.0f;
+            break;
+        case 0x26:
+            g->unk4 &= ~0x20;
+            break;
+        case 0x28:
+            p->unk28 = *s++;
+            p->unk8 |= 8;
+            break;
+        case 0:
+            g->unk4 |= 0x100;
+        case 1:
+            g->unk4 |= 0x200;
+            g->unk8 = -1;
+            g->unkC = 1;
+            break;
+        default:
+            g->unk4 |= 0x300;
+            g->unk8 = -1;
+            g->unkC = 1;
+            break;
+        }
+    }
+    g->unkC--;
+    g->unk0 = s;
+    func_800075B0(p, g);
+    func_80007B34(p, g);
+    func_80007C68(p, g);
+    if (g->unk4 & 0x100) {
+        while (g->unk1A > 0) {
+            g->unk1A--;
+            n = g->unk14[g->unk1A];
+            if (D_80088D6C[n].unkA != arg0) {
+                continue;
+            }
+            p = &D_80088D44[n];
+            if (p->unkC != 1) {
+                continue;
+            }
+            if (p->unk8 & 0x1000) {
+                p->unk8 &= ~0x1000;
+                p->unkC = p->unk10;
+            } else if (p->unk16 >= 0) {
+                alSndpSetSound(D_80088D3C, p->unk16);
+                alSndpStop(D_80088D3C);
+                p->unk8 |= 0x2000;
+            }
+            p->unk29 = 0;
+            func_80007574(n);
+        }
+        p = &D_80088D44[arg0];
+        if (p->unk16 >= 0) {
+            alSndpSetSound(D_80088D3C, p->unk16);
+            alSndpStop(D_80088D3C);
+            p->unk8 |= 0x2000;
+        }
+        p->unk29 = 0;
+    }
+}
 
 s16 func_80007514(s16 arg0) {
     struct S_2A70_2 params;
@@ -1946,7 +2599,129 @@ void func_80007574(s16 arg0) {
     g->unk4 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_800075B0.s")
+void func_800075B0(struct S_D_80088D44 *arg0, struct S_D_80088D6C *arg1) {
+    f32 f;
+    f32 t;
+    f32 half;
+    s16 n;
+    s32 d;
+
+    f = 0.0f;
+    if (arg1->unk4 & 2) {
+        switch (arg1->unk1D) {
+        case 1:
+            arg1->unk20 += 2;
+            if (arg1->unk20 >= arg1->unk22) {
+                arg1->unk20 = 0;
+            } else {
+                t = (f32) arg1->unk20 / arg1->unk22;
+                f = __sinf(t * 6.2831853) * arg1->unk24 * arg1->unk2C;
+            }
+            break;
+        case 2:
+            d = arg1->unk22 / 4;
+            if (arg1->unk20 >= d) {
+                arg1->unk26++;
+                if (arg1->unk26 >= 4) {
+                    arg1->unk26 = 0;
+                }
+                arg1->unk20 = 0;
+                d = arg1->unk22 / 4;
+            }
+            t = (f32) arg1->unk20 / d;
+            n = arg1->unk26;
+            switch (n) {
+            case 1:
+                t = 1.0f - t;
+                break;
+            case 3:
+                t = 1.0f - t;
+            case 2:
+                t *= -1.0f;
+                break;
+            }
+            f = arg1->unk24 * t * arg1->unk2C;
+            arg1->unk20 += 2;
+            break;
+        case 3:
+            if (arg1->unk20 >= arg1->unk22) {
+                arg1->unk20 = 0;
+            }
+            half = arg1->unk22 * 0.5f;
+            t = arg1->unk20 - half;
+            f = arg1->unk24 * (t / half) * arg1->unk2C;
+            arg1->unk20 += 2;
+            break;
+        case 4:
+            if (arg1->unk20 >= arg1->unk22) {
+                arg1->unk20 = 0;
+                arg1->unk26 = ~arg1->unk26;
+            }
+            if (arg1->unk26 == 0) {
+                f = arg1->unk24 * arg1->unk2C;
+            } else {
+                f = arg1->unk24 * -arg1->unk2C;
+            }
+            arg1->unk20 += 2;
+            break;
+        case 5:
+            if (arg1->unk20 >= arg1->unk22 / 2 || arg1->unk28 == -200.0f) {
+                arg1->unk20 = 0;
+                arg1->unk28 = (f32) (100 - guRandom() % 200) / 100.0f;
+            }
+            f = arg1->unk24 * arg1->unk28 * arg1->unk2C;
+            arg1->unk20 += 2;
+            break;
+        }
+    }
+    if (arg1->unk30 == 1) {
+        arg1->unk34++;
+        if (arg1->unk34 >= arg1->unk36) {
+            arg1->unk30 = 0;
+            arg1->unkE += arg1->unk32;
+            f = 0.1f;
+        } else {
+            t = (f32) arg1->unk34 / arg1->unk36;
+            f = arg1->unk32 * t + f;
+        }
+    }
+    if (arg1->unk4 & 0x20) {
+        if (arg1->unk44 != 0) {
+            arg1->unk44--;
+        } else {
+            if (arg1->unk4C == 0) {
+                arg1->unk4C = (s8) arg1->unk38[0];
+                if (arg1->unk4C == 0) {
+                    arg1->unk38 = arg1->unk3C;
+                    arg1->unk4C = (s8) arg1->unk38[0];
+                }
+                arg1->unk48 = (arg1->unk38[1] << 8) + arg1->unk38[2];
+                arg1->unk48 = arg1->unk48 * arg1->unk40;
+                arg1->unk38 += 3;
+            }
+            if (arg1->unk4C == -0x80) {
+                f += arg1->unk46 + arg1->unk4A;
+            } else if (arg1->unk4C > 0) {
+                arg1->unk4C--;
+                arg1->unk4A = arg1->unk48;
+                f += arg1->unk46 + arg1->unk48;
+            } else {
+                arg1->unk4C++;
+                arg1->unk4A += arg1->unk48;
+                f += arg1->unk46 + arg1->unk4A;
+            }
+        }
+    }
+    f += arg1->unkE;
+    if (f > 1200.0f) {
+        f = 1200.0f;
+    }
+    d = f;
+    if (arg0->unk18 != (s16) d) {
+        arg0->unk18 = d;
+        arg0->unk8 |= 1;
+    }
+}
 
 void func_80007B34(struct S_D_80088D44 *arg0, struct S_D_80088D6C *arg1) {
     s16 v;
