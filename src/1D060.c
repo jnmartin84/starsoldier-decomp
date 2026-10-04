@@ -55,20 +55,20 @@ struct S_D_8009E4C8 {
     /* 0x008 */ u8 unk8;
     /* 0x009 */ u8 unk9[0x800];
 };
-s32 func_80053904(s32 *, s32 *);
+s32 File_LoadCompressed(s32 *, s32 *);
 extern s32 D_8A6E0;
 extern s32 D_9F130;
 extern s8 D_8009E4D1;
 extern struct S_D_8009F670 D_8009F670;
-void func_8001C4C4(f32 arg0);
+void func_8001C4C4(f32 scale);
 extern u8 D_80100008[];
 extern u8 D_80100B10[];
 extern u8 D_88BD0[];
-extern u32 D_800AA118;
-extern OSIoMesg D_800AA0C8;
-extern OSMesgQueue D_800AA0B0;
+extern u32 gLoadSize;
+extern OSIoMesg gDmaIoMesg;
+extern OSMesgQueue gDmaQueue;
 void *memcpy(void *, const void *, s32);
-void func_8001D174(struct S_1D060_0 *arg0);
+void func_8001D174(struct S_1D060_0 *box);
 void func_8001DE2C(void);
 void func_8001DE5C(void);
 void func_8001E354(void);
@@ -92,17 +92,17 @@ s32 D_8009E4C0;
 struct S_D_8009E4C8 D_8009E4C8;
 
 void func_8001C460(void) {
-    D_800AA118 = (u32)&D_8A6E0 - (u32)D_88BD0;
-    func_800534D4(D_88BD0, (void *)0x80100000, D_800AA118, 0, &D_800AA0C8, &D_800AA0B0, 1);
+    gLoadSize = (u32)&D_8A6E0 - (u32)D_88BD0;
+    File_DmaRead(D_88BD0, (void *)0x80100000, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
 }
 
-void func_8001C4C4(f32 arg0) {
-    D_8009E4B0.unk0 = arg0;
-    D_8009E4B0.unk4 = 7.0f * arg0;
-    D_8009E4B0.unk6 = 8.0f * arg0;
-    D_8009E4B0.unk8 = 12 * arg0;
-    D_8009E4B0.unkA = 16.0f * arg0;
-    D_8009E4B0.unkC = 12.0f * arg0;
+void func_8001C4C4(f32 scale) {
+    D_8009E4B0.unk0 = scale;
+    D_8009E4B0.unk4 = 7.0f * scale;
+    D_8009E4B0.unk6 = 8.0f * scale;
+    D_8009E4B0.unk8 = 12 * scale;
+    D_8009E4B0.unkA = 16.0f * scale;
+    D_8009E4B0.unkC = 12.0f * scale;
     D_8009E4B0.unkE = D_8009E4B0.unkC / 2;
 }
 
@@ -120,25 +120,25 @@ void func_8001C564(void) {
 
 void func_8001C72C(s16 x, s16 y, char *str) {
     s16 xstart = x;
-    s16 cy = y;
-    s16 idx;
+    s16 lineY = y;
+    s16 glyph;
 
     while (*str != '\0') {
         if (*str == '\n') {
             x = xstart;
-            cy += D_8009E4B0.unk6;
-            y = cy;
+            lineY += D_8009E4B0.unk6;
+            y = lineY;
             str++;
         } else {
-            idx = *str++ - ' ';
-            if (idx >= 0x41 && idx < 0x5B) {
+            glyph = *str++ - ' ';
+            if (glyph >= 0x41 && glyph < 0x5B) {
                 y++;
             }
             gSPTextureRectangle(D_8009F670.unk4->unk8++, x << 2, y << 2, (x + D_8009E4B0.unk4 - 1) << 2,
-                                (y + D_8009E4B0.unk6 - 1) << 2, G_TX_RENDERTILE, ((idx % 9) * 7) << 5,
-                                ((idx / 9) * 8) << 5, 1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
+                                (y + D_8009E4B0.unk6 - 1) << 2, G_TX_RENDERTILE, ((glyph % 9) * 7) << 5,
+                                ((glyph / 9) * 8) << 5, 1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
             x += D_8009E4B0.unk4;
-            y = cy;
+            y = lineY;
         }
     }
 }
@@ -157,24 +157,24 @@ void func_8001CA24(void) {
 
 void func_8001CBEC(s16 x, s16 y, char *str, u8 half) {
     s16 xstart;
-    s16 cy;
-    s32 t;
-    s16 idx;
+    s16 lineY;
+    s32 trim;
+    s16 glyph;
 
     if (D_8009E4B0.unk0 < 1.0f) {
-        t = 0;
+        trim = 0;
     } else {
-        t = 1;
+        trim = 1;
     }
     xstart = x;
-    cy = y;
+    lineY = y;
     while (*str != 0) {
-        idx = *str++;
-        switch (idx) {
+        glyph = *str++;
+        switch (glyph) {
         case '\n':
             x = xstart;
-            cy += D_8009E4B0.unkA;
-            y = cy;
+            lineY += D_8009E4B0.unkA;
+            y = lineY;
             break;
         case '\t':
             if (half) {
@@ -187,28 +187,28 @@ void func_8001CBEC(s16 x, s16 y, char *str, u8 half) {
             x += D_8009E4B0.unk8;
             break;
         case '-':
-            idx = 0x24;
+            glyph = 0x24;
             goto draw;
         case '.':
-            idx = 0x25;
+            glyph = 0x25;
             goto draw;
         case ',':
-            idx = 0x26;
+            glyph = 0x26;
             goto draw;
         case '>':
-            idx = 0x27;
+            glyph = 0x27;
             goto draw;
         default:
-            if ((idx >= '0' && idx <= '9') || (idx >= 'A' && idx <= 'Z')) {
-                if (idx >= 'A') {
-                    idx = idx - 0x37;
+            if ((glyph >= '0' && glyph <= '9') || (glyph >= 'A' && glyph <= 'Z')) {
+                if (glyph >= 'A') {
+                    glyph = glyph - 0x37;
                 } else {
-                    idx = idx - 0x30;
+                    glyph = glyph - 0x30;
                 }
             draw:
                 gSPTextureRectangle(D_8009F670.unk4->unk8++, x << 2, y << 2, (x + D_8009E4B0.unk8 - 1) << 2,
-                                    (y + D_8009E4B0.unkA - t) << 2, G_TX_RENDERTILE, ((idx % 5) * 12) << 5,
-                                    ((idx / 5) * 16) << 5, 1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
+                                    (y + D_8009E4B0.unkA - trim) << 2, G_TX_RENDERTILE, ((glyph % 5) * 12) << 5,
+                                    ((glyph / 5) * 16) << 5, 1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
                 x += D_8009E4B0.unk8;
             }
             break;
@@ -216,38 +216,38 @@ void func_8001CBEC(s16 x, s16 y, char *str, u8 half) {
     }
 }
 
-void func_8001CFE0(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void func_8001CFE0(s16 red, s16 green, s16 blue, s16 alpha) {
     s16 r;
     s16 g;
     s16 b;
     s16 a;
 
-    if (arg0 >= 0) {
-        r = arg0;
+    if (red >= 0) {
+        r = red;
     } else {
         r = (D_8009F670.unk4->unkE358 << 4) & 0x1FF;
         if (r >= 0x100) {
             r = 0x1FF - r;
         }
     }
-    if (arg1 >= 0) {
-        g = arg1;
+    if (green >= 0) {
+        g = green;
     } else {
         g = (D_8009F670.unk4->unkE358 << 4) & 0x1FF;
         if (g >= 0x100) {
             g = 0x1FF - g;
         }
     }
-    if (arg2 >= 0) {
-        b = arg2;
+    if (blue >= 0) {
+        b = blue;
     } else {
         b = (D_8009F670.unk4->unkE358 << 4) & 0x1FF;
         if (b >= 0x100) {
             b = 0x1FF - b;
         }
     }
-    if (arg3 >= 0) {
-        a = arg3;
+    if (alpha >= 0) {
+        a = alpha;
     } else {
         a = (D_8009F670.unk4->unkE358 << 4) & 0x1FF;
         if (a >= 0x100) {
@@ -258,153 +258,153 @@ void func_8001CFE0(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 }
 
 
-void func_8001D174(struct S_1D060_0 *arg0) {
-    arg0->unkC = 0;
-    arg0->unkE = 0;
+void func_8001D174(struct S_1D060_0 *box) {
+    box->unkC = 0;
+    box->unkE = 0;
 }
 
-void func_8001D180(struct S_1D060_0 *t) {
-    f32 a;
-    u8 *p;
+void func_8001D180(struct S_1D060_0 *box) {
+    f32 alpha;
+    u8 *str;
     s16 x;
     s16 y;
     s16 rem;
-    u8 c;
+    u8 ch;
 
     func_8001C564();
-    func_8001C4C4(t->unk4);
-    func_8001CFE0(t->unk12, t->unk14, t->unk16, t->unk18);
-    if (t->unkC < 30000) {
-        t->unkC += t->unkF;
+    func_8001C4C4(box->unk4);
+    func_8001CFE0(box->unk12, box->unk14, box->unk16, box->unk18);
+    if (box->unkC < 30000) {
+        box->unkC += box->unkF;
     }
-    p = t->unk0;
-    x = t->unk8;
-    y = t->unkA;
-    rem = t->unkC;
+    str = box->unk0;
+    x = box->unk8;
+    y = box->unkA;
+    rem = box->unkC;
     while (rem > 0) {
-        if (*p == 0) {
-            t->unkE = 1;
+        if (*str == 0) {
+            box->unkE = 1;
             return;
         }
-        c = *p;
-        p++;
-        switch (c) {
+        ch = *str;
+        str++;
+        switch (ch) {
         case 10:
-            x = t->unk8;
+            x = box->unk8;
             y += D_8009E4B0.unk6;
             continue;
         case '\\':
-            x = (D_8009F670.unk178 >> 1) - ((func_8001EFB0(p) * D_8009E4B0.unk4) >> 1);
+            x = (D_8009F670.unk178 >> 1) - ((func_8001EFB0(str) * D_8009E4B0.unk4) >> 1);
             continue;
         case 9:
             x += D_8009E4B0.unk4;
             continue;
         default:
-            c -= 0x20;
+            ch -= 0x20;
             break;
         }
         gSPTextureRectangle(D_8009F670.unk4->unk8++, x << 2, y << 2,
                             (x + (rem >= D_8009E4B0.unk4 ? D_8009E4B0.unk4 : rem) - 1) << 2,
-                            (y + D_8009E4B0.unk6 - 1) << 2, G_TX_RENDERTILE, ((c % 9) * 7) << 5,
-                            ((c / 9) * 8) << 5, 1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
-        if (rem < t->unk10) {
-            a = 1.0f - (f32)rem / t->unk10;
-            a *= 255.0f;
+                            (y + D_8009E4B0.unk6 - 1) << 2, G_TX_RENDERTILE, ((ch % 9) * 7) << 5,
+                            ((ch / 9) * 8) << 5, 1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
+        if (rem < box->unk10) {
+            alpha = 1.0f - (f32)rem / box->unk10;
+            alpha *= 255.0f;
             gDPSetCombineMode(D_8009F670.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-            func_800207A8(t->unk1A, t->unk1B, t->unk1C, a);
+            func_800207A8(box->unk1A, box->unk1B, box->unk1C, alpha);
             gDPFillRectangle(D_8009F670.unk4->unk8++, x, y,
                              x + (rem >= D_8009E4B0.unk4 ? D_8009E4B0.unk4 : rem), y + D_8009E4B0.unk6 - 1);
             gDPSetCombine(D_8009F670.unk4->unk8++, 0x119623, 0xFF2FFFFF);
-            func_8001CFE0(t->unk12, t->unk14, t->unk16, t->unk18);
+            func_8001CFE0(box->unk12, box->unk14, box->unk16, box->unk18);
         }
         x += D_8009E4B0.unk4;
         rem -= D_8009E4B0.unk4;
     }
 }
 
-void func_8001D67C(struct S_1D060_0 *t) {
-    f32 a;
-    u8 *p;
+void func_8001D67C(struct S_1D060_0 *box) {
+    f32 alpha;
+    u8 *str;
     s16 x;
     s16 y;
     s16 rem;
-    s16 sub;
-    u8 c;
+    s16 trim;
+    u8 ch;
 
     func_8001CA24();
-    func_8001C4C4(t->unk4);
-    func_8001CFE0(t->unk12, t->unk14, t->unk16, t->unk18);
+    func_8001C4C4(box->unk4);
+    func_8001CFE0(box->unk12, box->unk14, box->unk16, box->unk18);
     if (D_8009E4B0.unk0 < 1.0f) {
-        sub = 0;
+        trim = 0;
     } else {
-        sub = 1;
+        trim = 1;
     }
-    if (t->unkC < 30000) {
-        t->unkC += t->unkF;
+    if (box->unkC < 30000) {
+        box->unkC += box->unkF;
     }
-    p = t->unk0;
-    x = t->unk8;
-    y = t->unkA;
-    rem = t->unkC;
+    str = box->unk0;
+    x = box->unk8;
+    y = box->unkA;
+    rem = box->unkC;
     while (rem > 0) {
-        if (*p == 0) {
-            t->unkE = 1;
+        if (*str == 0) {
+            box->unkE = 1;
             return;
         }
-        c = *p;
-        p++;
-        switch (c) {
+        ch = *str;
+        str++;
+        switch (ch) {
         case 10:
-            x = t->unk8;
+            x = box->unk8;
             y += D_8009E4B0.unkA;
             continue;
         case '\\':
-            x = (D_8009F670.unk178 >> 1) - ((func_8001EFB0(p) * D_8009E4B0.unk8) >> 1);
+            x = (D_8009F670.unk178 >> 1) - ((func_8001EFB0(str) * D_8009E4B0.unk8) >> 1);
             continue;
         case 9:
             x += D_8009E4B0.unk8;
             continue;
         case '-':
-            c = 0x24;
+            ch = 0x24;
             break;
         case '.':
-            c = 0x25;
+            ch = 0x25;
             break;
         case ',':
-            c = 0x26;
+            ch = 0x26;
             break;
         case '>':
-            c = 0x27;
+            ch = 0x27;
             break;
         case ' ':
-            c = 0x28;
+            ch = 0x28;
             break;
         default:
-            if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z')) {
-                if (c >= 'A') {
-                    c = c - 0x37;
+            if ((ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'Z')) {
+                if (ch >= 'A') {
+                    ch = ch - 0x37;
                 } else {
-                    c = c - 0x30;
+                    ch = ch - 0x30;
                 }
                 break;
             }
             continue;
         }
-        if (c != 0x28) {
+        if (ch != 0x28) {
             gSPTextureRectangle(D_8009F670.unk4->unk8++, x << 2, y << 2,
                                 (x + (rem >= D_8009E4B0.unk8 ? D_8009E4B0.unk8 : rem) - 1) << 2,
-                                (y + D_8009E4B0.unkA - sub) << 2, G_TX_RENDERTILE, ((c % 5) * 12) << 5,
-                                ((c / 5) * 16) << 5, 1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
+                                (y + D_8009E4B0.unkA - trim) << 2, G_TX_RENDERTILE, ((ch % 5) * 12) << 5,
+                                ((ch / 5) * 16) << 5, 1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
         }
-        if (rem < t->unk10) {
-            a = 1.0f - (f32)rem / t->unk10;
-            a *= 255.0f;
+        if (rem < box->unk10) {
+            alpha = 1.0f - (f32)rem / box->unk10;
+            alpha *= 255.0f;
             gDPSetCombineMode(D_8009F670.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-            func_800207A8(t->unk1A, t->unk1B, t->unk1C, a);
+            func_800207A8(box->unk1A, box->unk1B, box->unk1C, alpha);
             gDPFillRectangle(D_8009F670.unk4->unk8++, x, y,
-                             x + (rem >= D_8009E4B0.unk8 ? D_8009E4B0.unk8 : rem), y + D_8009E4B0.unkA - sub);
+                             x + (rem >= D_8009E4B0.unk8 ? D_8009E4B0.unk8 : rem), y + D_8009E4B0.unkA - trim);
             gDPSetCombine(D_8009F670.unk4->unk8++, 0x119623, 0xFF2FFFFF);
-            func_8001CFE0(t->unk12, t->unk14, t->unk16, t->unk18);
+            func_8001CFE0(box->unk12, box->unk14, box->unk16, box->unk18);
         }
         x += D_8009E4B0.unk8;
         rem -= D_8009E4B0.unk8;
@@ -471,12 +471,12 @@ u16 func_8001DC60(u16 code) {
 
 
 void func_8001DE2C(void) {
-    D_8009E4C0 = func_80053904(&D_8A6E0, &D_9F130);
+    D_8009E4C0 = File_LoadCompressed(&D_8A6E0, &D_9F130);
 }
 
 
 void func_8001DE5C(void) {
-    func_800536D8(D_8009E4C0);
+    File_Release(D_8009E4C0);
 }
 
 void func_8001DE80(void) {
@@ -490,11 +490,11 @@ void func_8001DE80(void) {
 }
 
 void func_8001DF74(s16 x, s16 y, u8 *str) {
-    s16 xs;
+    s16 xStart;
     u16 code;
-    s32 n;
+    s32 glyph;
 
-    xs = x;
+    xStart = x;
     while (*str != 0) {
         if (*str >= 0x81) {
             code = ((*str << 8) & 0xFF00) | (str[1] & 0xFF);
@@ -503,16 +503,16 @@ void func_8001DF74(s16 x, s16 y, u8 *str) {
                 x += D_8009E4B0.unkC;
                 continue;
             }
-            n = func_8001DC60(code);
-            gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, (s16)(n / 16) * 0x480 + 0x1000008, G_IM_FMT_IA, 192, 12,
+            glyph = func_8001DC60(code);
+            gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, (s16)(glyph / 16) * 0x480 + 0x1000008, G_IM_FMT_IA, 192, 12,
                                    0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             gSPTextureRectangle(D_8009F670.unk4->unk8++, x << 2, y << 2, (x + D_8009E4B0.unkC - 1) << 2,
-                                (y + D_8009E4B0.unkC) << 2, G_TX_RENDERTILE, (s16)((n % 16) * 12) << 5, 0,
+                                (y + D_8009E4B0.unkC) << 2, G_TX_RENDERTILE, (s16)((glyph % 16) * 12) << 5, 0,
                                 1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
             x += D_8009E4B0.unkC;
         } else {
             if (*str == '\n') {
-                x = xs;
+                x = xStart;
                 y += D_8009E4B0.unkC;
             }
             if (*str == ' ') {
@@ -526,16 +526,16 @@ void func_8001DF74(s16 x, s16 y, u8 *str) {
 
 
 void func_8001E354(void) {
-    s16 var_v1;
-    s8 *var_v0;
+    s16 i;
+    s8 *p;
 
-    var_v0 = &D_8009E4D1;
-    var_v1 = 0;
+    p = &D_8009E4D1;
+    i = 0;
     do {
-        var_v1 += 1;
-        *var_v0 = 0;
-        var_v0 += 1;
-    } while (var_v1 < 0x800);
+        i += 1;
+        *p = 0;
+        p += 1;
+    } while (i < 0x800);
     D_8009E4C8.unk0 = 0;
     D_8009E4C8.unk2 = 0x14;
     D_8009E4C8.unk4 = 0;
@@ -553,18 +553,18 @@ void func_8001E3C4(void) {
     func_8001DE5C();
 }
 
-void func_8001E3E4(u8 **arg0, s16 *arg1) {
-    if (*arg1 < 0) {
-        *arg1 += 0x800;
-        *arg0 = &D_8009E4C8.unk9[*arg1];
+void func_8001E3E4(u8 **ptr, s16 *pos) {
+    if (*pos < 0) {
+        *pos += 0x800;
+        *ptr = &D_8009E4C8.unk9[*pos];
     }
-    if (*arg1 >= 0x800) {
-        *arg1 -= 0x800;
-        *arg0 = &D_8009E4C8.unk9[*arg1];
+    if (*pos >= 0x800) {
+        *pos -= 0x800;
+        *ptr = &D_8009E4C8.unk9[*pos];
     }
 }
 
-void func_8001E440(u8 *str, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
+void func_8001E440(u8 *str, u8 speed, u8 r, u8 g, u8 b) {
     s16 i;
     s16 pos;
     u8 *p;
@@ -584,19 +584,19 @@ void func_8001E440(u8 *str, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     p++;
     D_8009E4C8.unk2++;
     func_8001E3E4(&p, &D_8009E4C8.unk2);
-    *p = arg1;
+    *p = speed;
     p++;
     D_8009E4C8.unk2++;
     func_8001E3E4(&p, &D_8009E4C8.unk2);
-    *p = arg2;
+    *p = r;
     p++;
     D_8009E4C8.unk2++;
     func_8001E3E4(&p, &D_8009E4C8.unk2);
-    *p = arg3;
+    *p = g;
     p++;
     D_8009E4C8.unk2++;
     func_8001E3E4(&p, &D_8009E4C8.unk2);
-    *p = arg4;
+    *p = b;
     p++;
     D_8009E4C8.unk2++;
     func_8001E3E4(&p, &D_8009E4C8.unk2);
@@ -607,8 +607,8 @@ void func_8001E440(u8 *str, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
         D_8009E4C8.unk2++;
         func_8001E3E4(&p, &D_8009E4C8.unk2);
     }
-    if (D_8009E4C8.unk5 < arg1) {
-        D_8009E4C8.unk5 = arg1;
+    if (D_8009E4C8.unk5 < speed) {
+        D_8009E4C8.unk5 = speed;
     }
 }
 
@@ -698,7 +698,7 @@ void func_8001E92C(s16 x, s16 y) {
     u16 code;
     s16 row;
     u8 *p;
-    u8 col[3];
+    u8 color[3];
 
     if (D_8009E4C8.unk9[D_8009E4C8.unk0] == 0) {
         return;
@@ -707,9 +707,9 @@ void func_8001E92C(s16 x, s16 y) {
     cx = x - D_8009E4C8.unk4;
     p = &D_8009E4C8.unk9[D_8009E4C8.unk0];
     pos = D_8009E4C8.unk0;
-    col[0] = D_8009E4C8.unk6;
-    col[1] = D_8009E4C8.unk7;
-    col[2] = D_8009E4C8.unk8;
+    color[0] = D_8009E4C8.unk6;
+    color[1] = D_8009E4C8.unk7;
+    color[2] = D_8009E4C8.unk8;
     for (i = 0; i < 21; i++) {
         if (*p == 0) {
             return;
@@ -719,15 +719,15 @@ void func_8001E92C(s16 x, s16 y) {
             p += 2;
             pos += 2;
             func_8001E3E4(&p, &pos);
-            col[0] = *p;
+            color[0] = *p;
             p++;
             pos++;
             func_8001E3E4(&p, &pos);
-            col[1] = *p;
+            color[1] = *p;
             p++;
             pos++;
             func_8001E3E4(&p, &pos);
-            col[2] = *p;
+            color[2] = *p;
             p++;
             pos++;
             func_8001E3E4(&p, &pos);
@@ -768,7 +768,7 @@ void func_8001E92C(s16 x, s16 y) {
                 if (x + D_8009E4B0.unkC * 19 < cx) {
                     w = x + D_8009E4B0.unkC * 20 - cx;
                 }
-                func_800207A8(col[0], col[1], col[2], 0xFF);
+                func_800207A8(color[0], color[1], color[2], 0xFF);
                 gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, row * 0x480 + 0x1000008, G_IM_FMT_IA, 192, 12, 0,
                                        G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                 gSPTextureRectangle(D_8009F670.unk4->unk8++, x0 << 2, y << 2, (cx + w) << 2,
@@ -781,35 +781,35 @@ void func_8001E92C(s16 x, s16 y) {
     }
 }
 
-s32 func_8001EF3C(char *arg0) {
+s32 func_8001EF3C(char *str) {
     s16 max = 0;
-    s16 n = 0;
+    s16 count = 0;
 
-    while (*arg0 != '\0') {
-        if (*arg0 == '\n') {
-            if (max < n) {
-                max = n;
+    while (*str != '\0') {
+        if (*str == '\n') {
+            if (max < count) {
+                max = count;
             }
-            n = 0;
+            count = 0;
         } else {
-            n++;
+            count++;
         }
-        arg0++;
+        str++;
     }
-    if (max < n) {
-        max = n;
+    if (max < count) {
+        max = count;
     }
     return max;
 }
 
-s16 func_8001EFB0(u8 *arg0) {
+s16 func_8001EFB0(u8 *str) {
     s16 n = 0;
 
-    while (*arg0 != '\0' && *arg0 != '\n') {
-        if (*arg0 != '\\') {
+    while (*str != '\0' && *str != '\n') {
+        if (*str != '\\') {
             n++;
         }
-        arg0++;
+        str++;
     }
     return n;
 }
@@ -821,21 +821,21 @@ s16 func_8001EFB0(u8 *arg0) {
  * assembler forwards e's register into the loads, which keeps the entry pointer off $v0. And the
  * buffer is declared 0x7C bytes, 4 short of the copy: only that leaves the frame room for the five
  * locals and common-subexpression homes (the bytes past the terminator are undefined anyway). */
-void func_8001F000(char *arg0) {
+void func_8001F000(char *str) {
     u8 *e;
     u8 *q;
     u8 buf[0x7C];
     u8 *d;
 
     d = buf;
-    while (*arg0 != '\0') {
-        switch (*arg0) {
+    while (*str != '\0') {
+        switch (*str) {
         case '\n':
-            *d++ = *arg0++;
+            *d++ = *str++;
             break;
         default:
-            e = &D_80075010[(u16)(((u32)*arg0 - ' ') << 1)];
-            arg0++;
+            e = &D_80075010[(u16)(((u32)*str - ' ') << 1)];
+            str++;
             q = e++;
             d[0] = q[0];
             d[1] = q[1];

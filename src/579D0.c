@@ -1,19 +1,19 @@
 #include "common.h"
 
-void func_80056DD0(Mtx *m, u16 *perspNorm, void *p) {
+void Math_Perspective(Mtx *m, u16 *perspNorm, void *params) {
     f32 mf[4][4];
 
-    func_800571D0(mf, perspNorm, p);
-    func_80056670(mf, m);
+    Math_PerspectiveF(mf, perspNorm, params);
+    Math_MtxFToMtx(mf, m);
 }
 
-void func_80056E00(f32 mf[4][4], Vec3 *p) {
+void Math_LookAtF(f32 mf[4][4], Vec3 *p) {
     Vec3 axes[3];
 
-    func_80057380(mf, p, axes);
+    Math_LookAtAxesF(mf, p, axes);
 }
 
-void func_80056E20(f32 mf[4][4], Mtx *m) {
+void Math_MtxToMtxF(f32 mf[4][4], Mtx *m) {
     s32 i, j;
     u16 *hi = (u16 *) m;
     u16 *lo = (u16 *) m + 16;

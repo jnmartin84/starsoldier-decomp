@@ -1,7 +1,7 @@
 #include "common.h"
 #include "libultra/audio/synthInternals.h"
 
-extern u8 D_800888E8;
+extern u8 gAudioMono;
 
 void alSynStartVoiceParams(ALSynth *s, ALVoice *v, ALWaveTable *w, f32 pitch, s16 vol, ALPan pan, u8 fxmix,
                            ALMicroTime t) {
@@ -20,7 +20,7 @@ void alSynStartVoiceParams(ALSynth *s, ALVoice *v, ALWaveTable *w, f32 pitch, s1
         update->next = 0;
         update->type = AL_FILTER_START_VOICE_ALT;
         update->unity = v->unityPitch;
-        if (D_800888E8 & 1) {
+        if (gAudioMono & 1) {
             update->pan = 0x40;
         } else {
             update->pan = pan;

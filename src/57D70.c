@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* The perspective parameters func_800571D0 reads. */
+/* The perspective parameters Math_PerspectiveF reads. */
 struct S_57D70_0 {
     /* 0x00 */ f32 fovy;
     /* 0x04 */ f32 aspect;
@@ -9,23 +9,23 @@ struct S_57D70_0 {
     /* 0x10 */ f32 scale;
 };
 
-extern s32 D_800C17C0;
+extern s32 gMathCosSign;
 
-void func_80057170(f32 angle, f32 *s, f32 *c) {
+void Math_SinCosDeg(f32 angle, f32 *s, f32 *c) {
     f32 t;
 
-    t = func_80057540(angle);
+    t = Math_SinDeg(angle);
     *s = t;
-    *c = func_80056250(1.0f - t * t) * D_800C17C0;
+    *c = Math_Sqrtf(1.0f - t * t) * gMathCosSign;
 }
 
-void func_800571D0(f32 mf[4][4], u16 *perspNorm, struct S_57D70_0 *p) {
+void Math_PerspectiveF(f32 mf[4][4], u16 *perspNorm, struct S_57D70_0 *p) {
     f32 cot;
     f32 sum;
     f32 f;
     f32 s, c;
 
-    func_80057170(p->fovy * 0.5f, &s, &c);
+    Math_SinCosDeg(p->fovy * 0.5f, &s, &c);
     cot = c / s * p->scale;
     f = p->scale / (p->near - p->far);
     sum = p->near + p->far;
@@ -48,16 +48,16 @@ void func_800571D0(f32 mf[4][4], u16 *perspNorm, struct S_57D70_0 *p) {
     }
 }
 
-void func_80057380(f32 mf[4][4], Vec3 *p, Vec3 *axes) {
+void Math_LookAtAxesF(f32 mf[4][4], Vec3 *p, Vec3 *axes) {
     s32 pad;
 
 
-    func_80057700(&axes[2], &p[0], &p[1]);
-    func_800561D0(&axes[2]);
-    func_80057740(&axes[0], &p[2], &axes[2]);
-    func_800561D0(&axes[0]);
-    func_80057740(&axes[1], &axes[2], &axes[0]);
-    func_800561D0(&axes[1]);
+    Math_Vec3Sub(&axes[2], &p[0], &p[1]);
+    Math_Vec3Normalize(&axes[2]);
+    Math_Vec3Cross(&axes[0], &p[2], &axes[2]);
+    Math_Vec3Normalize(&axes[0]);
+    Math_Vec3Cross(&axes[1], &axes[2], &axes[0]);
+    Math_Vec3Normalize(&axes[1]);
 
     mf[0][0] = axes[0].x;
     mf[1][0] = axes[0].y;

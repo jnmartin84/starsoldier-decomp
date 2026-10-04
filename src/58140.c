@@ -2,7 +2,7 @@
 
 
 /* sin(i degrees), i = 0 to 90. */
-f32 D_800807D0[91] = {
+f32 sSinDegTable[91] = {
     0.0f, 0.017452406f, 0.034899496f, 0.052335955f, 0.06975647f, 0.087155744f, 0.104528464f, 0.12186934f,
     0.1391731f, 0.15643446f, 0.17364818f, 0.190809f, 0.20791169f, 0.22495106f, 0.2419219f, 0.25881904f,
     0.27563736f, 0.2923717f, 0.309017f, 0.32556817f, 0.34202015f, 0.35836795f, 0.37460658f, 0.39073113f,
@@ -16,10 +16,10 @@ f32 D_800807D0[91] = {
     0.9848077f, 0.98768836f, 0.99026805f, 0.99254614f, 0.9945219f, 0.9961947f, 0.9975641f, 0.9986295f,
     0.99939084f, 0.9998477f, 1.0f,
 };
-/* The sign of the cosine of the last angle func_80057540 reduced (src/57D70.c reads it). */
-s32 D_800C17C0;
+/* The sign of the cosine of the last angle Math_SinDeg reduced (src/57D70.c reads it). */
+s32 gMathCosSign;
 
-f32 func_80057540(f32 a) {
+f32 Math_SinDeg(f32 a) {
     s32 neg = 0;
     s32 i;
     f32 f, d, d2, r, t;
@@ -29,9 +29,9 @@ f32 func_80057540(f32 a) {
         a += 360.0f;
     }
     if (a < 90.0f || a > 270.0f) {
-        D_800C17C0 = 1;
+        gMathCosSign = 1;
     } else {
-        D_800C17C0 = -1;
+        gMathCosSign = -1;
     }
     if (a > 180.0f) {
         neg = 1;
@@ -44,7 +44,7 @@ f32 func_80057540(f32 a) {
     i = f;
     d = (a - f) * 0.017453292f;
     d2 = d * d;
-    t = D_800807D0[i] * (1.0f - 0.125f * d2 * (4.0f + d2)) + D_800807D0[90 - i] * d;
+    t = sSinDegTable[i] * (1.0f - 0.125f * d2 * (4.0f + d2)) + sSinDegTable[90 - i] * d;
     if (neg) {
         r = -t;
     } else {
@@ -53,14 +53,14 @@ f32 func_80057540(f32 a) {
     return r;
 }
 
-void func_80057700(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2) {
-    arg0->x = arg1->x - arg2->x;
-    arg0->y = arg1->y - arg2->y;
-    arg0->z = arg1->z - arg2->z;
+void Math_Vec3Sub(Vec3 *dst, Vec3 *a, Vec3 *b) {
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
 }
 
-void func_80057740(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2) {
-    arg0->x = (arg1->y * arg2->z) - (arg1->z * arg2->y);
-    arg0->y = (arg1->z * arg2->x) - (arg1->x * arg2->z);
-    arg0->z = (arg1->x * arg2->y) - (arg1->y * arg2->x);
+void Math_Vec3Cross(Vec3 *dst, Vec3 *a, Vec3 *b) {
+    dst->x = (a->y * b->z) - (a->z * b->y);
+    dst->y = (a->z * b->x) - (a->x * b->z);
+    dst->z = (a->x * b->y) - (a->y * b->x);
 }

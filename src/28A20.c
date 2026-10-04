@@ -1,17 +1,17 @@
 #include "common.h"
 
-void *func_80053904(void *, void *);
+void *File_LoadCompressed(void *, void *);
 extern s32 D_7CE180;
 extern s32 D_7D4480;
-extern u16 D_800AB920;
+extern u16 gMenuState;
 extern u16 D_800ABC10;
-/* (D_800ABC28: the screen's data, a blink phase and a state) */
+/* (gScreenScratch: the screen's data, a blink phase and a state) */
 struct S_D_800ABC28 {
     /* 0x0 */ void *unk0;
     /* 0x4 */ s16 unk4;
     /* 0x6 */ u8 unk6;
 };
-extern struct S_D_800ABC28 D_800ABC28;
+extern struct S_D_800ABC28 gScreenScratch;
 extern s8 D_800ABC2E;
 void func_80027FC4(void);
 void func_8002806C(void);
@@ -167,17 +167,17 @@ struct S_26A20_7 D_800756D0[10] = {
     { 0x01009098, 0x010092A0, 1.0f, 20, 116, 32, 32, 0x20000000 },
 };
 
-void func_80027E20(struct S_26A20_7 *arg0) {
+void func_80027E20(struct S_26A20_7 *box) {
     s16 x0;
     s16 x1;
     s16 y0;
     s16 y1;
 
-    x0 = arg0->unkC;
-    y0 = arg0->unkE;
-    x1 = arg0->unkC + arg0->unk10;
-    y1 = arg0->unkE + arg0->unk12;
-    func_800207A8(0xFF, D_800ABC28.unk4, D_800ABC28.unk4, 0xFF);
+    x0 = box->unkC;
+    y0 = box->unkE;
+    x1 = box->unkC + box->unk10;
+    y1 = box->unkE + box->unk12;
+    func_800207A8(0xFF, gScreenScratch.unk4, gScreenScratch.unk4, 0xFF);
     gDPPipeSync(D_8009F670.unk4->unk8++);
     func_80020808(2, 2);
     gDPFillRectangle(D_8009F670.unk4->unk8++, x0, y0, x1, y0 + 2);
@@ -191,28 +191,28 @@ void func_80027E20(struct S_26A20_7 *arg0) {
 void func_80027FC4(void) {
     D_800ABC2E = 0;
     func_8001F9C0(1, 0x10, 0, 0, 0);
-    D_800ABC28.unk0 = func_80053904(&D_7CE180, &D_7D4480);
+    gScreenScratch.unk0 = File_LoadCompressed(&D_7CE180, &D_7D4480);
     switch (D_800ABC10) {                           /* irregular */
     case 17:
-        D_800AB920 = 1;
+        gMenuState = 1;
         return;
     case 18:
-        D_800AB920 = 5;
+        gMenuState = 5;
         return;
     case 19:
-        D_800AB920 = 0x19;
+        gMenuState = 0x19;
         return;
     }
 }
 
 
 void func_8002806C(void) {
-    func_800536D8(D_800ABC28.unk0);
+    File_Release(gScreenScratch.unk0);
 }
 
 void func_80028090(void) {
     s16 i;
-    struct S_26A20_7 *b;
+    struct S_26A20_7 *box;
     struct S_26A20_7 *anim;
     u8 bits;
 
@@ -221,57 +221,57 @@ void func_80028090(void) {
     func_80021338(1);
     func_8001CA24();
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_80077874[6]) * D_8009E4B0.unk8) >> 1), 0x14, D_80077874[6], 0);
-    b = D_800756D0;
+    box = D_800756D0;
     anim = &D_800756D0[((D_8009F670.unk4->unkE358 & 7) >> 1) + 6];
-    for (i = 0; i < 3; i++, b++) {
-        anim->unkC = b->unkC + 0x18;
-        func_8000C4B8(anim, D_800ABC28.unk0);
+    for (i = 0; i < 3; i++, box++) {
+        anim->unkC = box->unkC + 0x18;
+        func_8000C4B8(anim, gScreenScratch.unk0);
     }
     for (i = 0; i < 3; i++) {
-        b = &D_800756D0[i];
-        func_8000C620(b, D_800ABC28.unk0);
+        box = &D_800756D0[i];
+        func_8000C620(box, gScreenScratch.unk0);
         func_8001C564();
-        func_8001C72C(b->unkC, b->unkE - 8, D_80077874[i]);
+        func_8001C72C(box->unkC, box->unkE - 8, D_80077874[i]);
     }
     bits = D_800ABC19;
     for (i = 0; i < 3; i++, bits >>= 1) {
         if (bits & 1) {
-            b = &D_800756D0[i + 3];
-            func_8000C620(b, D_800ABC28.unk0);
+            box = &D_800756D0[i + 3];
+            func_8000C620(box, gScreenScratch.unk0);
             func_8001C564();
-            func_8001C72C(b->unkC, b->unkE - 0x10, D_80077874[i + 3]);
+            func_8001C72C(box->unkC, box->unkE - 0x10, D_80077874[i + 3]);
         } else {
-            b = &D_800756D0[i + 3];
-            func_80027E20(b);
+            box = &D_800756D0[i + 3];
+            func_80027E20(box);
             func_8001CA24();
-            func_800207A8(0xFF, D_800ABC28.unk4, D_800ABC28.unk4, 0xFF);
-            func_8001CBEC(b->unkC + 4, b->unkE + 0x10, "SECRET\n PATH", 0);
+            func_800207A8(0xFF, gScreenScratch.unk4, gScreenScratch.unk4, 0xFF);
+            func_8001CBEC(box->unkC + 4, box->unkE + 0x10, "SECRET\n PATH", 0);
         }
     }
 }
 
 s32 func_80028318(void) {
-    D_800ABC28.unk4 = (D_8009F670.unk4->unkE358 << 4) & 0x1FF;
-    if (D_800ABC28.unk4 >= 0x100) {
-        D_800ABC28.unk4 = 0x1FF - D_800ABC28.unk4;
+    gScreenScratch.unk4 = (D_8009F670.unk4->unkE358 << 4) & 0x1FF;
+    if (gScreenScratch.unk4 >= 0x100) {
+        gScreenScratch.unk4 = 0x1FF - gScreenScratch.unk4;
     }
-    switch (D_800ABC28.unk6) {
+    switch (gScreenScratch.unk6) {
         case 0:
             if (!(D_8009F670.unk184 & 0xB)) {
-                D_800ABC28.unk6++;
+                gScreenScratch.unk6++;
             }
             break;
         case 1:
             if (D_80089A48 & 0x1000) {
-                D_800ABC28.unk6++;
+                gScreenScratch.unk6++;
                 func_8001F9C0(2, 0x10, 0, 0, 0);
             }
             break;
         case 2:
             if (!(D_8009F670.unk184 & 0xB)) {
                 func_8002806C();
-                func_80054E20();
-                return D_800AB920;
+                Game_ClearFrame();
+                return gMenuState;
             }
             break;
     }

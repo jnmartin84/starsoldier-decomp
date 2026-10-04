@@ -38,7 +38,7 @@ struct S_3D010_0 {
     /* 0xA8 */ u8 unkA8;
     /* 0xA9 */ char padA9[0x3];
 };                                                  /* size = 0xAC */
-/* A data entry (D_80076640, 0x14 bytes): two ROM addresses for func_80053904. */
+/* A data entry (D_80076640, 0x14 bytes): two ROM addresses for File_LoadCompressed. */
 struct S_3D010_6640 {
     /* 0x00 */ void *unk0;
     /* 0x04 */ void *unk4;
@@ -106,9 +106,9 @@ extern struct S_D_8009F670 D_8009F670;
 extern f32 D_800A0D28;
 extern u8 D_1000000[];
 extern f32 D_8009F868[4][4];
-void func_8003DA38(struct S_3D010_0 *arg0);
-void func_8003E1CC(s32 arg0);
-void *func_80053904(void *, void *);
+void func_8003DA38(struct S_3D010_0 *layer);
+void func_8003E1CC(s32 layer);
+void *File_LoadCompressed(void *, void *);
 /* A model entry (D_800766B8, 12 bytes): the arguments of func_80022CF0. */
 struct S_3D010_66B8 {
     /* 0x0 */ s32 unk0;
@@ -137,29 +137,29 @@ struct S_3D010_66B8 D_800766B8[3] = {
     { 0x01006334, (void *) 0x992CD0, (void *) 0x9982E0 },
     { 0x0100AD30, (void *) 0x992CD0, (void *) 0x9982E0 },
 };
-void func_8003C8C8(struct S_3D010_0 *arg0);
+void func_8003C8C8(struct S_3D010_0 *layer);
 /* The effect handlers src/3B280.c calls (per kind: start, update). */
 void (*D_800766DC[5])(struct S_3D010_0 *) = { func_8003C6BC, func_8003DA38, func_8003E110, func_8003E374, func_8003E374 };
 void (*D_800766F0[5])(struct S_3D010_0 *) = { (void (*)(struct S_3D010_0 *)) func_8003C8C8, func_8003DA8C, (void (*)(struct S_3D010_0 *)) func_8003E1CC, func_8003E3F8, func_8003E3F8 };
 
-void func_8003C410(f32 *arg0, struct S_3D010_C410 *arg1, s16 arg2) {
+void func_8003C410(f32 *out, struct S_3D010_C410 *points, s16 center) {
     s16 i;
     Vec3 a;
     Vec3 b;
 
-    a.x = arg1[arg2].unk0;
-    a.y = arg1[arg2].unk2;
-    a.z = arg1[arg2].unk4;
-    for (i = 0; i < 0x69; i++, arg0++, arg1++) {
-        b.x = arg1->unk0;
-        b.y = arg1->unk2;
-        b.z = arg1->unk4;
-        *arg0 = func_80056250(func_80056260(&a, &b));
+    a.x = points[center].unk0;
+    a.y = points[center].unk2;
+    a.z = points[center].unk4;
+    for (i = 0; i < 0x69; i++, out++, points++) {
+        b.x = points->unk0;
+        b.y = points->unk2;
+        b.z = points->unk4;
+        *out = Math_Sqrtf(Math_Vec3DistSq(&a, &b));
     }
 }
 
 void func_8003C51C(void) {
-    struct S_3D010_0 *p = &D_800A0C30.unk70C[0];
+    struct S_3D010_0 *layer = &D_800A0C30.unk70C[0];
     s16 i;
     struct S_3D010_C410 *src;
 
@@ -167,33 +167,33 @@ void func_8003C51C(void) {
     if (D_800A0C30.unk70C[0].unk14 != NULL) {
         func_8003AA70(0);
     }
-    p->unk14 = func_800535FC((u32)D_971BB0, (u32)D_972970);
-    p->unk1C = func_8003ECB4(0x13B0);
-    p->unk20 = func_8003ECB4(0x1A4);
-    p->unk24 = func_8003ECB4(0x1A4);
-    src = (struct S_3D010_C410 *)((u8 *)p->unk14 + ((u32)D_1000430 & 0xFFFFFF));
+    layer->unk14 = File_Load((u32)D_971BB0, (u32)D_972970);
+    layer->unk1C = func_8003ECB4(0x13B0);
+    layer->unk20 = func_8003ECB4(0x1A4);
+    layer->unk24 = func_8003ECB4(0x1A4);
+    src = (struct S_3D010_C410 *)((u8 *)layer->unk14 + ((u32)D_1000430 & 0xFFFFFF));
     for (i = 0; i < 3; i++) {
-        memcpy(&p->unk1C[i * 0x69], src, 0x690);
+        memcpy(&layer->unk1C[i * 0x69], src, 0x690);
     }
-    func_8003C410(p->unk20, src, 0x34);
-    func_8003C410(p->unk24, src, 0x1A);
-    p->unk98 = 0.0f;
-    p->unk9C = 0.0f;
-    p->unkA0 = 0.0f;
-    p->unkA4 = 0.0f;
-    p->unk68.x = 0.0f;
-    p->unk68.y = 0.0f;
-    p->unk68.z = 0.0f;
-    p->unk74.x = 0.0f;
-    p->unk74.y = 0.0f;
-    p->unk74.z = 0.0f;
-    p->unk80.x = 0.0f;
-    p->unk80.y = 0.0f;
-    p->unk80.z = 0.0f;
-    p->unkA8 = 1;
+    func_8003C410(layer->unk20, src, 0x34);
+    func_8003C410(layer->unk24, src, 0x1A);
+    layer->unk98 = 0.0f;
+    layer->unk9C = 0.0f;
+    layer->unkA0 = 0.0f;
+    layer->unkA4 = 0.0f;
+    layer->unk68.x = 0.0f;
+    layer->unk68.y = 0.0f;
+    layer->unk68.z = 0.0f;
+    layer->unk74.x = 0.0f;
+    layer->unk74.y = 0.0f;
+    layer->unk74.z = 0.0f;
+    layer->unk80.x = 0.0f;
+    layer->unk80.y = 0.0f;
+    layer->unk80.z = 0.0f;
+    layer->unkA8 = 1;
 }
 
-void func_8003C6BC(struct S_3D010_0 *arg0) {
+void func_8003C6BC(struct S_3D010_0 *layer) {
     f32 m[4][4];
     Vec3 v;
     f32 speed;
@@ -203,32 +203,32 @@ void func_8003C6BC(struct S_3D010_0 *arg0) {
     } else {
         speed = 1.0f;
         if (D_800A0C30.unk80 & 4) {
-            if (((arg0->unk68.x < 0) ? -arg0->unk68.x : arg0->unk68.x) <= ((D_800A0C30.unkF0 < 0) ? -D_800A0C30.unkF0 : D_800A0C30.unkF0) &&
-                ((arg0->unk68.y < 0) ? -arg0->unk68.y : arg0->unk68.y) <= ((D_800A0C30.unkF4 < 0) ? -D_800A0C30.unkF4 : D_800A0C30.unkF4)) {
+            if (((layer->unk68.x < 0) ? -layer->unk68.x : layer->unk68.x) <= ((D_800A0C30.unkF0 < 0) ? -D_800A0C30.unkF0 : D_800A0C30.unkF0) &&
+                ((layer->unk68.y < 0) ? -layer->unk68.y : layer->unk68.y) <= ((D_800A0C30.unkF4 < 0) ? -D_800A0C30.unkF4 : D_800A0C30.unkF4)) {
                 D_800A0C30.unk80 &= 0xFFFB;
             }
         }
     }
-    if (arg0->unkA0 > 0.0f) {
-        arg0->unkA0 -= 2.0f;
+    if (layer->unkA0 > 0.0f) {
+        layer->unkA0 -= 2.0f;
         speed *= 2.0f;
-        func_80055FE0(m);
+        Math_MtxFIdentity(m);
         func_800226D4(m, D_800A0C30.unk114);
         func_800227D0(m, D_800A0C30.unk118);
         func_800228C4(m, D_800A0C30.unk11C);
         v.x = 0.0f;
         v.z = 0.0f;
         v.y = D_800A0C30.unk1D0 * 2;
-        func_800565D0(m, &v, &v);
-        arg0->unk80.x += v.x;
-        arg0->unk80.y += v.y;
-        arg0->unk80.z += v.z;
+        Math_MtxFTransformPoint(m, &v, &v);
+        layer->unk80.x += v.x;
+        layer->unk80.y += v.y;
+        layer->unk80.z += v.z;
     }
-    arg0->unkA4 += speed;
-    arg0->unk98 += 3.0f;
+    layer->unkA4 += speed;
+    layer->unk98 += 3.0f;
 }
 
-void func_8003C8C8(struct S_3D010_0 *arg0) {
+void func_8003C8C8(struct S_3D010_0 *layer) {
     struct S_3D010_C410 *dst;
     struct S_3D010_C410 *src;
     f32 *a;
@@ -238,32 +238,32 @@ void func_8003C8C8(struct S_3D010_0 *arg0) {
     s16 phase;
     struct S_3D010_14 *e;
 
-    vtx = &arg0->unk1C[D_8009F670.unk4->unkE35F * 0x69];
-    src = (struct S_3D010_C410 *) ((u8 *) arg0->unk14 + ((u32) D_1000430 & 0xFFFFFF));
-    a = arg0->unk20;
-    b = arg0->unk24;
-    phase = (s32) arg0->unkA4 & 0x7FF & 0xFFFF & 0x7FFF;
+    vtx = &layer->unk1C[D_8009F670.unk4->unkE35F * 0x69];
+    src = (struct S_3D010_C410 *) ((u8 *) layer->unk14 + ((u32) D_1000430 & 0xFFFFFF));
+    a = layer->unk20;
+    b = layer->unk24;
+    phase = (s32) layer->unkA4 & 0x7FF & 0xFFFF & 0x7FFF;
     dst = vtx;
     for (i = 0; i < 0x69; i++, src++, dst++, a++, b++) {
         dst->unkA = src->unkA + phase;
-        dst->unk4 = __sinf((*a + arg0->unk98) * 0.017453292519943295) * arg0->unk9C;
-        dst->unk4 += arg0->unk9C * __sinf((*b + arg0->unk98 * 0.4f) * 0.017453292519943295);
+        dst->unk4 = __sinf((*a + layer->unk98) * 0.017453292519943295) * layer->unk9C;
+        dst->unk4 += layer->unk9C * __sinf((*b + layer->unk98 * 0.4f) * 0.017453292519943295);
     }
     memcpy(D_8009F868, D_800A0C30.unk18, 0x40);
     if (!(D_800A0C30.unk80 & 0xC)) {
         e = &D_800A0C30.unk14[D_800A0C30.unk82];
         func_80022560(D_8009F868, D_800A0C30.unkF0, D_800A0C30.unkF4, e->unk8);
     } else {
-        func_80022560(D_8009F868, arg0->unk68.x, arg0->unk68.y, arg0->unk68.z);
+        func_80022560(D_8009F868, layer->unk68.x, layer->unk68.y, layer->unk68.z);
     }
-    func_80022560(D_8009F868, arg0->unk80.x, arg0->unk80.y, arg0->unk80.z);
-    func_800228C4(D_8009F868, arg0->unk74.z);
-    func_80056030(D_8009F868, D_8009F670.unk4->unkE060, D_8009F868);
-    func_80056670(D_8009F868, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
+    func_80022560(D_8009F868, layer->unk80.x, layer->unk80.y, layer->unk80.z);
+    func_800228C4(D_8009F868, layer->unk74.z);
+    Math_MtxFMul(D_8009F868, D_8009F670.unk4->unkE060, D_8009F868);
+    Math_MtxFToMtx(D_8009F868, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
     gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     D_8009F670.unk4->unkE35C++;
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) arg0->unk14 + 0x80000000);
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) layer->unk14 + 0x80000000);
     gDPSetRenderMode(D_8009F670.unk4->unk8++, 0xFA006230, 0);
     gDPSetCombine(D_8009F670.unk4->unk8++, 0x127E24, 0xFFFFF9FC);
     func_80020FA8();
@@ -346,37 +346,37 @@ void func_8003C8C8(struct S_3D010_0 *arg0) {
     func_80021170();
 }
 
-void func_8003D8D0(u8 arg0) {
-    D_800A0C30.unk8 = func_80053904(D_80076640[arg0].unk0, D_80076640[arg0].unk4);
+void func_8003D8D0(u8 index) {
+    D_800A0C30.unk8 = File_LoadCompressed(D_80076640[index].unk0, D_80076640[index].unk4);
 }
 
-void func_8003D918(u8 arg0, Vec3 *arg1, Vec3 *arg2) {
-    struct S_3D010_0 *p = &D_800A0C30.unk70C[1];
+void func_8003D918(u8 image, Vec3 *rotSpeed, Vec3 *scale) {
+    struct S_3D010_0 *layer = &D_800A0C30.unk70C[1];
 
-    if (p->unk14 != NULL) {
+    if (layer->unk14 != NULL) {
         func_8003AA70(1);
     }
-    p->unk14 = func_80053904(D_80076640[arg0].unk0, D_80076640[arg0].unk4);
-    p->unk18 = func_800535FC((u32)D_972970, (u32)D_973A70);
-    p->unkA4 = arg0;
-    p->unk9C = 0.0f;
-    p->unk68.x = 0.0f;
-    p->unk68.y = 0.0f;
-    p->unk68.z = 0.0f;
-    p->unk74 = *arg1;
-    p->unk80 = *arg2;
-    p->unkA8 = 1;
+    layer->unk14 = File_LoadCompressed(D_80076640[image].unk0, D_80076640[image].unk4);
+    layer->unk18 = File_Load((u32)D_972970, (u32)D_973A70);
+    layer->unkA4 = image;
+    layer->unk9C = 0.0f;
+    layer->unk68.x = 0.0f;
+    layer->unk68.y = 0.0f;
+    layer->unk68.z = 0.0f;
+    layer->unk74 = *rotSpeed;
+    layer->unk80 = *scale;
+    layer->unkA8 = 1;
 }
 
 
 
-void func_8003DA38(struct S_3D010_0 *arg0) {
-    arg0->unk68.x += arg0->unk74.x * D_800A0C30.unk1D0;
-    arg0->unk68.y += arg0->unk74.y * D_800A0C30.unk1D0;
-    arg0->unk68.z += arg0->unk74.z * D_800A0C30.unk1D0;
+void func_8003DA38(struct S_3D010_0 *layer) {
+    layer->unk68.x += layer->unk74.x * D_800A0C30.unk1D0;
+    layer->unk68.y += layer->unk74.y * D_800A0C30.unk1D0;
+    layer->unk68.z += layer->unk74.z * D_800A0C30.unk1D0;
 }
 
-void func_8003DA8C(struct S_3D010_0 *arg0) {
+void func_8003DA8C(struct S_3D010_0 *layer) {
     s16 j;
     s16 i;
     f32 m[4][4];
@@ -384,27 +384,27 @@ void func_8003DA8C(struct S_3D010_0 *arg0) {
     u32 vtx;
     struct S_3D010_6640 *e;
 
-    e = &D_80076640[(s8)arg0->unkA4];
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)arg0->unk14 + 0x80000000);
+    e = &D_80076640[(s8)layer->unkA4];
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)layer->unk14 + 0x80000000);
     gDPSetRenderMode(D_8009F670.unk4->unk8++, 0x552230, 0);
     gSPTexture(D_8009F670.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
     gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
     gDPLoadTLUT_pal256(D_8009F670.unk4->unk8++, e->unkC);
-    func_80055FE0(m);
-    func_80022560(m, 0.0f, 0.0f, arg0->unk9C + D_800A0D28);
-    func_800226D4(m, arg0->unk68.x);
-    func_800227D0(m, arg0->unk68.y);
-    func_800228C4(m, arg0->unk68.z);
-    func_80022630(m, arg0->unk80.x, arg0->unk80.y, arg0->unk80.z);
-    func_80056030(m, D_8009F670.unk4->unkE060, m);
-    func_80056670(m, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
+    Math_MtxFIdentity(m);
+    func_80022560(m, 0.0f, 0.0f, layer->unk9C + D_800A0D28);
+    func_800226D4(m, layer->unk68.x);
+    func_800227D0(m, layer->unk68.y);
+    func_800228C4(m, layer->unk68.z);
+    func_80022630(m, layer->unk80.x, layer->unk80.y, layer->unk80.z);
+    Math_MtxFMul(m, D_8009F670.unk4->unkE060, m);
+    Math_MtxFToMtx(m, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
     gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     D_8009F670.unk4->unkE35C++;
-    vtx = (u32)arg0->unk18 + ((u32)D_1000000 & 0xFFFFFF);
+    vtx = (u32)layer->unk18 + ((u32)D_1000000 & 0xFFFFFF);
     for (j = 0; j < 4; j++) {
-        img = (u32)arg0->unk14 + (e->unk8 & 0xFFFFFF);
+        img = (u32)layer->unk14 + (e->unk8 & 0xFFFFFF);
         gDPSetCombine(D_8009F670.unk4->unk8++, 0xFFFFFF, 0xFFFCF87C);
         for (i = 0; i < 0x80; i += 8) {
             gDPLoadTextureBlock(D_8009F670.unk4->unk8++, (i << 8) + img, G_IM_FMT_CI, G_IM_SIZ_8b, 256, 8, 0,
@@ -421,97 +421,97 @@ void func_8003DA8C(struct S_3D010_0 *arg0) {
     }
 }
 
-void func_8003DFF4(s8 arg0, Vec3 *arg1, Vec3 *arg2, Vec3 *arg3) {
-    struct S_3D010_0 *p = &D_800A0C30.unk70C[2];
+void func_8003DFF4(s8 model, Vec3 *pos, Vec3 *rot, Vec3 *spin) {
+    struct S_3D010_0 *layer = &D_800A0C30.unk70C[2];
 
-    if (p->unk0.unk0 != NULL) {
+    if (layer->unk0.unk0 != NULL) {
         func_8003AA70(2);
     }
-    p->unk0.unk0 = func_80022CF0(D_800766B8[arg0].unk0, D_800766B8[arg0].unk4, D_800766B8[arg0].unk8);
-    p->unk0.unk10 = -1;
-    p->unk68 = *arg1;
-    p->unk8C = *arg3;
-    p->unk74 = D_800A0C30.unk108;
-    p->unkA8 = 1;
-    func_80055FE0(p->unk28);
-    func_8002249C(p->unk28, arg2, D_800A0C30.unk88);
+    layer->unk0.unk0 = func_80022CF0(D_800766B8[model].unk0, D_800766B8[model].unk4, D_800766B8[model].unk8);
+    layer->unk0.unk10 = -1;
+    layer->unk68 = *pos;
+    layer->unk8C = *spin;
+    layer->unk74 = D_800A0C30.unk108;
+    layer->unkA8 = 1;
+    Math_MtxFIdentity(layer->unk28);
+    func_8002249C(layer->unk28, rot, D_800A0C30.unk88);
 }
 
-void func_8003E110(struct S_3D010_0 *arg0) {
+void func_8003E110(struct S_3D010_0 *layer) {
     f32 m[4][4];
     Vec3 d;
 
-    d.x = D_800A0C30.unk108.x - arg0->unk74.x;
-    d.y = D_800A0C30.unk108.y - arg0->unk74.y;
-    d.z = D_800A0C30.unk108.z - arg0->unk74.z;
-    arg0->unk74 = D_800A0C30.unk108;
-    func_80055FE0(m);
-    func_8002249C(m, &arg0->unk8C, D_800A0C30.unk88);
+    d.x = D_800A0C30.unk108.x - layer->unk74.x;
+    d.y = D_800A0C30.unk108.y - layer->unk74.y;
+    d.z = D_800A0C30.unk108.z - layer->unk74.z;
+    layer->unk74 = D_800A0C30.unk108;
+    Math_MtxFIdentity(m);
+    func_8002249C(m, &layer->unk8C, D_800A0C30.unk88);
     func_8002249C(m, &d, D_800A0C30.unk88);
-    func_80056030(arg0->unk28, m, arg0->unk28);
+    Math_MtxFMul(layer->unk28, m, layer->unk28);
 }
 
 
-void func_8003E1CC(s32 arg0) {
-    func_80055FE0(D_8009F868);
-    func_80056030(D_8009F868, ((struct S_3D010_0 *)arg0)->unk28, D_8009F868);
-    func_80056030(D_8009F868, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&((struct S_3D010_0 *)arg0)->unk0);
+void func_8003E1CC(s32 layer) {
+    Math_MtxFIdentity(D_8009F868);
+    Math_MtxFMul(D_8009F868, ((struct S_3D010_0 *)layer)->unk28, D_8009F868);
+    Math_MtxFMul(D_8009F868, D_8009F674->unkE060, D_8009F868);
+    func_80023598(&((struct S_3D010_0 *)layer)->unk0);
 }
 
-void func_8003E234(u8 arg0, f32 arg1, f32 arg2) {
-    D_800A0C30.unk70C[arg0].unk74.y = arg1;
-    D_800A0C30.unk70C[arg0].unk9C = arg2;
+void func_8003E234(u8 slot, f32 targetY, f32 step) {
+    D_800A0C30.unk70C[slot].unk74.y = targetY;
+    D_800A0C30.unk70C[slot].unk9C = step;
 }
 
-void func_8003E278(u8 arg0, u8 arg1, Vec3 *arg2) {
-    struct S_3D010_0 *p;
+void func_8003E278(u8 slot, u8 image, Vec3 *pos) {
+    struct S_3D010_0 *layer;
     struct S_3D010_6640 *e;
 
-    if (D_800A0C30.unk70C[arg0].unk14 != NULL) {
-        func_8003AA70(arg0);
+    if (D_800A0C30.unk70C[slot].unk14 != NULL) {
+        func_8003AA70(slot);
     }
-    p = &D_800A0C30.unk70C[arg0];
-    e = &D_80076640[arg1];
-    p->unk14 = func_80053904(e->unk0, e->unk4);
-    p->unkA4 = arg1;
-    p->unk9C = 0.0f;
-    p->unk68 = *arg2;
-    p->unk74.z = 0.0f;
-    p->unk74.y = 0.0f;
-    p->unk74.x = 0.0f;
-    p->unkA8 = 1;
+    layer = &D_800A0C30.unk70C[slot];
+    e = &D_80076640[image];
+    layer->unk14 = File_LoadCompressed(e->unk0, e->unk4);
+    layer->unkA4 = image;
+    layer->unk9C = 0.0f;
+    layer->unk68 = *pos;
+    layer->unk74.z = 0.0f;
+    layer->unk74.y = 0.0f;
+    layer->unk74.x = 0.0f;
+    layer->unkA8 = 1;
 }
 
-void func_8003E374(struct S_3D010_0 *arg0) {
+void func_8003E374(struct S_3D010_0 *layer) {
     s32 done;
 
-    if (arg0->unk9C != 0.0f) {
-        arg0->unk68.y += arg0->unk9C;
+    if (layer->unk9C != 0.0f) {
+        layer->unk68.y += layer->unk9C;
         done = 0;
-        if (arg0->unk9C < 0.0f) {
-            if (arg0->unk68.y <= arg0->unk74.y) {
+        if (layer->unk9C < 0.0f) {
+            if (layer->unk68.y <= layer->unk74.y) {
                 done = 1;
             }
         } else {
-            if (arg0->unk74.y <= arg0->unk68.y) {
+            if (layer->unk74.y <= layer->unk68.y) {
                 done = 1;
             }
         }
         if (done) {
-            arg0->unk9C = 0.0f;
-            arg0->unk68.y = arg0->unk74.y;
+            layer->unk9C = 0.0f;
+            layer->unk68.y = layer->unk74.y;
         }
     }
 }
 
-void func_8003E3F8(struct S_3D010_0 *arg0) {
+void func_8003E3F8(struct S_3D010_0 *layer) {
     s16 y;
     s16 sy;
     struct S_3D010_6640 *e;
 
-    e = &D_80076640[(s8)arg0->unkA4];
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)arg0->unk14 + 0x80000000);
+    e = &D_80076640[(s8)layer->unkA4];
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)layer->unk14 + 0x80000000);
     func_80020808(2, 3);
     gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
     gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
@@ -519,7 +519,7 @@ void func_8003E3F8(struct S_3D010_0 *arg0) {
     case 0:
         gDPLoadTLUT_pal16(D_8009F670.unk4->unk8++, 0, e->unkC);
         for (y = 0; y < D_8009F670.unk17A; y += 8) {
-            sy = y + arg0->unk68.y;
+            sy = y + layer->unk68.y;
             if (sy < 0) {
                 continue;
             }
@@ -536,7 +536,7 @@ void func_8003E3F8(struct S_3D010_0 *arg0) {
     case 1:
         gDPLoadTLUT_pal256(D_8009F670.unk4->unk8++, e->unkC);
         for (y = 0; y < D_8009F670.unk17A; y += 6) {
-            sy = y + arg0->unk68.y;
+            sy = y + layer->unk68.y;
             if (sy < 0) {
                 continue;
             }

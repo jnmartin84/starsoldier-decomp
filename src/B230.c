@@ -36,11 +36,11 @@ extern struct S_D_8009F670 D_8009F670;
 extern s8 D_8009F7F4;
 extern u16 D_800A94FC;
 extern u16 D_80089A46;
-void func_8000A630(struct S_B230_1 *arg0);
+void func_8000A630(struct S_B230_1 *entry);
 void func_8000A848(void);
 extern u8 D_800A364C;
-extern struct S_D_800A94B0 D_800A94B0;
-extern struct S_D_800ABC28 D_800ABC28;
+extern struct S_D_800A94B0 gStage;
+extern struct S_D_800ABC28 gScreenScratch;
 void func_8000A794(void);
 void func_8000A828(void);
 
@@ -59,17 +59,17 @@ struct S_B230_1 D_8006F4A0[12] = {
     { -1, { NULL, NULL } },
 };
 
-void func_8000A630(struct S_B230_1 *arg0) {
-    char **s;
+void func_8000A630(struct S_B230_1 *entry) {
+    char **line;
     s16 i;
     s16 y;
 
     func_8001CA24();
-    func_800207A8(0xFF, 0xFF, 0xFF, D_800ABC28.unk4);
-    s = arg0->unk4;
+    func_800207A8(0xFF, 0xFF, 0xFF, gScreenScratch.unk4);
+    line = entry->unk4;
     y = 0xBC;
-    for (i = 0; i < 2; i++, y += 16, s++) {
-        func_8001CBEC(D_8009F670.unk178 - func_8001EF3C(*s) * D_8009E4B0.unk8 - 20, y, *s, 0);
+    for (i = 0; i < 2; i++, y += 16, line++) {
+        func_8001CBEC(D_8009F670.unk178 - func_8001EF3C(*line) * D_8009E4B0.unk8 - 20, y, *line, 0);
     }
 }
 
@@ -77,91 +77,91 @@ void func_8000A630(struct S_B230_1 *arg0) {
 
 void func_8000A794(void) {
     func_8001F9C0(1, 0x10, 0, 0, 0);
-    D_800ABC28.unk0 = D_8006F4A0;
-    D_800ABC28.unk8 = 0;
-    D_800ABC28.unkE = 0;
-    D_800ABC28.unkF = -1;
-    func_8004F3E0();
-    D_800A364C = D_800A94B0.unk6A;
-    D_800A94B0.unk6A = (u8) ((s32) (D_800A94B0.unk6A + 1) % 3);
-    D_800A94B0.unk6B = 0;
-    D_800A94B0.unk50 = 0;
+    gScreenScratch.unk0 = D_8006F4A0;
+    gScreenScratch.unk8 = 0;
+    gScreenScratch.unkE = 0;
+    gScreenScratch.unkF = -1;
+    Stage_ResetRun();
+    D_800A364C = gStage.unk6A;
+    gStage.unk6A = (u8) ((s32) (gStage.unk6A + 1) % 3);
+    gStage.unk6B = 0;
+    gStage.unk50 = 0;
     func_80040F98();
-    func_8005186C();
+    Stage_Init();
 }
 
 
 void func_8000A828(void) {
-    func_80051AE0();
+    Stage_Free();
 }
 
 void func_8000A848(void) {
-    struct S_B230_1 *e;
+    struct S_B230_1 *entry;
 
-    if (D_800ABC28.unk0 != NULL) {
-        e = D_800ABC28.unk0;
-        switch (D_800ABC28.unkF) {
+    if (gScreenScratch.unk0 != NULL) {
+        entry = gScreenScratch.unk0;
+        switch (gScreenScratch.unkF) {
         case -1:
-            if (D_800ABC28.unk8 >= e->unk0) {
-                D_800ABC28.unkF++;
-                D_800ABC28.unk4 = 0.0f;
+            if (gScreenScratch.unk8 >= entry->unk0) {
+                gScreenScratch.unkF++;
+                gScreenScratch.unk4 = 0.0f;
             }
             break;
         case 0:
-            D_800ABC28.unk4 += 8.0f;
-            if (D_800ABC28.unk4 > 255.0f) {
-                D_800ABC28.unkF++;
-                D_800ABC28.unk4 = 255.0f;
-                D_800ABC28.unkC = 180;
+            gScreenScratch.unk4 += 8.0f;
+            if (gScreenScratch.unk4 > 255.0f) {
+                gScreenScratch.unkF++;
+                gScreenScratch.unk4 = 255.0f;
+                gScreenScratch.unkC = 180;
             }
             break;
         case 1:
-            D_800ABC28.unkC -= 2;
-            if (D_800ABC28.unkC < 0) {
-                D_800ABC28.unkF++;
+            gScreenScratch.unkC -= 2;
+            if (gScreenScratch.unkC < 0) {
+                gScreenScratch.unkF++;
             }
             break;
         case 2:
-            D_800ABC28.unk4 -= 8.0f;
-            if (D_800ABC28.unk4 < 0.0f) {
-                D_800ABC28.unkF = -1;
-                D_800ABC28.unk0 = ++e;
-                if (e->unk0 == -1) {
-                    D_800ABC28.unk0 = NULL;
+            gScreenScratch.unk4 -= 8.0f;
+            if (gScreenScratch.unk4 < 0.0f) {
+                gScreenScratch.unkF = -1;
+                gScreenScratch.unk0 = ++entry;
+                if (entry->unk0 == -1) {
+                    gScreenScratch.unk0 = NULL;
                 }
             }
             break;
         }
-        if (D_800ABC28.unkF >= 0) {
-            func_8000A630(D_800ABC28.unk0);
+        if (gScreenScratch.unkF >= 0) {
+            func_8000A630(gScreenScratch.unk0);
         }
     }
 }
 
 s32 func_8000A9A4(void) {
-    D_800ABC28.unk8 += 2;
-    switch (D_800ABC28.unkE) {
+    gScreenScratch.unk8 += 2;
+    switch (gScreenScratch.unkE) {
     case 0:
         if (!(D_8009F7F4 & 0xB)) {
-            D_800ABC28.unkE++;
+            gScreenScratch.unkE++;
         }
         break;
     case 1:
         if ((D_800A94FC & 0x2000) || (D_80089A46 & 0x9000)) {
-            D_800ABC28.unkE++;
+            gScreenScratch.unkE++;
             func_8001F9C0(2, 0x10, 0, 0, 0);
-            func_80003238(0x1E);
+            Music_FadeOut(0x1E);
         }
         break;
     case 2:
         if (!(D_8009F7F4 & 0xB)) {
             func_8000A828();
-            func_80054E20();
+            Game_ClearFrame();
             return 5;
         }
         break;
     }
-    func_80051DB4();
+    Stage_Update();
     func_8000A848();
     return 4;
 }

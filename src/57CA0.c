@@ -6,13 +6,13 @@ struct S_57CA0_0 {
     /* 0x008 */ f32 unk8;
     /* 0x00C */ char padC[0x7F4];
 };
-void func_800570A0(struct S_57CA0_0 *arg0, struct S_57CA0_0 *arg1, f32 arg2, struct S_57CA0_0 *arg3);
+void Math_Vec3AddScaled(struct S_57CA0_0 *dst, struct S_57CA0_0 *a, f32 scale, struct S_57CA0_0 *b);
 
 
 
 
-void func_800570A0(struct S_57CA0_0 *arg0, struct S_57CA0_0 *arg1, f32 arg2, struct S_57CA0_0 *arg3) {
-    arg0->unk0 = arg1->unk0 + (arg2 * arg3->unk0);
-    arg0->unk4 = arg1->unk4 + (arg2 * arg3->unk4);
-    arg0->unk8 = arg1->unk8 + (arg2 * arg3->unk8);
+void Math_Vec3AddScaled(struct S_57CA0_0 *dst, struct S_57CA0_0 *a, f32 scale, struct S_57CA0_0 *b) {
+    dst->unk0 = a->unk0 + (scale * b->unk0);
+    dst->unk4 = a->unk4 + (scale * b->unk4);
+    dst->unk8 = a->unk8 + (scale * b->unk8);
 }

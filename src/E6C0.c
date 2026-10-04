@@ -83,13 +83,13 @@ struct S_D_8009F670 {
     /* 0x198 */ struct S_E6C0_4 unk198;
     /* 0x1C0 */ struct S_E6C0_5 unk1C0;
 };
-/* This screen's view of D_800ABC28. */
+/* This screen's view of gScreenScratch. */
 struct S_D_800ABC28 {
     /* 0x0 */ u8 unk0;
     /* 0x1 */ u8 unk1;
 };
 extern struct S_D_8009F670 D_8009F670;
-extern struct S_D_800ABC28 D_800ABC28;
+extern struct S_D_800ABC28 gScreenScratch;
 extern u8 D_781D80[];
 extern u8 D_7888B0[];
 
@@ -119,22 +119,22 @@ int sprintf(char *, const char *, ...);
 #define gSPBgRectCopy(pkt, m) gDma0p(pkt, 0x02, m, 0)
 
 extern u16 D_80089A48;
-extern s16 D_800AB920;
+extern s16 gMenuState;
 extern s8 D_800A951D;
 void func_8000E3F4(void);
 extern u8 D_800899EE;
 extern u8 D_80089A00;
 extern OSMesgQueue D_800899B4;
 extern u8 D_800A9C87;
-void func_8000DAC0(void *arg0);
+void func_8000DAC0(void *arg);
 extern void *D_800899E8;
 extern OSContStatus D_800899EC;
 extern s32 D_80089A14;
 extern u8 D_80089A4B;
-extern s32 D_800C07B0;
+extern s32 gBootStack;
 extern s32 D_8009F800;
 void func_8000DD68(void);
-void func_8000E298(s32 arg0);
+void func_8000E298(s32 request);
 void func_8000E3C8(void);
 
 /* The scheduler client of src/530E0.c (its message queue at 0x104 is D_800899B4). */
@@ -155,14 +155,14 @@ OSThread D_80089700;
 struct S_530E0_0 D_800898B0;
 struct S_D_800899D0 D_800899D0;
 
-void func_8000DAC0(void *arg0) {
+void func_8000DAC0(void *arg) {
     s16 i;
     s32 bit;
     OSMesg msg;
-    u8 old;
+    u8 oldPak;
 
-    func_80053BA8();
-    func_800531A4(&D_800898B0, 0, 1);
+    Sys_DisableFpuExceptions();
+    Sched_AddClient(&D_800898B0, 0, 1);
     while (TRUE) {
         osRecvMesg(&D_800899B4, &msg, OS_MESG_BLOCK);
         if (D_800A9C87 != 0) {
@@ -192,7 +192,7 @@ void func_8000DAC0(void *arg0) {
         D_800899D0.unk66 &= D_800899D0.unk64;
         D_800899D0.unk6A |= D_800899D0.unk64;
         D_800899D0.unk6C |= D_800899D0.unk66;
-        old = D_800899D0.unk7C;
+        oldPak = D_800899D0.unk7C;
         if (D_800899D0.unk1F == 0 && D_80089A00 == 0) {
             D_800899D0.unk7B |= 1;
             D_800899D0.unk44 = 1;
@@ -205,7 +205,7 @@ void func_8000DAC0(void *arg0) {
         } else {
             D_800899D0.unk7C &= ~1;
         }
-        if (old != D_800899D0.unk7C) {
+        if (oldPak != D_800899D0.unk7C) {
             func_8000E298(4);
         }
         for (i = 0, bit = 1; i < 3; i++, bit <<= 1) {
@@ -237,24 +237,24 @@ void func_8000DD68(void) {
     D_800899D0.unk7C = 0;
     D_800899D0.unk7D = 0;
     D_800899D0.unk7E = osEepromProbe(&D_800899D0.unk0);
-    osCreateThread(&D_80089700, 3, func_8000DAC0, NULL, &D_800C07B0, 0xB);
+    osCreateThread(&D_80089700, 3, func_8000DAC0, NULL, &gBootStack, 0xB);
     osStartThread(&D_80089700);
 }
 
 u16 func_8000DE74(s8 x, s8 y) {
     u16 dir;
-    f32 a;
-    u16 i;
+    f32 angle;
+    u16 quadrant;
 
     dir = 0;
     if (ABS(x) >= 8 || ABS(y) >= 8) {
-        a = func_800565A4(y, -x) - 45.0f;
-        while (a < 0.0f) {
-            a += 360.0f;
+        angle = Math_Atan2Deg(y, -x) - 45.0f;
+        while (angle < 0.0f) {
+            angle += 360.0f;
         }
-        i = a / 90.0f;
-        if (i < 4) {
-            dir |= D_8006F588[i];
+        quadrant = angle / 90.0f;
+        if (quadrant < 4) {
+            dir |= D_8006F588[quadrant];
         }
     }
     return dir;
@@ -262,21 +262,21 @@ u16 func_8000DE74(s8 x, s8 y) {
 
 void func_8000DFF0(void) {
     u16 *mask;
-    u8 *cnt;
+    u8 *counter;
     s16 i;
     u16 held;
-    s8 sx;
+    s8 stickX;
 
     D_800899D0.unk76 = 0;
     D_800899D0.unk78 = 0;
     if (D_800899D0.unk44 != 0) {
-        sx = D_800899FE;
+        stickX = D_800899FE;
         D_800899D0.unk5C = D_800899D0.unk58;
         D_800899D0.unk62 = D_800899D0.unk5E;
-        if (ABS(sx) < 8) {
+        if (ABS(stickX) < 8) {
             D_800899D0.unk45 = 0;
         } else {
-            D_80089A15 = sx;
+            D_80089A15 = stickX;
         }
         if (ABS(D_800899FF) < 8) {
             D_800899D0.unk46 = 0;
@@ -312,19 +312,19 @@ void func_8000DFF0(void) {
     D_800899D0.unk56 = 0;
     held = D_800899D0.unk5E | D_800899D0.unk58;
     mask = D_8006F560;
-    cnt = (u8 *) &D_80089A16 + 1;
+    counter = (u8 *) &D_80089A16 + 1;
     for (i = 0; i < 14; i++) {
         if (*mask & held) {
-            *cnt += 2;
-            if (*cnt > 30.0f) {
-                *cnt = 30;
+            *counter += 2;
+            if (*counter > 30.0f) {
+                *counter = 30;
                 D_800899D0.unk56 |= *mask;
             }
         } else {
-            *cnt = 0;
+            *counter = 0;
         }
         mask++;
-        cnt++;
+        counter++;
     }
     D_800899D0.unk76 = D_800899D0.unk76 | D_800899D0.unk5E | D_800899D0.unk58;
     D_800899D0.unk78 = D_800899D0.unk78 | D_800899D0.unk60 | D_800899D0.unk5A;
@@ -332,15 +332,15 @@ void func_8000DFF0(void) {
 
 
 
-void func_8000E298(s32 arg0) {
-    D_800899D0.unk74 |= arg0;
+void func_8000E298(s32 request) {
+    D_800899D0.unk74 |= request;
 }
 
 void func_8000E2B0(void) {
     func_8001F9C0(1, 0x10, 0, 0, 0);
-    D_800ABC28.unk0 = 0;
-    D_800ABC28.unk1 = 0;
-    D_8009F670.unk190 = func_80053904((u32) D_781D80, (u32) D_7888B0);
+    gScreenScratch.unk0 = 0;
+    gScreenScratch.unk1 = 0;
+    D_8009F670.unk190 = File_LoadCompressed((u32) D_781D80, (u32) D_7888B0);
     D_8009F670.unk198.imageW = 320 << 2;
     D_8009F670.unk198.imageH = 240 << 2;
     D_8009F670.unk198.frameW = D_8009F670.unk178 << 2;
@@ -364,13 +364,13 @@ void func_8000E2B0(void) {
     D_8009F670.unk1C0.sid = 0;
     D_8009F670.unk1C0.flag = 0x1012C10;
     D_8009F670.unk1C0.mask = -1;
-    func_80003040(0x10);
+    Music_Play(0x10);
 }
 
 
 void func_8000E3C8(void) {
-    func_800031FC();
-    func_800536D8(D_8009F800);
+    Music_Stop();
+    File_Release(D_8009F800);
 }
 
 void func_8000E3F4(void) {
@@ -391,7 +391,7 @@ void func_8000E3F4(void) {
     func_8001CA24();
     func_8001CBEC(40, 180, "YES", 0);
     func_8001CBEC(40, 196, "NO ", 0);
-    func_8001CBEC(28, D_800ABC28.unk1 * 16 + 180, ">", 0);
+    func_8001CBEC(28, gScreenScratch.unk1 * 16 + 180, ">", 0);
     sprintf((char *) &D_8009E430, "LAST SCORE %9d", D_800A3624);
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), 88, (char *) &D_8009E430, 0);
     sprintf((char *) &D_8009E430, "HIGH SCORE %9d", D_800A36CC);
@@ -401,29 +401,29 @@ void func_8000E3F4(void) {
 }
 
 s32 func_8000E700(void) {
-    switch (D_800ABC28.unk0) {
+    switch (gScreenScratch.unk0) {
     case 0:
         if (!(D_8009F670.unk184 & 0xB)) {
-            D_800ABC28.unk0++;
+            gScreenScratch.unk0++;
         }
         break;
     case 1:
         if (D_80089A48 & 0xC00) {
-            D_800ABC28.unk1 ^= 1;
-            func_80000D70(0xDC);
+            gScreenScratch.unk1 ^= 1;
+            Sound_Play(0xDC);
         }
         if (D_80089A48 & 0x9000) {
-            func_80003238(0x1E);
+            Music_FadeOut(0x1E);
             func_8001F9C0(2, 0xC, 0, 0, 0);
-            D_800ABC28.unk0++;
+            gScreenScratch.unk0++;
         }
         break;
     case 2:
         if (!(D_8009F670.unk184 & 0xB)) {
             func_8000E3C8();
-            func_80054E20();
-            if (D_800ABC28.unk1 != 0) {
-                D_800AB920 = 0x12;
+            Game_ClearFrame();
+            if (gScreenScratch.unk1 != 0) {
+                gMenuState = 0x12;
                 return 0x1F;
             }
             D_800A951D = 1;

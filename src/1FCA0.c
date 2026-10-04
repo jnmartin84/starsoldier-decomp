@@ -132,12 +132,12 @@ struct S_D_8009F670 {
 };                                                  /* size = 0x1D8 */
 extern u64 D_800A9C70;
 extern struct S_D_8009F674 D_8010E800[];
-extern void *D_8007FFC0[];
+extern void *gFramebuffers[];
 void *memcpy(void *, const void *, s32);
-void *func_80053904(void *, void *);
+void *File_LoadCompressed(void *, void *);
 extern u8 D_78DD70[];
 extern u8 D_7910F0[];
-extern struct S_D_800ABC28 D_800ABC28;
+extern struct S_D_800ABC28 gScreenScratch;
 /* The hilite camera: eye, look-at point and up vector. */
 struct S_D_800754FC {
     /* 0x00 */ Vec3 unk0;
@@ -150,7 +150,7 @@ struct S_D_800754FC {
 };
 extern u16 D_800A9C84;
 extern u8 D_DA800[];
-void func_8001F0F8(s32 arg0, s32 arg1);
+void func_8001F0F8(s32 meter, s32 color);
 f32 __sinf(f32);
 extern s16 D_8009F7E6;
 extern s32 D_8009F7D8;
@@ -198,47 +198,47 @@ void func_8001F0A0(void) {
     D_8009ECE0.unk1C = 2;
 }
 
-void func_8001F0F8(s32 arg0, s32 arg1) {
-    struct S_1FCA0_1 *t = &D_8009ED10[D_8009ECE0.unk0[arg0]][arg0];
+void func_8001F0F8(s32 meter, s32 color) {
+    struct S_1FCA0_1 *rec = &D_8009ED10[D_8009ECE0.unk0[meter]][meter];
 
-    if (t->unk4 == 1) {
-        t->unk8[t->unk0] = arg1;
-        if (t->unk0 != 0) {
-            t->unk48[t->unk0] = osGetTime();
+    if (rec->unk4 == 1) {
+        rec->unk8[rec->unk0] = color;
+        if (rec->unk0 != 0) {
+            rec->unk48[rec->unk0] = osGetTime();
         } else {
-            t->unk48[t->unk0] = D_800A9C70;
+            rec->unk48[rec->unk0] = D_800A9C70;
         }
-        if (t->unk0 < 15) {
-            t->unk0++;
+        if (rec->unk0 < 15) {
+            rec->unk0++;
         }
     }
 }
 
-void func_8001F1E0(s32 arg0, s32 arg1) {
-    struct S_1FCA0_1 *t = &D_8009ED10[D_8009ECE0.unk0[arg0]][arg0];
+void func_8001F1E0(s32 meter, s32 color) {
+    struct S_1FCA0_1 *rec = &D_8009ED10[D_8009ECE0.unk0[meter]][meter];
 
-    if (t->unk4 == 2) {
-        t->unk0 = 0;
-        t->unk4 = 1;
-        func_8001F0F8(arg0, arg1);
+    if (rec->unk4 == 2) {
+        rec->unk0 = 0;
+        rec->unk4 = 1;
+        func_8001F0F8(meter, color);
     }
 }
 
-void func_8001F268(s32 arg0) {
-    struct S_1FCA0_1 *t = &D_8009ED10[D_8009ECE0.unk0[arg0]][arg0];
+void func_8001F268(s32 meter) {
+    struct S_1FCA0_1 *rec = &D_8009ED10[D_8009ECE0.unk0[meter]][meter];
 
-    func_8001F0F8(arg0, 0x10001);
-    t->unk4 = 2;
-    if (t->unk0 >= 2) {
-        D_8009ECE0.unkC[arg0] = D_8009ECE0.unk0[arg0];
-        D_8009ECE0.unk0[arg0] = (D_8009ECE0.unk0[arg0] + 1) & 3;
+    func_8001F0F8(meter, 0x10001);
+    rec->unk4 = 2;
+    if (rec->unk0 >= 2) {
+        D_8009ECE0.unkC[meter] = D_8009ECE0.unk0[meter];
+        D_8009ECE0.unk0[meter] = (D_8009ECE0.unk0[meter] + 1) & 3;
     }
 }
 
 void func_8001F31C(void) {
     u32 i;
     s32 k;
-    struct S_1FCA0_1 *t;
+    struct S_1FCA0_1 *rec;
     u32 scale;
     s32 h;
     s32 idx[3];
@@ -257,9 +257,9 @@ void func_8001F31C(void) {
     }
     max = 0;
     for (i = 0; i < 3; i++) {
-        t = &D_8009ED10[idx[i]][i];
-        if (t->unk4 == 2 && t->unk0 >= 2) {
-            elapsed = t->unk48[t->unk0 - 1] - t->unk48[0];
+        rec = &D_8009ED10[idx[i]][i];
+        if (rec->unk4 == 2 && rec->unk0 >= 2) {
+            elapsed = rec->unk48[rec->unk0 - 1] - rec->unk48[0];
             if (elapsed > max) {
                 max = elapsed;
             }
@@ -302,15 +302,15 @@ void func_8001F31C(void) {
         y = D_8009ECE0.unk24;
         x = D_8009ECE0.unk20;
         for (i = 0; i < 3; i++) {
-            t = &D_8009ED10[idx[i]][i];
-            if (t->unk4 != 2 || t->unk0 < 2) {
+            rec = &D_8009ED10[idx[i]][i];
+            if (rec->unk4 != 2 || rec->unk0 < 2) {
                 continue;
             }
             y2 = y + h;
-            for (k = 1; k < t->unk0; k++) {
-                elapsed = t->unk48[k] - t->unk48[k - 1U];
+            for (k = 1; k < rec->unk0; k++) {
+                elapsed = rec->unk48[k] - rec->unk48[k - 1U];
                 x1 = (u32) (elapsed / scale) + x;
-                c = t->unk8[k - 1U];
+                c = rec->unk8[k - 1U];
                 func_800207A8((c & 0xF800) >> 8, (c & 0x7C0) >> 3, (c & 0x3E) << 2, 0xFF);
                 gDPFillRectangle(D_8009F670.unk4->unk8++, x, y, x1 + 1, y2 * 1);
                 x = x1;

@@ -49,7 +49,7 @@ struct S_D_800ABC00 {
     /* 0x00 */ char pad0[0x1D];
     /* 0x1D */ u8 unk1D;
 };
-/* The title screen state (this screen's view of D_800ABC28). */
+/* The title screen state (this screen's view of gScreenScratch). */
 struct S_D_800ABC28 {
     /* 0x0 */ s16 unk0;
     /* 0x2 */ s16 unk2;
@@ -59,8 +59,8 @@ struct S_D_800ABC28 {
     /* 0x7 */ u8 unk7;
 };
 extern struct S_D_8009F670 D_8009F670;
-extern struct S_D_800ABC00 D_800ABC00;
-extern struct S_D_800ABC28 D_800ABC28;
+extern struct S_D_800ABC00 gGame;
+extern struct S_D_800ABC28 gScreenScratch;
 extern u8 D_800AB92B;
 extern s8 D_8009F7F4;
 extern u16 D_80089A44;
@@ -77,18 +77,18 @@ void func_8000D4DC(void);
 void func_8000D380(void) {
     func_80020AB4(0x10001);
     func_8001F9C0(1, 0x11, 0, 0, 0);
-    if (D_800ABC00.unk1D) {
-        D_800ABC28.unk7 = 0;
+    if (gGame.unk1D) {
+        gScreenScratch.unk7 = 0;
     } else {
-        D_800ABC28.unk7 = 2;
+        gScreenScratch.unk7 = 2;
     }
-    D_800ABC00.unk1D = 0;
+    gGame.unk1D = 0;
     D_800AB92B = 1;
-    D_800ABC28.unk2 = 60;
-    D_800ABC28.unk4 = 0;
-    D_800ABC28.unk5 = 0;
-    D_800ABC28.unk6 = 0;
-    D_8009F670.unk190 = func_80053904((u32) D_70D570, (u32) D_714610);
+    gScreenScratch.unk2 = 60;
+    gScreenScratch.unk4 = 0;
+    gScreenScratch.unk5 = 0;
+    gScreenScratch.unk6 = 0;
+    D_8009F670.unk190 = File_LoadCompressed((u32) D_70D570, (u32) D_714610);
     D_8009F670.unk198.imageW = 320 << 2;
     D_8009F670.unk198.imageH = 240 << 2;
     D_8009F670.unk198.frameW = D_8009F670.unk178 << 2;
@@ -116,7 +116,7 @@ void func_8000D380(void) {
 
 
 void func_8000D4DC(void) {
-    func_800536D8(D_8009F800);
+    File_Release(D_8009F800);
 }
 
 void func_8000D500(void) {
@@ -124,7 +124,7 @@ void func_8000D500(void) {
     u32 img;
     s16 y;
 
-    switch (D_800ABC28.unk7) {
+    switch (gScreenScratch.unk7) {
     case 0:
         img = 0x1012E18;
         pal = 0x1025A20;
@@ -154,54 +154,54 @@ void func_8000D500(void) {
 }
 
 s32 func_8000D87C(void) {
-    switch (D_800ABC28.unk6) {
+    switch (gScreenScratch.unk6) {
     case 0:
         if (!(D_8009F7F4 & 0xB) && !(D_80089A44 & 1)) {
-            D_800ABC28.unk6++;
-            D_800ABC28.unk0 = 120;
+            gScreenScratch.unk6++;
+            gScreenScratch.unk0 = 120;
         }
         break;
     case 1:
-        if (D_800ABC28.unk7 == 2) {
-            D_800ABC28.unk2 -= 2;
-            if (D_800ABC28.unk2 >= 0) {
+        if (gScreenScratch.unk7 == 2) {
+            gScreenScratch.unk2 -= 2;
+            if (gScreenScratch.unk2 >= 0) {
                 if (D_80089A48 & 0x1000) {
-                    D_800ABC28.unk4 = 0;
-                    D_800ABC28.unk5++;
+                    gScreenScratch.unk4 = 0;
+                    gScreenScratch.unk5++;
                 } else {
-                    D_800ABC28.unk4 += 2;
-                    if (D_800ABC28.unk4 >= 10) {
-                        D_800ABC28.unk2 = 0;
+                    gScreenScratch.unk4 += 2;
+                    if (gScreenScratch.unk4 >= 10) {
+                        gScreenScratch.unk2 = 0;
                     }
                 }
             }
         }
-        D_800ABC28.unk0 -= 2;
-        if (D_800ABC28.unk0 < 0) {
-            D_800ABC28.unk6++;
+        gScreenScratch.unk0 -= 2;
+        if (gScreenScratch.unk0 < 0) {
+            gScreenScratch.unk6++;
             func_8001F9C0(6, 0x11, 0, 0, 0);
-            if (D_800ABC28.unk7 == 2 && D_800ABC28.unk5 >= 10 && D_800ABC28.unk5 < 15 && func_80054D88(1) != 0) {
-                func_80000D70(0xDB);
+            if (gScreenScratch.unk7 == 2 && gScreenScratch.unk5 >= 10 && gScreenScratch.unk5 < 15 && Game_RecordClear(1) != 0) {
+                Sound_Play(0xDB);
             }
         }
         break;
     case 2:
         if (!(D_8009F7F4 & 0xB)) {
-            if (++D_800ABC28.unk7 == 3) {
-                D_800ABC28.unk6++;
-                D_800ABC28.unk0 = 30;
+            if (++gScreenScratch.unk7 == 3) {
+                gScreenScratch.unk6++;
+                gScreenScratch.unk0 = 30;
             } else {
                 func_8001F9C0(1, 0x11, 0, 0, 0);
-                D_800ABC28.unk6 = 0;
+                gScreenScratch.unk6 = 0;
             }
         }
         break;
     case 3:
-        D_800ABC28.unk0 -= 2;
-        if (D_800ABC28.unk0 < 0) {
+        gScreenScratch.unk0 -= 2;
+        if (gScreenScratch.unk0 < 0) {
             D_8009F7F4 = 0;
             func_8000D4DC();
-            func_80054E20();
+            Game_ClearFrame();
             if (D_80089A4A == 0) {
                 return 7;
             }

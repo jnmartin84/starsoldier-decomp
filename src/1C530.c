@@ -77,12 +77,12 @@ extern s16 D_800A9500;
 extern u16 D_800A94FC;
 extern s16 D_80090BFE;
 void *memcpy(void *, const void *, size_t);
-s32 func_8001BA70(struct S_1C530_0 *arg0, s16 arg1);
-void func_8001BC58(s32 arg0, s32 arg1, s32 arg2);
+s32 func_8001BA70(struct S_1C530_0 *desc, s16 remaining);
+void func_8001BC58(s32 list0, s32 list1, s32 list2);
 void func_8001BABC(void);
-void func_8001BAF0(struct S_1C530_5 *arg0);
+void func_8001BAF0(struct S_1C530_5 *desc);
 void func_8001BB80(void);
-s32 func_8001B930(u8 arg0);
+s32 func_8001B930(u8 list);
 void func_8001BDB0(void);
 
 /* An object kind (0x2C bytes): its model and two asset ROM addresses, score and hit points, a
@@ -405,8 +405,8 @@ struct S_D_80070380 D_80070380[297] = {
 };
 struct S_D_8009E130 D_8009E130;
 
-s32 func_8001B930(u8 arg0) {
-    switch (arg0) {
+s32 func_8001B930(u8 list) {
+    switch (list) {
     case 0:
         if (D_8009E130.unk18 & 1) {
             D_8009E130.unkC = D_8009E130.unk4;
@@ -448,14 +448,14 @@ s32 func_8001B930(u8 arg0) {
 
 
 
-s32 func_8001BA70(struct S_1C530_0 *arg0, s16 arg1) {
-    struct S_1C530_0 *temp_v0;
+s32 func_8001BA70(struct S_1C530_0 *desc, s16 remaining) {
+    struct S_1C530_0 *obj;
 
-    temp_v0 = func_8001879C(arg0);
-    if (temp_v0 == NULL) {
+    obj = func_8001879C(desc);
+    if (obj == NULL) {
         return 0;
     }
-    temp_v0->unk34C = arg0->unk6 - arg1;
+    obj->unk34C = desc->unk6 - remaining;
     return 1;
 }
 
@@ -470,19 +470,19 @@ void func_8001BABC(void) {
     }
 }
 
-void func_8001BAF0(struct S_1C530_5 *arg0) {
+void func_8001BAF0(struct S_1C530_5 *desc) {
     struct S_1C530_1 *p;
     s16 i;
 
-    if (arg0->unk6 == 1 && func_8001BA70((struct S_1C530_0 *) arg0, arg0->unk6) == 1) {
+    if (desc->unk6 == 1 && func_8001BA70((struct S_1C530_0 *) desc, desc->unk6) == 1) {
         return;
     }
     p = D_8009E130.unk1C;
     for (i = 0; i < 16; i++, p++) {
         if (p->unk2A == -1) {
-            p->unk2A = arg0->unk6;
+            p->unk2A = desc->unk6;
             p->unk28 = 0;
-            memcpy(p, arg0, 0x28);
+            memcpy(p, desc, 0x28);
             return;
         }
     }
@@ -511,43 +511,43 @@ void func_8001BB80(void) {
     }
 }
 
-void func_8001BC58(s32 arg0, s32 arg1, s32 arg2) {
-    if (arg0 != 0) {
-        D_8009E130.unkC = D_8009E130.unk4 = (struct S_1C530_5 *) ((arg0 & 0xFFFFFF) + D_8009E130.unk0);
+void func_8001BC58(s32 list0, s32 list1, s32 list2) {
+    if (list0 != 0) {
+        D_8009E130.unkC = D_8009E130.unk4 = (struct S_1C530_5 *) ((list0 & 0xFFFFFF) + D_8009E130.unk0);
         D_8009E130.unk18 &= ~1;
     }
-    if (arg1 != 0) {
-        D_8009E130.unk10 = (struct S_1C530_5 *) ((arg1 & 0xFFFFFF) + D_8009E130.unk0);
+    if (list1 != 0) {
+        D_8009E130.unk10 = (struct S_1C530_5 *) ((list1 & 0xFFFFFF) + D_8009E130.unk0);
         D_8009E130.unk18 &= ~2;
     }
-    if (arg2 != 0) {
-        D_8009E130.unk14 = D_8009E130.unk8 = (struct S_1C530_5 *) ((arg2 & 0xFFFFFF) + D_8009E130.unk0);
+    if (list2 != 0) {
+        D_8009E130.unk14 = D_8009E130.unk8 = (struct S_1C530_5 *) ((list2 & 0xFFFFFF) + D_8009E130.unk0);
         D_8009E130.unk18 &= ~4;
     }
 }
 
 void func_8001BCEC(void) {
-    struct S_1C530_2 *d;
-    struct S_1C530_4 *e;
+    struct S_1C530_2 *file;
+    struct S_1C530_4 *entry;
 
-    d = &D_800A94D8->unk1C;
-    D_8009E130.unk0 = func_800535FC(d->unk0, d->unk4);
-    func_8001BC58(d->unk8, d->unkC, d->unk10);
+    file = &D_800A94D8->unk1C;
+    D_8009E130.unk0 = File_Load(file->unk0, file->unk4);
+    func_8001BC58(file->unk8, file->unkC, file->unk10);
     D_8009E130.unk18 = 0;
     func_8001BABC();
     if (D_800A9500 == 0xD) {
-        e = &D_80077A30[D_800A3570];
-        if (e->unk24 & 4) {
-            memcpy(D_8009E130.unk8, e, 0x28);
+        entry = &D_80077A30[D_800A3570];
+        if (entry->unk24 & 4) {
+            memcpy(D_8009E130.unk8, entry, 0x28);
         } else {
-            memcpy(D_8009E130.unk4, e, 0x28);
+            memcpy(D_8009E130.unk4, entry, 0x28);
         }
     }
 }
 
 
 void func_8001BDB0(void) {
-    func_800536D8(D_8009E130.unk0);
+    File_Release(D_8009E130.unk0);
 }
 
 void func_8001BDD4(void) {

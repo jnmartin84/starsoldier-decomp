@@ -98,7 +98,7 @@ struct S_B6B0_8 {
     /* 0x12 */ u16 unk12;
     /* 0x14 */ u8 unk14;
 };
-/* A sprite (0x14 bytes, the tables D_8007DB70 and D_8006F7F0): 4-bit or 8-bit, size, texture, palette and segment base. */
+/* A sprite (0x14 bytes, the tables gEntityTextures and D_8006F7F0): 4-bit or 8-bit, size, texture, palette and segment base. */
 struct S_B6B0_9 {
     /* 0x00 */ u16 unk0;
     /* 0x02 */ u16 unk2;
@@ -110,12 +110,12 @@ struct S_B6B0_9 {
 };
 f32 __sinf(f32);
 s32 memcpy(s32 *, s32, s32);
-extern s32 D_800A9470;
-void func_8000AEB8(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1);
-void func_8000B03C(s32 arg0, struct S_B6B0_0 *arg1);
-void func_8000B214(s32 arg0, struct S_B6B0_1 *arg1);
-void func_8000B300(s32 arg0, struct S_B6B0_2 *arg1);
-void func_8000B4C4(struct S_B6B0_0 *arg0, struct S_B6B0_2 *arg1);
+extern s32 gSpawnTemplate;
+void func_8000AEB8(struct S_B6B0_0 *obj, struct S_B6B0_0 *task);
+void func_8000B03C(s32 obj, struct S_B6B0_0 *task);
+void func_8000B214(s32 obj, struct S_B6B0_1 *task);
+void func_8000B300(s32 obj, struct S_B6B0_2 *task);
+void func_8000B4C4(struct S_B6B0_0 *obj, struct S_B6B0_2 *task);
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
@@ -129,9 +129,9 @@ struct S_D_8009F670 {
     /* 0x004 */ struct S_D_8009F674 *unk4;
 };
 extern struct S_D_8009F670 D_8009F670;
-void func_8000BFF0(struct S_B6B0_8 *img, void *arg1);
+void func_8000BFF0(struct S_B6B0_8 *img, void *base);
 
-void func_8000ABD8(struct S_B6B0_0 *arg0, struct S_B6B0_7 *arg1);
+void func_8000ABD8(struct S_B6B0_0 *obj, struct S_B6B0_7 *task);
 /* The sprite command handlers. */
 void (*D_8006F530[12])(struct S_B6B0_0 *, struct S_B6B0_3 *) = {
     (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000AAB0,
@@ -148,205 +148,205 @@ void (*D_8006F530[12])(struct S_B6B0_0 *, struct S_B6B0_3 *) = {
     NULL,
 };
 
-void func_8000AAB0(struct S_B6B0_0 *arg0, struct S_B6B0_4 *arg1) {
-    Vec3 *v;
-    f32 f;
+void func_8000AAB0(struct S_B6B0_0 *obj, struct S_B6B0_4 *task) {
+    Vec3 *rot;
+    f32 wave;
 
-    if (arg0->unk158 & 0x20010) {
-        v = &arg0->unk88;
+    if (obj->unk158 & 0x20010) {
+        rot = &obj->unk88;
     } else {
-        v = &arg0->unk7C;
+        rot = &obj->unk7C;
     }
-    arg1->unk1C += 9.0f;
-    if (arg1->unk1C > 360.0f) {
-        arg1->unk1C = -1.0f;
-        *v = arg1->unk0;
+    task->unk1C += 9.0f;
+    if (task->unk1C > 360.0f) {
+        task->unk1C = -1.0f;
+        *rot = task->unk0;
         return;
     }
-    f = __sinf(arg1->unk1C * 0.017453292519943295) * (1.0f - arg1->unk1C / 450.0f) * 2;
-    v->x = arg1->unk0.x + f * arg1->unk10.x;
-    v->y = arg1->unk0.y + f * arg1->unk10.y;
-    v->z = arg1->unk0.z + f * arg1->unk10.z;
+    wave = __sinf(task->unk1C * 0.017453292519943295) * (1.0f - task->unk1C / 450.0f) * 2;
+    rot->x = task->unk0.x + wave * task->unk10.x;
+    rot->y = task->unk0.y + wave * task->unk10.y;
+    rot->z = task->unk0.z + wave * task->unk10.z;
 }
 
-void func_8000ABD8(struct S_B6B0_0 *arg0, struct S_B6B0_7 *arg1) {
+void func_8000ABD8(struct S_B6B0_0 *obj, struct S_B6B0_7 *task) {
     f32 dx;
     f32 dy;
     f32 dz;
 
-    dx = arg1->unk10.x - arg1->unk0->x;
+    dx = task->unk10.x - task->unk0->x;
     while (dx > 180.0f) {
         dx -= 360.0f;
     }
     while (dx < -180.0f) {
         dx += 360.0f;
     }
-    if (((dx < 0) ? -dx : dx) > arg0->unk14C) {
-        dx = ((dx < 0) ? -1 : 1) * arg0->unk14C;
+    if (((dx < 0) ? -dx : dx) > obj->unk14C) {
+        dx = ((dx < 0) ? -1 : 1) * obj->unk14C;
     }
-    arg1->unk0->x += dx;
-    dy = arg1->unk10.y - arg1->unk0->y;
+    task->unk0->x += dx;
+    dy = task->unk10.y - task->unk0->y;
     while (dy > 180.0f) {
         dy -= 360.0f;
     }
     while (dy < -180.0f) {
         dy += 360.0f;
     }
-    if (((dy < 0) ? -dy : dy) > arg0->unk14C) {
-        dy = ((dy < 0) ? -1 : 1) * arg0->unk14C;
+    if (((dy < 0) ? -dy : dy) > obj->unk14C) {
+        dy = ((dy < 0) ? -1 : 1) * obj->unk14C;
     }
-    arg1->unk0->y += dy;
-    dz = arg1->unk10.z - arg1->unk0->z;
+    task->unk0->y += dy;
+    dz = task->unk10.z - task->unk0->z;
     while (dz > 180.0f) {
         dz -= 360.0f;
     }
     while (dz < -180.0f) {
         dz += 360.0f;
     }
-    if (((dz < 0) ? -dz : dz) > arg0->unk14C) {
-        dz = ((dz < 0) ? -1 : 1) * arg0->unk14C;
+    if (((dz < 0) ? -dz : dz) > obj->unk14C) {
+        dz = ((dz < 0) ? -1 : 1) * obj->unk14C;
     }
-    arg1->unk0->z += dz;
+    task->unk0->z += dz;
     if (dx == 0.0f && dy == 0.0f && dz == 0.0f) {
-        arg1->unk1C = -1.0f;
+        task->unk1C = -1.0f;
     }
 }
 
 
-void func_8000AEB8(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1) {
-    f32 temp_fv0;
-    f32 temp_fv1;
+void func_8000AEB8(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
+    f32 angle;
+    f32 scale;
 
-    arg1->unk1C += 9.0f;
-    temp_fv0 = arg1->unk1C;
-    if (temp_fv0 >= 90.0f) {
-        arg1->unk1C = -1.0f;
+    task->unk1C += 9.0f;
+    angle = task->unk1C;
+    if (angle >= 90.0f) {
+        task->unk1C = -1.0f;
         return;
     }
-    temp_fv1 = 1.0f - __sinf((f32) ((f64) temp_fv0 * 0.017453292519943295));
-    arg0->unk64 += temp_fv1 * arg1->unk0;
-    arg0->unk68 += temp_fv1 * arg1->unk4;
-    arg0->unk6C += temp_fv1 * arg1->unk8;
+    scale = 1.0f - __sinf((f32) ((f64) angle * 0.017453292519943295));
+    obj->unk64 += scale * task->unk0;
+    obj->unk68 += scale * task->unk4;
+    obj->unk6C += scale * task->unk8;
 }
 
-void func_8000AF80(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1) {
+void func_8000AF80(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
     f32 vals[4];
     f32 times[4];
 
-    arg1->unk20 += 2.0f;
-    if (arg1->unk1C < arg1->unk20) {
-        arg1->unk1C = -1.0f;
+    task->unk20 += 2.0f;
+    if (task->unk1C < task->unk20) {
+        task->unk1C = -1.0f;
         return;
     }
-    vals[0] = vals[1] = arg1->unk0;
-    vals[2] = vals[3] = arg1->unk10;
+    vals[0] = vals[1] = task->unk0;
+    vals[2] = vals[3] = task->unk10;
     times[0] = -1.0f;
     times[1] = 0.0f;
-    times[2] = arg1->unk1C;
-    times[3] = arg1->unk1C + 1.0f;
-    arg0->unk144 = func_8000CB50(vals, times, arg1->unk20);
+    times[2] = task->unk1C;
+    times[3] = task->unk1C + 1.0f;
+    obj->unk144 = func_8000CB50(vals, times, task->unk20);
 }
 
 
-void func_8000B03C(s32 arg0, struct S_B6B0_0 *arg1) {
-    f32 temp_fv0;
+void func_8000B03C(s32 obj, struct S_B6B0_0 *task) {
+    f32 phase;
 
-    arg1->unk1C += arg1->unk20;
-    temp_fv0 = arg1->unk1C;
-    if (temp_fv0 > 360.0f) {
-        arg1->unk1C = temp_fv0 - 360.0f;
+    task->unk1C += task->unk20;
+    phase = task->unk1C;
+    if (phase > 360.0f) {
+        task->unk1C = phase - 360.0f;
     }
-    if (arg1->unk10 != 0.0f) {
-        arg1->unk0 = __sinf((f32) ((f64) arg1->unk1C * 0.017453292519943295)) * arg1->unk10;
+    if (task->unk10 != 0.0f) {
+        task->unk0 = __sinf((f32) ((f64) task->unk1C * 0.017453292519943295)) * task->unk10;
     }
-    if (arg1->unk14 != 0.0f) {
-        arg1->unk4 = __sinf((f32) ((f64) arg1->unk1C * 0.017453292519943295)) * arg1->unk14;
+    if (task->unk14 != 0.0f) {
+        task->unk4 = __sinf((f32) ((f64) task->unk1C * 0.017453292519943295)) * task->unk14;
     }
-    if (arg1->unk18 != 0.0f) {
-        arg1->unk8 = __sinf((f32) ((f64) arg1->unk1C * 0.017453292519943295)) * arg1->unk18;
+    if (task->unk18 != 0.0f) {
+        task->unk8 = __sinf((f32) ((f64) task->unk1C * 0.017453292519943295)) * task->unk18;
     }
 }
 
-void func_8000B158(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1) {
+void func_8000B158(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
     f32 vals[4];
     f32 times[4];
 
-    arg1->unk20 += 2.0f;
-    if (arg1->unk1C < arg1->unk20) {
-        arg1->unk1C = -1.0f;
+    task->unk20 += 2.0f;
+    if (task->unk1C < task->unk20) {
+        task->unk1C = -1.0f;
         return;
     }
-    vals[0] = vals[1] = arg1->unk0;
-    vals[2] = vals[3] = arg1->unk10;
+    vals[0] = vals[1] = task->unk0;
+    vals[2] = vals[3] = task->unk10;
     times[0] = -1.0f;
     times[1] = 0.0f;
-    times[2] = arg1->unk1C;
-    times[3] = arg1->unk1C + 1.0f;
-    arg0->unk6C = func_8000CB50(vals, times, arg1->unk20);
+    times[2] = task->unk1C;
+    times[3] = task->unk1C + 1.0f;
+    obj->unk6C = func_8000CB50(vals, times, task->unk20);
 }
 
 
-void func_8000B214(s32 arg0, struct S_B6B0_1 *arg1) {
-    s32 temp_a1;
-    s8 temp_v0;
+void func_8000B214(s32 obj, struct S_B6B0_1 *task) {
+    s32 tmpl;
+    s8 repeats;
 
-    arg1->unk1C -= 2.0f;
-    if ((arg1->unk1C <= 0.0f) && (temp_a1 = arg1->unk4, arg1->unk4 = temp_a1 + 0x38, memcpy(&D_800A9470, temp_a1, 0x38), func_80047338(arg0, arg0 + 0x70, 0, 0, (s32) arg1->unk8), arg1->unkB -= 1, arg1->unk1C = arg1->unk20, (arg1->unkB <= 0))) {
-        temp_v0 = arg1->unkC;
-        if (temp_v0 != -1) {
-            arg1->unkC = temp_v0 - 1;
-            if (arg1->unkC <= 0) {
-                arg1->unk1C = -1.0f;
+    task->unk1C -= 2.0f;
+    if ((task->unk1C <= 0.0f) && (tmpl = task->unk4, task->unk4 = tmpl + 0x38, memcpy(&gSpawnTemplate, tmpl, 0x38), Entity_QueueSpawn(obj, obj + 0x70, 0, 0, (s32) task->unk8), task->unkB -= 1, task->unk1C = task->unk20, (task->unkB <= 0))) {
+        repeats = task->unkC;
+        if (repeats != -1) {
+            task->unkC = repeats - 1;
+            if (task->unkC <= 0) {
+                task->unk1C = -1.0f;
                 return;
             }
         }
-        arg1->unk4 = arg1->unk0;
-        arg1->unkB = arg1->unkA;
+        task->unk4 = task->unk0;
+        task->unkB = task->unkA;
     }
 }
 
 
-void func_8000B300(s32 arg0, struct S_B6B0_2 *arg1) {
-    f32 temp_fv0;
+void func_8000B300(s32 obj, struct S_B6B0_2 *task) {
+    f32 remaining;
 
-    arg1->unk1C -= 2.0f;
-    temp_fv0 = arg1->unk1C;
-    if (temp_fv0 < 0.0f) {
-        arg1->unk1C = -1.0f;
+    task->unk1C -= 2.0f;
+    remaining = task->unk1C;
+    if (remaining < 0.0f) {
+        task->unk1C = -1.0f;
         return;
     }
-    func_80024324(arg0 + 0x170, arg1->unk0, 1.0f - (temp_fv0 / arg1->unk20));
+    func_80024324(obj + 0x170, task->unk0, 1.0f - (remaining / task->unk20));
 }
 
-void func_8000B388(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1) {
-    arg0->unk64 += 2 * arg1->unk0;
-    arg0->unk68 += 2 * arg1->unk4;
-    arg0->unk6C += 2 * arg1->unk8;
+void func_8000B388(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
+    obj->unk64 += 2 * task->unk0;
+    obj->unk68 += 2 * task->unk4;
+    obj->unk6C += 2 * task->unk8;
 }
 
-void func_8000B3D0(struct S_B6B0_6 *arg0, struct S_B6B0_0 *arg1) {
+void func_8000B3D0(struct S_B6B0_6 *obj, struct S_B6B0_0 *task) {
     s32 done = 0;
     s16 i;
 
-    arg1->unk0 += arg1->unk8 * 2;
-    arg0->unk150 = arg1->unk0;
-    if (arg1->unk8 < 0.0f) {
-        if (arg1->unk0 < arg1->unk4) {
+    task->unk0 += task->unk8 * 2;
+    obj->unk150 = task->unk0;
+    if (task->unk8 < 0.0f) {
+        if (task->unk0 < task->unk4) {
             done = 1;
         }
     } else {
-        if (arg1->unk4 < arg1->unk0) {
+        if (task->unk4 < task->unk0) {
             done = 1;
         }
     }
     if (done) {
-        arg0->unk150 = arg1->unk4;
-        arg1->unk1C = -1.0f;
+        obj->unk150 = task->unk4;
+        task->unk1C = -1.0f;
     }
-    if (arg0->unk20 != NULL) {
-        for (i = 0; i < arg0->unk34B; i++) {
-            if (arg0->unk20[i] != NULL) {
-                arg0->unk20[i]->unk150 = arg0->unk150;
+    if (obj->unk20 != NULL) {
+        for (i = 0; i < obj->unk34B; i++) {
+            if (obj->unk20[i] != NULL) {
+                obj->unk20[i]->unk150 = obj->unk150;
             }
         }
     }
@@ -354,32 +354,32 @@ void func_8000B3D0(struct S_B6B0_6 *arg0, struct S_B6B0_0 *arg1) {
 
 
 
-void func_8000B4C4(struct S_B6B0_0 *arg0, struct S_B6B0_2 *arg1) {
-    if (arg0->unk182 == -1) {
-        arg0->unk174 = arg1->unk1C;
-        arg0->unk178 = 0.0f;
-        arg0->unk17C = arg1->unk10;
-        arg0->unk182 = (s16) arg1->unk0;
-        arg1->unk1C = -1.0f;
+void func_8000B4C4(struct S_B6B0_0 *obj, struct S_B6B0_2 *task) {
+    if (obj->unk182 == -1) {
+        obj->unk174 = task->unk1C;
+        obj->unk178 = 0.0f;
+        obj->unk17C = task->unk10;
+        obj->unk182 = (s16) task->unk0;
+        task->unk1C = -1.0f;
     }
 }
 
-void func_8000B508(struct S_B6B0_0 *arg0) {
+void func_8000B508(struct S_B6B0_0 *obj) {
     s16 i;
-    struct S_B6B0_3 *s = arg0->unk184;
+    struct S_B6B0_3 *task = obj->unk184;
 
-    for (i = 0; i < 11; i++, s++) {
-        if (s->unk1C >= 0.0f) {
-            D_8006F530[i](arg0, s);
+    for (i = 0; i < 11; i++, task++) {
+        if (task->unk1C >= 0.0f) {
+            D_8006F530[i](obj, task);
         }
     }
 }
 
-void func_8000B5A4(arg0) struct S_B6B0_0 *arg0; {
+void func_8000B5A4(obj) struct S_B6B0_0 *obj; {
     s16 i;
 
     for (i = 0; i < 11; i++) {
-        arg0->unk184[i].unk1C = -1.0f;
+        obj->unk184[i].unk1C = -1.0f;
     }
 }
 
@@ -401,8 +401,8 @@ void func_8000B6E4(s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b, u8 a) {
     gDPPipeSync(D_8009F670.unk4->unk8++);
 }
 
-void func_8000B7D0(u8 arg0) {
-    func_80020808(4, arg0);
+void func_8000B7D0(u8 combiner) {
+    func_80020808(4, combiner);
     gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_1, 0x7F7F7F00);
     gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
 }
@@ -437,7 +437,7 @@ void func_8000B88C(struct S_B6B0_9 *spr, s32 seg, u8 flags, u16 x, u16 y) {
     }
 }
 
-void func_8000BFF0(struct S_B6B0_8 *img, void *arg1) {
+void func_8000BFF0(struct S_B6B0_8 *img, void *base) {
     s16 w;
     s16 y;
     s32 addr;
@@ -458,30 +458,30 @@ void func_8000BFF0(struct S_B6B0_8 *img, void *arg1) {
     gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
 }
 
-void func_8000C4B8(void *arg0, void *arg1) {
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)arg1 + 0x80000000);
+void func_8000C4B8(void *img, void *base) {
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)base + 0x80000000);
     func_80020808(3, 4);
     gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
     gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    func_8000BFF0(arg0, arg1);
+    func_8000BFF0(img, base);
 }
 
-void func_8000C56C(void *arg0, void *arg1) {
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)arg1 + 0x80000000);
+void func_8000C56C(void *img, void *base) {
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)base + 0x80000000);
     func_80020808(3, 9);
     gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
     gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    func_8000BFF0(arg0, arg1);
+    func_8000BFF0(img, base);
 }
 
-void func_8000C620(struct S_B6B0_8 *img, void *arg1) {
+void func_8000C620(struct S_B6B0_8 *img, void *base) {
     s16 y;
     s16 w;
     s32 addr;
     s16 y0;
     s16 y1;
 
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)arg1 + 0x80000000);
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)base + 0x80000000);
     func_80020808(3, 4);
     gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
     gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);

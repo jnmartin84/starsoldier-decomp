@@ -1,0 +1,519 @@
+# Names, worker a (phase A): the stage play. Format: OLD NEW  # MEASURED/INFERRED: evidence.
+# Files: src/3F880.c src/41080.c src/3B280.c src/3C010.c src/3D010.c src/3FBA0.c src/41380.c
+#        src/41890.c src/29F40.c (all finished; see the end of the file for the status line).
+# Callee names in the evidence are the placeholders; worker c's list (docs/names/c.txt) names
+# several of them (Fade_Start, Ticker_AddMessage, AnimPlayer_*, ObjTask_*, Matrix_*).
+
+# ---- src/3F880.c: the heap ----
+func_8003EC80 Heap_Init  # MEASURED: makes one block at D_80139300 with 0x1D0000 bytes free and points the hint at it; called once by the boot thread (func_80055368)
+func_8003ECB4 Heap_Alloc  # MEASURED: rounds size + 0x20-byte header up to 16, takes the hint block or the first block with room, splits it, halts (func_800555E8) with code 4 when nothing fits and 5 when the block lies outside the heap; returns the data after the header; 16 callers
+func_8003EE20 Heap_Free  # MEASURED: checks the header (halt 6 outside the heap, 7 on broken links), merges the block's size and free space into the previous block and unlinks it; called only by the deferred free list (func_80053AC4)
+func_8003EF48 Lib_MemSet  # MEASURED: stores count copies of the byte value from dst and returns dst (memset, C argument order); six callers (the boot's 3 MB clear, the save code, the pad manager, ScriptCmd_ClearSignals)
+func_8003EF74 Heap_GetFreeTotal  # MEASURED: sums the free space of every block; no callers
+D_800A1770 sHeapFirstBlock  # MEASURED: the header of the first block (Heap_Init), the head of the list Heap_Alloc walks; only this file
+D_800A1790 sHeapHintBlock  # MEASURED: the block Heap_Alloc tries first; Alloc and Free point it at whichever touched block has the most free space; only this file
+
+# ---- src/41080.c: random numbers ----
+func_80040480 Rand_Seed  # MEASURED: seeds generator arg0 (of three) with the 69069 linear congruential fill of 624 words (the Mersenne Twister's original seeding); the boot seeds 0 with 0x1105, the stage start seeds 1 with 0x1105 (func_8002E534)
+func_80040510 Rand_Next  # MEASURED: Mersenne Twister MT19937 (624 words, offset 397, magic 0x9908B0DF, tempering masks 0x9D2C5680 and 0xEFC60000), reseeding with 4357 when never seeded
+func_800406E8 Rand_Int  # MEASURED: Rand_Next(gen) % n, 0 for n == 0; a negative n takes the signed remainder, so the result spans -|n|+1 .. |n|-1 (callers use it for symmetric jitter); 44 callers
+D_800A1810 sRandGenerators  # MEASURED: three 0x9C8-byte generator states (seed, 624 words, index); only this file
+
+# ---- src/3B280.c: the course (scenery path, its models, its layers, its script) ----
+D_800A0C30 gCourse  # MEASURED: 0xB34-byte course state: course data and its model bank (Course_Init), the path, a pool object embedded at 0x8C that runs the course script (Course_Update), 17 tweens at 0x3DC, 5 layers at 0x70C, 3 queued models at 0xA68; used by 6 files
+func_8003A680 Course_SetRotationOrder  # MEASURED: stores the three axis bytes at 0x88 (func_80022480) that func_8002249C reads as the rotation order of the course matrix; called by Course_Init and two script commands
+func_8003A6BC Course_BuildPath  # MEASURED: resolves the path at course data + offset, walks its nodes until index -1, gives each the running position (adding each point's offset) and the running distance (sqrt of the squared distance plus the node's length); counts nodes into 0x86; called by ScriptCmd_BuildCoursePath
+func_8003A824 Course_FindSegment  # MEASURED: the current node is the first whose distance exceeds the scrolled distance (0x70); past the last node it steps the position and distance back one segment (the last segment repeats); sets the node's draw count (0x84)
+func_8003A93C Course_ClearLayers  # MEASURED: zeroes the five layer slots (model, banks, active byte); called by Course_Init
+func_8003A990 Course_FreeLayers  # MEASURED: frees every layer's model (func_80022D40), banks (func_800536D8) and buffers (func_80053B44); called by Course_Free
+func_8003AA70 Course_FreeLayer  # MEASURED: the same for one slot, then clears it; called before a slot is reused and by two script commands
+func_8003AB60 Course_DrawLayers  # MEASURED: calls the draw handler (D_800766F0) of active slots 0 to 2; called by Course_Draw
+func_8003ABE8 Course_DrawBackgrounds  # MEASURED: calls the draw handler of active slots 3 and 4 (the screen images, CourseImage_Draw); called separately by the stage draw (func_80051C80)
+func_8003AC70 Course_ClearModelQueue  # MEASURED: empties the three 0x44-byte model-and-matrix slots at 0xA68
+func_8003ACA0 Course_QueueModel  # MEASURED: stores a model and a copy of its matrix in the first free queue slot
+func_8003AD08 Course_DrawModelQueue  # MEASURED: draws the queued models last slot first (memcpy of the matrix to D_8009F868, func_80023598)
+func_8003AD80 Course_Init  # MEASURED: reads the course description (D_800A94D8), loads its model bank (func_80053904) and data (func_800535FC), loads each course point's model until flag 0x80, resets tweens to free (-2.0) and layers, sets rotation order 0,1,2 and starts the course script at the embedded object's script state (func_80029370); called by the stage init (func_8005186C)
+func_8003AF2C Course_Free  # MEASURED: frees the point models, both banks, the embedded object's scratch, the preloaded image bank and the layers; called by the stage free (func_80051AE0)
+func_8003AFEC Course_DrawPath  # MEASURED: builds the course matrix (rotation in course order, minus the course position), then for each node from the current one draws its point's model translated to the node, spinning flag 0x40 points, queueing kind 1 (Course_QueueModel) and drawing kind 0 at once
+func_8003B24C Course_Draw  # MEASURED: Course_DrawPath, Course_DrawLayers, Course_DrawModelQueue; called by the stage draw
+func_8003B27C Course_Update  # MEASURED: runs the course script (func_80029420 on the object at 0x8C), the active tweens (D_800765F0) and layers (D_800766DC), finds the segment, advances the point models' animations and the spin angles at 0x58; called by the stage update (func_80051BB4)
+
+# ---- src/3C010.c: course tweens (slot handlers; -2.0 at +0 frees a slot) ----
+D_800765F0 gCourseTweenHandlers  # MEASURED: 17 handlers (NULL-terminated) Course_Update calls for each active tween slot; defined here, used by src/3B280.c
+func_8003B410 CourseTween_UpdateSpeed  # MEASURED: slot 0: course speed (0x1D0) along a spline (func_8000CB50) from +0x18 to +0x1C over +0 frames; started by ScriptCmd_TweenCourseSpeed
+func_8003B4D0 CourseTween_UpdateScroll  # MEASURED: slot 1: moves the course position (0xF0) by speed*2 along the heading (rotations 0x114/0x118/0x11C of (0, speed*2, 0)), adds to the scrolled distance (0x70) and its absolute total (0x74); +0 counts down, -1 runs forever
+func_8003B61C CourseTween_UpdateHeadingX  # MEASURED: slot 2: heading X (0x114); with course flag 1 also rotation X (0x108) and the tilt at 0x7C (difference folded into +-45)
+func_8003B7D8 CourseTween_UpdateRotationY  # MEASURED: slot 3: rotation Y (0x10C), copied to 0x78
+func_8003B8A4 CourseTween_UpdateHeadingZ  # MEASURED: slot 4: heading Z (0x11C); with course flag 2 also a bump of rotation Y (peak +0x28 at half time, sign from the turn) and rotation Z (0x110) from +0x2C to the negated target
+func_8003BB08 CourseTween_UpdatePosX  # MEASURED: slot 5: course position X (0xF0) over time
+func_8003BBC8 CourseTween_UpdatePosY  # MEASURED: slot 6: course position Y (0xF4) over time
+func_8003BC88 CourseTween_UpdatePosZ  # MEASURED: slot 7: course position Z (0xF8) over time
+func_8003BD48 CourseTween_UpdateCameraPosX  # MEASURED: slot 8: camera position X (D_8009F670 + 0x30) keyed by the scrolled distance between +4 and +8
+func_8003BE04 CourseTween_UpdateCameraPosY  # MEASURED: slot 9: camera position Y (0x34) by distance
+func_8003BEC0 CourseTween_UpdateCameraPosZ  # MEASURED: slot 10: camera position Z (0x38) by distance
+func_8003BF7C CourseTween_UpdateCameraAngleX  # MEASURED: slot 11: camera angle X (D_8009F670 + 0x3C, the rotation func_800214C4 applies) by distance
+func_8003C038 CourseTween_UpdateCameraAngleY  # MEASURED: slot 12: camera angle Y (0x40) by distance
+func_8003C0F4 CourseTween_UpdateCameraAngleZ  # MEASURED: slot 13: camera angle Z (0x44) by distance
+func_8003C1B0 CourseTween_UpdatePosXByDistance  # MEASURED: slot 14: course position X by distance
+func_8003C26C CourseTween_UpdatePosZByDistance  # MEASURED: slot 15: course position Z by distance
+func_8003C328 CourseTween_UpdateTurnAtX  # MEASURED: slot 16: waits until the course X position is within speed*duration/2 of +0xC, then runs the heading Z tween (CourseTween_UpdateHeadingZ); when it ends, starts slot 5 (position X) towards its stored target
+
+# ---- src/3D010.c: course layers (slot 0 wave surface, 1 backdrop, 2 model, 3 and 4 screen images) ----
+D_80076640 sCourseImageTable  # MEASURED: six entries: ROM range, image and palette offsets in it, a colour and a format byte (CI4/CI8), read by the backdrop and screen-image layers and the preload; only this file
+D_800766B8 sCourseModelTable  # MEASURED: three model offsets with their ROM range, the arguments of func_80022CF0 (CourseModel_Init); only this file
+D_800766DC gCourseLayerUpdateHandlers  # MEASURED: the five layers' update handlers, called by Course_Update (src/3B280.c)
+D_800766F0 gCourseLayerDrawHandlers  # MEASURED: the five layers' draw handlers, called by Course_DrawLayers and Course_DrawBackgrounds (src/3B280.c)
+func_8003C410 CourseWave_ComputeDistances  # MEASURED: for each of the 0x69 grid points, the distance (sqrt of func_80056260) from point arg2 into a float table; called twice by CourseWave_Init (centres 0x34 and 0x1A)
+func_8003C51C CourseWave_Init  # MEASURED: layer 0: loads its bank (D_971BB0), triplicates the 105-point grid (0x690 bytes) for three frames, computes the two distance tables, zeroes its state; called by ScriptCmd_StartCourseWave
+func_8003C6BC CourseWave_Update  # MEASURED: layer 0 update: advances the texture phase (0xA4) by course speed*2*2.48 (or 1 when anchored) and the wave phase (0x98) by 3, drifts while 0xA0 counts down; clears course flag 4 once inside the anchor
+func_8003C8C8 CourseWave_Draw  # MEASURED: layer 0 draw: point heights = amplitude * (sin(dist0 + phase) + sin(dist1 + phase*0.4)), texture coordinate shifted by the phase, a CI4 128x16 tiled texture, 105 vertices in four gSPVertex batches of triangle pairs
+func_8003D8D0 CourseLayer_PreloadImageBank  # MEASURED: loads image bank n (func_80053904) into gCourse + 8, which no code reads and Course_Free releases (keeps the bank in the load cache); called by ScriptCmd_PreloadCourseImages
+func_8003D918 CourseBackdrop_Init  # MEASURED: layer 1: loads image bank n and the strip vertices (D_972970), sets rotation speed (0x74) and scale (0x80); called by ScriptCmd_StartCourseBackdrop
+func_8003DA38 CourseBackdrop_Update  # MEASURED: layer 1 update: rotation (0x68) += rotation speed * course speed
+func_8003DA8C CourseBackdrop_Draw  # MEASURED: layer 1 draw: matrix translated by depth (0x9C) + course Z, rotated and scaled, four rows of sixteen 256x8 CI8 strips plus a quad in the table's colour (func_800207A8)
+func_8003DFF4 CourseModel_Init  # MEASURED: layer 2: loads model n from sCourseModelTable (func_80022CF0), position, rotation matrix (in course rotation order) and spin; called by ScriptCmd_StartCourseModel
+func_8003E110 CourseModel_Update  # MEASURED: layer 2 update: applies the spin and the change of the course rotation since last frame to its matrix
+func_8003E1CC CourseModel_Draw  # MEASURED: layer 2 draw: its matrix times the view (D_8009F674 + 0xE060), func_80023598
+func_8003E234 CourseImage_SetScroll  # MEASURED: sets a layer's target Y (0x78) and step (0x9C); called by ScriptCmd_ScrollCourseImage
+func_8003E278 CourseImage_Init  # MEASURED: layers 3 and 4: loads image bank n into slot arg0, position from arg2; called by ScriptCmd_StartCourseImage
+func_8003E374 CourseImage_Update  # MEASURED: moves Y (0x6C) by the step until it reaches the target
+func_8003E3F8 CourseImage_Draw  # MEASURED: full-screen gSPTextureRectangle strips (8 lines CI4 or 6 lines CI8, by the table's format byte) offset by Y
+
+# ---- src/3FBA0.c: messages, the password, the ship select screen ----
+D_80076710 gOptionHelpTexts  # MEASURED: 20 strings (18 empty, "Are you sure ?\nA BUTTON : OK\nB BUTTON : CANCEL", "Deleting.....") indexed by the options menu items (src/445B0.c)
+D_80076760 gNowSavingText  # MEASURED: "NOW SAVING", drawn by src/205C0.c
+D_8007676C gNoControllerText  # MEASURED: Shift-JIS full-width "No Controller", drawn by src/547E0.c (func_8001DF74)
+D_80076788 gTextBoxes  # MEASURED: 32 text boxes (string, scale, position, speed, colours): the stage intros ("\\AD2098-10-JUL\n\\REALISTIC SIMULATION..."), the caravan modes, the reboot lines, the two ending poems, "WARNING ENEMY APPROACHING", the bosses' "CODE NAME ..."; other units reach it through linker aliases (D_800769C8 = +0x240, used by src/F440.c)
+D_80076B88 sMsgUndergroundPassage  # MEASURED: Shift-JIS "Unknown underground passage in facility detected.Changing course."; no code names these message strings (the course scripts point at them)
+D_80076C0C sMsgFailedToEnterBase  # MEASURED: "Failed to enter the base.Changing course."
+D_80076C60 sMsgExteriorEnergyReading  # MEASURED: "2 exterior energy reading detected.Changing course."
+D_80076CC8 sMsgEmergencyFromAbraham  # MEASURED: "Emergency message from Abraham-2.2Minutes to limit of recovery.Please return to the ship immediately."
+D_80076D94 sMsgEvacuateImmediately  # MEASURED: "Please evacuate immediately.Hurry up!!"
+D_80076DE4 sMsgSimulationActivated  # MEASURED: "Realistic simulation system activated."
+D_80076E34 sMsgAttackingMarinePlants  # MEASURED: "Attacking enemy marine plants.Please intercept the enemy spaceships."
+D_80076EC0 sMsgOutpostAttacked  # MEASURED: "...is the outpost base.We have been attacked......."
+D_80076F78 sMsgArrivedOnMars  # MEASURED: "Arrived on the surface of Mars.Please leave for the target point."
+D_80076FFC sMsgRequestReinforcements  # MEASURED: "...in combat against the enemy fleet.Request immediate reinforcements..."
+D_80077088 sMsgObjectNearJupiter  # MEASURED: "Huge unknown object coming out of warp drive near jupiter!"
+D_80077100 sMsgWarpExitCountdown  # MEASURED: "3seconds to exit from warp drive."
+D_80077144 sMsgSpaceportUnderAttack  # MEASURED: "The spaceport is under attack.Please give assistance."
+D_800771B0 sMsgSpaceGraves  # MEASURED: "Might be the space graves....It is very likely that the enemy spaceships are hiding.Please watch out."
+D_80077278 sMsgPositionUnknown  # MEASURED: "Present position unknown....Can not exit warp drive..."
+D_800772E0 sMsgDataSpaceInvasion  # MEASURED: "Invasion detected in data space."
+D_80077324 sMsgIHaveReturned  # MEASURED: "I have returned.To save you from your foolish mistakes."
+D_80077394 sMsgCarrierTakingOff  # MEASURED: "The enemy giant carrier is taking off.Everyone be alert!!"
+D_80077408 sMsgSelfDestruct  # MEASURED: "The self-destruct system for this facility has been activated.Please evacuate immediately."
+D_800774C0 sMsgObjectBehind  # MEASURED: "Unknown object approaching from behind."
+D_80077510 sMsgWillNotTolerate  # MEASURED: "I will not tolerate anyone who gets in my way..."
+D_80077570 sMsgRestrictedArea  # MEASURED: "This is a restricted area.Please leave immediately."
+D_800775D8 sMsgEndOfEarth  # MEASURED: "It seems as if you still do not understand.About the end of Earth."
+D_80077660 sMsgNothingElseToMention  # MEASURED: "There is no need for me to mention anything else."
+D_800776C4 sMsgNoDatabaseCode  # MEASURED: "Cannot find the database code.It is too dangerous."
+D_8007772C sMsgShuttleDestroyed  # MEASURED: "The shuttle was destroyed by an unknown object just before take-off."
+D_800777B8 sMsgTrespasserDetected  # MEASURED: "...trespasser detected...destroy..."
+D_800777F4 sMsgFirstGameInLongTime  # MEASURED: "It's the first game in a long time..."
+D_8007783C sMsgNoneMayPass  # MEASURED: "Restricted....none may pass."
+D_80077874 gMissionNames  # MEASURED: "MISSION 2" .. "SPECIAL\nMISSION 3", "HIDDEN LEVEL HINTS"; drawn by src/28A20.c
+D_80077890 sShipSpecLabels  # MEASURED: "MODEL NUMBER", "OVERALL LENGTH", "WING WIDTH", ... "ExARMS"; ShipSelect_Draw
+D_800778B0 sShipSpecVenidium  # MEASURED: "F98-VENIDIUM", "11.7m", ... "FIRE BOMB"
+D_800778D0 sShipSpecLathyrus  # MEASURED: "F98-LATHYRUS", ... "MEGA LASER"
+D_800778F0 sShipSpecWisteria  # MEASURED: "F98-WISTERIA", ... "GB BOMB"
+D_80077910 sPasswordAlphabet  # MEASURED: "B0DFGJKLMRTV23456789", the 20 symbols Password_Encode maps digits to
+D_80077930 sShipSpecTables  # MEASURED: the three ship spec arrays (indexed by the selected ship), NULL-terminated
+D_800A17A0 sPasswordKeys  # MEASURED: four rows of twelve u16 keys filled by Password_InitKeys; only this file
+D_800A1800 gPassword  # MEASURED: the 15-byte password text Password_Encode writes; printed "PASSWORD %s" by src/25990.c, copied by src/445B0.c
+func_8003EFA0 Password_InitKeys  # MEASURED: fills the four key rows with the 69069 congruential sequence (row seed (i+1)*69069); called by Password_Generate and the options screen (func_800440F4)
+func_8003F02C Password_Encode  # MEASURED: writes seven base-20 digits of the score (from 64000000) and four of the max-hit count (from 8000), each shifted by a key and mapped through sPasswordAlphabet, then the mode (3 bits), (ship << 2) | key row and an XOR check digit into gPassword
+func_8003F304 Password_Generate  # MEASURED: picks a key row (Rand_Int(0, 4)), Password_InitKeys, Password_Encode(score, max hits, ship, mode, row); returns the row; called by the results screen (func_80025248) with the best score and max hits
+func_8003F360 ShipSelect_Init  # MEASURED: game state 25 (func_80054E5C): fade, loads the background image (D_77BC80) as an S2DEX uObjBg, the three ship models (func_80040C90), camera position/rotation/order, music 0xD, sound 0x2B5
+func_8003F504 ShipSelect_Free  # MEASURED: releases the background bank and the ship models (func_80040D84)
+func_8003F538 ShipSelect_Draw  # MEASURED: draws "MOVE :"/"ROLL :" with bars from the ship's speeds (D_8007C4A0), alternately the controls ("CONTROL PAD"/"CONTROL STICK", "A BUTTON", "ExARMS ATTACK 1" ...) or the ship spec, "OK"/"EXIT", the spinning ship model, "GOOD LUCK"
+func_80040120 ShipSelect_Update  # MEASURED: game state 26: spins the model, Left/Right cycles the three ships, Up/Down picks OK/EXIT, A or START confirms (Player_Init, counters, sounds), returns 27 (start the stage) or 5 after the fade, 26 while running
+
+# ---- src/41380.c: the debug menus ----
+D_80077950 sDebugStageList  # MEASURED: 28 entries (stage number, route flags, name "D B caravan 2", "DSB stage 2A" ... "M DUOSSCORE HALF DEST"); only this file
+D_80077A30 gDebugObjectList  # MEASURED: 0x189 entries: an object definition (0x28 bytes), its label ("04_1c" ...) and an object kind index (D_80070380) or -1; src/1C530.c copies the chosen definition into the spawn list on stage 0xD
+D_800A3570 gDebugMenu  # MEASURED: the object list position (+0, read by src/1C530.c) and the stage list position (+2)
+func_80040780 DebugStageSelect_Init  # MEASURED: game state 33 entry (func_80054E5C): only func_8004F3E0
+func_800407A0 DebugStageSelect_Exit  # MEASURED: empty; called by DebugStageSelect_Update when leaving
+func_800407A8 DebugStageSelect_Draw  # MEASURED: lists sDebugStageList's names in two columns with the cursor in cyan (Text_DrawSmall, func_8001C72C)
+func_800408F8 DebugStageSelect_Update  # MEASURED: game state 34: Up/Down moves the cursor (wraps at 28); START sets the stage number and route flags and returns 25 (the ship select); else draws and returns 34
+func_800409F8 DebugObjectSelect_Init  # MEASURED: game state 35 entry: only func_8004F3E0
+func_80040A18 DebugObjectSelect_Exit  # MEASURED: empty; called by DebugObjectSelect_Update when leaving
+func_80040A20 DebugObjectSelect_Draw  # MEASURED: from the cursor, prints each entry's label and, for an object kind, "%-6s %9d %3d" with its score and hit points, until y 180
+func_80040BAC DebugObjectSelect_Update  # MEASURED: game state 36: Up/Down moves (wraps at 0x189); START sets stage 0xD (the test stage that spawns the chosen object), Player_Init, returns 25
+
+# ---- src/41890.c: the player ----
+D_800A3580 gPlayer  # MEASURED: the 0x268-byte player: ship stats pointer, matrix, position at 0x44, score at 0xA4, flags at 0xAC, lives 0xC8, ExArms stock 0xC9, ship 0xCC, model player 0xFC, four message lines at 0x160; used by 13 files
+D_8007C3E0 sShipModels  # MEASURED: the three ships' model offsets (func_80022CF0) and animation numbers; Player_LoadShipModels, Player_LoadModel
+D_8007C3F8 sPlayerRespawnPath  # MEASURED: position keys (time -1 starts, -2 ends) func_8000CE14 drives the player along while flag 2 (respawn) is set
+D_8007C448 sPlayerEntryPath  # MEASURED: the keys used while flag 0x20000 (stage entry, Player_StartEntry) is set
+D_8007C494 sExtendScores  # MEASURED: 3000000, 6000000, 9000000: the score step between extra lives, indexed by difficulty (D_800A9519)
+D_8007C4A0 gShipStats  # MEASURED: per ship a move speed and a roll speed (5.5/4.0, 7.0/4.5, 4.0/3.0); the player's +0 points at one; ShipSelect_Draw draws them as bars
+D_8007C4B8 gSpeedLevels  # MEASURED: four speed levels: name ("MID", "HIGH", "MID", "LOW"), speed factor, sound; the code reads +4 through the alias D_8007C4BC; src/4FFE0.c draws the name
+D_8007C4E8 sPlayerSmokePoints  # MEASURED: four offsets around the ship with directions (end marker -1) from which Player_EmitSmoke spawns effect kind 3 particles (func_80010CF8)
+func_80040C90 Player_LoadShipModels  # MEASURED: loads the three ships' models into the player's 0x110 players for the ship select and results screens
+func_80040D84 Player_FreeShipModels  # MEASURED: frees them (func_80022D40)
+func_80040DEC Player_ResetAnimation  # MEASURED: rewinds the ship's model player (0xFC) and evaluates it once (func_800240B0)
+func_80040E38 Player_LoadModel  # MEASURED: frees the old ship model and loads the chosen ship's (sShipModels[0xCC]) into 0xFC
+func_80040EB8 Player_ResetState  # MEASURED: zeroes the counters and timers, position (0, 0, 200), velocity, messages; sets flag 0x100000 when the rolling option (D_8007D8BE) is on
+func_80040F98 Player_Init  # MEASURED: points at the ship's stats, score 0, next extend -1, lives 2 (+0xC8), ExArms stock 3 (+0xC9), power level 3 in the caravan modes and with option D_8007D752 off (then also 9 lives), func_80046914, Player_ResetState; called when a game starts (ship select, debug menu, stage and title states)
+func_80041084 Player_FinishRun  # MEASURED: ends the combo (Player_UpdateCombo with timer 0) and keeps the best score (0x14C) with its ship (0x154); called at stage end and game over
+func_800410D4 Player_Retire  # MEASURED: sets flag 0x200000 (out of play), keeps only 0x400000, Player_FinishRun; called when the game-over fall ends
+func_80041114 Player_TryFinishStage  # MEASURED: returns 0 while dying or respawning (flags 0x86), else copies the route flags (D_800A9502) and keeps flags 0x600000; called by the stage clear (func_80050BF0)
+func_80041154 Player_StopRoll  # MEASURED: clears flags 0x108, the roll speed and angles
+func_80041180 Player_StartInvincibility  # MEASURED: unless respawning, sets flag 1 with a 120-frame timer (0xC0), optionally the blink timer (0xC2), stops the roll; called by the respawn end and item pickup
+func_800411E0 Player_LoseLife  # MEASURED: flag 2 (fly in along sPlayerRespawnPath), rewinds the model, a roll, sound 0x1AF, resets the item carrier timer, power level -1, at least one ExArms
+func_80041284 Player_StartGameOver  # MEASURED: flag 4 (falls out of the screen, then Player_Retire), invincibility timers, sound 0x1AA
+func_800412E4 Player_Hit  # MEASURED: in demo mode only marks flags 0x80000/0x40000; otherwise, outside cutscenes and unless dying, invincible, in ExArms, retired or the stage is ending: explosion (func_80010E70), flash, lives -1, then Player_StartGameOver below 0 else Player_LoseLife; called by the collision code (src/26A20.c)
+func_800413FC Player_UpdateMatrix  # MEASURED: builds the ship matrix (0x4) from position, ExArms wobble, rotation with the roll angle and the course tilt
+func_80041588 Player_StartRoll  # MEASURED: flag 8, roll speed from the ship's roll stat in the stick direction, angle +-45, sound 0x1AD, the roll effect (func_80013334)
+func_8004163C Player_UpdateRoll  # MEASURED: with the stick-roll option a quick reversal past 42.7 starts a roll; otherwise R (0x10) starts one; turns the roll angle until a full turn, then a cool-down (flag 0x100)
+func_8004190C Player_Move  # MEASURED: stick (clamped to 61) to velocity times the speed level and ship speed, a pending push (flag 0x10), the X limit while stage flag 0x100 is set, banking of the ship's Y rotation (+-45), then Player_UpdateRoll
+func_80041CCC Player_Push  # MEASURED: unless already pushed or dying, sets flag 0x10 with a source point and strength that Player_Move adds once; called by the collision code
+func_80041D18 Player_SetExArms  # MEASURED: 0 starts an ExArms attack (flag 0x80, stock -1, 120-frame timer, animation, the ship and variant's sound and flash); 1 ends it (reverse animation)
+func_80041E84 Player_UpdateControl  # MEASURED: the per-frame logic: invincibility timers, the entry/respawn paths, the game-over fall, ExArms firing (func_80043868), demo autopilot, pad mode, movement and clipping, ExArms (Z or L, and B) and shots (A, rapid-fire option D_8007D8F2), the speed level (C-down) and C-up toggling stage +0x68
+func_80042510 Player_AddScore  # MEASURED: adds points (not during result state 3), capped at 999999999; called by the bonus code, damage, combos, items
+func_80042558 Player_UpdateMaxHits  # MEASURED: keeps the largest hit chain in 0xBC during a boss fight (stage flag 0x40), else in 0xB8 ("BOSS MAXHIT", "ENEMY MAXHIT" in src/4FFE0.c)
+func_800425B8 Player_UpdateCombo  # MEASURED: counts the chain timer down; at the end records the max, and for 100 or more hits shows "%dHITS\n COMBO" and "+ %9d\n HIT BONUS" (sqrt(0.8 n) * n * 20 points) with sound 0xE0
+func_800426E4 Player_AddHits  # MEASURED: adds hits to the chain (at least 1), restarts its 48-frame timer, ends it above 20000; called by object damage (func_8001A014)
+func_80042744 Player_AddRollingBonus  # MEASURED: counts 0xB0 up to 999 ("ROLLING BONUS" in src/4FFE0.c, 10000 points each); called when a roll deflects a shot (src/26A20.c)
+func_80042770 Player_AddAttackBonus  # MEASURED: counts 0xB4 ("ATTACK  BONUS", 1000 points each); called when the player's shot damages an object
+func_80042788 Player_GetTargetPos  # MEASURED: copies the position with Z forced to 200 into 0x80 and returns it; enemies aim at it (src/18EC0.c, 45860, 483C0)
+func_800427C4 Player_IgniteThruster  # MEASURED: unless stage flag 0x1000: flag 0x20, a sound, the thruster flame record at 0xE0 (func_80011970 grows it each frame until its phase is 180) and five particles; called on speed changes and by ScriptCmd_IgnitePlayerThruster
+func_80042954 Player_ShutOffThruster  # MEASURED: sets bit 8 of the flame record's flags, which lets the flame phase reach 180 (func_80011970); called by ScriptCmd_ShutOffPlayerThruster
+func_8004296C Player_UpdateMessages  # MEASURED: counts the four message lines' timers down
+func_800429A8 Player_ShowMessage  # MEASURED: copies the text into message line n with a 120-frame timer ("%s"); called by bonuses, combos, items, extends
+func_800429FC Player_CollectItem  # MEASURED: kind 0 raises the power level (three steps per level, "ITEM BONUS\n %d" 10000 at the top), kind 1 adds an ExArms (bonus at three); invincibility and sounds; called by the collision code
+func_80042B70 Player_CheckController  # MEASURED: sets flag 0x400000 when the controller status byte D_80089A14 is non-zero, else clears it
+func_80042BC0 Player_FindRank  # MEASURED: finds the score's place among the five table scores of the mode (D_800A9CA0) into 0x15D/0x15C and the next score to beat into 0x158; called by the stage update
+func_80042CD0 Player_EmitSmoke  # MEASURED: every fourth frame, for each sPlayerSmokePoints entry with a 4-in-5 chance, a particle (func_80010CF8 kind 6) from a random point along the offset; called while flag 0x800 is set
+func_80042E90 Player_StartEntry  # MEASURED: flag 0x20000 and time 0: Player_UpdateControl then flies the player along sPlayerEntryPath
+func_80042EB4 Player_StartStage  # MEASURED: Player_CheckController, Player_LoadModel, Player_ResetState, and Player_StartEntry in the caravan modes (stage 1 or 2); called by the stage init
+func_80042F04 Player_FreeModel  # MEASURED: frees the ship model; called by the stage free
+func_80042F38 Player_Draw  # MEASURED: unless hidden (stage flag 0x1000, flag 0x200000), sets the light colour (black on blink frames while invincible) and draws the ship (func_80023598)
+func_80043030 Player_Update  # MEASURED: copies the controller (0x2A bytes), timers, combo, Player_UpdateControl, velocity, Player_UpdateMatrix, messages, thruster, extra lives ("%dUP\n NEXT %d" at sExtendScores steps, up to 9), smoke, rumble; called by the stage update
+func_80043270 Player_Autopilot  # MEASURED: the demo player: holds A, steers towards a marked object (flag 8) or below the object with the fewest hit points, presses C-down until speed level 1, then fires ExArms on a 40-frame cycle, rolls after a demo hit (flags 0xC0000 from Player_Hit), converts the stick to directions (func_8000DE74); called while stage flag 0x800 (demo) is set
+
+# ---- src/29F40.c: the object script interpreter ----
+# A script is a stream of f32 words; the first word of a command is its index into
+# D_80075B10. A handler reads its arguments, and sets the current command back to -1 when it
+# is done (or leaves it to run again next frame: the wait commands). Bit 0 of +0x2E is set on
+# the first frame of a command. Addresses in a script are 24-bit offsets into the object's
+# data (+4) unless they have the top bit set (Script_ResolveAddress).
+D_800A0C20 sCurScript  # MEASURED: the script state Script_Run points at the object's 0x310 before calling handlers; every command reads it; only this file
+D_80075B10 sScriptCmdTable  # MEASURED: the 291 command handlers (NULL-terminated) Script_Run indexes with the command number; only this file
+D_80075FA0 sBuiltinScripts  # MEASURED: decodes as script words (105.0 = ScriptCmd_AllocThrusters 5, then ScriptCmd_SetThruster x5, ScriptCmd_EnableThrusters ...) with pointers into itself and to the signal byte D_8009E10A; no code names it, the course scripts in the asset region call into it
+D_80076410 sStageStartTable  # MEASURED: 12 entries indexed by stage - 1: course speed, scrolled distance, course position, player position, current node, rotation order bytes; ScriptCmd_ResetStageStart
+func_80029340 Script_ResolveAddress  # MEASURED: returns the word unchanged when the top bit is set (an absolute address), else base + (word & 0xFFFFFF)
+func_80029370 Script_Start  # MEASURED: sets the script position (Script_ResolveAddress), current command -1, flags 0, queued and current branch -1, call depth 0; called by object spawn, kill, damage, the course and title units
+func_800293C0 Script_ReadWord  # MEASURED: returns the 32-bit word at the script position reinterpreted as an integer (the f32 stream carries addresses and raw integers this way)
+func_800293C8 Script_AllocScratch  # MEASURED: allocates n bytes (Heap_Alloc) into the object's scratch pointer (+0) and returns it; multi-frame commands keep their arguments there
+func_800293F4 Script_FreeScratch  # MEASURED: queues the scratch block for freeing (func_80053B44) and clears the pointer
+func_80029420 Script_Run  # MEASURED: points sCurScript at the object's 0x310 and, until the object is freed (flag 0x2000) or the script ends, fetches the next command when none is current, sets the first-frame bit and calls its handler, looping while handlers finish at once; called by the pool update (func_8001B360), the title scripts (func_80000858) and Course_Update
+func_80029508 Script_PushSplineKey  # MEASURED: shifts the four spline keys at 0xD0+2..+5, stores the new key (mirrored X; optionally placed by screen coordinates through func_80024A60/func_80024AD0; time accumulated) and a closing copy; called by ScriptCmd_BeginSplineMove and ScriptCmd_SplineMove
+func_80029670 ScriptCmd_Halt  # MEASURED: command 0: does nothing and never clears the current command, so the script stays on it every frame
+func_80029678 ScriptCmd_SetSubtype  # MEASURED: command 1: stores a byte at +0x34A (a variant number the pool code tests: kind 0x8F with 10 gets 1500 hit points, kinds 0x8F/0x90 with 0 move their children)
+func_80029730 ScriptCmd_StartCutscene  # MEASURED: command 2: unless skipping, func_8001BF70(n), which starts table D_80074CB0[n]'s camera position, camera angle and player position paths and a title-unit script pair (stage flags 2, 4, 0x10, 8)
+func_80029828 ScriptCmd_SetExplosionSoundBank  # MEASURED: command 3: stores the byte at pool + 0xD535 that selects the row of D_800702C0 the pool update picks explosion sounds from
+func_800298E4 ScriptCmd_SetCameraRotationOrder  # MEASURED: command 4: func_80021888(a, b, c)
+func_80029AF4 ScriptCmd_SetCameraPos  # MEASURED: command 5: camera position (D_8009F670 + 0x30)
+func_80029B6C ScriptCmd_SetCameraAngles  # MEASURED: command 6: camera rotation angles (D_8009F670 + 0x3C)
+func_80029BE4 ScriptCmd_SetStageEventFlags  # MEASURED: command 7: stage +0x4E |= mask (0x200 makes the scene skippable, 0x100 the ambient effect, 0x80 the item carriers, 0x40 a boss fight, 1 ends the clear wait)
+func_80029CA8 ScriptCmd_ClearStageEventFlags  # MEASURED: command 8: stage +0x4E &= ~mask
+func_80029D70 ScriptCmd_WaitStageEventFlags  # MEASURED: command 9: waits until every bit of the mask is set in stage +0x4E
+func_80029F00 ScriptCmd_SetSpawnLists  # MEASURED: command 10: func_8001BC58(a, b, c), the three spawn list offsets of the stage spawner (src/1C530.c)
+func_80029F8C ScriptCmd_SpreadJoints  # MEASURED: command 11: over 200 frames calls func_80024BFC(model, max(t-100, 0), t) with t counting down (the joints' offsets scaled towards zero)
+func_8002A078 ScriptCmd_AwardZegBonus  # MEASURED: command 12: bonus kind 3 ("ZEG", D_80070210) with points D_8007FF7C[count], count (stage +0x70) up to 9
+func_8002A104 ScriptCmd_AwardBonus  # MEASURED: command 13: bonus kind and points (func_80018310: "%s\n BONUS %d", "ANNIHILATION"/"SIMULTANEOUS"/"LAZARO"/"ZEG") when the object has flag 0x200000
+func_8002A290 ScriptCmd_SetTimeAnnouncements  # MEASURED: command 14: stage +0x14 = a list of (time, sound) the stage update plays (func_80001998) as the time limit passes each time
+func_8002A2DC ScriptCmd_AddTickerMessage  # MEASURED: command 15: unless skipping, func_8001E440(string, four bytes) (worker c: Ticker_AddMessage); the strings are the sMsg* texts
+func_8002A5D0 ScriptCmd_ClearTicker  # MEASURED: command 16: func_8001E354 (worker c: Ticker_Clear)
+func_8002A600 ScriptCmd_PlayModeMusic  # MEASURED: command 17: music 0x14 on stage numbers below 2, else 0x15 (func_80050DA4)
+func_8002A654 ScriptCmd_SetScale  # MEASURED: command 18: +0x154, the scale the transform applies (func_80022630) when not 1
+func_8002A68C ScriptCmd_SetPlayerRumble  # MEASURED: command 19: the player's +0xDD, the rumble request Player_Update makes each frame (func_80054DD4)
+func_8002A748 ScriptCmd_SetDeathScript  # MEASURED: command 20: +8 = script address, clears flag 0x10000000: object kill (func_80019F70) restarts the script there
+func_8002A7AC ScriptCmd_SetDamageScript  # MEASURED: command 21: +8 = address with flag 0x10000000: the next damage (func_8001A014) restarts the script there once
+func_8002A80C ScriptCmd_RunDeathScript  # MEASURED: command 22: when dead (flag 0x80000) and +8 is set, restarts the script there
+func_8002A864 ScriptCmd_Call  # MEASURED: command 23: pushes the position (four-entry stack at +4, depth at +0x31) and jumps
+func_8002A8F4 ScriptCmd_Return  # MEASURED: command 24: pops the position
+func_8002A93C ScriptCmd_EndBranch  # MEASURED: command 25: clears the current branch (+0x30 = -1) and returns
+func_8002A98C ScriptCmd_ReturnIfNoBranch  # MEASURED: command 26: returns when no branch is current
+func_8002A9EC ScriptCmd_Jump  # MEASURED: command 27: jumps to the resolved address
+func_8002AA4C ScriptCmd_Wait  # MEASURED: command 28: waits the given time (2 per frame), -1 forever
+func_8002AAEC ScriptCmd_WaitUntilOnScreen  # MEASURED: command 29: waits while flag 1 (cleared by the pool update once func_800244D8 says the object is visible)
+func_8002AB14 ScriptCmd_WaitCourseNode  # MEASURED: command 30: waits until the course's current node (gCourse + 0x82) equals the argument
+func_8002AB94 ScriptCmd_WaitCourseDistance  # MEASURED: command 31: counts the argument down by |course speed| each frame
+func_8002AC3C ScriptCmd_WaitBonusGroup  # MEASURED: command 32: waits until the bonus group check (func_800183BC with the time limit) awards its bonus, then sets flag 0x2000 (free)
+func_8002ACD0 ScriptCmd_WaitCameraPaths  # MEASURED: command 33: waits until stage flags 2 and 4 (camera position and angle paths) clear
+func_8002AD00 ScriptCmd_WaitCutsceneScripts  # MEASURED: command 34: waits until stage flag 8 (the title-unit script pair of a cutscene) clears
+func_8002AD30 ScriptCmd_WaitChildGone  # MEASURED: command 35: waits until child n is NULL or flagged 0x880000
+func_8002AE34 ScriptCmd_WaitGrandchildGone  # MEASURED: command 36: the same for child a's child b (or a missing parent)
+func_8002B030 ScriptCmd_WaitChildrenIdle  # MEASURED: command 37: done at once without children, else waits until no child has a current branch
+func_8002B0F8 ScriptCmd_WaitSiblingsIdle  # MEASURED: command 38: the same for the parent's children
+func_8002B1D4 ScriptCmd_WaitSignal2  # MEASURED: command 39: waits until the signal byte at pool + 0xD51A (D_8009E10A) is non-zero
+func_8002B200 ScriptCmd_LoopStart  # MEASURED: command 40: loop slot n (two at +0x18/+0x24): saves the position and the count
+func_8002B2EC ScriptCmd_LoopEnd  # MEASURED: command 41: jumps back while the count is -1 or stays positive after decrementing
+func_8002B408 ScriptCmd_SetBranchTable  # MEASURED: command 42: the address table branches index (+0x14); clears the queued and current branch
+func_8002B47C ScriptCmd_CallBranchByIndex  # MEASURED: command 43: calls the table entry of the object's spawn index (+0x34C)
+func_8002B50C ScriptCmd_CallQueuedBranch  # MEASURED: command 44: when a branch is queued (+0x2F, set by a parent), calls it and makes it current
+func_8002B5BC ScriptCmd_CallBranchIfChildBusy  # MEASURED: command 45: queues the argument; then calls it as soon as a child has a current branch
+func_8002B76C ScriptCmd_CallRandomBranch  # MEASURED: command 46: picks sqrt((Rand_Int(0, n)+1)*(Rand_Int(1, n)+1)) - 1 (weighted to the top) and calls that entry
+func_8002B974 ScriptCmd_SetResumePoint  # MEASURED: command 47: +0xC = the position after the flag word (or 0)
+func_8002BA3C ScriptCmd_RestartFamily  # MEASURED: command 48: restarts the parent's script at the address, then every other live sibling: cancels its entities, clears its tasks (func_8000B5A4) and restarts it at its resume point
+func_8002BB64 ScriptCmd_JumpToResumePoint  # MEASURED: command 49: restarts at +0xC when set
+func_8002BBAC ScriptCmd_FreeKind  # MEASURED: command 50: func_80018A7C(kind): every pool object of that kind cancels its entities and is freed
+func_8002BC7C ScriptCmd_FreeSelf  # MEASURED: command 51: calls the old-style func_80018900 (object free) without arguments, so the object in $a0 frees itself
+func_8002BCAC ScriptCmd_WaitPlayerNearX  # MEASURED: command 52: waits until |world X - player X| is below the argument
+func_8002BD38 ScriptCmd_WaitPlayerNearY  # MEASURED: command 53: the same in Y
+func_8002BDC4 ScriptCmd_SetStageEndScript  # MEASURED: command 54: pool + 0xD51C = this object, + 0xD520 = address: the pool update restarts it there when the clear state (stage +0x67) reaches 5
+func_8002BE14 ScriptCmd_BranchOnStageEnd  # MEASURED: command 55: waits until the clear state is 4 or more, then restarts at the first or second address (state 4 or 5)
+func_8002BEE8 ScriptCmd_WaitKindNearX  # MEASURED: command 56: waits until an object of the kind (func_8001A5EC) is within the distance in X
+func_8002BFFC ScriptCmd_WaitKindNearY  # MEASURED: command 57: the same in Y
+func_8002C110 ScriptCmd_SetFlags  # MEASURED: command 58: +0x158 |= mask
+func_8002C1C8 ScriptCmd_ClearFlags  # MEASURED: command 59: +0x158 &= ~mask
+func_8002C284 ScriptCmd_SetFamilyFlags  # MEASURED: command 60: the same on the object and its children
+func_8002C394 ScriptCmd_ClearFamilyFlags  # MEASURED: command 61
+func_8002C4A8 ScriptCmd_SetFlags2  # MEASURED: command 62: +0x164 |= mask
+func_8002C560 ScriptCmd_ClearFlags2  # MEASURED: command 63
+func_8002C61C ScriptCmd_StartAppearCheck  # MEASURED: command 64: flag 1 with timer 0: the pool update frees an unplaced object not seen within 180, and one seen then lost for 60
+func_8002C640 ScriptCmd_ClearStage  # MEASURED: command 65: calls the stage clear (func_80050BF0) until the clear state (stage +0x67) is set
+func_8002C680 ScriptCmd_SetTranslationScale  # MEASURED: command 66: func_80024B40(model, scale) and flag 0x20000000 (the pool update scales the joints' translations, func_80024B50)
+func_8002C6E8 ScriptCmd_SetStageStateFlags  # MEASURED: command 67: stage +0x4C |= mask
+func_8002C7AC ScriptCmd_ClearStageStateFlags  # MEASURED: command 68: stage +0x4C &= ~mask
+func_8002C874 ScriptCmd_LimitPlayerX  # MEASURED: command 69: stage +0x2C = limit and flag 0x100: Player_Move keeps |X| within it
+func_8002C8C0 ScriptCmd_UnlimitPlayerX  # MEASURED: command 70
+func_8002C8EC ScriptCmd_SetClearColor  # MEASURED: command 71: stage +0x48 = two RGBA5551 copies of the colour and flag 0x200 (the stage draw then fills the frame with it, func_80020AB4, func_80021338)
+func_8002CB14 ScriptCmd_DisableClear  # MEASURED: command 72: clears flag 0x200
+func_8002CB40 ScriptCmd_SetRouteFlags  # MEASURED: command 73: stage +0x54 |= mask (route bits ScriptCmd_CheckSecretPath tests)
+func_8002CC04 ScriptCmd_SetRouteFlagsIfAll  # MEASURED: command 74: sets the second mask when every bit of the first is set
+func_8002CD70 ScriptCmd_SetRouteFlagsIfNone  # MEASURED: command 75: sets the second mask when no bit of the first is set
+func_8002CEDC ScriptCmd_ClearRouteFlags  # MEASURED: command 76
+func_8002CFA4 ScriptCmd_StartTimeLimit  # MEASURED: command 77: osSetTime(0), next frame stores the start time (stage +0x18), clears 0x80 and sets 0x4000: the stage update counts the time limit down from then
+func_8002D02C ScriptCmd_FreezeTimeLimit  # MEASURED: command 78: stage flag 0x80 (with 0x4000 set the countdown stops updating)
+func_8002D058 ScriptCmd_StartItemCarriers  # INFERRED (the spawned definitions' nature): command 79: interval, difficulty and ExArms based second timer, stage event flag 0x80: func_8001A478 then spawns D_80070220 and D_80070248 objects periodically
+func_8002D164 ScriptCmd_StopItemCarriers  # MEASURED: command 80: clears event flag 0x80
+func_8002D190 ScriptCmd_StartAmbientEffect  # MEASURED: command 81: area, velocity and frame mask into stage +0x30/+0x3C/+0x6C with event flag 0x100: the stage spawns effect kind 0x14 (func_80016228) on those frames
+func_8002D304 ScriptCmd_SetPos  # MEASURED: command 82: position (+0x64), X negated when mirrored (flag 0x40)
+func_8002D398 ScriptCmd_AddRandomPosX  # MEASURED: command 83: X += Rand_Int(1, range) * scale
+func_8002D428 ScriptCmd_AddRandomPosY  # MEASURED: command 84
+func_8002D4B8 ScriptCmd_AddRandomPosZ  # MEASURED: command 85
+func_8002D548 ScriptCmd_SetRot  # MEASURED: command 86: rotation (+0x7C), axes mirrored per +0x347 (func_800185D4)
+func_8002D5E4 ScriptCmd_SetHeading  # MEASURED: command 87: heading (+0x88: the direction speed moves along, func_800194F8)
+func_8002D680 ScriptCmd_SetKind  # MEASURED: command 88: object kind (D_80070380): loads its model (raw or compressed), animation, score, hit points scaled by difficulty (func_8001A6FC), flag 0x40000000
+func_8002D850 ScriptCmd_ChangeModel  # MEASURED: command 89: frees the model and loads the kind's, keeping score and hit points
+func_8002D9D0 ScriptCmd_SetScreenX  # MEASURED: command 90: X solved from a screen coordinate (func_80024A60, worker c: Camera_SolveScreenX), negated when mirrored
+func_8002DA40 ScriptCmd_SetScreenY  # MEASURED: command 91: Y from a screen coordinate (func_80024AD0)
+func_8002DA9C ScriptCmd_SetRandomScreenX  # MEASURED: command 92: the coordinate times |Rand_Int(1, 1000)|/1000, optionally a random sign
+func_8002DC38 ScriptCmd_SetRandomScreenY  # MEASURED: command 93
+func_8002DDC0 ScriptCmd_SetDepth  # MEASURED: command 94: Z = 200 + value
+func_8002DDFC ScriptCmd_AddSpawnOffsetByIndex  # MEASURED: command 95: position += spawn index (+0x34C) * spawn offset (+0x94, mirrored)
+func_8002DE98 ScriptCmd_AddRotByIndex  # MEASURED: command 96: rotation (or heading with flags 0x20010 or the flag word) += spawn index * value
+func_8002E060 ScriptCmd_SetTurnRate  # MEASURED: command 97: +0x14C = 2 * value (the per-frame angle limit of turning)
+func_8002E0AC ScriptCmd_SetRotationOrder  # MEASURED: command 98: the object's axis order (+0x344, func_80022480)
+func_8002E2C4 ScriptCmd_AddPos  # MEASURED: command 99
+func_8002E354 ScriptCmd_AddPosMirrored  # MEASURED: command 100: X negated when mirrored
+func_8002E414 ScriptCmd_AddRot  # MEASURED: command 101
+func_8002E4A4 ScriptCmd_AddHeading  # MEASURED: command 102
+func_8002E534 ScriptCmd_ResetStageStart  # MEASURED: command 103: Rand_Seed(1, 0x1105), entity reset (func_800469C0), and for stages 1-12 the course speed, distance, position, node, rotation order and player position from sStageStartTable; frees every tween except the scroll
+func_8002E674 ScriptCmd_SetMirrorAxes  # MEASURED: command 104: the three bytes at +0x347 (func_800185B8) that func_800185D4 reads: an axis with 0 is negated when mirrored
+func_8002E88C ScriptCmd_AllocThrusters  # MEASURED: command 105: n 0x1C-byte thruster flame records at +0x18 (reallocated when the count changes)
+func_8002E9B4 ScriptCmd_SetThruster  # MEASURED: command 106: record i: position, size, flags; phase 0, step 6 (the record func_80011970 draws as flame quads)
+func_8002EBB0 ScriptCmd_ShutOffThruster  # MEASURED: command 107: sets bit 8 of record i (its phase may then reach 180, size 0)
+func_8002EC80 ScriptCmd_EnableThrusters  # MEASURED: command 108: optional sound, flag 0x100 (the pool update runs func_80011970 on each record)
+func_8002ED04 ScriptCmd_DisableThrusters  # MEASURED: command 109
+func_8002ED28 ScriptCmd_SetSpeed  # MEASURED: command 110: +0x144 (movement along the heading, func_800194F8)
+func_8002ED60 ScriptCmd_CreateBonusGroup  # MEASURED: command 111: allocates the 0xC-byte group record (+0x10): bonus kind, count, points; members report into it, func_800183BC awards it
+func_8002EFA8 ScriptCmd_SpawnRepeated  # MEASURED: command 112: copies an object definition to scratch and spawns it count times at its interval (func_8001879C), optionally at this position, as a child (func_80018864), with the bonus group parent, mirrored flag and spawn index; skipped while skipping
+func_8002F38C ScriptCmd_Spawn  # MEASURED: command 113: spawns an object definition at this position, or at the world position with the parent's rotation
+func_8002F50C ScriptCmd_Unplace  # MEASURED: command 114: computes the transform (func_80018CE8), position = world position, clears flag 4 (placed on the course)
+func_8002F568 ScriptCmd_UnplaceAndAttachChildren  # MEASURED: command 115: the same, and each child gets position and spawn offset 0 and flag 0x4000000 (follows the parent)
+func_8002F644 ScriptCmd_Detach  # MEASURED: command 116: an attached object adds the parent's rotation to its own, heading = rotation, position = world position, clears flag 0x4000000
+func_8002F6E8 ScriptCmd_SetSubtype2  # MEASURED: command 117: the same store to +0x34A as command 1
+func_8002F7A0 ScriptCmd_SetPivot  # MEASURED: command 118: +0xB8, the point the transform maps to the world position
+func_8002F818 ScriptCmd_AlignPivotDepth  # MEASURED: command 119: pivot Z = 200 - (world Z - pivot Z)
+func_8002F848 ScriptCmd_SetAimOrigin  # MEASURED: command 120: +0xC4, the offset (rotated) func_800194F8 aims from when turning towards the player (flag 0x20)
+func_8002F8C0 ScriptCmd_AddSpawnOffset  # MEASURED: command 121: position += spawn offset (mirrored)
+func_8002F944 ScriptCmd_SetScreenXFacingPlayer  # MEASURED: command 122: X from a screen coordinate; mirrored (flag 0x40) when that is left of the player
+func_8002F9C0 ScriptCmd_MirrorIfLeftOfPlayer  # MEASURED: command 123: toggles flag 0x40 when the world X is below the player's
+func_8002F9FC ScriptCmd_SetPosXToPlayer  # MEASURED: command 124
+func_8002FA1C ScriptCmd_SetPosYToPlayer  # MEASURED: command 125
+func_8002FA3C ScriptCmd_FreeWhenPassed  # MEASURED: command 126: clears flag 2 and sets 0x1000000: the pool update frees the object once its placement node is behind the course's current node
+func_8002FA6C ScriptCmd_SetAlpha  # MEASURED: command 127: +0x150 and flag2 2 on the object and its children (the pool draw uses it as the primitive alpha)
+func_8002FB10 ScriptCmd_StartTimeoutAttack  # MEASURED: command 128: flag2 1 and pool timers 0x3840/0/0: after the delay the object fires template D_80070334 every 10 frames at an angle turning by 22 (func_800184A4)
+func_8002FB4C ScriptCmd_StopTimeoutAttack  # MEASURED: command 129
+func_8002FB6C ScriptCmd_SetSpin  # MEASURED: command 130: an angular velocity and duration for the rotation (+0xD0) or, with flags 0x20010 or the flag word, the heading (+0xE0)
+func_8002FD08 ScriptCmd_BeginSplineMove  # MEASURED: command 131: resets the spline keys to the position and pushes the first key (Script_PushSplineKey)
+func_8002FEA0 ScriptCmd_SplineMove  # MEASURED: command 132: pushes a key, then moves the position along the four keys (func_8000CB50 per axis) until the key's time
+func_80030160 ScriptCmd_StopMotion  # MEASURED: command 133: clears every task (func_8000B5A4) and both angular velocities
+func_800301C0 ScriptCmd_StartWobble  # MEASURED: command 134: task 0 (worker c: ObjTask_Wobble) from the rotation or heading with the angular velocity record's vector as amplitude
+func_800302E4 ScriptCmd_StartTurnTo  # MEASURED: command 135: task 1 (ObjTask_TurnTo): turn the rotation or heading towards the angles at the turn rate
+func_80030488 ScriptCmd_StartPush  # MEASURED: command 136: task 2 (ObjTask_Push) with the current world velocity (+0xAC)
+func_800304BC ScriptCmd_StartSplineSpeed  # MEASURED: command 137: task 3 (ObjTask_SplineSpeed): speed from the current value to the target over the duration
+func_80030524 ScriptCmd_StartOscillate  # MEASURED: command 138: task 4 (ObjTask_Oscillate): amplitudes (mirrored) and phase speed; 0 runs it with timer -1
+func_80030638 ScriptCmd_StartSplineDepth  # MEASURED: command 139: task 5 (ObjTask_SplineDepth): Z from the current value to 200 + target
+func_800306B4 ScriptCmd_StartMove  # MEASURED: command 140: task 8 (ObjTask_Move): constant velocity
+func_80030734 ScriptCmd_StartRampAlpha  # MEASURED: command 141: task 9 (ObjTask_RampAlpha): alpha from a to b at a rate
+func_800307B4 ScriptCmd_PlayAnimThenReverse  # MEASURED: command 142: plays animation n from a frame at a speed and queues task 10 (ObjTask_SetAnimation) to play it back at the negated speed when it ends
+func_800308D4 ScriptCmd_SpawnEntities  # MEASURED: command 143: copies n 0x38-byte templates in turn to D_800A9470 and spawns each at the world position (func_80047338)
+func_80030A48 ScriptCmd_SpawnEntitiesAtJoint  # MEASURED: command 144: the same with an attachment (model player, matrix, joint)
+func_80030C74 ScriptCmd_StartSpawnBurst  # MEASURED: command 145: task 6 (ObjTask_SpawnBurst): template list, count per burst, repeats, interval, flags
+func_80030E14 ScriptCmd_SpawnEntitiesWithFlags  # MEASURED: command 146: as command 143 with a flags word
+func_80031034 ScriptCmd_SpawnEntityVolley  # MEASURED: command 147: count entities, one per interval: angle base + Rand_Int(1, range), template speed times a factor that grows by a step
+func_800312F8 ScriptCmd_SpawnEntitiesIfFar  # MEASURED: command 148: as command 143 when the player is more than 80 away
+func_800314A0 ScriptCmd_CancelEntities  # MEASURED: command 149: func_80046660(self, -1): every live entity this object owns is cancelled (func_80046628)
+func_800314D0 ScriptCmd_CancelParentEntities  # MEASURED: command 150: the parent's entities of group n
+func_800315B0 ScriptCmd_CancelEntityGroup  # MEASURED: command 151: this object's entities of group n
+func_80031680 ScriptCmd_StopSpawnBurst  # MEASURED: command 152: task 6 off
+func_800316A0 ScriptCmd_SetAnimPose  # MEASURED: command 153: evaluates animation n at a frame once (func_800240B0) on this object or (selector) the title ship D_80087FD8 + 0x6E8
+func_80031818 ScriptCmd_PlayAnim  # MEASURED: command 154: animation n, frame, end, speed on this object or the title ship
+func_80031960 ScriptCmd_SetCoursePointPose  # MEASURED: command 155: the same pose on course point i's model player (gCourse + 0x10)
+func_80031A9C ScriptCmd_PlayCoursePointAnim  # MEASURED: command 156
+func_80031BD4 ScriptCmd_StartBlendAnimation  # MEASURED: command 157: saves the pose (func_8002428C) and starts task 7 (ObjTask_BlendAnimation) towards animation n over a duration
+func_80031D0C ScriptCmd_BuildCoursePath  # MEASURED: command 158: Course_BuildPath(offset, start position)
+func_80031DBC ScriptCmd_SetFog  # MEASURED: command 159: func_80020F6C (worker c: Gfx_SetFog): colour and fog range
+func_800321A8 ScriptCmd_TweenCourseSpeed  # MEASURED: command 160: tween slot 0 from the current speed to the target over the duration
+func_80032214 ScriptCmd_StartCourseScroll  # MEASURED: command 161: the course object's heading (+0x88 = gCourse + 0x114), speed (+0x144 = gCourse + 0x1D0) and the scroll slot's duration
+func_800322CC ScriptCmd_TweenCourseHeadingX  # MEASURED: command 162: slot 2; the flag also turns the rotation (course flag 1)
+func_800323F8 ScriptCmd_TweenCourseRotationY  # MEASURED: command 163: slot 3
+func_80032464 ScriptCmd_TweenCourseHeadingZ  # MEASURED: command 164: slot 4 with a bank amount; the flag enables the banking (course flag 2)
+func_800325B4 ScriptCmd_SetCourseRotationOrder  # MEASURED: command 165: Course_SetRotationOrder
+func_800327C4 ScriptCmd_CheckSecretPath  # MEASURED: command 166: kinds 4, 5, 6 test route bits (stage +0x54: 8, 0x100, 0x8000 with all of 0x7C00); a passed test sets stage +0x52, restarts the running script at the address in the course data and replaces the spawn lists; kinds 4/5 failing and kind 6 passing set bit 1/2/4 of stage +0x74, the bits src/28A20.c shows as "SPECIAL\nMISSION n" instead of "SECRET\n PATH"
+func_80032A18 ScriptCmd_TweenCoursePosX  # MEASURED: command 167: slot 5 towards node i's X (+ offset; -1 = current node) over a duration
+func_80032ADC ScriptCmd_TweenCoursePosY  # MEASURED: command 168: slot 6
+func_80032BA0 ScriptCmd_TweenCoursePosZ  # MEASURED: command 169: slot 7 (offset minus the node's Z)
+func_80032C6C ScriptCmd_TweenCameraPosX  # MEASURED: command 170: slot 8: from the current camera X to the value between now and node i's distance
+func_80032D80 ScriptCmd_TweenCameraPosY  # MEASURED: command 171: slot 9
+func_80032E94 ScriptCmd_TweenCameraPosZ  # MEASURED: command 172: slot 10
+func_80032FA8 ScriptCmd_TweenCameraAngleX  # MEASURED: command 173: slot 11
+func_800330BC ScriptCmd_TweenCameraAngleY  # MEASURED: command 174: slot 12
+func_800331D0 ScriptCmd_TweenCameraAngleZ  # MEASURED: command 175: slot 13
+func_800332E4 ScriptCmd_TweenCoursePosXByDistance  # MEASURED: command 176: slot 14, optionally relative to node i's X
+func_800334AC ScriptCmd_TweenCoursePosZByDistance  # MEASURED: command 177: slot 15
+func_80033674 ScriptCmd_StartCourseTurnAtX  # MEASURED: command 178: slot 16 (heading Z turn with banking flag, started when X nears node i's X) and slot 5's later X target
+func_80033954 ScriptCmd_StartCourseWave  # MEASURED: command 179: CourseWave_Init, amplitude (gCourse + 0x7A8), rotation (0x780)
+func_80033A00 ScriptCmd_StopCourseWave  # MEASURED: command 180: Course_FreeLayer(0)
+func_80033A34 ScriptCmd_AnchorCourseWave  # MEASURED: command 181: the wave's position = node i's position, course flag 4
+func_80033B34 ScriptCmd_AnchorCourseWaveHere  # MEASURED: command 182: the wave's position = course X, Y and the current node's Z, course flag 8
+func_80033B90 ScriptCmd_SetCourseWaveDrift  # MEASURED: command 183: the wave's drift timer (gCourse + 0x7AC) = value / course speed
+func_80033BE0 ScriptCmd_PreloadCourseImages  # MEASURED: command 184: CourseLayer_PreloadImageBank(n)
+func_80033CB0 ScriptCmd_StartCourseBackdrop  # MEASURED: command 185: CourseBackdrop_Init(n, rotation speed, scale)
+func_80033E38 ScriptCmd_SetCourseBackdropDepth  # MEASURED: command 186: gCourse + 0x854 (the backdrop's 0x9C)
+func_80033E74 ScriptCmd_FreeCourseLayer  # MEASURED: command 187: Course_FreeLayer(n)
+func_80033F48 ScriptCmd_StartCourseImage  # MEASURED: command 188: CourseImage_Init(slot, image, x, y)
+func_80034100 ScriptCmd_ScrollCourseImage  # MEASURED: command 189: CourseImage_SetScroll
+func_8003420C ScriptCmd_StartCourseModel  # MEASURED: command 190: CourseModel_Init(n, position, rotation, spin)
+func_80034374 ScriptCmd_SetCourseNodeDrawCount  # MEASURED: command 191: node i's count of nodes drawn ahead (+0x14, copied to gCourse + 0x84)
+func_800344DC ScriptCmd_SetPlayerSignal  # MEASURED: command 192: stores a float at the player's 0x94, which only scripts touch
+func_80034514 ScriptCmd_SetPlayerFlags  # MEASURED: command 193: player +0xAC |= mask
+func_800345D8 ScriptCmd_ClearPlayerFlags  # MEASURED: command 194
+func_800346A0 ScriptCmd_IgnitePlayerThruster  # MEASURED: command 195: Player_IgniteThruster(0, sound)
+func_80034700 ScriptCmd_ShutOffPlayerThruster  # MEASURED: command 196: Player_ShutOffThruster
+func_80034730 ScriptCmd_WaitPlayerSignalCleared  # MEASURED: command 197: waits until the player's 0x94 is -1.0
+func_8003476C ScriptCmd_SetPosToPlayer  # MEASURED: command 198
+func_800347A0 ScriptCmd_FlashAtPlayer  # MEASURED: command 199: func_80012DF8(player position, 8, white) (effect kind 9)
+func_800347EC ScriptCmd_FirePlayerExArms2  # MEASURED: command 200: ExArms variant 1 (+0xCD) and Player_SetExArms(0)
+func_8003482C ScriptCmd_WaitPlayerExArms  # MEASURED: command 201: waits until the player's flag 0x80 (ExArms) clears
+func_8003485C ScriptCmd_RollPlayer  # MEASURED: command 202: Player_StopRoll, Player_StartRoll(direction)
+func_800348B0 ScriptCmd_RemoveEffectKind  # MEASURED: command 203: func_80017CF0(kind) frees every effect object (src/10B20.c) of that kind
+func_80034980 ScriptCmd_AttachEffect06  # MEASURED: command 204: func_80011F98(&position): effect kind 6 following the object (it shakes the camera until signal D_8009E10A, func_80012058)
+func_800349B0 ScriptCmd_AttachEffect07  # MEASURED: command 205: func_800125C4(&position), effect kind 7
+func_800349E0 ScriptCmd_SpawnEffect17  # MEASURED: command 206: func_800173D0(data, value), effect kind 0x17
+func_80034A60 ScriptCmd_SpawnEffect18  # MEASURED: command 207: func_800174A8(data, value), effect kind 0x18, unless skipping
+func_80034B00 ScriptCmd_SpawnEffect1B  # MEASURED: command 208: func_80017910(n, sound), effect kind 0x1B; in demo mode only event flag 0x400
+func_80034C28 ScriptCmd_SpawnEffectObject  # MEASURED: command 209: func_800105B4 at an offset rotated by the Z rotation (plus the aim angle, func_8004695C, with the flag), scale, two floats, kind
+func_80034F0C ScriptCmd_SpawnEffectObjectJittered  # MEASURED: command 210: func_800105B4 at a point with random X/Y jitter, no rotation
+func_80035124 ScriptCmd_SpawnParticle  # MEASURED: command 211: func_80010418 (the particle pool D_8008B66C) at an offset rotated by Z (+ aim), random spread, colour
+func_800355B8 ScriptCmd_SetEmitterList  # MEASURED: command 212: +0x14 = a 0x24-byte emitter list (resolved), every state byte reset to 0 up to the -1 end
+func_8003563C ScriptCmd_EnableEmitter  # MEASURED: command 213: emitter i (own or the parent's list) to state 1 (the pool update emits func_80010CF8 particles from it)
+func_800356E4 ScriptCmd_DisableEmitter  # MEASURED: command 214: state 2
+func_80035780 ScriptCmd_SpawnEffect01  # MEASURED: command 215: calls the old-style func_8001080C with the object still in $a0: effect kind 1 at a random point around the player
+func_800357B0 ScriptCmd_SpawnEffect1A  # MEASURED: command 216: func_800177DC(x, y, z), effect kind 0x1A
+func_80035830 ScriptCmd_SpawnEffect15  # MEASURED: command 217: func_80016634(world position, vector, three floats), effect kind 0x15
+func_80035914 ScriptCmd_SpawnEffect16  # MEASURED: command 218: func_80016D7C(data), effect kind 0x16
+func_80035970 ScriptCmd_SpawnEffect19  # MEASURED: command 219: func_80017580(value, n), effect kind 0x19
+func_80035A58 ScriptCmd_StartFade  # MEASURED: command 220: unless skipping, func_8001F9C0 (worker c: Fade_Start) mode, speed, colour
+func_80035DCC ScriptCmd_StartFadeToAlpha  # MEASURED: command 221: func_8001FA88 (Fade_StartToAlpha)
+func_80036200 ScriptCmd_WaitFade  # MEASURED: command 222: waits until the fade mode (D_8009F670 + 0x184) has no bit of 0xB, or skipping
+func_80036258 ScriptCmd_SetMotionBlur  # MEASURED: command 223: unless skipping, func_8001FFBC (worker c: Gfx_SetMotionBlur) alpha, target, step, wave flag
+func_800363C4 ScriptCmd_SetFlash  # MEASURED: command 224: func_8002053C (Gfx_SetFlash), the full-screen white alpha
+func_80036420 ScriptCmd_SpawnExplosion  # MEASURED: command 225: func_80010E70(position (optionally relative), zero velocity, size, spread, sound), the effect the pool and the player use when destroyed
+func_800365E8 ScriptCmd_SpawnEffect0B  # MEASURED: command 226: func_800135D0(point), effect kind 0xB
+func_8003667C ScriptCmd_SpawnEffect0C  # MEASURED: command 227: func_800143F0, kind 0xC
+func_80036710 ScriptCmd_SpawnEffect0D  # MEASURED: command 228: func_80014E0C, kind 0xD (sound 0x17F)
+func_800367A4 ScriptCmd_SpawnEffect0E  # MEASURED: command 229: func_800150A0, kind 0xE
+func_80036838 ScriptCmd_SpawnEffect0F  # MEASURED: command 230: func_800152D8, kind 0xF
+func_800368CC ScriptCmd_AttachEffect10  # MEASURED: command 231: func_80015510(&position), kind 0x10
+func_800368FC ScriptCmd_SpawnEffect11  # MEASURED: command 232: func_80015748(position + offset), kind 0x11
+func_800369BC ScriptCmd_AttachEffect12  # MEASURED: command 233: func_80015A0C(&world position), kind 0x12
+func_800369EC ScriptCmd_SpawnEffect13  # MEASURED: command 234: func_80015CCC(point), kind 0x13
+func_80036A80 ScriptCmd_PlaySound  # MEASURED: command 235: unless skipping, func_80000D70(id) (plays unless already playing)
+func_80036B78 ScriptCmd_StopSound  # MEASURED: command 236: finds the playing handle (func_800085F8) and stops it (func_80008850)
+func_80036C64 ScriptCmd_PlaySoundAtSelf  # MEASURED: command 237: func_80000F9C(id, world position), panned and attenuated by position
+func_80036D38 ScriptCmd_PlayTrackedSound  # MEASURED: command 238: func_80001060(id, world position), a sound that follows the position
+func_80036E0C ScriptCmd_StopTrackedSound  # MEASURED: command 239: func_800010FC(id)
+func_80036EDC ScriptCmd_PlayMusic  # MEASURED: command 240: func_80050DA4(sequence) (func_80003040 unless demo), then waits 4 frames
+func_80037008 ScriptCmd_FadeOutMusic  # MEASURED: command 241: stage +0x60 = value, func_80003238(frames) (volume ramps down over the frames)
+func_80037108 ScriptCmd_SetSoundFxMix  # MEASURED: command 242: func_8000981C(fxMix), the effect mix of every playing sound
+func_800371D8 ScriptCmd_WaitMusicChannelVolume  # MEASURED: command 243: waits until func_80000C50(channel) (alCSPGetChlVol) is at least the value
+func_800373AC ScriptCmd_PickSoundFromSet  # MEASURED: command 244: func_8001A664(n) (plays the next of three rotating sets of D_80070308 and returns its entry n) into +0x16E
+func_80037484 ScriptCmd_PlayPickedSound  # MEASURED: command 245: func_80000D70(+0x16E)
+func_800374B4 ScriptCmd_FadeOutPickedSound  # MEASURED: command 246: func_800014C0(+0x16E, 10), then -1
+func_800374F4 ScriptCmd_PlayKindSound0  # MEASURED: command 247: the kind's sound entry (D_80070380 +0x16 below -1) column 0 of D_800702BC
+func_8003757C ScriptCmd_PlayKindSound1  # MEASURED: command 248: column 1
+func_80037604 ScriptCmd_PlayKindSound2  # MEASURED: command 249: column 2
+func_8003768C ScriptCmd_PlayFreeSound  # MEASURED: command 250: func_80001C28(list, mode, world position) plays the first sound of the list not playing (plain, positional or tracked) into +0x16E
+func_8003779C ScriptCmd_StopPickedSound  # MEASURED: command 251: modes 0 and 1 stop the +0x16E sound, mode 2 the tracked one
+func_800378B8 ScriptCmd_SetSoundPreset  # MEASURED: command 252: two presets of func_80001024 (func_800084C0 with 0x5A) and func_800013F0 (func_80008470 with 340)
+func_800379E4 ScriptCmd_PlayPanningSound  # MEASURED: command 253: func_8000162C(id, angle, rate): plays and pans by cos(angle)
+func_80037A78 ScriptCmd_QueueVoice  # MEASURED: command 254: unless skipping, func_80001998(id, flag) (three queue slots, music lowered to 0.875 while one plays)
+func_80037BA0 ScriptCmd_AllocChildren  # MEASURED: command 255: n child slots (+0x34B, pointer array +0x20 from Heap_Alloc), all NULL, child count +0x140 = 0
+func_80037CD0 ScriptCmd_SpawnPart  # MEASURED: command 256: spawns a definition as the kind's object (score, hit points by difficulty), makes it a child and flags the parent model's joint (+0x14 of the kind) 0x4000
+func_80037E70 ScriptCmd_KillChildren  # MEASURED: command 257: func_80019F70 (object kill: dead flags, death script) on every child not already dead
+func_80037F1C ScriptCmd_QueueChildBranch  # MEASURED: command 258: child i's queued branch (+0x2F); a negative value sets its current branch and queues -1
+func_80038020 ScriptCmd_QueueSiblingBranch  # MEASURED: command 259: the same on the parent's child i
+func_800381A8 ScriptCmd_QueueGrandchildBranch  # MEASURED: command 260: on child i's child j
+func_800383E4 ScriptCmd_KillSibling  # MEASURED: command 261: kills the parent's child i
+func_800384E4 ScriptCmd_LeaveParent  # MEASURED: command 262: unless joint-attached (0x2000000), removes itself from the parent's child list (func_8001888C)
+func_80038530 ScriptCmd_KillParent  # MEASURED: command 263
+func_8003856C ScriptCmd_FlagParentJoint  # MEASURED: command 264: the parent model's joint i gets flag 0x4000
+func_8003864C ScriptCmd_LoadStageBank  # MEASURED: command 265: bank 0 or 1 (stage +8, +0xC) = func_80053904(ROM range), the old one released
+func_800387B4 ScriptCmd_ClearSignals  # MEASURED: command 266: zeroes the three signal bytes at pool + 0xD518 (Lib_MemSet)
+func_800387F4 ScriptCmd_SetByte  # MEASURED: command 267: stores a byte at an absolute address from the script (the signal bytes)
+func_800388D4 ScriptCmd_IncrementByte  # MEASURED: command 268: increments the byte; past |n| it wraps to 0 (n > 0) or stays at |n| (n < 0)
+func_8003898C ScriptCmd_CallByByte  # MEASURED: command 269: calls the table entry the byte selects
+func_80038A50 ScriptCmd_WaitByte  # MEASURED: command 270: waits until the byte is non-zero or the time runs out (-1 forever)
+func_80038B64 ScriptCmd_SetSharedBranchTable  # MEASURED: command 271: a table and count at pool + 0xD524/0xD528, index (0xD529) at count - 1
+func_80038C90 ScriptCmd_AdvanceSharedBranch  # MEASURED: command 272: index + 1, wrapping at the count
+func_80038CE4 ScriptCmd_CallSharedBranch  # MEASURED: command 273: calls the shared table's current entry
+func_80038D78 ScriptCmd_SetPoolColor  # MEASURED: command 274: pool + 0xD532..0xD534, the primitive colour the pool draws kinds with (func_8001AB48; default 0xFF, 0x88, 0xBC)
+func_80038F7C ScriptCmd_WaitByDifficulty  # MEASURED: command 275: ScriptCmd_Wait with one time per difficulty (D_800A9519 0, 1, 2)
+func_8003907C ScriptCmd_LoopStartByDifficulty  # MEASURED: command 276: loop count per difficulty
+func_800391D0 ScriptCmd_LoopEndIfEasy  # MEASURED: command 277: ScriptCmd_LoopEnd only on difficulty 0
+func_800392F4 ScriptCmd_LoopEndUnlessHard  # MEASURED: command 278: only on difficulty 0 and 1
+func_8003941C ScriptCmd_CallIfHard  # MEASURED: command 279: calls only on difficulty 2
+func_800394BC ScriptCmd_StartSpawnBurstByDifficulty  # MEASURED: command 280: command 145 with repeats and interval per difficulty
+func_80039704 ScriptCmd_SpawnEntityVolleyByDifficulty  # MEASURED: command 281: command 147 with the count per difficulty
+func_80039B2C ScriptCmd_SpawnEntitiesByDifficulty  # MEASURED: command 282: command 143 with count and list per difficulty
+func_80039E58 ScriptCmd_PlayAnimByDifficulty  # MEASURED: command 283: command 154 with the speed per difficulty
+func_80039FEC ScriptCmd_SetTurnRateByDifficulty  # MEASURED: command 284
+func_8003A090 ScriptCmd_StartSplineSpeedByDifficulty  # MEASURED: command 285: command 137 with the duration per difficulty
+func_8003A150 ScriptCmd_SetSpeedByDifficulty  # MEASURED: command 286
+func_8003A1E0 ScriptCmd_PlaySoundByDifficulty  # MEASURED: command 287
+func_8003A428 ScriptCmd_WaitSkippable  # MEASURED: command 288: ScriptCmd_Wait cut short while skipping (stage event flags 0x200 and 0x10)
+func_8003A4F4 ScriptCmd_CallIfSkipping  # MEASURED: command 289: calls the address when the scene is being skipped
+func_8003A610 ScriptCmd_ResetScreenEffects  # MEASURED: command 290: fade mode 0, motion blur alpha 0, camera shake 0, a white fade-in (Fade_Start(1, 8, white)), player rumble 0
+
+# Not named (no evidence): D_8007C488 (src/41890.c, a Vec3 (0, -100, 200) no code reads).
+
+# ---- For other groups (comments only) ----
+# src/1C530.c (stage spawner): func_8001BC58 sets the three spawn lists (ScriptCmd_SetSpawnLists); func_8001BCEC copies gDebugObjectList[gDebugMenu] on stage 0xD.
+# src/1CB70.c: func_8001BF70(n) starts a cutscene: D_80074CB0[n] drives the camera position (D_8009F6A0), camera angles (D_8009F6AC) and the player position (D_800A35C4) along key paths and starts a src/1050.c script pair (func_800004EC); stage +0x4C bits 2, 4, 0x10, 8 mark them running (the file's "music channel" comments look wrong).
+# src/18EC0.c: S_18EC0_0 is the same 0x350-byte object as src/29F40.c's S_29F40_0 (pool D_80090BF0, script state at 0x310). func_80018900 frees an object, func_80019F70 kills one (dead flags 0x88000, death script), func_8001A014 damages one (hit points 0x160, score 0x15C, damage script flag 0x10000000), func_8001879C spawns from a 0x28-byte definition, func_80018864 adds a child, func_8001888C removes one, func_80018A7C frees all of a kind, func_8001A5EC finds a kind's world position, func_8001A6FC scales hit points by difficulty (0.7 / 1 / 1.25), func_80018310 awards a named bonus, func_800183BC checks a bonus group, func_8001A478 is the item carrier timer, func_800184A4 the timeout attack.
+# src/45860.c: func_80047338 spawns an entity from the template in D_800A9470 (difficulty bits 0x400000 not on easy, 0x2000000 hard only); func_80046660(owner, group) cancels an owner's entities; func_8004695C returns the angle from the object's origin to its world position.
+# src/4FFE0.c: D_800A94B0 +0x4C bit 0x800 is demo mode (no music, no rumble), +0x4E bits 0x200 and 0x10 together mean a scene is being skipped (START), +0x50 the stage number, +0x67 the clear state, +0x69 (D_800A9519) the difficulty (0 BEGINNER, 1 REGULAR, 2 MASTER per src/445B0.c), +0x14 the time announcement list, +0x18/+0x20 the time limit.
+# src/10110.c: worker c names func_8000F600 Rumble_Request; func_80054DD4 (src/55920.c) wraps it (stage only, not demo).
+# src/1850.c / src/2A70.c: func_80000D70 plays a sound unless it is playing, func_80000F9C plays one panned by a position, func_80001060 one that follows a position, func_800010FC stops that, func_800014C0 fades one, func_80001998 queues a voice (ducking music), func_80001C28 plays the first free sound of a list, func_80003040 plays a music sequence (alCSP), func_80003238 fades music out over n frames, func_8000981C sets every sound's fxMix, func_80000C50 returns a music channel's volume.
+# src/1050.c: D_80087FD8 + 0x6E8 is an animation player (the title ship) that commands 153, 154 and 283 drive with their selector.
+
+# Status: all nine files done (names, locals and parameters, trycc OK on each).

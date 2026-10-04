@@ -1,6 +1,6 @@
 #include "common.h"
 
 
-f32 func_800561A0(Vec3 *v) {
-    return func_80056250(func_80056EC0(v));
+f32 Math_Vec3Length(Vec3 *v) {
+    return Math_Sqrtf(Math_Vec3LengthSq(v));
 }

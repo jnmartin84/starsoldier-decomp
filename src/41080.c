@@ -10,47 +10,47 @@ struct S_D_800A1810 {
 struct S_D_80077940 {
     /* 0x0 */ u32 unk0[2];
 };
-void func_80040480(u8 arg0, u32 arg1);
-u32 func_80040510(u8 arg0);
+void func_80040480(u8 gen, u32 seed);
+u32 func_80040510(u8 gen);
 
 struct S_D_800A1810 D_800A1810[3];
 
-void func_80040480(u8 arg0, u32 arg1) {
-    struct S_D_800A1810 *m;
+void func_80040480(u8 gen, u32 seed) {
+    struct S_D_800A1810 *state;
 
-    m = &D_800A1810[arg0];
-    m->unk9C4 = 1;
-    m->unk0 = arg1;
-    m->unk4[0] = arg1;
-    for (; m->unk9C4 < 0x270; m->unk9C4++) {
-        m->unk4[m->unk9C4] = m->unk4[m->unk9C4 - 1] * 69069;
+    state = &D_800A1810[gen];
+    state->unk9C4 = 1;
+    state->unk0 = seed;
+    state->unk4[0] = seed;
+    for (; state->unk9C4 < 0x270; state->unk9C4++) {
+        state->unk4[state->unk9C4] = state->unk4[state->unk9C4 - 1] * 69069;
     }
 }
 
-u32 func_80040510(u8 arg0) {
-    struct S_D_800A1810 *m;
+u32 func_80040510(u8 gen) {
+    struct S_D_800A1810 *state;
     struct S_D_80077940 mag01 = { { 0, 0x9908B0DF } };
     u32 y;
     s16 kk;
 
-    m = &D_800A1810[arg0];
-    if (m->unk9C4 >= 0x270) {
-        if (m->unk9C4 == 0x271) {
-            func_80040480(arg0, 4357);
+    state = &D_800A1810[gen];
+    if (state->unk9C4 >= 0x270) {
+        if (state->unk9C4 == 0x271) {
+            func_80040480(gen, 4357);
         }
         for (kk = 0; kk < 0x270 - 0x18D; kk++) {
-            y = (m->unk4[kk] & 0x80000000) | (m->unk4[kk + 1] & 0x7FFFFFFF);
-            m->unk4[kk] = m->unk4[kk + 0x18D] ^ (y >> 1) ^ mag01.unk0[y & 1];
+            y = (state->unk4[kk] & 0x80000000) | (state->unk4[kk + 1] & 0x7FFFFFFF);
+            state->unk4[kk] = state->unk4[kk + 0x18D] ^ (y >> 1) ^ mag01.unk0[y & 1];
         }
         for (; kk < 0x270 - 1; kk++) {
-            y = (m->unk4[kk] & 0x80000000) | (m->unk4[kk + 1] & 0x7FFFFFFF);
-            m->unk4[kk] = m->unk4[kk + (0x18D - 0x270)] ^ (y >> 1) ^ mag01.unk0[y & 1];
+            y = (state->unk4[kk] & 0x80000000) | (state->unk4[kk + 1] & 0x7FFFFFFF);
+            state->unk4[kk] = state->unk4[kk + (0x18D - 0x270)] ^ (y >> 1) ^ mag01.unk0[y & 1];
         }
-        y = (m->unk4[0x270 - 1] & 0x80000000) | (m->unk4[0] & 0x7FFFFFFF);
-        m->unk4[0x270 - 1] = m->unk4[0x18D - 1] ^ (y >> 1) ^ mag01.unk0[y & 1];
-        m->unk9C4 = 0;
+        y = (state->unk4[0x270 - 1] & 0x80000000) | (state->unk4[0] & 0x7FFFFFFF);
+        state->unk4[0x270 - 1] = state->unk4[0x18D - 1] ^ (y >> 1) ^ mag01.unk0[y & 1];
+        state->unk9C4 = 0;
     }
-    y = m->unk4[m->unk9C4++];
+    y = state->unk4[state->unk9C4++];
     y ^= y >> 11;
     y ^= (y >> 7) & 0x9D2C5680;
     y ^= (y >> 15) & 0xEFC60000;
@@ -58,17 +58,17 @@ u32 func_80040510(u8 arg0) {
     return y;
 }
 
-s32 func_800406E8(u8 arg0, s32 arg1) {
+s32 func_800406E8(u8 gen, s32 range) {
     u32 r;
     s32 sr;
 
-    if (arg1 == 0) {
+    if (range == 0) {
         return 0;
     }
-    r = func_80040510(arg0);
+    r = func_80040510(gen);
     sr = r;
-    if (arg1 < 0) {
-        return sr % arg1;
+    if (range < 0) {
+        return sr % range;
     }
-    return r % arg1;
+    return r % range;
 }

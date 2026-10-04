@@ -13,7 +13,7 @@ struct S_D_800A3580 {
     /* 0x0DB */ s8 unkDB;
 };
 /* A spawn entry (0x3C bytes; a negative unk0 ends the list): a count, an area, a priority,
- * then the 0x38-byte spawn description copied to D_800A9470. */
+ * then the 0x38-byte spawn description copied to gSpawnTemplate. */
 struct S_44310_1 {
     /* 0x00 */ s8 unk0;
     /* 0x01 */ s8 unk1;
@@ -31,23 +31,23 @@ struct S_D_800A94B0 {
     /* 0x00 */ char pad0[0x50];
     /* 0x50 */ s16 unk50;
 };
-/* (an object func_80044D88 returns) */
+/* (an object Entity_Spawn returns) */
 struct S_44310_2 {
     /* 0x00 */ char pad0[0x84];
     /* 0x84 */ s32 unk84;
 };
 extern struct S_D_800A3580 D_800A3580;
-extern struct S_D_800A9470 D_800A9470;
-extern struct S_D_800A94B0 D_800A94B0;
+extern struct S_D_800A9470 gSpawnTemplate;
+extern struct S_D_800A94B0 gStage;
 extern struct S_44310_1 *D_8007D59C[];
 void *memcpy(void *, const void *, size_t);
 
 
-s16 D_8007C5A0[3] = { 438, 442, 446 };
-/* Two spawn descriptions (0x38 bytes, the layout of D_800A9470), read by src/45860.c and src/483C0.c. */
-u32 D_8007C5A8[14] = { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x41F00000, 0x00000100, 0x000400C0, 0x01C41DFF, 0x5B11FFFF, 0xFFFFFF00, 0x00000000 };
-u32 D_8007C5E0[14] = { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x43480000, 0x3F800000, 0x00000100, 0x0001FF01, 0xFFFF28FF, 0xFFFF40CC, 0x40080100, 0x00000000 };
-struct S_44310_1 D_8007C618[20] = {
+s16 sShotSoundBases[3] = { 438, 442, 446 };
+/* Two spawn descriptions (0x38 bytes, the layout of gSpawnTemplate), read by src/45860.c and src/483C0.c. */
+u32 gShotBurstTemplate[14] = { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x41F00000, 0x00000100, 0x000400C0, 0x01C41DFF, 0x5B11FFFF, 0xFFFFFF00, 0x00000000 };
+u32 gLightningTemplate[14] = { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x43480000, 0x3F800000, 0x00000100, 0x0001FF01, 0xFFFF28FF, 0xFFFF40CC, 0x40080100, 0x00000000 };
+struct S_44310_1 sShotPatternType0[20] = {
     { 3, 0, 2, { 0 }, { 0x00000000, 0x00000000, 0x43340000, 0x40C00000, 0x00000000, 0x00000000, 0x41200000, 0x40800000, 0x00000000, 0x000200FF, 0xFFFF04FF, 0x03FFFFFF, 0xFFFFFF00, 0x00000000 } },
     { 3, 0, 2, { 0 }, { 0x00000000, 0x00000000, 0x43340000, 0xC0C00000, 0x00000000, 0x00000000, 0x41200000, 0x40800000, 0x00000000, 0x000200FF, 0xFFFF04FF, 0x03FFFFFF, 0xFFFFFF00, 0x00000000 } },
     { 3, 1, 2, { 0 }, { 0x00000000, 0x00000000, 0x43340000, 0x40C00000, 0x00000000, 0x00000000, 0x41200000, 0x40800000, 0x00000000, 0x000300FF, 0xFFFF04FF, 0x03FFFFFF, 0xFFFFFF00, 0x00000000 } },
@@ -69,7 +69,7 @@ struct S_44310_1 D_8007C618[20] = {
     { 2, 3, 2, { 0 }, { 0x00000000, 0x00000000, 0xC1C80000, 0xC1000000, 0x00000000, 0x00000000, 0x41200000, 0x40800000, 0x00000000, 0x000100FF, 0xFFFF04FF, 0x02FFFFFF, 0xFFFFFF00, 0x00000000 } },
     { -1, 0, 0, { 0 }, { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 } },
 };
-struct S_44310_1 D_8007CAC8[13] = {
+struct S_44310_1 sShotPatternType1[13] = {
     { 4, 0, 8, { 0 }, { 0x00000000, 0x00000000, 0x43340000, 0x00000000, 0x00000000, 0x00000000, 0x41100000, 0x40000000, 0x00000100, 0x0004FF01, 0xFFFF0BFF, 0x04FFFFFF, 0xFF020100, 0x00000000 } },
     { 4, 1, 10, { 0 }, { 0x00000000, 0x00000000, 0x43340000, 0x40C00000, 0x00000000, 0x00000000, 0x41100000, 0x40000000, 0x00000100, 0x0004FF01, 0xFFFF0BFF, 0x04FFFFFF, 0xFF020100, 0x00000000 } },
     { 4, 1, 10, { 0 }, { 0x00000000, 0x00000000, 0x43340000, 0xC0C00000, 0x00000000, 0x00000000, 0x41100000, 0x40000000, 0x00000100, 0x0004FF01, 0xFFFF0BFF, 0x04FFFFFF, 0xFF020100, 0x00000000 } },
@@ -84,7 +84,7 @@ struct S_44310_1 D_8007CAC8[13] = {
     { 4, 3, 10, { 0 }, { 0x00000000, 0x00000000, 0x43480000, 0xC1200000, 0x00000000, 0x00000000, 0x41080000, 0x40000000, 0x00000100, 0x0002FF01, 0xFFFF08FF, 0x04FFFFFF, 0xFF020100, 0x00000000 } },
     { -1, 0, 0, { 0 }, { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 } },
 };
-struct S_44310_1 D_8007CDD4[24] = {
+struct S_44310_1 sShotPatternType2[24] = {
     { 3, 0, 8, { 0 }, { 0x00000000, 0x00000000, 0x43340000, 0x00000000, 0x00000000, 0x00000000, 0x41000000, 0x40C00000, 0x00000000, 0x0004FF01, 0xFFFF04FF, 0x06FFFFFF, 0xFFFFFF00, 0x00000000 } },
     { 3, 0, 8, { 0 }, { 0x00000000, 0x00000000, 0x43200000, 0x40C00000, 0x00000000, 0x00000000, 0x41000000, 0x40C00000, 0x00000000, 0x0004FF01, 0xFFFF04FF, 0x06FFFFFF, 0xFFFFFF00, 0x00000000 } },
     { 3, 0, 8, { 0 }, { 0x00000000, 0x00000000, 0x43480000, 0xC0C00000, 0x00000000, 0x00000000, 0x41000000, 0x40C00000, 0x00000000, 0x0004FF01, 0xFFFF04FF, 0x06FFFFFF, 0xFFFFFF00, 0x00000000 } },
@@ -110,84 +110,84 @@ struct S_44310_1 D_8007CDD4[24] = {
     { 4, 3, 6, { 0 }, { 0x00000000, 0x00000000, 0x43870000, 0x00000000, 0x00000000, 0x00000000, 0x41000000, 0x41000000, 0x00000000, 0x0006FF01, 0xFFFF04FF, 0x07FFFFFF, 0xFFFFFF00, 0x00000000 } },
     { -1, 0, 0, { 0 }, { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 } },
 };
-struct S_44310_1 D_8007D374[3] = {
+struct S_44310_1 sSubShotPatternType0[3] = {
     { 16, 0, 4, { 0 }, { 0x00000000, 0x00000000, 0x43340000, 0x00000000, 0x00000000, 0x00000000, 0x40C00000, 0x40800000, 0x00000200, 0x000400FF, 0x01C320FF, 0xFFFFFFFF, 0xFF080100, 0x00000000 } },
     { 16, 1, 2, { 0 }, { 0x00000000, 0x00000000, 0x43340000, 0x00000000, 0x00000000, 0x00000000, 0x42C80000, 0x41F00000, 0x00000100, 0x000200C0, 0x01C421FF, 0x0D01FFFF, 0xFFFFFF00, 0x00000000 } },
     { -1, 0, 0, { 0 }, { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 } },
 };
-struct S_44310_1 D_8007D428[3] = {
+struct S_44310_1 sSubShotPatternType1[3] = {
     { 1, 0, 0, { 0 }, { 0x00000000, 0x00000000, 0x43340000, 0x00000000, 0xC1A00000, 0x00000000, 0x43480000, 0x41F00000, 0x00000100, 0x002200FF, 0xFFFF23FF, 0xFFFF2080, 0xFFFFFF00, 0x00000000 } },
     { 32, 1, 0, { 0 }, { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x41200000, 0x40000000, 0x00000100, 0x0005FF01, 0xFFFF24FF, 0x12FFFFFF, 0xFF060100, 0x00000000 } },
     { -1, 0, 0, { 0 }, { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 } },
 };
-struct S_44310_1 D_8007D4DC[3] = {
+struct S_44310_1 sSubShotPatternType2[3] = {
     { 32, 0, 2, { 0 }, { 0x00000000, 0x00000000, 0x43340000, 0x00000000, 0x00000000, 0x00000000, 0x40C00000, 0x41A00000, 0x00000100, 0x000700FF, 0xFFFF25FF, 0xFFFFFFFF, 0xFFFFFF00, 0x00000000 } },
     { 1, 1, 0, { 0 }, { 0x00000000, 0x00000000, 0x43340000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x41F00000, 0x00000100, 0x00040080, 0xFFFF26FF, 0x2306FFFF, 0xFFFFFF00, 0x00000000 } },
     { -1, 0, 0, { 0 }, { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 } },
 };
-/* The spawn lists per level: three for the first kind (D_8007D590), three for the second
+/* The spawn lists per level: three for the first kind (sShotPatterns), three for the second
  * (D_8007D59C, the same table from its fourth entry). */
-struct S_44310_1 *D_8007D590[6] = { D_8007C618, D_8007CAC8, D_8007CDD4, D_8007D374, D_8007D428, D_8007D4DC };
+struct S_44310_1 *sShotPatterns[6] = { sShotPatternType0, sShotPatternType1, sShotPatternType2, sSubShotPatternType0, sSubShotPatternType1, sSubShotPatternType2 };
 
-void func_80043710(void) {
-    struct S_44310_1 *e;
-    s8 *cnt;
-    u8 n;
-    struct S_44310_2 *o;
+void Player_FireShots(void) {
+    struct S_44310_1 *entry;
+    s8 *counter;
+    u8 fired;
+    struct S_44310_2 *shot;
 
     if (D_800A3580.unkDA >= 0) {
         return;
     }
-    e = D_8007D590[D_800A3580.unkCC];
-    n = 0;
-    cnt = D_800A3580.unkCE;
-    for (; e->unk0 >= 0; e++) {
-        if (D_800A3580.unkD8 == e->unk1) {
-            if (*cnt < e->unk0) {
-                if (D_800A3580.unkDA < e->unk2) {
-                    D_800A3580.unkDA = e->unk2;
+    entry = sShotPatterns[D_800A3580.unkCC];
+    fired = 0;
+    counter = D_800A3580.unkCE;
+    for (; entry->unk0 >= 0; entry++) {
+        if (D_800A3580.unkD8 == entry->unk1) {
+            if (*counter < entry->unk0) {
+                if (D_800A3580.unkDA < entry->unk2) {
+                    D_800A3580.unkDA = entry->unk2;
                 }
-                memcpy(&D_800A9470, e->unk4, 0x38);
-                D_800A9470.unk2B = 0;
-                o = func_80044D88(&D_800A3580, &D_800A3580.unk44, cnt, 0);
-                if (o != NULL) {
-                    (*cnt)++;
-                    o->unk84 |= 0x80;
+                memcpy(&gSpawnTemplate, entry->unk4, 0x38);
+                gSpawnTemplate.unk2B = 0;
+                shot = Entity_Spawn(&D_800A3580, &D_800A3580.unk44, counter, 0);
+                if (shot != NULL) {
+                    (*counter)++;
+                    shot->unk84 |= 0x80;
                 }
-                n++;
+                fired++;
             }
-            cnt++;
+            counter++;
         }
     }
-    if (n != 0) {
-        func_80000D70(D_8007C5A0[D_800A3580.unkCC] + D_800A3580.unkD8);
+    if (fired != 0) {
+        Sound_Play(sShotSoundBases[D_800A3580.unkCC] + D_800A3580.unkD8);
     }
 }
 
-void func_80043868(void) {
-    struct S_44310_1 *e;
-    u8 n;
+void Player_FireSubShots(void) {
+    struct S_44310_1 *entry;
+    u8 fired;
 
     if (D_800A3580.unkDA >= 0) {
         return;
     }
-    e = D_8007D59C[D_800A3580.unkCC];
-    n = 0;
-    for (; e->unk0 >= 0; e++) {
-        if (D_800A3580.unkCD == e->unk1) {
-            if (D_800A3580.unkDB < e->unk0) {
-                if (D_800A3580.unkDA < e->unk2) {
-                    D_800A3580.unkDA = e->unk2;
+    entry = D_8007D59C[D_800A3580.unkCC];
+    fired = 0;
+    for (; entry->unk0 >= 0; entry++) {
+        if (D_800A3580.unkCD == entry->unk1) {
+            if (D_800A3580.unkDB < entry->unk0) {
+                if (D_800A3580.unkDA < entry->unk2) {
+                    D_800A3580.unkDA = entry->unk2;
                 }
-                memcpy(&D_800A9470, e->unk4, 0x38);
-                D_800A9470.unk2B = 0;
-                if (D_800A94B0.unk50 == 0) {
-                    D_800A9470.unk28 = -1;
+                memcpy(&gSpawnTemplate, entry->unk4, 0x38);
+                gSpawnTemplate.unk2B = 0;
+                if (gStage.unk50 == 0) {
+                    gSpawnTemplate.unk28 = -1;
                 }
-                if (func_80044D88(&D_800A3580, &D_800A3580.unk44, &D_800A3580.unkDB, 0) != NULL) {
+                if (Entity_Spawn(&D_800A3580, &D_800A3580.unk44, &D_800A3580.unkDB, 0) != NULL) {
                     D_800A3580.unkDB++;
                 }
-                n++;
+                fired++;
             }
         }
     }

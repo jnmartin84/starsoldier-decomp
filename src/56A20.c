@@ -1,7 +1,7 @@
 #include "common.h"
 #include "libultra/audio/synthInternals.h"
 
-extern u8 D_800888E8;
+extern u8 gAudioMono;
 
 void alSynSetPan(ALSynth *synth, ALVoice *v, u8 pan) {
     ALParam *update;
@@ -14,7 +14,7 @@ void alSynSetPan(ALSynth *synth, ALVoice *v, u8 pan) {
         }
         update->delta = synth->paramSamples + v->pvoice->offset;
         update->type = AL_FILTER_SET_PAN;
-        if (D_800888E8 & 1) {
+        if (gAudioMono & 1) {
             update->data.i = 0x40;
         } else {
             update->data.i = pan;

@@ -51,7 +51,7 @@ struct S_D_8006F3F8 {
     /* 0x014 */ void *unk14;
     /* 0x018 */ void *unk18;
 };                                                  /* size = 0x1C (an ALSeqpConfig) */
-/* A sequence entry of the table D_800888FC points to (ROM offset and size). */
+/* A sequence entry of the table sSeqTable points to (ROM offset and size). */
 struct S_2A70_5 {
     /* 0x000 */ s32 unk0;
     /* 0x004 */ s32 unk4;
@@ -68,7 +68,7 @@ struct S_2A70_1 {
     /* 0x006 */ u8 unk6;
     /* 0x007 */ char pad7[0x7F9];
 };
-/* A sound entry of the table D_80088D40 points to (8 bytes, from +4). */
+/* A sound entry of the table sSfxTable points to (8 bytes, from +4). */
 struct S_2A70_4 {
     /* 0x000 */ s8 unk0;
     /* 0x001 */ s8 unk1;
@@ -83,13 +83,13 @@ struct S_D_80088D40 {
     /* 0x002 */ s16 unk2;
     /* 0x004 */ struct S_2A70_4 unk4[1];
 };
-/* An entry of the table D_80088D48 points to (8 bytes, indexed like D_80088D40's entries). */
+/* An entry of the table sSfxExtraTable points to (8 bytes, indexed like sSfxTable's entries). */
 struct S_D_80088D48 {
     /* 0x000 */ s8 unk0;
     /* 0x001 */ s8 unk1;
     /* 0x002 */ char pad2[0x6];
 };                                                  /* size = 0x8 */
-/* An entry of the array D_80088D70 points to (0x10 bytes). */
+/* An entry of the array sSfxPositions points to (0x10 bytes). */
 struct S_D_80088D70 {
     /* 0x000 */ f32 unk0;
     /* 0x004 */ f32 unk4;
@@ -98,7 +98,7 @@ struct S_D_80088D70 {
     /* 0x00E */ s8 unkE;
     /* 0x00F */ char padF[0x1];
 };
-/* A sound handle (0x2C bytes), the array D_80088D44 points to. */
+/* A sound handle (0x2C bytes), the array sSfxHandles points to. */
 struct S_D_80088D44 {
     /* 0x000 */ ALSound *unk0;
     /* 0x004 */ f32 unk4;
@@ -121,7 +121,7 @@ struct S_D_80088D44 {
     /* 0x029 */ s8 unk29;
     /* 0x02A */ char pad2A[0x2];
 };                                                  /* size = 0x2C */
-/* A sound group (0x54 bytes), the array D_80088D6C points to; indexed by the same handle. */
+/* A sound group (0x54 bytes), the array sSfxScripts points to; indexed by the same handle. */
 struct S_D_80088D6C {
     /* 0x000 */ u8 *unk0;
     /* 0x004 */ s32 unk4;
@@ -160,12 +160,12 @@ struct S_D_80088D6C {
     /* 0x052 */ char pad52[0x1];
     /* 0x053 */ s8 unk53;
 };                                                  /* size = 0x54 */
-/* The sound bank header D_80088D68 points to: an offset table (offsets from the header). */
+/* The sound bank header sSfxScriptBank points to: an offset table (offsets from the header). */
 struct S_D_80088D68 {
     /* 0x000 */ u16 *unk0;
     /* 0x004 */ u8 *unk4;
 };
-/* The parameters func_8000562C fills for one sound (0x18 bytes). */
+/* The parameters Sfx_GetParams fills for one sound (0x18 bytes). */
 struct S_2A70_2 {
     /* 0x000 */ ALSound *unk0;
     /* 0x004 */ f32 unk4;
@@ -180,7 +180,7 @@ struct S_2A70_2 {
     /* 0x016 */ s8 unk16;
     /* 0x017 */ char pad17[0x1];
 };                                                  /* size = 0x18 */
-/* An entry of the array D_80088D90 points to (0xC bytes). */
+/* An entry of the array sEchoSlots points to (0xC bytes). */
 struct S_D_80088D90 {
     /* 0x000 */ s16 unk0;
     /* 0x002 */ s16 unk2;
@@ -192,7 +192,7 @@ struct S_D_80088D90 {
     /* 0x009 */ s8 unk9;
     /* 0x00A */ char padA[0x2];
 };
-/* The header func_8000528C reads: a ROM offset at +0x1C and a size at +0x20. */
+/* The header Sfx_LoadExtraTable reads: a ROM offset at +0x1C and a size at +0x20. */
 struct S_2A70_3 {
     /* 0x000 */ s32 unk0;
     /* 0x004 */ s32 unk4;
@@ -204,7 +204,7 @@ struct S_2A70_3 {
     /* 0x01C */ u32 unk1C;
     /* 0x020 */ u32 unk20;
 };
-/* An entry of the array D_80088900 points to (0x10 bytes). */
+/* An entry of the array sSeqBankTable points to (0x10 bytes). */
 struct S_D_80088900 {
     /* 0x000 */ u8 unk0;
     /* 0x001 */ s8 unk1;
@@ -213,8 +213,8 @@ struct S_D_80088900 {
     /* 0x008 */ s32 unk8;
     /* 0x00C */ u8 *unkC;
 };                                                  /* size = 0x10 */
-/* A node of the free list D_80088920 heads (0x14 bytes; 52 of them at D_80088928): the state
- * func_80003680 sets up and func_80003CB8 steps. +0xC holds bytes, a float or an int by kind. */
+/* A node of the free list sOscFreeList heads (0x14 bytes; 52 of them at sOscStates): the state
+ * Audio_InitOsc sets up and Audio_UpdateOsc steps. +0xC holds bytes, a float or an int by kind. */
 struct S_D_80088928 {
     /* 0x000 */ struct S_D_80088928 *unk0;
     /* 0x004 */ u8 unk4;
@@ -237,386 +237,386 @@ struct S_D_80088928 {
         s32 i;
     } unk10;
 };                                                  /* size = 0x14 */
-s32 func_80002550(void);
-void func_80002AC4(void);
-void func_800069A4(void);
-s32 func_80005138(struct S_2A70_3 *arg0);
+s32 Music_Init(void);
+void Music_LoadAndPlay(void);
+void Sfx_UpdateEchoes(void);
+s32 Sfx_LoadSounds(struct S_2A70_3 *hdr);
 f32 __sinf(f32);
-void func_800075B0(struct S_D_80088D44 *arg0, struct S_D_80088D6C *arg1);
-s32 func_80004C28(void);
-struct S_2A70_4 *func_8000562C(s16 arg0, struct S_2A70_2 *arg1);
-void func_80008850(s16 arg0);
-void func_80008284(s16 arg0);
-void func_80007574(s16 arg0);
-void func_80006DA0(s16 arg0);
-void func_800067A8(s16 arg0, s8 arg1);
-void func_80005F7C(s16 arg0);
-s16 func_80005A88(struct S_2A70_2 *arg0, s32 arg1);
-void func_80007CC4(s16 arg0, s8 arg1);
-void func_80007D98(s16 arg0, u8 arg1);
-void func_80009308(s16 arg0, s8 arg1);
-void func_8000939C(s16 arg0, u8 arg1);
-void func_80007E5C(s16 arg0, s16 arg1);
-void func_80007F30(s16 arg0, s8 arg1);
-void func_80009444(s16 arg0, s16 arg1);
-void func_800094F0(s16 arg0, s8 arg1);
-s16 func_80008054(s16 arg0);
-void func_80008CD8(s16 arg0, s16 arg1, f32 arg2);
-extern OSIoMesg D_800AA0C8;
-s16 func_80001EB0(s8 arg0);
-void func_8000871C(void);
-void func_80005474(void);
-void func_80006748(void);
-void func_80001EEC(s16 *arg0, s16 arg1);
-void func_800021AC(struct S_2A70_0 *arg0);
-void func_80002250(struct S_2A70_0 *arg0);
-s32 func_800022F4(void);
-s32 func_80002320(void);
-void func_80002FE0(void);
-void func_80003010(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-s32 func_8000318C(void);
-s16 func_800031C4(void);
-s16 func_800031F0(void);
-void func_800031FC(void);
-void func_800032A0(s8 arg0);
-void func_80003310(s8 arg0);
-s8 func_8000338C(void);
-s16 func_80003420(void);
-void func_8000349C(void);
-void func_800035F0(u8 arg0, struct S_2A70_1 *arg1);
-void func_80004BC0(s32 *arg0);
-void func_80008004(void);
-void func_80008030(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80008470(f32 arg0, s32 arg1, s16 arg2);
-void func_800084C0(s16 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
-s32 func_80008674(void);
-s16 func_800086F0(void);
-void func_800095A0(s8 arg0);
-s8 func_800098F8(void);
-u8 func_80009904(void);
-s16 func_80009910(void);
-s8 func_8000991C(void);
-void func_80009928(s8 arg0, s8 arg1, s8 arg2, s8 arg3);
-void func_800099A0(s8 arg0);
+void Sfx_ScriptUpdatePitch(struct S_D_80088D44 *sfx, struct S_D_80088D6C *script);
+s32 Sfx_Init(void);
+struct S_2A70_4 *Sfx_GetParams(s16 soundId, struct S_2A70_2 *params);
+void Sfx_Stop(s16 handle);
+void Sfx_Kill(s16 handle);
+void Sfx_StopScript(s16 handle);
+void Sfx_RunScript(s16 handle);
+void Sfx_AddEcho(s16 handle, s8 vol);
+void Sfx_ApplyHandleParams(s16 handle);
+s16 Sfx_AllocHandle(struct S_2A70_2 *params, s32 peek);
+void Sfx_SetChildrenVolume(s16 handle, s8 vol);
+void Sfx_SetChildrenPan(s16 handle, u8 pan);
+void Sfx_SetVolume(s16 handle, s8 vol);
+void Sfx_SetPan(s16 handle, u8 pan);
+void Sfx_SetChildrenPitch(s16 handle, s16 pitch);
+void Sfx_SetChildrenFxMix(s16 handle, s8 fxMix);
+void Sfx_SetPitch(s16 handle, s16 pitch);
+void Sfx_SetFxMix(s16 handle, s8 fxMix);
+s16 Sfx_Play(s16 soundId);
+void Sfx_SetPosition(s16 handle, s16 angle, f32 dist);
+extern OSIoMesg gDmaIoMesg;
+s16 Audio_ExpandVolume(s8 vol);
+void Sfx_StopAll(void);
+void Sfx_MarkAllVolumeDirty(void);
+void Sfx_ClearEchoes(void);
+void Audio_ClampS16(s16 *value, s16 max);
+void Audio_SetConfig(struct S_2A70_0 *config);
+void Audio_GetConfig(struct S_2A70_0 *config);
+s32 Audio_GetVersion(void);
+s32 Audio_GetErrorFlags(void);
+void Music_Shutdown(void);
+void Music_SetRom(s32 seqRom, s32 seqRomEnd, s32 bankRom, s32 bankRomEnd, s32 tblRom);
+s32 Music_GetState(void);
+s16 Music_GetCount(void);
+s16 Music_GetIndex(void);
+void Music_Stop(void);
+void Music_SetVolume(s8 vol);
+void Music_SetMasterVolume(s8 vol);
+s8 Music_GetVolume(void);
+s16 Music_GetTempo(void);
+void Music_Pause(void);
+void Music_GetChannelState(u8 chan, struct S_2A70_1 *info);
+void Audio_StopOsc(s32 *oscState);
+void Sfx_Shutdown(void);
+void Sfx_SetRom(s32 tableRom, s32 bankRom, s32 bankRomEnd, s32 tblRom);
+void Sfx_SetDoppler(f32 speedOfSound, s32 scale, s16 rampFrames);
+void Sfx_SetDistanceModel(s16 angleOffset, f32 volNear, f32 volFar, f32 panNear, f32 panFar);
+s32 Sfx_GetActiveCount(void);
+s16 Sfx_GetCount(void);
+void Sfx_SetMasterVolume(s8 vol);
+s8 Sfx_GetDefaultVolume(void);
+u8 Sfx_GetDefaultPan(void);
+s16 Sfx_GetDefaultPitch(void);
+s8 Sfx_GetDefaultFxMix(void);
+void Sfx_SetEcho(s8 delay, s8 count, s8 decay, s8 firstDecay);
+void Sfx_SetScriptFrameSkip(s8 frameSkip);
 
-ALMicroTime func_80003680(void **oscState, f32 *initVal, u8 oscType, u8 oscRate, u8 oscDepth, u8 oscDelay);
-ALMicroTime func_80003CB8(void *oscState, f32 *updateVal);
-/* The unit's .bss (0x800887F0-0x80088DB0, in this order; func_80002AC4's static D_80088DA0 closes it). */
-ALHeap D_800887F0;
-OSMesg D_80088800[50];
-OSMesgQueue D_800888C8;
-u8 *D_800888E0;
-s32 D_800888E4;
-u8 D_800888E8;
-ALBankFile *D_800888EC;
-ALCSPlayer *D_800888F0;
-u8 *D_800888F4;
-ALCSeq *D_800888F8;
-struct S_D_800888FC *D_800888FC;
-struct S_D_80088900 *D_80088900;
-s32 D_80088904;
-s32 D_80088908;
-s32 D_8008890C;
-f32 D_80088910;
-f32 D_80088914;
-s16 D_80088918;
-s16 D_8008891A;
-s16 D_8008891C;
-s16 D_8008891E;
-s32 *D_80088920;
-struct S_D_80088928 D_80088928[52];
-ALSound *D_80088D38; /* an array of ALSound (func_80005138), or a bank file (func_80005070) */
-ALSndPlayer *D_80088D3C;
-struct S_D_80088D40 *D_80088D40;
-struct S_D_80088D44 *D_80088D44;
-struct S_D_80088D48 *D_80088D48;
-s32 D_80088D4C;
-s32 D_80088D50;
-f32 D_80088D54;
-f32 D_80088D58;
-s16 D_80088D5C;
-s16 D_80088D5E;
-s16 D_80088D60;
-s8 D_80088D62;
-u8 D_80088D63;
-u8 D_80088D64;
-s8 D_80088D65;
-struct S_D_80088D68 *D_80088D68;
-struct S_D_80088D6C *D_80088D6C;
-struct S_D_80088D70 *D_80088D70;
-f32 D_80088D74;
-f32 D_80088D78;
-f32 D_80088D7C;
-f32 D_80088D80;
-s16 D_80088D84;
-s16 D_80088D86;
-f32 D_80088D88;
-f32 D_80088D8C;
-struct S_D_80088D90 *D_80088D90;
-f32 D_80088D94;
-f32 D_80088D98;
-s8 D_80088D9C;
-s8 D_80088D9D;
-s8 D_80088D9E;
-/* The unit's .data (0x8006F3B0-0x8006F4A0, in this order; func_80005A88's static D_8006F498 = 1 closes it). */
-s32 D_8006F3B0 = 0x7D00;
-struct S_D_8006F3B4 D_8006F3B4 = { 0x1A, 0x1A, 0x200, 0, NULL, &D_800887F0, 0, 0, 0 };
-struct S_D_8006F3D8 D_8006F3D8 = { 0x28, 0xA00, 2, 0x1000, 0, 0, 0, 0 };
-struct S_D_8006F3F8 D_8006F3F8 = { 0x12, 0x80, 0x10, 0, &D_800887F0, func_80003680, func_80003CB8, func_80004BC0 };
-s32 D_8006F414 = 2;
-s32 D_8006F418 = 0xB;
-s32 D_8006F41C = 0xD;
-s32 D_8006F420 = 0x100;
-ALHeap *D_8006F424 = &D_800887F0; /* with D_8006F41C and D_8006F420 the ALSndpConfig func_80004C28 passes */
-s32 D_8006F428[18] = { 2, 0x1900, 0, 0x1680, 0x3C28, -0x3AE0, 0x3AE0, 0, 0, 0xF5C, 0x500, 0xB40, 0x3FFF, -0x3FFF, 0x4A3C, 0, 0, 0x1333 };
-s32 D_8006F470 = 0;
-s32 D_8006F474 = 0;
-s32 D_8006F478 = 0;
-s32 D_8006F47C = 0;
-s32 D_8006F480 = 0;
-s32 D_8006F484 = 0;
-s32 D_8006F488 = 0;
-s32 D_8006F48C = 0;
-s32 D_8006F490 = 0;
-s16 D_8006F494 = 0xD;
+ALMicroTime Audio_InitOsc(void **oscState, f32 *initVal, u8 oscType, u8 oscRate, u8 oscDepth, u8 oscDelay);
+ALMicroTime Audio_UpdateOsc(void *oscState, f32 *updateVal);
+/* The unit's .bss (0x800887F0-0x80088DB0, in this order; Music_LoadAndPlay's static sSeqBankBytesLeft closes it). */
+ALHeap sSoundHeap;
+OSMesg sSoundDmaMsgs[50];
+OSMesgQueue sSoundDmaQueue;
+u8 *sSoundHeapBase;
+s32 sSoundHeapSize;
+u8 gAudioMono;
+ALBankFile *sSeqBankFile;
+ALCSPlayer *sSeqPlayer;
+u8 *sSeqData;
+ALCSeq *sCSeq;
+struct S_D_800888FC *sSeqTable;
+struct S_D_80088900 *sSeqBankTable;
+s32 sSeqLoadedBankRom;
+s32 sSeqState;
+s32 sSeqFlags;
+f32 sSeqFadeStep;
+f32 sSeqFadeAmount;
+s16 sSeqIndex;
+s16 sSeqCurVolume;
+s16 sSeqVolume;
+s16 sSeqMasterVolume;
+s32 *sOscFreeList;
+struct S_D_80088928 sOscStates[52];
+ALSound *sSfxSounds; /* an array of ALSound (Sfx_LoadSounds), or a bank file (Sfx_LoadBankFile) */
+ALSndPlayer *sSndPlayer;
+struct S_D_80088D40 *sSfxTable;
+struct S_D_80088D44 *sSfxHandles;
+struct S_D_80088D48 *sSfxExtraTable;
+s32 sSfxActiveCount;
+s32 sSfxPaused;
+f32 sSfxFadeStep;
+f32 sSfxFadeAmount;
+s16 sSfxMasterVolume;
+s16 sSfxCurVolume;
+s16 sSfxDefaultPitch;
+s8 sSfxDefaultVolume;
+u8 sSfxDefaultPan;
+u8 sSfxDefaultFxMix;
+s8 sSfxScriptFrameSkip;
+struct S_D_80088D68 *sSfxScriptBank;
+struct S_D_80088D6C *sSfxScripts;
+struct S_D_80088D70 *sSfxPositions;
+f32 sSfxVolNear;
+f32 sSfxVolRange;
+f32 sSfxPanNear;
+f32 sSfxPanRange;
+s16 sSfxPanAngleOffset;
+s16 sSfxDopplerRampFrames;
+f32 sSpeedOfSound;
+f32 sSfxDopplerScale;
+struct S_D_80088D90 *sEchoSlots;
+f32 sEchoDecay;
+f32 sEchoFirstDecay;
+s8 sEchoDelay;
+s8 sEchoCount;
+s8 sEchoNextSlot;
+/* The unit's .data (0x8006F3B0-0x8006F4A0, in this order; Sfx_AllocHandle's static sSfxAgeCounter = 1 closes it). */
+s32 sOutputRate = 0x7D00;
+struct S_D_8006F3B4 sSynConfig = { 0x1A, 0x1A, 0x200, 0, NULL, &sSoundHeap, 0, 0, 0 };
+struct S_D_8006F3D8 sAudioMgrConfig = { 0x28, 0xA00, 2, 0x1000, 0, 0, 0, 0 };
+struct S_D_8006F3F8 sSeqpConfig = { 0x12, 0x80, 0x10, 0, &sSoundHeap, Audio_InitOsc, Audio_UpdateOsc, Audio_StopOsc };
+s32 sSfxSharedHandleCount = 2;
+s32 sSfxFixedHandleCount = 0xB;
+s32 sSfxHandleCount = 0xD;
+s32 sSfxMaxEvents = 0x100;
+ALHeap *sSfxHeap = &sSoundHeap; /* with sSfxHandleCount and sSfxMaxEvents the ALSndpConfig Sfx_Init passes */
+s32 sReverbParams[18] = { 2, 0x1900, 0, 0x1680, 0x3C28, -0x3AE0, 0x3AE0, 0, 0, 0xF5C, 0x500, 0xB40, 0x3FFF, -0x3FFF, 0x4A3C, 0, 0, 0x1333 };
+s32 sSeqRom = 0;
+s32 sSeqRomEnd = 0;
+s32 sSeqBankRom = 0;
+s32 sSeqBankRomEnd = 0;
+s32 sSeqTblRom = 0;
+s32 sSfxTableRom = 0;
+s32 sSfxBankRom = 0;
+s32 sSfxBankRomEnd = 0;
+s32 sSfxTblRom = 0;
+s16 sEchoSlotCount = 0xD;
 
-void func_80001E70(u32 arg0, void *arg1, u32 arg2) {
-    func_800534D4((void *) arg0, arg1, arg2, 0, &D_800AA0C8, &D_800888C8, 1);
+void Audio_DmaRead(u32 romAddr, void *dest, u32 size) {
+    File_DmaRead((void *) romAddr, dest, size, 0, &gDmaIoMesg, &sSoundDmaQueue, 1);
 }
 
-s16 func_80001EB0(s8 arg0) {
-    s32 v;
+s16 Audio_ExpandVolume(s8 vol) {
+    s32 expanded;
 
-    if (arg0 > 0) {
-        v = (arg0 << 8) + 0xFF;
+    if (vol > 0) {
+        expanded = (vol << 8) + 0xFF;
     } else {
-        v = 0;
+        expanded = 0;
     }
-    return v;
+    return expanded;
 }
 
-void func_80001EEC(s16 *arg0, s16 arg1) {
-    s16 temp_v0;
+void Audio_ClampS16(s16 *value, s16 max) {
+    s16 cur;
 
-    temp_v0 = *arg0;
-    if (temp_v0 < 0) {
-        *arg0 = 0;
+    cur = *value;
+    if (cur < 0) {
+        *value = 0;
         return;
     }
-    if (arg1 < temp_v0) {
-        *arg0 = arg1;
+    if (max < cur) {
+        *value = max;
     }
 }
 
-s32 func_80001F20(s32 arg0, s32 arg1, s32 arg2, u8 *arg3, s32 arg4) {
+s32 Audio_Init(s32 threadPri, s32 threadId, s32 sched, u8 *heapBase, s32 heapSize) {
     s32 ret;
 
-    osCreateMesgQueue(&D_800888C8, D_80088800, 0x32);
-    D_800888E0 = arg3;
-    D_800888E4 = arg4;
-    alHeapInit(&D_800887F0, D_800888E0, D_800888E4);
-    D_8006F3D8.unk14 = arg2;
-    D_8006F3B4.unk1C = 6;
-    D_8006F3B4.unk20 = (s32) D_8006F428;
-    D_8006F3D8.unk18 = arg0;
-    D_8006F3D8.unk1C = arg1;
-    D_8006F3D8.unk10 = D_8006F3B0;
-    ret = func_80009A40(&D_8006F3B4, &D_8006F3D8);
+    osCreateMesgQueue(&sSoundDmaQueue, sSoundDmaMsgs, 0x32);
+    sSoundHeapBase = heapBase;
+    sSoundHeapSize = heapSize;
+    alHeapInit(&sSoundHeap, sSoundHeapBase, sSoundHeapSize);
+    sAudioMgrConfig.unk14 = sched;
+    sSynConfig.unk1C = 6;
+    sSynConfig.unk20 = (s32) sReverbParams;
+    sAudioMgrConfig.unk18 = threadPri;
+    sAudioMgrConfig.unk1C = threadId;
+    sAudioMgrConfig.unk10 = sOutputRate;
+    ret = func_80009A40(&sSynConfig, &sAudioMgrConfig);
     if (ret != 0) {
         return ret;
     }
-    ret = func_80002550();
+    ret = Music_Init();
     if (ret != 0) {
         return ret;
     }
-    ret = func_80004C28();
+    ret = Sfx_Init();
     if (ret != 0) {
         return ret;
     }
-    D_800888E8 = 0;
-    func_80009DE4(&D_8006F3D8);
+    gAudioMono = 0;
+    func_80009DE4(&sAudioMgrConfig);
     return 0;
 }
 
-s32 func_80002030(void) {
-    f32 a;
-    f32 b;
-    s8 c;
-    s8 d;
-    s8 e;
+s32 Audio_Reset(void) {
+    f32 echoDecay;
+    f32 echoFirstDecay;
+    s8 echoDelay;
+    s8 echoCount;
+    s8 scriptFrameSkip;
     s32 ret;
 
-    func_800031FC();
-    func_8000871C();
-    while (D_80088908 != 0) {
+    Music_Stop();
+    Sfx_StopAll();
+    while (sSeqState != 0) {
     }
-    while (D_80088D4C != 0) {
+    while (sSfxActiveCount != 0) {
     }
-    alCSPDelete(D_800888F0);
-    alSndpDelete(D_80088D3C);
+    alCSPDelete(sSeqPlayer);
+    alSndpDelete(sSndPlayer);
     func_80009EA0(2);
     func_80009E70();
-    alHeapInit(&D_800887F0, D_800888E0, D_800888E4);
-    D_8006F3D8.unk14 = 0;
-    D_8006F3D8.unk10 = D_8006F3B0;
-    ret = func_80009A40(&D_8006F3B4, &D_8006F3D8);
+    alHeapInit(&sSoundHeap, sSoundHeapBase, sSoundHeapSize);
+    sAudioMgrConfig.unk14 = 0;
+    sAudioMgrConfig.unk10 = sOutputRate;
+    ret = func_80009A40(&sSynConfig, &sAudioMgrConfig);
     if (ret != 0) {
         return ret;
     }
-    ret = func_80002550();
+    ret = Music_Init();
     if (ret != 0) {
         return ret;
     }
-    a = D_80088D94;
-    b = D_80088D98;
-    c = D_80088D9C;
-    d = D_80088D9D;
-    e = D_80088D65;
-    ret = func_80004C28();
+    echoDecay = sEchoDecay;
+    echoFirstDecay = sEchoFirstDecay;
+    echoDelay = sEchoDelay;
+    echoCount = sEchoCount;
+    scriptFrameSkip = sSfxScriptFrameSkip;
+    ret = Sfx_Init();
     if (ret != 0) {
         return ret;
     }
-    D_80088D94 = a;
-    D_80088D98 = b;
-    D_80088D9C = c;
-    D_80088D9D = d;
-    D_80088D65 = e;
-    func_80009DE4(&D_8006F3D8);
+    sEchoDecay = echoDecay;
+    sEchoFirstDecay = echoFirstDecay;
+    sEchoDelay = echoDelay;
+    sEchoCount = echoCount;
+    sSfxScriptFrameSkip = scriptFrameSkip;
+    func_80009DE4(&sAudioMgrConfig);
     return 0;
 }
 
 
 
-void func_800021AC(struct S_2A70_0 *arg0) {
-    D_8006F3B4.unk0 = arg0->unk0;
-    D_8006F3B4.unk4 = arg0->unk4;
-    D_8006F3B4.unk8 = arg0->unk8;
-    D_8006F3B4.unk1C = arg0->unk10;
-    D_8006F3B4.unk20 = arg0->unk14;
-    D_8006F3F8.unk0 = arg0->unk18;
-    D_8006F3F8.unk4 = arg0->unk1C;
-    D_8006F414 = arg0->unk20;
-    D_8006F418 = arg0->unk24;
-    D_8006F420 = arg0->unk28;
-    D_8006F3D8.unk0 = arg0->unk2C;
-    D_8006F3D8.unk4 = arg0->unk30;
-    D_8006F3D8.unk8 = arg0->unk34;
-    D_8006F3D8.unkC = arg0->unk38;
-    D_8006F3B0 = arg0->unkC;
+void Audio_SetConfig(struct S_2A70_0 *config) {
+    sSynConfig.unk0 = config->unk0;
+    sSynConfig.unk4 = config->unk4;
+    sSynConfig.unk8 = config->unk8;
+    sSynConfig.unk1C = config->unk10;
+    sSynConfig.unk20 = config->unk14;
+    sSeqpConfig.unk0 = config->unk18;
+    sSeqpConfig.unk4 = config->unk1C;
+    sSfxSharedHandleCount = config->unk20;
+    sSfxFixedHandleCount = config->unk24;
+    sSfxMaxEvents = config->unk28;
+    sAudioMgrConfig.unk0 = config->unk2C;
+    sAudioMgrConfig.unk4 = config->unk30;
+    sAudioMgrConfig.unk8 = config->unk34;
+    sAudioMgrConfig.unkC = config->unk38;
+    sOutputRate = config->unkC;
 }
 
 
 
-void func_80002250(struct S_2A70_0 *arg0) {
-    arg0->unk0 = D_8006F3B4.unk0;
-    arg0->unk4 = D_8006F3B4.unk4;
-    arg0->unk8 = D_8006F3B4.unk8;
-    arg0->unk10 = D_8006F3B4.unk1C;
-    arg0->unk14 = D_8006F3B4.unk20;
-    arg0->unk18 = D_8006F3F8.unk0;
-    arg0->unk1C = D_8006F3F8.unk4;
-    arg0->unk20 = D_8006F414;
-    arg0->unk24 = D_8006F418;
-    arg0->unk28 = D_8006F420;
-    arg0->unk2C = D_8006F3D8.unk0;
-    arg0->unk30 = D_8006F3D8.unk4;
-    arg0->unk34 = D_8006F3D8.unk8;
-    arg0->unk38 = D_8006F3D8.unkC;
-    arg0->unkC = D_8006F3B0;
+void Audio_GetConfig(struct S_2A70_0 *config) {
+    config->unk0 = sSynConfig.unk0;
+    config->unk4 = sSynConfig.unk4;
+    config->unk8 = sSynConfig.unk8;
+    config->unk10 = sSynConfig.unk1C;
+    config->unk14 = sSynConfig.unk20;
+    config->unk18 = sSeqpConfig.unk0;
+    config->unk1C = sSeqpConfig.unk4;
+    config->unk20 = sSfxSharedHandleCount;
+    config->unk24 = sSfxFixedHandleCount;
+    config->unk28 = sSfxMaxEvents;
+    config->unk2C = sAudioMgrConfig.unk0;
+    config->unk30 = sAudioMgrConfig.unk4;
+    config->unk34 = sAudioMgrConfig.unk8;
+    config->unk38 = sAudioMgrConfig.unkC;
+    config->unkC = sOutputRate;
 }
 
-s32 func_800022F4(void) {
+s32 Audio_GetVersion(void) {
     return 0x610023;
 }
 
-s32 func_80002300(void) {
-    s32 r;
+s32 Audio_GetHeapFree(void) {
+    s32 freeBytes;
 
-    r = D_800887F0.len - (D_800887F0.cur - D_800887F0.base);
-    return r;
+    freeBytes = sSoundHeap.len - (sSoundHeap.cur - sSoundHeap.base);
+    return freeBytes;
 }
 
 
-s32 func_80002320(void) {
+s32 Audio_GetErrorFlags(void) {
     return *func_80009ECC();
 }
 
-s32 func_80002344(void) {
+s32 Audio_GetMaxDmaCount(void) {
     return func_80009ECC()[1];
 }
 
-s32 func_80002368(void) {
+s32 Audio_GetMaxDmaBuffersUsed(void) {
     return func_80009ECC()[2];
 }
 
-s32 func_8000238C(void) {
+s32 Audio_GetMaxCmdListLength(void) {
     return func_80009ECC()[3];
 }
 
-void func_800023B0(u8 arg0) {
+void Audio_SetMono(u8 mono) {
     s32 i;
-    struct S_D_80088D44 *p;
+    struct S_D_80088D44 *sfx;
 
-    arg0 &= 1;
-    D_800888E8 = 0;
-    D_800888E8 |= arg0;
-    for (i = 0; i < D_8006F41C; i++) {
-        p = &D_80088D44[i];
-        if (p->unkC != 1) {
+    mono &= 1;
+    gAudioMono = 0;
+    gAudioMono |= mono;
+    for (i = 0; i < sSfxHandleCount; i++) {
+        sfx = &sSfxHandles[i];
+        if (sfx->unkC != 1) {
             continue;
         }
-        p->unk8 |= 4;
+        sfx->unk8 |= 4;
     }
 }
 
-void *func_80002450(s32 arg0) {
+void *Audio_GetInternal(s32 id) {
     void *ret;
 
-    switch (arg0) {
+    switch (id) {
     case 10:
-        ret = D_800888F0;
+        ret = sSeqPlayer;
         break;
     case 11:
-        ret = D_800888EC;
+        ret = sSeqBankFile;
         break;
     case 12:
-        ret = D_800888F4;
+        ret = sSeqData;
         break;
     case 13:
-        ret = D_800888F8;
+        ret = sCSeq;
         break;
     case 14:
-        ret = D_800888FC;
+        ret = sSeqTable;
         break;
     case 15:
-        ret = D_80088900;
+        ret = sSeqBankTable;
         break;
     case 20:
-        ret = D_80088D3C;
+        ret = sSndPlayer;
         break;
     case 21:
-        ret = D_80088D38;
+        ret = sSfxSounds;
         break;
     case 22:
-        ret = D_80088D40;
+        ret = sSfxTable;
         break;
     case 23:
-        ret = D_80088D44;
+        ret = sSfxHandles;
         break;
     case 24:
-        ret = D_80088D48;
+        ret = sSfxExtraTable;
         break;
     case 25:
-        ret = D_80088D68;
+        ret = sSfxScriptBank;
         break;
     case 26:
-        ret = D_80088D6C;
+        ret = sSfxScripts;
         break;
     }
     return ret;
 }
 
-s32 func_80002550(void) {
+s32 Music_Init(void) {
     s32 i;
     s32 pad;
     s32 bankSize;
@@ -625,245 +625,245 @@ s32 func_80002550(void) {
     s32 last;
     s32 rom;
     u8 *tbl;
-    s16 n;
-    struct S_D_80088928 *p;
+    s16 seqCount;
+    struct S_D_80088928 *osc;
 
-    D_800888F0 = func_80009ED8(0x7C);
-    if (D_800888F0 == NULL) {
+    sSeqPlayer = func_80009ED8(0x7C);
+    if (sSeqPlayer == NULL) {
         return 1;
     }
-    alCSPNew(D_800888F0, (ALSeqpConfig *) &D_8006F3F8);
-    D_8008890C = 0;
-    D_80088908 = 0;
-    D_80088910 = 0.0f;
-    D_8008891E = 0x7FFF;
-    if (D_8006F470 == 0) {
+    alCSPNew(sSeqPlayer, (ALSeqpConfig *) &sSeqpConfig);
+    sSeqFlags = 0;
+    sSeqState = 0;
+    sSeqFadeStep = 0.0f;
+    sSeqMasterVolume = 0x7FFF;
+    if (sSeqRom == 0) {
         return 0;
     }
-    if (func_80002A60(4) != 0) {
+    if (Music_LoadSeqTable(4) != 0) {
         return 1;
     }
-    n = D_800888FC->unk2;
-    switch (D_800888FC->unk0) {
+    seqCount = sSeqTable->unk2;
+    switch (sSeqTable->unk0) {
     case 0x5331:
-        if (func_80002A60(n * 8 + 4) != 0) {
+        if (Music_LoadSeqTable(seqCount * 8 + 4) != 0) {
             return 1;
         }
-        alSeqFileNew((ALSeqFile *) D_800888FC, (u8 *) D_8006F470);
+        alSeqFileNew((ALSeqFile *) sSeqTable, (u8 *) sSeqRom);
         seqMax = 0;
-        for (i = 0; i < n; i++) {
-            if (seqMax < D_800888FC->unk4[i].unk4) {
-                seqMax = D_800888FC->unk4[i].unk4;
+        for (i = 0; i < seqCount; i++) {
+            if (seqMax < sSeqTable->unk4[i].unk4) {
+                seqMax = sSeqTable->unk4[i].unk4;
             }
         }
-        bankSize = bankMax = D_8006F47C - D_8006F478;
-        rom = D_8006F478;
-        tbl = (u8 *) D_8006F480;
+        bankSize = bankMax = sSeqBankRomEnd - sSeqBankRom;
+        rom = sSeqBankRom;
+        tbl = (u8 *) sSeqTblRom;
         goto load;
     case 0x5332:
-        if (func_80002A60(n * 0x18 + 4) != 0) {
+        if (Music_LoadSeqTable(seqCount * 0x18 + 4) != 0) {
             return 1;
         }
-        D_80088900 = (struct S_D_80088900 *) &D_800888FC->unk4[n];
+        sSeqBankTable = (struct S_D_80088900 *) &sSeqTable->unk4[seqCount];
         seqMax = 0;
         bankMax = 0;
-        for (i = 0; i < n; i++) {
-            if (D_800888FC->unk4[i].unk4 < 0) {
+        for (i = 0; i < seqCount; i++) {
+            if (sSeqTable->unk4[i].unk4 < 0) {
                 continue;
             }
             last = i;
-            D_800888FC->unk4[i].unk0 += D_8006F470;
-            D_80088900[i].unk4 += D_8006F470;
-            D_80088900[i].unkC += D_8006F470;
-            if (bankMax < D_80088900[i].unk8) {
-                bankMax = D_80088900[i].unk8;
+            sSeqTable->unk4[i].unk0 += sSeqRom;
+            sSeqBankTable[i].unk4 += sSeqRom;
+            sSeqBankTable[i].unkC += sSeqRom;
+            if (bankMax < sSeqBankTable[i].unk8) {
+                bankMax = sSeqBankTable[i].unk8;
             }
-            if (seqMax < D_800888FC->unk4[i].unk4) {
-                seqMax = D_800888FC->unk4[i].unk4;
+            if (seqMax < sSeqTable->unk4[i].unk4) {
+                seqMax = sSeqTable->unk4[i].unk4;
             }
         }
-        rom = D_80088900[last].unk4;
-        tbl = D_80088900[last].unkC;
-        bankSize = D_80088900[last].unk8;
+        rom = sSeqBankTable[last].unk4;
+        tbl = sSeqBankTable[last].unkC;
+        bankSize = sSeqBankTable[last].unk8;
         goto load;
     }
-    seqMax = D_8006F474 - D_8006F470;
-    bankMax = D_8006F47C - D_8006F478;
-    D_800888FC->unk2 = 1;
+    seqMax = sSeqRomEnd - sSeqRom;
+    bankMax = sSeqBankRomEnd - sSeqBankRom;
+    sSeqTable->unk2 = 1;
     bankSize = bankMax;
-    rom = D_8006F478;
-    tbl = (u8 *) D_8006F480;
+    rom = sSeqBankRom;
+    tbl = (u8 *) sSeqTblRom;
 load:
     if (bankMax == 0 || seqMax == 0) {
-        D_8006F470 = 0;
+        sSeqRom = 0;
         return 0;
     }
-    D_800888F8 = func_80009ED8(0xF8);
-    if (D_800888F8 == NULL) {
+    sCSeq = func_80009ED8(0xF8);
+    if (sCSeq == NULL) {
         return 1;
     }
     if (seqMax & 1) {
         seqMax++;
     }
-    D_800888F4 = func_80009ED8(seqMax);
-    if (D_800888F4 == NULL) {
+    sSeqData = func_80009ED8(seqMax);
+    if (sSeqData == NULL) {
         return 1;
     }
     if (bankMax & 1) {
         bankMax++;
     }
-    D_800888EC = func_80009ED8(bankMax);
-    if (D_800888EC == NULL) {
+    sSeqBankFile = func_80009ED8(bankMax);
+    if (sSeqBankFile == NULL) {
         return 1;
     }
     if (bankSize & 1) {
         bankSize++;
     }
-    func_80001E70(rom, D_800888EC, bankSize);
-    alBnkfNew(D_800888EC, tbl);
-    D_80088904 = rom;
-    D_80088920 = (s32 *) D_80088928;
-    p = D_80088928;
+    Audio_DmaRead(rom, sSeqBankFile, bankSize);
+    alBnkfNew(sSeqBankFile, tbl);
+    sSeqLoadedBankRom = rom;
+    sOscFreeList = (s32 *) sOscStates;
+    osc = sOscStates;
     for (i = 0; i < 51; i++) {
-        p->unk0 = &D_80088928[i + 1];
-        p = p->unk0;
+        osc->unk0 = &sOscStates[i + 1];
+        osc = osc->unk0;
     }
-    p->unk0 = NULL;
+    osc->unk0 = NULL;
     return 0;
 }
 
-s32 func_80002A60(u32 arg0) {
-    if (arg0 & 1) {
-        arg0++;
+s32 Music_LoadSeqTable(u32 size) {
+    if (size & 1) {
+        size++;
     }
-    D_800888FC = func_80009ED8(arg0);
-    if (D_800888FC == NULL) {
+    sSeqTable = func_80009ED8(size);
+    if (sSeqTable == NULL) {
         return 1;
     }
-    func_80001E70(D_8006F470, D_800888FC, arg0);
+    Audio_DmaRead(sSeqRom, sSeqTable, size);
     return 0;
 }
 
-void func_80002AC4(void) {
+void Music_LoadAndPlay(void) {
     s32 size;
-    struct S_D_80088900 *e;
+    struct S_D_80088900 *bankEntry;
     s32 off;
-    struct S_2A70_5 *s;
+    struct S_2A70_5 *seqEntry;
     s32 rom;
     u8 *tbl;
     u8 bank;
-    static s32 D_80088DA0;
+    static s32 sSeqBankBytesLeft;
 
     bank = 0;
-    if (D_800888FC->unk0 == 0x5332) {
-        e = &D_80088900[D_80088918];
-        rom = e->unk4;
-        tbl = e->unkC;
-        size = e->unk8;
-        bank = e->unk0;
-        if (rom != D_80088904) {
-            if (D_8008890C & 0x100) {
-                off = size - D_80088DA0;
-                if (D_80088DA0 > 0x4000) {
+    if (sSeqTable->unk0 == 0x5332) {
+        bankEntry = &sSeqBankTable[sSeqIndex];
+        rom = bankEntry->unk4;
+        tbl = bankEntry->unkC;
+        size = bankEntry->unk8;
+        bank = bankEntry->unk0;
+        if (rom != sSeqLoadedBankRom) {
+            if (sSeqFlags & 0x100) {
+                off = size - sSeqBankBytesLeft;
+                if (sSeqBankBytesLeft > 0x4000) {
                     size = 0x4000;
                 } else {
-                    size = D_80088DA0;
+                    size = sSeqBankBytesLeft;
                 }
-                func_80001E70(rom + off, (u8 *) D_800888EC + off, size);
-                D_80088DA0 -= size;
-                if (D_80088DA0 != 0) {
+                Audio_DmaRead(rom + off, (u8 *) sSeqBankFile + off, size);
+                sSeqBankBytesLeft -= size;
+                if (sSeqBankBytesLeft != 0) {
                     return;
                 }
-                D_8008890C &= ~0x100;
+                sSeqFlags &= ~0x100;
             } else {
                 if (size > 0x4000) {
-                    func_80001E70(rom, D_800888EC, 0x4000);
-                    D_8008890C |= 0x100;
-                    D_80088DA0 = size - 0x4000;
+                    Audio_DmaRead(rom, sSeqBankFile, 0x4000);
+                    sSeqFlags |= 0x100;
+                    sSeqBankBytesLeft = size - 0x4000;
                     return;
                 }
-                func_80001E70(rom, D_800888EC, size);
+                Audio_DmaRead(rom, sSeqBankFile, size);
             }
-            alBnkfNew(D_800888EC, tbl);
-            D_80088904 = rom;
+            alBnkfNew(sSeqBankFile, tbl);
+            sSeqLoadedBankRom = rom;
         }
     }
-    if (D_800888FC->unk0 == 0x5331 || D_800888FC->unk0 == 0x5332) {
-        s = &D_800888FC->unk4[D_80088918];
-        size = s->unk4;
+    if (sSeqTable->unk0 == 0x5331 || sSeqTable->unk0 == 0x5332) {
+        seqEntry = &sSeqTable->unk4[sSeqIndex];
+        size = seqEntry->unk4;
         if (size & 1) {
             size++;
         }
-        func_80001E70(s->unk0, D_800888F4, size);
+        Audio_DmaRead(seqEntry->unk0, sSeqData, size);
     } else {
-        rom = D_8006F470;
-        size = D_8006F474 - rom;
+        rom = sSeqRom;
+        size = sSeqRomEnd - rom;
         if (size & 1) {
             size++;
         }
-        func_80001E70(rom, D_800888F4, size);
+        Audio_DmaRead(rom, sSeqData, size);
     }
-    alCSPSetBank(D_800888F0, D_800888EC->bankArray[bank]);
-    alCSeqNew(D_800888F8, D_800888F4);
-    alCSPSetSeq(D_800888F0, D_800888F8);
-    alCSPSetVol(D_800888F0, D_8008891E * D_8008891C / 32767);
-    if (D_8008890C & 2) {
-        D_8008890C &= ~1;
+    alCSPSetBank(sSeqPlayer, sSeqBankFile->bankArray[bank]);
+    alCSeqNew(sCSeq, sSeqData);
+    alCSPSetSeq(sSeqPlayer, sCSeq);
+    alCSPSetVol(sSeqPlayer, sSeqMasterVolume * sSeqVolume / 32767);
+    if (sSeqFlags & 2) {
+        sSeqFlags &= ~1;
         return;
     }
-    alCSPPlay(D_800888F0);
-    D_8008890C = 0;
-    D_80088908 = 1;
+    alCSPPlay(sSeqPlayer);
+    sSeqFlags = 0;
+    sSeqState = 1;
 }
 
-void func_80002D98(void) {
+void Music_Update(void) {
     s16 vol;
 
-    D_80088908 = alCSPGetState(D_800888F0);
-    if (D_8008890C & 1) {
-        switch (D_80088908) {
+    sSeqState = alCSPGetState(sSeqPlayer);
+    if (sSeqFlags & 1) {
+        switch (sSeqState) {
         case 0:
-            func_80002AC4();
+            Music_LoadAndPlay();
             break;
         case 2:
-            D_80088908 = 1;
+            sSeqState = 1;
             break;
         }
     }
-    if (D_80088908 != 0) {
-        if (D_80088910 > 0.0f) {
-            D_80088914 += D_80088910;
-            if (D_8008891E <= D_80088914) {
-                func_800031FC();
-                D_80088910 = 0.0f;
-            } else if (D_80088914 != 0.0f) {
-                vol = D_8008891E - D_80088914;
-                if (vol != D_8008891A) {
-                    alCSPSetVol(D_800888F0, vol * D_8008891C / 32767);
-                    D_8008891A = vol;
+    if (sSeqState != 0) {
+        if (sSeqFadeStep > 0.0f) {
+            sSeqFadeAmount += sSeqFadeStep;
+            if (sSeqMasterVolume <= sSeqFadeAmount) {
+                Music_Stop();
+                sSeqFadeStep = 0.0f;
+            } else if (sSeqFadeAmount != 0.0f) {
+                vol = sSeqMasterVolume - sSeqFadeAmount;
+                if (vol != sSeqCurVolume) {
+                    alCSPSetVol(sSeqPlayer, vol * sSeqVolume / 32767);
+                    sSeqCurVolume = vol;
                 }
             }
         }
-        if (D_80088910 < 0.0f) {
-            D_80088914 -= D_80088910;
-            if (D_8008891E <= D_80088914) {
-                D_80088910 = 0.0f;
-                vol = D_8008891E;
+        if (sSeqFadeStep < 0.0f) {
+            sSeqFadeAmount -= sSeqFadeStep;
+            if (sSeqMasterVolume <= sSeqFadeAmount) {
+                sSeqFadeStep = 0.0f;
+                vol = sSeqMasterVolume;
             } else {
-                vol = D_80088914;
+                vol = sSeqFadeAmount;
             }
-            if (vol != D_8008891A) {
-                alCSPSetVol(D_800888F0, vol * D_8008891C / 32767);
-                D_8008891A = vol;
+            if (vol != sSeqCurVolume) {
+                alCSPSetVol(sSeqPlayer, vol * sSeqVolume / 32767);
+                sSeqCurVolume = vol;
             }
         }
     }
 }
 
 
-void func_80002FE0(void) {
-    alCSPStop(D_800888F0);
-    alCSPDelete(D_800888F0);
+void Music_Shutdown(void) {
+    alCSPStop(sSeqPlayer);
+    alCSPDelete(sSeqPlayer);
 }
 /* Warning: struct ALParam_s is not defined (only forward-declared) */
 /* Warning: struct ALMainBus_s is not defined (only forward-declared) */
@@ -872,81 +872,81 @@ void func_80002FE0(void) {
 /* Warning: struct PVoice_s is not defined (only forward-declared) */
 
 
-void func_80003010(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    D_8006F470 = arg0;
-    D_8006F474 = arg1;
-    D_8006F478 = arg2;
-    D_8006F47C = arg3;
-    D_8006F480 = arg4;
+void Music_SetRom(s32 seqRom, s32 seqRomEnd, s32 bankRom, s32 bankRomEnd, s32 tblRom) {
+    sSeqRom = seqRom;
+    sSeqRomEnd = seqRomEnd;
+    sSeqBankRom = bankRom;
+    sSeqBankRomEnd = bankRomEnd;
+    sSeqTblRom = tblRom;
 }
 
-s32 func_80003040(s16 arg0) {
+s32 Music_Play(s16 seqIndex) {
     s8 vol;
 
-    if (D_8006F470 == 0) {
+    if (sSeqRom == 0) {
         return -1;
     }
-    if (arg0 >= D_800888FC->unk2 || arg0 < 0) {
+    if (seqIndex >= sSeqTable->unk2 || seqIndex < 0) {
         return -1;
     }
-    switch (D_800888FC->unk0) {
+    switch (sSeqTable->unk0) {
     case 0x5332:
-        if (D_800888FC->unk4[arg0].unk4 < 0) {
+        if (sSeqTable->unk4[seqIndex].unk4 < 0) {
             return -1;
         }
-        vol = D_80088900[arg0].unk1;
+        vol = sSeqBankTable[seqIndex].unk1;
         break;
     case 0x5331:
-        if (D_800888FC->unk4[arg0].unk4 < 0) {
+        if (sSeqTable->unk4[seqIndex].unk4 < 0) {
             return -1;
         }
     default:
         vol = 0x7F;
         break;
     }
-    D_8008891C = func_80001EB0(vol);
-    if (alCSPGetState(D_800888F0) == 1 && !(D_8008890C & 1)) {
-        alCSPStop(D_800888F0);
+    sSeqVolume = Audio_ExpandVolume(vol);
+    if (alCSPGetState(sSeqPlayer) == 1 && !(sSeqFlags & 1)) {
+        alCSPStop(sSeqPlayer);
     } else {
-        D_80088908 = 1;
+        sSeqState = 1;
     }
-    D_80088910 = 0.0f;
-    D_80088918 = arg0;
-    D_8008890C = 1;
+    sSeqFadeStep = 0.0f;
+    sSeqIndex = seqIndex;
+    sSeqFlags = 1;
     return 0;
 }
 
 
-s32 func_8000318C(void) {
-    if (D_8008890C & 2) {
+s32 Music_GetState(void) {
+    if (sSeqFlags & 2) {
         return 0x100;
     }
-    if (D_8008890C & 1) {
+    if (sSeqFlags & 1) {
         return 0x200;
     }
-    return D_80088908;
+    return sSeqState;
 }
 
 
 
-s16 func_800031C4(void) {
-    if (D_8006F470 == 0) {
+s16 Music_GetCount(void) {
+    if (sSeqRom == 0) {
         return 0;
     }
-    return D_800888FC->unk2;
+    return sSeqTable->unk2;
 }
 
 
-s16 func_800031F0(void) {
-    return D_80088918;
+s16 Music_GetIndex(void) {
+    return sSeqIndex;
 }
 
 
-void func_800031FC(void) {
-    if (alCSPGetState(D_800888F0) == 1) {
-        alCSPStop(D_800888F0);
+void Music_Stop(void) {
+    if (alCSPGetState(sSeqPlayer) == 1) {
+        alCSPStop(sSeqPlayer);
     }
-    D_8008890C = 0;
+    sSeqFlags = 0;
 }
 /* Warning: struct ALParam_s is not defined (only forward-declared) */
 /* Warning: struct ALMainBus_s is not defined (only forward-declared) */
@@ -954,21 +954,21 @@ void func_800031FC(void) {
 /* Warning: struct ALFilter_s is not defined (only forward-declared) */
 /* Warning: struct PVoice_s is not defined (only forward-declared) */
 
-void func_80003238(s16 arg0) {
-    if (D_80088908 == 1) {
-        if (arg0 < 0) {
-            arg0 = 1;
+void Music_FadeOut(s16 frames) {
+    if (sSeqState == 1) {
+        if (frames < 0) {
+            frames = 1;
         }
-        D_80088914 = 0.0f;
-        D_8008891A = D_8008891E;
-        D_80088910 = (f32) D_8008891E / arg0;
+        sSeqFadeAmount = 0.0f;
+        sSeqCurVolume = sSeqMasterVolume;
+        sSeqFadeStep = (f32) sSeqMasterVolume / frames;
     }
 }
 
 
-void func_800032A0(s8 arg0) {
-    D_8008891C = func_80001EB0(arg0);
-    alCSPSetVol(D_800888F0, (s16) ((s32) (D_8008891E * D_8008891C) / 32767));
+void Music_SetVolume(s8 vol) {
+    sSeqVolume = Audio_ExpandVolume(vol);
+    alCSPSetVol(sSeqPlayer, (s16) ((s32) (sSeqMasterVolume * sSeqVolume) / 32767));
 }
 /* Warning: struct ALParam_s is not defined (only forward-declared) */
 /* Warning: struct ALMainBus_s is not defined (only forward-declared) */
@@ -977,10 +977,10 @@ void func_800032A0(s8 arg0) {
 /* Warning: struct PVoice_s is not defined (only forward-declared) */
 
 
-void func_80003310(s8 arg0) {
-    D_80088910 = 0.0f;
-    D_8008891E = func_80001EB0(arg0);
-    alCSPSetVol(D_800888F0, (s16) ((s32) (D_8008891E * D_8008891C) / 32767));
+void Music_SetMasterVolume(s8 vol) {
+    sSeqFadeStep = 0.0f;
+    sSeqMasterVolume = Audio_ExpandVolume(vol);
+    alCSPSetVol(sSeqPlayer, (s16) ((s32) (sSeqMasterVolume * sSeqVolume) / 32767));
 }
 /* Warning: struct ALParam_s is not defined (only forward-declared) */
 /* Warning: struct ALMainBus_s is not defined (only forward-declared) */
@@ -989,29 +989,29 @@ void func_80003310(s8 arg0) {
 /* Warning: struct PVoice_s is not defined (only forward-declared) */
 
 
-s8 func_8000338C(void) {
-    return (s8) ((s16) D_8008891C / 256);
+s8 Music_GetVolume(void) {
+    return (s8) ((s16) sSeqVolume / 256);
 }
 
-void func_800033B0(s16 arg0) {
-    if (arg0 <= 0) {
-        arg0 = 1;
+void Music_SetTempo(s16 bpm) {
+    if (bpm <= 0) {
+        bpm = 1;
     }
-    alCSPSetTempo(D_800888F0, 60.0f / arg0 * 1000.0f * 1000.0f);
+    alCSPSetTempo(sSeqPlayer, 60.0f / bpm * 1000.0f * 1000.0f);
 }
 
 
-s16 func_80003420(void) {
-    s32 temp_v0;
+s16 Music_GetTempo(void) {
+    s32 tempo;
 
-    if (D_8006F470 == 0) {
+    if (sSeqRom == 0) {
         return 0;
     }
-    temp_v0 = alCSPGetTempo(D_800888F0);
-    if (temp_v0 == 0) {
+    tempo = alCSPGetTempo(sSeqPlayer);
+    if (tempo == 0) {
         return 0;
     }
-    return (s16) (s32) (60.0f / ((f32) temp_v0 / 1e+06f));
+    return (s16) (s32) (60.0f / ((f32) tempo / 1e+06f));
 }
 /* Warning: struct ALParam_s is not defined (only forward-declared) */
 /* Warning: struct ALMainBus_s is not defined (only forward-declared) */
@@ -1020,12 +1020,12 @@ s16 func_80003420(void) {
 /* Warning: struct PVoice_s is not defined (only forward-declared) */
 
 
-void func_8000349C(void) {
-    if (!(D_8008890C & 2) && (D_80088908 == 1)) {
-        if ((alCSPGetState(D_800888F0) == 1) && !(D_8008890C & 1)) {
-            alCSPStop(D_800888F0);
+void Music_Pause(void) {
+    if (!(sSeqFlags & 2) && (sSeqState == 1)) {
+        if ((alCSPGetState(sSeqPlayer) == 1) && !(sSeqFlags & 1)) {
+            alCSPStop(sSeqPlayer);
         }
-        D_8008890C |= 2;
+        sSeqFlags |= 2;
     }
 }
 /* Warning: struct ALParam_s is not defined (only forward-declared) */
@@ -1034,29 +1034,29 @@ void func_8000349C(void) {
 /* Warning: struct ALFilter_s is not defined (only forward-declared) */
 /* Warning: struct PVoice_s is not defined (only forward-declared) */
 
-void func_80003528(s16 arg0) {
-    if (D_8008890C & 2) {
-        D_8008890C &= ~2;
-        if (!(D_8008890C & 1)) {
-            alCSPPlay(D_800888F0);
-            D_80088908 = 1;
-            if (arg0 != 0 && !(0.0f < D_80088910)) {
-                D_80088914 = 0.0f;
-                D_8008891A = 0;
-                alCSPSetVol(D_800888F0, 0);
-                D_80088910 = -((f32) D_8008891E / arg0);
+void Music_Resume(s16 fadeInFrames) {
+    if (sSeqFlags & 2) {
+        sSeqFlags &= ~2;
+        if (!(sSeqFlags & 1)) {
+            alCSPPlay(sSeqPlayer);
+            sSeqState = 1;
+            if (fadeInFrames != 0 && !(0.0f < sSeqFadeStep)) {
+                sSeqFadeAmount = 0.0f;
+                sSeqCurVolume = 0;
+                alCSPSetVol(sSeqPlayer, 0);
+                sSeqFadeStep = -((f32) sSeqMasterVolume / fadeInFrames);
             }
         }
     }
 }
 
 
-void func_800035F0(u8 arg0, struct S_2A70_1 *arg1) {
-    if (D_80088908 == 1) {
-        arg1->unk0 = alCSPGetChlProgram(D_800888F0, arg0);
-        arg1->unk4 = alCSPGetChlVol(D_800888F0, arg0);
-        arg1->unk5 = alCSPGetChlPan(D_800888F0, arg0);
-        arg1->unk6 = alCSPGetChlFXMix(D_800888F0, arg0);
+void Music_GetChannelState(u8 chan, struct S_2A70_1 *info) {
+    if (sSeqState == 1) {
+        info->unk0 = alCSPGetChlProgram(sSeqPlayer, chan);
+        info->unk4 = alCSPGetChlVol(sSeqPlayer, chan);
+        info->unk5 = alCSPGetChlPan(sSeqPlayer, chan);
+        info->unk6 = alCSPGetChlFXMix(sSeqPlayer, chan);
     }
 }
 /* Warning: struct ALParam_s is not defined (only forward-declared) */
@@ -1065,161 +1065,161 @@ void func_800035F0(u8 arg0, struct S_2A70_1 *arg1) {
 /* Warning: struct ALFilter_s is not defined (only forward-declared) */
 /* Warning: struct PVoice_s is not defined (only forward-declared) */
 
-ALMicroTime func_80003680(void **oscState, f32 *initVal, u8 oscType, u8 oscRate, u8 oscDepth, u8 oscDelay) {
-    struct S_D_80088928 *p;
+ALMicroTime Audio_InitOsc(void **oscState, f32 *initVal, u8 oscType, u8 oscRate, u8 oscDepth, u8 oscDelay) {
+    struct S_D_80088928 *osc;
     s32 ret;
-    s32 c;
+    s32 cents;
 
     ret = 0;
-    if (D_80088920 != NULL) {
-        p = (struct S_D_80088928 *) D_80088920;
-        D_80088920 = (s32 *) p->unk0;
-        p->unk4 = oscType;
-        *oscState = p;
+    if (sOscFreeList != NULL) {
+        osc = (struct S_D_80088928 *) sOscFreeList;
+        sOscFreeList = (s32 *) osc->unk0;
+        osc->unk4 = oscType;
+        *oscState = osc;
         ret = oscDelay << 14;
         switch (oscType) {
         case 1:
-            p->unk8 = 0;
-            p->unk6 = 0x103 - oscRate;
-            p->unkC.b.unk0 = oscDepth >> 1;
-            p->unkC.b.unk1 = 0x7F - p->unkC.b.unk0;
-            *initVal = p->unkC.b.unk1;
+            osc->unk8 = 0;
+            osc->unk6 = 0x103 - oscRate;
+            osc->unkC.b.unk0 = oscDepth >> 1;
+            osc->unkC.b.unk1 = 0x7F - osc->unkC.b.unk0;
+            *initVal = osc->unkC.b.unk1;
             break;
         case 6:
         case 7:
-            p->unk8 = 0;
-            p->unk6 = 0x103 - oscRate;
-            p->unkC.b.unk0 = oscDepth >> 1;
-            p->unkC.b.unk1 = 0x7F;
-            *initVal = p->unkC.b.unk1;
+            osc->unk8 = 0;
+            osc->unk6 = 0x103 - oscRate;
+            osc->unkC.b.unk0 = oscDepth >> 1;
+            osc->unkC.b.unk1 = 0x7F;
+            *initVal = osc->unkC.b.unk1;
             break;
         case 2:
-            p->unk6 = 0x100 - oscRate;
-            p->unk8 = p->unk6;
-            p->unk5 = 0;
-            p->unkC.b.unk2 = 0x7F - oscDepth;
-            p->unkC.b.unk1 = 0x7F;
-            p->unkC.b.unk0 = 0x7F;
+            osc->unk6 = 0x100 - oscRate;
+            osc->unk8 = osc->unk6;
+            osc->unk5 = 0;
+            osc->unkC.b.unk2 = 0x7F - oscDepth;
+            osc->unkC.b.unk1 = 0x7F;
+            osc->unkC.b.unk0 = 0x7F;
             *initVal = 127.0f;
             break;
         case 3:
-            p->unk6 = 0x100 - oscRate;
-            p->unk8 = 0;
-            p->unkC.b.unk0 = 0x7F;
-            p->unkC.b.unk1 = oscDepth;
-            *initVal = p->unkC.b.unk0;
+            osc->unk6 = 0x100 - oscRate;
+            osc->unk8 = 0;
+            osc->unkC.b.unk0 = 0x7F;
+            osc->unkC.b.unk1 = oscDepth;
+            *initVal = osc->unkC.b.unk0;
             break;
         case 4:
-            p->unk6 = 0x100 - oscRate;
-            p->unk8 = 0;
-            p->unkC.b.unk0 = 0x7F - oscDepth;
-            p->unkC.b.unk1 = oscDepth;
-            *initVal = p->unkC.b.unk0;
+            osc->unk6 = 0x100 - oscRate;
+            osc->unk8 = 0;
+            osc->unkC.b.unk0 = 0x7F - oscDepth;
+            osc->unkC.b.unk1 = oscDepth;
+            *initVal = osc->unkC.b.unk0;
             break;
         case 5:
-            p->unk8 = 0;
-            p->unk6 = (0x103 - oscRate) / 4;
-            p->unkC.b.unk0 = oscDepth >> 1;
-            p->unkC.b.unk1 = 0x7F - p->unkC.b.unk0;
-            p->unk5 = 0;
-            *initVal = p->unkC.b.unk1;
+            osc->unk8 = 0;
+            osc->unk6 = (0x103 - oscRate) / 4;
+            osc->unkC.b.unk0 = oscDepth >> 1;
+            osc->unkC.b.unk1 = 0x7F - osc->unkC.b.unk0;
+            osc->unk5 = 0;
+            *initVal = osc->unkC.b.unk1;
             break;
         case 8:
         case 9:
-            p->unk8 = 0;
-            p->unk6 = (0x103 - oscRate) / 4;
-            p->unkC.b.unk0 = oscDepth >> 1;
-            p->unkC.b.unk1 = 0x7F;
-            p->unk5 = 0;
-            *initVal = p->unkC.b.unk1;
+            osc->unk8 = 0;
+            osc->unk6 = (0x103 - oscRate) / 4;
+            osc->unkC.b.unk0 = oscDepth >> 1;
+            osc->unkC.b.unk1 = 0x7F;
+            osc->unk5 = 0;
+            *initVal = osc->unkC.b.unk1;
             break;
         case 0x80:
         case 0x8A:
-            p->unkC.f = func_80004BD8(oscDepth);
-            p->unk8 = 0;
-            p->unk6 = 0x103 - oscRate;
+            osc->unkC.f = Audio_DepthToCents(oscDepth);
+            osc->unk8 = 0;
+            osc->unk6 = 0x103 - oscRate;
             *initVal = 1.0f;
             break;
         case 0x81:
-            p->unk6 = 0x100 - oscRate;
-            p->unk8 = p->unk6;
-            p->unk5 = 0;
-            c = func_80004BD8(oscDepth);
-            p->unkC.f = alCents2Ratio(-c);
-            p->unk10.f = alCents2Ratio(c);
-            *initVal = p->unk10.f;
+            osc->unk6 = 0x100 - oscRate;
+            osc->unk8 = osc->unk6;
+            osc->unk5 = 0;
+            cents = Audio_DepthToCents(oscDepth);
+            osc->unkC.f = alCents2Ratio(-cents);
+            osc->unk10.f = alCents2Ratio(cents);
+            *initVal = osc->unk10.f;
             break;
         case 0x82:
-            p->unk6 = 0x100 - oscRate;
-            p->unk8 = p->unk6;
-            c = func_80004BD8(oscDepth);
-            p->unkC.i = c;
-            p->unk10.i = c * 2;
-            *initVal = alCents2Ratio(c);
+            osc->unk6 = 0x100 - oscRate;
+            osc->unk8 = osc->unk6;
+            cents = Audio_DepthToCents(oscDepth);
+            osc->unkC.i = cents;
+            osc->unk10.i = cents * 2;
+            *initVal = alCents2Ratio(cents);
             break;
         case 0x83:
-            p->unk6 = 0x100 - oscRate;
-            p->unk8 = p->unk6;
-            c = func_80004BD8(oscDepth);
-            p->unkC.i = -c;
-            p->unk10.i = c * 2;
-            *initVal = alCents2Ratio(p->unkC.i);
+            osc->unk6 = 0x100 - oscRate;
+            osc->unk8 = osc->unk6;
+            cents = Audio_DepthToCents(oscDepth);
+            osc->unkC.i = -cents;
+            osc->unk10.i = cents * 2;
+            *initVal = alCents2Ratio(osc->unkC.i);
             break;
         case 0x85:
-            p->unk6 = 0x100 - oscRate;
-            p->unk8 = p->unk6;
-            p->unk5 = 0;
-            c = func_80004BD8(oscDepth);
-            p->unkC.f = alCents2Ratio(-c);
-            p->unk10.f = alCents2Ratio(c);
+            osc->unk6 = 0x100 - oscRate;
+            osc->unk8 = osc->unk6;
+            osc->unk5 = 0;
+            cents = Audio_DepthToCents(oscDepth);
+            osc->unkC.f = alCents2Ratio(-cents);
+            osc->unk10.f = alCents2Ratio(cents);
             *initVal = 1.0f;
             break;
         case 0x86:
-            p->unk6 = 0x100 - oscRate;
-            p->unk8 = p->unk6;
-            p->unk5 = 1;
-            c = func_80004BD8(oscDepth);
-            p->unkC.f = alCents2Ratio(-c);
-            p->unk10.f = alCents2Ratio(c);
+            osc->unk6 = 0x100 - oscRate;
+            osc->unk8 = osc->unk6;
+            osc->unk5 = 1;
+            cents = Audio_DepthToCents(oscDepth);
+            osc->unkC.f = alCents2Ratio(-cents);
+            osc->unk10.f = alCents2Ratio(cents);
             *initVal = 1.0f;
             break;
         case 0x87:
-            p->unk6 = 0x100 - oscRate;
-            p->unk8 = 0;
-            c = func_80004BD8(oscDepth);
-            p->unkC.i = c;
-            p->unk10.i = c * 2;
+            osc->unk6 = 0x100 - oscRate;
+            osc->unk8 = 0;
+            cents = Audio_DepthToCents(oscDepth);
+            osc->unkC.i = cents;
+            osc->unk10.i = cents * 2;
             *initVal = 1.0f;
             break;
         case 0x88:
-            p->unk6 = 0x100 - oscRate;
-            p->unk8 = 0;
-            c = func_80004BD8(oscDepth);
-            p->unkC.i = -c;
-            p->unk10.i = c * 2;
+            osc->unk6 = 0x100 - oscRate;
+            osc->unk8 = 0;
+            cents = Audio_DepthToCents(oscDepth);
+            osc->unkC.i = -cents;
+            osc->unk10.i = cents * 2;
             *initVal = 1.0f;
             break;
         case 0x84:
-            p->unkC.f = func_80004BD8(oscDepth);
-            p->unk5 = 0;
-            p->unk8 = 0;
-            p->unk6 = (0x103 - oscRate) / 4;
+            osc->unkC.f = Audio_DepthToCents(oscDepth);
+            osc->unk5 = 0;
+            osc->unk8 = 0;
+            osc->unk6 = (0x103 - oscRate) / 4;
             *initVal = 1.0f;
             break;
         case 0x89:
-            p->unkC.f = func_80004BD8(oscDepth);
-            p->unk5 = 2;
-            p->unk8 = 0;
-            p->unk6 = (0x103 - oscRate) / 4;
+            osc->unkC.f = Audio_DepthToCents(oscDepth);
+            osc->unk5 = 2;
+            osc->unk8 = 0;
+            osc->unk6 = (0x103 - oscRate) / 4;
             *initVal = 1.0f;
             break;
         case 0xC9:
-            c = func_80004BD8(oscDepth);
-            p->unkC.f = c;
-            p->unk8 = 0;
-            p->unk6 = 0x103 - oscRate;
-            p->unk5 = oscDelay;
-            *initVal = alCents2Ratio(-c);
+            cents = Audio_DepthToCents(oscDepth);
+            osc->unkC.f = cents;
+            osc->unk8 = 0;
+            osc->unk6 = 0x103 - oscRate;
+            osc->unk5 = oscDelay;
+            *initVal = alCents2Ratio(-cents);
             ret = 0x4000;
             break;
         default:
@@ -1230,233 +1230,233 @@ ALMicroTime func_80003680(void **oscState, f32 *initVal, u8 oscType, u8 oscRate,
     return ret;
 }
 
-ALMicroTime func_80003CB8(void *oscState, f32 *updateVal) {
-    struct S_D_80088928 *p = oscState;
+ALMicroTime Audio_UpdateOsc(void *oscState, f32 *updateVal) {
+    struct S_D_80088928 *osc = oscState;
     f32 t;
     s32 ret;
     f32 u;
 
     ret = 0x3E80;
-    switch (p->unk4) {
+    switch (osc->unk4) {
     case 1:
-        p->unk8++;
-        if (p->unk8 >= p->unk6) {
-            p->unk8 = 0;
+        osc->unk8++;
+        if (osc->unk8 >= osc->unk6) {
+            osc->unk8 = 0;
         }
-        t = (f32) p->unk8 / (f32) p->unk6;
+        t = (f32) osc->unk8 / (f32) osc->unk6;
         t = __sinf(t * 6.2831853);
-        t = p->unkC.b.unk0 * t;
-        *updateVal = p->unkC.b.unk1 + t;
+        t = osc->unkC.b.unk0 * t;
+        *updateVal = osc->unkC.b.unk1 + t;
         break;
     case 6:
-        p->unk8++;
-        if (p->unk8 >= p->unk6) {
-            p->unk8 = 0;
+        osc->unk8++;
+        if (osc->unk8 >= osc->unk6) {
+            osc->unk8 = 0;
         }
-        t = (f32) p->unk8 / (f32) p->unk6;
+        t = (f32) osc->unk8 / (f32) osc->unk6;
         t = __sinf(t * 3.14159265);
-        t = p->unkC.b.unk0 * t;
+        t = osc->unkC.b.unk0 * t;
         if (t < 0.0f) {
-            *updateVal = p->unkC.b.unk1 + t;
+            *updateVal = osc->unkC.b.unk1 + t;
         } else {
-            *updateVal = p->unkC.b.unk1 - t;
+            *updateVal = osc->unkC.b.unk1 - t;
         }
         break;
     case 7:
-        p->unk8++;
-        if (p->unk8 >= p->unk6) {
-            p->unk8 = 0;
+        osc->unk8++;
+        if (osc->unk8 >= osc->unk6) {
+            osc->unk8 = 0;
         }
-        t = (f32) p->unk8 / (f32) p->unk6;
+        t = (f32) osc->unk8 / (f32) osc->unk6;
         t = __sinf(t * 3.14159265);
-        t = p->unkC.b.unk0 * t;
+        t = osc->unkC.b.unk0 * t;
         if (t < 0.0f) {
-            *updateVal = p->unkC.b.unk1 - t;
+            *updateVal = osc->unkC.b.unk1 - t;
         } else {
-            *updateVal = p->unkC.b.unk1 + t;
+            *updateVal = osc->unkC.b.unk1 + t;
         }
         break;
     case 2:
-        if (p->unk5 == 0) {
-            *updateVal = p->unkC.b.unk2;
-            p->unk5 = 1;
+        if (osc->unk5 == 0) {
+            *updateVal = osc->unkC.b.unk2;
+            osc->unk5 = 1;
         } else {
-            *updateVal = p->unkC.b.unk1;
-            p->unk5 = 0;
+            *updateVal = osc->unkC.b.unk1;
+            osc->unk5 = 0;
         }
-        ret = p->unk6 * 0x3E80;
+        ret = osc->unk6 * 0x3E80;
         break;
     case 3:
-        p->unk8++;
-        if (p->unk8 > p->unk6) {
-            p->unk8 = 0;
+        osc->unk8++;
+        if (osc->unk8 > osc->unk6) {
+            osc->unk8 = 0;
         }
-        t = (f32) p->unk8 / (f32) p->unk6;
-        t = (t * 1.0f) * p->unkC.b.unk1;
-        *updateVal = p->unkC.b.unk0 - t;
+        t = (f32) osc->unk8 / (f32) osc->unk6;
+        t = (t * 1.0f) * osc->unkC.b.unk1;
+        *updateVal = osc->unkC.b.unk0 - t;
         break;
     case 4:
-        p->unk8++;
-        if (p->unk8 > p->unk6) {
-            p->unk8 = 0;
+        osc->unk8++;
+        if (osc->unk8 > osc->unk6) {
+            osc->unk8 = 0;
         }
-        t = (f32) p->unk8 / (f32) p->unk6;
-        t = (t * 1.0f) * p->unkC.b.unk1;
-        *updateVal = p->unkC.b.unk0 + t;
+        t = (f32) osc->unk8 / (f32) osc->unk6;
+        t = (t * 1.0f) * osc->unkC.b.unk1;
+        *updateVal = osc->unkC.b.unk0 + t;
         break;
     case 5:
-        p->unk8++;
-        if (p->unk8 >= p->unk6) {
-            p->unk8 = 0;
-            p->unk5 = (p->unk5 + 1) & 3;
+        osc->unk8++;
+        if (osc->unk8 >= osc->unk6) {
+            osc->unk8 = 0;
+            osc->unk5 = (osc->unk5 + 1) & 3;
         }
-        t = (f32) p->unk8 / (f32) p->unk6;
-        switch (p->unk5) {
+        t = (f32) osc->unk8 / (f32) osc->unk6;
+        switch (osc->unk5) {
         case 0:
-            t = p->unkC.b.unk0 * t;
+            t = osc->unkC.b.unk0 * t;
             break;
         case 1:
-            t = ((1.0f - t) * 1.0f) * p->unkC.b.unk0;
+            t = ((1.0f - t) * 1.0f) * osc->unkC.b.unk0;
             break;
         case 2:
-            t = (-t * 1.0f) * p->unkC.b.unk0;
+            t = (-t * 1.0f) * osc->unkC.b.unk0;
             break;
         case 3:
-            t = ((t - 1.0f) * 1.0f) * p->unkC.b.unk0;
+            t = ((t - 1.0f) * 1.0f) * osc->unkC.b.unk0;
             break;
         }
-        *updateVal = p->unkC.b.unk1 + t;
+        *updateVal = osc->unkC.b.unk1 + t;
         break;
     case 8:
-        p->unk8++;
-        if (p->unk8 >= p->unk6) {
-            p->unk8 = 0;
-            p->unk5 = (p->unk5 + 1) & 1;
+        osc->unk8++;
+        if (osc->unk8 >= osc->unk6) {
+            osc->unk8 = 0;
+            osc->unk5 = (osc->unk5 + 1) & 1;
         }
-        t = (f32) p->unk8 / (f32) p->unk6;
-        switch (p->unk5) {
+        t = (f32) osc->unk8 / (f32) osc->unk6;
+        switch (osc->unk5) {
         case 0:
-            t = (-t * 1.0f) * p->unkC.b.unk0;
+            t = (-t * 1.0f) * osc->unkC.b.unk0;
             break;
         case 1:
-            t = ((t - 1.0f) * 1.0f) * p->unkC.b.unk0;
+            t = ((t - 1.0f) * 1.0f) * osc->unkC.b.unk0;
             break;
         }
-        *updateVal = p->unkC.b.unk1 + t;
+        *updateVal = osc->unkC.b.unk1 + t;
         break;
     case 9:
-        p->unk8++;
-        if (p->unk8 >= p->unk6) {
-            p->unk8 = 0;
-            p->unk5 = (p->unk5 + 1) & 1;
+        osc->unk8++;
+        if (osc->unk8 >= osc->unk6) {
+            osc->unk8 = 0;
+            osc->unk5 = (osc->unk5 + 1) & 1;
         }
-        t = (f32) p->unk8 / (f32) p->unk6;
-        switch (p->unk5) {
+        t = (f32) osc->unk8 / (f32) osc->unk6;
+        switch (osc->unk5) {
         case 0:
-            t = p->unkC.b.unk0 * t;
+            t = osc->unkC.b.unk0 * t;
             break;
         case 1:
-            t = ((1.0f - t) * 1.0f) * p->unkC.b.unk0;
+            t = ((1.0f - t) * 1.0f) * osc->unkC.b.unk0;
             break;
         }
-        *updateVal = p->unkC.b.unk1 + t;
+        *updateVal = osc->unkC.b.unk1 + t;
         break;
     case 0x80:
-        p->unk8++;
-        if (p->unk8 >= p->unk6) {
-            p->unk8 = 0;
+        osc->unk8++;
+        if (osc->unk8 >= osc->unk6) {
+            osc->unk8 = 0;
         }
-        t = (f32) p->unk8 / (f32) p->unk6;
-        t = (__sinf(t * 6.2831853) * 1.0f) * p->unkC.f;
+        t = (f32) osc->unk8 / (f32) osc->unk6;
+        t = (__sinf(t * 6.2831853) * 1.0f) * osc->unkC.f;
         *updateVal = alCents2Ratio(t);
         break;
     case 0x8A:
-        p->unk8++;
-        if (p->unk8 >= p->unk6) {
-            p->unk8 = 0;
+        osc->unk8++;
+        if (osc->unk8 >= osc->unk6) {
+            osc->unk8 = 0;
         }
-        t = (f32) p->unk8 / (f32) p->unk6;
-        t = (__sinf(t * 6.2831853) * 1.0f) * (p->unkC.f * -1.0f);
+        t = (f32) osc->unk8 / (f32) osc->unk6;
+        t = (__sinf(t * 6.2831853) * 1.0f) * (osc->unkC.f * -1.0f);
         *updateVal = alCents2Ratio(t);
         break;
     case 0x81:
     case 0x85:
     case 0x86:
-        if (p->unk5 == 0) {
-            p->unk5 = 1;
-            *updateVal = p->unkC.f;
+        if (osc->unk5 == 0) {
+            osc->unk5 = 1;
+            *updateVal = osc->unkC.f;
         } else {
-            p->unk5 = 0;
-            *updateVal = p->unk10.f;
+            osc->unk5 = 0;
+            *updateVal = osc->unk10.f;
         }
-        ret = p->unk6 * 0x3E80;
+        ret = osc->unk6 * 0x3E80;
         break;
     case 0x82:
     case 0x87:
-        p->unk8++;
-        if (p->unk8 > p->unk6) {
-            p->unk8 = 0;
+        osc->unk8++;
+        if (osc->unk8 > osc->unk6) {
+            osc->unk8 = 0;
         }
-        t = (f32) p->unk8 / (f32) p->unk6;
-        t = (t * 1.0f) * p->unk10.i;
-        t = p->unkC.i - t;
+        t = (f32) osc->unk8 / (f32) osc->unk6;
+        t = (t * 1.0f) * osc->unk10.i;
+        t = osc->unkC.i - t;
         *updateVal = alCents2Ratio(t);
         break;
     case 0x83:
     case 0x88:
-        p->unk8++;
-        if (p->unk8 > p->unk6) {
-            p->unk8 = 0;
+        osc->unk8++;
+        if (osc->unk8 > osc->unk6) {
+            osc->unk8 = 0;
         }
-        t = (f32) p->unk8 / (f32) p->unk6;
-        t = (t * 1.0f) * p->unk10.i;
-        t = (t * 1.0f) + p->unkC.i;
+        t = (f32) osc->unk8 / (f32) osc->unk6;
+        t = (t * 1.0f) * osc->unk10.i;
+        t = (t * 1.0f) + osc->unkC.i;
         *updateVal = alCents2Ratio(t);
         break;
     case 0x84:
     case 0x89:
-        p->unk8++;
-        if (p->unk8 >= p->unk6) {
-            p->unk8 = 0;
-            p->unk5 = (p->unk5 + 1) & 3;
+        osc->unk8++;
+        if (osc->unk8 >= osc->unk6) {
+            osc->unk8 = 0;
+            osc->unk5 = (osc->unk5 + 1) & 3;
         }
-        t = (f32) p->unk8 / (f32) p->unk6;
-        switch (p->unk5) {
+        t = (f32) osc->unk8 / (f32) osc->unk6;
+        switch (osc->unk5) {
         case 0:
-            t = p->unkC.f * t;
+            t = osc->unkC.f * t;
             break;
         case 1:
-            t = (1.0f - t) * p->unkC.f;
+            t = (1.0f - t) * osc->unkC.f;
             break;
         case 2:
-            t = -t * p->unkC.f;
+            t = -t * osc->unkC.f;
             break;
         case 3:
-            t = (t - 1.0f) * p->unkC.f;
+            t = (t - 1.0f) * osc->unkC.f;
             break;
         }
         *updateVal = alCents2Ratio(t);
         break;
     case 0xC9:
-        p->unk8++;
-        if (p->unk8 >= p->unk6) {
-            p->unk8 = 0;
+        osc->unk8++;
+        if (osc->unk8 >= osc->unk6) {
+            osc->unk8 = 0;
         }
-        if (p->unk5 != 0) {
-            if (p->unk8 == 0) {
-                p->unkC.f = func_80004BD8(0x61);
-                p->unk6 = 0xE;
+        if (osc->unk5 != 0) {
+            if (osc->unk8 == 0) {
+                osc->unkC.f = Audio_DepthToCents(0x61);
+                osc->unk6 = 0xE;
                 *updateVal = 1.0f;
-                ret = p->unk5 << 14;
-                p->unk5 = 0;
+                ret = osc->unk5 << 14;
+                osc->unk5 = 0;
             } else {
-                t = (f32) p->unk8 / (f32) p->unk6;
-                t = p->unkC.f - t * p->unkC.f;
+                t = (f32) osc->unk8 / (f32) osc->unk6;
+                t = osc->unkC.f - t * osc->unkC.f;
                 *updateVal = alCents2Ratio(-1.0f * t);
             }
         } else {
-            t = (f32) p->unk8 / (f32) p->unk6;
-            t = (__sinf(t * 6.2831853) * 1.0f) * p->unkC.f;
+            t = (f32) osc->unk8 / (f32) osc->unk6;
+            t = (__sinf(t * 6.2831853) * 1.0f) * osc->unkC.f;
             *updateVal = alCents2Ratio(t);
         }
         break;
@@ -1465,377 +1465,377 @@ ALMicroTime func_80003CB8(void *oscState, f32 *updateVal) {
 }
 
 
-void func_80004BC0(s32 *arg0) {
-    *arg0 = D_80088920;
-    D_80088920 = arg0;
+void Audio_StopOsc(s32 *oscState) {
+    *oscState = sOscFreeList;
+    sOscFreeList = oscState;
 }
 
-f32 func_80004BD8(u8 arg0) {
-    f32 base;
-    f32 result;
+f32 Audio_DepthToCents(u8 depth) {
+    f32 x;
+    f32 cents;
 
-    base = 1.030993f;
-    result = 1.0f;
-    while (arg0) {
-        if (arg0 & 1) {
-            result *= base;
+    x = 1.030993f;
+    cents = 1.0f;
+    while (depth) {
+        if (depth & 1) {
+            cents *= x;
         }
-        base *= base;
-        arg0 = arg0 / 2U;
+        x *= x;
+        depth = depth / 2U;
     }
-    return result;
+    return cents;
 }
 
-s32 func_80004C28(void) {
-    struct S_D_80088D44 *p;
+s32 Sfx_Init(void) {
+    struct S_D_80088D44 *sfx;
     struct S_2A70_3 *hdr;
     s32 rom;
     s32 pad;
     s32 n;
-    s16 saved;
+    s16 echoSlotCount;
 
-    D_80088D68 = NULL;
-    D_80088D48 = NULL;
-    saved = D_8006F494;
-    D_8006F494 = 0;
-    D_8006F41C = D_8006F414 + D_8006F418;
-    D_80088D3C = func_80009ED8(0x54);
-    if (D_80088D3C == NULL) {
+    sSfxScriptBank = NULL;
+    sSfxExtraTable = NULL;
+    echoSlotCount = sEchoSlotCount;
+    sEchoSlotCount = 0;
+    sSfxHandleCount = sSfxSharedHandleCount + sSfxFixedHandleCount;
+    sSndPlayer = func_80009ED8(0x54);
+    if (sSndPlayer == NULL) {
         return 1;
     }
-    alSndpNew(D_80088D3C, (ALSndpConfig *) &D_8006F41C);
-    n = D_8006F41C * 0x2C;
-    D_80088D44 = func_80009ED8(n);
-    if (D_80088D44 == NULL) {
+    alSndpNew(sSndPlayer, (ALSndpConfig *) &sSfxHandleCount);
+    n = sSfxHandleCount * 0x2C;
+    sSfxHandles = func_80009ED8(n);
+    if (sSfxHandles == NULL) {
         return 1;
     }
-    D_80088D60 = 0;
-    D_80088D62 = 0x7F;
-    D_80088D63 = 0x40;
-    D_80088D64 = 0;
-    D_80088D5C = 0x7FFF;
-    D_80088D5E = D_80088D5C;
-    D_80088D4C = 0;
-    D_80088D50 = 0;
-    D_80088D54 = 0.0f;
-    for (n = 0; n < D_8006F41C; n++) {
-        p = &D_80088D44[n];
-        p->unkC = 0;
-        p->unk10 = 0;
-        p->unk8 = 0;
-        p->unk16 = -1;
-        p->unk26 = 0;
-        p->unk22 = D_80088D62;
-        p->unk25 = p->unk24 = D_80088D63;
-        p->unk28 = D_80088D64;
-        p->unk1A = p->unk18 = D_80088D60;
-        p->unk1C = 1.0f;
-        p->unk29 = 0;
+    sSfxDefaultPitch = 0;
+    sSfxDefaultVolume = 0x7F;
+    sSfxDefaultPan = 0x40;
+    sSfxDefaultFxMix = 0;
+    sSfxMasterVolume = 0x7FFF;
+    sSfxCurVolume = sSfxMasterVolume;
+    sSfxActiveCount = 0;
+    sSfxPaused = 0;
+    sSfxFadeStep = 0.0f;
+    for (n = 0; n < sSfxHandleCount; n++) {
+        sfx = &sSfxHandles[n];
+        sfx->unkC = 0;
+        sfx->unk10 = 0;
+        sfx->unk8 = 0;
+        sfx->unk16 = -1;
+        sfx->unk26 = 0;
+        sfx->unk22 = sSfxDefaultVolume;
+        sfx->unk25 = sfx->unk24 = sSfxDefaultPan;
+        sfx->unk28 = sSfxDefaultFxMix;
+        sfx->unk1A = sfx->unk18 = sSfxDefaultPitch;
+        sfx->unk1C = 1.0f;
+        sfx->unk29 = 0;
     }
-    if (func_8000655C() != 0) {
+    if (Sfx_Init3D() != 0) {
         return 1;
     }
-    if (func_80004FF8(4) != 0) {
+    if (Sfx_LoadTable(4) != 0) {
         return 1;
     }
-    switch (D_80088D40->unk0) {
+    switch (sSfxTable->unk0) {
     case 0x5431:
-        if (D_8006F488 == 0) {
+        if (sSfxBankRom == 0) {
             return 0;
         }
-        n = D_80088D40->unk2;
+        n = sSfxTable->unk2;
         n = n * 8 + 4;
-        if (func_80004FF8(n) != 0) {
+        if (Sfx_LoadTable(n) != 0) {
             return 1;
         }
-        n = func_80005070();
+        n = Sfx_LoadBankFile();
         if (n != 0) {
             return n - 1;
         }
         break;
     case 0x5432:
     case 0x5433:
-        n = D_80088D40->unk2;
+        n = sSfxTable->unk2;
         n = n * 8 + 4;
-        if (func_80004FF8(n) != 0) {
+        if (Sfx_LoadTable(n) != 0) {
             return 1;
         }
-        rom = D_8006F484 + n + n % 8;
+        rom = sSfxTableRom + n + n % 8;
         hdr = func_80009ED8(0x24);
         if (hdr == NULL) {
             return 1;
         }
-        func_80001E70(rom, hdr, 0x24);
-        hdr->unk4 = ((s32 *) &D_8006F484)[0] + hdr->unk4;
-        hdr->unkC = ((s32 *) &D_8006F484)[0] + hdr->unkC;
-        n = func_80005138(hdr);
+        Audio_DmaRead(rom, hdr, 0x24);
+        hdr->unk4 = ((s32 *) &sSfxTableRom)[0] + hdr->unk4;
+        hdr->unkC = ((s32 *) &sSfxTableRom)[0] + hdr->unkC;
+        n = Sfx_LoadSounds(hdr);
         if (n != 0) {
             return n - 1;
         }
-        if (func_80005324(hdr) != 0) {
+        if (Sfx_LoadScripts(hdr) != 0) {
             return 1;
         }
-        if (D_80088D40->unk0 == 0x5432) {
+        if (sSfxTable->unk0 == 0x5432) {
             break;
         }
-        n = func_8000528C(hdr);
+        n = Sfx_LoadExtraTable(hdr);
         if (n != 0) {
             return n - 1;
         }
-        D_8006F494 = saved;
-        if (func_8000660C() != 0) {
+        sEchoSlotCount = echoSlotCount;
+        if (Sfx_InitEcho() != 0) {
             return 1;
         }
         break;
     default:
-        if (D_8006F488 == 0) {
+        if (sSfxBankRom == 0) {
             return 0;
         }
-        n = func_80005070();
+        n = Sfx_LoadBankFile();
         if (n != 0) {
             return n - 1;
         }
-        D_80088D40->unk2 = func_800058AC((ALBankFile *) D_80088D38);
+        sSfxTable->unk2 = Audio_CountBankSounds((ALBankFile *) sSfxSounds);
         break;
     }
     return 0;
 }
 
-s32 func_80004FF8(u32 arg0) {
+s32 Sfx_LoadTable(u32 size) {
     s32 rom;
 
-    if (arg0 & 1) {
-        arg0++;
+    if (size & 1) {
+        size++;
     }
-    D_80088D40 = func_80009ED8(arg0);
-    if (D_80088D40 == NULL) {
+    sSfxTable = func_80009ED8(size);
+    if (sSfxTable == NULL) {
         return 1;
     }
-    rom = D_8006F484;
+    rom = sSfxTableRom;
     if (rom == 0) {
-        D_80088D40->unk0 = 0;
+        sSfxTable->unk0 = 0;
     } else {
-        func_80001E70(rom, D_80088D40, arg0);
+        Audio_DmaRead(rom, sSfxTable, size);
     }
     return 0;
 }
 
-s32 func_80005070(void) {
+s32 Sfx_LoadBankFile(void) {
     u32 size;
 
-    size = D_8006F48C - D_8006F488;
+    size = sSfxBankRomEnd - sSfxBankRom;
     if (size == 0) {
-        D_8006F488 = 0;
+        sSfxBankRom = 0;
         return 1;
     }
     if (size & 1) {
         size++;
     }
-    D_80088D38 = func_80009ED8(size);
-    if (D_80088D38 == NULL) {
+    sSfxSounds = func_80009ED8(size);
+    if (sSfxSounds == NULL) {
         return 2;
     }
-    func_80001E70(D_8006F488, D_80088D38, size);
-    if (((ALBankFile *) D_80088D38)->revision != 0x4231) {
-        D_8006F488 = 0;
+    Audio_DmaRead(sSfxBankRom, sSfxSounds, size);
+    if (((ALBankFile *) sSfxSounds)->revision != 0x4231) {
+        sSfxBankRom = 0;
         return 1;
     }
-    alBnkfNew(D_80088D38, (u8 *) D_8006F490);
+    alBnkfNew(sSfxSounds, (u8 *) sSfxTblRom);
     return 0;
 }
 
-s32 func_80005138(struct S_2A70_3 *arg0) {
+s32 Sfx_LoadSounds(struct S_2A70_3 *hdr) {
     u32 size;
     s32 i;
     ALSound *snd;
     ALWaveTable *wt;
 
-    size = arg0->unk8;
+    size = hdr->unk8;
     if (size == 0) {
-        D_8006F488 = 0;
+        sSfxBankRom = 0;
         return 1;
     }
     if (size & 1) {
         size++;
     }
-    D_80088D38 = func_80009ED8(size);
-    if (D_80088D38 == NULL) {
+    sSfxSounds = func_80009ED8(size);
+    if (sSfxSounds == NULL) {
         return 2;
     }
-    D_8006F488 = arg0->unk4;
-    func_80001E70(D_8006F488, D_80088D38, size);
-    for (i = 0; i < arg0->unk0; i++) {
-        snd = &(*(ALSound (*)[]) D_80088D38)[i];
+    sSfxBankRom = hdr->unk4;
+    Audio_DmaRead(sSfxBankRom, sSfxSounds, size);
+    for (i = 0; i < hdr->unk0; i++) {
+        snd = &(*(ALSound (*)[]) sSfxSounds)[i];
         if (snd->flags != 0) {
             continue;
         }
         snd->flags = 1;
-        snd->envelope = (ALEnvelope *) ((u32) snd->envelope + (u32) D_80088D38);
-        wt = (ALWaveTable *) ((u32) snd->wavetable + (u32) D_80088D38);
+        snd->envelope = (ALEnvelope *) ((u32) snd->envelope + (u32) sSfxSounds);
+        wt = (ALWaveTable *) ((u32) snd->wavetable + (u32) sSfxSounds);
         snd->wavetable = wt;
         if (wt->flags != 0) {
             continue;
         }
         wt->flags = 1;
-        wt->base = (u8 *) ((u32) wt->base + arg0->unkC);
-        wt->waveInfo.adpcmWave.book = (ALADPCMBook *) ((u32) wt->waveInfo.adpcmWave.book + (u32) D_80088D38);
+        wt->base = (u8 *) ((u32) wt->base + hdr->unkC);
+        wt->waveInfo.adpcmWave.book = (ALADPCMBook *) ((u32) wt->waveInfo.adpcmWave.book + (u32) sSfxSounds);
         if (wt->waveInfo.adpcmWave.loop != NULL) {
-            wt->waveInfo.adpcmWave.loop = (ALADPCMloop *) ((u32) wt->waveInfo.adpcmWave.loop + (u32) D_80088D38);
+            wt->waveInfo.adpcmWave.loop = (ALADPCMloop *) ((u32) wt->waveInfo.adpcmWave.loop + (u32) sSfxSounds);
         }
     }
     return 0;
 }
 
-s32 func_8000528C(struct S_2A70_3 *arg0) {
+s32 Sfx_LoadExtraTable(struct S_2A70_3 *hdr) {
     u32 size;
 
-    if (arg0->unk1C == 0 || arg0->unk20 == 0) {
+    if (hdr->unk1C == 0 || hdr->unk20 == 0) {
         return 1;
     }
-    size = arg0->unk20;
+    size = hdr->unk20;
     if (size & 1) {
         size++;
     }
-    D_80088D48 = func_80009ED8(size);
-    if (D_80088D48 == NULL) {
+    sSfxExtraTable = func_80009ED8(size);
+    if (sSfxExtraTable == NULL) {
         return 2;
     }
-    arg0->unk1C += D_8006F484;
-    func_80001E70(arg0->unk1C, D_80088D48, size);
+    hdr->unk1C += sSfxTableRom;
+    Audio_DmaRead(hdr->unk1C, sSfxExtraTable, size);
     return 0;
 }
 
-s32 func_80005324(struct S_2A70_3 *arg0) {
+s32 Sfx_LoadScripts(struct S_2A70_3 *hdr) {
     s16 size;
     s16 i;
 
-    if (arg0->unk14 == 0 || arg0->unk18 == 0) {
+    if (hdr->unk14 == 0 || hdr->unk18 == 0) {
         return 0;
     }
-    size = arg0->unk18;
+    size = hdr->unk18;
     if (size & 1) {
         size++;
     }
-    D_80088D68 = func_80009ED8(size);
-    if (D_80088D68 == NULL) {
+    sSfxScriptBank = func_80009ED8(size);
+    if (sSfxScriptBank == NULL) {
         return 1;
     }
-    arg0->unk14 += D_8006F484;
-    func_80001E70(arg0->unk14, D_80088D68, size);
-    D_80088D68->unk0 = (u16 *) ((u32) D_80088D68->unk0 + (u32) D_80088D68);
-    D_80088D68->unk4 = (u8 *) ((u32) D_80088D68->unk4 + (u32) D_80088D68);
-    size = D_8006F41C * 0x54;
-    D_80088D6C = func_80009ED8(size);
-    if (D_80088D6C == NULL) {
+    hdr->unk14 += sSfxTableRom;
+    Audio_DmaRead(hdr->unk14, sSfxScriptBank, size);
+    sSfxScriptBank->unk0 = (u16 *) ((u32) sSfxScriptBank->unk0 + (u32) sSfxScriptBank);
+    sSfxScriptBank->unk4 = (u8 *) ((u32) sSfxScriptBank->unk4 + (u32) sSfxScriptBank);
+    size = sSfxHandleCount * 0x54;
+    sSfxScripts = func_80009ED8(size);
+    if (sSfxScripts == NULL) {
         return 1;
     }
-    for (i = 0; i < D_8006F41C; i++) {
-        func_80007574(i);
+    for (i = 0; i < sSfxHandleCount; i++) {
+        Sfx_StopScript(i);
     }
-    D_80088D65 = 0;
+    sSfxScriptFrameSkip = 0;
     return 0;
 }
 
-void func_80005474(void) {
+void Sfx_MarkAllVolumeDirty(void) {
     s32 i;
-    struct S_D_80088D44 *p;
+    struct S_D_80088D44 *sfx;
 
-    for (i = 0; i < D_8006F41C; i++) {
-        p = &D_80088D44[i];
-        if (p->unkC != 1) {
+    for (i = 0; i < sSfxHandleCount; i++) {
+        sfx = &sSfxHandles[i];
+        if (sfx->unkC != 1) {
             continue;
         }
-        p->unk8 |= 2;
+        sfx->unk8 |= 2;
     }
 }
 
-void func_800054F8(s16 arg0) {
-    struct S_D_80088D44 *p;
+void Sfx_StartHandle(s16 handle) {
+    struct S_D_80088D44 *sfx;
     struct S_2A70_2 params;
 
-    p = &D_80088D44[arg0];
-    p->unk8 &= ~0x1000;
-    p->unkC = 0;
-    func_8000562C(p->unk14, &params);
-    p->unk0 = params.unk0;
-    if (p->unk0 != NULL) {
-        p->unk16 = alSndpAllocate(D_80088D3C, p->unk0);
-        if (p->unk16 >= 0) {
-            alSndpSetPriority(D_80088D3C, p->unk16, p->unk26 + 0xB);
-            func_80006CD4(params.unkE, arg0, p->unk29);
-            func_80006DA0(arg0);
-            func_800067A8(arg0, params.unk16);
-            p->unk8 |= 0xF;
-            func_80005F7C(arg0);
-            alSndpSetSound(D_80088D3C, p->unk16);
-            alSndpPlay(D_80088D3C);
-            p->unkC = 1;
+    sfx = &sSfxHandles[handle];
+    sfx->unk8 &= ~0x1000;
+    sfx->unkC = 0;
+    Sfx_GetParams(sfx->unk14, &params);
+    sfx->unk0 = params.unk0;
+    if (sfx->unk0 != NULL) {
+        sfx->unk16 = alSndpAllocate(sSndPlayer, sfx->unk0);
+        if (sfx->unk16 >= 0) {
+            alSndpSetPriority(sSndPlayer, sfx->unk16, sfx->unk26 + 0xB);
+            Sfx_StartScript(params.unkE, handle, sfx->unk29);
+            Sfx_RunScript(handle);
+            Sfx_AddEcho(handle, params.unk16);
+            sfx->unk8 |= 0xF;
+            Sfx_ApplyHandleParams(handle);
+            alSndpSetSound(sSndPlayer, sfx->unk16);
+            alSndpPlay(sSndPlayer);
+            sfx->unkC = 1;
         }
     }
 }
 
-struct S_2A70_4 *func_8000562C(s16 arg0, struct S_2A70_2 *arg1) {
-    struct S_2A70_4 *e;
-    struct S_2A70_4 *e2;
-    struct S_D_80088D48 *x;
-    struct S_2A70_4 *ret;
+struct S_2A70_4 *Sfx_GetParams(s16 soundId, struct S_2A70_2 *params) {
+    struct S_2A70_4 *entryT1;
+    struct S_2A70_4 *entryT2;
+    struct S_D_80088D48 *extra;
+    struct S_2A70_4 *entry;
 
-    arg1->unkC = arg0;
-    arg1->unk10 = 0x7F;
-    arg1->unk12 = 0x40;
-    arg1->unkE = -1;
-    arg1->unk8 = 0;
-    arg1->unk15 = 0;
-    arg1->unk16 = 0;
-    arg1->unk14 = 0;
-    switch (D_80088D40->unk0) {
+    params->unkC = soundId;
+    params->unk10 = 0x7F;
+    params->unk12 = 0x40;
+    params->unkE = -1;
+    params->unk8 = 0;
+    params->unk15 = 0;
+    params->unk16 = 0;
+    params->unk14 = 0;
+    switch (sSfxTable->unk0) {
     case 0x5431:
-        ret = e = &D_80088D40->unk4[arg0];
-        arg1->unk0 = func_80005924((ALBankFile *) D_80088D38, e->unk0, e->unk1, e->unk2);
-        arg1->unk4 = (f32) e->unk6 / D_8006F3D8.unk10;
-        arg1->unk13 = e->unk3;
+        entry = entryT1 = &sSfxTable->unk4[soundId];
+        params->unk0 = Audio_GetBankSound((ALBankFile *) sSfxSounds, entryT1->unk0, entryT1->unk1, entryT1->unk2);
+        params->unk4 = (f32) entryT1->unk6 / sAudioMgrConfig.unk10;
+        params->unk13 = entryT1->unk3;
         break;
     case 0x5432:
     case 0x5433:
-        ret = e2 = &D_80088D40->unk4[arg0];
-        arg1->unk0 = (ALSound *) ((u32) D_80088D38 + (e2->unk4 & 0x1FFF) * sizeof(ALSound));
-        if (e2->unk4 & 0x8000) {
-            arg1->unk8 |= 0x10;
+        entry = entryT2 = &sSfxTable->unk4[soundId];
+        params->unk0 = (ALSound *) ((u32) sSfxSounds + (entryT2->unk4 & 0x1FFF) * sizeof(ALSound));
+        if (entryT2->unk4 & 0x8000) {
+            params->unk8 |= 0x10;
         }
-        if (e2->unk4 & 0x4000) {
-            arg1->unk8 |= 0x40;
+        if (entryT2->unk4 & 0x4000) {
+            params->unk8 |= 0x40;
         }
-        if (e2->unk4 & 0x2000) {
-            arg1->unk8 |= 0x80;
+        if (entryT2->unk4 & 0x2000) {
+            params->unk8 |= 0x80;
         }
-        if (e2->unk0 >= 0) {
-            arg1->unk10 = e2->unk1 & 0x7F;
-            arg1->unk12 = e2->unk0;
-        } else if (D_80088D68 != NULL) {
-            arg1->unkE = ((e2->unk0 & 0x7F) << 8) + (u8) e2->unk1;
+        if (entryT2->unk0 >= 0) {
+            params->unk10 = entryT2->unk1 & 0x7F;
+            params->unk12 = entryT2->unk0;
+        } else if (sSfxScriptBank != NULL) {
+            params->unkE = ((entryT2->unk0 & 0x7F) << 8) + (u8) entryT2->unk1;
         }
-        arg1->unk14 = e2->unk2;
-        arg1->unk4 = (f32) e2->unk6 / D_8006F3D8.unk10;
-        arg1->unk13 = e2->unk3;
-        if (D_80088D40->unk0 != 0x5432) {
-            x = D_80088D48;
-            if (x != NULL) {
-                arg1->unk15 = x[arg0].unk0;
-                arg1->unk16 = x[arg0].unk1;
+        params->unk14 = entryT2->unk2;
+        params->unk4 = (f32) entryT2->unk6 / sAudioMgrConfig.unk10;
+        params->unk13 = entryT2->unk3;
+        if (sSfxTable->unk0 != 0x5432) {
+            extra = sSfxExtraTable;
+            if (extra != NULL) {
+                params->unk15 = extra[soundId].unk0;
+                params->unk16 = extra[soundId].unk1;
             }
         }
         break;
     default:
-        ret = NULL;
-        arg1->unk0 = func_800059B8((ALBankFile *) D_80088D38, arg0);
-        arg1->unk13 = 0x50;
-        arg1->unk4 = 1.0f;
+        entry = NULL;
+        params->unk0 = Audio_GetBankSoundByIndex((ALBankFile *) sSfxSounds, soundId);
+        params->unk13 = 0x50;
+        params->unk4 = 1.0f;
         break;
     }
-    return ret;
+    return entry;
 }
 
-s16 func_800058AC(ALBankFile *arg0) {
+s16 Audio_CountBankSounds(ALBankFile *bankFile) {
     s16 total;
     s16 i;
     s16 j;
@@ -1844,9 +1844,9 @@ s16 func_800058AC(ALBankFile *arg0) {
     ALBank *bank;
 
     total = 0;
-    nbanks = arg0->bankCount;
+    nbanks = bankFile->bankCount;
     for (i = 0; i < nbanks; i++) {
-        bank = arg0->bankArray[i];
+        bank = bankFile->bankArray[i];
         ninst = bank->instCount;
         for (j = 0; j < ninst; j++) {
             total += bank->instArray[j]->soundCount;
@@ -1855,31 +1855,31 @@ s16 func_800058AC(ALBankFile *arg0) {
     return total;
 }
 
-ALSound *func_80005924(ALBankFile *arg0, u8 arg1, u8 arg2, u8 arg3) {
+ALSound *Audio_GetBankSound(ALBankFile *bankFile, u8 bankIndex, u8 instIndex, u8 soundIndex) {
     ALBank *bank;
     ALInstrument *inst;
     s16 nbanks;
     s16 ninst;
     s16 nsounds;
 
-    nbanks = arg0->bankCount;
-    if (nbanks < arg1) {
+    nbanks = bankFile->bankCount;
+    if (nbanks < bankIndex) {
         return NULL;
     }
-    bank = arg0->bankArray[arg1];
+    bank = bankFile->bankArray[bankIndex];
     ninst = bank->instCount;
-    if (ninst < arg2) {
+    if (ninst < instIndex) {
         return NULL;
     }
-    inst = bank->instArray[arg2];
+    inst = bank->instArray[instIndex];
     nsounds = inst->soundCount;
-    if (nsounds < arg3) {
+    if (nsounds < soundIndex) {
         return NULL;
     }
-    return inst->soundArray[arg3];
+    return inst->soundArray[soundIndex];
 }
 
-ALSound *func_800059B8(ALBankFile *arg0, s16 arg1) {
+ALSound *Audio_GetBankSoundByIndex(ALBankFile *bankFile, s16 index) {
     s16 n;
     s16 i;
     s16 j;
@@ -1892,16 +1892,16 @@ ALSound *func_800059B8(ALBankFile *arg0, s16 arg1) {
     ALSound *sound;
 
     n = 0;
-    nbanks = arg0->bankCount;
+    nbanks = bankFile->bankCount;
     for (i = 0; i < nbanks; i++) {
-        bank = arg0->bankArray[i];
+        bank = bankFile->bankArray[i];
         ninst = bank->instCount;
         for (j = 0; j < ninst; j++) {
             inst = bank->instArray[j];
             nsounds = inst->soundCount;
             for (k = 0; k < nsounds; k++) {
                 sound = inst->soundArray[k];
-                if (n == arg1) {
+                if (n == index) {
                     return sound;
                 }
                 n++;
@@ -1911,87 +1911,87 @@ ALSound *func_800059B8(ALBankFile *arg0, s16 arg1) {
     return NULL;
 }
 
-s16 func_80005A88(struct S_2A70_2 *arg0, s32 arg1) {
-    struct S_D_80088D44 *p;
+s16 Sfx_AllocHandle(struct S_2A70_2 *params, s32 peek) {
+    struct S_D_80088D44 *sfx;
     s32 j;
-    s32 h;
-    s16 keys[16];
-    s16 vals[16];
+    s32 handle;
+    s16 ages[16];
+    s16 handles[16];
     u8 pri;
-    static u8 D_8006F498 = 1;
+    static u8 sSfxAgeCounter = 1;
 
-    pri = (arg0->unk13 >> 4) & 0xF;
-    h = arg0->unk13 & 0xF;
-    if (D_8006F418 == 0) {
-        h = 0;
+    pri = (params->unk13 >> 4) & 0xF;
+    handle = params->unk13 & 0xF;
+    if (sSfxFixedHandleCount == 0) {
+        handle = 0;
     }
-    if (h != 0 || D_8006F414 < 2) {
-        if (D_8006F418 < h) {
+    if (handle != 0 || sSfxSharedHandleCount < 2) {
+        if (sSfxFixedHandleCount < handle) {
             return -1;
         }
-        if (D_8006F414 != 0) {
-            h = D_8006F414 + h - 1;
+        if (sSfxSharedHandleCount != 0) {
+            handle = sSfxSharedHandleCount + handle - 1;
         }
-        p = &D_80088D44[h];
-        if (p->unkC == 1 && pri < p->unk26) {
+        sfx = &sSfxHandles[handle];
+        if (sfx->unkC == 1 && pri < sfx->unk26) {
             return -1;
         }
-        return h;
+        return handle;
     }
-    for (h = 0; h < D_8006F414; h++) {
-        p = &D_80088D44[h];
-        if (p->unkC != 1) {
+    for (handle = 0; handle < sSfxSharedHandleCount; handle++) {
+        sfx = &sSfxHandles[handle];
+        if (sfx->unkC != 1) {
             break;
         }
-        keys[h] = p->unk27;
-        vals[h] = h;
+        ages[handle] = sfx->unk27;
+        handles[handle] = handle;
     }
-    if (h == D_8006F414) {
-        func_80005E28(keys, vals, 0, D_8006F414 - 1);
-        for (j = 0; j < D_8006F414; j++) {
-            h = vals[j];
-            p = &D_80088D44[h];
-            if (pri >= p->unk26) {
+    if (handle == sSfxSharedHandleCount) {
+        Sfx_SortByAge(ages, handles, 0, sSfxSharedHandleCount - 1);
+        for (j = 0; j < sSfxSharedHandleCount; j++) {
+            handle = handles[j];
+            sfx = &sSfxHandles[handle];
+            if (pri >= sfx->unk26) {
                 break;
             }
         }
-        if (j == D_8006F414) {
+        if (j == sSfxSharedHandleCount) {
             return -1;
         }
         pri = 0xFF;
     }
-    if (arg1 == 0) {
-        p->unk27 = D_8006F498++;
-        if (D_8006F498 == 0) {
+    if (peek == 0) {
+        sfx->unk27 = sSfxAgeCounter++;
+        if (sSfxAgeCounter == 0) {
             if (pri == 0xFF) {
-                p->unk27 = D_8006F414;
-                for (j = D_8006F414 - 1; j >= 0; j--) {
-                    if (h != vals[j]) {
-                        D_80088D44[vals[j]].unk27 = j;
+                sfx->unk27 = sSfxSharedHandleCount;
+                for (j = sSfxSharedHandleCount - 1; j >= 0; j--) {
+                    if (handle != handles[j]) {
+                        sSfxHandles[handles[j]].unk27 = j;
                     }
                 }
             } else {
                 pri = 0;
-                for (j = 0; j < D_8006F414; j++) {
-                    p = &D_80088D44[j];
-                    if (p->unkC == 1) {
-                        keys[pri] = p->unk27;
-                        vals[pri] = j;
+                for (j = 0; j < sSfxSharedHandleCount; j++) {
+                    sfx = &sSfxHandles[j];
+                    if (sfx->unkC == 1) {
+                        ages[pri] = sfx->unk27;
+                        handles[pri] = j;
                         pri++;
                     }
                 }
-                func_80005E28(keys, vals, 0, pri - 1);
-                D_80088D44[h].unk27 = pri;
+                Sfx_SortByAge(ages, handles, 0, pri - 1);
+                sSfxHandles[handle].unk27 = pri;
                 for (j = pri - 1; j >= 0; j--) {
-                    D_80088D44[vals[j]].unk27 = j;
+                    sSfxHandles[handles[j]].unk27 = j;
                 }
             }
         }
     }
-    return h;
+    return handle;
 }
 
-void func_80005E28(s16 *keys, s16 *vals, s16 lo, s16 hi) {
+void Sfx_SortByAge(s16 *keys, s16 *vals, s16 lo, s16 hi) {
     s32 i;
     s32 j;
     s16 tmp;
@@ -2021,616 +2021,616 @@ void func_80005E28(s16 *keys, s16 *vals, s16 lo, s16 hi) {
                 i++;
             }
         }
-        func_80005E28(keys, vals, lo, i - 1);
-        func_80005E28(keys, vals, i + 1, hi);
+        Sfx_SortByAge(keys, vals, lo, i - 1);
+        Sfx_SortByAge(keys, vals, i + 1, hi);
     }
 }
 
-void func_80005F7C(s16 arg0) {
-    struct S_D_80088D44 *p;
+void Sfx_ApplyHandleParams(s16 handle) {
+    struct S_D_80088D44 *sfx;
     f32 ratio;
-    s16 v;
+    s16 vol;
 
-    p = &D_80088D44[arg0];
-    if (p->unk16 >= 0) {
-        if (p->unk8 & 1) {
-            ratio = alCents2Ratio(p->unk18 + p->unk1A) * p->unk1C;
-            alSndpSetSound(D_80088D3C, p->unk16);
-            alSndpSetPitch(D_80088D3C, p->unk4 * ratio);
-            p->unk8 &= ~1;
+    sfx = &sSfxHandles[handle];
+    if (sfx->unk16 >= 0) {
+        if (sfx->unk8 & 1) {
+            ratio = alCents2Ratio(sfx->unk18 + sfx->unk1A) * sfx->unk1C;
+            alSndpSetSound(sSndPlayer, sfx->unk16);
+            alSndpSetPitch(sSndPlayer, sfx->unk4 * ratio);
+            sfx->unk8 &= ~1;
         }
-        if (p->unk8 & 2) {
-            v = p->unk20 * p->unk22 * p->unk23 / 16129;
-            alSndpSetSound(D_80088D3C, p->unk16);
-            alSndpSetVol(D_80088D3C, v * D_80088D5E / 32767);
-            p->unk8 &= ~2;
+        if (sfx->unk8 & 2) {
+            vol = sfx->unk20 * sfx->unk22 * sfx->unk23 / 16129;
+            alSndpSetSound(sSndPlayer, sfx->unk16);
+            alSndpSetVol(sSndPlayer, vol * sSfxCurVolume / 32767);
+            sfx->unk8 &= ~2;
         }
-        if (p->unk8 & 8) {
-            alSndpSetSound(D_80088D3C, p->unk16);
-            alSndpSetFXMix(D_80088D3C, p->unk28);
-            p->unk8 &= ~8;
+        if (sfx->unk8 & 8) {
+            alSndpSetSound(sSndPlayer, sfx->unk16);
+            alSndpSetFXMix(sSndPlayer, sfx->unk28);
+            sfx->unk8 &= ~8;
         }
-        if (p->unk8 & 4) {
-            if (D_800888E8 & 1) {
-                alSndpSetSound(D_80088D3C, p->unk16);
-                alSndpSetPan(D_80088D3C, 0x40);
+        if (sfx->unk8 & 4) {
+            if (gAudioMono & 1) {
+                alSndpSetSound(sSndPlayer, sfx->unk16);
+                alSndpSetPan(sSndPlayer, 0x40);
             } else {
-                v = p->unk25 + p->unk24 - 0x40;
-                if (v < 0) {
-                    v = 0;
+                vol = sfx->unk25 + sfx->unk24 - 0x40;
+                if (vol < 0) {
+                    vol = 0;
                 }
-                if (v >= 0x80) {
-                    v = 0x7F;
+                if (vol >= 0x80) {
+                    vol = 0x7F;
                 }
-                alSndpSetSound(D_80088D3C, p->unk16);
-                alSndpSetPan(D_80088D3C, v);
+                alSndpSetSound(sSndPlayer, sfx->unk16);
+                alSndpSetPan(sSndPlayer, vol);
             }
-            p->unk8 &= ~4;
+            sfx->unk8 &= ~4;
         }
     }
 }
 
-void func_800061B8(void) {
-    struct S_D_80088D44 *p;
-    s16 snd;
+void Sfx_Update(void) {
+    struct S_D_80088D44 *sfx;
+    s16 prevSound;
     s16 i;
 
-    snd = alSndpGetSound(D_80088D3C);
-    D_80088D4C = 0;
-    for (i = 0; i < D_8006F41C; i++) {
-        p = &D_80088D44[i];
-        if (p->unk16 >= 0) {
-            alSndpSetSound(D_80088D3C, p->unk16);
-            p->unkC = p->unk10 = alSndpGetState(D_80088D3C);
-            switch (p->unkC) {
+    prevSound = alSndpGetSound(sSndPlayer);
+    sSfxActiveCount = 0;
+    for (i = 0; i < sSfxHandleCount; i++) {
+        sfx = &sSfxHandles[i];
+        if (sfx->unk16 >= 0) {
+            alSndpSetSound(sSndPlayer, sfx->unk16);
+            sfx->unkC = sfx->unk10 = alSndpGetState(sSndPlayer);
+            switch (sfx->unkC) {
             case 0:
-                alSndpDeallocate(D_80088D3C, p->unk16);
-                p->unk16 = -1;
-                p->unk8 &= ~0x2000;
+                alSndpDeallocate(sSndPlayer, sfx->unk16);
+                sfx->unk16 = -1;
+                sfx->unk8 &= ~0x2000;
                 break;
             case 2:
-                if (p->unk8 & 0x1000) {
-                    p->unkC = 1;
+                if (sfx->unk8 & 0x1000) {
+                    sfx->unkC = 1;
                 }
-                p->unk8 &= ~0x2000;
-                D_80088D4C++;
+                sfx->unk8 &= ~0x2000;
+                sSfxActiveCount++;
                 break;
             case 1:
-                if (p->unk8 & 0x2000) {
-                    alSndpStop(D_80088D3C);
-                } else if (D_80088D50 == 0) {
-                    func_80006DA0(i);
+                if (sfx->unk8 & 0x2000) {
+                    alSndpStop(sSndPlayer);
+                } else if (sSfxPaused == 0) {
+                    Sfx_RunScript(i);
                 }
-                D_80088D4C++;
+                sSfxActiveCount++;
                 break;
             }
         }
-        if (D_80088D50 != 0) {
+        if (sSfxPaused != 0) {
             continue;
         }
-        if ((p->unk8 & 0x1000) && p->unk16 < 0) {
-            func_800054F8(i);
-            D_80088D4C++;
+        if ((sfx->unk8 & 0x1000) && sfx->unk16 < 0) {
+            Sfx_StartHandle(i);
+            sSfxActiveCount++;
         }
-        if (p->unk8 & 0xF) {
-            func_80005F7C(i);
+        if (sfx->unk8 & 0xF) {
+            Sfx_ApplyHandleParams(i);
         }
     }
-    if (D_80088D50 != 0) {
-        if (snd >= 0) {
-            alSndpSetSound(D_80088D3C, snd);
+    if (sSfxPaused != 0) {
+        if (prevSound >= 0) {
+            alSndpSetSound(sSndPlayer, prevSound);
         }
         return;
     }
-    func_800069A4();
-    if (D_80088D54 > 0.0f) {
-        D_80088D58 += D_80088D54;
-        if (D_80088D5C <= D_80088D58) {
-            func_8000871C();
-            D_80088D54 = 0.0f;
-            D_80088D5E = D_80088D5C;
+    Sfx_UpdateEchoes();
+    if (sSfxFadeStep > 0.0f) {
+        sSfxFadeAmount += sSfxFadeStep;
+        if (sSfxMasterVolume <= sSfxFadeAmount) {
+            Sfx_StopAll();
+            sSfxFadeStep = 0.0f;
+            sSfxCurVolume = sSfxMasterVolume;
         } else {
-            i = D_80088D5C - D_80088D58;
-            if (i != D_80088D5E) {
-                D_80088D5E = i;
-                func_80005474();
+            i = sSfxMasterVolume - sSfxFadeAmount;
+            if (i != sSfxCurVolume) {
+                sSfxCurVolume = i;
+                Sfx_MarkAllVolumeDirty();
             }
         }
     }
-    if (D_80088D54 < 0.0f) {
-        D_80088D58 -= D_80088D54;
-        if (D_80088D5C <= D_80088D58) {
-            D_80088D54 = 0.0f;
-            i = D_80088D5C;
+    if (sSfxFadeStep < 0.0f) {
+        sSfxFadeAmount -= sSfxFadeStep;
+        if (sSfxMasterVolume <= sSfxFadeAmount) {
+            sSfxFadeStep = 0.0f;
+            i = sSfxMasterVolume;
         } else {
-            i = D_80088D58;
+            i = sSfxFadeAmount;
         }
-        if (i != D_80088D5E) {
-            D_80088D5E = i;
-            func_80005474();
+        if (i != sSfxCurVolume) {
+            sSfxCurVolume = i;
+            Sfx_MarkAllVolumeDirty();
         }
     }
-    if (snd >= 0) {
-        alSndpSetSound(D_80088D3C, snd);
+    if (prevSound >= 0) {
+        alSndpSetSound(sSndPlayer, prevSound);
     }
 }
 
-s32 func_8000655C(void) {
-    D_80088D70 = func_80009ED8(D_8006F41C * 16);
-    if (D_80088D70 == NULL) {
+s32 Sfx_Init3D(void) {
+    sSfxPositions = func_80009ED8(sSfxHandleCount * 16);
+    if (sSfxPositions == NULL) {
         return 1;
     }
-    D_80088D74 = 50.0f;
-    D_80088D78 = 500.0f;
-    D_80088D7C = 0.0f;
-    D_80088D80 = 0.0f;
-    D_80088D84 = 0;
-    D_80088D86 = 10;
-    D_80088D88 = 1224.0f;
-    D_80088D8C = 1.0f;
+    sSfxVolNear = 50.0f;
+    sSfxVolRange = 500.0f;
+    sSfxPanNear = 0.0f;
+    sSfxPanRange = 0.0f;
+    sSfxPanAngleOffset = 0;
+    sSfxDopplerRampFrames = 10;
+    sSpeedOfSound = 1224.0f;
+    sSfxDopplerScale = 1.0f;
     return 0;
 }
 
-s32 func_8000660C(void) {
-    if (D_8006F494 == 0) {
+s32 Sfx_InitEcho(void) {
+    if (sEchoSlotCount == 0) {
         return 0;
     }
-    D_80088D90 = func_80009ED8(D_8006F494 * 12);
-    if (D_80088D90 == NULL) {
+    sEchoSlots = func_80009ED8(sEchoSlotCount * 12);
+    if (sEchoSlots == NULL) {
         return 1;
     }
-    func_80006748();
-    D_80088D9C = D_80088D9D = 0;
-    D_80088D94 = D_80088D98 = 0.0f;
+    Sfx_ClearEchoes();
+    sEchoDelay = sEchoCount = 0;
+    sEchoDecay = sEchoFirstDecay = 0.0f;
     return 0;
 }
 
-void func_800066A0(s16 arg0) {
+void Sfx_CancelEcho(s16 handle) {
     s32 i;
-    struct S_D_80088D90 *p;
+    struct S_D_80088D90 *echo;
 
-    if (D_8006F494 != 0) {
-        for (i = 0; i < D_8006F494; i++) {
-            p = &D_80088D90[i];
-            if (p->unk0 != D_80088D44[arg0].unk14) {
+    if (sEchoSlotCount != 0) {
+        for (i = 0; i < sEchoSlotCount; i++) {
+            echo = &sEchoSlots[i];
+            if (echo->unk0 != sSfxHandles[handle].unk14) {
                 continue;
             }
-            if (p->unk2 == arg0) {
-                p->unk0 = -1;
+            if (echo->unk2 == handle) {
+                echo->unk0 = -1;
                 return;
             }
         }
     }
 }
 
-void func_80006748(void) {
+void Sfx_ClearEchoes(void) {
     s32 i;
 
-    if (D_8006F494 != 0) {
-        for (i = 0; i < D_8006F494; i++) {
-            D_80088D90[i].unk0 = -1;
+    if (sEchoSlotCount != 0) {
+        for (i = 0; i < sEchoSlotCount; i++) {
+            sEchoSlots[i].unk0 = -1;
         }
-        D_80088D9E = 0;
+        sEchoNextSlot = 0;
     }
 }
 
-void func_800067A8(s16 arg0, s8 arg1) {
+void Sfx_AddEcho(s16 handle, s8 vol) {
     s32 i;
     s32 slot;
 
-    if (D_8006F494 == 0) {
+    if (sEchoSlotCount == 0) {
         return;
     }
     {
-        struct S_D_80088D90 *e;
-        struct S_D_80088D44 *h;
+        struct S_D_80088D90 *echo;
+        struct S_D_80088D44 *sfx;
 
-        if (D_80088D44[arg0].unk8 & 0x20) {
+        if (sSfxHandles[handle].unk8 & 0x20) {
             return;
         }
-        if (D_80088D9C <= 0 || D_80088D9D < 2) {
+        if (sEchoDelay <= 0 || sEchoCount < 2) {
             return;
         }
-        if (D_80088D94 == 0.0f || D_80088D98 == 0.0f) {
+        if (sEchoDecay == 0.0f || sEchoFirstDecay == 0.0f) {
             return;
         }
-        if (arg0 != 0 || D_8006F414 < 2) {
-            for (i = 0; i < D_8006F494; i++) {
-                e = &D_80088D90[i];
-                if (e->unk0 >= 0 && e->unk2 == arg0) {
+        if (handle != 0 || sSfxSharedHandleCount < 2) {
+            for (i = 0; i < sEchoSlotCount; i++) {
+                echo = &sEchoSlots[i];
+                if (echo->unk0 >= 0 && echo->unk2 == handle) {
                     slot = i;
                     break;
                 }
             }
-            if (arg1 == 0) {
-                if (i < D_8006F494) {
-                    D_80088D90[slot].unk0 = -1;
+            if (vol == 0) {
+                if (i < sEchoSlotCount) {
+                    sEchoSlots[slot].unk0 = -1;
                 }
                 return;
             }
-            if (i == D_8006F494) {
-                slot = D_80088D9E++;
+            if (i == sEchoSlotCount) {
+                slot = sEchoNextSlot++;
             }
         } else {
-            if (arg1 == 0) {
+            if (vol == 0) {
                 return;
             }
-            slot = D_80088D9E++;
+            slot = sEchoNextSlot++;
         }
-        if (D_80088D9E >= D_8006F494) {
-            D_80088D9E = 0;
+        if (sEchoNextSlot >= sEchoSlotCount) {
+            sEchoNextSlot = 0;
         }
-        h = arg0 + D_80088D44;
-        e = &D_80088D90[slot];
-        e->unk0 = h->unk14;
-        e->unk2 = arg0;
-        e->unk4 = h->unk22;
-        e->unk5 = h->unk23;
-        e->unk6 = h->unk25;
-        e->unk7 = arg1;
-        e->unk8 = D_80088D9C;
-        e->unk9 = D_80088D9D;
+        sfx = handle + sSfxHandles;
+        echo = &sEchoSlots[slot];
+        echo->unk0 = sfx->unk14;
+        echo->unk2 = handle;
+        echo->unk4 = sfx->unk22;
+        echo->unk5 = sfx->unk23;
+        echo->unk6 = sfx->unk25;
+        echo->unk7 = vol;
+        echo->unk8 = sEchoDelay;
+        echo->unk9 = sEchoCount;
     }
 }
 
-void func_800069A4(void) {
+void Sfx_UpdateEchoes(void) {
     s32 i;
-    struct S_D_80088D90 *e;
-    s16 idx;
-    s16 h;
-    s32 ok;
+    struct S_D_80088D90 *echo;
+    s16 handle;
+    s16 newHandle;
+    s32 isShared;
 
-    if (D_8006F494 != 0) {
-        for (i = 0; i < D_8006F494; i++) {
-            e = &D_80088D90[i];
-            if (e->unk0 < 0) {
+    if (sEchoSlotCount != 0) {
+        for (i = 0; i < sEchoSlotCount; i++) {
+            echo = &sEchoSlots[i];
+            if (echo->unk0 < 0) {
                 continue;
             }
-            e->unk8--;
-            if (e->unk8 != 0) {
+            echo->unk8--;
+            if (echo->unk8 != 0) {
                 continue;
             }
-            e->unk9--;
-            if (e->unk9 == 0) {
-                e->unk0 = -1;
+            echo->unk9--;
+            if (echo->unk9 == 0) {
+                echo->unk0 = -1;
                 continue;
             }
-            idx = e->unk2;
-            if (D_8006F414 >= 2 && idx < D_8006F414) {
-                ok = 1;
+            handle = echo->unk2;
+            if (sSfxSharedHandleCount >= 2 && handle < sSfxSharedHandleCount) {
+                isShared = 1;
             } else {
-                ok = 0;
+                isShared = 0;
             }
-            if (!ok && (D_80088D44[idx].unk8 & 0x1000)) {
-                e->unk0 = -1;
+            if (!isShared && (sSfxHandles[handle].unk8 & 0x1000)) {
+                echo->unk0 = -1;
                 continue;
             }
-            if (e->unk9 + 1 == D_80088D9D) {
-                e->unk4 = e->unk4 * D_80088D98 * e->unk7 / 127.0f;
+            if (echo->unk9 + 1 == sEchoCount) {
+                echo->unk4 = echo->unk4 * sEchoFirstDecay * echo->unk7 / 127.0f;
             } else {
-                e->unk4 = e->unk4 * D_80088D94;
+                echo->unk4 = echo->unk4 * sEchoDecay;
             }
-            if (e->unk4 >= 6) {
-                if (ok) {
-                    D_80088D44[idx].unk26++;
-                    h = func_80008054(e->unk0);
-                    D_80088D44[idx].unk26--;
+            if (echo->unk4 >= 6) {
+                if (isShared) {
+                    sSfxHandles[handle].unk26++;
+                    newHandle = Sfx_Play(echo->unk0);
+                    sSfxHandles[handle].unk26--;
                 } else {
-                    h = func_80008054(e->unk0);
+                    newHandle = Sfx_Play(echo->unk0);
                 }
-                if (h < 0) {
-                    e->unk0 = -1;
+                if (newHandle < 0) {
+                    echo->unk0 = -1;
                     continue;
                 }
-                func_80009308(h, e->unk4);
-                func_8000939C(h, e->unk6);
-                D_80088D44[h].unk23 = e->unk5;
-                e->unk8 = D_80088D9C;
-                D_80088D44[h].unk8 |= 0x20;
+                Sfx_SetVolume(newHandle, echo->unk4);
+                Sfx_SetPan(newHandle, echo->unk6);
+                sSfxHandles[newHandle].unk23 = echo->unk5;
+                echo->unk8 = sEchoDelay;
+                sSfxHandles[newHandle].unk8 |= 0x20;
             } else {
-                e->unk0 = -1;
+                echo->unk0 = -1;
             }
         }
     }
 }
 
-void func_80006CD4(s16 arg0, s16 arg1, s8 arg2) {
-    struct S_D_80088D6C *g;
-    u16 *table;
+void Sfx_StartScript(s16 scriptId, s16 handle, s8 mode) {
+    struct S_D_80088D6C *script;
+    u16 *offsets;
 
-    if (D_80088D68 != NULL) {
-        g = &D_80088D6C[arg1];
-        if (arg2 != 3) {
-            g->unkA = -1;
+    if (sSfxScriptBank != NULL) {
+        script = &sSfxScripts[handle];
+        if (mode != 3) {
+            script->unkA = -1;
         }
-        g->unk4 = 0;
-        g->unk8 = arg0;
-        if (arg0 >= 0) {
-            table = D_80088D68->unk0;
-            g->unk0 = (u8 *) D_80088D68 + table[arg0];
-            g->unkC = 0;
-            g->unk1A = 0;
-            g->unk1C = 0;
-            g->unk30 = 0;
-            g->unkE = 0;
-            g->unk10 = 0x7F;
-            g->unk12 = 0x40;
-            g->unk53 = 0;
-            g->unk2C = 1.0f;
-            g->unk40 = 1.0f;
+        script->unk4 = 0;
+        script->unk8 = scriptId;
+        if (scriptId >= 0) {
+            offsets = sSfxScriptBank->unk0;
+            script->unk0 = (u8 *) sSfxScriptBank + offsets[scriptId];
+            script->unkC = 0;
+            script->unk1A = 0;
+            script->unk1C = 0;
+            script->unk30 = 0;
+            script->unkE = 0;
+            script->unk10 = 0x7F;
+            script->unk12 = 0x40;
+            script->unk53 = 0;
+            script->unk2C = 1.0f;
+            script->unk40 = 1.0f;
         }
     }
 }
 
-void func_80006DA0(s16 arg0) {
-    struct S_D_80088D6C *g;
-    struct S_D_80088D44 *p;
-    u8 *s;
+void Sfx_RunScript(s16 handle) {
+    struct S_D_80088D6C *script;
+    struct S_D_80088D44 *sfx;
+    u8 *pc;
     s16 n;
-    s16 h;
-    u8 t;
-    u8 *tbl;
+    s16 child;
+    u8 op;
+    u8 *loopCount;
     s32 pad;
 
-    if (D_80088D68 == NULL) {
+    if (sSfxScriptBank == NULL) {
         return;
     }
-    g = &D_80088D6C[arg0];
-    if (g->unk8 < 0) {
+    script = &sSfxScripts[handle];
+    if (script->unk8 < 0) {
         return;
     }
-    if (D_80088D65 != 0) {
-        if (g->unk53 != 0) {
-            g->unk53--;
+    if (sSfxScriptFrameSkip != 0) {
+        if (script->unk53 != 0) {
+            script->unk53--;
             return;
         }
-        g->unk53 = D_80088D65;
+        script->unk53 = sSfxScriptFrameSkip;
     }
-    p = &D_80088D44[arg0];
-    s = g->unk0;
-    while (g->unkC == 0) {
-        t = s[0];
-        g->unkC = (s[1] << 8) + s[2];
-        s += 3;
-        switch (t - 0x80) {
+    sfx = &sSfxHandles[handle];
+    pc = script->unk0;
+    while (script->unkC == 0) {
+        op = pc[0];
+        script->unkC = (pc[1] << 8) + pc[2];
+        pc += 3;
+        switch (op - 0x80) {
         case 2:
             break;
         case 3:
-            n = (s[0] << 8) + s[1];
-            s += 2;
-            if (n == p->unk14) {
+            n = (pc[0] << 8) + pc[1];
+            pc += 2;
+            if (n == sfx->unk14) {
                 break;
             }
-            if (g->unkA >= 0) {
+            if (script->unkA >= 0) {
                 break;
             }
-            if (g->unk1A >= 3) {
+            if (script->unk1A >= 3) {
                 break;
             }
-            h = func_80007514(n);
-            if (h < 0) {
+            child = Sfx_PeekHandle(n);
+            if (child < 0) {
                 break;
             }
-            if (h == arg0) {
+            if (child == handle) {
                 break;
             }
-            n = func_80008054(n);
-            g->unk14[g->unk1A] = n;
-            g->unk1A++;
-            D_80088D44[n].unk29 = 3;
-            D_80088D6C[n].unkA = arg0;
-            D_80088D44[n].unk22 = p->unk22;
-            D_80088D44[n].unk23 = p->unk23;
-            D_80088D44[n].unk25 = p->unk25;
-            D_80088D44[n].unk1A = p->unk1A;
-            D_80088D44[n].unk28 = p->unk28;
+            n = Sfx_Play(n);
+            script->unk14[script->unk1A] = n;
+            script->unk1A++;
+            sSfxHandles[n].unk29 = 3;
+            sSfxScripts[n].unkA = handle;
+            sSfxHandles[n].unk22 = sfx->unk22;
+            sSfxHandles[n].unk23 = sfx->unk23;
+            sSfxHandles[n].unk25 = sfx->unk25;
+            sSfxHandles[n].unk1A = sfx->unk1A;
+            sSfxHandles[n].unk28 = sfx->unk28;
             break;
         case 4:
-            tbl = &g->unk1C;
-            if (*tbl == 1) {
-                *tbl = 0;
-                s += 3;
+            loopCount = &script->unk1C;
+            if (*loopCount == 1) {
+                *loopCount = 0;
+                pc += 3;
             } else {
-                if (*tbl != 0) {
-                    (*tbl)--;
-                } else if (s[0] == 0) {
-                    s += 3;
+                if (*loopCount != 0) {
+                    (*loopCount)--;
+                } else if (pc[0] == 0) {
+                    pc += 3;
                     break;
                 } else {
-                    *tbl = s[0];
+                    *loopCount = pc[0];
                 }
-                s = s + (s16) ((s[1] << 8) + s[2]) - 3;
+                pc = pc + (s16) ((pc[1] << 8) + pc[2]) - 3;
             }
             break;
         case 5:
-            s = s + (s16) ((s[0] << 8) + s[1]) - 3;
+            pc = pc + (s16) ((pc[0] << 8) + pc[1]) - 3;
             break;
         case 8:
-            g->unk1D = s[0];
-            g->unk1F = s[1];
-            g->unk1E = s[2];
-            s += 3;
+            script->unk1D = pc[0];
+            script->unk1F = pc[1];
+            script->unk1E = pc[2];
+            pc += 3;
             break;
         case 9:
-            n = (s[0] << 8) + s[1];
-            s += 2;
-            g->unk2C = n / 100.0f;
+            n = (pc[0] << 8) + pc[1];
+            pc += 2;
+            script->unk2C = n / 100.0f;
             break;
         case 0x10:
-            g->unk10 = *s++;
+            script->unk10 = *pc++;
             break;
         case 0x11:
-            g->unk10 += (s8) *s++;
+            script->unk10 += (s8) *pc++;
             break;
         case 0x18:
-            g->unk12 = *s++;
+            script->unk12 = *pc++;
             break;
         case 0x19:
-            g->unk12 += (s8) *s++;
+            script->unk12 += (s8) *pc++;
             break;
         case 0x1A:
-            t = *s++;
-            if (t & 1) {
-                g->unk4 |= 8;
+            op = *pc++;
+            if (op & 1) {
+                script->unk4 |= 8;
             } else {
-                g->unk4 |= 0x10;
+                script->unk4 |= 0x10;
             }
-            g->unk50 = (s[0] << 8) + s[1];
-            s += 2;
-            g->unk4E = g->unk50 * g->unk12 / 127;
+            script->unk50 = (pc[0] << 8) + pc[1];
+            pc += 2;
+            script->unk4E = script->unk50 * script->unk12 / 127;
             break;
         case 0x20:
-            g->unkE = (s[0] << 8) + s[1];
-            s += 2;
+            script->unkE = (pc[0] << 8) + pc[1];
+            pc += 2;
             break;
         case 0x21:
-            g->unkE += (s16) ((s[0] << 8) + s[1]);
-            s += 2;
+            script->unkE += (s16) ((pc[0] << 8) + pc[1]);
+            pc += 2;
             break;
         case 0x22:
-            t = *s++;
-            if (t != 0) {
-                g->unk26 = 0;
-                g->unk28 = -200.0f;
-                g->unk22 = 0x105 - g->unk1F;
-                g->unk24 = func_80004BD8(g->unk1E);
-                g->unk20 = 0;
-                g->unk4 |= 2;
+            op = *pc++;
+            if (op != 0) {
+                script->unk26 = 0;
+                script->unk28 = -200.0f;
+                script->unk22 = 0x105 - script->unk1F;
+                script->unk24 = Audio_DepthToCents(script->unk1E);
+                script->unk20 = 0;
+                script->unk4 |= 2;
             } else {
-                g->unk4 &= ~2;
+                script->unk4 &= ~2;
             }
             break;
         case 0x23:
-            g->unk30 = s[0];
-            g->unk32 = (s[1] << 8) + s[2];
-            g->unk36 = (s[3] << 8) + s[4];
-            g->unk34 = 0;
-            s += 5;
+            script->unk30 = pc[0];
+            script->unk32 = (pc[1] << 8) + pc[2];
+            script->unk36 = (pc[3] << 8) + pc[4];
+            script->unk34 = 0;
+            pc += 5;
             break;
         case 0x24:
-            g->unk3C = g->unk38 = D_80088D68->unk4 + ((u16 *) D_80088D68->unk4)[s[0]];
-            g->unk44 = (s[1] << 8) + s[2];
-            g->unk46 = (s[3] << 8) + s[4];
-            g->unk4C = 0;
-            g->unk4A = 0;
-            g->unk4 |= 0x20;
-            s += 5;
+            script->unk3C = script->unk38 = sSfxScriptBank->unk4 + ((u16 *) sSfxScriptBank->unk4)[pc[0]];
+            script->unk44 = (pc[1] << 8) + pc[2];
+            script->unk46 = (pc[3] << 8) + pc[4];
+            script->unk4C = 0;
+            script->unk4A = 0;
+            script->unk4 |= 0x20;
+            pc += 5;
             break;
         case 0x25:
-            n = (s[0] << 8) + s[1];
-            s += 2;
-            g->unk40 = n / 100.0f;
+            n = (pc[0] << 8) + pc[1];
+            pc += 2;
+            script->unk40 = n / 100.0f;
             break;
         case 0x26:
-            g->unk4 &= ~0x20;
+            script->unk4 &= ~0x20;
             break;
         case 0x28:
-            p->unk28 = *s++;
-            p->unk8 |= 8;
+            sfx->unk28 = *pc++;
+            sfx->unk8 |= 8;
             break;
         case 0:
-            g->unk4 |= 0x100;
+            script->unk4 |= 0x100;
         case 1:
-            g->unk4 |= 0x200;
-            g->unk8 = -1;
-            g->unkC = 1;
+            script->unk4 |= 0x200;
+            script->unk8 = -1;
+            script->unkC = 1;
             break;
         default:
-            g->unk4 |= 0x300;
-            g->unk8 = -1;
-            g->unkC = 1;
+            script->unk4 |= 0x300;
+            script->unk8 = -1;
+            script->unkC = 1;
             break;
         }
     }
-    g->unkC--;
-    g->unk0 = s;
-    func_800075B0(p, g);
-    func_80007B34(p, g);
-    func_80007C68(p, g);
-    if (g->unk4 & 0x100) {
-        while (g->unk1A > 0) {
-            g->unk1A--;
-            n = g->unk14[g->unk1A];
-            if (D_80088D6C[n].unkA != arg0) {
+    script->unkC--;
+    script->unk0 = pc;
+    Sfx_ScriptUpdatePitch(sfx, script);
+    Sfx_ScriptUpdatePan(sfx, script);
+    Sfx_ScriptUpdateVolume(sfx, script);
+    if (script->unk4 & 0x100) {
+        while (script->unk1A > 0) {
+            script->unk1A--;
+            n = script->unk14[script->unk1A];
+            if (sSfxScripts[n].unkA != handle) {
                 continue;
             }
-            p = &D_80088D44[n];
-            if (p->unkC != 1) {
+            sfx = &sSfxHandles[n];
+            if (sfx->unkC != 1) {
                 continue;
             }
-            if (p->unk8 & 0x1000) {
-                p->unk8 &= ~0x1000;
-                p->unkC = p->unk10;
-            } else if (p->unk16 >= 0) {
-                alSndpSetSound(D_80088D3C, p->unk16);
-                alSndpStop(D_80088D3C);
-                p->unk8 |= 0x2000;
+            if (sfx->unk8 & 0x1000) {
+                sfx->unk8 &= ~0x1000;
+                sfx->unkC = sfx->unk10;
+            } else if (sfx->unk16 >= 0) {
+                alSndpSetSound(sSndPlayer, sfx->unk16);
+                alSndpStop(sSndPlayer);
+                sfx->unk8 |= 0x2000;
             }
-            p->unk29 = 0;
-            func_80007574(n);
+            sfx->unk29 = 0;
+            Sfx_StopScript(n);
         }
-        p = &D_80088D44[arg0];
-        if (p->unk16 >= 0) {
-            alSndpSetSound(D_80088D3C, p->unk16);
-            alSndpStop(D_80088D3C);
-            p->unk8 |= 0x2000;
+        sfx = &sSfxHandles[handle];
+        if (sfx->unk16 >= 0) {
+            alSndpSetSound(sSndPlayer, sfx->unk16);
+            alSndpStop(sSndPlayer);
+            sfx->unk8 |= 0x2000;
         }
-        p->unk29 = 0;
+        sfx->unk29 = 0;
     }
 }
 
-s16 func_80007514(s16 arg0) {
+s16 Sfx_PeekHandle(s16 soundId) {
     struct S_2A70_2 params;
-    s16 ret;
+    s16 handle;
 
-    if (arg0 >= D_80088D40->unk2 || arg0 < 0) {
+    if (soundId >= sSfxTable->unk2 || soundId < 0) {
         return -1;
     }
-    func_8000562C(arg0, &params);
-    ret = func_80005A88(&params, 1);
-    return ret;
+    Sfx_GetParams(soundId, &params);
+    handle = Sfx_AllocHandle(&params, 1);
+    return handle;
 }
 
-void func_80007574(s16 arg0) {
-    struct S_D_80088D6C *g;
+void Sfx_StopScript(s16 handle) {
+    struct S_D_80088D6C *script;
 
-    g = &D_80088D6C[arg0];
-    g->unk8 = -1;
-    g->unk4 = 0;
+    script = &sSfxScripts[handle];
+    script->unk8 = -1;
+    script->unk4 = 0;
 }
 
-void func_800075B0(struct S_D_80088D44 *arg0, struct S_D_80088D6C *arg1) {
-    f32 f;
+void Sfx_ScriptUpdatePitch(struct S_D_80088D44 *sfx, struct S_D_80088D6C *script) {
+    f32 cents;
     f32 t;
     f32 half;
-    s16 n;
+    s16 phase;
     s32 d;
 
-    f = 0.0f;
-    if (arg1->unk4 & 2) {
-        switch (arg1->unk1D) {
+    cents = 0.0f;
+    if (script->unk4 & 2) {
+        switch (script->unk1D) {
         case 1:
-            arg1->unk20 += 2;
-            if (arg1->unk20 >= arg1->unk22) {
-                arg1->unk20 = 0;
+            script->unk20 += 2;
+            if (script->unk20 >= script->unk22) {
+                script->unk20 = 0;
             } else {
-                t = (f32) arg1->unk20 / arg1->unk22;
-                f = __sinf(t * 6.2831853) * arg1->unk24 * arg1->unk2C;
+                t = (f32) script->unk20 / script->unk22;
+                cents = __sinf(t * 6.2831853) * script->unk24 * script->unk2C;
             }
             break;
         case 2:
-            d = arg1->unk22 / 4;
-            if (arg1->unk20 >= d) {
-                arg1->unk26++;
-                if (arg1->unk26 >= 4) {
-                    arg1->unk26 = 0;
+            d = script->unk22 / 4;
+            if (script->unk20 >= d) {
+                script->unk26++;
+                if (script->unk26 >= 4) {
+                    script->unk26 = 0;
                 }
-                arg1->unk20 = 0;
-                d = arg1->unk22 / 4;
+                script->unk20 = 0;
+                d = script->unk22 / 4;
             }
-            t = (f32) arg1->unk20 / d;
-            n = arg1->unk26;
-            switch (n) {
+            t = (f32) script->unk20 / d;
+            phase = script->unk26;
+            switch (phase) {
             case 1:
                 t = 1.0f - t;
                 break;
@@ -2640,196 +2640,196 @@ void func_800075B0(struct S_D_80088D44 *arg0, struct S_D_80088D6C *arg1) {
                 t *= -1.0f;
                 break;
             }
-            f = arg1->unk24 * t * arg1->unk2C;
-            arg1->unk20 += 2;
+            cents = script->unk24 * t * script->unk2C;
+            script->unk20 += 2;
             break;
         case 3:
-            if (arg1->unk20 >= arg1->unk22) {
-                arg1->unk20 = 0;
+            if (script->unk20 >= script->unk22) {
+                script->unk20 = 0;
             }
-            half = arg1->unk22 * 0.5f;
-            t = arg1->unk20 - half;
-            f = arg1->unk24 * (t / half) * arg1->unk2C;
-            arg1->unk20 += 2;
+            half = script->unk22 * 0.5f;
+            t = script->unk20 - half;
+            cents = script->unk24 * (t / half) * script->unk2C;
+            script->unk20 += 2;
             break;
         case 4:
-            if (arg1->unk20 >= arg1->unk22) {
-                arg1->unk20 = 0;
-                arg1->unk26 = ~arg1->unk26;
+            if (script->unk20 >= script->unk22) {
+                script->unk20 = 0;
+                script->unk26 = ~script->unk26;
             }
-            if (arg1->unk26 == 0) {
-                f = arg1->unk24 * arg1->unk2C;
+            if (script->unk26 == 0) {
+                cents = script->unk24 * script->unk2C;
             } else {
-                f = arg1->unk24 * -arg1->unk2C;
+                cents = script->unk24 * -script->unk2C;
             }
-            arg1->unk20 += 2;
+            script->unk20 += 2;
             break;
         case 5:
-            if (arg1->unk20 >= arg1->unk22 / 2 || arg1->unk28 == -200.0f) {
-                arg1->unk20 = 0;
-                arg1->unk28 = (f32) (100 - guRandom() % 200) / 100.0f;
+            if (script->unk20 >= script->unk22 / 2 || script->unk28 == -200.0f) {
+                script->unk20 = 0;
+                script->unk28 = (f32) (100 - guRandom() % 200) / 100.0f;
             }
-            f = arg1->unk24 * arg1->unk28 * arg1->unk2C;
-            arg1->unk20 += 2;
+            cents = script->unk24 * script->unk28 * script->unk2C;
+            script->unk20 += 2;
             break;
         }
     }
-    if (arg1->unk30 == 1) {
-        arg1->unk34++;
-        if (arg1->unk34 >= arg1->unk36) {
-            arg1->unk30 = 0;
-            arg1->unkE += arg1->unk32;
-            f = 0.1f;
+    if (script->unk30 == 1) {
+        script->unk34++;
+        if (script->unk34 >= script->unk36) {
+            script->unk30 = 0;
+            script->unkE += script->unk32;
+            cents = 0.1f;
         } else {
-            t = (f32) arg1->unk34 / arg1->unk36;
-            f = arg1->unk32 * t + f;
+            t = (f32) script->unk34 / script->unk36;
+            cents = script->unk32 * t + cents;
         }
     }
-    if (arg1->unk4 & 0x20) {
-        if (arg1->unk44 != 0) {
-            arg1->unk44--;
+    if (script->unk4 & 0x20) {
+        if (script->unk44 != 0) {
+            script->unk44--;
         } else {
-            if (arg1->unk4C == 0) {
-                arg1->unk4C = (s8) arg1->unk38[0];
-                if (arg1->unk4C == 0) {
-                    arg1->unk38 = arg1->unk3C;
-                    arg1->unk4C = (s8) arg1->unk38[0];
+            if (script->unk4C == 0) {
+                script->unk4C = (s8) script->unk38[0];
+                if (script->unk4C == 0) {
+                    script->unk38 = script->unk3C;
+                    script->unk4C = (s8) script->unk38[0];
                 }
-                arg1->unk48 = (arg1->unk38[1] << 8) + arg1->unk38[2];
-                arg1->unk48 = arg1->unk48 * arg1->unk40;
-                arg1->unk38 += 3;
+                script->unk48 = (script->unk38[1] << 8) + script->unk38[2];
+                script->unk48 = script->unk48 * script->unk40;
+                script->unk38 += 3;
             }
-            if (arg1->unk4C == -0x80) {
-                f += arg1->unk46 + arg1->unk4A;
-            } else if (arg1->unk4C > 0) {
-                arg1->unk4C--;
-                arg1->unk4A = arg1->unk48;
-                f += arg1->unk46 + arg1->unk48;
+            if (script->unk4C == -0x80) {
+                cents += script->unk46 + script->unk4A;
+            } else if (script->unk4C > 0) {
+                script->unk4C--;
+                script->unk4A = script->unk48;
+                cents += script->unk46 + script->unk48;
             } else {
-                arg1->unk4C++;
-                arg1->unk4A += arg1->unk48;
-                f += arg1->unk46 + arg1->unk4A;
+                script->unk4C++;
+                script->unk4A += script->unk48;
+                cents += script->unk46 + script->unk4A;
             }
         }
     }
-    f += arg1->unkE;
-    if (f > 1200.0f) {
-        f = 1200.0f;
+    cents += script->unkE;
+    if (cents > 1200.0f) {
+        cents = 1200.0f;
     }
-    d = f;
-    if (arg0->unk18 != (s16) d) {
-        arg0->unk18 = d;
-        arg0->unk8 |= 1;
+    d = cents;
+    if (sfx->unk18 != (s16) d) {
+        sfx->unk18 = d;
+        sfx->unk8 |= 1;
     }
 }
 
-void func_80007B34(struct S_D_80088D44 *arg0, struct S_D_80088D6C *arg1) {
-    s16 v;
+void Sfx_ScriptUpdatePan(struct S_D_80088D44 *sfx, struct S_D_80088D6C *script) {
+    s16 pan;
 
-    func_80001EEC(&arg1->unk12, 0x7F);
-    if (arg1->unk4 & 0x18) {
-        if (arg1->unk4 & 8) {
-            arg1->unk4E++;
-            if (arg1->unk4E >= arg1->unk50) {
-                arg1->unk4E = arg1->unk50;
-                arg1->unk4 &= ~8;
+    Audio_ClampS16(&script->unk12, 0x7F);
+    if (script->unk4 & 0x18) {
+        if (script->unk4 & 8) {
+            script->unk4E++;
+            if (script->unk4E >= script->unk50) {
+                script->unk4E = script->unk50;
+                script->unk4 &= ~8;
             }
         } else {
-            arg1->unk4E--;
-            if (arg1->unk4E <= 0) {
-                arg1->unk4E = 0;
-                arg1->unk4 &= ~0x10;
+            script->unk4E--;
+            if (script->unk4E <= 0) {
+                script->unk4E = 0;
+                script->unk4 &= ~0x10;
             }
         }
-        v = arg1->unk4E * 127.0f / arg1->unk50;
-        func_80001EEC(&v, 0x7F);
-        arg1->unk12 = (u8) v;
+        pan = script->unk4E * 127.0f / script->unk50;
+        Audio_ClampS16(&pan, 0x7F);
+        script->unk12 = (u8) pan;
     }
-    if (arg0->unk24 != arg1->unk12) {
-        arg0->unk24 = arg1->unk12;
-        arg0->unk8 |= 4;
-    }
-}
-
-void func_80007C68(struct S_D_80088D44 *arg0, struct S_D_80088D6C *arg1) {
-    s16 v;
-
-    func_80001EEC(&arg1->unk10, 0x7F);
-    v = func_80001EB0(arg1->unk10);
-    if (v != arg0->unk20) {
-        arg0->unk20 = v;
-        arg0->unk8 |= 2;
+    if (sfx->unk24 != script->unk12) {
+        sfx->unk24 = script->unk12;
+        sfx->unk8 |= 4;
     }
 }
 
-void func_80007CC4(s16 arg0, s8 arg1) {
-    struct S_D_80088D6C *g;
+void Sfx_ScriptUpdateVolume(struct S_D_80088D44 *sfx, struct S_D_80088D6C *script) {
+    s16 vol;
+
+    Audio_ClampS16(&script->unk10, 0x7F);
+    vol = Audio_ExpandVolume(script->unk10);
+    if (vol != sfx->unk20) {
+        sfx->unk20 = vol;
+        sfx->unk8 |= 2;
+    }
+}
+
+void Sfx_SetChildrenVolume(s16 handle, s8 vol) {
+    struct S_D_80088D6C *script;
     s16 i;
-    s16 h;
+    s16 child;
 
-    g = &D_80088D6C[arg0];
-    i = g->unk1A;
+    script = &sSfxScripts[handle];
+    i = script->unk1A;
     while (i > 0) {
         i--;
-        h = g->unk14[i];
-        if (D_80088D6C[h].unkA == arg0) {
-            func_80009308(h, arg1);
+        child = script->unk14[i];
+        if (sSfxScripts[child].unkA == handle) {
+            Sfx_SetVolume(child, vol);
         }
     }
 }
 
-void func_80007D98(s16 arg0, u8 arg1) {
-    struct S_D_80088D6C *g;
+void Sfx_SetChildrenPan(s16 handle, u8 pan) {
+    struct S_D_80088D6C *script;
     s16 i;
-    s16 h;
+    s16 child;
 
-    g = &D_80088D6C[arg0];
-    i = g->unk1A;
+    script = &sSfxScripts[handle];
+    i = script->unk1A;
     while (i > 0) {
         i--;
-        h = g->unk14[i];
-        if (D_80088D6C[h].unkA == arg0) {
-            func_8000939C(h, arg1);
+        child = script->unk14[i];
+        if (sSfxScripts[child].unkA == handle) {
+            Sfx_SetPan(child, pan);
         }
     }
 }
 
-void func_80007E5C(s16 arg0, s16 arg1) {
-    struct S_D_80088D6C *g;
+void Sfx_SetChildrenPitch(s16 handle, s16 pitch) {
+    struct S_D_80088D6C *script;
     s16 i;
-    s16 h;
+    s16 child;
 
-    g = &D_80088D6C[arg0];
-    i = g->unk1A;
+    script = &sSfxScripts[handle];
+    i = script->unk1A;
     while (i > 0) {
         i--;
-        h = g->unk14[i];
-        if (D_80088D6C[h].unkA == arg0) {
-            func_80009444(h, arg1);
+        child = script->unk14[i];
+        if (sSfxScripts[child].unkA == handle) {
+            Sfx_SetPitch(child, pitch);
         }
     }
 }
 
-void func_80007F30(s16 arg0, s8 arg1) {
-    struct S_D_80088D6C *g;
+void Sfx_SetChildrenFxMix(s16 handle, s8 fxMix) {
+    struct S_D_80088D6C *script;
     s16 i;
-    s16 h;
+    s16 child;
 
-    g = &D_80088D6C[arg0];
-    i = g->unk1A;
+    script = &sSfxScripts[handle];
+    i = script->unk1A;
     while (i > 0) {
         i--;
-        h = g->unk14[i];
-        if (D_80088D6C[h].unkA == arg0) {
-            func_800094F0(h, arg1);
+        child = script->unk14[i];
+        if (sSfxScripts[child].unkA == handle) {
+            Sfx_SetFxMix(child, fxMix);
         }
     }
 }
 
 
-void func_80008004(void) {
-    func_8000871C();
-    alSndpDelete(D_80088D3C);
+void Sfx_Shutdown(void) {
+    Sfx_StopAll();
+    alSndpDelete(sSndPlayer);
 }
 /* Warning: struct PVoice_s is not defined (only forward-declared) */
 /* Warning: struct ALParam_s is not defined (only forward-declared) */
@@ -2838,168 +2838,168 @@ void func_80008004(void) {
 /* Warning: struct ALFilter_s is not defined (only forward-declared) */
 
 
-void func_80008030(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    D_8006F484 = arg0;
-    D_8006F488 = arg1;
-    D_8006F48C = arg2;
-    D_8006F490 = arg3;
+void Sfx_SetRom(s32 tableRom, s32 bankRom, s32 bankRomEnd, s32 tblRom) {
+    sSfxTableRom = tableRom;
+    sSfxBankRom = bankRom;
+    sSfxBankRomEnd = bankRomEnd;
+    sSfxTblRom = tblRom;
 }
 
-s16 func_80008054(s16 arg0) {
-    struct S_D_80088D44 *p;
-    struct S_D_80088D70 *e;
+s16 Sfx_Play(s16 soundId) {
+    struct S_D_80088D44 *sfx;
+    struct S_D_80088D70 *pos;
     struct S_2A70_2 params;
-    s16 h;
+    s16 handle;
 
-    if (D_8006F488 == 0) {
+    if (sSfxBankRom == 0) {
         return -1;
     }
-    if (arg0 >= D_80088D40->unk2 || arg0 < 0) {
+    if (soundId >= sSfxTable->unk2 || soundId < 0) {
         return -1;
     }
-    func_8000562C(arg0, &params);
-    if (D_80088D40->unk0 == 0x5431 || D_80088D40->unk0 == 0x5432 || D_80088D40->unk0 == 0x5433) {
-        h = func_80005A88(&params, 0);
-        if (h < 0) {
+    Sfx_GetParams(soundId, &params);
+    if (sSfxTable->unk0 == 0x5431 || sSfxTable->unk0 == 0x5432 || sSfxTable->unk0 == 0x5433) {
+        handle = Sfx_AllocHandle(&params, 0);
+        if (handle < 0) {
             return -1;
         }
     } else {
-        h = params.unk13 & 0xF;
+        handle = params.unk13 & 0xF;
     }
-    p = &D_80088D44[h];
-    if (p->unkC == 1 && !(p->unk8 & 0x1000)) {
-        func_80008284(h);
+    sfx = &sSfxHandles[handle];
+    if (sfx->unkC == 1 && !(sfx->unk8 & 0x1000)) {
+        Sfx_Kill(handle);
     } else {
-        p->unk8 = 0;
+        sfx->unk8 = 0;
     }
-    p->unk14 = arg0;
-    p->unk22 = D_80088D62;
-    p->unk20 = func_80001EB0(params.unk10);
-    p->unk23 = 0x7F;
-    p->unk25 = D_80088D63;
-    p->unk24 = params.unk12;
-    p->unk1A = D_80088D60;
-    p->unk18 = 0;
-    p->unk1C = 1.0f;
-    p->unk4 = params.unk4;
-    p->unkC = 1;
-    p->unk26 = (params.unk13 >> 4) & 0xF;
+    sfx->unk14 = soundId;
+    sfx->unk22 = sSfxDefaultVolume;
+    sfx->unk20 = Audio_ExpandVolume(params.unk10);
+    sfx->unk23 = 0x7F;
+    sfx->unk25 = sSfxDefaultPan;
+    sfx->unk24 = params.unk12;
+    sfx->unk1A = sSfxDefaultPitch;
+    sfx->unk18 = 0;
+    sfx->unk1C = 1.0f;
+    sfx->unk4 = params.unk4;
+    sfx->unkC = 1;
+    sfx->unk26 = (params.unk13 >> 4) & 0xF;
     if (params.unk15 != 0) {
-        p->unk28 = params.unk15;
+        sfx->unk28 = params.unk15;
     } else {
-        p->unk28 = D_80088D64;
+        sfx->unk28 = sSfxDefaultFxMix;
     }
-    e = &D_80088D70[h];
-    e->unk4 = 0.0f;
-    e->unk0 = 0.0f;
-    e->unkE = params.unk14;
-    e->unk8 = -1.0f;
+    pos = &sSfxPositions[handle];
+    pos->unk4 = 0.0f;
+    pos->unk0 = 0.0f;
+    pos->unkE = params.unk14;
+    pos->unk8 = -1.0f;
     if (params.unkE < 0) {
-        p->unk29 = 1;
+        sfx->unk29 = 1;
     } else {
-        p->unk29 = 2;
+        sfx->unk29 = 2;
     }
-    p->unk8 = p->unk8 | 0x1000 | params.unk8;
-    return h;
+    sfx->unk8 = sfx->unk8 | 0x1000 | params.unk8;
+    return handle;
 }
 
-void func_80008284(s16 arg0) {
-    struct S_D_80088D44 *p;
-    struct S_D_80088D6C *g;
-    s16 h;
+void Sfx_Kill(s16 handle) {
+    struct S_D_80088D44 *sfx;
+    struct S_D_80088D6C *script;
+    s16 child;
 
-    p = &D_80088D44[arg0];
-    if (p->unk16 >= 0) {
-        alSndpSetSound(D_80088D3C, p->unk16);
-        alSndpStop(D_80088D3C);
-        p->unk8 = 0x2000;
-        if (p->unk29 == 2) {
-            g = &D_80088D6C[arg0];
-            while (g->unk1A > 0) {
-                g->unk1A--;
-                h = g->unk14[g->unk1A];
-                if (D_80088D6C[h].unkA != arg0) {
+    sfx = &sSfxHandles[handle];
+    if (sfx->unk16 >= 0) {
+        alSndpSetSound(sSndPlayer, sfx->unk16);
+        alSndpStop(sSndPlayer);
+        sfx->unk8 = 0x2000;
+        if (sfx->unk29 == 2) {
+            script = &sSfxScripts[handle];
+            while (script->unk1A > 0) {
+                script->unk1A--;
+                child = script->unk14[script->unk1A];
+                if (sSfxScripts[child].unkA != handle) {
                     continue;
                 }
-                p = &D_80088D44[h];
-                if (p->unkC != 1) {
+                sfx = &sSfxHandles[child];
+                if (sfx->unkC != 1) {
                     continue;
                 }
-                if (p->unk8 & 0x1000) {
-                    p->unk8 &= ~0x1000;
-                    p->unkC = p->unk10;
-                } else if (p->unk16 >= 0) {
-                    alSndpSetSound(D_80088D3C, p->unk16);
-                    alSndpStop(D_80088D3C);
-                    p->unk8 |= 0x2000;
+                if (sfx->unk8 & 0x1000) {
+                    sfx->unk8 &= ~0x1000;
+                    sfx->unkC = sfx->unk10;
+                } else if (sfx->unk16 >= 0) {
+                    alSndpSetSound(sSndPlayer, sfx->unk16);
+                    alSndpStop(sSndPlayer);
+                    sfx->unk8 |= 0x2000;
                 }
-                p->unk29 = 0;
-                func_80007574(h);
+                sfx->unk29 = 0;
+                Sfx_StopScript(child);
             }
         }
-        D_80088D44[arg0].unk29 = 0;
-        if (D_80088D68 != NULL) {
-            func_80007574(arg0);
+        sSfxHandles[handle].unk29 = 0;
+        if (sSfxScriptBank != NULL) {
+            Sfx_StopScript(handle);
         }
     }
 }
 
 
-void func_80008470(f32 arg0, s32 arg1, s16 arg2) {
-    if (arg0 >= 0.0f) {
-        D_80088D88 = arg0;
+void Sfx_SetDoppler(f32 speedOfSound, s32 scale, s16 rampFrames) {
+    if (speedOfSound >= 0.0f) {
+        sSpeedOfSound = speedOfSound;
     }
-    if (arg2 >= 0) {
-        D_80088D86 = arg2;
+    if (rampFrames >= 0) {
+        sSfxDopplerRampFrames = rampFrames;
     }
-    if (arg1 >= 0) {
-        D_80088D8C = (f32) arg1;
-    }
-}
-
-
-void func_800084C0(s16 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
-    if (arg0 >= 0) {
-        D_80088D84 = arg0;
-        if (D_80088D84 >= 0x168) {
-            D_80088D84 = 0;
-        }
-    }
-    if (arg1 >= 0.0f) {
-        D_80088D74 = arg1;
-    }
-    if (arg2 >= 0.0f) {
-        D_80088D78 = arg2 - arg1;
-    }
-    if (arg3 >= 0.0f) {
-        D_80088D7C = arg3;
-    }
-    if (arg4 >= 0.0f) {
-        D_80088D80 = arg4 - D_80088D7C;
-        if (D_80088D80 < 0.0f) {
-            D_80088D80 = 0.0f;
-        }
+    if (scale >= 0) {
+        sSfxDopplerScale = (f32) scale;
     }
 }
 
-s16 func_8000859C(s16 arg0, s16 arg1, f32 arg2) {
-    s16 h;
 
-    h = func_80008054(arg0);
-    if (h < 0) {
+void Sfx_SetDistanceModel(s16 angleOffset, f32 volNear, f32 volFar, f32 panNear, f32 panFar) {
+    if (angleOffset >= 0) {
+        sSfxPanAngleOffset = angleOffset;
+        if (sSfxPanAngleOffset >= 0x168) {
+            sSfxPanAngleOffset = 0;
+        }
+    }
+    if (volNear >= 0.0f) {
+        sSfxVolNear = volNear;
+    }
+    if (volFar >= 0.0f) {
+        sSfxVolRange = volFar - volNear;
+    }
+    if (panNear >= 0.0f) {
+        sSfxPanNear = panNear;
+    }
+    if (panFar >= 0.0f) {
+        sSfxPanRange = panFar - sSfxPanNear;
+        if (sSfxPanRange < 0.0f) {
+            sSfxPanRange = 0.0f;
+        }
+    }
+}
+
+s16 Sfx_PlayAt(s16 soundId, s16 angle, f32 dist) {
+    s16 handle;
+
+    handle = Sfx_Play(soundId);
+    if (handle < 0) {
         return -1;
     }
-    func_80008CD8(h, arg1, arg2);
-    return h;
+    Sfx_SetPosition(handle, angle, dist);
+    return handle;
 }
 
-s16 func_800085F8(s16 arg0) {
+s16 Sfx_FindHandle(s16 soundId) {
     s16 i;
-    struct S_D_80088D44 *p;
+    struct S_D_80088D44 *sfx;
 
-    for (i = 0; i < D_8006F41C; i++) {
-        p = &D_80088D44[i];
-        if (p->unkC != 0 && p->unk14 == arg0) {
+    for (i = 0; i < sSfxHandleCount; i++) {
+        sfx = &sSfxHandles[i];
+        if (sfx->unkC != 0 && sfx->unk14 == soundId) {
             return i;
         }
     }
@@ -3007,495 +3007,495 @@ s16 func_800085F8(s16 arg0) {
 }
 
 
-s32 func_80008674(void) {
-    return D_80088D4C;
+s32 Sfx_GetActiveCount(void) {
+    return sSfxActiveCount;
 }
 
-s32 func_80008680(s16 arg0) {
-    struct S_D_80088D44 *p;
+s32 Sfx_GetHandleState(s16 handle) {
+    struct S_D_80088D44 *sfx;
 
-    p = &D_80088D44[arg0];
-    if (D_80088D50 != 0 && p->unkC != 0) {
+    sfx = &sSfxHandles[handle];
+    if (sSfxPaused != 0 && sfx->unkC != 0) {
         return 0x100;
     }
-    if (p->unk8 & 0x1000) {
+    if (sfx->unk8 & 0x1000) {
         return 0x200;
     }
-    return p->unkC;
+    return sfx->unkC;
 }
 
 
 
-s16 func_800086F0(void) {
-    if (D_8006F488 == 0) {
+s16 Sfx_GetCount(void) {
+    if (sSfxBankRom == 0) {
         return 0;
     }
-    return D_80088D40->unk2;
+    return sSfxTable->unk2;
 }
 
-void func_8000871C(void) {
+void Sfx_StopAll(void) {
     s16 i;
-    struct S_D_80088D44 *p;
+    struct S_D_80088D44 *sfx;
 
-    for (i = 0; i < D_8006F41C; i++) {
-        p = &D_80088D44[i];
-        if (p->unkC != 1) {
+    for (i = 0; i < sSfxHandleCount; i++) {
+        sfx = &sSfxHandles[i];
+        if (sfx->unkC != 1) {
             continue;
         }
-        if (p->unk8 & 0x1000) {
-            p->unk8 &= ~0x1000;
-            p->unkC = p->unk10;
-        } else if (p->unk16 >= 0) {
-            alSndpSetSound(D_80088D3C, p->unk16);
-            alSndpStop(D_80088D3C);
-            p->unk8 |= 0x2000;
+        if (sfx->unk8 & 0x1000) {
+            sfx->unk8 &= ~0x1000;
+            sfx->unkC = sfx->unk10;
+        } else if (sfx->unk16 >= 0) {
+            alSndpSetSound(sSndPlayer, sfx->unk16);
+            alSndpStop(sSndPlayer);
+            sfx->unk8 |= 0x2000;
         }
-        if (D_80088D68 != NULL) {
-            func_80007574(i);
+        if (sSfxScriptBank != NULL) {
+            Sfx_StopScript(i);
         }
-        p->unk29 = 0;
+        sfx->unk29 = 0;
     }
-    func_80006748();
+    Sfx_ClearEchoes();
 }
 
-void func_80008850(s16 arg0) {
-    struct S_D_80088D44 *p;
-    struct S_D_80088D6C *g;
-    s16 h;
+void Sfx_Stop(s16 handle) {
+    struct S_D_80088D44 *sfx;
+    struct S_D_80088D6C *script;
+    s16 child;
 
-    p = &D_80088D44[arg0];
-    if (p->unkC == 1) {
-        if (p->unk8 & 0x1000) {
-            p->unk8 &= ~0x1000;
-            p->unkC = p->unk10;
+    sfx = &sSfxHandles[handle];
+    if (sfx->unkC == 1) {
+        if (sfx->unk8 & 0x1000) {
+            sfx->unk8 &= ~0x1000;
+            sfx->unkC = sfx->unk10;
         } else {
-            if (p->unk16 >= 0) {
-                alSndpSetSound(D_80088D3C, p->unk16);
-                alSndpStop(D_80088D3C);
-                p->unk8 |= 0x2000;
+            if (sfx->unk16 >= 0) {
+                alSndpSetSound(sSndPlayer, sfx->unk16);
+                alSndpStop(sSndPlayer);
+                sfx->unk8 |= 0x2000;
             }
-            if (p->unk29 == 2) {
-                g = &D_80088D6C[arg0];
-                while (g->unk1A > 0) {
-                    g->unk1A--;
-                    h = g->unk14[g->unk1A];
-                    if (D_80088D6C[h].unkA != arg0) {
+            if (sfx->unk29 == 2) {
+                script = &sSfxScripts[handle];
+                while (script->unk1A > 0) {
+                    script->unk1A--;
+                    child = script->unk14[script->unk1A];
+                    if (sSfxScripts[child].unkA != handle) {
                         continue;
                     }
-                    p = &D_80088D44[h];
-                    if (p->unkC != 1) {
+                    sfx = &sSfxHandles[child];
+                    if (sfx->unkC != 1) {
                         continue;
                     }
-                    if (p->unk8 & 0x1000) {
-                        p->unk8 &= ~0x1000;
-                        p->unkC = p->unk10;
-                    } else if (p->unk16 >= 0) {
-                        alSndpSetSound(D_80088D3C, p->unk16);
-                        alSndpStop(D_80088D3C);
-                        p->unk8 |= 0x2000;
+                    if (sfx->unk8 & 0x1000) {
+                        sfx->unk8 &= ~0x1000;
+                        sfx->unkC = sfx->unk10;
+                    } else if (sfx->unk16 >= 0) {
+                        alSndpSetSound(sSndPlayer, sfx->unk16);
+                        alSndpStop(sSndPlayer);
+                        sfx->unk8 |= 0x2000;
                     }
-                    p->unk29 = 0;
-                    func_80007574(h);
+                    sfx->unk29 = 0;
+                    Sfx_StopScript(child);
                 }
             }
         }
-        D_80088D44[arg0].unk29 = 0;
-        if (D_80088D68 != NULL) {
-            func_80007574(arg0);
+        sSfxHandles[handle].unk29 = 0;
+        if (sSfxScriptBank != NULL) {
+            Sfx_StopScript(handle);
         }
-        func_800066A0(arg0);
+        Sfx_CancelEcho(handle);
     }
 }
 
-void func_80008A8C(s16 arg0) {
-    if (arg0 < 0) {
-        arg0 = 1;
+void Sfx_FadeOut(s16 frames) {
+    if (frames < 0) {
+        frames = 1;
     }
-    D_80088D58 = 0.0f;
-    D_80088D54 = (f32) D_80088D5C / arg0;
+    sSfxFadeAmount = 0.0f;
+    sSfxFadeStep = (f32) sSfxMasterVolume / frames;
 }
 
-void func_80008AD4(void) {
+void Sfx_Pause(void) {
     s32 i;
-    struct S_D_80088D44 *p;
+    struct S_D_80088D44 *sfx;
 
-    if (D_80088D50 == 0) {
-        D_80088D50 = 1;
-        for (i = 0; i < D_8006F41C; i++) {
-            p = &D_80088D44[i];
-            if (p->unkC != 1) {
+    if (sSfxPaused == 0) {
+        sSfxPaused = 1;
+        for (i = 0; i < sSfxHandleCount; i++) {
+            sfx = &sSfxHandles[i];
+            if (sfx->unkC != 1) {
                 continue;
             }
-            if (p->unk8 & 0x40) {
-                func_80008850(i);
-            } else if (p->unk16 >= 0) {
-                alSndpSetSound(D_80088D3C, p->unk16);
-                alSndpSetVol(D_80088D3C, 0);
+            if (sfx->unk8 & 0x40) {
+                Sfx_Stop(i);
+            } else if (sfx->unk16 >= 0) {
+                alSndpSetSound(sSndPlayer, sfx->unk16);
+                alSndpSetVol(sSndPlayer, 0);
             }
         }
     }
 }
 
-void func_80008BC4(s16 arg0) {
+void Sfx_Resume(s16 fadeInFrames) {
     s32 i;
-    struct S_D_80088D44 *p;
+    struct S_D_80088D44 *sfx;
 
-    if (D_80088D50 != 0) {
-        for (i = 0; i < D_8006F41C; i++) {
-            p = &D_80088D44[i];
-            if (p->unkC != 1) {
+    if (sSfxPaused != 0) {
+        for (i = 0; i < sSfxHandleCount; i++) {
+            sfx = &sSfxHandles[i];
+            if (sfx->unkC != 1) {
                 continue;
             }
-            p->unk8 |= 2;
+            sfx->unk8 |= 2;
         }
-        D_80088D50 = 0;
-        if (arg0 != 0 && !(0.0f < D_80088D54)) {
-            D_80088D58 = 0.0f;
-            D_80088D5E = 0;
-            func_80005474();
-            D_80088D54 = -((f32) D_80088D5C / arg0);
+        sSfxPaused = 0;
+        if (fadeInFrames != 0 && !(0.0f < sSfxFadeStep)) {
+            sSfxFadeAmount = 0.0f;
+            sSfxCurVolume = 0;
+            Sfx_MarkAllVolumeDirty();
+            sSfxFadeStep = -((f32) sSfxMasterVolume / fadeInFrames);
         }
     }
 }
 
-void func_80008CD8(s16 arg0, s16 arg1, f32 arg2) {
-    struct S_D_80088D44 *p;
-    struct S_D_80088D70 *e;
+void Sfx_SetPosition(s16 handle, s16 angle, f32 dist) {
+    struct S_D_80088D44 *sfx;
+    struct S_D_80088D70 *pos;
     f32 d;
     s16 vol;
     u8 pan;
-    f32 b;
+    f32 sourceSpeed;
 
-    e = &D_80088D70[arg0];
-    p = &D_80088D44[arg0];
-    if (p->unkC == 1) {
-        if (arg2 < 0.0f) {
-            arg2 = -arg2;
+    pos = &sSfxPositions[handle];
+    sfx = &sSfxHandles[handle];
+    if (sfx->unkC == 1) {
+        if (dist < 0.0f) {
+            dist = -dist;
         }
-        d = arg2 - D_80088D74;
+        d = dist - sSfxVolNear;
         if (d < 0.0f) {
             d = 0;
         }
         vol = 0;
-        if (d <= D_80088D78) {
-            vol = (D_80088D78 - d) * 128.0f / D_80088D78;
+        if (d <= sSfxVolRange) {
+            vol = (sSfxVolRange - d) * 128.0f / sSfxVolRange;
             if (vol >= 0x80) {
                 vol = 0x7F;
             }
-            if (vol < (e->unkE & 0x7F)) {
-                if (e->unkE & 0x80) {
-                    vol = e->unkE & 0x7F;
+            if (vol < (pos->unkE & 0x7F)) {
+                if (pos->unkE & 0x80) {
+                    vol = pos->unkE & 0x7F;
                 } else {
                     vol = 0;
                 }
             }
         }
-        func_800090B4(arg0, vol);
-        arg1 += D_80088D84;
-        if (arg1 >= 360) {
-            arg1 -= 360;
+        Sfx_SetDistanceVolume(handle, vol);
+        angle += sSfxPanAngleOffset;
+        if (angle >= 360) {
+            angle -= 360;
         }
-        if (arg1 > 180) {
-            arg1 = 360 - arg1;
+        if (angle > 180) {
+            angle = 360 - angle;
         }
-        pan = (arg1 << 7) / 180;
+        pan = (angle << 7) / 180;
         if (pan >= 0x80) {
             pan = 0x7F;
         }
-        if (D_80088D80 != 0.0f) {
-            d = arg2 - D_80088D7C;
+        if (sSfxPanRange != 0.0f) {
+            d = dist - sSfxPanNear;
             if (d < 0.0f) {
                 d = 0.0f;
             }
-            if (d < D_80088D80) {
-                pan = 64.0f - (0x40 - pan) * (d / D_80088D80);
+            if (d < sSfxPanRange) {
+                pan = 64.0f - (0x40 - pan) * (d / sSfxPanRange);
             }
         }
-        func_8000939C(arg0, pan);
-        if (e->unk0 + e->unk4 != 0.0f) {
-            d = e->unk0 * D_80088D8C;
-            b = e->unk4 * D_80088D8C;
-            if (e->unk8 >= 0.0f && e->unk8 < arg2) {
+        Sfx_SetPan(handle, pan);
+        if (pos->unk0 + pos->unk4 != 0.0f) {
+            d = pos->unk0 * sSfxDopplerScale;
+            sourceSpeed = pos->unk4 * sSfxDopplerScale;
+            if (pos->unk8 >= 0.0f && pos->unk8 < dist) {
                 d *= -1.0f;
-                b *= -1.0f;
-                if (e->unkC < D_80088D86) {
-                    e->unkC += arg2 - e->unk8;
-                    b += -b * 2 * ((f32) (D_80088D86 - e->unkC) / D_80088D86);
+                sourceSpeed *= -1.0f;
+                if (pos->unkC < sSfxDopplerRampFrames) {
+                    pos->unkC += dist - pos->unk8;
+                    sourceSpeed += -sourceSpeed * 2 * ((f32) (sSfxDopplerRampFrames - pos->unkC) / sSfxDopplerRampFrames);
                 }
             } else {
-                e->unkC = 0;
+                pos->unkC = 0;
             }
-            d = (D_80088D88 - d) / (D_80088D88 - b);
-            func_800091B0(arg0, d);
+            d = (sSpeedOfSound - d) / (sSpeedOfSound - sourceSpeed);
+            Sfx_SetPitchRatio(handle, d);
         }
-        e->unk8 = arg2;
+        pos->unk8 = dist;
     }
 }
 
-void func_800090B4(s16 arg0, s8 arg1) {
-    struct S_D_80088D44 *p;
-    struct S_D_80088D6C *g;
+void Sfx_SetDistanceVolume(s16 handle, s8 vol) {
+    struct S_D_80088D44 *sfx;
+    struct S_D_80088D6C *script;
     s16 i;
-    s16 h;
+    s16 child;
 
-    p = &D_80088D44[arg0];
-    if (!(p->unk8 & 0x1000)) {
-        p->unk8 |= 2;
-        if (p->unk29 == 2) {
-            g = &D_80088D6C[arg0];
-            i = g->unk1A;
+    sfx = &sSfxHandles[handle];
+    if (!(sfx->unk8 & 0x1000)) {
+        sfx->unk8 |= 2;
+        if (sfx->unk29 == 2) {
+            script = &sSfxScripts[handle];
+            i = script->unk1A;
             while (i > 0) {
                 i--;
-                h = g->unk14[i];
-                if (D_80088D6C[h].unkA == arg0) {
-                    D_80088D44[h].unk23 = arg1;
-                    D_80088D44[h].unk8 |= 2;
+                child = script->unk14[i];
+                if (sSfxScripts[child].unkA == handle) {
+                    sSfxHandles[child].unk23 = vol;
+                    sSfxHandles[child].unk8 |= 2;
                 }
             }
         }
     }
-    p->unk23 = arg1;
+    sfx->unk23 = vol;
 }
 
-void func_800091B0(s16 arg0, f32 arg1) {
-    struct S_D_80088D44 *p;
-    struct S_D_80088D6C *g;
+void Sfx_SetPitchRatio(s16 handle, f32 ratio) {
+    struct S_D_80088D44 *sfx;
+    struct S_D_80088D6C *script;
     s16 i;
-    s16 h;
+    s16 child;
 
-    if (arg1 < 0.0f) {
+    if (ratio < 0.0f) {
         return;
     }
-    p = &D_80088D44[arg0];
-    if (!(p->unk8 & 0x1000)) {
-        p->unk8 |= 1;
-        if (p->unk29 == 2) {
-            g = &D_80088D6C[arg0];
-            i = g->unk1A;
+    sfx = &sSfxHandles[handle];
+    if (!(sfx->unk8 & 0x1000)) {
+        sfx->unk8 |= 1;
+        if (sfx->unk29 == 2) {
+            script = &sSfxScripts[handle];
+            i = script->unk1A;
             while (i > 0) {
                 i--;
-                h = g->unk14[i];
-                if (D_80088D6C[h].unkA == arg0) {
-                    D_80088D44[h].unk1C = arg1;
-                    D_80088D44[h].unk8 |= 1;
+                child = script->unk14[i];
+                if (sSfxScripts[child].unkA == handle) {
+                    sSfxHandles[child].unk1C = ratio;
+                    sSfxHandles[child].unk8 |= 1;
                 }
             }
         }
     }
-    p->unk1C = arg1;
+    sfx->unk1C = ratio;
 }
 
-void func_800092A8(s16 arg0, f32 arg1, f32 arg2) {
-    D_80088D70[arg0].unk0 = arg1;
-    if (arg2 < 0.0f) {
-        D_80088D70[arg0].unk4 = -arg2;
+void Sfx_SetDopplerSpeeds(s16 handle, f32 listenerSpeed, f32 sourceSpeed) {
+    sSfxPositions[handle].unk0 = listenerSpeed;
+    if (sourceSpeed < 0.0f) {
+        sSfxPositions[handle].unk4 = -sourceSpeed;
     } else {
-        D_80088D70[arg0].unk4 = arg2;
+        sSfxPositions[handle].unk4 = sourceSpeed;
     }
 }
 
-void func_80009308(s16 arg0, s8 arg1) {
-    struct S_D_80088D44 *p;
+void Sfx_SetVolume(s16 handle, s8 vol) {
+    struct S_D_80088D44 *sfx;
 
-    p = &D_80088D44[arg0];
-    if (p->unkC == 1) {
-        if (!(p->unk8 & 0x1000)) {
-            p->unk8 |= 2;
-            if (p->unk29 == 2) {
-                func_80007CC4(arg0, arg1);
+    sfx = &sSfxHandles[handle];
+    if (sfx->unkC == 1) {
+        if (!(sfx->unk8 & 0x1000)) {
+            sfx->unk8 |= 2;
+            if (sfx->unk29 == 2) {
+                Sfx_SetChildrenVolume(handle, vol);
             }
         }
-        p->unk22 = arg1;
+        sfx->unk22 = vol;
     }
 }
 
-void func_8000939C(s16 arg0, u8 arg1) {
-    struct S_D_80088D44 *p;
+void Sfx_SetPan(s16 handle, u8 pan) {
+    struct S_D_80088D44 *sfx;
 
-    p = &D_80088D44[arg0];
-    if (p->unkC == 1) {
-        if (arg1 >= 0x80) {
-            arg1 = 0x7F;
+    sfx = &sSfxHandles[handle];
+    if (sfx->unkC == 1) {
+        if (pan >= 0x80) {
+            pan = 0x7F;
         }
-        if (!(p->unk8 & 0x1000)) {
-            p->unk8 |= 4;
-            if (p->unk29 == 2) {
-                func_80007D98(arg0, arg1);
+        if (!(sfx->unk8 & 0x1000)) {
+            sfx->unk8 |= 4;
+            if (sfx->unk29 == 2) {
+                Sfx_SetChildrenPan(handle, pan);
             }
         }
-        p->unk25 = arg1;
+        sfx->unk25 = pan;
     }
 }
 
-void func_80009444(s16 arg0, s16 arg1) {
-    struct S_D_80088D44 *p;
+void Sfx_SetPitch(s16 handle, s16 pitch) {
+    struct S_D_80088D44 *sfx;
 
-    p = &D_80088D44[arg0];
-    if (p->unkC == 1) {
-        if (arg1 > 0x4B0) {
-            arg1 = 0x4B0;
+    sfx = &sSfxHandles[handle];
+    if (sfx->unkC == 1) {
+        if (pitch > 0x4B0) {
+            pitch = 0x4B0;
         }
-        if (!(p->unk8 & 0x1000)) {
-            p->unk8 |= 1;
-            if (p->unk29 == 2) {
-                func_80007E5C(arg0, arg1);
+        if (!(sfx->unk8 & 0x1000)) {
+            sfx->unk8 |= 1;
+            if (sfx->unk29 == 2) {
+                Sfx_SetChildrenPitch(handle, pitch);
             }
         }
-        p->unk1A = arg1;
+        sfx->unk1A = pitch;
     }
 }
 
-void func_800094F0(s16 arg0, s8 arg1) {
-    struct S_D_80088D44 *p;
+void Sfx_SetFxMix(s16 handle, s8 fxMix) {
+    struct S_D_80088D44 *sfx;
 
-    p = &D_80088D44[arg0];
-    if (p->unkC == 1 && !(p->unk8 & 0x10)) {
-        if (arg1 < 0) {
-            arg1 = 0;
+    sfx = &sSfxHandles[handle];
+    if (sfx->unkC == 1 && !(sfx->unk8 & 0x10)) {
+        if (fxMix < 0) {
+            fxMix = 0;
         }
-        if (!(p->unk8 & 0x1000)) {
-            p->unk8 |= 8;
-            if (p->unk29 == 2) {
-                func_80007F30(arg0, arg1);
+        if (!(sfx->unk8 & 0x1000)) {
+            sfx->unk8 |= 8;
+            if (sfx->unk29 == 2) {
+                Sfx_SetChildrenFxMix(handle, fxMix);
             }
         }
-        p->unk28 = arg1;
+        sfx->unk28 = fxMix;
     }
 }
 
 
-void func_800095A0(s8 arg0) {
-    D_80088D5E = func_80001EB0(arg0);
-    D_80088D5C = D_80088D5E;
-    func_80005474();
-    D_80088D54 = 0.0f;
+void Sfx_SetMasterVolume(s8 vol) {
+    sSfxCurVolume = Audio_ExpandVolume(vol);
+    sSfxMasterVolume = sSfxCurVolume;
+    Sfx_MarkAllVolumeDirty();
+    sSfxFadeStep = 0.0f;
 }
 
-void func_800095EC(s8 arg0) {
+void Sfx_SetDefaultVolume(s8 vol) {
     s32 i;
-    struct S_D_80088D44 *p;
+    struct S_D_80088D44 *sfx;
 
-    D_80088D62 = arg0;
-    for (i = 0; i < D_8006F41C; i++) {
-        p = &D_80088D44[i];
-        if (p->unkC != 1) {
+    sSfxDefaultVolume = vol;
+    for (i = 0; i < sSfxHandleCount; i++) {
+        sfx = &sSfxHandles[i];
+        if (sfx->unkC != 1) {
             continue;
         }
-        if (!(p->unk8 & 0x1000) && p->unk22 != D_80088D62) {
-            p->unk8 |= 2;
+        if (!(sfx->unk8 & 0x1000) && sfx->unk22 != sSfxDefaultVolume) {
+            sfx->unk8 |= 2;
         }
-        p->unk22 = D_80088D62;
+        sfx->unk22 = sSfxDefaultVolume;
     }
 }
 
-void func_800096A4(u8 arg0) {
+void Sfx_SetDefaultPan(u8 pan) {
     s32 i;
-    struct S_D_80088D44 *p;
+    struct S_D_80088D44 *sfx;
 
-    if (arg0 >= 0x80) {
-        arg0 = 0x7F;
+    if (pan >= 0x80) {
+        pan = 0x7F;
     }
-    for (i = 0; i < D_8006F41C; i++) {
-        p = &D_80088D44[i];
-        if (p->unkC != 1) {
+    for (i = 0; i < sSfxHandleCount; i++) {
+        sfx = &sSfxHandles[i];
+        if (sfx->unkC != 1) {
             continue;
         }
-        if (!(p->unk8 & 0x1000) && p->unk25 != arg0) {
-            p->unk8 |= 4;
+        if (!(sfx->unk8 & 0x1000) && sfx->unk25 != pan) {
+            sfx->unk8 |= 4;
         }
-        p->unk25 = arg0;
+        sfx->unk25 = pan;
     }
-    D_80088D63 = arg0;
+    sSfxDefaultPan = pan;
 }
 
-void func_80009760(s16 arg0) {
+void Sfx_SetDefaultPitch(s16 pitch) {
     s32 i;
-    struct S_D_80088D44 *p;
+    struct S_D_80088D44 *sfx;
 
-    if (arg0 > 0x4B0) {
-        arg0 = 0x4B0;
+    if (pitch > 0x4B0) {
+        pitch = 0x4B0;
     }
-    for (i = 0; i < D_8006F41C; i++) {
-        p = &D_80088D44[i];
-        if (p->unkC != 1) {
+    for (i = 0; i < sSfxHandleCount; i++) {
+        sfx = &sSfxHandles[i];
+        if (sfx->unkC != 1) {
             continue;
         }
-        if (!(p->unk8 & 0x1000) && arg0 != p->unk1A) {
-            p->unk8 |= 1;
+        if (!(sfx->unk8 & 0x1000) && pitch != sfx->unk1A) {
+            sfx->unk8 |= 1;
         }
-        p->unk1A = arg0;
+        sfx->unk1A = pitch;
     }
-    D_80088D60 = arg0;
+    sSfxDefaultPitch = pitch;
 }
 
-void func_8000981C(s8 arg0) {
+void Sfx_SetDefaultFxMix(s8 fxMix) {
     s32 i;
-    struct S_D_80088D44 *p;
+    struct S_D_80088D44 *sfx;
 
-    if (arg0 < 0) {
-        arg0 = 0;
+    if (fxMix < 0) {
+        fxMix = 0;
     }
-    for (i = 0; i < D_8006F41C; i++) {
-        p = &D_80088D44[i];
-        if (p->unkC != 1) {
+    for (i = 0; i < sSfxHandleCount; i++) {
+        sfx = &sSfxHandles[i];
+        if (sfx->unkC != 1) {
             continue;
         }
-        if (p->unk8 & 0x10) {
+        if (sfx->unk8 & 0x10) {
             continue;
         }
-        if (!(p->unk8 & 0x1000) && p->unk28 != (u8) arg0) {
-            p->unk8 |= 8;
+        if (!(sfx->unk8 & 0x1000) && sfx->unk28 != (u8) fxMix) {
+            sfx->unk8 |= 8;
         }
-        p->unk28 = arg0;
+        sfx->unk28 = fxMix;
     }
-    D_80088D64 = arg0;
+    sSfxDefaultFxMix = fxMix;
 }
 
 
-s8 func_800098F8(void) {
-    return D_80088D62;
+s8 Sfx_GetDefaultVolume(void) {
+    return sSfxDefaultVolume;
 }
 
 
-u8 func_80009904(void) {
-    return D_80088D63;
+u8 Sfx_GetDefaultPan(void) {
+    return sSfxDefaultPan;
 }
 
 
-s16 func_80009910(void) {
-    return D_80088D60;
+s16 Sfx_GetDefaultPitch(void) {
+    return sSfxDefaultPitch;
 }
 
 
-s8 func_8000991C(void) {
-    return (s8) D_80088D64;
+s8 Sfx_GetDefaultFxMix(void) {
+    return (s8) sSfxDefaultFxMix;
 }
 
 
-void func_80009928(s8 arg0, s8 arg1, s8 arg2, s8 arg3) {
-    func_80006748();
-    D_80088D9C = arg0;
-    D_80088D9D = arg1;
-    D_80088D94 = (f32) arg2 / 127.0f;
-    D_80088D98 = (f32) arg3 / 127.0f;
+void Sfx_SetEcho(s8 delay, s8 count, s8 decay, s8 firstDecay) {
+    Sfx_ClearEchoes();
+    sEchoDelay = delay;
+    sEchoCount = count;
+    sEchoDecay = (f32) decay / 127.0f;
+    sEchoFirstDecay = (f32) firstDecay / 127.0f;
 }
 
 
-void func_800099A0(s8 arg0) {
-    D_80088D65 = arg0;
+void Sfx_SetScriptFrameSkip(s8 frameSkip) {
+    sSfxScriptFrameSkip = frameSkip;
 }
 
-s32 func_800099B0(s16 arg0) {
+s32 Sfx_HasRetriggerDelay(s16 soundId) {
     struct S_2A70_2 params;
     s32 ret;
 
-    if (D_8006F488 == 0) {
+    if (sSfxBankRom == 0) {
         return -1;
     }
-    if (arg0 >= D_80088D40->unk2 || arg0 < 0) {
+    if (soundId >= sSfxTable->unk2 || soundId < 0) {
         return -1;
     }
-    func_8000562C(arg0, &params);
+    Sfx_GetParams(soundId, &params);
     ret = (params.unk8 & 0x80) ? 1 : 0;
     return ret;
 }

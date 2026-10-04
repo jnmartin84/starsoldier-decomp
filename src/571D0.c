@@ -18,25 +18,25 @@ struct S_571D0_0 {
     /* 0x038 */ f32 unk38;
     /* 0x03C */ char pad3C[0x7C4];
 };
-void func_800565D0(struct S_571D0_0 *arg0, struct S_571D0_0 *arg1, struct S_571D0_0 *arg2);
+void Math_MtxFTransformPoint(struct S_571D0_0 *mf, struct S_571D0_0 *src, struct S_571D0_0 *dst);
 
 
 
 
-void func_800565D0(struct S_571D0_0 *arg0, struct S_571D0_0 *arg1, struct S_571D0_0 *arg2) {
-    f32 temp_fa0;
-    f32 temp_fv0;
-    f32 temp_fv1;
+void Math_MtxFTransformPoint(struct S_571D0_0 *mf, struct S_571D0_0 *src, struct S_571D0_0 *dst) {
+    f32 z;
+    f32 x;
+    f32 y;
 
-    temp_fv0 = arg1->unk0;
-    temp_fv1 = arg1->unk4;
-    temp_fa0 = arg1->unk8;
-    arg2->unk0 = arg0->unk30 + ((arg0->unk0 * temp_fv0) + (arg0->unk10 * temp_fv1) + (arg0->unk20 * temp_fa0));
-    arg2->unk4 = arg0->unk34 + ((arg0->unk4 * temp_fv0) + (arg0->unk14 * temp_fv1) + (arg0->unk24 * temp_fa0));
-    arg2->unk8 = arg0->unk38 + ((arg0->unk8 * temp_fv0) + (arg0->unk18 * temp_fv1) + (arg0->unk28 * temp_fa0));
+    x = src->unk0;
+    y = src->unk4;
+    z = src->unk8;
+    dst->unk0 = mf->unk30 + ((mf->unk0 * x) + (mf->unk10 * y) + (mf->unk20 * z));
+    dst->unk4 = mf->unk34 + ((mf->unk4 * x) + (mf->unk14 * y) + (mf->unk24 * z));
+    dst->unk8 = mf->unk38 + ((mf->unk8 * x) + (mf->unk18 * y) + (mf->unk28 * z));
 }
 
-void func_80056670(f32 mf[4][4], Mtx *m) {
+void Math_MtxFToMtx(f32 mf[4][4], Mtx *m) {
     s32 i, j;
     s32 e1, e2;
     s16 *hi = (s16 *) m;

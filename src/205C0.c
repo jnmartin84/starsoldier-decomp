@@ -129,14 +129,14 @@ struct S_D_8009F670 {
 extern u64 D_800A9C70;
 void func_800214C4(void);
 extern struct S_D_8009F674 D_8010E800[];
-extern void *D_8007FFC0[];
+extern void *gFramebuffers[];
 void *memcpy(void *, const void *, s32);
-void *func_80053904(void *, void *);
+void *File_LoadCompressed(void *, void *);
 extern u8 D_78DD70[];
 extern u8 D_7910F0[];
-extern struct S_D_800ABC28 D_800ABC28;
+extern struct S_D_800ABC28 gScreenScratch;
 void func_800221C8(void);
-void func_800218C4(u8 arg0);
+void func_800218C4(u8 ucode);
 /* The hilite camera: eye, look-at point and up vector. */
 struct S_D_800754FC {
     /* 0x00 */ Vec3 unk0;
@@ -147,21 +147,21 @@ struct S_D_800754FC {
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ s32 unk40;
 };
-void func_80021D04(u8 arg0);
+void func_80021D04(u8 ucode);
 extern u16 D_800A9C84;
 extern u8 D_DA800[];
 f32 __sinf(f32);
 extern s16 D_8009F7E6;
 extern s32 D_8009F7D8;
 extern s32 D_8009F800;
-void func_8001FFBC(s16 arg0, s16 arg1, s16 arg2, u8 arg3);
-void func_8002053C(s16 arg0);
-void func_8002076C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80020808(u8 arg0, u8 arg1);
-void func_80020AB4(s32 arg0);
-void func_80020B44(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
-void func_80021848(f32 arg0, f32 arg1, f32 arg2);
-void func_80021868(f32 arg0, f32 arg1, f32 arg2);
+void func_8001FFBC(s16 alpha, s16 target, s16 step, u8 wave);
+void func_8002053C(s16 alpha);
+void func_8002076C(s32 scaleX, s32 scaleY, s32 transX, s32 transY);
+void func_80020808(u8 renderMode, u8 combiner);
+void func_80020AB4(s32 color);
+void func_80020B44(u8 r, u8 g, u8 b, u8 a);
+void func_80021848(f32 x, f32 y, f32 z);
+void func_80021868(f32 x, f32 y, f32 z);
 void func_80021AAC(void);
 void func_800221A4(void);
 extern Vec3 D_8009F678;
@@ -282,16 +282,16 @@ Gfx D_80075670[4] = {
 struct S_D_8009F670 D_8009F670;
 Vec3 D_8009F848;
 
-void func_8001F9C0(u8 arg0, s8 arg1, u8 arg2, u8 arg3, u8 arg4) {
-    u8 old = D_8009F670.unk184;
+void func_8001F9C0(u8 mode, s8 speed, u8 r, u8 g, u8 b) {
+    u8 oldMode = D_8009F670.unk184;
 
-    D_8009F670.unk184 = arg0;
-    D_8009F670.unk185 = arg1;
-    D_8009F670.unk158 = arg2;
-    D_8009F670.unk15C = arg3;
-    D_8009F670.unk160 = arg4;
-    if (old == 0) {
-        if (arg0 & 1) {
+    D_8009F670.unk184 = mode;
+    D_8009F670.unk185 = speed;
+    D_8009F670.unk158 = r;
+    D_8009F670.unk15C = g;
+    D_8009F670.unk160 = b;
+    if (oldMode == 0) {
+        if (mode & 1) {
             D_8009F670.unk164 = 255.0f;
         } else {
             D_8009F670.unk164 = 0.0f;
@@ -299,14 +299,14 @@ void func_8001F9C0(u8 arg0, s8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     }
 }
 
-void func_8001FA88(u8 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4, u8 arg5, u8 arg6) {
-    D_8009F670.unk158 = arg4;
-    D_8009F670.unk15C = arg5;
-    D_8009F670.unk160 = arg6;
-    D_8009F670.unk164 = arg1;
-    D_8009F670.unk184 = arg0;
-    D_8009F670.unk185 = arg3;
-    D_8009F670.unk186 = arg2;
+void func_8001FA88(u8 mode, u8 alpha, u8 target, s8 speed, u8 r, u8 g, u8 b) {
+    D_8009F670.unk158 = r;
+    D_8009F670.unk15C = g;
+    D_8009F670.unk160 = b;
+    D_8009F670.unk164 = alpha;
+    D_8009F670.unk184 = mode;
+    D_8009F670.unk185 = speed;
+    D_8009F670.unk186 = target;
 }
 
 void func_8001FB5C(void) {
@@ -364,11 +364,11 @@ void func_8001FB5C(void) {
 
 
 
-void func_8001FFBC(s16 arg0, s16 arg1, s16 arg2, u8 arg3) {
-    D_8009F670.unk170 = arg0;
-    D_8009F670.unk172 = arg1;
-    D_8009F670.unk174 = arg2;
-    D_8009F670.unk187 = arg3;
+void func_8001FFBC(s16 alpha, s16 target, s16 step, u8 wave) {
+    D_8009F670.unk170 = alpha;
+    D_8009F670.unk172 = target;
+    D_8009F670.unk174 = step;
+    D_8009F670.unk187 = wave;
 }
 
 void func_8001FFE8(void) {
@@ -411,8 +411,8 @@ void func_8001FFE8(void) {
 }
 
 
-void func_8002053C(s16 arg0) {
-    D_8009F7E6 = arg0;
+void func_8002053C(s16 alpha) {
+    D_8009F7E6 = alpha;
 }
 
 void func_8002054C(void) {
@@ -436,19 +436,19 @@ void func_80020678(void) {
 
 
 
-void func_8002076C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    D_8009F670.unk148 = (f32) arg0;
-    D_8009F670.unk14C = (f32) arg1;
-    D_8009F670.unk150 = (f32) arg2;
-    D_8009F670.unk154 = (f32) arg3;
+void func_8002076C(s32 scaleX, s32 scaleY, s32 transX, s32 transY) {
+    D_8009F670.unk148 = (f32) scaleX;
+    D_8009F670.unk14C = (f32) scaleY;
+    D_8009F670.unk150 = (f32) transX;
+    D_8009F670.unk154 = (f32) transY;
 }
 
-void func_800207A8(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
-    gDPSetPrimColor(D_8009F670.unk4->unk8++, 0, 0, arg0, arg1, arg2, arg3);
+void func_800207A8(u8 r, u8 g, u8 b, u8 a) {
+    gDPSetPrimColor(D_8009F670.unk4->unk8++, 0, 0, r, g, b, a);
 }
 
-void func_80020808(u8 arg0, u8 arg1) {
-    switch (arg0) {
+void func_80020808(u8 renderMode, u8 combiner) {
+    switch (renderMode) {
     case 0:
         break;
     case 1:
@@ -464,7 +464,7 @@ void func_80020808(u8 arg0, u8 arg1) {
         gDPSetRenderMode(D_8009F670.unk4->unk8++, 0x504A50, 0);
         break;
     }
-    switch (arg1) {
+    switch (combiner) {
     case 0:
         break;
     case 1:
@@ -498,8 +498,8 @@ void func_80020808(u8 arg0, u8 arg1) {
 }
 
 
-void func_80020AB4(s32 arg0) {
-    D_8009F7D8 = arg0;
+void func_80020AB4(s32 color) {
+    D_8009F7D8 = color;
 }
 
 void func_80020AC0(void) {
@@ -508,14 +508,14 @@ void func_80020AC0(void) {
 
 
 
-void func_80020B44(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
-    D_8009F670.unk180 = arg0;
-    D_8009F670.unk181 = arg1;
-    D_8009F670.unk182 = arg2;
-    D_8009F670.unk183 = arg3;
+void func_80020B44(u8 r, u8 g, u8 b, u8 a) {
+    D_8009F670.unk180 = r;
+    D_8009F670.unk181 = g;
+    D_8009F670.unk182 = b;
+    D_8009F670.unk183 = a;
 }
 
-void func_80020B70(f32 (*arg0)[4]) {
+void func_80020B70(f32 (*mtx)[4]) {
     f32 m[4][4];
 
     D_800754FC.unk0 = D_8009F670.unk8;
@@ -523,8 +523,8 @@ void func_80020B70(f32 (*arg0)[4]) {
     D_800754FC.unkC.y = 0.0f;
     D_800754FC.unkC.x = 0.0f;
     D_800754FC.unk18 = D_8009F670.unk20;
-    func_800565D0(arg0, &D_800754FC.unkC, &D_800754FC.unkC);
-    func_800567B0(m, &D_8009F670.unk4->unkE0A0[D_8009F670.unk4->unkE35D],
+    Math_MtxFTransformPoint(mtx, &D_800754FC.unkC, &D_800754FC.unkC);
+    Math_LookAtHiliteF(m, &D_8009F670.unk4->unkE0A0[D_8009F670.unk4->unkE35D],
                  &D_8009F670.unk4->unkE1A0[D_8009F670.unk4->unkE35D], &D_800754FC);
     func_800207A8(D_8009F670.unk180, D_8009F670.unk181, D_8009F670.unk182, D_8009F670.unk183);
     gSPLookAt(D_8009F670.unk4->unk8++, &D_8009F670.unk4->unkE0A0[D_8009F670.unk4->unkE35D]);
@@ -536,7 +536,7 @@ void func_80020B70(f32 (*arg0)[4]) {
     D_8009F670.unk4->unkE35D++;
 }
 
-void func_80020DFC(f32 (*arg0)[4]) {
+void func_80020DFC(f32 (*mtx)[4]) {
     Vec3 up;
     Vec3 v;
     Vec3 eye;
@@ -545,20 +545,20 @@ void func_80020DFC(f32 (*arg0)[4]) {
     eye = D_8009F670.unk8;
     v.z = v.y = v.x = 0.0f;
     up = D_8009F670.unk20;
-    func_800565D0(arg0, &v, &v);
-    func_80056B60(m, &D_8009F670.unk4->unkE0A0[D_8009F670.unk4->unkE35D], &eye);
+    Math_MtxFTransformPoint(mtx, &v, &v);
+    Math_LookAtReflectF(m, &D_8009F670.unk4->unkE0A0[D_8009F670.unk4->unkE35D], &eye);
     gSPLookAt(D_8009F670.unk4->unk8++, &D_8009F670.unk4->unkE0A0[D_8009F670.unk4->unkE35D]);
     gSPDisplayList(D_8009F670.unk4->unk8++, D_80075670);
     D_8009F670.unk4->unkE35D++;
 }
 
-void func_80020F6C(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s16 arg5) {
-    D_8009F670.unk17C = arg0;
-    D_8009F670.unk17D = arg1;
-    D_8009F670.unk17E = arg2;
-    D_8009F670.unk17F = arg3;
-    D_8009F670.unk16C = arg4;
-    D_8009F670.unk16E = arg5;
+void func_80020F6C(u8 r, u8 g, u8 b, u8 a, s16 fogNear, s16 fogFar) {
+    D_8009F670.unk17C = r;
+    D_8009F670.unk17D = g;
+    D_8009F670.unk17E = b;
+    D_8009F670.unk17F = a;
+    D_8009F670.unk16C = fogNear;
+    D_8009F670.unk16E = fogFar;
 }
 
 void func_80020FA8(void) {
@@ -601,11 +601,11 @@ void func_800211BC(void) {
     }
 }
 
-void func_80021338(u8 arg0) {
+void func_80021338(u8 clear) {
     gDPSetColorImage(D_8009F670.unk4->unk8++, G_IM_FMT_RGBA, G_IM_SIZ_16b, D_8009F670.unk178,
                      (u32)D_8009F670.unk4->unk0 + 0x80000000);
     gDPPipeSync(D_8009F670.unk4->unk8++);
-    if (arg0) {
+    if (clear) {
         gDPSetRenderMode(D_8009F670.unk4->unk8++, G_RM_NOOP, G_RM_NOOP2);
         gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_FILL);
         gDPPipeSync(D_8009F670.unk4->unk8++);
@@ -625,7 +625,7 @@ void func_800214C4(void) {
     v.y = 0.0f;
     v.z = 0.0f;
     if (0.0f != D_8009F670.unk2C) {
-        func_80054DD4(2);
+        Game_Rumble(2);
         v.x = func_800406E8(0, -100) / 1000.0f;
         v.y = func_800406E8(0, -100) / 1000.0f;
         v.x += 0.9f * (v.x < 0 ? -1 : 1);
@@ -637,62 +637,62 @@ void func_800214C4(void) {
     v.y += D_8009F670.unk34;
     v.z += D_8009F670.unk38;
     D_8009F848 = D_8009F684;
-    func_80055FE0(m);
+    Math_MtxFIdentity(m);
     func_8002249C(m, &D_8009F6AC, D_8009F7F9);
-    func_80055FE0(D_8009F6B8);
+    Math_MtxFIdentity(D_8009F6B8);
     func_80022560(D_8009F6B8, v.x, v.y, v.z);
-    func_80056030(m, D_8009F6B8, D_8009F6B8);
+    Math_MtxFMul(m, D_8009F6B8, D_8009F6B8);
     D_8009F670.unk20.x = 0.0f;
     D_8009F670.unk20.z = 0.0f;
     D_8009F670.unk20.y = 1.0f;
-    func_800565D0((struct S_571D0_0 *) m, (struct S_571D0_0 *) &D_8009F690, (struct S_571D0_0 *) &D_8009F690);
+    Math_MtxFTransformPoint((struct S_571D0_0 *) m, (struct S_571D0_0 *) &D_8009F690, (struct S_571D0_0 *) &D_8009F690);
     D_8009F678 = v;
     D_8009F670.unk14.y = 0.0f;
     D_8009F670.unk14.x = 0.0f;
     D_8009F670.unk14.z = -200.0f;
-    func_800565D0((struct S_571D0_0 *) D_8009F6B8, (struct S_571D0_0 *) &D_8009F684, (struct S_571D0_0 *) &D_8009F684);
+    Math_MtxFTransformPoint((struct S_571D0_0 *) D_8009F6B8, (struct S_571D0_0 *) &D_8009F684, (struct S_571D0_0 *) &D_8009F684);
     v.x = D_8009F670.unk14.x - D_8009F670.unk8.x;
     v.y = D_8009F670.unk14.y - D_8009F670.unk8.y;
     v.z = D_8009F670.unk14.z - D_8009F670.unk8.z;
-    func_80056B80(D_8009F778, 0.0f, &v);
+    Math_AlignF(D_8009F778, 0.0f, &v);
 }
 
 void func_80021740(void) {
     u16 perspNorm;
 
     func_800214C4();
-    func_80056DD0(&D_8009F670.unk4->unkE020, &perspNorm, D_800754E8);
+    Math_Perspective(&D_8009F670.unk4->unkE020, &perspNorm, D_800754E8);
     gSPPerspNormalize(D_8009F670.unk4->unk8++, perspNorm);
-    func_80056E00(D_8009F670.unk4->unkE060, &D_8009F670.unk8);
+    Math_LookAtF(D_8009F670.unk4->unkE060, &D_8009F670.unk8);
     gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkE020),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_80056E20(D_8009F670.unk88, &D_8009F670.unk4->unkE020);
-    func_80056030(D_8009F670.unk4->unkE060, D_8009F670.unk88, D_8009F670.unkC8);
+    Math_MtxToMtxF(D_8009F670.unk88, &D_8009F670.unk4->unkE020);
+    Math_MtxFMul(D_8009F670.unk4->unkE060, D_8009F670.unk88, D_8009F670.unkC8);
 }
 
 
 
-void func_80021848(f32 arg0, f32 arg1, f32 arg2) {
-    D_8009F670.unk30 = arg0;
-    D_8009F670.unk34 = arg1;
-    D_8009F670.unk38 = arg2;
+void func_80021848(f32 x, f32 y, f32 z) {
+    D_8009F670.unk30 = x;
+    D_8009F670.unk34 = y;
+    D_8009F670.unk38 = z;
 }
 
 
 
-void func_80021868(f32 arg0, f32 arg1, f32 arg2) {
-    D_8009F670.unk3C = arg0;
-    D_8009F670.unk40 = arg1;
-    D_8009F670.unk44 = arg2;
+void func_80021868(f32 x, f32 y, f32 z) {
+    D_8009F670.unk3C = x;
+    D_8009F670.unk40 = y;
+    D_8009F670.unk44 = z;
 }
 
-void func_80021888(u8 arg0, u8 arg1, u8 arg2) {
-    func_80022480((struct S_23060_0 *)&D_8009F670.unk189, arg0, arg1, arg2);
+void func_80021888(u8 axis0, u8 axis1, u8 axis2) {
+    func_80022480((struct S_23060_0 *)&D_8009F670.unk189, axis0, axis1, axis2);
 }
 
-void func_800218C4(u8 arg0) {
-    switch (arg0) {
+void func_800218C4(u8 ucode) {
+    switch (ucode) {
     case 0:
         gSPDisplayList(D_8009F670.unk4->unk8++, D_80075568);
         gSPDisplayList(D_8009F670.unk4->unk8++, D_80075590);
@@ -726,19 +726,19 @@ void func_80021AAC(void) {
     func_80020B44(0xFF, 0xFF, 0xFF, 0xFF);
 }
 
-s32 func_80021B08(u32 arg0) {
-    s16 idx;
-    s16 fb;
+s32 func_80021B08(u32 frameCount) {
+    s16 slot;
+    s16 fbIndex;
     s32 i;
-    struct S_1FCA0_2 *t;
+    struct S_1FCA0_2 *task;
 
-    idx = fb = func_80052674();
-    if (fb == -1) {
+    slot = fbIndex = Sched_AllocFramebuffer();
+    if (fbIndex == -1) {
         return 0;
     }
-    if (fb >= 3) {
+    if (fbIndex >= 3) {
         D_8009F670.unk188 = (D_8009F670.unk188 + 1) % 3;
-        idx = D_8009F670.unk188;
+        slot = D_8009F670.unk188;
     }
     if (D_800A9C84 & 2) {
         D_8009F670.unk178 = 640;
@@ -747,36 +747,36 @@ s32 func_80021B08(u32 arg0) {
         D_8009F670.unk178 = 320;
         D_8009F670.unk17A = 240;
     }
-    D_8009F670.unk4 = &D_8010E800[idx];
-    D_8009F670.unk4->unk0 = D_8007FFC0[fb];
+    D_8009F670.unk4 = &D_8010E800[slot];
+    D_8009F670.unk4->unk0 = gFramebuffers[fbIndex];
     D_8009F670.unk4->unk4 = NULL;
     D_8009F670.unk4->unk8 = D_8009F670.unk4->unk10;
-    D_8009F670.unk4->unkE358 = arg0;
+    D_8009F670.unk4->unkE358 = frameCount;
     D_8009F670.unk4->unkE35C = 0;
     D_8009F670.unk4->unkE35D = 0;
     D_8009F670.unk4->unkE35E = 0;
-    D_8009F670.unk4->unkE35F = idx;
+    D_8009F670.unk4->unkE35F = slot;
     for (i = 0; i < 3; i++) {
-        t = &D_8009F670.unk4->unkE220[i];
-        t->unk0 = NULL;
-        t->unk4 = NULL;
-        t->unk60 = 0;
-        t->unk64 = -1;
+        task = &D_8009F670.unk4->unkE220[i];
+        task->unk0 = NULL;
+        task->unk4 = NULL;
+        task->unk60 = 0;
+        task->unk64 = -1;
     }
     func_8002076C(D_8009F670.unk178 - 8, D_8009F670.unk17A - 4, D_8009F670.unk178, D_8009F670.unk17A);
     return 1;
 }
 
-void func_80021C90(s32 arg0) {
+void func_80021C90(s32 flags) {
     if (D_8009F670.unk4->unk4 != NULL) {
         gDPFullSync(D_8009F670.unk4->unk8++);
         gSPEndDisplayList(D_8009F670.unk4->unk8++);
         D_8009F670.unk4->unk4->unk4 = D_8009F670.unk4->unk8;
-        D_8009F670.unk4->unk4->unk60 = arg0;
+        D_8009F670.unk4->unk4->unk60 = flags;
     }
 }
 
-void func_80021D04(u8 arg0) {
+void func_80021D04(u8 ucode) {
     u8 i;
 
     func_80021C90(0);
@@ -786,19 +786,19 @@ void func_80021D04(u8 arg0) {
         }
     }
     if (i == 3) {
-        func_800555E8(3);
+        Game_FatalError(3);
     }
     D_8009F670.unk4->unk4 = &D_8009F670.unk4->unkE220[i];
     D_8009F670.unk4->unk4->unk0 = D_8009F670.unk4->unk8;
-    D_8009F670.unk4->unk4->unk64 = arg0;
-    func_800218C4(arg0);
+    D_8009F670.unk4->unk4->unk64 = ucode;
+    func_800218C4(ucode);
 }
 
 void func_80021DEC(void) {
     s16 i;
-    struct S_1FCA0_2 *t;
-    struct S_1FCA0_2 *p;
-    struct S_1FCA0_3 *uc;
+    struct S_1FCA0_2 *task;
+    struct S_1FCA0_2 *rec;
+    struct S_1FCA0_3 *ucode;
 
     if (D_800A9C88 == 0) {
         if (D_8009F7E0 != 0 && D_8009F670.unk0 != 0) {
@@ -808,7 +808,7 @@ void func_80021DEC(void) {
             func_8002054C();
         }
         func_8001FB5C();
-        func_8004F4A0();
+        Stage_DrawPause();
         if (D_800ABC10 != 0 && (D_80089A44 & 1)) {
             func_8001CA24();
             func_8001CBEC(20, 20, D_80076760, 0);
@@ -817,48 +817,48 @@ void func_80021DEC(void) {
     func_80021C90(0xC0);
     D_8009F670.unk0 = (s32) D_8009F670.unk4->unk0;
     if (D_8009F670.unk4->unk8 - D_8009F670.unk4->unk10 >= 0x1400) {
-        func_800555E8(0);
+        Game_FatalError(0);
     }
     if (D_8009F670.unk4->unkE35C >= 0x100) {
-        func_800555E8(1);
+        Game_FatalError(1);
     }
     if (D_8009F670.unk4->unkE35D >= 8) {
-        func_800555E8(2);
+        Game_FatalError(2);
     }
     for (i = 0; i < 3; i++) {
-        p = &D_8009F670.unk4->unkE220[i];
-        if (p->unk64 == -1) {
+        rec = &D_8009F670.unk4->unkE220[i];
+        if (rec->unk64 == -1) {
             break;
         }
-        t = p;
-        uc = &D_800754D8[t->unk64];
-        t->unkC = D_8009F670.unk4->unk0;
-        t->unk10 = 3;
-        t->unk14 = &D_800ABBE4;
-        t->unk58 = t->unk60 | 4;
-        t->unk18.t.type = M_GFXTASK;
-        t->unk18.t.flags = 0;
-        t->unk18.t.data_size = (t->unk4 - t->unk0) * sizeof(Gfx);
-        t->unk18.t.ucode_boot = (u64 *) D_8006B700;
-        t->unk18.t.ucode_boot_size = D_8006B7D0 - D_8006B700;
-        t->unk18.t.data_ptr = (u64 *) t->unk0;
-        t->unk18.t.ucode = uc->unk0;
-        t->unk18.t.ucode_data = uc->unk4;
-        t->unk18.t.ucode_data_size = SP_UCODE_DATA_SIZE;
-        t->unk18.t.dram_stack = NULL;
-        t->unk18.t.dram_stack_size = 0;
-        t->unk18.t.output_buff = D_80101C00;
-        t->unk18.t.output_buff_size = (u64 *) ((u32) D_80101C00 + 0xC000);
-        t->unk18.t.yield_data_ptr = D_8010DC00;
-        t->unk18.t.yield_data_size = 0xC00;
-        osSendMesg(&D_800A9C38, &t->unk8, 1);
+        task = rec;
+        ucode = &D_800754D8[task->unk64];
+        task->unkC = D_8009F670.unk4->unk0;
+        task->unk10 = 3;
+        task->unk14 = &D_800ABBE4;
+        task->unk58 = task->unk60 | 4;
+        task->unk18.t.type = M_GFXTASK;
+        task->unk18.t.flags = 0;
+        task->unk18.t.data_size = (task->unk4 - task->unk0) * sizeof(Gfx);
+        task->unk18.t.ucode_boot = (u64 *) D_8006B700;
+        task->unk18.t.ucode_boot_size = D_8006B7D0 - D_8006B700;
+        task->unk18.t.data_ptr = (u64 *) task->unk0;
+        task->unk18.t.ucode = ucode->unk0;
+        task->unk18.t.ucode_data = ucode->unk4;
+        task->unk18.t.ucode_data_size = SP_UCODE_DATA_SIZE;
+        task->unk18.t.dram_stack = NULL;
+        task->unk18.t.dram_stack_size = 0;
+        task->unk18.t.output_buff = D_80101C00;
+        task->unk18.t.output_buff_size = (u64 *) ((u32) D_80101C00 + 0xC000);
+        task->unk18.t.yield_data_ptr = D_8010DC00;
+        task->unk18.t.yield_data_size = 0xC00;
+        osSendMesg(&D_800A9C38, &task->unk8, 1);
     }
 }
 
 void func_800220A0(void) {
-    D_800ABC28.unk2 = 0;
+    gScreenScratch.unk2 = 0;
     func_8001F9C0(1, 0x10, 0, 0, 0);
-    D_8009F670.unk190 = func_80053904(D_78DD70, D_7910F0);
+    D_8009F670.unk190 = File_LoadCompressed(D_78DD70, D_7910F0);
     D_8009F670.unk198.b.imageW = 320 << 2;
     D_8009F670.unk198.b.imageH = 240 << 2;
     D_8009F670.unk198.b.frameW = D_8009F670.unk178 << 2;
@@ -886,7 +886,7 @@ void func_800220A0(void) {
 
 
 void func_800221A4(void) {
-    func_800536D8(D_8009F800);
+    File_Release(D_8009F800);
 }
 
 void func_800221C8(void) {
@@ -907,18 +907,18 @@ void func_800221C8(void) {
 }
 
 s32 func_80022364(void) {
-    switch (D_800ABC28.unk2) {
+    switch (gScreenScratch.unk2) {
     case 0:
         if (!(D_8009F670.unk184 & 0xB)) {
-            D_800ABC28.unk2++;
-            D_800ABC28.unk0 = 0xB4;
-            func_80000D70(0x2E9);
+            gScreenScratch.unk2++;
+            gScreenScratch.unk0 = 0xB4;
+            Sound_Play(0x2E9);
         }
         break;
     case 1:
-        D_800ABC28.unk0 -= 2;
-        if (D_800ABC28.unk0 < 0) {
-            D_800ABC28.unk2++;
+        gScreenScratch.unk0 -= 2;
+        if (gScreenScratch.unk0 < 0) {
+            gScreenScratch.unk2++;
             func_8001F9C0(2, 0x10, 0, 0, 0);
         }
         break;
@@ -926,7 +926,7 @@ s32 func_80022364(void) {
         if (!(D_8009F670.unk184 & 0xB)) {
             D_8009F670.unk184 = 0;
             func_800221A4();
-            func_80054E20();
+            Game_ClearFrame();
             return 0x1F;
         }
         break;

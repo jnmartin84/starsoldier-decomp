@@ -1,8 +1,8 @@
 #include "common.h"
 
 
-void func_800561D0(Vec3 *v) {
-    f32 len = func_80056250(v->x * v->x + v->y * v->y + v->z * v->z);
+void Math_Vec3Normalize(Vec3 *v) {
+    f32 len = Math_Sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
 
     v->x = (1.0f / len) * v->x;
     v->y = (1.0f / len) * v->y;

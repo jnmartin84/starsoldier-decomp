@@ -1,22 +1,22 @@
 #include "common.h"
 
-void func_80056B60(f32 mf[4][4], LookAt *l, Vec3 *p) {
+void Math_LookAtReflectF(f32 mf[4][4], LookAt *l, Vec3 *p) {
     Vec3 axes[3];
 
-    func_80056EF0(mf, l, p, axes);
+    Math_LookAtReflectAxesF(mf, l, p, axes);
 }
 
-void func_80056B80(f32 mf[4][4], f32 a, Vec3 *v) {
+void Math_AlignF(f32 mf[4][4], f32 a, Vec3 *v) {
     f32 s, c, h, hinv, m, x, y, z;
 
-    m = func_80056250(v->x * v->x + v->y * v->y + v->z * v->z);
+    m = Math_Sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
     if (m != 0.0f) {
         m = 1.0f / m;
         x = v->x * m;
         y = v->y * m;
         z = v->z * m;
-        h = func_80056250(x * x + z * z);
-        func_80057170(a, &s, &c);
+        h = Math_Sqrtf(x * x + z * z);
+        Math_SinCosDeg(a, &s, &c);
         if (h != 0.0f) {
             hinv = 1.0f / h;
             mf[0][0] = (-z * c - s * y * x) * hinv;

@@ -32,7 +32,7 @@ struct S_D_800ABC00 {
     /* 0x004 */ s32 unk4;
     /* 0x008 */ s32 unk8;                           /* inferred */
     /* 0x00C */ s32 unkC;                           /* inferred */
-    /* 0x010 */ u16 unk10;                          /* the game state (func_80054E5C) */
+    /* 0x010 */ u16 unk10;                          /* the game state (Game_UpdateMode) */
     /* 0x012 */ u16 unk12;                          /* the state at the start of the frame */
     /* 0x014 */ u16 unk14;                          /* the state to enter after the fade */
     /* 0x016 */ s8 unk16;                           /* the fade countdown */
@@ -55,15 +55,15 @@ int sprintf(char *, const char *, ...);
 u32 strlen(const char *);
 extern OSMesgQueue D_800ABBE4;
 extern u8 D_80089A4B;
-/* (D_800A9A20: two flags that hold the main loop) */
+/* (gScheduler: two flags that hold the main loop) */
 struct S_D_800A9A20 {
     /* 0x000 */ char pad0[0x267];
     /* 0x267 */ u8 unk267;
     /* 0x268 */ u8 unk268;
 };
-extern struct S_D_800A9A20 D_800A9A20;
-void func_80054E5C(void);
-struct S_547E0_5630 D_80080250[28] = {
+extern struct S_D_800A9A20 gScheduler;
+void Game_UpdateMode(void);
+struct S_547E0_5630 sCrashCauseFlags[28] = {
     { 0x80000000, 0x80000000, "BD" },
     { 0x00008000, 0x00008000, "IP8" },
     { 0x00004000, 0x00004000, "IP7" },
@@ -93,7 +93,7 @@ struct S_547E0_5630 D_80080250[28] = {
     { 0x0000007C, 0x0000007C, "Virtual coherency exception on data reference" },
     { 0x00000000, 0x00000000, "" },
 };
-struct S_547E0_5630 D_800803A0[31] = {
+struct S_547E0_5630 sCrashSrFlags[31] = {
     { 0x80000000, 0x80000000, "U3" },
     { 0x40000000, 0x40000000, "U2" },
     { 0x20000000, 0x20000000, "U1" },
@@ -126,7 +126,7 @@ struct S_547E0_5630 D_800803A0[31] = {
     { 0x00000001, 0x00000001, "IE" },
     { 0x00000000, 0x00000000, "" },
 };
-struct S_547E0_5630 D_80080514[23] = {
+struct S_547E0_5630 sCrashFpcsrFlags[23] = {
     { 0x01000000, 0x01000000, "FS" },
     { 0x00800000, 0x00800000, "C" },
     { 0x00020000, 0x00020000, "Unimplemented operation" },
@@ -152,15 +152,15 @@ struct S_547E0_5630 D_80080514[23] = {
     { 0x00000000, 0x00000000, "" },
 };
 extern s8 D_800A365C;
-extern struct S_D_800A94B0 D_800A94B0;
-extern struct S_D_800AB920 D_800AB920;
+extern struct S_D_800A94B0 gStage;
+extern struct S_D_800AB920 gMenuState;
 extern u16 D_80089A44;
-void func_80055368(void *arg0);
-extern s32 D_800B47B0;
-void func_80054D20(void);
-void func_80054DD4(s8 arg0);
-void func_80054E20(void);
-void func_80055594(void);
+void Game_ThreadMain(void *arg);
+extern s32 gSchedThreadStack;
+void Game_InitDefaults(void);
+void Game_Rumble(s8 duration);
+void Game_ClearFrame(void);
+void Game_StartThread(void);
 
 /* The scheduler client of src/530E0.c (its message queue at 0x104 is D_800ABBE4). */
 struct S_530E0_0 {
@@ -172,34 +172,34 @@ struct S_530E0_0 {
     /* 0x11D */ u8 unk11D;
     /* 0x11E */ u8 unk11E;
 };
-OSThread D_800AB930;
-struct S_530E0_0 D_800ABAE0;
-struct S_D_800ABC00 D_800ABC00;
-u8 *D_800ABC20;
-/* The per-screen scratch D_800ABC28 (other units name its first 0x14 bytes; the block runs to
+OSThread sGameThread;
+struct S_530E0_0 gGameSchedClient;
+struct S_D_800ABC00 gGame;
+u8 *sNmiBuffer;
+/* The per-screen scratch gScreenScratch (other units name its first 0x14 bytes; the block runs to
  * src/56810.c's first object). */
-u8 D_800ABC28[0x28];
+u8 gScreenScratch[0x28];
 
-void func_80054D20(void) {
-    D_800ABC00.unk18 = 0;
-    D_800ABC00.unk19 = 0;
-    D_800ABC00.unk4 = 0;
-    D_800ABC00.unk8 = 0;
-    D_800ABC00.unkC = 0;
-    D_800ABC00.unk1C = 0;
-    D_800AB920.unk0 = 5;
-    D_800AB920.unk4 = -1;
-    D_800AB920.unk9 = 2;
-    D_800AB920.unkA = 0;
-    D_800AB920.unkB = 1;
-    D_800A94B0.unk6A = 0;
-    D_800A94B0.unk6D = 0;
+void Game_InitDefaults(void) {
+    gGame.unk18 = 0;
+    gGame.unk19 = 0;
+    gGame.unk4 = 0;
+    gGame.unk8 = 0;
+    gGame.unkC = 0;
+    gGame.unk1C = 0;
+    gMenuState.unk0 = 5;
+    gMenuState.unk4 = -1;
+    gMenuState.unk9 = 2;
+    gMenuState.unkA = 0;
+    gMenuState.unkB = 1;
+    gStage.unk6A = 0;
+    gStage.unk6D = 0;
     D_800A365C = 0;
 }
 
-s32 func_80054D88(u8 arg0) {
-    if (D_800ABC00.unk18 < arg0) {
-        D_800ABC00.unk18 = arg0;
+s32 Game_RecordClear(u8 level) {
+    if (gGame.unk18 < level) {
+        gGame.unk18 = level;
         func_8000E298(1);
         return 1;
     }
@@ -208,176 +208,176 @@ s32 func_80054D88(u8 arg0) {
 
 
 
-void func_80054DD4(s8 arg0) {
-    if ((D_800A94B0.unk50 != 0) && !(D_800A94B0.unk4C & 0x800)) {
-        func_8000F600(arg0);
+void Game_Rumble(s8 duration) {
+    if ((gStage.unk50 != 0) && !(gStage.unk4C & 0x800)) {
+        func_8000F600(duration);
     }
 }
 
 
-void func_80054E20(void) {
+void Game_ClearFrame(void) {
     func_80020AB4(0x10001);
     func_80021D04(0);
     func_800211BC();
     func_80021338(1);
 }
 
-void func_80054E5C(void) {
-    D_800ABC00.unk12 = D_800ABC00.unk10;
-    switch (D_800ABC00.unk10) {
+void Game_UpdateMode(void) {
+    gGame.unk12 = gGame.unk10;
+    switch (gGame.unk10) {
         case 0:
-            func_80054E20();
+            Game_ClearFrame();
             if (!(D_80089A44 & 3)) {
-                D_800ABC00.unk10 = 1;
+                gGame.unk10 = 1;
             }
             break;
         case 1:
-            func_80054E20();
+            Game_ClearFrame();
             func_8000D380();
-            D_800ABC00.unk10 = 2;
+            gGame.unk10 = 2;
             break;
         case 2:
-            D_800ABC00.unk10 = func_8000D87C();
+            gGame.unk10 = func_8000D87C();
             break;
         case 3:
-            func_80054E20();
+            Game_ClearFrame();
             func_8000A794();
-            D_800ABC00.unk10 = 4;
+            gGame.unk10 = 4;
             break;
         case 4:
-            D_800ABC00.unk10 = func_8000A9A4();
+            gGame.unk10 = func_8000A9A4();
             break;
         case 5:
-            func_80053BE0();
-            D_800ABC00.unk10 = 6;
+            Title_Init();
+            gGame.unk10 = 6;
             break;
         case 6:
-            D_800ABC00.unk10 = func_800540C4();
+            gGame.unk10 = Title_Update();
             break;
         case 7:
-            func_80054E20();
-            func_80054360();
-            D_800ABC00.unk10 = 8;
+            Game_ClearFrame();
+            NoController_Init();
+            gGame.unk10 = 8;
             break;
         case 8:
-            D_800ABC00.unk10 = func_800544D4();
+            gGame.unk10 = NoController_Update();
             break;
         case 9:
-            func_80054E20();
-            func_800440F4();
-            D_800ABC00.unk10 = 10;
+            Game_ClearFrame();
+            Options_Init();
+            gGame.unk10 = 10;
             break;
         case 10:
-            D_800ABC00.unk10 = func_80044B40();
+            gGame.unk10 = Options_Update();
             break;
         case 11:
-            func_8004F04C();
-            D_800ABC00.unk10 = 12;
+            Credits_Init();
+            gGame.unk10 = 12;
             break;
         case 12:
-            D_800ABC00.unk10 = func_8004F2A4();
+            gGame.unk10 = Credits_Update();
             break;
         case 13:
-            func_80054E20();
+            Game_ClearFrame();
             func_8000F0C4();
-            D_800ABC00.unk10 = 14;
+            gGame.unk10 = 14;
             break;
         case 14:
-            D_800ABC00.unk10 = func_8000F248();
+            gGame.unk10 = func_8000F248();
             break;
         case 15:
-            func_80054E20();
+            Game_ClearFrame();
             func_800220A0();
-            D_800ABC00.unk10 = 16;
+            gGame.unk10 = 16;
             break;
         case 16:
-            D_800ABC00.unk10 = func_80022364();
+            gGame.unk10 = func_80022364();
             break;
         case 17:
         case 18:
         case 19:
-            func_80054E20();
+            Game_ClearFrame();
             func_80027FC4();
-            D_800ABC00.unk10 = 20;
+            gGame.unk10 = 20;
             break;
         case 20:
-            D_800ABC00.unk10 = func_80028318();
+            gGame.unk10 = func_80028318();
             break;
         case 21:
-            func_80054E20();
-            func_80054790();
-            D_800ABC00.unk10 = 22;
+            Game_ClearFrame();
+            MissionSelect_Init();
+            gGame.unk10 = 22;
             break;
         case 22:
-            D_800ABC00.unk10 = func_80054BA8();
+            gGame.unk10 = MissionSelect_Update();
             break;
         case 23:
-            func_80054E20();
+            Game_ClearFrame();
             func_80028AFC();
-            D_800ABC00.unk10 = 24;
+            gGame.unk10 = 24;
             break;
         case 24:
-            D_800ABC00.unk10 = func_80029024();
+            gGame.unk10 = func_80029024();
             break;
         case 25:
-            func_80054E20();
+            Game_ClearFrame();
             func_8003F360();
-            D_800ABC00.unk10 = 26;
+            gGame.unk10 = 26;
             break;
         case 26:
-            D_800ABC00.unk10 = func_80040120();
+            gGame.unk10 = func_80040120();
             break;
         case 27:
-            func_80054E20();
-            func_8005186C();
-            D_800ABC00.unk10 = 28;
+            Game_ClearFrame();
+            Stage_Init();
+            gGame.unk10 = 28;
             break;
         case 28:
-            D_800ABC00.unk10 = func_80051DB4();
+            gGame.unk10 = Stage_Update();
             break;
         case 29:
-            func_80054E20();
+            Game_ClearFrame();
             func_8000E2B0();
-            D_800ABC00.unk10 = 30;
+            gGame.unk10 = 30;
             break;
         case 30:
-            D_800ABC00.unk10 = func_8000E700();
+            gGame.unk10 = func_8000E700();
             break;
         case 31:
-            func_80054E20();
+            Game_ClearFrame();
             func_80025248();
-            D_800ABC00.unk10 = 32;
+            gGame.unk10 = 32;
             break;
         case 32:
-            D_800ABC00.unk10 = func_80025D04();
+            gGame.unk10 = func_80025D04();
             break;
         case 33:
-            func_80054E20();
+            Game_ClearFrame();
             func_80040780();
-            D_800ABC00.unk10 = 34;
+            gGame.unk10 = 34;
             break;
         case 34:
-            D_800ABC00.unk10 = func_800408F8();
+            gGame.unk10 = func_800408F8();
             break;
         case 35:
-            func_80054E20();
+            Game_ClearFrame();
             func_800409F8();
-            D_800ABC00.unk10 = 36;
+            gGame.unk10 = 36;
             break;
         case 36:
-            D_800ABC00.unk10 = func_80040BAC();
+            gGame.unk10 = func_80040BAC();
             break;
         case 37:
-            func_80054E20();
-            D_800ABC00.unk16--;
-            if (D_800ABC00.unk16 < 0 && !(D_80089A44 & 1)) {
+            Game_ClearFrame();
+            gGame.unk16--;
+            if (gGame.unk16 < 0 && !(D_80089A44 & 1)) {
                 osSetTime(0);
-                D_800ABC00.unk12 = D_800ABC00.unk10 = D_800ABC00.unk14;
+                gGame.unk12 = gGame.unk10 = gGame.unk14;
             }
             break;
     }
-    if (D_800ABC00.unk12 != D_800ABC00.unk10) {
-        switch (D_800ABC00.unk10) {
+    if (gGame.unk12 != gGame.unk10) {
+        switch (gGame.unk10) {
             case 1:
             case 3:
             case 5:
@@ -394,65 +394,65 @@ void func_80054E5C(void) {
             case 27:
             case 29:
             case 31:
-                D_800ABC00.unk14 = D_800ABC00.unk10;
-                D_800ABC00.unk16 = 4;
-                D_800ABC00.unk10 = 37;
-                func_80001D14();
+                gGame.unk14 = gGame.unk10;
+                gGame.unk16 = 4;
+                gGame.unk10 = 37;
+                Sound_StopAll();
                 break;
         }
     }
 }
 
-void func_80055368(void *arg0) {
+void Game_ThreadMain(void *arg) {
     s16 i;
     OSMesg msg;
 
-    func_80053BA8();
-    func_800533D0();
-    func_80054D20();
+    Sys_DisableFpuExceptions();
+    Scores_SetDefaults();
+    Game_InitDefaults();
     func_8000E298(2);
-    D_800ABC00.unk0 = 0;
-    D_800ABC00.unk17 = 0;
-    D_800ABC00.unk1D = 1;
+    gGame.unk0 = 0;
+    gGame.unk17 = 0;
+    gGame.unk1D = 1;
     func_8003EC80();
-    func_80053568();
-    func_80053A8C();
+    File_ClearCache();
+    Mem_ClearDeferredFrees();
     func_80040480(0, 0x1105);
     if (osResetType != 0) {
-        D_800ABC20 = (u8 *)osAppNMIBuffer;
-        (*D_800ABC20)++;
-        for (i = 0; i < *D_800ABC20; i++) {
+        sNmiBuffer = (u8 *)osAppNMIBuffer;
+        (*sNmiBuffer)++;
+        for (i = 0; i < *sNmiBuffer; i++) {
             func_800406E8(0, 1);
         }
     }
-    D_800ABC00.unk10 = 0;
-    func_800531A4(&D_800ABAE0, 1, 0);
+    gGame.unk10 = 0;
+    Sched_AddClient(&gGameSchedClient, 1, 0);
     while (1) {
         osRecvMesg(&D_800ABBE4, &msg, OS_MESG_BLOCK);
-        if (D_800A9A20.unk267) {
-            func_800524E0(1.0f);
+        if (gScheduler.unk267) {
+            Sched_SetYScale(1.0f);
             continue;
         }
-        if (D_800A9A20.unk268) {
+        if (gScheduler.unk268) {
             continue;
         }
         func_800406E8(0, 1);
         switch ((s32)msg) {
             case 0:
-                func_80000CBC();
-                func_800011A0();
-                func_80001548();
-                func_80001790();
-                func_80001B34();
-                if (func_80021B08(D_800ABC00.unk0) != 0) {
+                Sound_UpdateCooldowns();
+                Sound_UpdateTracked();
+                Sound_UpdateFading();
+                Sound_UpdatePanning();
+                Sound_UpdateDucking();
+                if (func_80021B08(gGame.unk0) != 0) {
                     if (D_80089A4B) {
                         func_8000DFF0();
                     }
                     func_8001F0F8(0, 0xF801F801);
-                    func_80054E5C();
+                    Game_UpdateMode();
                     func_8001F0F8(0, 0x10001);
-                    D_800ABC00.unk0++;
-                    func_80053AC4();
+                    gGame.unk0++;
+                    Mem_UpdateDeferredFrees();
                     func_80021DEC();
                 }
                 break;
@@ -463,56 +463,56 @@ void func_80055368(void *arg0) {
 }
 
 
-void func_80055594(void) {
-    osCreateThread(&D_800AB930, 2, func_80055368, NULL, &D_800B47B0, 0xA);
-    osStartThread(&D_800AB930);
+void Game_StartThread(void) {
+    osCreateThread(&sGameThread, 2, Game_ThreadMain, NULL, &gSchedThreadStack, 0xA);
+    osStartThread(&sGameThread);
 }
 
-void func_800555E8(s32 arg0) {
+void Game_FatalError(s32 code) {
     while (1) {
         osViBlack(0);
     }
 }
 
-void func_80055630(u32 arg0, char *arg1, struct S_547E0_5630 *arg2, s16 arg3) {
+void Crash_PrintFlags(u32 value, char *label, struct S_547E0_5630 *descs, s16 y) {
     s32 first = 1;
     s16 x;
 
-    sprintf(D_8009E430, "%s x%08x", arg1, arg0);
-    func_8001C72C(0x10, arg3, D_8009E430);
+    sprintf(D_8009E430, "%s x%08x", label, value);
+    func_8001C72C(0x10, y, D_8009E430);
     x = 0x10;
-    arg3 += 8;
-    while (arg2->unk0 != 0) {
-        if ((arg2->unk0 & arg0) == arg2->unk4) {
-            sprintf(D_8009E430, "%c%s", first ? ' ' : ',', arg2->unk8);
-            func_8001C72C(x, arg3, D_8009E430);
+    y += 8;
+    while (descs->unk0 != 0) {
+        if ((descs->unk0 & value) == descs->unk4) {
+            sprintf(D_8009E430, "%c%s", first ? ' ' : ',', descs->unk8);
+            func_8001C72C(x, y, D_8009E430);
             x += strlen(D_8009E430) * 7;
             if (first) {
                 first = 0;
             }
         }
-        arg2++;
+        descs++;
     }
 }
 
-void func_80055780(OSThread *arg0) {
-    __OSThreadContext *ctx = &arg0->context;
+void Crash_Draw(OSThread *thread) {
+    __OSThreadContext *ctx = &thread->context;
 
-    if (func_80021B08(D_800ABC00.unk0)) {
+    if (func_80021B08(gGame.unk0)) {
         func_80020AB4(0x10001);
         func_80021D04(0);
         func_800211BC();
         func_80021338(1);
         func_8001C564();
-        sprintf(D_8009E430, "thread   %d", arg0->id);
+        sprintf(D_8009E430, "thread   %d", thread->id);
         func_8001C72C(0x10, 0x10, D_8009E430);
         sprintf(D_8009E430, "epc      x%08x", ctx->pc);
         func_8001C72C(0x10, 0x18, D_8009E430);
         sprintf(D_8009E430, "badvaddr x%08x", ctx->badvaddr);
         func_8001C72C(0xA0, 0x18, D_8009E430);
-        func_80055630(ctx->cause, "cause   ", D_80080250, 0x20);
-        func_80055630(ctx->sr, "sr      ", D_800803A0, 0x30);
-        func_80055630(ctx->fpcsr, "fpcsr   ", D_80080514, 0x40);
+        Crash_PrintFlags(ctx->cause, "cause   ", sCrashCauseFlags, 0x20);
+        Crash_PrintFlags(ctx->sr, "sr      ", sCrashSrFlags, 0x30);
+        Crash_PrintFlags(ctx->fpcsr, "fpcsr   ", sCrashFpcsrFlags, 0x40);
         sprintf(D_8009E430, "v0 x%016llx v1 x%016llx", ctx->v0, ctx->v1);
         func_8001C72C(0x10, 0x58, D_8009E430);
         sprintf(D_8009E430, "at x%016llx a0 x%016llx", ctx->at, ctx->a0);
@@ -543,7 +543,7 @@ void func_80055780(OSThread *arg0) {
         func_8001C72C(0x10, 0xC0, D_8009E430);
         sprintf(D_8009E430, "ra x%016llx", ctx->ra);
         func_8001C72C(0x10, 0xC8, D_8009E430);
-        D_800ABC00.unk0++;
+        gGame.unk0++;
         func_80021DEC();
     }
 }

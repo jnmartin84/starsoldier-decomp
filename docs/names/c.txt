@@ -1,0 +1,644 @@
+# Names, worker c (phase A). One OLD NEW pair per line, then the evidence.
+# Status: all 21 files done (src/1050.c, 10110.c, 10B20.c, 18EC0.c, 1C530.c, 1CB70.c, 1D060.c,
+# 1FCA0.c, 205C0.c, 23060.c, 25990.c, 26A20.c, 28A20.c, 29030.c, A640.c, B230.c, B6B0.c, D750.c,
+# DF80.c, E6C0.c, F440.c): every function named, locals and parameters renamed, tools/trycc.sh
+# OK for every function. Left as placeholders (no code names them): D_80087FD0, D_800702A4,
+# D_80089134.
+# Game modes cited below are the cases of the mode switch func_80054E5C (src/55920.c): each
+# screen is an init function for an odd mode and an update function for the next even mode;
+# the update returns the next mode.
+
+# ---- src/A640.c: the audio manager (the N64 SDK's audiomgr.c shape) ----
+func_80009A40 AudioMgr_Init  # MEASURED: alInit, allocates the DMA buffers, two Acmd lists and three frame records from the heap, creates the reply and DMA queues, sets the frame size from osAiSetFrequency; called by the sound start-up in src/2A70.c
+func_80009DE4 AudioMgr_StartThread  # MEASURED: registers the scheduler client (func_800531A4), takes the scheduler command queue (func_800532BC), creates and starts the thread func_80009F4C
+func_80009E70 AudioMgr_Stop  # MEASURED: alClose, osDestroyThread of the audio thread
+func_80009EA0 AudioMgr_WaitFrames  # MEASURED: zeroes the frame counter the audio thread increments and spins until it reaches the argument
+func_80009ECC AudioMgr_GetStats  # MEASURED: returns the address of the statistics block (flags, maxima) that src/2A70.c reads word by word
+func_80009ED8 AudioMgr_Alloc  # MEASURED: alHeapDBAlloc from the audio heap, sets the overflow bit and returns NULL when the heap is short
+func_80009F4C AudioMgr_ThreadEntry  # MEASURED: osCreateThread entry; loops on the scheduler message queue, builds a frame on message 0, quits on 10 or on the reset flag
+func_8000A0BC AudioMgr_HandleFrame  # MEASURED: osAiSetNextBuffer, alAudioFrame, fills an M_AUDTASK OSTask with rspboot/aspMain and sends it to the scheduler (the SDK's __amHandleFrameMsg)
+func_8000A2CC AudioMgr_DmaCallback  # MEASURED: the ALDMAproc: looks the ROM address up in the used DMA buffer list, else takes a free buffer and starts a PI DMA (the SDK's __amDMA)
+func_8000A468 AudioMgr_DmaNew  # MEASURED: stored as ALSynConfig.dmaproc; returns func_8000A2CC and the DMA state (the SDK's __amDmaNew)
+func_8000A480 AudioMgr_ClearDma  # MEASURED: drains the DMA message queue, returns buffers unused for a frame to the free list, counts the frame (the SDK's __clearAudioDMA)
+D_80088DB0 sAudioStats  # MEASURED: error bits (1 heap short, 2 DMA message missing, 8 command list too long, 0x10 no free DMA buffer) and the DMA/buffer/command-length maxima; returned by func_80009ECC
+D_80088DC0 sAudioSchedCmdQueue  # MEASURED: func_800532BC(config) result (scheduler + 0x218); func_8000A0BC sends the audio task to it
+D_80088DC8 sAudioSchedClient  # MEASURED: the scheduler client func_800531A4 registers (its message queue at 0x104 is the alias D_80088ECC the thread reads)
+D_80088EE8 sAudioBuffers  # MEASURED: the two Acmd lists and the three frame records allocated by func_80009A40
+D_80088F00 sAudioThread  # MEASURED: OSThread created by func_80009DE4
+D_800890B0 sAudioReplyQueue  # MEASURED: the task's reply queue (task->msgQ); func_80009F4C receives the finished frame from it
+D_800890C8 sAudioReplyMsgs  # MEASURED: the 8 messages of D_800890B0
+D_800890E8 sAudioGlobals  # MEASURED: the ALGlobals given to alInit and alClose
+D_80089138 sAudioHeap  # MEASURED: ALSynConfig.heap; func_80009ED8 allocates from it
+D_80089140 sAudioDmaState  # MEASURED: the used and free DMA buffer lists (the SDK's dmaState)
+D_80089148 sAudioFrameCount  # MEASURED: stored in each DMA buffer as its last use, incremented by func_8000A480; selects the frame record (% 3)
+D_8008914C sAudioDmaCount  # MEASURED: the DMA requests of this frame (index into D_80089170), zeroed by func_8000A480
+D_80089150 sAudioDmaBufferCount  # MEASURED: config field 0, the number of DMA buffers
+D_80089154 sAudioDmaBufferSize  # MEASURED: config field 4, the size of each DMA buffer
+D_80089158 sAudioCmdListIndex  # MEASURED: toggled (^= 1) after each audio task; picks the Acmd list
+D_8008915C sAudioMinFrameSamples  # MEASURED: frame size - 0x10, the lower clamp of each frame's sample count
+D_80089160 sAudioMaxFrameSamples  # MEASURED: frame size + 0x100, the size of each output buffer (times 4 bytes)
+D_80089164 sAudioFrameSamples  # MEASURED: samples per frame (config rate / 60 rounded up to 16)
+D_80089168 sAudioMaxCmdListLen  # MEASURED: config field 0xC, the Acmd list length checked against alAudioFrame's
+D_8008916C sAudioFramesDone  # MEASURED: incremented per frame message by func_80009F4C; func_80009EA0 waits on it
+D_80089170 sAudioDmaIoMesgs  # MEASURED: the OSIoMesg array passed to the PI DMA (func_800534D4) per request
+D_80089620 sAudioDmaQueue  # MEASURED: the PI DMA completion queue drained by func_8000A480
+D_80089638 sAudioDmaMsgs  # MEASURED: the 50 messages of D_80089620
+
+# ---- src/B230.c: the opening (mode 3/4: stage 0 played with staff names, after the logos) ----
+func_8000A630 Opening_DrawCredit  # MEASURED: draws the two lines of a credit entry right-aligned (screen width - text width - 20) at y 0xBC and 0xCC, faded by the credits alpha
+func_8000A794 Opening_Init  # MEASURED: mode 3 init (func_80054E5C); points the credits at the list of "PRODUCER"/"T.TAKAHASHI" pairs, sets stage 0 with the demo flag clear, starts the stage play (func_8005186C); INFERRED: the opening sequence the logos lead to
+func_8000A828 Opening_Destroy  # MEASURED: calls the stage play cleanup func_80051AE0; called when the opening ends
+func_8000A848 Opening_UpdateCredits  # MEASURED: per entry: wait for its time, fade in by 8 to 255, hold 180, fade out, next entry; -1 time ends the list
+func_8000A9A4 Opening_Update  # MEASURED: mode 4 update: advances the clock by 2, A/START (0x9000) or the stage end flag fades out and returns mode 5 (the title), else runs the stage play (func_80051DB4) and the credits and returns 4
+D_8006F4A0 sOpeningCredits  # MEASURED: 11 entries (time, two strings: "PRODUCER       ", " T.TAKAHASHI   ", ...), time -1 ends
+
+# ---- src/DF80.c: the boot logos (mode 1/2) ----
+func_8000D380 Logos_Init  # MEASURED: mode 1 init; loads the image block ROM 0x70D570-0x714610 (func_80053904), starts at image 0 on the first entry (D_800ABC00.unk1D) else image 2, sets up the S2DEX background; INFERRED: the boot logo pictures (mode 1 is the first mode after boot, the images fade in and out in sequence and lead to the opening)
+func_8000D4DC Logos_Free  # MEASURED: frees the image block (func_800536D8(D_8009F800))
+func_8000D500 Logos_Draw  # MEASURED: draws one of three 320x240 CI8 images (picked by the screen's image index) in 4-row texture rectangles
+func_8000D87C Logos_Update  # MEASURED: mode 2 update; fades each image in/holds/out; on image 2 counts START presses (10 to 14 unlock func_80054D88(1) with sound 0xDB); then mode 7 when no controller was present at boot (D_80089A4A), else mode 3 (the opening)
+
+# ---- src/E6C0.c: the controller thread and per-frame input, and the continue screen (mode 29/30) ----
+func_8000DAC0 PadMgr_ThreadEntry  # MEASURED: osCreateThread entry (func_8000DD68); per scheduler retrace message: osContStartReadData/osContGetReadData, osContStartQuery every 10th tick, button edges, Controller Pak plug change, the request handlers D_8006F57C, the rumble (func_8000F644) every other tick
+func_8000DD68 PadMgr_Init  # MEASURED: osSetEventMesg(SI), osContInit, osContSetCh(1), osEepromProbe, creates and starts the controller thread
+func_8000DE74 PadMgr_StickToDirection  # MEASURED: a stick past 8 in either axis gives one of the four D-pad bits (D_8006F588) by 90-degree quadrant of atan2 (func_800565A4)
+func_8000DFF0 PadMgr_UpdateInput  # MEASURED: once per game frame (func_80055368): copies the stick (dead zone 8, clamp 61/63), the stick direction, the held and pressed buttons, and the 14 auto-repeat counters (30 frames) into the input fields
+func_8000E298 PadMgr_Request  # MEASURED: ORs a request bit the controller thread runs: 1 write the EEPROM save (func_8000FE8C), 2 read it (func_8000FDB0), 4 probe the Rumble Pak (func_8000F75C)
+func_8000E2B0 Continue_Init  # MEASURED: mode 29 init; loads the background image ROM 0x781D80-0x7888B0, sets up the S2DEX background, starts song 0x10 (func_80003040); INFERRED: the continue screen (YES/NO after a game over)
+func_8000E3C8 Continue_Free  # MEASURED: stops the song (func_800031FC) and frees the background image
+func_8000E3F4 Continue_Draw  # MEASURED: S2DEX background copy, "YES"/"NO " with a ">" cursor, "LAST SCORE %9d", "HIGH SCORE %9d", "MAX  HIT   %9d" centred
+func_8000E700 Continue_Update  # MEASURED: mode 30 update; up/down toggles the cursor (sound 0xDC); A/START fades out; YES returns mode 19 (the stage, with D_800A951D = 1), NO returns mode 31 (the results screen) with the next mode 0x12 in D_800AB920
+D_8006F560 sPadRepeatButtons  # MEASURED: the 14 button masks whose held time func_8000DFF0 counts for auto-repeat
+D_8006F57C sPadRequestHandlers  # MEASURED: the handlers of request bits 1, 2, 4 (func_8000FE8C, func_8000FDB0, func_8000F75C)
+D_8006F588 sStickDirections  # MEASURED: the D-pad bits (0x800 up, 0x100 right, 0x400 down, 0x200 left) per stick quadrant
+D_80089700 sPadThread  # MEASURED: OSThread created by func_8000DD68
+D_800898B0 sPadSchedClient  # MEASURED: the scheduler client func_8000DAC0 registers; its queue at 0x104 is the alias D_800899B4
+D_800899D0 gController  # MEASURED: the SI message queue, the OSContStatus and OSContPad arrays, the latched stick, direction, held, pressed and auto-repeat masks, the request bits, the Controller Pak and Rumble Pak flags and the EEPROM type; read by src/10110.c, 23060.c, 25990.c, 29030.c, 41380.c, 547E0.c
+
+# ---- src/F440.c: the staff roll (mode 13/14) ----
+func_8000E840 StaffRoll_DrawPage  # MEASURED: draws a NULL-terminated list of lines (x, or -1 to centre; gap; colour; text) with the page alpha
+func_8000E9D8 StaffRoll_DrawBackground  # MEASURED: a 320x236 CI8 image in 4-row strips, then a half-transparent (alpha 0x80) black fill over the screen
+func_8000ED90 StaffRoll_DrawEndImage  # MEASURED: a 320x232 CI4 image in 8-row strips (the last page, cases 6 and 7)
+func_8000F0C4 StaffRoll_Init  # MEASURED: mode 13 init; loads two image blocks (ROM 0x7159B0-0x71A790, 0x714610-0x7159B0), sound 0x2E5, starts the message player on D_800769C8 (func_8001D174), next mode after the results 0x12
+func_8000F158 StaffRoll_Free  # MEASURED: frees both image blocks
+func_8000F188 StaffRoll_Draw  # MEASURED: by phase: the message (func_8001D180), staff page 1 ("EXECUTIVE PRODUCER" ...), staff page 2 ("PLANNER" ... "AND HUDSON ALL STAFF"), the end image
+func_8000F248 StaffRoll_Update  # MEASURED: mode 14 update; timers and fades through the phases, returns mode 31 (the results screen) at the end
+D_8006F590 sStaffPage1  # MEASURED: "STAR SOLDIER", "VANISHING EARTH", "PROJECT STAFF", "EXECUTIVE PRODUCER", "YUJI KUDO", ...
+D_8006F674 sStaffPage2  # MEASURED: the second page, "PLANNER" ... "AND HUDSON ALL STAFF"
+
+# ---- src/10110.c: the Rumble Pak and the EEPROM save ----
+func_8000F510 Rumble_Start  # MEASURED: __osMotorAccess(pfs, 1) when the Rumble Pak is present; on failure clears the flag and requests a probe (func_8000E298(4))
+func_8000F568 Rumble_Stop  # MEASURED: osMotorInit then __osMotorAccess(pfs, 0) when the Rumble Pak is present
+func_8000F600 Rumble_Request  # MEASURED: starts a pulse with the given countdown unless the rumble option (D_800ABC00.unk1C) is off or a pulse is active; called through func_80054DD4
+func_8000F644 Rumble_Update  # MEASURED: from the controller thread every other tick: counts the pulse down and switches the motor on (func_8000F510) or off (func_8000F568)
+func_8000F75C Rumble_Probe  # MEASURED: request 4 handler: osPfsIsPlug; a pak that osPfsInitPak rejects and osMotorInit accepts is a Rumble Pak (flag 1)
+func_8000F810 Save_Checksum  # MEASURED: XOR of the 0x1FF image bytes after the first, seeded 0x18
+func_8000F850 Save_Pack  # MEASURED: writes the 25 and 15 score entries (D_800A9CA0, D_800A9DD0), the settings and option selections into the 0x200-byte EEPROM image, checksum in byte 0, 0x18 in byte 1
+func_8000FAF4 Save_Unpack  # MEASURED: the inverse of func_8000F850
+func_8000FDB0 Save_Read  # MEASURED: request 2 handler: osEepromProbe, osEepromLongRead of 0x200 bytes; a bad checksum or magic resets the save (func_80053430), else unpacks
+func_8000FE8C Save_Write  # MEASURED: request 1 handler: packs and osEepromLongWrite of 0x200 bytes
+D_80089A50 sRumblePfs  # MEASURED: the OSPfs (0x68 bytes) this unit names as D_800899D0.unk80 (0x800899D0 + 0x80) and passes to osPfsInitPak, osMotorInit, __osMotorAccess
+D_80089AB8 sRumbleSave  # MEASURED: the pak status, the rumble pulse (active, on, countdown) at 0-7 and the 0x200-byte EEPROM image at 8 (checksum, 0x18, then the scores and settings)
+
+# ---- src/D750.c: spline interpolation ----
+func_8000CB50 Spline_Interpolate  # MEASURED: four values at four times, returns the value at a time between the middle two by two quadratic pieces matched in slope at the midpoint; returns the value when all four are equal
+func_8000CE14 Spline_EvalVec3Keys  # MEASURED: walks a key list (Vec3 and time; a negative time holds, -2 ends) to the time, writes the position interpolated per axis with func_8000CB50, returns 1 at the end
+func_8000D11C Spline_EvalFloatKeys  # MEASURED: the same walk on (value, time) float pairs, one value
+
+# ---- src/B6B0.c: the eleven timed tasks of a pool object (0x24 bytes each at 0x184; a timer at 0x1C, negative when free) and 2D drawing helpers ----
+func_8000AAB0 ObjTask_Wobble  # MEASURED: task 0: rotation (0x7C, or 0x88 when the object's flags 0x20010 are set) = base + sin(t) * (1 - t / 450) * 2 * amplitude, t += 9 up to 360, then restores the base
+func_8000ABD8 ObjTask_TurnTo  # MEASURED: task 1: turns a Vec3 of angles towards the target angles, each axis wrapped to +-180 and clamped by the object's turn rate (0x14C); ends when all three deltas are zero
+func_8000AEB8 ObjTask_Push  # MEASURED: task 2: adds (1 - sin(t)) * velocity to the position (0x64) for t from 0 to 90 in steps of 9
+func_8000AF80 ObjTask_SplineSpeed  # MEASURED: task 3: eases the speed (0x144, which func_800194F8 moves the object by) from a start to an end value over the task time with func_8000CB50
+func_8000B03C ObjTask_Oscillate  # MEASURED: task 4: per axis offset = sin(phase) * amplitude, the phase advancing by a rate; func_80018C94 adds the offsets to the drawn position
+func_8000B158 ObjTask_SplineDepth  # MEASURED: task 5: eases the position z (0x6C) from a start to an end value with func_8000CB50
+func_8000B214 ObjTask_SpawnBurst  # MEASURED: task 6: every period copies the next 0x38-byte spawn template to D_800A9470 and spawns it at the object (func_80047338), a count per burst and a repeat count (-1 endless)
+func_8000B300 ObjTask_BlendAnimation  # MEASURED: task 7: func_80024324 on the object's animation player (0x170) with the weight 1 - remaining / duration
+func_8000B388 ObjTask_Move  # MEASURED: task 8: adds 2 * velocity to the position every frame
+func_8000B3D0 ObjTask_RampAlpha  # MEASURED: task 9: steps 0x150 (the alpha func_8001AE84 draws with) towards a target and copies it to every child
+func_8000B4C4 ObjTask_SetAnimation  # MEASURED: task 10: when the animation player has no queued animation (0x182 == -1) sets its speed, frame and next animation from the task, then ends
+func_8000B508 ObjTask_UpdateAll  # MEASURED: runs the handler D_8006F530[i] of each of the 11 tasks whose timer is >= 0; called by func_800194F8
+func_8000B5A4 ObjTask_ClearAll  # MEASURED: sets the 11 task timers to -1; called by the object reset func_8001867C
+func_8000B5E0 Gfx_DrawBlinkingRect  # MEASURED: the fill rectangle of func_8000B6E4 drawn only while (frame counter & 0xF) < 13
+func_8000B6E4 Gfx_DrawRect  # MEASURED: gDPFillRectangle at x, y, w, h with the primitive colour r, g, b, a
+func_8000B7D0 Gfx_SetupSpriteMode  # MEASURED: render mode 4 with the given combiner, LIGHT_1 0x7F7F7F, LIGHT_2 white; called before sprites are drawn (src/10B20.c, 45860.c, 483C0.c)
+func_8000B88C Gfx_LoadSprite  # MEASURED: segment 1 = the sprite's (or the given) base, loads its CI4/CI8 texture and palette, optionally draws it as a texture rectangle (flags 1) and keeps perspective (flags 2)
+func_8000BFF0 Gfx_DrawImageStripsCI4  # MEASURED: a CI4 image loaded in strips of the image's strip height, each a scaled texture rectangle
+func_8000C4B8 Gfx_DrawImageCI4  # MEASURED: segment 1, render mode 3 / combiner 4, then func_8000BFF0
+func_8000C56C Gfx_DrawImageCI4Blend  # MEASURED: as func_8000C4B8 with combiner 9
+func_8000C620 Gfx_DrawImageCI8  # MEASURED: segment 1, render mode 3 / combiner 4, a CI8 image in scaled strips
+D_8006F530 sObjTaskHandlers  # MEASURED: the 11 task handlers func_8000AAB0 ... func_8000B4C4 and a NULL, indexed by the task slot
+
+# ---- src/1FCA0.c: the performance meters ----
+func_8001F0A0 PerfMeter_Init  # MEASURED: resets the three meters' record indices and states; called by the scheduler start-up (src/530E0.c)
+func_8001F0F8 PerfMeter_Mark  # MEASURED: appends a colour and osGetTime to the meter's current frame record (16 marks at most)
+func_8001F1E0 PerfMeter_Begin  # MEASURED: starts a meter's frame record and makes its first mark
+func_8001F268 PerfMeter_End  # MEASURED: marks 0x10001, closes the record and moves the meter to the next of four records
+func_8001F31C PerfMeter_Draw  # MEASURED: scales the longest record to frames (0xB9B31 counts each) and draws each mark as a coloured bar, then white frame ticks
+D_8009ECE0 sPerfMeter  # MEASURED: per meter the current and the finished record index, the frame scale and its hysteresis counter, the bar rectangle
+D_8009ED10 sPerfMeterRecords  # MEASURED: four frames of three meter records (0xC8 bytes: mark count, state, colours, osGetTime values); src/205C0.c names it only in a comment
+
+# ---- src/205C0.c: the graphics core (display state, fades, camera) and the hard-mode end image (mode 15/16) ----
+func_8001F9C0 Fade_Start  # MEASURED: sets the fade mode bits (1 from colour, 2 to colour, 8 to a target alpha), the speed and the colour; screens wait for (gGfx fade mode & 0xB) == 0
+func_8001FA88 Fade_StartToAlpha  # MEASURED: sets the fade mode, start alpha, target alpha, speed and colour
+func_8001FB5C Fade_Draw  # MEASURED: steps the fade alpha by the speed (to 0, 255 or the target) and draws a full-screen rectangle in the fade colour
+func_8001FFBC Gfx_SetMotionBlur  # MEASURED: sets the previous-frame overlay alpha, its target, its step and the wave flag (0x170-0x174, 0x187)
+func_8001FFE8 Gfx_DrawMotionBlur  # MEASURED: draws the previous frame buffer (gGfx field 0) over the screen in 2-row strips with the overlay alpha, the strips' dsdx waved by a sine when the wave flag is set
+func_8002053C Gfx_SetFlash  # MEASURED: sets the flash alpha (D_8009F7E6, gGfx + 0x176)
+func_8002054C Gfx_DrawFlash  # MEASURED: a full-screen white rectangle with the flash alpha
+func_80020678 Gfx_SetViewport  # MEASURED: copies D_80075540 to the display state's Vp with the scale and translation fields, gSPViewport
+func_8002076C Gfx_SetViewportRect  # MEASURED: stores the viewport scale and translation (0x148-0x154) as floats
+func_800207A8 Gfx_SetPrimColor  # MEASURED: gDPSetPrimColor(r, g, b, a)
+func_80020808 Gfx_SetRenderMode  # MEASURED: one of four render modes and one of nine colour combiners by index
+func_80020AB4 Gfx_SetClearColor  # MEASURED: sets the fill colour (D_8009F7D8, gGfx + 0x168) func_80021338 clears the frame with
+func_80020AC0 Gfx_SetDefaultLights  # MEASURED: gSPSetLights1(D_80075550)
+func_80020B44 Gfx_SetHiliteColor  # MEASURED: stores the colour func_80020B70 sets as primitive and environment colour
+func_80020B70 Gfx_SetupHilite  # MEASURED: guLookAtHilite-style (func_800567B0) LookAt and Hilite for the object matrix, gSPLookAt, the hilite display list D_80075608, gDPSetHilite1Tile
+func_80020DFC Gfx_SetupEnvMap  # MEASURED: a LookAt from the camera (func_80056B60), gSPLookAt and the texture-generation display list D_80075670
+func_80020F6C Gfx_SetFog  # MEASURED: stores the fog colour and the fog near/far
+func_80020FA8 Gfx_EnableFog  # MEASURED: once per state change: gDPSetFogColor, gSPFogPosition, G_FOG on
+func_800210F8 Gfx_DisableTextureGen  # MEASURED: gSPClearGeometryMode(G_TEXTURE_GEN)
+func_80021120 Gfx_DisableTextureGenDither  # MEASURED: G_TEXTURE_GEN off and the colour dither off
+func_80021170 Gfx_DisableFog  # MEASURED: G_FOG off when it was on
+func_800211BC Gfx_ClearDepth  # MEASURED: fill-mode clear of the depth buffer D_DA800 (skipped in the high-resolution mode)
+func_80021338 Gfx_SetColorImage  # MEASURED: gDPSetColorImage on the frame buffer; with the argument set, fills it with the clear colour
+func_800214C4 Camera_Update  # MEASURED: adds a random shake scaled by gGfx.unk2C (and requests a rumble, func_80054DD4(2)), builds the camera matrix from the rotation and the position, transforms the up vector and the look-at, builds the billboard matrix D_8009F778
+func_80021740 Camera_ApplyProjection  # MEASURED: func_800214C4, the perspective matrix (func_80056DD0 with D_800754E8), gSPPerspNormalize, the look-at matrix, the projection gSPMatrix, the view-projection product
+func_80021848 Camera_SetPosition  # MEASURED: stores the camera position (0x30-0x38) func_800214C4 translates by
+func_80021868 Camera_SetRotation  # MEASURED: stores the camera angles (0x3C-0x44, D_8009F6AC) func_800214C4 rotates by
+func_80021888 Camera_SetRotationOrder  # MEASURED: sets the camera's axis-order byte triple (0x189) with func_80022480
+func_800218C4 Gfx_InitTaskState  # MEASURED: case 0 (F3DLX): the RSP and RDP init lists, the default lights, the viewport; case 1 (S2DEX): segment 0 and the RDP init list; then scissor, depth and colour image
+func_80021AAC Gfx_Init  # MEASURED: clears the previous frame, the fade, the overlays, the shake; clear colour 0x10001, hilite colour white; called at scheduler start-up
+func_80021B08 Gfx_BeginFrame  # MEASURED: takes a frame buffer (func_80052674), picks the display state D_8010E800[i], resets its list and counters and the three task records, 320x240 or 640x480 by the resolution flag, sets the viewport
+func_80021C90 Gfx_EndTask  # MEASURED: closes the open task record's display list with gDPFullSync and gSPEndDisplayList
+func_80021D04 Gfx_BeginTask  # MEASURED: closes the open task, opens the next free task record with the microcode index (0 F3DLX, 1 S2DEX), func_800218C4
+func_80021DEC Gfx_EndFrame  # MEASURED: draws the motion blur, flash, fade and the debug text, closes the list, checks the list, matrix and LookAt overflows (func_800555E8), fills an M_GFXTASK OSTask per task record and sends it to the scheduler
+func_800220A0 HardEndImage_Init  # MEASURED: mode 15 init; loads the image ROM 0x78DD70-0x7910F0 and sets up the S2DEX background; INFERRED: mode 15 is entered only after the credits when the difficulty D_800A9519 is 2 (func_8004F2A4)
+func_800221A4 HardEndImage_Free  # MEASURED: frees the image (func_800536D8(D_8009F800))
+func_800221C8 HardEndImage_Draw  # MEASURED: S2DEX copy-mode background rectangle of the image
+func_80022364 HardEndImage_Update  # MEASURED: mode 16 update; after the fade-in plays sound 0x2E9, holds 180 frames, fades out, returns mode 31 (the results screen)
+D_800750D0 sEmptyDisplayList  # MEASURED: one gSPEndDisplayList; no code names it
+D_800750D8 sHiliteTexture  # MEASURED: the 0x400-byte intensity texture (a soft spot) the hilite display list D_80075608 loads
+D_800754D8 sGfxMicrocodes  # MEASURED: the text and data addresses of F3DLX.NoN and S2DEX, indexed by the task's microcode
+D_800754E8 sPerspective  # MEASURED: field of view 40, aspect 4:3, near 10, far 5000, scale 1, passed to the perspective builder func_80056DD0
+D_800754FC sHiliteLookAt  # MEASURED: eye, look-at point and up vector func_80020B70 fills for the hilite (func_800567B0), hilite size 32x32
+D_80075540 sViewportTemplate  # MEASURED: the 640x480 Vp func_80020678 copies and scales
+D_80075550 sDefaultLights  # MEASURED: the Lights1 func_80020AC0 sets (ambient black, one grey light)
+D_80075568 sRspInitDisplayList  # MEASURED: the F3D geometry mode and other-mode set-up list func_800218C4 runs for F3DLX tasks
+D_80075590 sRdpInitDisplayList  # MEASURED: the other-mode and combiner set-up list func_800218C4 runs for both microcodes
+D_80075608 sHiliteDisplayList  # MEASURED: G_TEXTURE_GEN, the hilite combiner, loads D_800750D8; called by func_80020B70
+D_80075670 sEnvMapDisplayList  # MEASURED: G_TEXTURE_GEN on, perspective texturing; called by func_80020DFC
+D_8009F670 gGfx  # MEASURED: the graphics globals (0x1D8 bytes): the previous frame buffer, the display state pointer, the camera eye/look-at/up/shake/position/angles and matrices, the viewport, the fade, the clear colour, the fog, the overlays, the screen size, the background image and the S2DEX uObjBg/uObjTxtr; named in 18 other files
+D_8009F848 sCameraPrevLookAt  # MEASURED: func_800214C4 copies the look-at (D_8009F684, gGfx + 0x14) into it before recomputing the look-at
+
+# ---- src/1D060.c: the fonts, text boxes, the Shift-JIS font and the message ticker ----
+func_8001C460 Font_Load  # MEASURED: PI DMA of the asset block ROM 0x88BD0-0x8A6E0 (the two ASCII fonts) to 0x80100000; called at start-up (src/530E0.c)
+func_8001C4C4 Text_SetScale  # MEASURED: stores the scale and the character sizes it gives (7x8 small, 12x16 large, 12 for the Shift-JIS font) in D_8009E4B0
+func_8001C564 Text_SetupSmallFont  # MEASURED: scale 1, white, render mode 3 / combiner 7, loads the 64x88 IA4 font at 0x80100008 (7x8 cells, 9 per row)
+func_8001C72C Text_DrawSmall  # MEASURED: draws a string in the small font, newline moves down 8, lower-case cells one pixel lower
+func_8001CA24 Text_SetupLargeFont  # MEASURED: as func_8001C564 with the 64x128 IA4 font at 0x80100B10 (12x16 cells, 5 per row)
+func_8001CBEC Text_DrawLarge  # MEASURED: draws digits, A-Z, '-', '.', ',' and '>' in the large font; space and tab (half with the flag) advance
+func_8001CFE0 Text_SetColor  # MEASURED: gDPSetPrimColor of four components, a negative component pulsing with the frame counter
+func_8001D174 TextBox_Start  # MEASURED: zeroes the text box's revealed width and done flag
+func_8001D180 TextBox_DrawSmall  # MEASURED: draws the box's string in the small font revealed a few pixels per frame (its speed), the last columns faded by a colour rectangle; '\\' centres the line; sets the done flag at the end
+func_8001D67C TextBox_DrawLarge  # MEASURED: the same in the large font
+func_8001DC60 Kanji_GetGlyph  # MEASURED: converts a Shift-JIS code to the glyph index of the Shift-JIS font (JIS row and cell, the row offsets D_80074FC0); 0 for codes outside it
+func_8001DE2C Kanji_LoadFont  # MEASURED: loads the asset block ROM 0x8A6E0-0x9F130 (func_80053904) into D_8009E4C0
+func_8001DE5C Kanji_FreeFont  # MEASURED: frees D_8009E4C0
+func_8001DE80 Kanji_SetupDraw  # MEASURED: scale 1, segment 1 = the loaded font, render mode 3 / combiner 7
+func_8001DF74 Kanji_DrawString  # MEASURED: draws a Shift-JIS string, each glyph loaded from the font as a 192x12 IA4 strip of 16 glyphs; 0x8140 (the full-width space) advances
+func_8001E354 Ticker_Clear  # MEASURED: zeroes the 0x800-byte ring buffer and its read, write, scroll and speed fields
+func_8001E39C Ticker_Init  # MEASURED: loads the Shift-JIS font and clears the ticker; called by the stage start (func_8005186C)
+func_8001E3C4 Ticker_Free  # MEASURED: frees the Shift-JIS font; called by the stage cleanup (func_80051AE0)
+func_8001E3E4 Ticker_WrapPos  # MEASURED: wraps a ring position (and its pointer) into 0 .. 0x800
+func_8001E440 Ticker_AddMessage  # MEASURED: appends a message to the ring after 21 cells of spaces, behind a tab with the speed and colour; called by a script opcode (func_8002A2DC)
+func_8001E670 Ticker_Update  # MEASURED: scrolls the ring by the speed, consuming one character per 12 pixels and the speed/colour headers
+func_8001E92C Ticker_Draw  # MEASURED: draws 21 cells of the ring from the read position, clipped to a 20-cell window, in the Shift-JIS font with the header colours; called by the stage HUD (func_8004FAF8)
+func_8001EF3C Text_GetWidth  # MEASURED: the length in characters of the longest line of a string; callers multiply it by the character width to centre text
+func_8001EFB0 Text_GetLineLength  # MEASURED: the characters up to the end of the line, not counting '\\'
+func_8001F000 Text_ToShiftJis  # MEASURED: converts an ASCII string to the two-byte Shift-JIS characters of D_80075010, keeping newlines, into D_8009E430
+D_80074FC0 sKanjiRowOffsets  # MEASURED: the glyph index of the first cell of each of the 39 JIS rows func_8001DC60 maps
+D_80075010 sAsciiToShiftJis  # MEASURED: the Shift-JIS character of each ASCII code from ' ' (full-width space, '!', ...), read two bytes at (c - ' ') * 2 by func_8001F000
+D_8009E430 gTextBuffer  # MEASURED: the 0x80-byte buffer sprintf writes for drawing ("LAST SCORE %9d", "%s\n BONUS %d"); named in 11 other files
+D_8009E4B0 gTextMetrics  # MEASURED: the text scale and the character sizes func_8001C4C4 derives; read to centre text in 13 other files
+D_8009E4C0 sKanjiFont  # MEASURED: the loaded Shift-JIS font block (func_8001DE2C, func_8001DE5C, segment 1 in func_8001DE80)
+D_8009E4C8 sTicker  # MEASURED: the message ticker: read and write positions, scroll, speed, colour and the 0x800-byte ring
+
+# ---- src/23060.c: matrices, models, the animation player and the view clipping ----
+func_80022460 Matrix_SetScaleRecord  # MEASURED: stores the three factors of the last func_80022630 scale in D_800A0528 (func_80022DEC re-applies them to billboard parts)
+func_80022480 Matrix_SetAxisOrder  # MEASURED: writes three bytes, the axis order func_8002249C rotates in (callers pass triples inside objects and gGfx)
+func_8002249C Matrix_RotateOrdered  # MEASURED: rotates a matrix by a Vec3 of angles about x, y, z (func_800226D4, func_800227D0, func_800228C4) in the order of a byte triple
+func_80022560 Matrix_Translate  # MEASURED: row 3 += x * row 0 + y * row 1 + z * row 2
+func_80022630 Matrix_Scale  # MEASURED: scales rows 0, 1, 2 by x, y, z and records the factors (func_80022460)
+func_800226D4 Matrix_RotateX  # MEASURED: rotates rows 1 and 2 by an angle in degrees (D_80075690)
+func_800227D0 Matrix_RotateY  # MEASURED: rotates rows 0 and 2 by an angle in degrees
+func_800228C4 Matrix_RotateZ  # MEASURED: rotates rows 0 and 1 by an angle in degrees
+func_800229C0 Matrix_Invert3x3  # MEASURED: the inverse of the upper 3x3 by cofactors over the determinant
+func_80022B50 Model_Init  # MEASURED: points the model at its file header and part table, allocates the part matrices, the joint flags and three joint buffers, copies the base joints
+func_80022CA0 Model_LoadRaw  # MEASURED: allocates a 0x30-byte model, loads its ROM range with func_800535FC (uncompressed), func_80022B50
+func_80022CF0 Model_LoadCompressed  # MEASURED: as func_80022CA0 with func_80053904 (size header and decompression)
+func_80022D40 Model_Free  # MEASURED: releases the file and frees the matrices, flags, joint buffers and the model
+func_80022DEC Model_DrawPart  # MEASURED: fog on or off by the part's 0x8000 bit, a part mode (2 billboard: inverse rotation then the recorded scale, 3 hilite, 4 environment map), gSPMatrix of the matrix-stack top, gSPDisplayList of the part
+func_800230A0 Model_DrawPartIfShown  # MEASURED: func_80022DEC unless the part's 0x4000 (hidden) bit is set; the draw callback of func_80023598
+func_800230F0 Model_PushJointMatrix  # MEASURED: builds the joint's translate/rotate/scale in the file's order; when not identity multiplies it onto the matrix stack (D_8009F860 + 1) and reports it
+func_8002331C Model_WalkJoints  # MEASURED: recursive: pushes the joint, calls back for its part, walks the child, pops, walks the sibling
+func_80023454 Model_FindRootPart  # MEASURED: the first part of kind 1 (a skeleton root), else 0
+func_800234C8 AnimPlayer_ForEachPart  # MEASURED: resets the matrix stack and calls the callback for the root part or for every part of the skeleton (func_8002331C)
+func_80023598 AnimPlayer_Draw  # MEASURED: segment 1 = the model file, func_800234C8 with the draw callback func_800230A0
+func_800235F0 Model_ResetJoints  # MEASURED: copies the base joints from the model file into the current joint buffer
+func_80023694 Vec3_Lerp  # MEASURED: out = a + (b - a) * t per axis
+func_800236E4 Math_LerpAngle  # MEASURED: both angles wrapped above 180 to negative, then a + (b - a) * t
+func_80023748 Vec3_LerpAngles  # MEASURED: func_800236E4 per axis
+func_800237C8 Vec3_LerpTo  # MEASURED: v += (target - v) * t per axis; no caller
+func_80023818 Math_AngleDiffScaled  # MEASURED: (a - b) * t with both angles wrapped above 180
+func_80023874 Vec3_ApproachAngles  # MEASURED: v += func_80023818(target, v, t) per axis; no caller
+func_800238F8 Vec3_LerpToAlt  # MEASURED: the same body as func_800237C8; no caller
+func_80023948 Vec3_AddScaledDiff  # MEASURED: v += (a - b) * t per axis
+func_800239A4 Model_AddPoseWeighted  # MEASURED: for each key of a pose, finds the joint by its path (child and sibling steps from the root) and adds (key - base) * weight to its translation, rotation, scale
+func_80023B68 Model_ClearJointFlags  # MEASURED: zeroes the per-joint flags
+func_80023BB0 Model_SetPose  # MEASURED: copies the base joints to the first or second pose buffer and writes a pose's keys into it, flagging each keyed joint
+func_80023DBC Model_BlendPoses  # MEASURED: for each flagged joint, the current joint = lerp of the two pose buffers (angles wrapped)
+func_80023EA4 Anim_EvalPoseTrack  # MEASURED: track kind 0: finds the key pose pair around the frame by durations and blends them (func_80023BB0 twice, func_80023DBC)
+func_80023F98 Anim_EvalWeightTrack  # MEASURED: track kind 1: interpolates the (time, value) keys linearly at the frame and adds the track's pose with that weight (func_800239A4)
+func_800240B0 AnimPlayer_Update  # MEASURED: when an animation is set: resets the joints, advances the frame by the speed with wrap-around, evaluates each track, clears the animation when the end frame is reached
+func_8002428C AnimPlayer_SavePose  # MEASURED: copies the current joints into the model's saved-pose buffer (0x14)
+func_80024324 AnimPlayer_BlendFromSaved  # MEASURED: evaluates an animation once, then lerps every joint from the saved pose by the weight; called by the object task func_8000B300
+func_80024400 Model_StorePartMatrix  # MEASURED: callback: copies the matrix-stack top into the part's matrix slot
+func_8002444C AnimPlayer_ComputePartMatrices  # MEASURED: marks the matrices computed and walks the parts with func_80024400
+func_8002447C AnimPlayer_GetPartMatrix  # MEASURED: computes the part matrices once and copies one into D_800A04E8
+func_800244D8 Camera_ClipPoint  # MEASURED: projects a point with the view-projection (gGfx.unkC8); returns 1 when |x/w| or |y/w| exceeds the limit or |z/w| exceeds 1, and with push set moves it onto the limit and out of a 30-unit radius around the camera; returns 0 while the stage flags 6 are set
+func_80024A60 Camera_SolveScreenX  # MEASURED: the world x at which the point's y and z project to the given screen x
+func_80024AD0 Camera_SolveScreenY  # MEASURED: the world y at which the point's x and z project to the given screen y
+func_80024B40 AnimPlayer_SetTranslationScale  # MEASURED: stores the model's translation scale (0x28)
+func_80024B50 AnimPlayer_ScaleTranslations  # MEASURED: scales each joint's non-zero x and y translation by the model's translation scale
+func_80024BFC AnimPlayer_SpreadJoints  # MEASURED: sets each joint's x, y translation to the normalised direction of (base joint + part offset) times the two factors; called by a script opcode (func_80029F8C)
+D_80075690 sDegToRadX  # MEASURED: pi / 180, the factor of func_800226D4
+D_80075694 sDegToRadY  # MEASURED: pi / 180, the factor of func_800227D0
+D_80075698 sDegToRadZ  # MEASURED: pi / 180, the factor of func_800228C4
+D_8009F860 gMatrixStackTop  # MEASURED: the index of the current matrix in D_8009F868, pushed and popped by func_800230F0, func_8002331C, func_80022DEC; also used in src/18EC0.c, 26A20.c, 28A20.c
+D_8009F868 gMatrixStack  # MEASURED: 50 matrices; func_80022DEC loads the top one; many files build an object's matrix in entry 0
+D_800A04E8 gPartMatrix  # MEASURED: func_8002447C copies a model part's matrix into it; read by src/18EC0.c and 483C0.c
+D_800A0528 sModelScale  # MEASURED: the three factors func_80022460 records
+
+# ---- src/10B20.c: the effects (0x60 slots of 0x44 bytes, 28 kinds with the update table D_8007012C and the draw table D_8007019C) and the particles (0x60 of 0x24 bytes) ----
+func_8000FF20 Particle_ClearAll  # MEASURED: marks the 0x60 particles free (alpha -1)
+func_8000FF54 Particle_UpdateAll  # MEASURED: fades each live particle by its rate, moves it by twice its velocity, damps the velocity by 0.9
+func_8000FFFC Particle_DrawAll  # MEASURED: each particle as a tetrahedron (D_8006F7C0) at a random z angle and its scale, vertex-coloured, in batches of 32 vertices
+func_80010418 Particle_Spawn  # MEASURED: a particle at a position with a speed along a rotated -y (randomised by 20%), scale reduced near the camera, fade rate and colour; called on hits (src/18EC0.c func_8001A014, src/483C0.c)
+func_800105B4 Effect_SpawnSprite  # MEASURED: kind 0: an animated sprite with a position, a scale, a rotation, a speed along the rotated -y, a lifetime (negative: until the animation ends) and an animation index
+func_800106D0 Effect_UpdateSprite  # MEASURED: kind 0: moves, steps the animation, counts the lifetime down
+func_8001080C Effect_SpawnDelayedShot  # MEASURED: kind 1: at a random point within 50 of the player, after 60 frames copies the template D_800700F4 and fires it through func_80044D88 (the shot spawner src/44310.c also calls)
+func_8001093C Effect_UpdateDelayedShot  # MEASURED: kind 1: steps the animation, counts 60 down, fires the shot and frees the slot
+func_800109C4 Effect_SpawnDebris  # MEASURED: kind 2: up to three sprites (at most 8 alive) thrown at random angles with the scale, a random animation 8-10 unless given; called with the object kind's debris size when an object dies (func_8001B360)
+func_80010BBC Effect_UpdateDebris  # MEASURED: kind 2: steps the animation, fades by 24 after the first loop, moves, damps x/y by 0.95 and grows z by 1.05
+func_80010CF8 Effect_SpawnBlast  # MEASURED: kind 3 (at most 0x18 alive): an animated sprite at a random offset, a velocity, scale, sound (func_80000D70) and animation index
+func_80010E70 Effect_SpawnExplosion  # MEASURED: kind 3 with a random explosion animation (5 or 6), a positional sound (func_80000F9C) and a shockwave (func_8001116C); always spawns for the player position by freeing an older one
+func_80011078 Effect_UpdateExplosion  # MEASURED: kind 3: steps the animation every other frame, fades by 32 after the last frame, grows by 1.05, moves
+func_8001116C Effect_SpawnShockwave  # MEASURED: kind 4, one time in two (at most 8 alive): sprite frame 0x16 or 0x17 at twice the scale
+func_8001123C Effect_UpdateShockwave  # MEASURED: kind 4: fades by 32 and grows x and y by 1.3
+func_800112B4 Effect_DrawSprites  # MEASURED: kinds 0-4 drawn as billboard quads (D_8006F790 through the billboard matrix), batched per sprite frame (func_8000B88C)
+func_80011868 Effect_ResetThrusters  # MEASURED: frees last frame's kind-5 slots, advances the flicker phase (sin * 0.05 + 1), selects this frame's vertex buffer
+func_80011970 Effect_AddThruster  # MEASURED: kind 5: three billboard quads along an emitter's direction, sized by sin of its growing angle and the flicker; called for objects with flag 0x100 (func_8001B360), the player (func_80043030) and src/1050.c; INFERRED: engine flames (the white, light blue, blue layers of D_8006FFA8)
+func_80011CB8 Effect_DrawThrusters  # MEASURED: the three layers of all thruster quads in the colours D_8006FFA8, outer layers halved on alternate frames
+func_80011F98 Effect_SpawnCharge  # MEASURED: kind 6: the model 0x01000E34 following a position, growing to 15 and brightening while the camera shake rises, until D_8009E10A is set, then a flash ring (func_80012DF8)
+func_80012058 Effect_UpdateCharge  # MEASURED: kind 6: as described for func_80011F98, then fades out while growing and whitening and the shake falls
+func_800122C0 Effect_DrawCharge  # MEASURED: kinds 6 and 7: the model at the position, spun about z, scaled, with the sprite frame as texture
+func_800125C4 Effect_SpawnTimedCharge  # MEASURED: kind 7: as kind 6 but the flash ring comes when the alpha reaches 255
+func_80012684 Effect_UpdateTimedCharge  # MEASURED: kind 7 update
+func_800128D4 Effect_SpawnRipple  # MEASURED: kind 8: the model 0x010012FC at an offset from a tracked position, a colour, widening in x and z and fading by 8; drawn without culling
+func_80012A00 Effect_UpdateRipple  # MEASURED: kind 8 update
+func_80012AB0 Effect_DrawRipple  # MEASURED: kind 8 draw
+func_80012DF8 Effect_SpawnFlashRing  # MEASURED: kind 9: the model 0x01000904 at a position, expanding by the rate, its colour rising to white while it fades by the rate
+func_80012EFC Effect_UpdateFlashRing  # MEASURED: kind 9 update
+func_8001306C Effect_DrawFlashRing  # MEASURED: kind 9 draw
+func_80013334 Effect_SpawnPlayerAura  # MEASURED: kind 10 (one at a time): the model 0x010016B4 at the player position
+func_800133CC Effect_UpdatePlayerAura  # MEASURED: kind 10: follows the player and turns with its roll (0xC6) while the player flag 8 is set, alpha up to 96; fades when it clears
+func_800134AC Effect_DrawPlayerAura  # MEASURED: kind 10: drawn black with the alpha
+func_800135D0 Effect_SpawnVortex  # MEASURED: kind 11: a copy of the 0x5D-vertex mesh at 0x1908 of the effect block, texture frame 0x59, scale 10
+func_80013678 Effect_UpdateVortex  # MEASURED: kind 11: scrolls the texture, grows by 0.2 while fading in, holds 60 frames, expands and fades
+func_80013808 Effect_DrawVortex  # MEASURED: kinds 11, 13-16: the mesh with its texture v scrolled, the sprite frame's CI4 texture, full lights
+func_800143F0 Effect_SpawnTube  # MEASURED: kind 12: three copies of the 0x2B-vertex mesh at 0x2140 of the effect block, scale 10
+func_800144F0 Effect_UpdateTube  # MEASURED: kind 12: sinks by 6, spins about y, scrolls the texture faster, after 300 frames starts a white fade-in (func_8001F9C0) and fades
+func_80014634 Effect_DrawTube  # MEASURED: kind 12 draw: the textured mesh and a shaded cap
+func_80014E0C Effect_SpawnBigVortex  # MEASURED: kind 13: the vortex mesh at scale 2, a shake ramp to 5 (func_800177DC) and sound 0x17F
+func_80014ED4 Effect_UpdateBigVortex  # MEASURED: kind 13: grows by 0.1, holds 60, then the shake ramps down, a white fade-in and sound 0x17D, expands and fades
+func_800150A0 Effect_SpawnVortex2  # MEASURED: kind 14: the vortex mesh, texture frame 0x5A, scale 1
+func_80015148 Effect_UpdateVortex2  # MEASURED: kind 14: grows by 0.05 while fading in by 4, holds 60, expands and fades
+func_800152D8 Effect_SpawnVortex3  # MEASURED: kind 15: the vortex mesh, texture frame 0x59, scale 1
+func_80015380 Effect_UpdateVortex3  # MEASURED: kind 15 update, the same body as func_80015148
+func_80015510 Effect_SpawnVortex4  # MEASURED: kind 16: the vortex mesh, texture frame 0x59, scale 1
+func_800155B8 Effect_UpdateVortex4  # MEASURED: kind 16: grows by 0.15 while fading in by 4, holds 60, expands and fades
+func_80015748 Effect_SpawnGlow  # MEASURED: kind 17 (one at a time): the model 0x01000E34 with animation 0x15 at a position
+func_800157F0 Effect_UpdateGlow  # MEASURED: kind 17: steps the animation, fades in by 16 then out
+func_800158AC Effect_DrawGlow  # MEASURED: kind 17 draw: the model with the sprite frame as texture
+func_80015A0C Effect_SpawnSlowRing  # MEASURED: kind 18 (one at a time): the model 0x01000904 following a position, alpha 32, a 540-frame timer
+func_80015AA0 Effect_UpdateSlowRing  # MEASURED: kind 18: grows by 0.04 for 540 frames, then sound 0x16C, grows by 0.2 and turns opaque, then ends
+func_80015BA0 Effect_DrawSlowRing  # MEASURED: kind 18 draw
+func_80015CCC Effect_SpawnRingStack  # MEASURED: kind 19 (one at a time): the model 0x01000904 at a position, scale 0.1
+func_80015D50 Effect_UpdateRingStack  # MEASURED: kind 19: grows to 1 fading in to 128, then shrinks to 0 and ends
+func_80015E68 Effect_DrawRingStack  # MEASURED: kind 19: sixteen copies from the scale down to 0.1, coloured from green to white
+func_80016228 Effect_SpawnDriftModel  # MEASURED: kind 20: the model 0x01002C24 at a random x across a width, a random depth, a random scale and spin, moving with a velocity; called by the stage loop (func_80050E6C)
+func_80016450 Effect_UpdateDriftModel  # MEASURED: kind 20: moves (z with the stage scroll D_800A94B0.unk3C), fades once it passes the camera's y
+func_80016508 Effect_DrawDriftModel  # MEASURED: kind 20 draw
+func_80016634 Effect_SpawnBeam  # MEASURED: kind 21: attached to a position, a colour, a random tilt and spin, a width and a length, a lifetime; called by a script opcode (func_80035830)
+func_8001672C Effect_UpdateBeam  # MEASURED: kind 21: follows the position, opens the width to 1, after the lifetime fades by 32
+func_800167F0 Effect_DrawBeam  # MEASURED: kind 21: the display list 0x010001B0 twice, a wide layer in the colour at 0.4 alpha and a narrow white core; INFERRED: a laser beam
+func_80016D7C Effect_SpawnLensFlare  # MEASURED: kind 22: position, offset from the look-at point, scale, ring count and fill flag from a description
+func_80016E0C Effect_UpdateLensFlare  # MEASURED: kind 22: alpha from how directly the camera faces the source (dot product of the two normalised directions)
+func_80016F28 Effect_DrawLensFlare  # MEASURED: kind 22: optionally a full-screen fill, then the display list 0x01000780 repeated from midway towards the look-at point, each 1.1 times larger
+func_800173D0 Effect_SpawnTextSmall  # MEASURED: kind 23: a text box (func_8001D174) with an alpha
+func_80017414 Effect_UpdateText  # MEASURED: kinds 23 and 24: once the box is done, fades by 2 (unless the alpha is -1) and frees it
+func_80017488 Effect_DrawTextSmall  # MEASURED: kind 23 draw: func_8001D180
+func_800174A8 Effect_SpawnTextLarge  # MEASURED: kind 24: a text box drawn in the large font
+func_800174EC Effect_UpdateTextLarge  # MEASURED: kind 24 update (the body of func_80017414)
+func_80017560 Effect_DrawTextLarge  # MEASURED: kind 24 draw: func_8001D67C
+func_80017580 Effect_SpawnScreenNoise  # MEASURED: kind 25 (one at a time): a duration (-1 endless) and a line count
+func_800175CC Effect_UpdateScreenNoise  # MEASURED: kind 25: counts the duration down
+func_80017630 Effect_DrawScreenNoise  # MEASURED: kind 25: the line count of one-pixel white lines of random width and height across the screen in fill mode
+func_800177DC Effect_SpawnShakeRamp  # MEASURED: kind 26 (one at a time): start, end and step of the camera shake
+func_8001783C Effect_UpdateShakeRamp  # MEASURED: kind 26: steps the camera shake (gGfx.unk2C) from start to end, then ends
+func_80017910 Effect_SpawnScreenImage  # MEASURED: kind 27 (one at a time): loads one of ten full-screen CI4 images (ROM ranges D_8006FFB4), plays a sound, 240 frames
+func_800179B0 Effect_UpdateScreenImage  # MEASURED: kind 27: counts down (setting the stage flag 0x400 near the end), fades by 8; ends at once when the stage flag 0x10 is set
+func_80017AAC Effect_DrawScreenImage  # MEASURED: draws the current screen image (D_80070004 descriptor) with its alpha; called by the stage HUD (func_80051C80)
+func_80017B98 Effect_Alloc  # MEASURED: the first free effect slot (kind -1), flags cleared
+func_80017BE4 Effect_Free  # MEASURED: releases the slot's model handle, vertices or image by its flags and marks it free (kind -1)
+func_80017CF0 Effect_KillKind  # MEASURED: frees every effect of a kind
+func_80017D64 Effect_LoadModel  # MEASURED: gives the slot a 0x14-byte animation player (the S_23060_2 layout: the draw functions pass it to func_80023598) with a model loaded from the effect model block ROM 0x7BC030-0x7BDDE0 (func_80022CF0) and the root part
+func_80017DD8 Effect_AllocVertices  # MEASURED: gives the slot a buffer of n Vtx (func_8003ECB4)
+func_80017E1C Effect_LoadImage  # MEASURED: gives the slot a compressed ROM range loaded with func_80053904
+func_80017E60 Effect_StepAnim  # MEASURED: advances the sprite frame, wrapping within the animation's frame range (D_8006FF48)
+func_80017EA4 Effect_Init  # MEASURED: loads the sprite texture block ROM 0x7B5A30-0x7BC030 and the effect model block, frees all slots, fills the vertex buffers with the square D_8006F750, clears the particles; called by the stage start (func_8005186C)
+func_8001803C Effect_Destroy  # MEASURED: frees every slot's resources, both blocks and the vertex buffers; called by the stage cleanup
+func_80018110 Effect_DrawAll  # MEASURED: particles, the sprite kinds, the thrusters, then each kind's draw function over the slots of that kind
+func_8001820C Effect_BeginFrame  # MEASURED: func_80011868; called by the stage update (func_80051BB4)
+func_8001822C Effect_UpdateAll  # MEASURED: each live slot's update function by kind, then the particles
+D_8006F750 sEffectQuadVtx  # MEASURED: a textured square of side 2, copied into the effect vertex buffers by func_80017EA4
+D_8006F790 sSpriteCorners  # MEASURED: the four 10-unit corners func_800112B4 transforms for each sprite quad
+D_8006F7C0 sParticleCorners  # MEASURED: the four corners of the tetrahedron func_8000FFFC draws per particle
+D_8006F7F0 sEffectSprites  # MEASURED: 94 sprite frames (32x32 CI4 texture and palette in segment 1) the effect sprites and textures index
+D_8006FF48 sEffectAnims  # MEASURED: 22 first/last sprite frame pairs, indexed by an effect's animation (+0x3E)
+D_8006FF74 sShockwaveFrames  # MEASURED: the two sprite frames func_8001116C picks from
+D_8006FF78 sThrusterCorners  # MEASURED: the four 8-unit corners of each thruster quad
+D_8006FFA8 sThrusterColors  # MEASURED: the three thruster layer colours (white, light blue, blue)
+D_8006FFB4 sScreenImageRoms  # MEASURED: ten ROM start/end pairs (0x7910F0 ...) of the images func_80017910 loads
+D_80070004 sScreenImages  # MEASURED: ten 320x240 CI4 image descriptors func_80017AAC draws
+D_800700F4 sDelayedShotTemplate  # MEASURED: the 0x38-byte spawn template func_8001093C copies to D_800A9470 before firing
+D_8007012C sEffectUpdateFuncs  # MEASURED: the 28 update functions by effect kind (func_8001822C)
+D_8007019C sEffectDrawFuncs  # MEASURED: the 28 draw functions by effect kind (func_80018110)
+D_80089CC0 sEffects  # MEASURED: the effect state: the sprite and model blocks, vertex buffers, the current screen image, the live counts of blasts, debris, shockwaves and thrusters, the 0x60 effect slots (+0x2C) and the 0x60 particles (+0x19AC)
+D_8008C3F0 sSpriteVtxBuffer  # MEASURED: 0x480 Vtx, three frames of 0x180 sprite vertices (func_800112B4, func_80018110)
+
+# ---- src/18EC0.c: the object pool (64 scripted 3D objects of 0x350 bytes: enemies, bosses, the cut-scene ships; script state at 0x310) ----
+func_800182C0 Obj_CountGroupKill  # MEASURED: clears the object's group flag 0x10000, counts the kill in its parent's group record (destroyed, and destroyed by the player when the flag is set)
+func_80018310 Obj_AwardGroupBonus  # MEASURED: when every member was destroyed by the player within the time: adds the bonus score (func_80042510), shows "%s\n BONUS %d" with the bonus name D_80070210, sound 0x31
+func_800183BC Obj_CheckGroupBonus  # MEASURED: counts the group timer (kind 1); when all members are gone awards the "ANNIHILATION" (kind 0) or "SIMULTANEOUS" (kind 1, time-limited) bonus and returns 1
+func_800184A4 Obj_EmitSpiral  # MEASURED: after a delay, every 10 frames spawns the template D_80070334 at the object, its angle advancing by 22 degrees (objects with flag 0x164 & 1)
+func_800185B8 Obj_SetMirror  # MEASURED: writes the three per-axis mirror bytes (0x347-0x349) func_800185D4 reads
+func_800185D4 Obj_MirrorVector  # MEASURED: with the object's flag 0x40, negates each component whose mirror byte is 0
+func_80018634 Obj_FindFree  # MEASURED: the first of the 64 pool objects without the live flag 0x80000000
+func_8001867C Obj_Reset  # MEASURED: zeroes the object's links, flags, timers, vectors and speeds, scale 1, axis order 0-1-2, mirror bytes 2, clears its tasks (func_8000B5A4)
+func_8001879C Obj_Spawn  # MEASURED: takes a free object, resets it, sets live and the definition's flags, loads its file (func_800535FC), starts its script (func_80029370); called by the spawn lists, scripts and entities
+func_80018864 Obj_AddChild  # MEASURED: links a child to a parent (child 0x1C, the parent's child table 0x20 at its child count 0x140)
+func_8001888C Obj_RemoveFromParent  # MEASURED: clears the object's entry in its parent's child table (unless flag 0x40000 says to keep it once)
+func_80018900 Obj_Destroy  # MEASURED: unlinks entities and the parent, destroys the children recursively, counts a group kill, releases its file, buffers and model, clears it and decrements the live count
+func_80018A7C Obj_DestroyKind  # MEASURED: destroys every live object of a kind (0x168)
+func_80018B18 Obj_CountEnemies  # MEASURED: counts the live objects that count as targets plus the pending spawns' remaining counts (D_8009E14C) into the pool's enemy count (0xE)
+func_80018BF8 Obj_ApplySpinRotation  # MEASURED: rotates the matrix by the rotation plus, for types (0x34A) 1-12 except 3, 7, 11, the pool's spin angle on z; scale from D_80070270 by the type; used for kinds 0x8F and 0x90 (INFERRED: power-up items, the type being what func_800429FC receives on pick-up)
+func_80018C94 Obj_AddOscillation  # MEASURED: adds the oscillation task's offsets (task 4, func_8000B03C) to a position while it runs
+func_80018CE8 Obj_UpdateMatrix  # MEASURED: builds the object's matrix (0x24) from the scene placement for path-bound objects, the parent for attached ones, the position with the oscillation, the rotation in its axis order, the stage tilt and the scale; positions attached children at their parent's joints
+func_800193AC Obj_UpdateVisibility  # MEASURED: with func_800244D8 marks objects that left the view or stayed hidden 60 (or 180) frames for removal (flag 0x2000) or destroys them
+func_800194F8 Obj_UpdateMotion  # MEASURED: speed from the scroll, turning to face the player (flag 0x20), moving along the heading by the speed, turning the rotation towards the target rotation, the angular velocities, then the tasks (func_8000B508)
+func_80019DA0 Obj_UpdateLinks  # MEASURED: counts the hit flash (0x16A) down; carries the attached parent along for flag 0x08000000 and per kind copies a rotation axis; moves the children of the spinning kinds 0x8F and 0x90
+func_80019F70 Obj_StartDeath  # MEASURED: sets the dying flags, restarts the script at the object's death script (0x8) or marks it for removal, detaches it from its parent
+func_8001A014 Obj_TakeDamage  # MEASURED: hit sparks for player shots (func_80010418), kind sounds, subtracts the damage from the hit points (0x160) and reports it (func_800426E4); at 0 adds the score (0x15C), counts the group kill and starts the death; else starts the hit flash
+func_8001A280 Obj_DamageAll  # MEASURED: 3 damage to every live, hittable object; called by the player (func_80041E84)
+func_8001A348 Obj_FindNearest  # MEASURED: the index of the live targetable object nearest to a point, -1 if none
+func_8001A454 Obj_DestroyCallback  # MEASURED: func_80018900 and returns 1; passed by src/26A20.c
+func_8001A478 Obj_UpdateTimedSpawns  # MEASURED: while the stage flag 0x80 is set, a doubling timer (stage and difficulty scaled) spawns the definition D_80070220, and from stage 3 a second timer spawns D_80070248
+func_8001A5EC Obj_FindKindPosition  # MEASURED: the position (0x70) of the first live object of a kind, NULL if none
+func_8001A64C Obj_ClearPendingScript  # MEASURED: clears the pool's pending script object and script (0xD51C, 0xD520)
+func_8001A664 Obj_PlayCycledSound  # MEASURED: plays the next of three sounds of D_80070308 in turn and returns one of the two values after it
+func_8001A6FC Obj_ScaleHitPoints  # MEASURED: hit points times 0.7 or 1.25 by the difficulty (D_800A9519 0 or 2), not for kinds 0x4D, 0x5D, 0x70, at least 1
+func_8001A8AC Obj_SetHitLight  # MEASURED: LIGHT_2 white for flag 0x400, black during the hit flash, else a glow fading with the distance of z from 200
+func_8001AA50 Obj_Draw  # MEASURED: optionally the light, then the object matrix times the view into the matrix stack and the model (func_80023598)
+func_8001AAB0 Obj_DrawParentPart  # MEASURED: draw mode 0: draws one part of the parent's model with the parent's file as segment 1
+func_8001AB48 Obj_DrawTinted  # MEASURED: draw mode 1: the pool's tint colour as primitive colour unless flag 0x1000
+func_8001ABA4 Obj_DrawDamageFrame  # MEASURED: draw mode 2: the animation frame set from the hit points lost (0 to 60)
+func_8001AC74 Obj_DrawDamageGlow  # MEASURED: draw mode 3: white primitive alpha rising past 20% of the hit points lost
+func_8001AE18 Obj_ClearLateDraws  # MEASURED: empties the 64-entry late draw list (0xD418)
+func_8001AE48 Obj_AddLateDraw  # MEASURED: adds an object to the first empty late draw entry
+func_8001AE84 Obj_DrawLate  # MEASURED: draws the late list (translucent objects with the alpha 0x150 when flag 0x164 & 2), by the kind's draw mode
+func_8001B00C Obj_InitPool  # MEASURED: loads the object asset blocks (ROM 0x9A8850-0x9D5FD0 unless stage modes 1, 2, 9; 0x9D5FD0-0x9DA470; the course file 0x9DA470-0xA06900), frees the 64 objects, sets the tint colour; called by the stage start
+func_8001B138 Obj_FreePool  # MEASURED: releases the three blocks and every live object's resources; called by the stage cleanup
+func_8001B23C Obj_DrawAll  # MEASURED: the visible live objects by their kind's draw mode; translucent ones go to the late list
+func_8001B360 Obj_UpdateAll  # MEASURED: runs the pending script, advances the spin, runs each object's script (func_80029420) and motion, links, animation, matrix, visibility, velocity, thrusters, spiral, the emitter records' blasts, the death explosion and debris, the farthest distance, removal
+D_80070210 sGroupBonusNames  # MEASURED: "ANNIHILATION", "SIMULTANEOUS", "LAZARO", "ZEG", the names func_80018310 prints before " BONUS"
+D_80070220 sTimedSpawnDef  # MEASURED: the object definition func_8001A478 spawns on its first timer (script 0x01001A78 of the course file)
+D_80070248 sTimedSpawnDef2  # MEASURED: the definition of its second timer (script 0x01001AF8)
+D_80070270 sSpinScales  # MEASURED: the scale per type (0x34A) func_80018BF8 sets
+D_800702B8 sExplosionSounds  # MEASURED: s16 sound numbers in triples; func_8001B360 picks (through the alias D_800702C0) a random death sound for a negative kind sound, src/29F40.c reads triples through D_800702BC
+D_80070308 sCycledSounds  # MEASURED: three triples (sound, two values) func_8001A664 cycles through
+D_8007031C sKindA7DeathScale  # MEASURED: the scale (20) of the sprite func_8001A014 spawns when kind 0xA7 is hit while dying
+D_80070328 sZeroRotation  # MEASURED: the zero rotation passed with it
+D_80070334 sSpiralShotTemplate  # MEASURED: the 0x38-byte spawn template func_800184A4 copies to D_800A9470 and turns
+D_8007036C sObjDrawModes  # MEASURED: the four draw functions func_8001AAB0, func_8001AB48, func_8001ABA4, func_8001AC74 a kind's draw mode (D_80070380 +0x26) selects
+D_80090BF0 gObjPool  # MEASURED: the asset blocks, live and enemy counts, the farthest distance, the spin angle, the 64 objects (+0x18), the late draw list (+0xD418), the pending script, timers and the tint; named in src/26A20.c, 28A20.c, 29F40.c, 41890.c, 45860.c
+
+# ---- src/1C530.c: the object kinds and the spawn lists ----
+func_8001B930 SpawnList_CanAdvance  # MEASURED: per list (0 sequential, 1 by scroll distance, 2 by path node): 0 while the list is held by its flags; list 0 can wait for the enemy count (func_80018B18) to reach 0, list 2 for the path node
+func_8001BA70 SpawnList_SpawnOne  # MEASURED: spawns the description's object (func_8001879C) and gives it its index in the group (0x34C = count - remaining)
+func_8001BABC SpawnList_ClearPending  # MEASURED: frees the 16 pending spawns (count -1)
+func_8001BAF0 SpawnList_Queue  # MEASURED: a single object spawns at once; a group goes into a free pending slot with its count
+func_8001BB80 SpawnList_UpdatePending  # MEASURED: each pending group spawns one member per interval until its count runs out
+func_8001BC58 SpawnList_SetLists  # MEASURED: points the three lists at offsets in the spawn file and clears their hold flags; also called by script opcodes
+func_8001BCEC SpawnList_Init  # MEASURED: loads the stage's spawn file (D_800A94D8 +0x1C), sets the lists, clears the pending spawns; in stage mode 0xD copies the D_80077A30 entry selected by D_800A3570 into a list
+func_8001BDB0 SpawnList_Free  # MEASURED: releases the spawn file
+func_8001BDD4 SpawnList_Update  # MEASURED: unless the stage flags 0x46 are set, advances the three lists (queueing their spawns and ORing their flags) and the pending spawns
+D_80070380 gObjKinds  # MEASURED: 297 kind records (0x2C bytes): model, two asset ROM addresses, score, hit points, sounds, debris sizes, flags, draw mode and a three-character name ("12 ", "c04", ...); read by src/18EC0.c, 29030.c, 29F40.c, 41380.c
+D_8009E130 gSpawnList  # MEASURED: the spawn file, the three lists' start and current entries, the hold flags and the 16 pending spawns (+0x1C, which src/18EC0.c names D_8009E14C)
+
+# ---- src/1CB70.c: the camera scenes (paths for the camera position, rotation and the player, and a cut-scene ship script) ----
+func_8001BF70 CameraScene_Start  # MEASURED: from the scene table D_80074CB0: starts up to three key paths (camera position gGfx + 0x30, camera rotation gGfx + 0x3C, player position D_800A35C4), optionally from the current value, the cut-scene ship script (func_800004EC) and the camera axis order; sets stage flags 2, 4, 0x10, 8 while each runs
+func_8001C1E8 CameraScene_Init  # MEASURED: clears the four channels and loads the cut-scene ships (func_80000680); called by the stage start
+func_8001C248 CameraScene_Free  # MEASURED: frees the cut-scene ships (func_80000734); called by the stage cleanup
+func_8001C268 CameraScene_Update  # MEASURED: advances each running path with func_8000CE14 (clearing its stage flag at the end; skipped to the end when the stage flags 0x200 and 0x10 are set) and the ship script (func_80000858), then applies the camera (func_80021740)
+D_80073690 sScenePathUnused  # MEASURED: a key path (position, time) no table entry points to
+D_80074CB0 sCameraScenes  # MEASURED: 39 scenes: camera position path, camera rotation path, player path, ship script index, start-from-current flags, axis order
+D_8009E410 sSceneChannels  # MEASURED: the four running channels (path or script, time)
+# The key paths the scene table points to (named by scene index and channel):
+D_800736D0 sScene0CamPos  # MEASURED: scene 0's camera position key path in D_80074CB0
+D_80073720 sScene0CamRot  # MEASURED: scene 0's camera rotation key path in D_80074CB0
+D_80073780 sScene1CamPos  # MEASURED: scene 1's camera position key path in D_80074CB0
+D_800737C0 sScene1CamRot  # MEASURED: scene 1's camera rotation key path in D_80074CB0
+D_80073800 sScene2CamPos  # MEASURED: scene 2's camera position key path in D_80074CB0
+D_80073880 sScene2CamRot  # MEASURED: scene 2's camera rotation key path in D_80074CB0
+D_80073900 sScene3CamPos  # MEASURED: scene 3's camera position key path in D_80074CB0
+D_80073950 sScene3CamRot  # MEASURED: scene 3's camera rotation key path in D_80074CB0
+D_800739A0 sScene5CamPos  # MEASURED: scene 5's camera position key path in D_80074CB0
+D_80073A00 sScene5CamRot  # MEASURED: scene 5's camera rotation key path in D_80074CB0
+D_80073A60 sScene6CamPos  # MEASURED: scene 6's camera position key path in D_80074CB0
+D_80073AE0 sScene6CamRot  # MEASURED: scene 6's camera rotation key path in D_80074CB0
+D_80073B60 sScene7CamPos  # MEASURED: scene 7's camera position key path in D_80074CB0
+D_80073BE0 sScene7CamRot  # MEASURED: scene 7's camera rotation key path in D_80074CB0
+D_80073C60 sScene9CamPos  # MEASURED: scene 9's camera position key path in D_80074CB0
+D_80073CC0 sScene9CamRot  # MEASURED: scene 9's camera rotation key path in D_80074CB0
+D_80073D30 sScene11CamPos  # MEASURED: scene 11's camera position key path in D_80074CB0
+D_80073D70 sScene11CamRot  # MEASURED: scene 11's camera rotation key path in D_80074CB0
+D_80073DB0 sScene14CamPos  # MEASURED: scene 14's camera position key path in D_80074CB0
+D_80073E30 sScene14CamRot  # MEASURED: scene 14's camera rotation key path in D_80074CB0
+D_80073EB0 sScene15CamPos  # MEASURED: scene 15's camera position key path in D_80074CB0
+D_80073F10 sScene15CamRot  # MEASURED: scene 15's camera rotation key path in D_80074CB0
+D_80073F70 sScene15PlayerPos  # MEASURED: scene 15's player position key path in D_80074CB0
+D_80073FB0 sScene16CamRot  # MEASURED: scene 16's camera rotation key path in D_80074CB0
+D_80073FF0 sScene17CamPos  # MEASURED: scene 17's camera position key path in D_80074CB0
+D_80074060 sScene17CamRot  # MEASURED: scene 17's camera rotation key path in D_80074CB0
+D_800740D0 sScene19CamPos  # MEASURED: scene 19's camera position key path in D_80074CB0
+D_80074170 sScene19CamRot  # MEASURED: scene 19's camera rotation key path in D_80074CB0
+D_80074230 sScene20CamPos  # MEASURED: scene 20's camera position key path in D_80074CB0
+D_80074290 sScene20CamRot  # MEASURED: scene 20's camera rotation key path in D_80074CB0
+D_800742F0 sScene21CamPos  # MEASURED: scene 21's camera position key path in D_80074CB0
+D_80074370 sScene21CamRot  # MEASURED: scene 21's camera rotation key path in D_80074CB0
+D_800743F0 sScene23CamPos  # MEASURED: scene 23's camera position key path in D_80074CB0
+D_80074450 sScene24CamPos  # MEASURED: scene 24's camera position key path in D_80074CB0
+D_800744F0 sScene24CamRot  # MEASURED: scene 24's camera rotation key path in D_80074CB0
+D_800745B0 sScene24PlayerPos  # MEASURED: scene 24's player position key path in D_80074CB0
+D_80074620 sScene27CamPos  # MEASURED: scene 27's camera position key path in D_80074CB0
+D_800746A0 sScene27CamRot  # MEASURED: scene 27's camera rotation key path in D_80074CB0
+D_80074730 sScene31CamPos  # MEASURED: scene 31's camera position key path in D_80074CB0
+D_80074770 sScene31CamRot  # MEASURED: scene 31's camera rotation key path in D_80074CB0
+D_800747B0 sScene33CamPos  # MEASURED: scene 33's camera position key path in D_80074CB0
+D_800747F0 sScene33CamRot  # MEASURED: scene 33's camera rotation key path in D_80074CB0
+D_80074830 sScene34CamPos  # MEASURED: scene 34's camera position key path in D_80074CB0
+D_80074890 sScene34CamRot  # MEASURED: scene 34's camera rotation key path in D_80074CB0
+D_800748F0 sScene34PlayerPos  # MEASURED: scene 34's player position key path in D_80074CB0
+D_80074940 sScene35CamPos  # MEASURED: scene 35's camera position key path in D_80074CB0
+D_800749C0 sScene35CamRot  # MEASURED: scene 35's camera rotation key path in D_80074CB0
+D_80074A40 sScene35PlayerPos  # MEASURED: scene 35's player position key path in D_80074CB0
+D_80074A90 sScene36CamPos  # MEASURED: scene 36's camera position key path in D_80074CB0
+D_80074AF0 sScene36CamRot  # MEASURED: scene 36's camera rotation key path in D_80074CB0
+D_80074B50 sScene36PlayerPos  # MEASURED: scene 36's player position key path in D_80074CB0
+D_80074BB0 sScene37CamPos  # MEASURED: scene 37's camera position key path in D_80074CB0
+D_80074C30 sScene37CamRot  # MEASURED: scene 37's camera rotation key path in D_80074CB0
+
+# ---- src/1050.c: the cut-scene ships (two pool objects running a course script that drives the player position, and two ship models) ----
+func_80000450 CutsceneShip_Stop  # MEASURED: releases both objects' buffers and the course file, index -1
+func_800004EC CutsceneShip_Start  # MEASURED: sets the stage flag 0x8000, loads the course file of D_8006F210[index], resets both objects and starts their two scripts (func_80029370); a negative index stops
+func_800005F8 CutsceneShip_UpdateMatrix  # MEASURED: the ship matrix from object 0's position with the oscillation and its rotation
+func_80000680 CutsceneShip_Init  # MEASURED: loads the two ship models (0x10143D4, 0x100CEA0 from ROM 0x7D4480-0x7DEDD0) into the two animation players
+func_80000734 CutsceneShip_Free  # MEASURED: stops and frees both models
+func_8000076C CutsceneShip_Draw  # MEASURED: while running and visible, draws ship model 1 when the player flag 0x200 is set, else model 0
+func_80000858 CutsceneShip_Update  # MEASURED: runs both objects' scripts and motion; object 1 moves the player position (D_800A3580 +0x44, limited by +0x94) and rotation; returns 0 and stops when both scripts end
+D_8006F210 sCutsceneShipScripts  # MEASURED: 26 entries: the course file ROM range (0x9DA470-0xA06900) and the two objects' script offsets
+D_80087FD8 sCutsceneShip  # MEASURED: the course file, the ship matrix, the index, the two objects and the two animation players
+
+# ---- src/25990.c: the results screen (mode 31/32) ----
+func_80024D90 Results_GetRank  # MEASURED: the place (0-4) of a score among the five entries of the current mode's table in D_800A9CA0, -1 when it does not place
+func_80024E00 Results_UpdateNameEntry  # MEASURED: right/left change the letter under the cursor (27 letters, sounds 0xDC), B goes back (0xDD), A advances (0xD9); returns 1 on A/START when the entry is done or there is none
+func_80024FD8 Results_SaveScore  # MEASURED: writes the new score into the per-ship best table D_800A9DD0 when higher, inserts it into the mode's top five of D_800A9CA0 with the name letters, remembers the name (D_800A9E84)
+func_80025248 Results_Init  # MEASURED: mode 31 init: the completion percentage (score / D_8007FFA4), the rank, the name from the last entry, the rating (func_8003F304), the background image ROM 0x7888B0-0x78DD70, the ship model, camera, Shift-JIS font, song 0x11
+func_800254F4 Results_Free  # MEASURED: stops the song, frees the background, the ship models and the Shift-JIS font
+func_80025530 Results_Draw  # MEASURED: background, the turning ship, "%s MODE RESULT", "SCORE %9d", "HIT   %9d" or "ENTRY YOUR NAME %c%c%c" and "RANK        %d%s" with the blinking letter cursor, "PASSWORD %s" and the full-width "LEVEL OF ACHIEVEMENT" with "%.1f%%"
+func_80025D04 Results_Update  # MEASURED: mode 32 update: turns the ship, on the end of the name entry saves the score, requests the EEPROM write (func_8000E298(1)), fades out and returns the next mode stored in D_800AB920
+D_800756A0 sNameAlphabet  # MEASURED: "ABCDEFGHIJKLMNOPQRSTUVWXYZ.", the name entry letters
+D_800A0540 sResults  # MEASURED: the completion percentage, the ship angles, the mode, the step, the rating and the new score entry (+0x14, the alias D_800A0554)
+
+# ---- src/26A20.c: collision (capsules from model part bounding boxes against shots, bullets and the player) ----
+func_80025E20 Collision_PointNearSegment  # MEASURED: 1 when a point is within a distance of a segment (cross product over length) and between its ends
+func_8002608C Collision_CapsuleCapsule  # MEASURED: closest distance of two segments (clamped parameters, a parallel case below D_800756C0) in doubles, 1 when below the sum of the radii
+func_800264F4 Collision_SphereSphere  # MEASURED: 1 when two points are within the sum of two radii; no caller
+func_80026578 Collision_BoundsOverlapSegment  # MEASURED: 0 when a segment lies wholly outside an axis-aligned box widened by a margin on any axis
+func_800266B4 Collision_ExtendBounds  # MEASURED: transforms a box corner (plus the offset D_800A0568) by D_800A0B88 and starts or extends the min/max bounds
+func_80026878 Collision_PickLongAxis  # MEASURED: the axis whose half-extent is alone on its side of the average (the long or the short one of three)
+func_800269CC Collision_AddPartCapsule  # MEASURED: from a model part's box (centre, positive and negative extents) adds a body: its world bounds and a capsule along the long axis with the mean of the other half-extents as radius, transformed by the matrix-stack top
+func_80026F88 Collision_AddPartCapsuleIfShown  # MEASURED: func_800269CC unless the part's hidden bit 0x4000 is set; the walk callback of func_80026FD8
+func_80026FD8 Collision_BuildModelBodies  # MEASURED: resets the body count and walks the model's parts (func_800234C8) with func_80026F88
+func_80027010 Collision_TestTrail  # MEASURED: a capsule against the segments between every stride-th point of an entity's point ring
+func_800271E0 Collision_TestPointPairs  # MEASURED: a capsule against consecutive point pairs of an entity's ring
+func_80027388 Collision_TestEntity  # MEASURED: by the entity kind (0x8E): its own segment (0x14 to 0x20, radius 0x70 or 0x38), its point ring, or its point pairs, against a body, optionally pre-tested on the bounds
+func_800275E0 Collision_TestObject  # MEASURED: builds the object's bodies (its model, or its part of the parent's), tests every live player shot entity (damage func_8001A014, the shot's hit func_80045060), then the player (ramming damage and the player hit func_800412E4; objects with flag 8 are collected instead: func_800429FC(0x34A) and destroyed)
+func_80027AF8 Collision_UpdateObjects  # MEASURED: func_800275E0 for every live hittable object (flags 0x2000000, then 0x40000000); called by the stage update
+func_80027C00 Collision_TestPlayer  # MEASURED: a 5-unit (20 with the player flag 8 or the stage flag 0x800) capsule at the player against the live enemy entities: with flag 8 deflects or absorbs them (func_80042744), else the player hit (func_800412E4(1))
+D_800756C0 sCollisionParallelEpsilon  # MEASURED: 0.05, the bound on (ac - b^2) / ac below which func_8002608C treats the segments as parallel
+D_800A0560 sCollisionCountPtr  # MEASURED: points at the body count (D_800A056C) the body builders increment (src/28A20.c only declares it, a leftover of the unit split)
+D_800A0564 sCollisionBodyBase  # MEASURED: the body array func_800269CC indexes by the count (D_800A0570)
+D_800A0568 sCollisionOffset  # MEASURED: the offset added to each body (the object's 0xB8)
+D_800A056C sCollisionBodyCount  # MEASURED: the number of bodies built for the current object
+D_800A0570 sCollisionBodies  # MEASURED: 30 bodies (radius, segment ends, bounds); func_80027C00 builds the player's in entry 0
+D_800A0B88 sCollisionMatrix  # MEASURED: the matrix func_800269CC copies from the stack top for func_800266B4
+
+# ---- src/28A20.c: the hidden level hints screen (modes 17-19/20) ----
+func_80027E20 HintScreen_DrawFrame  # MEASURED: a 2-pixel rectangle outline around a box in the blinking red colour
+func_80027FC4 HintScreen_Init  # MEASURED: modes 17-19 init: loads the image block ROM 0x7CE180-0x7D4480; the next mode by the entry mode: 17 to 1 (logos), 18 to 5 (title), 19 to 0x19
+func_8002806C HintScreen_Free  # MEASURED: frees the image block
+func_80028090 HintScreen_Draw  # MEASURED: "HIDDEN LEVEL HINTS", the images of "MISSION 2" to "MISSION 4" with an animated highlight, and for the special missions the image when unlocked (bits D_800ABC19) else a frame and "SECRET\n PATH"
+func_80028318 HintScreen_Update  # MEASURED: mode 20 update: blinks, START fades out and returns the stored next mode (D_800AB920)
+D_800756D0 sHintBoxes  # MEASURED: ten image boxes (CI8 texture, palette, scale, x, y, w, h): three missions, three special missions, four highlight frames
+
+# ---- src/29030.c: the model viewer (mode 23/24) ----
+func_80028430 ModelViewer_LoadEntry  # MEASURED: wraps the entry index to 0-34, loads the entry's kind model (compressed or raw by the kind's flag), sets the camera and its zoom range
+func_80028554 ModelViewer_DrawText  # MEASURED: "R      NEXT", "L or Z BACK", "A or B MOTION" (for animated entries), "START  EXIT", the entry name, "POWER", "DEFENSE", "MOBILITY"
+func_80028680 ModelViewer_DrawFrames  # MEASURED: the green 2-pixel frame lines of the layout
+func_800288EC ModelViewer_DrawStatBars  # MEASURED: the power (kind score), defense (kind hit points) and mobility (their ratio) bars scaled to the maxima over the 35 entries
+func_80028AFC ModelViewer_Init  # MEASURED: mode 23 init: the stat maxima, fade, overlays off, angles, the object asset block ROM 0x9A8850-0x9D5FD0, camera, the first entry
+func_80028CC8 ModelViewer_Free  # MEASURED: frees the asset block and the model
+func_80028CF8 ModelViewer_Draw  # MEASURED: a translucent green grid (step from the entry), the frames, bars, text, then the model rotated by the viewer angles and animated
+func_80029024 ModelViewer_Update  # MEASURED: mode 24 update: START returns mode 5; C buttons zoom; A/B play the motion forwards or backwards; the D-pad turns the model; R next, L or Z previous; idle spin
+D_800757C0 sModelViewerEntries  # MEASURED: 35 entries (camera position, kind index into D_80070380, motion flag, grid step, name)
+D_800A0BD0 sModelViewer  # MEASURED: the asset block, the model angles, the camera position, the stat maxima, the entry index, the zoom range and the model's animation player
+
+# ---- For other groups (evidence found while naming; not part of this list) ----
+# The game mode switch func_80054E5C (src/55920.c): D_800ABC00.unk10 is the current mode (alias
+#   D_800ABC10), unk12 the previous, unk14 the mode queued behind a 4-frame delay (mode 37).
+#   Modes (init, update): 1/2 logos (DF80), 3/4 opening (B230), 5/6 title (func_80053BE0,
+#   func_800540C4: on timeout alternates mode 1 and a demo, mode 27 with D_800A94B0.unk6B = 1),
+#   7/8 entered from the logos when no controller was present at boot (func_80054360,
+#   func_800544D4), 9/10 func_800440F4/func_80044B40, 11/12 the credits (src/4EFD0.c; then mode
+#   15 when D_800A9519 == 2, else 31), 13/14 staff roll (F440), 15/16 hard-mode end image
+#   (205C0), 17-19/20 hidden level hints (28A20), 21/22 func_80054790/func_80054BA8, 23/24 model
+#   viewer (29030), 25/26 func_8003F360/func_80040120, 27/28 stage play (func_8005186C,
+#   func_80051DB4), 29/30 continue (E6C0), 31/32 results (25990), 33/34 func_80040780/
+#   func_800408F8, 35/36 func_800409F8/func_80040BAC. D_800AB920 is the mode the results screen
+#   (and the hint screen) return to.
+# func_80054E20 (src/55920.c): the common screen-exit reset (clear colour 0x10001, an F3DLX task
+#   with func_80021D04(0), depth clear, frame buffer clear).
+# Files (src/53FD0.c): func_800535FC loads a ROM range uncompressed and shares it by reference
+#   count; func_80053904 (K&R) loads a compressed range (a 4-byte size header, func_80053748
+#   decompresses); func_800536D8 releases either; func_80053B44 frees heap memory through a
+#   deferred list; func_800534D4 is the PI DMA wrapper; func_8005359C finds an already loaded
+#   range. func_8003ECB4 allocates heap memory (src/3F880.c).
+# Scheduler (src/530E0.c): func_800531A4 registers a client, func_800532BC returns the
+#   scheduler's command queue (+0x218); D_800A9A20.unk267 requests the threads to quit;
+#   func_800555E8 is the fatal error stop (codes 0-3 from func_80021DEC, 8 from func_80053B44).
+# Sound (src/1850.c, src/2A70.c): func_80000D70 plays a sound effect, func_80000F9C a
+#   positional one, func_80003040 starts a sequence (song), func_800031FC stops it,
+#   func_80003238 fades it out over the given frames; D_8006F3D8 is the audio manager config
+#   passed to both func_80009A40 and func_80009DE4.
+# Scripts (src/29F40.c): func_80029370 starts a script on a 0x34-byte script state,
+#   func_80029420 runs it; func_8002A2DC adds a ticker message (func_8001E440); func_80029730
+#   starts a camera scene (func_8001BF70); func_80029F00 and func_800327C4 set the spawn lists
+#   (func_8001BC58); func_80034980 ... func_80035970 spawn effects of 10B20.
+# The player (src/41890.c): func_80042510 adds score, func_800426E4 counts damage dealt,
+#   func_800429A8 shows a message (the bonus text), func_80042788 returns the player position,
+#   func_800412E4 is the player being hit (argument 0 ramming, 1 bullet), func_80042744 a bullet
+#   absorbed by the aura (player flag 8), func_800429FC the pick-up of an object with flag 8
+#   (argument: the object's 0x34A type), func_80041E84 calls func_8001A280 (3 damage to every
+#   object: INFERRED a bomb). D_800A3580: 0x44 position, 0x5C rotation, 0xAC flags (0x200 the
+#   second ship model), 0xC6 roll, 0x110 three ship animation players, 0x14C score, 0x150 hits,
+#   0x154 ship.
+# Entities (src/45860.c, 483C0.c, 44310.c): func_80047338 spawns from the 0x38-byte template
+#   in D_800A9470; func_80045060 is an entity's hit; func_80046660, func_8004672C, func_80047404
+#   unlink an object's entities on its destruction; func_80044D88 is the shot spawner. The
+#   entity pool D_800A38F0[0x60]: 0x84 flags (1 live, 0x20000 deflected), 0x88 damage, 0x8E kind.
+# Stage (src/4FFE0.c): D_800A94B0.unk4C flags 2/4/0x10/8 mean camera scene channels are
+#   running, 0x2000 the stage end; unk50 the stage, unk6A the opening stage cycle, unk6B the demo
+#   flag; func_8004F3E0 resets the stage settings; func_80051AE0 is the stage cleanup that
+#   frees the effects, objects, spawn lists, camera scenes and ticker; func_80051BB4 the stage
+#   update; func_80051C80 the stage draw; func_8004FAF8 the HUD (draws the ticker).
+# Scores: D_800A9CA0 holds five top-5 tables (one per results mode), D_800A9DD0 five tables of
+#   three per-ship bests, D_800A9E84 the last entered name letters, D_8007FFA4 the score that
+#   counts as 100% per mode, D_8007FFE0 the mode names ("%s MODE RESULT"), D_8007FFF4 the rank
+#   suffixes. D_800ABC19 holds the special mission unlock bits (the hint screen). D_800A9519 is
+#   the difficulty (0: hit points times 0.7, 2: times 1.25 and the hard-mode end image).
+# Text: D_80076788[32] (src/3FBA0.c) are TextBox records (the 0x20-byte layout of 1D060).
+# Random (src/41080.c): func_800406E8(generator, range) returns a random value of generator 0 or
+#   1 (func_80040510) modulo the range, signed (both signs) when the range is negative.

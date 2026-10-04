@@ -1,0 +1,655 @@
+# Names, phase A, worker b (2026-10-04).
+# Files: src/1850.c src/2A70.c src/44310.c src/445B0.c src/45860.c src/483C0.c src/4EFD0.c
+# src/4FFE0.c src/530E0.c src/53FD0.c src/547E0.c src/55920.c src/56810.c src/800B0.c and the
+# vector-math files src/56A20.c to src/58140.c.
+# Prefixes: Audio_ (driver set-up shared by music and effects, src/2A70.c), Music_ (the
+# compact-sequence player, src/2A70.c), Sfx_ (the sound-effect player, src/2A70.c), Sound_ (the
+# game's sound front end, src/1850.c), Math_ (the vector library), Sched_ (src/530E0.c),
+# File_/Mem_/Scores_/Sys_ (src/53FD0.c), Game_/Crash_ (src/55920.c), Boot_ (src/56810.c),
+# Title_/NoController_/MissionSelect_ (src/547E0.c), Entity_ (src/45860.c, src/483C0.c),
+# Player_ (src/44310.c).
+# "sound id" below is an index into the sound table the effect player loads (sSfxTable); a
+# "handle" is an index into the sound-handle array sSfxHandles (13 of them).
+
+# ---- src/2A70.c: the sound layer (libultra ALCSPlayer for music, ALSndPlayer for effects) ----
+func_80001E70 Audio_DmaRead  # MEASURED: calls File_DmaRead (func_800534D4) with the unit's message queue and waits; every ROM load of the sound layer goes through it
+func_80001EB0 Audio_ExpandVolume  # MEASURED: 7-bit volume v to 15-bit ((v << 8) + 0xFF, 0 when v <= 0); every alCSPSetVol/alSndpSetVol value is built from it
+func_80001EEC Audio_ClampS16  # MEASURED: clamps *value to [0, max]
+func_80001F20 Audio_Init  # MEASURED: osCreateMesgQueue, alHeapInit, fills the synthesizer and audio-manager configs, func_80009A40 (audio manager init), Music_Init, Sfx_Init, func_80009DE4 (audio thread start); called once by Sound_Init with the scheduler and a 0x60D00-byte heap
+func_80002030 Audio_Reset  # MEASURED: stops music and effects, waits for both players to stop, alCSPDelete/alSndpDelete, closes the audio thread, re-runs the init keeping the echo and script settings
+func_800021AC Audio_SetConfig  # MEASURED: copies a 0x3C-byte struct into the synthesizer, sequence-player, sound-player and audio-manager configs; no caller
+func_80002250 Audio_GetConfig  # MEASURED: the reverse copy of Audio_SetConfig; no caller
+func_800022F4 Audio_GetVersion  # INFERRED: returns the constant 0x610023 (a library version or date); no caller
+func_80002300 Audio_GetHeapFree  # MEASURED: sSoundHeap len - (cur - base)
+func_80002320 Audio_GetErrorFlags  # MEASURED: word 0 of the audio statistics func_80009ECC returns (flag bits; bit 0 is set by a failed allocation)
+func_80002344 Audio_GetMaxDmaCount  # MEASURED: word 1 of the statistics (src/A640.c keeps the most DMA requests in one frame there)
+func_80002368 Audio_GetMaxDmaBuffersUsed  # MEASURED: word 2 (the most DMA buffers in use)
+func_8000238C Audio_GetMaxCmdListLength  # MEASURED: word 3 (the longest command list alAudioFrame returned)
+func_800023B0 Audio_SetMono  # MEASURED: sets bit 0 of gAudioMono and marks every playing effect's pan dirty; alSynSetPan and alSynStartVoiceParams (src/56A20.c, src/56AD0.c) force pan 0x40 when the bit is set; called by the options menu (src/445B0.c)
+func_80002450 Audio_GetInternal  # MEASURED: returns one of the unit's internal pointers by id (10 the sequence player, 11 the bank file ... 26 the script states); no caller
+func_80002550 Music_Init  # MEASURED: alCSPNew with the sequence-player config, loads the sequence table ('S1' or 'S2'), allocates the sequence and bank buffers, loads the first bank (alBnkfNew), builds the oscillator free list
+func_80002A60 Music_LoadSeqTable  # MEASURED: allocates and DMAs the sequence table header of the given size from sSeqRom
+func_80002AC4 Music_LoadAndPlay  # MEASURED: loads the pending sequence's bank (in 0x4000-byte steps over frames) and sequence, alCSPSetBank/alCSeqNew/alCSPSetSeq/alCSPSetVol, alCSPPlay unless paused
+func_80002D98 Music_Update  # MEASURED: per audio frame (src/A640.c): reads alCSPGetState, starts a pending sequence, steps the fade in and out
+func_80002FE0 Music_Shutdown  # MEASURED: alCSPStop, alCSPDelete
+func_80003010 Music_SetRom  # MEASURED: stores the sequence ROM start and end, the bank ROM start and end and the wave-table ROM address; Sound_Init passes the sequence table D_9F130
+func_80003040 Music_Play  # MEASURED: validates the sequence index against the table, takes its volume from an 'S2' table, stops the current sequence and marks the new one pending; called by the stage, title, results and other screens
+func_8000318C Music_GetState  # MEASURED: 0x100 when paused, 0x200 when a start is pending, else the player state
+func_800031C4 Music_GetCount  # MEASURED: the sequence count of the table (0 without one)
+func_800031F0 Music_GetIndex  # MEASURED: returns the current sequence index sSeqIndex
+func_800031FC Music_Stop  # MEASURED: alCSPStop when playing, clears the flags
+func_80003238 Music_FadeOut  # MEASURED: sets a fade step of master volume / frames
+func_800032A0 Music_SetVolume  # MEASURED: sets the per-sequence volume and calls alCSPSetVol
+func_80003310 Music_SetMasterVolume  # MEASURED: sets the master music volume (cancels a fade) and calls alCSPSetVol
+func_8000338C Music_GetVolume  # MEASURED: the per-sequence volume / 256
+func_800033B0 Music_SetTempo  # MEASURED: alCSPSetTempo(60e6 / bpm)
+func_80003420 Music_GetTempo  # MEASURED: 60 / (alCSPGetTempo / 1e6), the tempo in beats per minute
+func_8000349C Music_Pause  # MEASURED: alCSPStop and sets the paused flag 2
+func_80003528 Music_Resume  # MEASURED: clears the paused flag, alCSPPlay, optional fade in over the given frames
+func_800035F0 Music_GetChannelState  # MEASURED: alCSPGetChlProgram, alCSPGetChlVol, alCSPGetChlPan, alCSPGetChlFXMix into a 7-byte struct
+func_80003680 Audio_InitOsc  # MEASURED: the initOsc of the sequence-player config (sSeqpConfig at +0x14); the vibrato and tremolo set-up of the N64 SDK's sample oscillator code (alCents2Ratio, the oscillator types 1-9, 0x80-0x8A, 0xC9)
+func_80003CB8 Audio_UpdateOsc  # MEASURED: the updateOsc of the config (+0x18), steps one oscillator
+func_80004BC0 Audio_StopOsc  # MEASURED: the stopOsc of the config (+0x1C), returns the state to the free list
+func_80004BD8 Audio_DepthToCents  # MEASURED: 1.030993 raised to the depth by squaring (the SDK's _depth2Cents)
+func_80004C28 Sfx_Init  # MEASURED: alSndpNew with the sound-player config, allocates the 13 sound handles, loads the sound table ('T1', 'T2', 'T3' or a plain bank file), the sounds, the extra table, the scripts and the echo slots
+func_80004FF8 Sfx_LoadTable  # MEASURED: allocates and DMAs the sound table header of the given size from sSfxTableRom
+func_80005070 Sfx_LoadBankFile  # MEASURED: DMAs a bank file, checks revision 'B1' (0x4231), alBnkfNew
+func_80005138 Sfx_LoadSounds  # MEASURED: DMAs an ALSound array and relocates each sound's envelope, wave table, ADPCM book and loop
+func_8000528C Sfx_LoadExtraTable  # MEASURED: DMAs the per-sound table at header +0x1C (fx mix and echo flag per sound, read by Sfx_GetParams)
+func_80005324 Sfx_LoadScripts  # MEASURED: DMAs the script bank at header +0x14, relocates its two offset tables, allocates one 0x54-byte script state per handle
+func_80005474 Sfx_MarkAllVolumeDirty  # MEASURED: sets flag 2 (volume) on every playing handle
+func_800054F8 Sfx_StartHandle  # MEASURED: alSndpAllocate, alSndpSetPriority, starts the handle's script, alSndpSetSound/alSndpPlay; called by Sfx_Update for a handle with a pending start (flag 0x1000)
+func_8000562C Sfx_GetParams  # MEASURED: fills a 0x18-byte parameter block (ALSound, pitch ratio, flags, volume, pan, priority, fx mix) for a sound id from the 'T1'/'T2'/'T3' table; returns the table entry
+func_800058AC Audio_CountBankSounds  # MEASURED: sums soundCount over every instrument of every bank of an ALBankFile
+func_80005924 Audio_GetBankSound  # MEASURED: bankArray[b]->instArray[i]->soundArray[s] with range checks
+func_800059B8 Audio_GetBankSoundByIndex  # MEASURED: the n-th sound counting through every bank and instrument
+func_80005A88 Sfx_AllocHandle  # MEASURED: picks a handle for a sound: its fixed channel from the priority byte, or the least recently used of the shared handles whose priority is not higher (ages sorted by Sfx_SortByAge); the second argument only peeks
+func_80005E28 Sfx_SortByAge  # MEASURED: a recursive exchange sort of two parallel s16 arrays (keys and values) between lo and hi
+func_80005F7C Sfx_ApplyHandleParams  # MEASURED: for the dirty flags 1, 2, 8, 4: alSndpSetPitch, alSndpSetVol, alSndpSetFXMix, alSndpSetPan (pan 0x40 in mono)
+func_800061B8 Sfx_Update  # MEASURED: per audio frame (src/A640.c): alSndpGetState for every handle, deallocates stopped sounds, starts pending ones, runs scripts, applies parameters, the echo slots and the master fade
+func_8000655C Sfx_Init3D  # MEASURED: allocates the per-handle position records, sets the distance model (50, 500), the pan model, the speed of sound 1224 and a scale of 1
+func_8000660C Sfx_InitEcho  # MEASURED: allocates the 12-byte echo slots (sEchoSlotCount of them) and clears the echo settings
+func_800066A0 Sfx_CancelEcho  # MEASURED: frees the echo slot that belongs to a handle
+func_80006748 Sfx_ClearEchoes  # MEASURED: frees every echo slot
+func_800067A8 Sfx_AddEcho  # MEASURED: records a handle's sound, volume and pan in an echo slot with the current delay and count
+func_800069A4 Sfx_UpdateEchoes  # MEASURED: counts each slot's delay down and replays its sound (Sfx_Play) at a decayed volume until the count runs out
+func_80006CD4 Sfx_StartScript  # MEASURED: points a handle's script state at script n of the script bank and resets it
+func_80006DA0 Sfx_RunScript  # MEASURED: interprets the 3-byte-header script opcodes 0x80-0xA8 (child sounds, loops, jumps, vibrato, pitch and pan and volume set and add, sweeps, fx mix, end), then updates pitch, pan and volume; a switch on the opcode
+func_80007514 Sfx_PeekHandle  # MEASURED: Sfx_GetParams then Sfx_AllocHandle with the peek flag: the handle a sound would get
+func_80007574 Sfx_StopScript  # MEASURED: script id -1, flags 0
+func_800075B0 Sfx_ScriptUpdatePitch  # MEASURED: the script's vibrato shapes (sine, triangle, saw, square, random from guRandom), pitch sweep and pitch envelope, clamped to 1200 cents, into the handle's script pitch
+func_80007B34 Sfx_ScriptUpdatePan  # MEASURED: the script's pan sweep into the handle's script pan
+func_80007C68 Sfx_ScriptUpdateVolume  # MEASURED: the script volume, expanded, into the handle's volume
+func_80007CC4 Sfx_SetChildrenVolume  # MEASURED: Sfx_SetVolume on every child handle a script started
+func_80007D98 Sfx_SetChildrenPan  # MEASURED: Sfx_SetPan on every child handle
+func_80007E5C Sfx_SetChildrenPitch  # MEASURED: Sfx_SetPitch on every child handle
+func_80007F30 Sfx_SetChildrenFxMix  # MEASURED: Sfx_SetFxMix on every child handle
+func_80008004 Sfx_Shutdown  # MEASURED: Sfx_StopAll, alSndpDelete
+func_80008030 Sfx_SetRom  # MEASURED: stores the sound table ROM address, the bank ROM start and end and the wave-table ROM address; Sound_Init passes D_205280
+func_80008054 Sfx_Play  # MEASURED: validates a sound id, Sfx_GetParams, Sfx_AllocHandle, kills what the handle played, fills the handle and marks it pending; returns the handle or -1
+func_80008284 Sfx_Kill  # MEASURED: stops a handle's sound and its script children at once (flag 0x2000), used when Sfx_Play takes the handle over
+func_80008470 Sfx_SetDoppler  # MEASURED: sets the speed of sound, the velocity scale and the ramp frames (each when not negative); Sound_SetDoppler passes 340
+func_800084C0 Sfx_SetDistanceModel  # MEASURED: sets the pan angle offset (< 360), the full-volume distance and the fall-off range, the pan near distance and the pan range
+func_8000859C Sfx_PlayAt  # MEASURED: Sfx_Play then Sfx_SetPosition with an angle and a distance
+func_800085F8 Sfx_FindHandle  # MEASURED: the handle that is playing a sound id, or -1
+func_80008674 Sfx_GetActiveCount  # MEASURED: returns the count of playing handles Sfx_Update keeps
+func_80008680 Sfx_GetHandleState  # MEASURED: 0x100 when paused, 0x200 when pending, else the handle state
+func_800086F0 Sfx_GetCount  # MEASURED: the sound count of the table
+func_8000871C Sfx_StopAll  # MEASURED: alSndpStop on every playing handle, cancels pending starts and scripts, Sfx_ClearEchoes
+func_80008850 Sfx_Stop  # MEASURED: stops one handle (alSndpStop), its script children, and cancels its echo
+func_80008A8C Sfx_FadeOut  # MEASURED: sets the master fade step to master volume / frames
+func_80008AD4 Sfx_Pause  # MEASURED: sets the paused flag, stops the handles flagged 0x40 and mutes the rest (alSndpSetVol 0)
+func_80008BC4 Sfx_Resume  # MEASURED: clears the paused flag, marks volumes dirty, optional fade in
+func_80008CD8 Sfx_SetPosition  # MEASURED: volume from the distance model, pan from the angle (degrees), pitch from the Doppler formula (speed of sound - listener) / (speed of sound - source)
+func_800090B4 Sfx_SetDistanceVolume  # MEASURED: sets the handle's distance volume (+0x23) and its children's
+func_800091B0 Sfx_SetPitchRatio  # MEASURED: sets the handle's pitch ratio (+0x1C) and its children's
+func_800092A8 Sfx_SetDopplerSpeeds  # MEASURED: stores the listener and source speeds Sfx_SetPosition uses; Sound_UpdateTracked passes 0 and the change of distance
+func_80009308 Sfx_SetVolume  # MEASURED: sets a playing handle's volume (+0x22), flag 2, and its children's
+func_8000939C Sfx_SetPan  # MEASURED: sets a playing handle's pan (+0x25, clamped to 0x7F), flag 4
+func_80009444 Sfx_SetPitch  # MEASURED: sets a playing handle's pitch in cents (+0x1A, clamped to 1200), flag 1
+func_800094F0 Sfx_SetFxMix  # MEASURED: sets a playing handle's fx mix (+0x28) unless flag 0x10 locks it, flag 8
+func_800095A0 Sfx_SetMasterVolume  # MEASURED: sets the master and current effect volume, marks volumes dirty, cancels a fade
+func_800095EC Sfx_SetDefaultVolume  # MEASURED: sets the default volume and every playing handle's volume
+func_800096A4 Sfx_SetDefaultPan  # MEASURED: sets the default pan and every playing handle's pan
+func_80009760 Sfx_SetDefaultPitch  # MEASURED: sets the default pitch and every playing handle's pitch
+func_8000981C Sfx_SetDefaultFxMix  # MEASURED: sets the default fx mix and every unlocked playing handle's
+func_800098F8 Sfx_GetDefaultVolume  # MEASURED: returns sSfxDefaultVolume
+func_80009904 Sfx_GetDefaultPan  # MEASURED: returns sSfxDefaultPan
+func_80009910 Sfx_GetDefaultPitch  # MEASURED: returns sSfxDefaultPitch
+func_8000991C Sfx_GetDefaultFxMix  # MEASURED: returns sSfxDefaultFxMix
+func_80009928 Sfx_SetEcho  # MEASURED: clears the echo slots, sets the echo delay, count, decay and first decay (/127)
+func_800099A0 Sfx_SetScriptFrameSkip  # MEASURED: sets the frames Sfx_RunScript skips between steps
+func_800099B0 Sfx_HasRetriggerDelay  # MEASURED: 1 when the sound's table entry has bit 0x2000 (parameter flag 0x80); INFERRED purpose: Sound_StartCooldown gives such sounds a 6-frame retrigger delay
+D_8006F3B0 sOutputRate  # MEASURED: 0x7D00 (32000), copied to the audio-manager config's output frequency (osAiSetFrequency in src/A640.c)
+D_8006F3B4 sSynConfig  # MEASURED: an ALSynConfig (maxVVoices 0x1A, maxPVoices 0x1A, maxUpdates 0x200, heap, fxType 6 = AL_FX_CUSTOM, params) passed to func_80009A40 (alInit)
+D_8006F3D8 sAudioMgrConfig  # MEASURED: the audio-manager config func_80009A40 and func_80009DE4 read: DMA buffer count 0x28 and size 0xA00, frames 2, command list length 0x1000, output rate, scheduler, thread priority and id
+D_8006F3F8 sSeqpConfig  # MEASURED: an ALSeqpConfig (maxVoices 0x12, maxEvents 0x80, maxChannels 0x10, heap, Audio_InitOsc, Audio_UpdateOsc, Audio_StopOsc) passed to alCSPNew
+D_8006F414 sSfxSharedHandleCount  # MEASURED: 2, the handles Sfx_AllocHandle shares by priority and age
+D_8006F418 sSfxFixedHandleCount  # MEASURED: 0xB, the handles a sound's channel number selects
+D_8006F41C sSfxHandleCount  # MEASURED: shared + fixed (13); with the next two words the ALSndpConfig passed to alSndpNew (maxSounds)
+D_8006F420 sSfxMaxEvents  # MEASURED: 0x100, the ALSndpConfig maxEvents
+D_8006F424 sSfxHeap  # MEASURED: the ALSndpConfig heap (&sSoundHeap); no code names it
+D_8006F428 sReverbParams  # MEASURED: 18 words, the custom effect parameters sSynConfig points to (2 sections, length 0x1900, ...)
+D_8006F470 sSeqRom  # MEASURED: the sequence table (or file) ROM address; 0 disables music
+D_8006F474 sSeqRomEnd  # MEASURED: second argument of Music_SetRom
+D_8006F478 sSeqBankRom  # MEASURED: third argument of Music_SetRom, the bank ROM start
+D_8006F47C sSeqBankRomEnd  # MEASURED: fourth argument of Music_SetRom
+D_8006F480 sSeqTblRom  # MEASURED: fifth argument, the wave-table ROM address passed to alBnkfNew
+D_8006F484 sSfxTableRom  # MEASURED: first argument of Sfx_SetRom, the sound table ROM address
+D_8006F488 sSfxBankRom  # MEASURED: second argument, the sounds' ROM start; 0 disables effects
+D_8006F48C sSfxBankRomEnd  # MEASURED: third argument
+D_8006F490 sSfxTblRom  # MEASURED: fourth argument, the wave-table ROM address
+D_8006F494 sEchoSlotCount  # MEASURED: 0xD, the echo slots Sfx_InitEcho allocates
+D_8006F498 sSfxAgeCounter  # MEASURED: function static of Sfx_AllocHandle, the next age stamp (starts at 1)
+D_800887F0 sSoundHeap  # MEASURED: the ALHeap Audio_Init builds with alHeapInit (worker c's list names src/A640.c's heap pointer sAudioHeap)
+D_80088800 sSoundDmaMsgs  # MEASURED: 50 OSMesg of the unit's DMA queue (worker c names src/A640.c's sAudioDmaMsgs)
+D_800888C8 sSoundDmaQueue  # MEASURED: the OSMesgQueue Audio_DmaRead waits on (worker c names src/A640.c's sAudioDmaQueue)
+D_800888E0 sSoundHeapBase  # MEASURED: the heap base Audio_Init stores and Audio_Reset reuses
+D_800888E4 sSoundHeapSize  # MEASURED: the heap size, likewise
+D_800888E8 gAudioMono  # MEASURED: bit 0 forces pan 0x40 (src/56A20.c, src/56AD0.c, Sfx_ApplyHandleParams); set by Audio_SetMono
+D_800888EC sSeqBankFile  # MEASURED: the ALBankFile of the music banks (alBnkfNew, alCSPSetBank)
+D_800888F0 sSeqPlayer  # MEASURED: the ALCSPlayer (alCSPNew)
+D_800888F4 sSeqData  # MEASURED: the sequence data buffer alCSeqNew reads
+D_800888F8 sCSeq  # MEASURED: the ALCSeq (alCSeqNew, alCSPSetSeq)
+D_800888FC sSeqTable  # MEASURED: the sequence table header ('S1' 0x5331, 'S2' 0x5332, count, ROM entries)
+D_80088900 sSeqBankTable  # MEASURED: the 'S2' table's per-sequence bank entries (bank index, volume, ROM, size, wave table)
+D_80088904 sSeqLoadedBankRom  # MEASURED: the ROM address of the bank in sSeqBankFile
+D_80088908 sSeqState  # MEASURED: the alCSPGetState result
+D_8008890C sSeqFlags  # MEASURED: 1 start pending, 2 paused, 0x100 bank load in progress
+D_80088910 sSeqFadeStep  # MEASURED: the fade step (positive out, negative in)
+D_80088914 sSeqFadeAmount  # MEASURED: the accumulated fade
+D_80088918 sSeqIndex  # MEASURED: the current sequence index
+D_8008891A sSeqCurVolume  # MEASURED: the last faded volume set
+D_8008891C sSeqVolume  # MEASURED: the per-sequence volume
+D_8008891E sSeqMasterVolume  # MEASURED: the master music volume
+D_80088920 sOscFreeList  # MEASURED: the free list head Audio_InitOsc pops and Audio_StopOsc pushes
+D_80088928 sOscStates  # MEASURED: 52 oscillator states of 0x14 bytes linked by Music_Init
+D_80088D38 sSfxSounds  # MEASURED: the loaded ALSound array ('T2'/'T3') or bank file ('T1', plain)
+D_80088D3C sSndPlayer  # MEASURED: the ALSndPlayer (alSndpNew)
+D_80088D40 sSfxTable  # MEASURED: the sound table header ('T1' 0x5431, 'T2', 'T3', count, 8-byte entries)
+D_80088D44 sSfxHandles  # MEASURED: the 0x2C-byte sound handles (sSfxHandleCount of them)
+D_80088D48 sSfxExtraTable  # MEASURED: 8 bytes per sound id (fx mix, echo flag), loaded by Sfx_LoadExtraTable
+D_80088D4C sSfxActiveCount  # MEASURED: the handles Sfx_Update found playing
+D_80088D50 sSfxPaused  # MEASURED: set by Sfx_Pause, cleared by Sfx_Resume
+D_80088D54 sSfxFadeStep  # MEASURED: the master fade step
+D_80088D58 sSfxFadeAmount  # MEASURED: the accumulated fade
+D_80088D5C sSfxMasterVolume  # MEASURED: the master effect volume
+D_80088D5E sSfxCurVolume  # MEASURED: the faded master volume alSndpSetVol scales by
+D_80088D60 sSfxDefaultPitch  # MEASURED: the pitch new handles get (Sfx_SetDefaultPitch)
+D_80088D62 sSfxDefaultVolume  # MEASURED: the volume new handles get (Sfx_SetDefaultVolume)
+D_80088D63 sSfxDefaultPan  # MEASURED: the pan new handles get
+D_80088D64 sSfxDefaultFxMix  # MEASURED: the fx mix new handles get
+D_80088D65 sSfxScriptFrameSkip  # MEASURED: frames Sfx_RunScript waits between steps
+D_80088D68 sSfxScriptBank  # MEASURED: the script bank (two offset tables), loaded by Sfx_LoadScripts
+D_80088D6C sSfxScripts  # MEASURED: the 0x54-byte script state per handle
+D_80088D70 sSfxPositions  # MEASURED: 16 bytes per handle: listener and source speeds, last distance, ramp counter, minimum volume
+D_80088D74 sSfxVolNear  # MEASURED: the distance within which the volume is full (50)
+D_80088D78 sSfxVolRange  # MEASURED: the fall-off range (far - near)
+D_80088D7C sSfxPanNear  # MEASURED: the pan near distance
+D_80088D80 sSfxPanRange  # MEASURED: the pan range
+D_80088D84 sSfxPanAngleOffset  # MEASURED: degrees added to the angle in Sfx_SetPosition
+D_80088D86 sSfxDopplerRampFrames  # MEASURED: 10, the ramp counter limit
+D_80088D88 sSpeedOfSound  # MEASURED: 1224.0 (Sfx_Init3D), 340 from Sound_SetDoppler; the Doppler formula's constant
+D_80088D8C sSfxDopplerScale  # MEASURED: the speed scale (Sfx_SetDoppler)
+D_80088D90 sEchoSlots  # MEASURED: the 12-byte echo slots
+D_80088D94 sEchoDecay  # MEASURED: the volume factor of the later repeats (/127)
+D_80088D98 sEchoFirstDecay  # MEASURED: the factor of the first repeat
+D_80088D9C sEchoDelay  # MEASURED: frames between repeats
+D_80088D9D sEchoCount  # MEASURED: repeats per sound
+D_80088D9E sEchoNextSlot  # MEASURED: the round-robin slot index
+D_80088DA0 sSeqBankBytesLeft  # MEASURED: function static of Music_LoadAndPlay, the bytes of a split bank load still to read
+
+# ---- src/1850.c: the game's sound front end ----
+func_80000C50 Sound_GetMusicChannelVolume  # MEASURED: Music_GetChannelState for a channel, returns the volume byte; called by a course-script opcode (src/29F40.c)
+func_80000C84 Sound_ClearCooldowns  # MEASURED: sets every entry of sSoundCooldowns to sound -1, 0 frames
+func_80000CBC Sound_UpdateCooldowns  # MEASURED: counts every cooldown down by 2; called each frame by the game thread
+func_80000CF8 Sound_StartCooldown  # MEASURED: records the sound id on its handle's entry with a 6-frame cooldown when Sfx_HasRetriggerDelay
+func_80000D70 Sound_Play  # MEASURED: Sfx_Play unless the same sound is in its cooldown (and never restarts sounds 0x1D8, 0x1D9, 0x246 while they play); the game's main sound call (50 callers)
+func_80000E34 Sound_GetPanAndDistance  # MEASURED: projects a position with the view-projection matrix (D_8009F670 + 0xC8) to a pan angle of -90..90 degrees and takes its distance from the camera eye (D_8009F6A0)
+func_80000F9C Sound_PlayAt  # MEASURED: Sound_GetPanAndDistance then Sfx_PlayAt, with the cooldown check
+func_80001024 Sound_SetDistanceModel  # MEASURED: Sfx_SetDistanceModel with a pan offset of 90 degrees; Sound_Init passes 30, 700, 0, 2000
+func_80001060 Sound_PlayTracked  # MEASURED: takes a free tracked-sound slot for a sound id and a position pointer
+func_800010FC Sound_StopTracked  # MEASURED: stops the sound (Sfx_Stop) and frees its tracked slots
+func_800011A0 Sound_UpdateTracked  # MEASURED: per frame: starts each tracked sound, feeds Sfx_SetDopplerSpeeds the change of distance, smooths the pan, Sfx_SetPosition
+func_800013F0 Sound_SetDoppler  # MEASURED: Sfx_SetDoppler(340, scale, frames)
+func_80001430 Sound_ClearTracked  # MEASURED: frees every tracked slot, Sound_SetDoppler(3, 5)
+func_80001488 Sound_ClearFading  # MEASURED: frees every fading slot
+func_800014C0 Sound_FadeOut  # MEASURED: takes a fading slot for a playing sound with a volume step
+func_80001548 Sound_UpdateFading  # MEASURED: lowers each fading sound's volume (Sfx_SetVolume) and stops it below 0
+func_800015F4 Sound_ClearPanning  # MEASURED: frees both panning slots
+func_8000162C Sound_PlayPanning  # MEASURED: plays a sound and sweeps its pan with cos(angle) (63 cos + 64) by a step
+func_80001790 Sound_UpdatePanning  # MEASURED: advances each panning sound's angle between 0 and 180 degrees, bouncing
+func_80001964 Sound_ClearDucking  # MEASURED: frees the three ducking slots
+func_80001998 Sound_PlayDucking  # MEASURED: lowers the effect volume to 7/8 of the option volume (gGame + 0x1A) while this sound plays at full volume
+func_80001B34 Sound_UpdateDucking  # MEASURED: frees finished ducking slots and raises the volume back by 2 per frame
+func_80001C28 Sound_PlayFromList  # MEASURED: plays the first sound of a -1-terminated list that is not playing, plain (0), at a position (1) or tracked (2); returns its id
+func_80001D14 Sound_StopAll  # MEASURED: Music_Stop, clears every slot, Sfx_StopAll, resets the fx mix, Music_Resume, Sfx_Resume and the volumes; called by the game state machine on every screen change
+func_80001D8C Sound_Init  # MEASURED: Music_SetRom, Sfx_SetRom, Audio_Init(0xC, 4, the scheduler, 0x8039F300, 0x60D00), the volumes and the distance model; called by the scheduler thread
+D_800886F0 sSoundCooldowns  # MEASURED: 13 entries (one per handle): the sound id and a frame countdown
+D_80088728 sTrackedSounds  # MEASURED: 9 slots: position pointer, last distance, pan, sound id, handle
+D_800887B8 sFadingSounds  # MEASURED: 4 slots: sound id, handle, volume, step
+D_800887D0 sPanningSounds  # MEASURED: 2 slots: angle, step, sound id, handle
+D_800887E8 sDuckingSounds  # MEASURED: 3 sound ids
+
+# ---- the vector library (src/56BE0.c to src/58140.c) ----
+func_80055FE0 Math_MtxFIdentity  # MEASURED: 1 on the diagonal, 0 elsewhere (guMtxIdentF's job)
+func_80056030 Math_MtxFMul  # MEASURED: res = mf x nf through a temporary (guMtxCatF's job)
+func_800561A0 Math_Vec3Length  # MEASURED: Math_Sqrtf(Math_Vec3LengthSq(v))
+func_800561D0 Math_Vec3Normalize  # MEASURED: scales a vector by 1 / its length
+func_80056250 Math_Sqrtf  # MEASURED: the sqrtf intrinsic
+func_80056260 Math_Vec3DistSq  # MEASURED: the squared distance of two vectors
+func_800562A0 Math_Atan2  # MEASURED: atan2(y, x) in radians by a series with the reciprocal table (quadrant cases)
+func_800565A4 Math_Atan2Deg  # MEASURED: Math_Atan2 * 57.29578
+func_800565D0 Math_MtxFTransformPoint  # MEASURED: dst = translation + the 3x3 part times src (row vectors, guMtxXFMF's job)
+func_80056670 Math_MtxFToMtx  # MEASURED: float to 16.16 fixed point, integer and fraction halves (guMtxF2L's job)
+func_800567B0 Math_LookAtHiliteF  # MEASURED: Math_LookAtReflectAxesF then the two hilite texture offsets from the light directions (guLookAtHiliteF's job)
+func_80056B60 Math_LookAtReflectF  # MEASURED: Math_LookAtReflectAxesF without the axes output
+func_80056B80 Math_AlignF  # MEASURED: the rotation that aligns to a direction with a roll angle in degrees (guAlignF's formulas)
+func_80056DD0 Math_Perspective  # MEASURED: Math_PerspectiveF then Math_MtxFToMtx
+func_80056E00 Math_LookAtF  # MEASURED: Math_LookAtAxesF without the axes output
+func_80056E20 Math_MtxToMtxF  # MEASURED: 16.16 fixed point back to float (guMtxL2F's job)
+func_80056EC0 Math_Vec3LengthSq  # MEASURED: x*x + y*y + z*z
+func_80056EF0 Math_LookAtReflectAxesF  # MEASURED: Math_LookAtAxesF, then the LookAt's two directions (axes * 127) and colours (guLookAtReflectF's job)
+func_800570A0 Math_Vec3AddScaled  # MEASURED: dst = a + scale * b
+func_800570F0 Math_Vec3Scale  # MEASURED: dst = s * src
+func_80057130 Math_Vec3Dot  # MEASURED: the dot product
+func_80057170 Math_SinCosDeg  # MEASURED: Math_SinDeg, and the cosine as sqrt(1 - s*s) times gMathCosSign
+func_800571D0 Math_PerspectiveF  # MEASURED: the perspective matrix from fovy, aspect, near, far, scale and the perspNorm (guPerspectiveF's formulas)
+func_80057380 Math_LookAtAxesF  # MEASURED: the view matrix from eye, at and up (two cross products, Math_Vec3Normalize), writing the three axes (guLookAtF's job)
+func_80057540 Math_SinDeg  # MEASURED: sine of an angle in degrees from sSinDegTable with a second-order correction; sets gMathCosSign
+func_80057700 Math_Vec3Sub  # MEASURED: dst = a - b
+func_80057740 Math_Vec3Cross  # MEASURED: dst = a x b
+D_80080640 sAtanReciprocals  # MEASURED: 1/i for i = 0..99, the series coefficients of Math_Atan2
+D_800807D0 sSinDegTable  # MEASURED: sin(i degrees), i = 0..90
+D_800C17C0 gMathCosSign  # MEASURED: +1 or -1, the cosine's sign for the last angle Math_SinDeg reduced; read by Math_SinCosDeg (src/57D70.c)
+
+# ---- src/56810.c: boot ----
+func_80055C10 Boot_MainThread  # MEASURED: the entry of the thread Boot_Main creates: File_Init, Sched_Init(sDebugFlag, 0), lowers itself to priority 0 and idles forever
+func_80055C60 Boot_ParseArgs  # MEASURED: splits a string at spaces into an argv and sets sDebugFlag for "-d"; no caller
+func_80055D60 Boot_Main  # MEASURED: the entry stub (0x80000400) jumps here: clears .bss (D_80087FD0 to the boot stack), clears 3 MB at 0x80100000, osUnmapTLBAll, osInitialize, creates and starts the main thread
+D_80080630 sDebugFlag  # MEASURED: set by "-d" in Boot_ParseArgs, cleared by Boot_Main; Sched_Init leaves the scheduler thread unstarted when it is set
+D_800ABC50 sMainThread  # MEASURED: the OSThread Boot_Main creates (id 1, priority 10)
+D_800ABE00 sMainThreadStack  # MEASURED: 0x19B0 bytes; its end (D_800AD7B0) is the stack Boot_Main passes to osCreateThread; no code names it
+D_800AD7B0 sGameThreadStack  # MEASURED: 0x7000 bytes; its end (D_800B47B0) is the stack Game_StartThread passes; src/56810.c names it only as the end of the main stack (phase B: write the ends as array + size)
+D_800B47B0 gSchedThreadStack  # MEASURED: 0x4000 bytes; its end (D_800B87B0) is the stack Sched_Init passes; src/55920.c names it as the end of the game stack
+D_800B87B0 gAudioThreadStack  # MEASURED: 0x6000 bytes; its end (D_800BE7B0) is the stack of src/A640.c's audio thread; src/530E0.c names it as the end of the scheduler stack
+D_800BE7B0 gPadThreadStack  # MEASURED: 0x2000 bytes; its end (D_800C07B0) is the stack of src/E6C0.c's controller thread; src/A640.c names it as the end of the audio stack
+D_800C07B0 gBootStack  # MEASURED: 0x1008 bytes, the stack the entry stub points $sp at (0x800C17B8); Boot_Main clears .bss up to it; src/E6C0.c names it as the end of the controller stack
+
+# ---- src/530E0.c: the scheduler ----
+func_800524E0 Sched_SetYScale  # MEASURED: osViSetYScale when the value changes
+func_80052520 Sched_BlankScreen  # MEASURED: osViBlack(1) for the given number of retraces (flag 1 and a counter), Y scale 1
+func_80052568 Sched_SetViMode  # MEASURED: osViSetMode(&osViModeTable[mode]) (mode 8, 9 or 0 mapped to the MPAL entries 0x24, 0x25, 0x1C when osTvType is 2), blanks 3 frames, osViSetSpecialFeatures
+func_80052628 Sched_GetFramebufferIndex  # MEASURED: the index of a frame buffer in gFramebuffers (5 when none)
+func_80052674 Sched_AllocFramebuffer  # MEASURED: marks and returns a free frame buffer (0-2, or 3-4 in the high-resolution mode) that the VI is not showing; called by Gfx_BeginFrame (src/205C0.c)
+func_800527E0 Sched_ReleaseFramebuffer  # MEASURED: frees a finished task's frame buffer and sends its done message
+func_80052834 Sched_ClearQueue  # MEASURED: head and tail NULL (its real parameter is the 8-byte task queue)
+func_80052840 Sched_EnqueueTask  # MEASURED: appends a task at the tail of a queue
+func_80052864 Sched_PushTask  # MEASURED: inserts a task at the head (a yielded graphics task goes back first)
+func_80052888 Sched_DequeueTask  # MEASURED: removes and returns the head task
+func_800528BC Sched_YieldGfxTask  # MEASURED: osSpTaskYield on the running task unless it is an audio task (flag 8), setting flag 0x10
+func_800528FC Sched_StartTask  # MEASURED: PerfMeter_Mark, osWritebackDCacheAll, osSpTaskLoad, osSpTaskStartGo on the current task
+func_8005298C Sched_RunNextTask  # MEASURED: when the RSP is idle starts the next audio task, else the next graphics task; ends the performance meters
+func_80052A78 Sched_UpdateBlankScreen  # MEASURED: counts the blank frames down and calls osViBlack(0) at 0
+func_80052AE0 Sched_FinishGfxTask  # MEASURED: osViSwapBuffer when the task has flag 0x80, Sched_ReleaseFramebuffer when 0x40
+func_80052B3C Sched_CheckTaskDone  # MEASURED: completes a graphics task once both the RSP and RDP are done (flags 0x300), an audio task once the RSP is (0x100); sends the done message and runs the next task
+func_80052BD8 Sched_HandleRetrace  # MEASURED: on odd retraces wakes the full-rate clients; on even ones begins the meters, moves the submitted tasks into the audio or graphics queue, yields, runs the next task and wakes the clients
+func_80052DB8 Sched_HandleRspDone  # MEASURED: OS_EVENT_SP: requeues a yielded task (osSpTaskYielded) or marks the RSP done
+func_80052E64 Sched_HandleRdpDone  # MEASURED: OS_EVENT_DP: marks the RDP done
+func_80052EAC Sched_ThreadMain  # MEASURED: the scheduler thread: Sys_DisableFpuExceptions, the subsystem inits (Text, Gfx, Sound_Init, the controller thread, Game_StartThread), then the message loop over retrace (0), SP (1), DP (2), PRENMI (4) and fault (5) messages; draws the crash screen every fourth retrace after a fault
+func_80053020 Sched_Init  # MEASURED: clears the scheduler, creates its queues, osCreateViManager, Sched_SetViMode, osSetEventMesg for SP, DP, PRENMI, osViSetEvent, creates the scheduler thread (id 5, priority 13) and starts it unless the first argument (sDebugFlag) is set
+func_800531A4 Sched_AddClient  # MEASURED: links a client in under osSetIntMask and creates its message queue
+func_80053220 Sched_RemoveClient  # MEASURED: unlinks a client; no caller
+func_800532B0 Sched_SetClientEnabled  # MEASURED: sets the client's enable byte (+0x11E); the screens disable the game thread while they load
+func_800532BC Sched_GetTaskQueue  # MEASURED: returns the scheduler address + 0x218, the queue tasks are submitted to (AudioMgr_StartThread)
+func_800532C4 Sched_EnterHiRes  # MEASURED: 640x480 in the graphics state, VI mode 8 or 9, allocates a 0x96100-byte fifth frame buffer (aligned to 0x100 into gFramebuffers[4]); used by the title and the credits
+func_80053358 Sched_ExitHiRes  # MEASURED: 320x240, VI mode 0, frees the fifth frame buffer (Mem_FreeDeferred)
+D_8007FFC0 gFramebuffers  # MEASURED: five frame buffer addresses (0x8032EB00, 0x80354300, 0x80379B00, 0x80309300, the high-resolution one); read by Gfx_BeginFrame (src/205C0.c)
+D_8007FFD4 sFaultedThread  # MEASURED: __osGetCurrFaultedThread on a fault message; the crash screen draws it
+D_800A9870 sSchedThread  # MEASURED: the OSThread Sched_Init creates
+D_800A9A20 gScheduler  # MEASURED: the scheduler: two 64-message queues, the audio and graphics task queues, the running tasks, the clients, the retrace count, the blank counter, the flags, the PRENMI and fault flags; src/1850.c, 55920.c and A640.c name it
+D_800A9C90 sFramebufferInUse  # MEASURED: one byte per frame buffer, set by Sched_AllocFramebuffer and cleared by Sched_ReleaseFramebuffer
+
+# ---- src/53FD0.c: ROM loading, deferred frees, the score tables ----
+func_800533D0 Scores_SetDefaults  # MEASURED: copies the default score table, password table and last name into gScoreTable, gPasswordTable and gLastName
+func_80053430 Save_ResetProgress  # MEASURED: zeroes the progress fields of gGame (0x4, 0x8, 0xC, 0x18, 0x19), Scores_SetDefaults, then requests the save handler (func_8000E298(1)); called by BACKUP CLEAR (src/445B0.c) and src/10110.c
+func_80053470 File_Init  # MEASURED: osCreatePiManager with 0x80 messages and the two DMA queues
+func_800534D4 File_DmaRead  # MEASURED: osWritebackDCache, osPiStartDma, optionally waits on the queue, osInvalDCache, osInvalICache; every ROM read of the game goes through it
+func_80053568 File_ClearCache  # MEASURED: zeroes the reference count of all 0x80 loaded-file slots
+func_8005359C File_FindLoaded  # MEASURED: the buffer of a loaded slot with the same ROM range, reference count + 1
+func_800535FC File_Load  # MEASURED: File_FindLoaded, else allocates (func_8003ECB4) and DMAs the ROM range into a new slot
+func_800536D8 File_Release  # MEASURED: reference count - 1 for the slot holding a buffer, Mem_FreeDeferred at 0; 21 callers
+func_80053748 File_Decompress  # MEASURED: a byte-pair expansion: per block a pair table (code, left, right) and a byte count, codes expanded through a 256-entry stack until the 32-bit output size from the header is written
+func_80053904 File_LoadCompressed  # MEASURED: File_FindLoaded, else reads the 4-byte size header, allocates the output, DMAs the packed range and File_Decompress; 20 callers
+func_80053A8C Mem_ClearDeferredFrees  # MEASURED: empties the 0x200 deferred-free slots
+func_80053AC4 Mem_UpdateDeferredFrees  # MEASURED: counts each slot down and frees its buffer (func_8003EE20) below 0; called each frame by the game thread
+func_80053B44 Mem_FreeDeferred  # MEASURED: queues a buffer to be freed 3 frames later (Game_FatalError(8) when the slots are full)
+func_80053BA8 Sys_DisableFpuExceptions  # MEASURED: __osSetFpcCsr(__osGetFpcCsr() & ~0xF80), clearing the FPU exception enable bits; called first by each thread (scheduler, game, audio, controller)
+D_8007FFE0 gModeNames  # MEASURED: "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER"
+D_8007FFF4 gRankSuffixes  # MEASURED: "ST", "ND", "RD", "TH", "TH"
+D_80080008 sDefaultScoreTable  # MEASURED: 25 score entries (5 modes of 5), copied to gScoreTable
+D_80080134 sDefaultPasswordTable  # MEASURED: 15 score entries (5 modes of 3), copied to gPasswordTable
+D_800801E8 sDefaultLastName  # MEASURED: 3 zero bytes copied to gLastName
+D_800A9CA0 gScoreTable  # MEASURED: the high scores, 5 per mode (the SCORE option, the demo ranking, the results screen, the save)
+D_800A9DD0 gPasswordTable  # MEASURED: 3 entries per mode whose passwords the PASSWORD option shows (func_8003F02C); also saved
+D_800A9E84 gLastName  # MEASURED: the 3 character indices of the last name entered (results screen, saved at 0x1A5 of the save image)
+D_800A9E90 sPiMsgs  # MEASURED: the 0x80 messages of osCreatePiManager
+D_800AA090 sPiCmdQueue  # MEASURED: the PI manager's command queue
+D_800AA0A8 sDmaMsg  # MEASURED: the message of gDmaQueue
+D_800AA0B0 gDmaQueue  # MEASURED: the queue File_Load and File_LoadCompressed wait on; src/1D060.c names it
+D_800AA0C8 gDmaIoMesg  # MEASURED: the OSIoMesg of File_Load; src/1D060.c and src/2A70.c name it
+D_800AA0E0 sDmaRecvMsg  # MEASURED: where File_DmaRead receives its message
+D_800AA0E4 sDma2Msg  # MEASURED: the message of the second queue File_Init creates
+D_800AA0E8 sDma2Queue  # MEASURED: a second one-message queue; no code waits on it
+D_800AA100 sDma2IoMesg  # MEASURED: an OSIoMesg no code names
+D_800AA118 gLoadSize  # MEASURED: the size of the current load; src/1D060.c names it
+D_800AA120 sLoadedFiles  # MEASURED: 0x80 slots of 0x10 bytes: ROM start, end, buffer, reference count
+D_800AA920 sDeferredFrees  # MEASURED: 0x200 slots of 8 bytes: buffer and countdown (-1 free)
+
+# ---- src/55920.c: the game thread and the crash screen ----
+func_80054D20 Game_InitDefaults  # MEASURED: clears the gGame counters, sets gMenuState (return mode 5, cursor 2), clears some gStage bytes; called once by the game thread
+func_80054D88 Game_RecordClear  # MEASURED: raises gGame + 0x18 to the given level and requests a save, returning 1 when it rose; called by Stage_Clear when the timed final mission is cleared (end state 4; 2 on MASTER, else 1) and by src/DF80.c
+func_80054DD4 Game_Rumble  # MEASURED: Rumble_Start(duration) during play (gStage + 0x50 set, not in the demonstration)
+func_80054E20 Game_ClearFrame  # MEASURED: Gfx_SetClearColor(0x10001), Gfx_BeginTask(0), Gfx_ClearDepth, Gfx_SetColorImage(1): a black frame; 15 callers on screen changes
+func_80054E5C Game_UpdateMode  # MEASURED: the mode state machine on gGame + 0x10: each odd mode is a screen's init, the next its update returning the next mode; mode 37 waits 4 frames (osSetTime(0)) before entering the pending mode, and every change into an init calls Sound_StopAll
+func_80055368 Game_ThreadMain  # MEASURED: the game thread: Sys_DisableFpuExceptions, defaults, counts resets in osAppNMIBuffer, registers its scheduler client, then per message: the sound updates, Gfx_BeginFrame, Game_UpdateMode, Mem_UpdateDeferredFrees, Gfx_EndFrame
+func_80055594 Game_StartThread  # MEASURED: osCreateThread (id 2, priority 10) with Game_ThreadMain and osStartThread; called by the scheduler thread
+func_800555E8 Game_FatalError  # MEASURED: loops forever on osViBlack(0); called with an error code by Mem_FreeDeferred, the allocator (src/3F880.c) and the display-list checks (src/205C0.c)
+func_80055630 Crash_PrintFlags  # MEASURED: prints a register as "label x%08x" and the names of its set bits from a flag table
+func_80055780 Crash_Draw  # MEASURED: the crash screen: "thread", "epc", "badvaddr", the cause, sr and fpcsr flags and every general register of the faulted thread's context
+D_80080250 sCrashCauseFlags  # MEASURED: the cause register's flag names ("BD", "IP8".."IP1", the 20 exception codes)
+D_800803A0 sCrashSrFlags  # MEASURED: the status register's flag names ("U3".."IE")
+D_80080514 sCrashFpcsrFlags  # MEASURED: the FPU control register's flag names ("FS", "C", the causes, enables, flags, rounding modes)
+D_800AB930 sGameThread  # MEASURED: the OSThread Game_StartThread creates
+D_800ABAE0 gGameSchedClient  # MEASURED: the game thread's scheduler client (its queue at 0x104 is the alias D_800ABBE4); the screens toggle it with Sched_SetClientEnabled
+D_800ABC00 gGame  # MEASURED: the game state: frame count (0), play counts (4, 8, 0xC), the mode (0x10), the previous and pending modes, the transition countdown, progress (0x18, 0x19), effect volume (0x1A, 0x1B), rumble off (0x1C); 9 files name it
+D_800ABC20 sNmiBuffer  # MEASURED: points at osAppNMIBuffer, whose first byte counts resets
+D_800ABC28 gScreenScratch  # MEASURED: 0x28 bytes each screen uses for its own state (loaded blocks, timers, cursors); 9 files name it
+
+# ---- src/547E0.c: the title, the controller check, the mission select ----
+func_80053BE0 Title_Init  # MEASURED: mode 5 init: Sched_EnterHiRes, the title state (idle timer 900, items 2-6, or 2-8 once gGame + 0x18 is set), loads one of two 640x480 CI8 backgrounds, Kanji_LoadFont
+func_80053D94 Title_Free  # MEASURED: Kanji_FreeFont and File_Release of the background
+func_80053DC0 Title_Draw  # MEASURED: copies the background (gSPBgRectCopy) and draws the menu items, the cursor in green
+func_80054094 Title_Exit  # MEASURED: Title_Free, Game_ClearFrame, Sched_ExitHiRes
+func_800540C4 Title_Update  # MEASURED: mode 6 update: cursor with sounds 0xD4/0xD5, returns the chosen item's mode and sets gStage + 0x50; when idle alternates mode 1 and a demonstration of a random mission (mode 27)
+func_80054360 NoController_Init  # MEASURED: mode 7 init: loads a 320x240 background and plays sound 3
+func_800544A8 NoController_Free  # MEASURED: Kanji_FreeFont and File_Release; no caller
+func_800544D4 NoController_Update  # MEASURED: mode 8, never left: a pulsing red box and the Shift-JIS text "No Controller" (D_8007676C)
+func_80054790 MissionSelect_Init  # MEASURED: mode 21 init: resets the run (Stage_ResetRun) and loads a background
+func_8005489C MissionSelect_Free  # MEASURED: File_Release of the background
+func_800548C0 MissionSelect_Draw  # MEASURED: "MISSION SELECT" and "MISSION %d" for 1-6, the cursor in cyan
+func_80054BA8 MissionSelect_Update  # MEASURED: mode 22: cursor (sounds 0xDC, 0xD9), sets gStage + 0x50 to the mission + 3 and returns mode 25
+D_800801F0 sTitleMenuItems  # MEASURED: 8 items: text, the mode to enter, the gStage + 0x50 value ("ENEMY SELECT" .. "MISSION SELECT")
+D_80080230 sTitleBackgrounds  # MEASURED: two backgrounds: ROM range, image and palette segment addresses
+D_800AB920 gMenuState  # MEASURED: the title state (return mode at 0, idle timer, last demo mission, alpha, phase, cursors, item range); 25990, 28A20, 4EFD0, E6C0 and F440 store their return mode at 0
+
+# ---- src/44310.c: the player's shot patterns ----
+func_80043710 Player_FireShots  # MEASURED: when the player's shot cooldown (gPlayer + 0xDA) is negative, spawns (Entity_Spawn) every line of the pattern for the player's type (+0xCC) and level (+0xD8) whose live count is below its limit, sets the cooldown, plays sound sShotSoundBases[type] + level; called by src/41890.c
+func_80043868 Player_FireSubShots  # MEASURED: the same with the second pattern set (D_8007D590 + 3) at level +0xCD and the single counter +0xDB
+D_8007C5A0 sShotSoundBases  # MEASURED: 438, 442, 446: the shot sound of each player type, plus the level
+D_8007C5A8 gShotBurstTemplate  # MEASURED: a 0x38-byte spawn template of kind 29 (sound 0x1C4) that Entity_Destroy spawns when a kind-32 entity is destroyed by a hit
+D_8007C5E0 gLightningTemplate  # MEASURED: a spawn template of kind 40 (the lightning chain), 14 of them spawned by Entity_InitKind38
+D_8007C618 sShotPatternType0  # MEASURED: the shot pattern of player type 0 (20 lines of 0x3C bytes: limit, level, cooldown, template; ended by -1)
+D_8007CAC8 sShotPatternType1  # MEASURED: the shot pattern of type 1 (13 lines)
+D_8007CDD4 sShotPatternType2  # MEASURED: the shot pattern of type 2 (24 lines)
+D_8007D374 sSubShotPatternType0  # MEASURED: the second pattern of type 0 (3 lines)
+D_8007D428 sSubShotPatternType1  # MEASURED: the second pattern of type 1
+D_8007D4DC sSubShotPatternType2  # MEASURED: the second pattern of type 2
+D_8007D590 sShotPatterns  # MEASURED: the six pattern pointers; Player_FireSubShots reads the second three through the alias D_8007D59C
+
+# ---- src/45860.c: the entity pool (shots and bullets) ----
+func_80044C60 Entity_ResetTemplate  # MEASURED: sets gSpawnTemplate's fields to their neutral values (no sound -1, kind -1, ...); no caller
+func_80044CC4 Entity_Alloc  # MEASURED: the first free slot of the pool (0-0x3F for the player's side, 0x40-0x5F for the enemies'), marked active
+func_80044D88 Entity_Spawn  # MEASURED: allocates an entity and fills it from gSpawnTemplate (owner, counter, attachment, speeds, kind, texture, colour), aims it at the player for flag 0x40, calls the kind's init handler and plays the template's sound
+func_80045060 Entity_Destroy  # MEASURED: frees the vertex and trail buffers (Mem_FreeDeferred) and the model (Model_Free), decrements the owner's counter; a hit kind-32 entity spawns gShotBurstTemplate first
+func_8004518C Entity_AllocTrail  # MEASURED: allocates the quads (0x99 of them) and fills the position ring (0x9A entries) with the position
+func_800452B8 Entity_CopyTrail  # MEASURED: copies the position ring and its index from one entity to another of the same length
+func_80045344 Entity_BuildTrailQuad  # MEASURED: four vertices of a quad between two points, rotated toward each other, alpha faded along the trail
+func_800458EC Entity_BuildRibbonQuad  # MEASURED: four vertices between two recorded point pairs with a vertex colour, alpha faded along the ribbon
+func_80045E70 Entity_Move  # MEASURED: previous position = position, position += velocity
+func_80045EBC Entity_TurnToward  # MEASURED: turns the heading (0x44.z) toward a direction by at most the given degrees
+func_80045FD4 Entity_UpdateHoming  # MEASURED: flag 0x10: after a delay turns 6 degrees per frame toward the player (enemy side) or the nearest enemy object (func_8001A348)
+func_8004619C Entity_UpdateDelayedHoming  # MEASURED: flag 0x20: slows to a stop, then turns up to 89 degrees toward the target once
+func_800463EC Entity_ApproachDepth  # MEASURED: flag 0x200: eases the depth toward 0x78 over the remaining frames (0x7C)
+func_800464B4 Entity_ApproachDepthArc  # MEASURED: flag 0x400: the same, moving along the heading in an arc
+func_80046628 Entity_StartFade  # MEASURED: clears flag 0x100, sets the fading flag 8
+func_80046660 Entity_FadeOwned  # MEASURED: starts the fade of an owner's entities (of one kind, or all for -1)
+func_8004672C Entity_DestroyOwnedKind35  # MEASURED: destroys an owner's kind-35 (0x23) entities
+func_800467C0 Entity_ClearEnemyShots  # MEASURED: destroys every enemy-side entity except kind 35 and protected ones, adding 1 to the score each (func_80042510); kind 13 is slowed instead
+func_800468B0 Entity_DestroyEnemyShots  # MEASURED: destroys every enemy-side entity
+func_80046914 Entity_DetachCounters  # MEASURED: clears the counter pointer of an owner's entities (the owner is going away)
+func_8004695C Entity_GetOwnerAngle  # MEASURED: the angle (Math_Atan2Deg) from an object's matrix origin to its position
+func_800469C0 Entity_DestroyAll  # MEASURED: destroys every active entity
+func_80046A24 Entity_Init  # MEASURED: loads the two entity texture blocks (ROM 0x7BDDE0-0x7C6F10, 0x7C6F10-0x7CBA50) and clears the pool; called by Stage_Init
+func_80046AC4 Entity_Free  # MEASURED: frees every entity's buffers and models, File_Release of both blocks; called by Stage_Free
+func_80046B60 Entity_DrawAll  # MEASURED: draws the sprite entities grouped by texture (Gfx_LoadSprite once per texture), tinted by stage for flag 0x100000, then the model entities, through gEntityDrawFuncs
+func_80046F18 Entity_UpdateAll  # MEASURED: per entity: fade-out, owner-relative headings, distance cull at 1000, the animation frame, homing and depth flags, then gEntityUpdateFuncs[kind]
+func_800471FC Entity_CullOrphans  # MEASURED: destroys flag-0x100 entities whose owner died (or the player when gPlayer + 0xAC has bits 6)
+func_800472C8 Entity_ClearSpawnQueue  # MEASURED: empties the 64 queued spawn requests
+func_800472F8 Entity_GetFreeSpawnRequest  # MEASURED: the first empty request
+func_80047338 Entity_QueueSpawn  # MEASURED: copies gSpawnTemplate, the owner, position, counter and attachment into a request (unless the difficulty flags exclude it)
+func_80047404 Entity_CancelQueuedSpawns  # MEASURED: drops an owner's queued requests
+func_80047448 Entity_ProcessSpawnQueue  # MEASURED: turns each queued request into an entity relative to its owner's position and rotation (speed scaled by difficulty) via Entity_Spawn
+D_8007DB70 gEntityTextures  # MEASURED: 115 32x32 CI4 texture descriptors (segment 1), indexed by the entity texture (0x91); src/483C0.c names it
+D_8007E46C sEntityAnimRanges  # MEASURED: 21 first/last texture pairs the animation (0x92) cycles through
+D_8007E498 sEntityQuadVtx  # MEASURED: the 4-vertex unit quad copied into each sprite entity
+D_8007E4D8 gEntityQuadCorners  # MEASURED: the quad's corners (+-10); read by Entity_DrawSprite (src/483C0.c)
+D_8007E508 sStageShotTints  # MEASURED: 13 colours indexed by the stage (gStage + 0x50 - 1) for flag-0x100000 entities
+D_800A38E0 gEntityPool  # MEASURED: the two texture blocks, the live count, the farthest distance, and 0x60 entities of 0xBC bytes from +0x10
+D_800A7F70 sSpawnQueue  # MEASURED: 64 queued spawn requests of 0x54 bytes
+D_800A9470 gSpawnTemplate  # MEASURED: the 0x38-byte template Entity_Spawn builds from; 7 files fill it
+
+# ---- src/483C0.c: the entity kinds (handler tables) ----
+func_800477C0 Entity_SpawnChild  # MEASURED: copies a template into gSpawnTemplate keeping the entity's sound field, spawns it at the entity's position for the same owner, optionally destroys the entity
+func_8004782C Entity_DrawTexturedTrail  # MEASURED: loads the view matrix, Gfx_SetupSpriteMode(6), Gfx_LoadSprite of texture 0, Entity_DrawTrail
+func_8004794C Entity_DrawLaserMesh  # MEASURED: draws the 20-vertex body and the 11-vertex cap of the entity's scrolled vertex buffer with its texture, rotated by the heading (and 0x44.x when the argument is set)
+func_8004D6E8 Entity_InitKind00  # MEASURED: gEntityInitFuncs[0]: a sprite with alpha 0xFF and a 10-frame hold
+func_8004D72C Entity_UpdateKind00  # MEASURED: gEntityUpdateFuncs[0]: holds, then lowers the alpha by 0x40 a frame and fades (a flash)
+func_800484D8 Entity_DrawSprite  # MEASURED: draws the 4-vertex billboard quad scaled by 0x70.x, alpha from 0x8A; gEntityDrawFuncs[0-4]
+func_8004D794 Entity_InitKind01  # MEASURED: gEntityInitFuncs[1]: a sprite with a deceleration step
+func_8004D7DC Entity_UpdateKind01  # MEASURED: gEntityUpdateFuncs[1]: moves and slows to 0.6
+func_8004986C Entity_InitKind02  # MEASURED: gEntityInitFuncs[2]: a sprite with a spin rate of the speed, signed by the heading
+func_800498C4 Entity_UpdateKind02  # MEASURED: gEntityUpdateFuncs[2]: turns the heading by the rate and moves
+func_800498F0 Entity_InitKind03  # MEASURED: gEntityInitFuncs[3]: a sprite with 180 degrees of turning at 4 x speed
+func_80049968 Entity_UpdateKind03  # MEASURED: gEntityUpdateFuncs[3]: turns until the 180 degrees are used, moves
+func_800482B4 Entity_InitSprite  # MEASURED: gEntityInitFuncs[4]: allocates the 4-vertex quad (Entity_AllocTrail); the inits of kinds 0-3 call it
+func_800482E8 Entity_MoveStraight  # MEASURED: gEntityUpdateFuncs[4]: moves along the heading by the speed (0x68), eases the depth toward 0x70.z, keeps the velocity at 0x2C; kinds below 5 die when Camera_ClipPoint says they left the view; most updates call it
+func_8004CFCC Entity_InitKind05  # MEASURED: gEntityInitFuncs[5]: a trail with a split timer of 60 / speed
+func_8004D010 Entity_UpdateKind05  # MEASURED: gEntityUpdateFuncs[5]: when the timer runs out becomes kind 11 and spawns two kind-11 copies at +-10 degrees
+func_80048810 Entity_DrawTrail  # MEASURED: builds the trail quads (Entity_BuildTrailQuad) from the position ring and draws them in batches of 32 vertices; gEntityDrawFuncs[5-11, 36]
+func_8004D1B0 Entity_InitKind06  # MEASURED: gEntityInitFuncs[6]: a trail with a timer of 60 / speed and a deceleration
+func_8004D210 Entity_UpdateKind06  # MEASURED: gEntityUpdateFuncs[6]: slows, then plays sound 0xBD, spawns eight kind-11 copies 45 degrees apart and dies
+func_8004D420 Entity_InitKind07  # MEASURED: gEntityInitFuncs[7]: a trail with a timer of 30 / speed
+func_8004D464 Entity_UpdateKind07  # MEASURED: gEntityUpdateFuncs[7]: plays sound 0x1EE, spawns two copies at +-30 degrees (kind 7 again while the upper flag bits last, else 11) with its trail (Entity_CopyTrail) and dies
+func_8004D670 Entity_InitKind08  # MEASURED: gEntityInitFuncs[8]: a trail with a 6-frame timer
+func_8004D69C Entity_UpdateKind08  # MEASURED: gEntityUpdateFuncs[8]: after the timer becomes kind 11 heading 180 degrees
+func_800499E0 Entity_InitKind09  # MEASURED: gEntityInitFuncs[9]: a trail with 180 degrees of turning (as kind 3)
+func_80049A58 Entity_UpdateKind09  # MEASURED: gEntityUpdateFuncs[9]: turns, Entity_UpdateTrail
+func_80049AD0 Entity_InitKind10  # MEASURED: gEntityInitFuncs[10]: a trail with a spin rate (as kind 2)
+func_80049B28 Entity_UpdateKind10  # MEASURED: gEntityUpdateFuncs[10]: spins, Entity_UpdateTrail
+func_800486E0 Entity_InitTrail  # MEASURED: gEntityInitFuncs[11]: allocates 0x97 trail segments and the position ring; the inits of kinds 5-10, 36, 40-42 call it
+func_80048720 Entity_UpdateTrail  # MEASURED: gEntityUpdateFuncs[11]: Entity_MoveStraight (Entity_Move while fading), records the position in the ring, fades when it leaves the view
+func_80048A8C Entity_InitBeam  # MEASURED: gEntityInitFuncs[12]: places the beam on its attachment's part matrix, allocates a two-point ring
+func_80048B2C Entity_UpdateBeam  # MEASURED: gEntityUpdateFuncs[12]: keeps the beam on its owner position plus offset (or the attachment matrix) and records both ends
+func_80048DCC Entity_DrawBeam  # MEASURED: shaded ribbon quads (Entity_BuildRibbonQuad) between the recorded ends plus a head quad; gEntityDrawFuncs[12, 13]
+func_80049200 Entity_InitKind13  # MEASURED: gEntityInitFuncs[13]: a beam ring with a 20-frame shot timer
+func_8004924C Entity_UpdateKind13  # MEASURED: gEntityUpdateFuncs[13]: aims at the player, eases its length toward the distance, spawns sKind29Template at its far end every 20 frames with a sound from sKind13Sounds
+func_80049528 Entity_InitKind14  # MEASURED: gEntityInitFuncs[14]: model 0x010034EC (Model_LoadCompressed) and a trail
+func_8004959C Entity_UpdateModelTrail  # MEASURED: gEntityUpdateFuncs[14, 17]: moves, a particle at the nose each frame (func_80010CF8), records the trail
+func_8004974C Entity_DrawModelTrail  # MEASURED: the animated model (AnimPlayer_Draw) then Entity_DrawTexturedTrail; gEntityDrawFuncs[14, 15, 17]
+func_80049B54 Entity_InitKind15  # MEASURED: gEntityInitFuncs[15]: model 0x0100065C, a trail, a life of 110 +- 10 and a heading jitter
+func_80049C1C Entity_UpdateKind15  # MEASURED: gEntityUpdateFuncs[15]: at the end of its life turns into sKind29Template; moves with particles and trail
+func_80049DB4 Entity_InitKind16  # MEASURED: gEntityInitFuncs[16]: model 0x0100065C, a trail, a 60-frame wind-up
+func_80049E50 Entity_UpdateKind16  # MEASURED: gEntityUpdateFuncs[16]: slows and spins for 60 frames, then dashes at the player's position and bursts (sKind29Template) within 10 units of it
+func_8004A144 Entity_DrawKind16  # MEASURED: gEntityDrawFuncs[16]: the model with the wind-up spin, then the textured trail
+func_8004A224 Entity_InitKind17  # MEASURED: gEntityInitFuncs[17]: model 0x0100308C and a trail
+func_8004A298 Entity_InitKind18  # MEASURED: gEntityInitFuncs[18]: model 0x0100065C, a 60-frame timer
+func_8004A2F0 Entity_UpdateKind18  # MEASURED: gEntityUpdateFuncs[18]: at depth 200 stops and bobs (sine) for 60 frames, then bursts (sKind29Template)
+func_8004A3D8 Entity_DrawKind18  # MEASURED: gEntityDrawFuncs[18]: the model rotated by 0x44.x and 0x44.z, scaled by 0x70.x
+func_8004A488 Entity_InitKind19  # MEASURED: gEntityInitFuncs[19]: model 0x01000C44, a 60-frame timer
+func_8004A4E0 Entity_UpdateKind19  # MEASURED: gEntityUpdateFuncs[19]: after 60 frames doubles its speed and dives (flag 0x200); at depth 200 turns into sKind29TemplateB
+func_8004A5A8 Entity_DrawKind19  # MEASURED: gEntityDrawFuncs[19]: the model rotated by the heading, scaled
+func_8004A644 Entity_InitKind20  # MEASURED: gEntityInitFuncs[20]: model 0x0100153C, a 60-frame timer
+func_8004A69C Entity_UpdateKind20  # MEASURED: gEntityUpdateFuncs[20]: as kind 19, then splits into four sKind30Template children at 45, 135, 225, 315 degrees
+func_8004A894 Entity_DrawKind20  # MEASURED: gEntityDrawFuncs[20]: the model rotated by 0x44.x and 0x44.z, scaled
+func_8004A944 Entity_InitKind21  # MEASURED: gEntityInitFuncs[21]: model 0x0100153C, a random timer up to 30
+func_8004A9A8 Entity_UpdateKind21  # MEASURED: gEntityUpdateFuncs[21]: when the timer runs out (and not homing) turns into sKind00Template
+func_8004AA1C Entity_DrawKind21  # MEASURED: gEntityDrawFuncs[21]: the model rotated by the heading, scaled
+func_8004AAB8 Entity_InitKind22  # MEASURED: gEntityInitFuncs[22]: model 0x01001C54 with an animation at speed 2
+func_8004AB28 Entity_UpdateKind22  # MEASURED: gEntityUpdateFuncs[22]: AnimPlayer_Update, moves, destroyed off view
+func_8004AB7C Entity_DrawKind22  # MEASURED: gEntityDrawFuncs[22]: the model rotated by the heading, scaled
+func_8004AC18 Entity_InitKind23  # MEASURED: gEntityInitFuncs[23]: model 0x01004F44 with an animation at speed 2
+func_8004AC88 Entity_UpdateKind23  # MEASURED: gEntityUpdateFuncs[23]: as kind 22
+func_8004ACDC Entity_DrawKind23  # MEASURED: gEntityDrawFuncs[23]: as kind 22 with the alpha from 0x8A
+func_8004AD8C Entity_InitKind24  # MEASURED: gEntityInitFuncs[24]: model 0x010054A4, scale 1, a 60-frame life
+func_8004ADF0 Entity_UpdateKind24  # MEASURED: gEntityUpdateFuncs[24]: grows and spins; at 10 and 0 frames left plays sound 0x254 and spawns a ring of eight sKind23Template children
+func_8004AF54 Entity_DrawKind24  # MEASURED: gEntityDrawFuncs[24]: the model rotated by the heading, scaled
+func_8004AFF0 Entity_InitKind25  # MEASURED: gEntityInitFuncs[25]: model 0x01006E1C, scale 1, 60 frames of growth
+func_8004B064 Entity_UpdateKind25  # MEASURED: gEntityUpdateFuncs[25]: grows, tumbles, moves, fades off view
+func_8004B150 Entity_DrawTumblingModel  # MEASURED: the model rotated by 0x44.z, 0x38.y and 0x38.x, scaled by 0x70.x, alpha from 0x8A; gEntityDrawFuncs[25-27]
+func_8004B220 Entity_InitKind26  # MEASURED: gEntityInitFuncs[26]: model 0x01006E1C
+func_8004B28C Entity_UpdateKind26  # MEASURED: gEntityUpdateFuncs[26]: rides its owner, grows to 20, then every 4 frames plays sound 0x41 and spawns sKind26ObjectDef (func_8001879C) at a random heading
+func_8004B3EC Entity_InitKind27  # MEASURED: gEntityInitFuncs[27]: model 0x01006E1C
+func_8004B458 Entity_UpdateKind27  # MEASURED: gEntityUpdateFuncs[27]: grows to 15, then every 12 frames plays sound 0x41 and spawns four sKind27ObjectDef objects 90 degrees apart, rotating
+func_8004B624 Entity_InitKind28  # MEASURED: gEntityInitFuncs[28]: model 0x010067FC placed 40 units along its attachment's part matrix, alpha 0
+func_8004B6CC Entity_UpdateKind28  # MEASURED: gEntityUpdateFuncs[28]: follows the attachment, fades in to 128
+func_8004B7AC Entity_DrawKind28  # MEASURED: gEntityDrawFuncs[28]: the unrotated model scaled by 0x70.x, alpha from 0x8A
+func_8004B850 Entity_InitKind29  # MEASURED: gEntityInitFuncs[29]: model 0x010054A4, curve time 0
+func_8004B8A8 Entity_UpdateKind29  # MEASURED: gEntityUpdateFuncs[29]: the scale from sBurstScaleCurve (Spline_EvalFloatKeys), fades at the curve's end: a burst
+func_8004B93C Entity_DrawPulsingModel  # MEASURED: the model scaled by the curve value (0x38.x), alpha from 0x8A; gEntityDrawFuncs[29-31, 38]
+func_8004B9E0 Entity_InitKind30  # MEASURED: gEntityInitFuncs[30]: as kind 29 with a 10-frame delay
+func_8004BA44 Entity_UpdateKind30  # MEASURED: gEntityUpdateFuncs[30]: at the delay's end spawns an sKind30Template child carrying the upper flag bits, then bursts while moving
+func_8004BBA0 Entity_InitKind31  # MEASURED: gEntityInitFuncs[31]: as kind 29 with a random heading of at least 30 degrees
+func_8004BC5C Entity_UpdateKind31  # MEASURED: gEntityUpdateFuncs[31]: turns the heading back to 0, accelerates to 3, bursts while moving
+func_8004BD98 Entity_InitKind32  # MEASURED: gEntityInitFuncs[32]: model 0x01003D54, a trail, a random x offset and a particle
+func_8004BE98 Entity_UpdateKind32  # MEASURED: gEntityUpdateFuncs[32]: moves, a particle at the nose, records the trail, fades off view
+func_8004C048 Entity_DrawKind32  # MEASURED: gEntityDrawFuncs[32]: the model, then the textured trail
+func_8004C100 Entity_InitKind33  # MEASURED: gEntityInitFuncs[33]: model 0x010058F4 at a random offset of the speed
+func_8004C1C4 Entity_UpdateKind33  # MEASURED: gEntityUpdateFuncs[33]: the burst curve without moving
+func_8004C258 Entity_DrawKind33  # MEASURED: gEntityDrawFuncs[33]: the model scaled by the curve value, alpha from 0x8A
+func_8004C494 Entity_InitLaser  # MEASURED: gEntityInitFuncs[34, 35]: model 0x01005D84, its 31 vertices copied twice into a buffer whose texture coordinates the updates scroll
+func_8004C2FC Entity_UpdateKind34  # MEASURED: gEntityUpdateFuncs[34]: rides its owner plus offset, length from sLaserScaleCurve, scrolls the texture
+func_8004C474 Entity_DrawKind34  # MEASURED: gEntityDrawFuncs[34]: Entity_DrawLaserMesh with the tilt
+func_8004C558 Entity_UpdateKind35  # MEASURED: gEntityUpdateFuncs[35]: as kind 34 plus particle sprays (func_80010418) at its start and far end and func_800128D4 every 7 frames
+func_8004C948 Entity_DrawKind35  # MEASURED: gEntityDrawFuncs[35]: Entity_DrawLaserMesh without the tilt
+func_8004C968 Entity_InitKind36  # MEASURED: gEntityInitFuncs[36]: a trail with a random heading
+func_8004C9A8 Entity_UpdateKind36  # MEASURED: gEntityUpdateFuncs[36]: a particle (func_80010418) at a trail point, Entity_UpdateTrail
+func_8004CAC8 Entity_InitKind37  # MEASURED: gEntityInitFuncs[37]: model 0x0100427C
+func_8004CB1C Entity_UpdateKind37  # MEASURED: gEntityUpdateFuncs[37]: a particle every 7 frames, moves, fades off view
+func_8004CC24 Entity_DrawTintedModel  # MEASURED: the model in the entity colour (0x94-0x96), rotated by 0x44.z and 0x44.y; gEntityDrawFuncs[37, 39]
+func_8004CCFC Entity_InitKind38  # MEASURED: gEntityInitFuncs[38]: model 0x010054A4 and 14 gLightningTemplate children
+func_8004CDCC Entity_UpdateKind38  # MEASURED: gEntityUpdateFuncs[38]: sparks (func_800105B4) around its owner position, scale from sBurstScaleCurve
+func_8004CF08 Entity_InitKind39  # MEASURED: gEntityInitFuncs[39]: model 0x010047A4
+func_8004CF5C Entity_UpdateKind39  # MEASURED: gEntityUpdateFuncs[39]: spins 16 degrees a frame about y, moves, fades off view
+func_8004D854 Entity_InitKind40  # MEASURED: gEntityInitFuncs[40]: a random heading (unless flag 0x80000) and a trail
+func_8004D8A8 Entity_UpdateKind40  # MEASURED: gEntityUpdateFuncs[40]: a jagged chain of points from the owner position along the heading, random offsets, the heading wandering every 4 frames
+func_8004DB5C Entity_DrawLightning  # MEASURED: flat quads along the jagged point chain (Entity_BuildTrailQuad) with G_CC_PRIMITIVE in the entity colour; gEntityDrawFuncs[40-42]
+func_8004DE00 Entity_InitKind41  # MEASURED: gEntityInitFuncs[41]: a trail
+func_8004DE20 Entity_UpdateKind41  # MEASURED: gEntityUpdateFuncs[41]: a jagged chain from the owner position to the point func_8001A5EC returns (or straight ahead)
+func_8004E0C0 Entity_InitKind42  # MEASURED: gEntityInitFuncs[42]: a trail, alpha 0x80
+func_8004E0F0 Entity_UpdateKind42  # MEASURED: gEntityUpdateFuncs[42]: flickers the alpha (down 24, up 64), then a jagged chain as kind 40
+D_8007E530 sKind13Sounds  # MEASURED: 15, 16, -1: the sound list Sound_PlayFromList picks from for kind 13's shots
+D_8007E538 sKind29Template  # MEASURED: a spawn template of kind 29 (field 0x2A), texture 8, enemy side
+D_8007E570 sKind29TemplateB  # MEASURED: kind 29 with texture 83 and animation 15
+D_8007E5A8 sKind30Template  # MEASURED: kind 30 with flag 0x10000000
+D_8007E5E0 sKind00Template  # MEASURED: kind 0, texture 86
+D_8007E618 sKind23Template  # MEASURED: kind 23, speed 4
+D_8007E650 sKind26ObjectDef  # MEASURED: an object definition (src/18EC0.c's 0x28-byte layout) Entity_UpdateKind26 spawns
+D_8007E678 sKind27ObjectDef  # MEASURED: the one Entity_UpdateKind27 spawns
+D_8007E6A0 sLaserScaleCurve  # MEASURED: value and time pairs ended by -2, the length of kinds 34 and 35
+D_8007E6D0 sBurstScaleCurve  # MEASURED: the scale of kinds 29-31, 33 and 38
+D_8007E6F8 gEntityInitFuncs  # MEASURED: 43 init handlers by kind; Entity_Spawn calls them
+D_8007E7A4 gEntityUpdateFuncs  # MEASURED: 43 update handlers; Entity_UpdateAll calls them
+D_8007E850 gEntityDrawFuncs  # MEASURED: 43 draw handlers; Entity_DrawAll calls them
+
+# ---- src/4EFD0.c: the credits (modes 11 and 12) ----
+func_8004E3D0 Credits_DrawTextPage  # MEASURED: sCreditsPageDrawers[0]: a page's two Shift-JIS lines (Kanji_DrawString), centred when x < 0
+func_8004E4D0 Credits_DrawImageCI8  # MEASURED: sCreditsPageDrawers[1]: the 320x236 CI8 image of the first loaded block, in 4-line strips
+func_8004E838 Credits_DrawImageCI4  # MEASURED: sCreditsPageDrawers[2]: the 320x232 CI4 image of the second block, in 8-line strips
+func_8004EBA8 Credits_FadeOutBackdrop  # MEASURED: sCreditsPageDrawers[3]: starts the backdrop's fade out
+func_8004EBE0 Credits_ShowBackdrop  # MEASURED: sCreditsPageDrawers[4-9]: fades the backdrop out, or in with the page kind's image
+func_8004EC60 Credits_DrawBackdrop  # MEASURED: fades and draws one of six 480x344 IA4 backdrop images (sCreditsBackdrops) of the third block
+func_8004F04C Credits_Init  # MEASURED: mode 11 init: Sched_EnterHiRes, return mode 0x11 in gMenuState, page positions, loads three blocks and the kanji font, Music_Play(0xE)
+func_8004F150 Credits_Free  # MEASURED: Music_Stop, frees the font and the blocks, Sched_ExitHiRes
+func_8004F1AC Credits_Draw  # MEASURED: the backdrop, then every page in the scrolled window through sCreditsPageDrawers
+func_8004F2A4 Credits_Update  # MEASURED: mode 12: scrolls 0.68136 lines a frame to 3900, waits 300, fades, returns mode 15 or 31 (by gStage + 0x69)
+D_8007E900 sCreditsPages  # MEASURED: 73 pages: scroll position, height, top margin, drawer kind, two Shift-JIS lines ("STAR SOLDIER VANISHING EARTH", the staff); ended by a height of -1
+D_8007F468 sCreditsBackdrops  # MEASURED: six segment addresses of the 480x344 IA4 backdrop images
+D_8007F480 sCreditsPageDrawers  # MEASURED: 10 drawers by page kind
+
+# ---- src/4FFE0.c: the stage (modes 27 and 28) ----
+func_8004F3E0 Stage_ResetRun  # MEASURED: clears the stage flags and the player's run fields (score, type, levels); a continue keeps a level (gStage + 0x6D); called before a stage or a demonstration
+func_8004F4A0 Stage_DrawPause  # MEASURED: "PAUSE", "CANCEL", "EXIT", "RESTART" (blinking cursor), "MAXHIT", "ENEMY MAXHIT", "BOSS  MAXHIT", the ranking and "NEXT RANK SCORE"; called by Gfx_EndFrame
+func_8004FA64 Stage_SetTimerColor  # MEASURED: a pulsing primitive colour, yellow below 1000 and red below 100 of the counter D_800A3644
+func_8004FAF8 Stage_DrawHud  # MEASURED: the time, "SC %9d", the player type name, the status lines, lives and bombs, "%d-%d" levels, the counter, the gauges and the HUD images; the time-up, game-over and clear banners
+func_80050324 Stage_SetResultLine  # MEASURED: sets a result line's position, colour and alpha 0 and advances y
+func_80050364 Stage_BuildResults  # MEASURED: "%s RESULT" and the bonus lines (PLAYER REMAINING, ExARMS REMAINING, ROLLING BONUS, ATTACK BONUS, MAXHIT bonuses, TIME REMAINING or ROUTE CHANGE BONUS), "CLEAR BONUS TOTAL", "YOUR SCORE"
+func_80050ACC Stage_CheckFailure  # MEASURED: the time running out (end state 3 in a caravan mode, else 5) and the player's death flag (end state 2, game over) set the end state, the fades and the music fade
+func_80050BF0 Stage_Clear  # MEASURED: on the course script's clear: end state 1 (or 4 for a timed mission), Stage_BuildResults, saves the progress; end state 4 raises the DIFFICULTY option and calls Game_RecordClear; called by src/29F40.c
+func_80050DA4 Stage_PlayMusic  # MEASURED: Music_Play unless in the demonstration (flag 0x800)
+func_80050DE0 Stage_GetNextMode  # MEASURED: finds the gStageRules entry for the stage and route flags, sets the next stage and returns its mode (default 5)
+func_80050E6C Stage_UpdateAmbient  # MEASURED: with flag 0x100 spawns Effect_SpawnDriftModel at the stage's region on a frame mask, then func_8001A478
+func_80050ED4 Stage_UpdateResults  # MEASURED: the result screen phases: wait, music 0x12, the box, the lines fading in, the bonus counted into the score (func_80042510), fade out; returns the next mode or -1
+func_8005135C Stage_DrawResults  # MEASURED: the translucent box and the result lines
+func_80051494 Stage_DrawDemoRanking  # MEASURED: in the demonstration, cycles "%s MODE RANKING" through the five modes of gScoreTable with the ship icons
+func_800517F8 Stage_SampleHitRate  # MEASURED: every 60 frames copies the count at gStage + 0x8D to + 0x8E (drawn as a gauge) and clears it
+func_80051834 Stage_PlaySound  # MEASURED: Sound_Play unless gStage + 0x50 is 0; called by src/41890.c
+func_8005186C Stage_Init  # MEASURED: mode 27 init: the stage from gStageTable, flags, the demonstration set-up, the difficulty, loads the stage blocks and calls every gameplay init (Entity_Init among them)
+func_80051AE0 Stage_Free  # MEASURED: Sound_StopAll, every gameplay free (Entity_Free among them), File_Release of the stage blocks
+func_80051BB4 Stage_UpdateObjects  # MEASURED: unless paused, every gameplay update (Entity_ProcessSpawnQueue, Entity_UpdateAll, Entity_CullOrphans ...)
+func_80051C80 Stage_Draw  # MEASURED: every gameplay draw (Entity_DrawAll ...), the HUD or "DEMONSTRATION\n PRESS START" and the demo ranking
+func_80051DB4 Stage_Update  # MEASURED: mode 28: the countdown and its timed calls (Sound_PlayDucking), pause (Music_Pause, Sfx_Pause) and its menu, the end states, Stage_UpdateObjects, Stage_Draw; returns 28 or the next mode
+D_800A94B0 gStage  # MEASURED: the stage state (0x3C0 bytes): loaded blocks, timed calls, start time and remaining time (ms), the stage table entry, flags 0x4C/0x4E, the stage (0x50), the end state (0x67), difficulty (0x69), result lines from 0x90; 15 files name it
+
+# ---- src/445B0.c: the options menu (modes 9 and 10) ----
+func_800439B0 Options_Apply  # MEASURED: applies setting 0 (Audio_SetMono), 1 (Music_SetMasterVolume from sMusicVolumeSteps), 2 (the effect volume from sSoundVolumeSteps) or all (-1); also called after loading the save (src/10110.c)
+func_80043A68 Options_DrawValue  # MEASURED: sOptionsValueDrawers[0]: the item's current label
+func_80043AB0 Options_DrawScores  # MEASURED: sOptionsValueDrawers[1]: the mode label and its five gScoreTable entries with ship icons
+func_80043C6C Options_DrawPasswords  # MEASURED: sOptionsValueDrawers[2]: the mode's three gPasswordTable entries and their password strings
+func_80043E7C Options_DrawWarCareer  # MEASURED: sOptionsValueDrawers[3]: "NORMAL  MODE", "CARAVAN MODE", "CARAVAN RESTART" counts (gGame + 0x4, 0x8, 0xC)
+func_80044004 Options_DrawBackupClear  # MEASURED: sOptionsValueDrawers[4]: "ALL DATA CLEAR" or "PLEASE WAIT"
+func_80044094 Options_UpdateRollingLabel  # MEASURED: writes "CONTROL PAD" or "CONTROL STICK" into the ROLLING item's second label, the one MOVE does not use
+func_800440F4 Options_Init  # MEASURED: mode 9 init: loads the background and icons, generates the 15 passwords (func_8003F02C), Kanji_LoadFont
+func_80044310 Options_Free  # MEASURED: Options_Apply(-1), frees the blocks and the font
+func_80044350 Options_Draw  # MEASURED: the background, the main items or the open submenu with its values, the help text (D_80076710)
+func_800447D4 Options_HandleInput  # MEASURED: cursor and value changes (sounds 0xDC, 0xDD), music 0xD in SOUND, test sound 0x58 for SOUND VOL, Save_ResetProgress on BACKUP CLEAR YES; returns 1 on EXIT
+func_80044B40 Options_Update  # MEASURED: mode 10: fade in, Options_HandleInput, on exit requests a save and returns mode 5
+D_8007D5B0 sOptionsItems  # MEASURED: the 8 main items "DIFFICULTY" .. "EXIT"
+D_8007D750 gOptionsDifficulty  # MEASURED: the DIFFICULTY submenu ("BEGINNER", "REGULAR", "MASTER"); src/4FFE0.c reads the selection at +2
+D_8007D7B8 gOptionsSound  # MEASURED: the SOUND submenu ("STEREO"/"MONAURAL", "MUSIC VOL", "SOUND VOL"); src/10110.c saves the selections
+D_8007D888 gOptionsButtons  # MEASURED: the BUTTON CONFIG submenu ("MOVE", "ROLLING", "RAPID FIRE"); src/10110.c, 3FBA0.c and 41890.c read it
+D_8007D958 sOptionsScore  # MEASURED: the SCORE submenu (mode select)
+D_8007D9C0 sOptionsPassword  # MEASURED: the PASSWORD submenu
+D_8007DA28 sOptionsWarCareer  # MEASURED: the WAR CAREER submenu (EXIT only)
+D_8007DA5C sOptionsBackupClear  # MEASURED: the BACKUP CLEAR submenu ("YES", "NO")
+D_8007DAC4 sOptionsSubmenus  # MEASURED: 7 submenus: items and count
+D_8007DAFC sMusicVolumeSteps  # MEASURED: the music volumes of the 10 MUSIC VOL steps (0x60 .. 0x7F)
+D_8007DB08 sSoundVolumeSteps  # MEASURED: the effect volumes of the 10 SOUND VOL steps
+D_8007DB14 sShipIcons  # MEASURED: three 16x16 icon images positioned per row by the score and password drawers
+D_8007DB5C sOptionsValueDrawers  # MEASURED: 5 value drawers by item type
+D_800A37F0 sPasswords  # MEASURED: 15 password strings of 15 bytes (Options_Init)
+
+# ---- src/800B0.c: the stage data ----
+D_8007F4B0 sHudGrayPalette  # MEASURED: 16 colours of 0x7BDF, the palette gHudImages[6-8] use (the grey ship icons)
+D_8007F4D0 gHudImages  # MEASURED: 16 HUD image descriptors (ship icons, gauges, the time-up, game-over and clear banners); read by src/4FFE0.c
+D_8007F650 gStageRules  # MEASURED: 16 rules: stage, route mask and value, next stage, flags, next mode; read by Stage_GetNextMode
+D_8007F710 sTimeCallouts  # MEASURED: remaining times 240000 .. 1000 ms with sounds 703-711, ended by 0; INFERRED: a course script points gStage + 0x14 at it (no C code names it)
+D_8007F7B0 gStageTable  # MEASURED: 27 stages of 0x48 bytes: ROM ranges of the stage blocks and the time limit in ms (120000 and 300000 for the 2- and 5-minute modes)
+D_8007FF48 gStageNames  # MEASURED: "2 MINUTES MODE", "5 MINUTES MODE", "MISSION 1" .. "FINAL MISSION", "SPECIAL MISSION 1-3", "DEBUG STAGE", indexed by gStage + 0x50 - 1
+D_8007FF7C gChainBonusScores  # MEASURED: 10000 doubling to 5120000, indexed by gStage + 0x70 when src/29F40.c spawns a score display; INFERRED: a chain bonus
+D_8007FFA4 gRankScores  # MEASURED: 30M, 130M, 250M, 400M, 550M; the results screen (src/25990.c) shows a score as a percentage of one
+
+# Files done: all (locals renamed, every function and global named or listed above).
+
+# ---- For other groups (evidence found while naming; not part of this list) ----
+# func_80042788 (src/41890.c): returns a Vec3 * that the entity code aims at as the player's position (Entity_Spawn flag 0x40, kinds 13 and 16, Entity_UpdateHoming).
+# func_80042510 (src/41890.c): adds to the score: the result tally passes the bonus (Stage_UpdateResults) and Entity_ClearEnemyShots passes 1 per bullet.
+# func_80041084, func_80041114 (src/41890.c): called on stage end and clear (Stage_CheckFailure, Stage_Clear).
+# D_800A3580 (gPlayer, src/10B20.c): +0xA4 the score ("SC %9d"), +0xB0 rolling count, +0xB4 attack count, +0xB8 enemy max hit, +0xBC boss max hit, +0xC8 lives ("PLAYER REMAINING"), +0xC9 ExArms ("ExARMS REMAINING"), +0xCA the type name index into D_8007C4B8, +0xCC the player type (shot patterns, HUD icon), +0xCD sub-shot level, +0xD8 shot level, +0xDA shot cooldown, +0xDB sub-shot count, +0x150 max hit, +0x158 next rank score, +0x15C/+0x15D rank, +0x160 four status lines.
+# D_800A9500 (alias gStage + 0x50) is the stage number; D_800A94FC (+0x4C) the flags (bit 0 paused, 0x800 demonstration); D_800A9517 (+0x67) the end state; D_800A9519 (+0x69) the difficulty.
+# func_800406E8(a, b): a random number (callers pass (1, -40), (0, -10), (0, 6)); used everywhere in src/483C0.c.
+# func_8001879C (src/18EC0.c): spawns a pool object from a 0x28-byte definition (Entity_UpdateKind26/27).
+# func_8001A348 (src/18EC0.c): the index of the nearest live enemy object to a point (Entity_UpdateHoming); func_8001A5EC: a target point for kind 41.
+# func_8000E298 (src/E6C0.c): sets request bits for the controller thread; bit 1 is the save (Save_ResetProgress, Game_RecordClear, Stage_Clear, Options_Update).
+# D_8007676C (src/3FBA0.c): the Shift-JIS string "No Controller" (NoController_Update).
+# D_80076710 (src/3FBA0.c): the options help texts, indexed by item.

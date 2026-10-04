@@ -50,7 +50,7 @@ struct S_D_8009F670 {
 };
 extern struct S_D_800A0C30 D_800A0C30;
 extern struct S_D_8009F670 D_8009F670;
-void func_8003B8A4(struct S_3C010_1 *arg0);
+void func_8003B8A4(struct S_3C010_1 *tween);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /* The handlers src/3B280.c calls for each course object kind. */
@@ -75,350 +75,350 @@ void (*D_800765F0[18])(struct S_3C010_1 *) = {
     NULL,
 };
 
-void func_8003B410(struct S_3C010_1 *arg0) {
+void func_8003B410(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unk18;
-    vals[2] = vals[3] = arg0->unk1C;
+    vals[0] = vals[1] = tween->unk18;
+    vals[2] = vals[3] = tween->unk1C;
     times[0] = -1.0f;
     times[1] = 0.0f;
-    times[2] = arg0->unk0;
-    times[3] = arg0->unk0 + 1.0f;
-    D_800A0C30.unk1D0 = func_8000CB50(vals, times, arg0->unk20);
-    arg0->unk20 += 2.0f;
-    if (arg0->unk0 < arg0->unk20) {
-        arg0->unk0 = -2.0f;
+    times[2] = tween->unk0;
+    times[3] = tween->unk0 + 1.0f;
+    D_800A0C30.unk1D0 = func_8000CB50(vals, times, tween->unk20);
+    tween->unk20 += 2.0f;
+    if (tween->unk0 < tween->unk20) {
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003B4D0(struct S_3C010_1 *arg0) {
+void func_8003B4D0(struct S_3C010_1 *tween) {
     f32 m[4][4];
     Vec3 v;
 
-    func_80055FE0(m);
+    Math_MtxFIdentity(m);
     func_800226D4(m, D_800A0C30.unk114);
     func_800227D0(m, D_800A0C30.unk118);
     func_800228C4(m, D_800A0C30.unk11C);
     v.x = 0.0f;
     v.z = 0.0f;
     v.y = D_800A0C30.unk1D0 * 2;
-    func_800565D0(m, (struct S_571D0_0 *) &v, (struct S_571D0_0 *) &v);
+    Math_MtxFTransformPoint(m, (struct S_571D0_0 *) &v, (struct S_571D0_0 *) &v);
     D_800A0C30.unkF0 += v.x;
     D_800A0C30.unkF4 += v.y;
     D_800A0C30.unkF8 += v.z;
     D_800A0C30.unk70 += D_800A0C30.unk1D0 * 2;
     D_800A0C30.unk74 += ABS(D_800A0C30.unk1D0) * 2;
-    if (arg0->unk0 != -1.0f) {
-        arg0->unk0 -= 2;
-        if (arg0->unk0 <= 0.0f) {
-            arg0->unk0 = -2.0f;
+    if (tween->unk0 != -1.0f) {
+        tween->unk0 -= 2;
+        if (tween->unk0 <= 0.0f) {
+            tween->unk0 = -2.0f;
         }
     }
 }
 
-void func_8003B61C(struct S_3C010_1 *arg0) {
+void func_8003B61C(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unk18;
-    vals[2] = vals[3] = arg0->unk1C;
+    vals[0] = vals[1] = tween->unk18;
+    vals[2] = vals[3] = tween->unk1C;
     times[0] = -1.0f;
     times[1] = 0.0f;
-    times[2] = arg0->unk0;
-    times[3] = arg0->unk0 + 1.0f;
-    D_800A0C30.unk114 = func_8000CB50(vals, times, arg0->unk20);
+    times[2] = tween->unk0;
+    times[3] = tween->unk0 + 1.0f;
+    D_800A0C30.unk114 = func_8000CB50(vals, times, tween->unk20);
     if (D_800A0C30.unk80 & 1) {
-        vals[0] = vals[1] = arg0->unk24;
-        vals[2] = vals[3] = arg0->unk1C;
+        vals[0] = vals[1] = tween->unk24;
+        vals[2] = vals[3] = tween->unk1C;
         times[0] = -1.0f;
         times[1] = 0.0f;
-        times[2] = arg0->unk0;
-        times[3] = arg0->unk0 + 1.0f;
-        D_800A0C30.unk108 = func_8000CB50(vals, times, arg0->unk20);
-        D_800A0C30.unk7C = D_800A0C30.unk108 - arg0->unk24;
+        times[2] = tween->unk0;
+        times[3] = tween->unk0 + 1.0f;
+        D_800A0C30.unk108 = func_8000CB50(vals, times, tween->unk20);
+        D_800A0C30.unk7C = D_800A0C30.unk108 - tween->unk24;
         if (ABS(D_800A0C30.unk7C) > 45.0f) {
             D_800A0C30.unk7C = ((D_800A0C30.unk7C < 0) ? -1 : 1) * 90.0f - D_800A0C30.unk7C;
         }
     }
-    arg0->unk20 += 2.0f;
-    if (arg0->unk0 < arg0->unk20) {
-        arg0->unk0 = -2.0f;
+    tween->unk20 += 2.0f;
+    if (tween->unk0 < tween->unk20) {
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003B7D8(struct S_3C010_1 *arg0) {
+void func_8003B7D8(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unk18;
-    vals[2] = vals[3] = arg0->unk1C;
+    vals[0] = vals[1] = tween->unk18;
+    vals[2] = vals[3] = tween->unk1C;
     times[0] = -1.0f;
     times[1] = 0.0f;
-    times[2] = arg0->unk0;
-    times[3] = arg0->unk0 + 1.0f;
-    D_800A0C30.unk10C = func_8000CB50(vals, times, arg0->unk20);
+    times[2] = tween->unk0;
+    times[3] = tween->unk0 + 1.0f;
+    D_800A0C30.unk10C = func_8000CB50(vals, times, tween->unk20);
     D_800A0C30.unk78 = D_800A0C30.unk10C;
-    arg0->unk20 += 2.0f;
-    if (arg0->unk0 < arg0->unk20) {
-        arg0->unk0 = -2.0f;
+    tween->unk20 += 2.0f;
+    if (tween->unk0 < tween->unk20) {
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003B8A4(struct S_3C010_1 *arg0) {
+void func_8003B8A4(struct S_3C010_1 *tween) {
     f32 d;
     f32 vals[5];
     f32 times[5];
     s32 k;
     s32 sign;
 
-    vals[1] = d = arg0->unk18;
+    vals[1] = d = tween->unk18;
     vals[0] = d;
-    vals[3] = d = arg0->unk1C;
+    vals[3] = d = tween->unk1C;
     vals[2] = d;
     times[0] = -1.0f;
     times[1] = 0.0f;
-    times[2] = arg0->unk0;
-    times[3] = arg0->unk0 + 1.0f;
-    D_800A0C30.unk11C = func_8000CB50(vals, times, arg0->unk20);
+    times[2] = tween->unk0;
+    times[3] = tween->unk0 + 1.0f;
+    D_800A0C30.unk11C = func_8000CB50(vals, times, tween->unk20);
     if (D_800A0C30.unk80 & 2) {
         vals[0] = vals[1] = 0.0f;
         vals[3] = vals[4] = 0.0f;
-        vals[2] = arg0->unk28;
+        vals[2] = tween->unk28;
         times[1] = 0.0f;
         times[0] = -1.0f;
-        times[2] = arg0->unk0 * 0.5f;
-        times[3] = arg0->unk0;
-        times[4] = arg0->unk0 + 1.0f;
-        if (arg0->unk20 < arg0->unk0 * 0.5f) {
+        times[2] = tween->unk0 * 0.5f;
+        times[3] = tween->unk0;
+        times[4] = tween->unk0 + 1.0f;
+        if (tween->unk20 < tween->unk0 * 0.5f) {
             k = 0;
         } else {
             k = 1;
         }
-        if (func_8000CB50(&vals[k], &times[k], arg0->unk20) < 0) {
-            d = -func_8000CB50(&vals[k], &times[k], arg0->unk20);
+        if (func_8000CB50(&vals[k], &times[k], tween->unk20) < 0) {
+            d = -func_8000CB50(&vals[k], &times[k], tween->unk20);
         } else {
-            d = func_8000CB50(&vals[k], &times[k], arg0->unk20);
+            d = func_8000CB50(&vals[k], &times[k], tween->unk20);
         }
-        if (-arg0->unk1C < arg0->unk2C) {
+        if (-tween->unk1C < tween->unk2C) {
             sign = -1;
         } else {
             sign = 1;
         }
         D_800A0C30.unk10C = sign * d + D_800A0C30.unk78;
-        vals[1] = d = arg0->unk2C;
+        vals[1] = d = tween->unk2C;
         vals[0] = d;
-        vals[3] = d = -arg0->unk1C;
+        vals[3] = d = -tween->unk1C;
         vals[2] = d;
         times[0] = -1.0f;
         times[1] = 0.0f;
-        times[2] = arg0->unk0;
-        times[3] = arg0->unk0 + 1.0f;
-        D_800A0C30.unk110 = func_8000CB50(vals, times, arg0->unk20);
+        times[2] = tween->unk0;
+        times[3] = tween->unk0 + 1.0f;
+        D_800A0C30.unk110 = func_8000CB50(vals, times, tween->unk20);
     }
-    arg0->unk20 += 2.0f;
-    if (arg0->unk0 < arg0->unk20) {
-        arg0->unk0 = -2.0f;
+    tween->unk20 += 2.0f;
+    if (tween->unk0 < tween->unk20) {
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003BB08(struct S_3C010_1 *arg0) {
+void func_8003BB08(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unk18;
-    vals[2] = vals[3] = arg0->unk1C;
+    vals[0] = vals[1] = tween->unk18;
+    vals[2] = vals[3] = tween->unk1C;
     times[0] = -1.0f;
     times[1] = 0.0f;
-    times[2] = arg0->unk0;
-    times[3] = arg0->unk0 + 1.0f;
-    D_800A0C30.unkF0 = func_8000CB50(vals, times, arg0->unk20);
-    arg0->unk20 += 2.0f;
-    if (arg0->unk0 < arg0->unk20) {
-        arg0->unk0 = -2.0f;
+    times[2] = tween->unk0;
+    times[3] = tween->unk0 + 1.0f;
+    D_800A0C30.unkF0 = func_8000CB50(vals, times, tween->unk20);
+    tween->unk20 += 2.0f;
+    if (tween->unk0 < tween->unk20) {
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003BBC8(struct S_3C010_1 *arg0) {
+void func_8003BBC8(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unk18;
-    vals[2] = vals[3] = arg0->unk1C;
+    vals[0] = vals[1] = tween->unk18;
+    vals[2] = vals[3] = tween->unk1C;
     times[0] = -1.0f;
     times[1] = 0.0f;
-    times[2] = arg0->unk0;
-    times[3] = arg0->unk0 + 1.0f;
-    D_800A0C30.unkF4 = func_8000CB50(vals, times, arg0->unk20);
-    arg0->unk20 += 2.0f;
-    if (arg0->unk0 < arg0->unk20) {
-        arg0->unk0 = -2.0f;
+    times[2] = tween->unk0;
+    times[3] = tween->unk0 + 1.0f;
+    D_800A0C30.unkF4 = func_8000CB50(vals, times, tween->unk20);
+    tween->unk20 += 2.0f;
+    if (tween->unk0 < tween->unk20) {
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003BC88(struct S_3C010_1 *arg0) {
+void func_8003BC88(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unk18;
-    vals[2] = vals[3] = arg0->unk1C;
+    vals[0] = vals[1] = tween->unk18;
+    vals[2] = vals[3] = tween->unk1C;
     times[0] = -1.0f;
     times[1] = 0.0f;
-    times[2] = arg0->unk0;
-    times[3] = arg0->unk0 + 1.0f;
-    D_800A0C30.unkF8 = func_8000CB50(vals, times, arg0->unk20);
-    arg0->unk20 += 2.0f;
-    if (arg0->unk0 < arg0->unk20) {
-        arg0->unk0 = -2.0f;
+    times[2] = tween->unk0;
+    times[3] = tween->unk0 + 1.0f;
+    D_800A0C30.unkF8 = func_8000CB50(vals, times, tween->unk20);
+    tween->unk20 += 2.0f;
+    if (tween->unk0 < tween->unk20) {
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003BD48(struct S_3C010_1 *arg0) {
+void func_8003BD48(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unkC;
-    vals[2] = vals[3] = arg0->unk10;
-    times[0] = arg0->unk4 - 1.0f;
-    times[1] = arg0->unk4;
-    times[2] = arg0->unk8;
-    times[3] = arg0->unk8 + 1.0f;
+    vals[0] = vals[1] = tween->unkC;
+    vals[2] = vals[3] = tween->unk10;
+    times[0] = tween->unk4 - 1.0f;
+    times[1] = tween->unk4;
+    times[2] = tween->unk8;
+    times[3] = tween->unk8 + 1.0f;
     D_8009F670.unk30 = func_8000CB50(vals, times, D_800A0C30.unk70);
-    if (arg0->unk8 < D_800A0C30.unk70) {
-        D_8009F670.unk30 = arg0->unk10;
-        arg0->unk0 = -2.0f;
+    if (tween->unk8 < D_800A0C30.unk70) {
+        D_8009F670.unk30 = tween->unk10;
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003BE04(struct S_3C010_1 *arg0) {
+void func_8003BE04(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unkC;
-    vals[2] = vals[3] = arg0->unk10;
-    times[0] = arg0->unk4 - 1.0f;
-    times[1] = arg0->unk4;
-    times[2] = arg0->unk8;
-    times[3] = arg0->unk8 + 1.0f;
+    vals[0] = vals[1] = tween->unkC;
+    vals[2] = vals[3] = tween->unk10;
+    times[0] = tween->unk4 - 1.0f;
+    times[1] = tween->unk4;
+    times[2] = tween->unk8;
+    times[3] = tween->unk8 + 1.0f;
     D_8009F670.unk34 = func_8000CB50(vals, times, D_800A0C30.unk70);
-    if (arg0->unk8 < D_800A0C30.unk70) {
-        D_8009F670.unk34 = arg0->unk10;
-        arg0->unk0 = -2.0f;
+    if (tween->unk8 < D_800A0C30.unk70) {
+        D_8009F670.unk34 = tween->unk10;
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003BEC0(struct S_3C010_1 *arg0) {
+void func_8003BEC0(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unkC;
-    vals[2] = vals[3] = arg0->unk10;
-    times[0] = arg0->unk4 - 1.0f;
-    times[1] = arg0->unk4;
-    times[2] = arg0->unk8;
-    times[3] = arg0->unk8 + 1.0f;
+    vals[0] = vals[1] = tween->unkC;
+    vals[2] = vals[3] = tween->unk10;
+    times[0] = tween->unk4 - 1.0f;
+    times[1] = tween->unk4;
+    times[2] = tween->unk8;
+    times[3] = tween->unk8 + 1.0f;
     D_8009F670.unk38 = func_8000CB50(vals, times, D_800A0C30.unk70);
-    if (arg0->unk8 < D_800A0C30.unk70) {
-        D_8009F670.unk38 = arg0->unk10;
-        arg0->unk0 = -2.0f;
+    if (tween->unk8 < D_800A0C30.unk70) {
+        D_8009F670.unk38 = tween->unk10;
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003BF7C(struct S_3C010_1 *arg0) {
+void func_8003BF7C(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unkC;
-    vals[2] = vals[3] = arg0->unk10;
-    times[0] = arg0->unk4 - 1.0f;
-    times[1] = arg0->unk4;
-    times[2] = arg0->unk8;
-    times[3] = arg0->unk8 + 1.0f;
+    vals[0] = vals[1] = tween->unkC;
+    vals[2] = vals[3] = tween->unk10;
+    times[0] = tween->unk4 - 1.0f;
+    times[1] = tween->unk4;
+    times[2] = tween->unk8;
+    times[3] = tween->unk8 + 1.0f;
     D_8009F670.unk3C = func_8000CB50(vals, times, D_800A0C30.unk70);
-    if (arg0->unk8 < D_800A0C30.unk70) {
-        D_8009F670.unk3C = arg0->unk10;
-        arg0->unk0 = -2.0f;
+    if (tween->unk8 < D_800A0C30.unk70) {
+        D_8009F670.unk3C = tween->unk10;
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003C038(struct S_3C010_1 *arg0) {
+void func_8003C038(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unkC;
-    vals[2] = vals[3] = arg0->unk10;
-    times[0] = arg0->unk4 - 1.0f;
-    times[1] = arg0->unk4;
-    times[2] = arg0->unk8;
-    times[3] = arg0->unk8 + 1.0f;
+    vals[0] = vals[1] = tween->unkC;
+    vals[2] = vals[3] = tween->unk10;
+    times[0] = tween->unk4 - 1.0f;
+    times[1] = tween->unk4;
+    times[2] = tween->unk8;
+    times[3] = tween->unk8 + 1.0f;
     D_8009F670.unk40 = func_8000CB50(vals, times, D_800A0C30.unk70);
-    if (arg0->unk8 < D_800A0C30.unk70) {
-        D_8009F670.unk40 = arg0->unk10;
-        arg0->unk0 = -2.0f;
+    if (tween->unk8 < D_800A0C30.unk70) {
+        D_8009F670.unk40 = tween->unk10;
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003C0F4(struct S_3C010_1 *arg0) {
+void func_8003C0F4(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unkC;
-    vals[2] = vals[3] = arg0->unk10;
-    times[0] = arg0->unk4 - 1.0f;
-    times[1] = arg0->unk4;
-    times[2] = arg0->unk8;
-    times[3] = arg0->unk8 + 1.0f;
+    vals[0] = vals[1] = tween->unkC;
+    vals[2] = vals[3] = tween->unk10;
+    times[0] = tween->unk4 - 1.0f;
+    times[1] = tween->unk4;
+    times[2] = tween->unk8;
+    times[3] = tween->unk8 + 1.0f;
     D_8009F670.unk44 = func_8000CB50(vals, times, D_800A0C30.unk70);
-    if (arg0->unk8 < D_800A0C30.unk70) {
-        D_8009F670.unk44 = arg0->unk10;
-        arg0->unk0 = -2.0f;
+    if (tween->unk8 < D_800A0C30.unk70) {
+        D_8009F670.unk44 = tween->unk10;
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003C1B0(struct S_3C010_1 *arg0) {
+void func_8003C1B0(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unkC;
-    vals[2] = vals[3] = arg0->unk10;
-    times[0] = arg0->unk4 - 1.0f;
-    times[1] = arg0->unk4;
-    times[2] = arg0->unk8;
-    times[3] = arg0->unk8 + 1.0f;
+    vals[0] = vals[1] = tween->unkC;
+    vals[2] = vals[3] = tween->unk10;
+    times[0] = tween->unk4 - 1.0f;
+    times[1] = tween->unk4;
+    times[2] = tween->unk8;
+    times[3] = tween->unk8 + 1.0f;
     D_800A0C30.unkF0 = func_8000CB50(vals, times, D_800A0C30.unk70);
-    if (arg0->unk8 < D_800A0C30.unk70) {
-        D_800A0C30.unkF0 = arg0->unk10;
-        arg0->unk0 = -2.0f;
+    if (tween->unk8 < D_800A0C30.unk70) {
+        D_800A0C30.unkF0 = tween->unk10;
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003C26C(struct S_3C010_1 *arg0) {
+void func_8003C26C(struct S_3C010_1 *tween) {
     f32 vals[4];
     f32 times[4];
 
-    vals[0] = vals[1] = arg0->unkC;
-    vals[2] = vals[3] = arg0->unk10;
-    times[0] = arg0->unk4 - 1.0f;
-    times[1] = arg0->unk4;
-    times[2] = arg0->unk8;
-    times[3] = arg0->unk8 + 1.0f;
+    vals[0] = vals[1] = tween->unkC;
+    vals[2] = vals[3] = tween->unk10;
+    times[0] = tween->unk4 - 1.0f;
+    times[1] = tween->unk4;
+    times[2] = tween->unk8;
+    times[3] = tween->unk8 + 1.0f;
     D_800A0C30.unkF8 = func_8000CB50(vals, times, D_800A0C30.unk70);
-    if (arg0->unk8 < D_800A0C30.unk70) {
-        D_800A0C30.unkF8 = arg0->unk10;
-        arg0->unk0 = -2.0f;
+    if (tween->unk8 < D_800A0C30.unk70) {
+        D_800A0C30.unkF8 = tween->unk10;
+        tween->unk0 = -2.0f;
     }
 }
 
-void func_8003C328(struct S_3C010_1 *arg0) {
-    if (arg0->unk4 == 1.0f) {
-        if (ABS(D_800A0C30.unkF0 - arg0->unkC) < D_800A0C30.unk1D0 * arg0->unk0 * 0.5f) {
-            arg0->unk4 = 0.0f;
+void func_8003C328(struct S_3C010_1 *tween) {
+    if (tween->unk4 == 1.0f) {
+        if (ABS(D_800A0C30.unkF0 - tween->unkC) < D_800A0C30.unk1D0 * tween->unk0 * 0.5f) {
+            tween->unk4 = 0.0f;
         }
     } else {
-        func_8003B8A4(arg0);
-        if (arg0->unk0 == -2.0f) {
+        func_8003B8A4(tween);
+        if (tween->unk0 == -2.0f) {
             D_800A0C30.unk3DC[5].unk18 = D_800A0C30.unkF0;
-            D_800A0C30.unk3DC[5].unk0 = arg0->unk8;
+            D_800A0C30.unk3DC[5].unk0 = tween->unk8;
         }
     }
 }

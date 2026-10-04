@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* This screen's view of D_800ABC28. */
+/* This screen's view of gScreenScratch. */
 struct S_D_800ABC28 {
     /* 0x00 */ void *unk0;
     /* 0x04 */ void *unk4;
@@ -8,8 +8,8 @@ struct S_D_800ABC28 {
     /* 0x0C */ f32 unkC;
     /* 0x10 */ u8 unk10;
 };
-extern struct S_D_800ABC28 D_800ABC28;
-extern s16 D_800AB920;
+extern struct S_D_800ABC28 gScreenScratch;
+extern s16 gMenuState;
 extern struct S_1D060_0 D_800769C8;
 extern u8 D_7159B0[];
 extern u8 D_71A790[];
@@ -99,7 +99,7 @@ void func_8000E840(struct S_F440_1 *line, s16 y) {
         if (x == -1) {
             x = (D_8009F670.unk178 >> 1) - ((func_8001EF3C(line->text) * D_8009E4B0.unk4) >> 1);
         }
-        func_800207A8(line->r, line->g, line->b, D_800ABC28.unkC);
+        func_800207A8(line->r, line->g, line->b, gScreenScratch.unkC);
         func_8001C72C(x, y, line->text);
         y += line->dy;
         line++;
@@ -111,7 +111,7 @@ void func_8000E9D8(void) {
     s16 y;
 
     func_800207A8(0, 0, 0, 0xFF);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) D_800ABC28.unk0 + 0x80000000);
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) gScreenScratch.unk0 + 0x80000000);
     func_80020808(2, 3);
     gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
     gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
@@ -132,7 +132,7 @@ void func_8000ED90(void) {
     s16 y;
 
     func_800207A8(0, 0, 0, 0xFF);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) D_800ABC28.unk4 + 0x80000000);
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) gScreenScratch.unk4 + 0x80000000);
     func_80020808(2, 3);
     gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
     gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
@@ -145,20 +145,20 @@ void func_8000ED90(void) {
 }
 
 void func_8000F0C4(void) {
-    D_800AB920 = 0x12;
-    D_800ABC28.unk10 = 0;
-    D_800ABC28.unk8 = 180.0f;
-    D_800ABC28.unkC = 255.0f;
-    D_800ABC28.unk0 = func_80053904((u32) D_7159B0, (u32) D_71A790);
-    D_800ABC28.unk4 = func_80053904((u32) D_714610, (u32) D_7159B0_end);
-    func_80000D70(0x2E5);
+    gMenuState = 0x12;
+    gScreenScratch.unk10 = 0;
+    gScreenScratch.unk8 = 180.0f;
+    gScreenScratch.unkC = 255.0f;
+    gScreenScratch.unk0 = File_LoadCompressed((u32) D_7159B0, (u32) D_71A790);
+    gScreenScratch.unk4 = File_LoadCompressed((u32) D_714610, (u32) D_7159B0_end);
+    Sound_Play(0x2E5);
     func_8001D174(&D_800769C8);
 }
 
 
 void func_8000F158(void) {
-    func_800536D8(D_800ABC28.unk0);
-    func_800536D8(D_800ABC28.unk4);
+    File_Release(gScreenScratch.unk0);
+    File_Release(gScreenScratch.unk4);
 }
 
 void func_8000F188(void) {
@@ -166,7 +166,7 @@ void func_8000F188(void) {
     func_80021D04(1);
     func_800211BC();
     func_80021338(1);
-    switch (D_800ABC28.unk10) {
+    switch (gScreenScratch.unk10) {
     case 0:
     case 1:
         func_8001D180(&D_800769C8);
@@ -189,65 +189,65 @@ void func_8000F188(void) {
 }
 
 s32 func_8000F248(void) {
-    switch (D_800ABC28.unk10) {
+    switch (gScreenScratch.unk10) {
     case 0:
         if (D_800769D6 != 0) {
-            D_800ABC28.unk8 -= 2.0f;
-            if (D_800ABC28.unk8 < 0.0f) {
-                D_800ABC28.unk10++;
+            gScreenScratch.unk8 -= 2.0f;
+            if (gScreenScratch.unk8 < 0.0f) {
+                gScreenScratch.unk10++;
                 func_8001F9C0(6, 8, 0, 0, 0);
             }
         }
         break;
     case 1:
         if (!(D_8009F670.unk184 & 0xB)) {
-            D_800ABC28.unk10++;
-            D_800ABC28.unk8 = 300.0f;
+            gScreenScratch.unk10++;
+            gScreenScratch.unk8 = 300.0f;
             func_8001F9C0(1, 8, 0, 0, 0);
         }
         break;
     case 2:
-        D_800ABC28.unk8 -= 2.0f;
-        if (D_800ABC28.unk8 < 0.0f) {
-            D_800ABC28.unk10++;
+        gScreenScratch.unk8 -= 2.0f;
+        if (gScreenScratch.unk8 < 0.0f) {
+            gScreenScratch.unk10++;
         }
         break;
     case 3:
-        D_800ABC28.unkC -= 16.0f;
-        if (D_800ABC28.unkC < 0.0f) {
-            D_800ABC28.unk10++;
-            D_800ABC28.unkC = 0.0f;
-            D_800ABC28.unk8 = 300.0f;
+        gScreenScratch.unkC -= 16.0f;
+        if (gScreenScratch.unkC < 0.0f) {
+            gScreenScratch.unk10++;
+            gScreenScratch.unkC = 0.0f;
+            gScreenScratch.unk8 = 300.0f;
         }
         break;
     case 4:
-        D_800ABC28.unkC += 16.0f;
-        if (D_800ABC28.unkC > 255.0f) {
-            D_800ABC28.unkC = 255.0f;
+        gScreenScratch.unkC += 16.0f;
+        if (gScreenScratch.unkC > 255.0f) {
+            gScreenScratch.unkC = 255.0f;
         }
-        D_800ABC28.unk8 -= 2.0f;
-        if (D_800ABC28.unk8 < 0.0f) {
-            D_800ABC28.unk10++;
+        gScreenScratch.unk8 -= 2.0f;
+        if (gScreenScratch.unk8 < 0.0f) {
+            gScreenScratch.unk10++;
             func_8001F9C0(6, 8, 0, 0, 0);
         }
         break;
     case 5:
         if (!(D_8009F670.unk184 & 0xB)) {
-            D_800ABC28.unk10++;
-            D_800ABC28.unk8 = 180.0f;
+            gScreenScratch.unk10++;
+            gScreenScratch.unk8 = 180.0f;
             func_8001F9C0(1, 8, 0, 0, 0);
         }
         break;
     case 6:
-        D_800ABC28.unk8 -= 2.0f;
-        if (D_800ABC28.unk8 < 0.0f) {
-            D_800ABC28.unk10++;
+        gScreenScratch.unk8 -= 2.0f;
+        if (gScreenScratch.unk8 < 0.0f) {
+            gScreenScratch.unk10++;
             func_8001F9C0(2, 8, 0, 0, 0);
         }
         break;
     case 7:
         if (!(D_8009F670.unk184 & 0xB)) {
-            func_80054E20();
+            Game_ClearFrame();
             func_8000F158();
             return 0x1F;
         }

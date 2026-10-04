@@ -65,7 +65,7 @@ struct S_D_8009F670 {
     /* 0x198 */ uObjBg unk198;
     /* 0x1C0 */ uObjTxtr unk1C0;
 };
-/* (12 bytes; D_800A9CA0 holds rows of five) */
+/* (12 bytes; gScoreTable holds rows of five) */
 struct S_23060_7 {
     /* 0x0 */ u32 unk0;
     /* 0x4 */ s16 unk4;
@@ -123,7 +123,7 @@ struct S_D_800899D0 {
     /* 0x5C */ char pad5C[0x4];
     /* 0x60 */ u16 unk60;
 };
-/* A score entry (12 bytes, the rows of D_800A9CA0 have the same start): the score, the hits,
+/* A score entry (12 bytes, the rows of gScoreTable have the same start): the score, the hits,
  * the ship, three name letters at 0x7; in the results state also the rank at 0xA and the
  * name cursor at 0xB. */
 struct S_D_800A0554 {
@@ -213,24 +213,24 @@ extern u16 D_80089A30;
 extern struct S_D_800A0554 D_800A0554;
 extern s8 D_800A055E;
 extern s8 D_800A055F;
-extern struct S_D_800A94B0 D_800A94B0;
+extern struct S_D_800A94B0 gStage;
 extern struct S_D_800A3580 D_800A3580;
-extern u32 D_8007FFA4[];
-extern s8 D_800A9E84[3];
+extern u32 gRankScores[];
+extern s8 gLastName[3];
 extern u8 D_7888B0[];
 extern u8 D_78DD70[];
 extern f32 D_80082F60; /* 1.01f */
-extern u16 D_800AB920;
+extern u16 gMenuState;
 s32 func_80024E00(void);
 void func_80024FD8(void);
 void func_80025530(void);
-void *func_80053904(void *, void *);
+void *File_LoadCompressed(void *, void *);
 void *memcpy(void *, void *, u32);
 void func_800234C8(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
 extern s16 D_8009F860;
 extern struct S_D_8009F670 D_8009F670;
-extern struct S_23060_7 D_800A9CA0[];
-extern struct S_23060_7 D_800A9DD0[];
+extern struct S_23060_7 gScoreTable[];
+extern struct S_23060_7 gPasswordTable[];
 extern u8 D_800A0550;
 /* The font metrics (src/1D060.c): character width at 0x8, line height at 0xA, the large
  * font's width at 0xE. */
@@ -243,8 +243,8 @@ struct S_D_8009E4B0 {
 };
 extern struct S_D_8009E4B0 D_8009E4B0;
 extern char D_8009E430[];
-extern char *D_8007FFE0[];
-extern char *D_8007FFF4[];
+extern char *gModeNames[];
+extern char *gRankSuffixes[];
 extern char D_800A1800[];
 extern uObjTxtr D_8009F830;
 extern uObjBg D_8009F808;
@@ -272,13 +272,13 @@ void func_800254F4(void);
 /* The name entry alphabet. */
 u8 D_800756A0[28] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ.";
 
-s8 func_80024D90(u32 arg0) {
+s8 func_80024D90(u32 score) {
     struct S_23060_7 *p;
     s16 i;
 
-    p = &D_800A9CA0[D_800A0550 * 5];
+    p = &gScoreTable[D_800A0550 * 5];
     for (i = 0; i < 5; i++, p++) {
-        if (p->unk0 < arg0) {
+        if (p->unk0 < score) {
             return i;
         }
     }
@@ -286,81 +286,81 @@ s8 func_80024D90(u32 arg0) {
 }
 
 s32 func_80024E00(void) {
-    struct S_D_800A0554 *e = &D_800A0554;
+    struct S_D_800A0554 *entry = &D_800A0554;
     s8 *rank = &D_800A055E;
     u16 buttons;
 
     if (*rank == -1 && (D_800899D0.unk60 & 0x9000)) {
         return 1;
     }
-    if (e->unkB != -1) {
+    if (entry->unkB != -1) {
         buttons = D_800899D0.unk56 | D_800899D0.unk60 | D_800899D0.unk5A;
         if (buttons & 0x100) {
-            e->unk7[e->unkB]++;
-            if (e->unk7[e->unkB] >= 27) {
-                e->unk7[e->unkB] = 0;
+            entry->unk7[entry->unkB]++;
+            if (entry->unk7[entry->unkB] >= 27) {
+                entry->unk7[entry->unkB] = 0;
             }
         }
         if (buttons & 0x200) {
-            e->unk7[e->unkB]--;
-            if (e->unk7[e->unkB] < 0) {
-                e->unk7[e->unkB] = 26;
+            entry->unk7[entry->unkB]--;
+            if (entry->unk7[entry->unkB] < 0) {
+                entry->unk7[entry->unkB] = 26;
             }
         }
         if (buttons & 0x300) {
-            func_80000D70(0xDC);
+            Sound_Play(0xDC);
         }
-        if (e->unkB > 0 && (D_800899D0.unk60 & 0x4000)) {
-            e->unkB--;
-            func_80000D70(0xDD);
+        if (entry->unkB > 0 && (D_800899D0.unk60 & 0x4000)) {
+            entry->unkB--;
+            Sound_Play(0xDD);
         }
         if (D_800899D0.unk60 & 0x8000) {
-            func_80000D70(0xD9);
-            if (++e->unkB >= 3) {
-                e->unkB = -1;
+            Sound_Play(0xD9);
+            if (++entry->unkB >= 3) {
+                entry->unkB = -1;
             }
         }
     } else if (D_800899D0.unk60 & 0x9000) {
-        func_80000D70(0xDA);
+        Sound_Play(0xDA);
         return 1;
     } else if (*rank != -1 && (D_800899D0.unk60 & 0x4000)) {
-        e->unkB = 2;
-        func_80000D70(0xDD);
+        entry->unkB = 2;
+        Sound_Play(0xDD);
     }
     return 0;
 }
 
 void func_80024FD8(void) {
-    struct S_D_800A0554 *e = &D_800A0554;
+    struct S_D_800A0554 *entry = &D_800A0554;
     struct S_23060_7 *p;
     u8 *dst;
     s16 i;
     s16 j;
 
-    p = &D_800A9DD0[D_800A0540.unk10 * 3 + D_800A0540.unk14.unk6];
+    p = &gPasswordTable[D_800A0540.unk10 * 3 + D_800A0540.unk14.unk6];
     if (p->unk0 < D_800A0540.unk14.unk0) {
-        p->unk0 = e->unk0;
-        p->unk4 = e->unk4;
-        p->unk6 = (e->unk6 & 3) | ((D_800A0540.unk12 & 3) << 2);
+        p->unk0 = entry->unk0;
+        p->unk4 = entry->unk4;
+        p->unk6 = (entry->unk6 & 3) | ((D_800A0540.unk12 & 3) << 2);
         dst = p->unk7;
         for (j = 0; j < 3; j++) {
-            *dst++ = D_800756A0[e->unk7[j]];
+            *dst++ = D_800756A0[entry->unk7[j]];
         }
         *dst = 0;
     }
-    if ((s32) e->unk0 != -1 && e->unkA != -1) {
-        p = &D_800A9CA0[D_800A0540.unk10 * 5];
-        for (i = 4; i > e->unkA; i--) {
+    if ((s32) entry->unk0 != -1 && entry->unkA != -1) {
+        p = &gScoreTable[D_800A0540.unk10 * 5];
+        for (i = 4; i > entry->unkA; i--) {
             memcpy(&p[i], &p[i - 1], sizeof(struct S_23060_7));
         }
-        p = &D_800A9CA0[D_800A0540.unk10 * 5 + e->unkA];
-        p->unk0 = e->unk0;
-        p->unk4 = e->unk4;
-        p->unk6 = (e->unk6 & 3) | ((D_800A0540.unk12 & 3) << 2);
+        p = &gScoreTable[D_800A0540.unk10 * 5 + entry->unkA];
+        p->unk0 = entry->unk0;
+        p->unk4 = entry->unk4;
+        p->unk6 = (entry->unk6 & 3) | ((D_800A0540.unk12 & 3) << 2);
         dst = p->unk7;
         for (j = 0; j < 3; j++) {
-            *dst++ = D_800756A0[e->unk7[j]];
-            D_800A9E84[j] = e->unk7[j];
+            *dst++ = D_800756A0[entry->unk7[j]];
+            gLastName[j] = entry->unk7[j];
         }
         *dst = 0;
     }
@@ -370,38 +370,38 @@ void func_80025248(void) {
     s16 i;
     s8 c;
     s32 score;
-    struct S_D_800A0554 *e = &D_800A0540.unk14;
-    s8 *rank = &e->unkA;
-    s8 *cursor = &e->unkB;
+    struct S_D_800A0554 *entry = &D_800A0540.unk14;
+    s8 *rank = &entry->unkA;
+    s8 *cursor = &entry->unkB;
 
     D_800A0540.unk11 = 0;
-    if (D_800A94B0.unk50 < 3) {
-        D_800A0540.unk10 = D_800A94B0.unk50;
+    if (gStage.unk50 < 3) {
+        D_800A0540.unk10 = gStage.unk50;
     } else {
-        D_800A0540.unk10 = D_800A94B0.unk69 + 3;
+        D_800A0540.unk10 = gStage.unk69 + 3;
     }
     D_800A0540.unk10--;
-    D_800A0540.unk0 = (f32) (score = D_800A3580.unk14C) / D_8007FFA4[D_800A0540.unk10] * 100.0f;
+    D_800A0540.unk0 = (f32) (score = D_800A3580.unk14C) / gRankScores[D_800A0540.unk10] * 100.0f;
     D_800A0540.unk14.unk0 = score;
     D_800A0540.unk14.unk4 = D_800A3580.unk150;
     D_800A0540.unk14.unk6 = D_800A3580.unk154;
     *rank = func_80024D90(score);
     *cursor = 0;
     for (i = 0; i < 3; i++) {
-        c = D_800A9E84[i];
-        e->unk7[i] = c;
+        c = gLastName[i];
+        entry->unk7[i] = c;
         if (c >= 27) {
-            e->unk7[i] = 0;
-            D_800A9E84[i] = 0;
+            entry->unk7[i] = 0;
+            gLastName[i] = 0;
         }
     }
     if (*rank == -1) {
         *cursor = -1;
     } else {
-        func_80000D70(0x2B9);
+        Sound_Play(0x2B9);
     }
     D_800A0540.unk12 = func_8003F304(D_800A3580.unk14C, D_800A3580.unk150, D_800A3580.unk154, D_800A0540.unk10);
-    D_8009F670.unk190 = func_80053904(D_7888B0, D_78DD70);
+    D_8009F670.unk190 = File_LoadCompressed(D_7888B0, D_78DD70);
     D_8009F670.unk198.b.imageW = 160 << 3;
     D_8009F670.unk198.b.imageH = 120 << 3;
     D_8009F670.unk198.b.frameW = D_8009F670.unk178 << 2;
@@ -433,20 +433,20 @@ void func_80025248(void) {
     func_80021848(0.0f, 0.0f, 50.0f);
     func_80021868(0.0f, 0.0f, 0.0f);
     func_80021888(2, 1, 0);
-    func_80003040(0x11);
+    Music_Play(0x11);
 }
 
 
 void func_800254F4(void) {
-    func_800031FC();
-    func_800536D8(D_8009F800);
+    Music_Stop();
+    File_Release(D_8009F800);
     func_80040D84();
     func_8001DE5C();
 }
 
 void func_80025530(void) {
     s16 line[2];
-    f32 mf[4][4];
+    f32 mtx[4][4];
     s8 *rank = &D_800A055E;
 
     func_80021D04(1);
@@ -466,18 +466,18 @@ void func_80025530(void) {
     if (D_800A0551 < 2) {
         func_80021D04(0);
         func_80021740();
-        func_80055FE0(mf);
-        func_80022560(mf, 0.0f, 0.0f, 0.0f);
-        func_800228C4(mf, D_800A054C);
-        func_800226D4(mf, D_800A0544);
-        func_800227D0(mf, D_800A0548);
-        func_80022630(mf, 1.0f, 1.0f, 1.0f);
-        func_80056030(mf, D_8009F670.unk4->unkE060, D_8009F868);
+        Math_MtxFIdentity(mtx);
+        func_80022560(mtx, 0.0f, 0.0f, 0.0f);
+        func_800228C4(mtx, D_800A054C);
+        func_800226D4(mtx, D_800A0544);
+        func_800227D0(mtx, D_800A0548);
+        func_80022630(mtx, 1.0f, 1.0f, 1.0f);
+        Math_MtxFMul(mtx, D_8009F670.unk4->unkE060, D_8009F868);
         gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0x7F7F7F00);
         func_80023598(&D_800A3580.unk110[D_800A055A]);
         func_8001CA24();
         func_800207A8(0x60, 0x80, 0xFF, 0xFF);
-        sprintf(D_8009E430, "%s MODE RESULT", D_8007FFE0[D_800A0550]);
+        sprintf(D_8009E430, "%s MODE RESULT", gModeNames[D_800A0550]);
         func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), 20,
                      D_8009E430, 0);
         if (*rank == -1) {
@@ -494,7 +494,7 @@ void func_80025530(void) {
             func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
                          D_8009E4B0.unkA * 3, D_8009E430, 0);
             line[1] = 5;
-            sprintf(D_8009E430, "RANK        %d%s", *rank + 1, D_8007FFF4[*rank]);
+            sprintf(D_8009E430, "RANK        %d%s", *rank + 1, gRankSuffixes[*rank]);
             func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
                          line[1] * D_8009E4B0.unkA, D_8009E430, 0);
             line[1]++;
@@ -538,7 +538,7 @@ u16 func_80025D04(void) {
                 func_80024FD8();
                 func_8000E298(1);
                 func_8001F9C0(6, 8, 0, 0, 0);
-                func_80003238(0x3C);
+                Music_FadeOut(0x3C);
                 D_800A0540.unk11++;
             }
             break;
@@ -546,8 +546,8 @@ u16 func_80025D04(void) {
             if (!(D_8009F670.unk184 & 0xB)) {
                 D_8009F670.unk184 = 0;
                 func_800254F4();
-                func_80054E20();
-                return D_800AB920;
+                Game_ClearFrame();
+                return gMenuState;
             }
             break;
     }

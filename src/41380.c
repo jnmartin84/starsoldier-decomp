@@ -60,7 +60,7 @@ struct S_D_80070380 {
 };
 void func_80040A18(void);
 void func_80040A20();
-extern struct S_D_800A94B0 D_800A94B0;
+extern struct S_D_800A94B0 gStage;
 extern struct S_D_80070380 D_80070380[];
 extern char D_8009E430[];
 int sprintf(char *, const char *, ...);
@@ -505,7 +505,7 @@ struct S_41380_2 D_80077A30[0x189] = {
 struct S_D_800A3570 D_800A3570;
 
 void func_80040780(void) {
-    func_8004F3E0();
+    Stage_ResetRun();
 }
 
 void func_800407A0(void) {
@@ -515,7 +515,7 @@ void func_800407A8() {
     s16 i;
     s16 y;
     s16 x;
-    struct S_41380_1 *e;
+    struct S_41380_1 *entry;
 
     func_80021D04(0);
     func_800211BC();
@@ -524,8 +524,8 @@ void func_800407A8() {
     func_8001C564();
     x = 20;
     y = 12;
-    e = D_80077950;
-    for (i = 0; i < 28; i++, y += 8, e++) {
+    entry = D_80077950;
+    for (i = 0; i < 28; i++, y += 8, entry++) {
         if (i == 15) {
             x += 100;
             y = 12;
@@ -535,7 +535,7 @@ void func_800407A8() {
         } else {
             func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
         }
-        sprintf(D_8009E430, "%s", e->unk4);
+        sprintf(D_8009E430, "%s", entry->unk4);
         func_8001C72C(x, y, D_8009E430);
     }
 }
@@ -544,11 +544,11 @@ s32 func_800408F8(void) {
     s32 buttons;
 
     if (D_800899D0.unk78 & 0x1000) {
-        D_800A94B0.unk50 = D_80077950[D_800A3570.unk2].unk0;
-        D_800A94B0.unk6D = 1;
+        gStage.unk50 = D_80077950[D_800A3570.unk2].unk0;
+        gStage.unk6D = 1;
         D_800A3580.unk152 |= D_80077950[D_800A3570.unk2].unk2;
         func_800407A0();
-        func_80054E20();
+        Game_ClearFrame();
         return 0x19;
     }
     buttons = D_800899D0.unk78 | D_800899D0.unk56;
@@ -569,7 +569,7 @@ s32 func_800408F8(void) {
 }
 
 void func_800409F8(void) {
-    func_8004F3E0();
+    Stage_ResetRun();
 }
 
 void func_80040A18(void) {
@@ -578,8 +578,8 @@ void func_80040A18(void) {
 void func_80040A20() {
     s16 i;
     s16 y;
-    struct S_41380_2 *e;
-    struct S_D_80070380 *snd;
+    struct S_41380_2 *entry;
+    struct S_D_80070380 *kind;
 
     func_80021D04(0);
     func_800211BC();
@@ -588,13 +588,13 @@ void func_80040A20() {
     func_8001C564();
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
     y = 20;
-    e = &D_80077A30[D_800A3570.unk0];
-    for (i = D_800A3570.unk0; i < 0x189U; i++, y += 8, e++) {
-        if (e->unk2C != -1) {
-            snd = &D_80070380[e->unk2C];
-            sprintf(D_8009E430, "%-6s %9d %3d", e->unk28, snd->unkC, snd->unk10);
+    entry = &D_80077A30[D_800A3570.unk0];
+    for (i = D_800A3570.unk0; i < 0x189U; i++, y += 8, entry++) {
+        if (entry->unk2C != -1) {
+            kind = &D_80070380[entry->unk2C];
+            sprintf(D_8009E430, "%-6s %9d %3d", entry->unk28, kind->unkC, kind->unk10);
         } else {
-            sprintf(D_8009E430, "%s", e->unk28);
+            sprintf(D_8009E430, "%s", entry->unk28);
         }
         func_8001C72C(20, y, D_8009E430);
         if (y > 180) {
@@ -606,21 +606,21 @@ void func_80040A20() {
 
 
 s32 func_80040BAC(void) {
-    s32 temp_a0;
+    s32 buttons;
 
     if (D_800899D0.unk78 & 0x1000) {
         D_800A9500 = 0xD;
         D_800A3580.unkCC = D_800A3580.unkDC;
         func_80040F98();
         func_80040A18();
-        func_80054E20();
+        Game_ClearFrame();
         return 0x19;
     }
-    temp_a0 = D_800899D0.unk78 | D_800899D0.unk56;
-    if (temp_a0 & 0x800) {
+    buttons = D_800899D0.unk78 | D_800899D0.unk56;
+    if (buttons & 0x800) {
         D_800A3570.unk0 -= 1;
     }
-    if (temp_a0 & 0x400) {
+    if (buttons & 0x400) {
         D_800A3570.unk0 += 1;
     }
     if (D_800A3570.unk0 < 0) {
@@ -629,6 +629,6 @@ s32 func_80040BAC(void) {
     if ((u32) D_800A3570.unk0 >= 0x189U) {
         D_800A3570.unk0 = 0;
     }
-    func_80040A20(temp_a0);
+    func_80040A20(buttons);
     return 0x24;
 }

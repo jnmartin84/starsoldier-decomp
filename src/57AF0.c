@@ -1,7 +1,7 @@
 #include "common.h"
 
-void func_80056EF0(f32 mf[4][4], LookAt *l, Vec3 *p, Vec3 *axes) {
-    func_80057380(mf, p, axes);
+void Math_LookAtReflectAxesF(f32 mf[4][4], LookAt *l, Vec3 *p, Vec3 *axes) {
+    Math_LookAtAxesF(mf, p, axes);
 
     l->l[0].l.dir[0] = axes[0].x * 127.0f;
     l->l[0].l.dir[1] = axes[0].y * 127.0f;

@@ -12,30 +12,30 @@ struct S_D_800754FC {
 };
 
 
-void func_800567B0(f32 mf[4][4], LookAt *l, Hilite *h, struct S_D_800754FC *p) {
+void Math_LookAtHiliteF(f32 mf[4][4], LookAt *l, Hilite *h, struct S_D_800754FC *p) {
     Vec3 axes[3];
     Vec3 hv;
     f32 len;
 
-    func_80056EF0(mf, l, &p->eye, axes);
+    Math_LookAtReflectAxesF(mf, l, &p->eye, axes);
 
-    func_800570A0(&hv, &axes[2], 1.0f / func_800561A0(&p->l1), &p->l1);
-    len = func_80056EC0(&hv);
+    Math_Vec3AddScaled(&hv, &axes[2], 1.0f / Math_Vec3Length(&p->l1), &p->l1);
+    len = Math_Vec3LengthSq(&hv);
     if (len > 0.01f) {
-        func_800570F0(&hv, 1.0f / func_80056250(len), &hv);
-        h->h.x1 = (func_80057130(&hv, &axes[0]) + 2.0f) * p->twidth * 2.0f;
-        h->h.y1 = (func_80057130(&hv, &axes[1]) + 2.0f) * p->theight * 2.0f;
+        Math_Vec3Scale(&hv, 1.0f / Math_Sqrtf(len), &hv);
+        h->h.x1 = (Math_Vec3Dot(&hv, &axes[0]) + 2.0f) * p->twidth * 2.0f;
+        h->h.y1 = (Math_Vec3Dot(&hv, &axes[1]) + 2.0f) * p->theight * 2.0f;
     } else {
         h->h.x1 = p->twidth * 2.0f;
         h->h.y1 = p->theight * 2.0f;
     }
 
-    func_800570A0(&hv, &axes[2], 1.0f / func_800561A0(&p->l2), &p->l2);
-    len = func_80056EC0(&hv);
+    Math_Vec3AddScaled(&hv, &axes[2], 1.0f / Math_Vec3Length(&p->l2), &p->l2);
+    len = Math_Vec3LengthSq(&hv);
     if (len > 0.01f) {
-        func_800570F0(&hv, 1.0f / func_80056250(len), &hv);
-        h->h.x2 = (func_80057130(&hv, &axes[0]) + 2.0f) * p->twidth * 2.0f;
-        h->h.y2 = (func_80057130(&hv, &axes[1]) + 2.0f) * p->theight * 2.0f;
+        Math_Vec3Scale(&hv, 1.0f / Math_Sqrtf(len), &hv);
+        h->h.x2 = (Math_Vec3Dot(&hv, &axes[0]) + 2.0f) * p->twidth * 2.0f;
+        h->h.y2 = (Math_Vec3Dot(&hv, &axes[1]) + 2.0f) * p->theight * 2.0f;
     } else {
         h->h.x2 = p->twidth * 2.0f;
         h->h.y2 = p->theight * 2.0f;

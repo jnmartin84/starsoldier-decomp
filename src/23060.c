@@ -66,7 +66,7 @@ struct S_D_8009F670 {
     /* 0x198 */ uObjBg unk198;
     /* 0x1C0 */ uObjTxtr unk1C0;
 };
-/* (12 bytes; D_800A9CA0 holds rows of five) */
+/* (12 bytes; gScoreTable holds rows of five) */
 struct S_23060_7 {
     /* 0x0 */ u32 unk0;
     /* 0x4 */ s16 unk4;
@@ -126,7 +126,7 @@ struct S_D_800899D0 {
     /* 0x5C */ char pad5C[0x4];
     /* 0x60 */ u16 unk60;
 };
-/* A score entry (12 bytes, the rows of D_800A9CA0 have the same start): the score, the hits,
+/* A score entry (12 bytes, the rows of gScoreTable have the same start): the score, the hits,
  * the ship, three name letters at 0x7; in the results state also the rank at 0xA and the
  * name cursor at 0xB. */
 struct S_D_800A0554 {
@@ -215,23 +215,23 @@ extern u16 D_80089A30;
 extern struct S_D_800A0554 D_800A0554;
 extern s8 D_800A055E;
 extern s8 D_800A055F;
-extern struct S_D_800A94B0 D_800A94B0;
+extern struct S_D_800A94B0 gStage;
 extern struct S_D_800A3580 D_800A3580;
-extern u32 D_8007FFA4[];
-extern s8 D_800A9E84[3];
+extern u32 gRankScores[];
+extern s8 gLastName[3];
 extern u8 D_7888B0[];
 extern u8 D_78DD70[];
-extern u16 D_800AB920;
-f32 func_800236E4(f32 arg0, f32 arg1, f32 arg2);
-void *func_80053904(void *, void *);
+extern u16 gMenuState;
+f32 func_800236E4(f32 a, f32 b, f32 t);
+void *File_LoadCompressed(void *, void *);
 void *memcpy(void *, void *, u32);
-void func_80022B50(struct S_23060_0 *arg0, s32 arg1);
-void func_80022DEC(struct S_23060_0 *arg0, s16 arg1);
-void func_800234C8(struct S_23060_2 *arg0, void (*cb)(struct S_23060_0 *, s16));
+void func_80022B50(struct S_23060_0 *model, s32 header);
+void func_80022DEC(struct S_23060_0 *model, s16 part);
+void func_800234C8(struct S_23060_2 *player, void (*cb)(struct S_23060_0 *, s16));
 extern struct S_D_8009F670 D_8009F670;
 extern Vec3 D_8009F678; /* D_8009F670.unk8 */
-extern struct S_23060_7 D_800A9CA0[];
-extern struct S_23060_7 D_800A9DD0[];
+extern struct S_23060_7 gScoreTable[];
+extern struct S_23060_7 gPasswordTable[];
 extern u8 D_800756A0[];
 extern u8 D_800A0550;
 /* The font metrics (src/1D060.c): character width at 0x8, line height at 0xA, the large
@@ -245,8 +245,8 @@ struct S_D_8009E4B0 {
 };
 extern struct S_D_8009E4B0 D_8009E4B0;
 extern char D_8009E430[];
-extern char *D_8007FFE0[];
-extern char *D_8007FFF4[];
+extern char *gModeNames[];
+extern char *gRankSuffixes[];
 extern char D_800A1800[];
 extern uObjTxtr D_8009F830;
 extern uObjBg D_8009F808;
@@ -270,24 +270,24 @@ extern char D_80082FFC[]; /* "PASSWORD %s" */
 extern char D_80083008[]; /* a Shift-JIS line */
 extern char D_80083034[]; /* "%.1f%%" */
 int sprintf(char *, const char *, ...);
-void func_80023BB0(struct S_23060_0 *arg0, s16 arg1, u8 arg2);
-void func_80023DBC(struct S_23060_0 *arg0, f32 arg1);
-void func_800230F0(struct S_23060_0 *arg0, struct S_23060_6 *arg1, u8 *arg2);
-void func_800239A4(struct S_23060_0 *arg0, s16 arg1, f32 arg2);
-void func_80023F98(struct S_23060_0 *arg0, struct S_23060_8 *arg1, f32 arg2);
+void func_80023BB0(struct S_23060_0 *model, s16 pose, u8 second);
+void func_80023DBC(struct S_23060_0 *model, f32 t);
+void func_800230F0(struct S_23060_0 *model, struct S_23060_6 *joint, u8 *pushed);
+void func_800239A4(struct S_23060_0 *model, s16 pose, f32 weight);
+void func_80023F98(struct S_23060_0 *model, struct S_23060_8 *track, f32 frame);
 f32 __sinf(f32);
 f32 __cosf(f32);
-void func_800226D4(f32 arg0[4][4], f32 arg1);
-void func_800227D0(f32 arg0[4][4], f32 arg1);
-void func_800228C4(f32 arg0[4][4], f32 arg1);
+void func_800226D4(f32 mtx[4][4], f32 angle);
+void func_800227D0(f32 mtx[4][4], f32 angle);
+void func_800228C4(f32 mtx[4][4], f32 angle);
 extern struct S_D_8009F674 *D_8009F674;
 extern s32 D_8009F800;
-void func_80022460(f32 arg0, f32 arg1, f32 arg2);
-void func_80022480(struct S_23060_0 *arg0, u8 arg1, u8 arg2, u8 arg3);
-void func_80022D40(struct S_23060_0 *arg0);
-void func_80023748(struct S_23060_1 *arg0, struct S_23060_1 *arg1, struct S_23060_1 *arg2, f32 arg3);
-f32 func_80023818(f32 arg0, f32 arg1, f32 arg2);
-void func_80023948(struct S_23060_1 *arg0, struct S_23060_1 *arg1, struct S_23060_1 *arg2, f32 arg3);
+void func_80022460(f32 x, f32 y, f32 z);
+void func_80022480(struct S_23060_0 *triple, u8 first, u8 second, u8 third);
+void func_80022D40(struct S_23060_0 *model);
+void func_80023748(struct S_23060_1 *out, struct S_23060_1 *a, struct S_23060_1 *b, f32 t);
+f32 func_80023818(f32 a, f32 b, f32 t);
+void func_80023948(struct S_23060_1 *v, struct S_23060_1 *a, struct S_23060_1 *b, f32 t);
 
 /* Degrees to radians, per axis (func_800226D4, func_800227D0, func_800228C4). */
 f32 D_80075690 = 0.017453292f;
@@ -299,110 +299,110 @@ f32 D_8009F868[50][4][4];
 f32 D_800A04E8[4][4];
 struct S_D_800A0528 D_800A0528;
 
-void func_80022460(f32 arg0, f32 arg1, f32 arg2) {
-    D_800A0528.unk0 = arg0;
-    D_800A0528.unk4 = arg1;
-    D_800A0528.unk8 = arg2;
+void func_80022460(f32 x, f32 y, f32 z) {
+    D_800A0528.unk0 = x;
+    D_800A0528.unk4 = y;
+    D_800A0528.unk8 = z;
 }
 
 
-void func_80022480(struct S_23060_0 *arg0, u8 arg1, u8 arg2, u8 arg3) {
-    ((struct S_23060_3 *)arg0)->unk0 = arg1;
-    ((struct S_23060_3 *)arg0)->unk1 = arg2;
-    ((struct S_23060_3 *)arg0)->unk2 = arg3;
+void func_80022480(struct S_23060_0 *triple, u8 first, u8 second, u8 third) {
+    ((struct S_23060_3 *)triple)->unk0 = first;
+    ((struct S_23060_3 *)triple)->unk1 = second;
+    ((struct S_23060_3 *)triple)->unk2 = third;
 }
 
-void func_8002249C(f32 arg0[4][4], Vec3 *arg1, u8 *arg2) {
+void func_8002249C(f32 mtx[4][4], Vec3 *angles, u8 *order) {
     s16 i;
 
-    for (i = 0; i < 3; i++, arg2++) {
-        switch (*arg2) {
+    for (i = 0; i < 3; i++, order++) {
+        switch (*order) {
         case 0:
-            func_800226D4(arg0, arg1->x);
+            func_800226D4(mtx, angles->x);
             break;
         case 1:
-            func_800227D0(arg0, arg1->y);
+            func_800227D0(mtx, angles->y);
             break;
         case 2:
-            func_800228C4(arg0, arg1->z);
+            func_800228C4(mtx, angles->z);
             break;
         }
     }
 }
 
-void func_80022560(f32 arg0[4][4], f32 arg1, f32 arg2, f32 arg3) {
+void func_80022560(f32 mtx[4][4], f32 x, f32 y, f32 z) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        arg0[3][i] += arg0[0][i] * arg1 + arg0[1][i] * arg2 + arg0[2][i] * arg3;
+        mtx[3][i] += mtx[0][i] * x + mtx[1][i] * y + mtx[2][i] * z;
     }
 }
 
-void func_80022630(f32 arg0[4][4], f32 arg1, f32 arg2, f32 arg3) {
+void func_80022630(f32 mtx[4][4], f32 x, f32 y, f32 z) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        arg0[0][i] *= arg1;
-        arg0[1][i] *= arg2;
-        arg0[2][i] *= arg3;
+        mtx[0][i] *= x;
+        mtx[1][i] *= y;
+        mtx[2][i] *= z;
     }
-    func_80022460(arg1, arg2, arg3);
+    func_80022460(x, y, z);
 }
 
-void func_800226D4(f32 arg0[4][4], f32 arg1) {
+void func_800226D4(f32 mtx[4][4], f32 angle) {
     f32 c;
     f32 s;
     s32 i;
     s32 j;
     f32 tmp[3];
 
-    tmp[0] = arg1 * D_80075690;
+    tmp[0] = angle * D_80075690;
     s = __sinf(tmp[0]);
     c = __cosf(tmp[0]);
     for (j = 0; j < 3; j++) {
-        tmp[j] = arg0[1][j];
+        tmp[j] = mtx[1][j];
     }
     for (j = 0; j < 3; j++) {
-        arg0[1][j] = tmp[j] * c + arg0[2][j] * s;
-        arg0[2][j] = -tmp[j] * s + arg0[2][j] * c;
+        mtx[1][j] = tmp[j] * c + mtx[2][j] * s;
+        mtx[2][j] = -tmp[j] * s + mtx[2][j] * c;
     }
 }
 
-void func_800227D0(f32 arg0[4][4], f32 arg1) {
+void func_800227D0(f32 mtx[4][4], f32 angle) {
     f32 c;
     f32 s;
     s32 i;
     s32 j;
     f32 tmp[3];
 
-    tmp[0] = arg1 * D_80075694;
+    tmp[0] = angle * D_80075694;
     s = __sinf(tmp[0]);
     c = __cosf(tmp[0]);
     for (j = 0; j < 3; j++) {
-        tmp[j] = arg0[0][j];
+        tmp[j] = mtx[0][j];
     }
     for (j = 0; j < 3; j++) {
-        arg0[0][j] = tmp[j] * c - arg0[2][j] * s;
-        arg0[2][j] = tmp[j] * s + arg0[2][j] * c;
+        mtx[0][j] = tmp[j] * c - mtx[2][j] * s;
+        mtx[2][j] = tmp[j] * s + mtx[2][j] * c;
     }
 }
 
-void func_800228C4(f32 arg0[4][4], f32 arg1) {
+void func_800228C4(f32 mtx[4][4], f32 angle) {
     f32 c;
     f32 s;
     s32 i;
     s32 j;
     f32 tmp[3];
 
-    tmp[0] = arg1 * D_80075698;
+    tmp[0] = angle * D_80075698;
     s = __sinf(tmp[0]);
     c = __cosf(tmp[0]);
     for (j = 0; j < 3; j++) {
-        tmp[j] = arg0[0][j];
+        tmp[j] = mtx[0][j];
     }
     for (j = 0; j < 3; j++) {
-        arg0[0][j] = tmp[j] * c + arg0[1][j] * s;
-        arg0[1][j] = -tmp[j] * s + arg0[1][j] * c;
+        mtx[0][j] = tmp[j] * c + mtx[1][j] * s;
+        mtx[1][j] = -tmp[j] * s + mtx[1][j] * c;
     }
 }
 
@@ -441,102 +441,102 @@ void func_800229C0(f32 dst[4][4], f32 src[4][4]) {
     dst[2][2] = (p[5] - p[1]) / det;
 }
 
-void func_80022B50(struct S_23060_0 *arg0, s32 arg1) {
+void func_80022B50(struct S_23060_0 *model, s32 header) {
     u8 *src;
 
-    arg0->unk2E = 0;
-    arg0->unk8 = NULL;
-    arg0->unkC = NULL;
-    arg0->unk10 = NULL;
-    arg0->unk14 = NULL;
-    arg0->unk18 = NULL;
-    arg0->unk1C = NULL;
-    arg0->unk28 = 1.01f;
-    if (arg1 != 0) {
-        arg0->unk0 = (struct S_23060_4 *) (arg0->unk20 + ((u32) arg1 & 0xFFFFFF));
-        arg0->unk4 = (struct S_23060_5 *) (arg0->unk20 + (arg0->unk0->unk0 & 0xFFFFFF));
-        arg0->unk18 = func_8003ECB4(arg0->unk0->unk4 * sizeof(f32[4][4]));
-        if (arg0->unk0->unkC != 0) {
-            arg0->unk1C = func_8003ECB4(arg0->unk0->unkC);
-            arg0->unk8 = func_8003ECB4(arg0->unk0->unkC * sizeof(struct S_23060_6));
-            arg0->unkC = func_8003ECB4(arg0->unk0->unkC * sizeof(struct S_23060_6));
-            arg0->unk10 = func_8003ECB4(arg0->unk0->unkC * sizeof(struct S_23060_6));
-            src = arg0->unk20 + (arg0->unk0->unk8 & 0xFFFFFF);
-            memcpy(arg0->unk8, src, arg0->unk0->unkC * sizeof(struct S_23060_6));
+    model->unk2E = 0;
+    model->unk8 = NULL;
+    model->unkC = NULL;
+    model->unk10 = NULL;
+    model->unk14 = NULL;
+    model->unk18 = NULL;
+    model->unk1C = NULL;
+    model->unk28 = 1.01f;
+    if (header != 0) {
+        model->unk0 = (struct S_23060_4 *) (model->unk20 + ((u32) header & 0xFFFFFF));
+        model->unk4 = (struct S_23060_5 *) (model->unk20 + (model->unk0->unk0 & 0xFFFFFF));
+        model->unk18 = func_8003ECB4(model->unk0->unk4 * sizeof(f32[4][4]));
+        if (model->unk0->unkC != 0) {
+            model->unk1C = func_8003ECB4(model->unk0->unkC);
+            model->unk8 = func_8003ECB4(model->unk0->unkC * sizeof(struct S_23060_6));
+            model->unkC = func_8003ECB4(model->unk0->unkC * sizeof(struct S_23060_6));
+            model->unk10 = func_8003ECB4(model->unk0->unkC * sizeof(struct S_23060_6));
+            src = model->unk20 + (model->unk0->unk8 & 0xFFFFFF);
+            memcpy(model->unk8, src, model->unk0->unkC * sizeof(struct S_23060_6));
         }
     }
 }
 
-struct S_23060_0 *func_80022CA0(s32 arg0, void *arg1, void *arg2) {
-    struct S_23060_0 *sp1C;
+struct S_23060_0 *func_80022CA0(s32 header, void *romStart, void *romEnd) {
+    struct S_23060_0 *model;
 
-    sp1C = func_8003ECB4(0x30);
-    sp1C->unk20 = func_800535FC(arg1, arg2);
-    func_80022B50(sp1C, arg0);
-    return sp1C;
+    model = func_8003ECB4(0x30);
+    model->unk20 = File_Load(romStart, romEnd);
+    func_80022B50(model, header);
+    return model;
 }
 
-struct S_23060_0 *func_80022CF0(s32 arg0, void *arg1, void *arg2) {
-    struct S_23060_0 *sp1C;
+struct S_23060_0 *func_80022CF0(s32 header, void *romStart, void *romEnd) {
+    struct S_23060_0 *model;
 
-    sp1C = func_8003ECB4(0x30);
-    sp1C->unk20 = func_80053904(arg1, arg2);
-    func_80022B50(sp1C, arg0);
-    return sp1C;
+    model = func_8003ECB4(0x30);
+    model->unk20 = File_LoadCompressed(romStart, romEnd);
+    func_80022B50(model, header);
+    return model;
 }
 
 
-void func_80022D40(struct S_23060_0 *arg0) {
-    void *temp_a0;
-    void *temp_a0_2;
-    void *temp_a0_3;
-    void *temp_a0_4;
-    void *temp_a0_5;
-    void *temp_a0_6;
+void func_80022D40(struct S_23060_0 *model) {
+    void *matrices;
+    void *flags;
+    void *joints;
+    void *pose0;
+    void *pose1;
+    void *saved;
 
-    func_800536D8(arg0->unk20);
-    temp_a0 = arg0->unk18;
-    if (temp_a0 != NULL) {
-        func_80053B44(temp_a0);
+    File_Release(model->unk20);
+    matrices = model->unk18;
+    if (matrices != NULL) {
+        Mem_FreeDeferred(matrices);
     }
-    temp_a0_2 = arg0->unk1C;
-    if (temp_a0_2 != NULL) {
-        func_80053B44(temp_a0_2);
+    flags = model->unk1C;
+    if (flags != NULL) {
+        Mem_FreeDeferred(flags);
     }
-    temp_a0_3 = arg0->unk8;
-    if (temp_a0_3 != NULL) {
-        func_80053B44(temp_a0_3);
+    joints = model->unk8;
+    if (joints != NULL) {
+        Mem_FreeDeferred(joints);
     }
-    temp_a0_4 = arg0->unkC;
-    if (temp_a0_4 != NULL) {
-        func_80053B44(temp_a0_4);
+    pose0 = model->unkC;
+    if (pose0 != NULL) {
+        Mem_FreeDeferred(pose0);
     }
-    temp_a0_5 = arg0->unk10;
-    if (temp_a0_5 != NULL) {
-        func_80053B44(temp_a0_5);
+    pose1 = model->unk10;
+    if (pose1 != NULL) {
+        Mem_FreeDeferred(pose1);
     }
-    temp_a0_6 = arg0->unk14;
-    if (temp_a0_6 != NULL) {
-        func_80053B44(temp_a0_6);
+    saved = model->unk14;
+    if (saved != NULL) {
+        Mem_FreeDeferred(saved);
     }
-    func_80053B44(arg0);
+    Mem_FreeDeferred(model);
 }
 
-void func_80022DEC(struct S_23060_0 *arg0, s16 arg1) {
+void func_80022DEC(struct S_23060_0 *model, s16 part) {
     f32 m[4][4];
 
-    if (arg0->unk4[arg1].unk0 & 0x8000) {
+    if (model->unk4[part].unk0 & 0x8000) {
         func_80020FA8();
     } else {
         func_80021170();
     }
-    switch (arg0->unk4[arg1].unk0 & 0xFFFF3FFF) {
+    switch (model->unk4[part].unk0 & 0xFFFF3FFF) {
         case 2:
-            func_80055FE0(m);
+            Math_MtxFIdentity(m);
             func_800229C0(m, D_8009F868[D_8009F860]);
             func_80022630(m, D_800A0528.unk0, D_800A0528.unk4, D_800A0528.unk8);
             D_8009F860++;
-            func_80056030(m, D_8009F868[D_8009F860 - 1], D_8009F868[D_8009F860]);
+            Math_MtxFMul(m, D_8009F868[D_8009F860 - 1], D_8009F868[D_8009F860]);
             break;
         case 3:
             func_80020B70(D_8009F868[D_8009F860]);
@@ -545,12 +545,12 @@ void func_80022DEC(struct S_23060_0 *arg0, s16 arg1) {
             func_80020DFC(D_8009F868[D_8009F860]);
             break;
     }
-    func_80056670(D_8009F868[D_8009F860], &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
+    Math_MtxFToMtx(D_8009F868[D_8009F860], &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
     gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     D_8009F670.unk4->unkE35C++;
-    gSPDisplayList(D_8009F670.unk4->unk8++, ((Gfx **) &arg0->unk4[arg1])[1]);
-    switch (arg0->unk4[arg1].unk0 & 0xFFFF3FFF) {
+    gSPDisplayList(D_8009F670.unk4->unk8++, ((Gfx **) &model->unk4[part])[1]);
+    switch (model->unk4[part].unk0 & 0xFFFF3FFF) {
         case 2:
             D_8009F860--;
             break;
@@ -563,43 +563,43 @@ void func_80022DEC(struct S_23060_0 *arg0, s16 arg1) {
     }
 }
 
-void func_800230A0(struct S_23060_0 *arg0, s16 arg1) {
-    if (!(arg0->unk4[arg1].unk0 & 0x4000)) {
-        func_80022DEC(arg0, arg1);
+void func_800230A0(struct S_23060_0 *model, s16 part) {
+    if (!(model->unk4[part].unk0 & 0x4000)) {
+        func_80022DEC(model, part);
     }
 }
 
-void func_800230F0(struct S_23060_0 *arg0, struct S_23060_6 *arg1, u8 *arg2) {
+void func_800230F0(struct S_23060_0 *model, struct S_23060_6 *joint, u8 *pushed) {
     s16 i;
     f32 m[4][4];
 
-    *arg2 = 0;
-    func_80055FE0(m);
+    *pushed = 0;
+    Math_MtxFIdentity(m);
     for (i = 0; i < 3; i++) {
-        switch (arg0->unk0->unk1E[i]) {
+        switch (model->unk0->unk1E[i]) {
             case 0:
-                if (arg1->unk8.x != 0.0f || arg1->unk8.y != 0.0f || arg1->unk8.z != 0.0f) {
-                    *arg2 = 1;
-                    func_80022560(m, arg1->unk8.x, arg1->unk8.y, arg1->unk8.z);
+                if (joint->unk8.x != 0.0f || joint->unk8.y != 0.0f || joint->unk8.z != 0.0f) {
+                    *pushed = 1;
+                    func_80022560(m, joint->unk8.x, joint->unk8.y, joint->unk8.z);
                 }
                 break;
             case 1:
-                if (arg1->unk14.x != 0.0f || arg1->unk14.y != 0.0f || arg1->unk14.z != 0.0f) {
-                    *arg2 = 1;
-                    func_8002249C(m, &arg1->unk14, arg0->unk0->unk21);
+                if (joint->unk14.x != 0.0f || joint->unk14.y != 0.0f || joint->unk14.z != 0.0f) {
+                    *pushed = 1;
+                    func_8002249C(m, &joint->unk14, model->unk0->unk21);
                 }
                 break;
             case 2:
-                if (arg1->unk20.x != 1.0f || arg1->unk20.y != 1.0f || arg1->unk20.z != 1.0f) {
-                    *arg2 = 1;
-                    func_80022630(m, arg1->unk20.x, arg1->unk20.y, arg1->unk20.z);
+                if (joint->unk20.x != 1.0f || joint->unk20.y != 1.0f || joint->unk20.z != 1.0f) {
+                    *pushed = 1;
+                    func_80022630(m, joint->unk20.x, joint->unk20.y, joint->unk20.z);
                 }
                 break;
         }
     }
-    if (*arg2 != 0) {
+    if (*pushed != 0) {
         D_8009F860++;
-        func_80056030(m, D_8009F868[D_8009F860 - 1], D_8009F868[D_8009F860]);
+        Math_MtxFMul(m, D_8009F868[D_8009F860 - 1], D_8009F868[D_8009F860]);
     }
 }
 
@@ -628,11 +628,11 @@ void func_8002331C(struct S_23060_0 *model, struct S_23060_6 *joint, void (*cb)(
     }
 }
 
-s16 func_80023454(struct S_23060_2 *arg0) {
+s16 func_80023454(struct S_23060_2 *player) {
     struct S_23060_0 *model;
     s16 i;
 
-    model = arg0->unk0;
+    model = player->unk0;
     for (i = 0; i < model->unk0->unk4; i++) {
         if ((model->unk4[i].unk0 & 0xFFFF3FFF) == 1) {
             return i;
@@ -641,19 +641,19 @@ s16 func_80023454(struct S_23060_2 *arg0) {
     return 0;
 }
 
-void func_800234C8(struct S_23060_2 *arg0, void (*cb)(struct S_23060_0 *, s16)) {
+void func_800234C8(struct S_23060_2 *player, void (*cb)(struct S_23060_0 *, s16)) {
     struct S_23060_0 *model;
-    struct S_23060_5 *e;
+    struct S_23060_5 *entry;
     s16 idx;
 
-    if (arg0->unk10 == -1) {
-        arg0->unk10 = func_80023454(arg0);
+    if (player->unk10 == -1) {
+        player->unk10 = func_80023454(player);
     }
     D_8009F860 = 0;
-    idx = arg0->unk10;
-    model = arg0->unk0;
-    e = &model->unk4[idx];
-    switch (e->unk0 & 0xFFFF3FFF) {
+    idx = player->unk10;
+    model = player->unk0;
+    entry = &model->unk4[idx];
+    switch (entry->unk0 & 0xFFFF3FFF) {
         case 0:
         case 2:
         case 3:
@@ -661,91 +661,91 @@ void func_800234C8(struct S_23060_2 *arg0, void (*cb)(struct S_23060_0 *, s16)) 
             cb(model, idx);
             break;
         case 1:
-            func_8002331C(model, e->unk4 + model->unk8, cb);
+            func_8002331C(model, entry->unk4 + model->unk8, cb);
             break;
     }
 }
 
-void func_80023598(struct S_23060_2 *arg0) {
-    gSPSegment(D_8009F674->unk8++, 1, (u32)arg0->unk0->unk20 + 0x80000000);
-    func_800234C8(arg0, func_800230A0);
+void func_80023598(struct S_23060_2 *player) {
+    gSPSegment(D_8009F674->unk8++, 1, (u32)player->unk0->unk20 + 0x80000000);
+    func_800234C8(player, func_800230A0);
 }
 
-void func_800235F0(struct S_23060_0 *arg0) {
+void func_800235F0(struct S_23060_0 *model) {
     struct S_23060_6 *src;
     struct S_23060_6 *dst;
     s16 i;
 
-    if (arg0->unk0->unkC != 0) {
-        src = (struct S_23060_6 *)(arg0->unk20 + (arg0->unk0->unk8 & 0xFFFFFF));
-        dst = arg0->unk8;
-        for (i = 0; i < arg0->unk0->unkC; i++) {
+    if (model->unk0->unkC != 0) {
+        src = (struct S_23060_6 *)(model->unk20 + (model->unk0->unk8 & 0xFFFFFF));
+        dst = model->unk8;
+        for (i = 0; i < model->unk0->unkC; i++) {
             memcpy(dst++, src++, 0x2C);
         }
     }
 }
 
-void func_80023694(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2, f32 arg3) {
-    arg0->x = arg1->x + (arg2->x - arg1->x) * arg3;
-    arg0->y = arg1->y + (arg2->y - arg1->y) * arg3;
-    arg0->z = arg1->z + (arg2->z - arg1->z) * arg3;
+void func_80023694(Vec3 *out, Vec3 *a, Vec3 *b, f32 t) {
+    out->x = a->x + (b->x - a->x) * t;
+    out->y = a->y + (b->y - a->y) * t;
+    out->z = a->z + (b->z - a->z) * t;
 }
 
-f32 func_800236E4(f32 arg0, f32 arg1, f32 arg2) {
-    if (arg0 > 180.0) {
-        arg0 -= 360.0;
+f32 func_800236E4(f32 a, f32 b, f32 t) {
+    if (a > 180.0) {
+        a -= 360.0;
     }
-    if (arg1 > 180.0) {
-        arg1 -= 360.0;
+    if (b > 180.0) {
+        b -= 360.0;
     }
-    return (arg1 - arg0) * arg2 + arg0;
+    return (b - a) * t + a;
 }
 
 
-void func_80023748(struct S_23060_1 *arg0, struct S_23060_1 *arg1, struct S_23060_1 *arg2, f32 arg3) {
-    arg0->unk0 = func_800236E4(arg1->unk0, arg2->unk0, arg3);
-    arg0->unk4 = func_800236E4(arg1->unk4, arg2->unk4, arg3);
-    arg0->unk8 = func_800236E4(arg1->unk8, arg2->unk8, arg3);
+void func_80023748(struct S_23060_1 *out, struct S_23060_1 *a, struct S_23060_1 *b, f32 t) {
+    out->unk0 = func_800236E4(a->unk0, b->unk0, t);
+    out->unk4 = func_800236E4(a->unk4, b->unk4, t);
+    out->unk8 = func_800236E4(a->unk8, b->unk8, t);
 }
 
-void func_800237C8(Vec3 *arg0, Vec3 *arg1, f32 arg2) {
-    arg0->x = arg0->x + (arg1->x - arg0->x) * arg2;
-    arg0->y = arg0->y + (arg1->y - arg0->y) * arg2;
-    arg0->z = arg0->z + (arg1->z - arg0->z) * arg2;
+void func_800237C8(Vec3 *v, Vec3 *target, f32 t) {
+    v->x = v->x + (target->x - v->x) * t;
+    v->y = v->y + (target->y - v->y) * t;
+    v->z = v->z + (target->z - v->z) * t;
 }
 
-f32 func_80023818(f32 arg0, f32 arg1, f32 arg2) {
-    if (arg0 > 180.0f) {
-        arg0 -= 360.0f;
+f32 func_80023818(f32 a, f32 b, f32 t) {
+    if (a > 180.0f) {
+        a -= 360.0f;
     }
-    if (arg1 > 180.0f) {
-        arg1 -= 360.0f;
+    if (b > 180.0f) {
+        b -= 360.0f;
     }
-    return (arg0 - arg1) * arg2;
+    return (a - b) * t;
 }
 
-void func_80023874(Vec3 *arg0, Vec3 *arg1, f32 arg2) {
-    arg0->x += func_80023818(arg1->x, arg0->x, arg2);
-    arg0->y += func_80023818(arg1->y, arg0->y, arg2);
-    arg0->z += func_80023818(arg1->z, arg0->z, arg2);
+void func_80023874(Vec3 *v, Vec3 *target, f32 t) {
+    v->x += func_80023818(target->x, v->x, t);
+    v->y += func_80023818(target->y, v->y, t);
+    v->z += func_80023818(target->z, v->z, t);
 }
 
-void func_800238F8(Vec3 *arg0, Vec3 *arg1, f32 arg2) {
-    arg0->x = arg0->x + (arg1->x - arg0->x) * arg2;
-    arg0->y = arg0->y + (arg1->y - arg0->y) * arg2;
-    arg0->z = arg0->z + (arg1->z - arg0->z) * arg2;
+void func_800238F8(Vec3 *v, Vec3 *target, f32 t) {
+    v->x = v->x + (target->x - v->x) * t;
+    v->y = v->y + (target->y - v->y) * t;
+    v->z = v->z + (target->z - v->z) * t;
 }
 
 
 
 
-void func_80023948(struct S_23060_1 *arg0, struct S_23060_1 *arg1, struct S_23060_1 *arg2, f32 arg3) {
-    arg0->unk0 += (arg1->unk0 - arg2->unk0) * arg3;
-    arg0->unk4 += (arg1->unk4 - arg2->unk4) * arg3;
-    arg0->unk8 += (arg1->unk8 - arg2->unk8) * arg3;
+void func_80023948(struct S_23060_1 *v, struct S_23060_1 *a, struct S_23060_1 *b, f32 t) {
+    v->unk0 += (a->unk0 - b->unk0) * t;
+    v->unk4 += (a->unk4 - b->unk4) * t;
+    v->unk8 += (a->unk8 - b->unk8) * t;
 }
 
-void func_800239A4(struct S_23060_0 *arg0, s16 arg1, f32 arg2) {
+void func_800239A4(struct S_23060_0 *model, s16 pose, f32 weight) {
     struct S_23060_11 *entry;
     struct S_23060_12 *key;
     struct S_23060_6 *base;
@@ -756,49 +756,49 @@ void func_800239A4(struct S_23060_0 *arg0, s16 arg1, f32 arg2) {
     s16 m;
     s16 n;
     s16 cnt;
-    s16 *pp;
+    s16 *path;
 
-    entry = &((struct S_23060_11 *) (arg0->unk20 + (arg0->unk0->unk10 & 0xFFFFFF)))[arg1];
-    key = (struct S_23060_12 *) (arg0->unk20 + (entry->unk0 & 0xFFFFFF));
+    entry = &((struct S_23060_11 *) (model->unk20 + (model->unk0->unk10 & 0xFFFFFF)))[pose];
+    key = (struct S_23060_12 *) (model->unk20 + (entry->unk0 & 0xFFFFFF));
     for (i = 0; i < entry->unk4; i++) {
-        pp = (s16 *) (arg0->unk20 + (key->unk0 & 0xFFFFFF));
-        j = arg0->unk2C;
-        n = pp[0];
-        pp += 2;
+        path = (s16 *) (model->unk20 + (key->unk0 & 0xFFFFFF));
+        j = model->unk2C;
+        n = path[0];
+        path += 2;
         for (k = 1; k < n; k++) {
-            cnt = *pp;
-            j += arg0->unk8[j].unk6;
+            cnt = *path;
+            j += model->unk8[j].unk6;
             for (m = 0; m != cnt; m++) {
-                j += arg0->unk8[j].unk4;
+                j += model->unk8[j].unk4;
             }
-            pp++;
+            path++;
         }
-        base = &((struct S_23060_6 *) (arg0->unk20 + (arg0->unk0->unk8 & 0xFFFFFF)))[j];
-        cur = &arg0->unk8[j];
-        func_80023948(&cur->unk8, &key->unk4, &base->unk8, arg2);
-        func_80023948(&cur->unk14, &key->unk10, &base->unk14, arg2);
-        func_80023948(&cur->unk20, &key->unk1C, &base->unk20, arg2);
+        base = &((struct S_23060_6 *) (model->unk20 + (model->unk0->unk8 & 0xFFFFFF)))[j];
+        cur = &model->unk8[j];
+        func_80023948(&cur->unk8, &key->unk4, &base->unk8, weight);
+        func_80023948(&cur->unk14, &key->unk10, &base->unk14, weight);
+        func_80023948(&cur->unk20, &key->unk1C, &base->unk20, weight);
         key++;
     }
 }
 
-void func_80023B68(struct S_23060_0 *arg0) {
+void func_80023B68(struct S_23060_0 *model) {
     s16 i;
     u8 *p;
 
-    p = arg0->unk1C;
-    for (i = 0; i < arg0->unk0->unkC; i++) {
+    p = model->unk1C;
+    for (i = 0; i < model->unk0->unkC; i++) {
         *p++ = 0;
     }
 }
 
-void func_80023BB0(struct S_23060_0 *arg0, s16 arg1, u8 arg2) {
+void func_80023BB0(struct S_23060_0 *model, s16 pose, u8 second) {
     struct S_23060_6 *base;
     struct S_23060_6 *dst;
     struct S_23060_11 *entry;
     struct S_23060_12 *key;
     struct S_23060_6 *cur;
-    s16 *pp;
+    s16 *path;
     s16 i;
     s16 j;
     s16 k;
@@ -806,29 +806,29 @@ void func_80023BB0(struct S_23060_0 *arg0, s16 arg1, u8 arg2) {
     s16 n;
     s16 cnt;
 
-    base = (struct S_23060_6 *) (arg0->unk20 + (arg0->unk0->unk8 & 0xFFFFFF));
-    if (arg2) {
-        dst = arg0->unk10;
+    base = (struct S_23060_6 *) (model->unk20 + (model->unk0->unk8 & 0xFFFFFF));
+    if (second) {
+        dst = model->unk10;
     } else {
-        dst = arg0->unkC;
+        dst = model->unkC;
     }
-    memcpy(dst, base, arg0->unk0->unkC * sizeof(struct S_23060_6));
-    entry = &((struct S_23060_11 *) (arg0->unk20 + (arg0->unk0->unk10 & 0xFFFFFF)))[arg1];
-    key = (struct S_23060_12 *) (arg0->unk20 + (entry->unk0 & 0xFFFFFF));
+    memcpy(dst, base, model->unk0->unkC * sizeof(struct S_23060_6));
+    entry = &((struct S_23060_11 *) (model->unk20 + (model->unk0->unk10 & 0xFFFFFF)))[pose];
+    key = (struct S_23060_12 *) (model->unk20 + (entry->unk0 & 0xFFFFFF));
     for (i = 0; i < entry->unk4; i++) {
-        pp = (s16 *) (arg0->unk20 + (key->unk0 & 0xFFFFFF));
-        n = pp[0];
-        j = arg0->unk2C;
-        pp += 2;
+        path = (s16 *) (model->unk20 + (key->unk0 & 0xFFFFFF));
+        n = path[0];
+        j = model->unk2C;
+        path += 2;
         for (k = 1; k < n; k++) {
-            cnt = *pp;
+            cnt = *path;
             j += base[j].unk6;
             for (m = 0; m != cnt; m++) {
                 j += base[j].unk4;
             }
-            pp++;
+            path++;
         }
-        arg0->unk1C[j] = 1;
+        model->unk1C[j] = 1;
         cur = &dst[j];
         memcpy(&cur->unk8, &key->unk4, sizeof(Vec3));
         memcpy(&cur->unk14, &key->unk10, sizeof(Vec3));
@@ -837,52 +837,52 @@ void func_80023BB0(struct S_23060_0 *arg0, s16 arg1, u8 arg2) {
     }
 }
 
-void func_80023DBC(struct S_23060_0 *arg0, f32 arg1) {
+void func_80023DBC(struct S_23060_0 *model, f32 t) {
     struct S_23060_6 *a;
     struct S_23060_6 *b;
     struct S_23060_6 *c;
     u8 *flag;
     s16 i;
 
-    flag = arg0->unk1C;
-    a = arg0->unk8;
-    b = arg0->unkC;
-    c = arg0->unk10;
-    for (i = 0; i < arg0->unk0->unkC; i++, flag++, a++, b++, c++) {
+    flag = model->unk1C;
+    a = model->unk8;
+    b = model->unkC;
+    c = model->unk10;
+    for (i = 0; i < model->unk0->unkC; i++, flag++, a++, b++, c++) {
         if (*flag != 0) {
-            func_80023694(&a->unk8, &b->unk8, &c->unk8, arg1);
-            func_80023748(&a->unk14, &b->unk14, &c->unk14, arg1);
-            func_80023694(&a->unk20, &b->unk20, &c->unk20, arg1);
+            func_80023694(&a->unk8, &b->unk8, &c->unk8, t);
+            func_80023748(&a->unk14, &b->unk14, &c->unk14, t);
+            func_80023694(&a->unk20, &b->unk20, &c->unk20, t);
         }
     }
 }
 
-void func_80023EA4(struct S_23060_0 *arg0, struct S_23060_8 *arg1, f32 arg2, f32 arg3) {
+void func_80023EA4(struct S_23060_0 *model, struct S_23060_8 *track, f32 length, f32 frame) {
     s16 i;
     f32 ratio;
-    struct S_23060_9 *key = (struct S_23060_9 *)(arg0->unk20 + (arg1->unk10 & 0xFFFFFF));
+    struct S_23060_9 *key = (struct S_23060_9 *)(model->unk20 + (track->unk10 & 0xFFFFFF));
 
-    if (arg3 < arg1->unk4) {
+    if (frame < track->unk4) {
         return;
     }
-    if (arg1->unk4 + arg1->unk8 < arg3) {
+    if (track->unk4 + track->unk8 < frame) {
         return;
     }
-    arg3 -= arg1->unk4;
-    for (i = 0; i < arg1->unkE; i++, key++) {
-        if (arg3 <= key->unk4) {
+    frame -= track->unk4;
+    for (i = 0; i < track->unkE; i++, key++) {
+        if (frame <= key->unk4) {
             break;
         }
-        arg3 -= key->unk4;
+        frame -= key->unk4;
     }
-    ratio = arg3 / key->unk4;
-    func_80023B68(arg0);
-    func_80023BB0(arg0, key[0].unk0, 0);
-    func_80023BB0(arg0, key[1].unk0, 1);
-    func_80023DBC(arg0, ratio);
+    ratio = frame / key->unk4;
+    func_80023B68(model);
+    func_80023BB0(model, key[0].unk0, 0);
+    func_80023BB0(model, key[1].unk0, 1);
+    func_80023DBC(model, ratio);
 }
 
-void func_80023F98(struct S_23060_0 *arg0, struct S_23060_8 *arg1, f32 arg2) {
+void func_80023F98(struct S_23060_0 *model, struct S_23060_8 *track, f32 frame) {
     struct S_23060_10 *keys;
     struct S_23060_10 *key;
     s16 i;
@@ -891,112 +891,112 @@ void func_80023F98(struct S_23060_0 *arg0, struct S_23060_8 *arg1, f32 arg2) {
     f32 t1;
     f32 value;
 
-    keys = (struct S_23060_10 *) (arg0->unk20 + (arg1->unk10 & 0xFFFFFF));
-    if (arg2 < arg1->unk4) {
-        func_800239A4(arg0, arg1->unkC, 0.0f);
+    keys = (struct S_23060_10 *) (model->unk20 + (track->unk10 & 0xFFFFFF));
+    if (frame < track->unk4) {
+        func_800239A4(model, track->unkC, 0.0f);
         return;
     }
-    for (i = 0; i < arg1->unkE; i++) {
-        if (arg2 <= keys[i].unk0) {
+    for (i = 0; i < track->unkE; i++) {
+        if (frame <= keys[i].unk0) {
             break;
         }
     }
-    if (i >= arg1->unkE) {
-        func_800239A4(arg0, arg1->unkC, keys[arg1->unkE - 1].unk4);
+    if (i >= track->unkE) {
+        func_800239A4(model, track->unkC, keys[track->unkE - 1].unk4);
         return;
     }
     key = (struct S_23060_10 *) ((u8 *) keys + i * sizeof(struct S_23060_10));
     t1 = key->unk0;
-    if (arg2 == t1) {
+    if (frame == t1) {
         value = key->unk4;
     } else {
         t0 = key[-1].unk0;
         v0 = key[-1].unk4;
-        value = (arg2 - t0) * ((key->unk4 - v0) / (t1 - t0)) + v0;
+        value = (frame - t0) * ((key->unk4 - v0) / (t1 - t0)) + v0;
     }
-    func_800239A4(arg0, arg1->unkC, value);
+    func_800239A4(model, track->unkC, value);
 }
 
-void func_800240B0(struct S_23060_2 *arg0) {
+void func_800240B0(struct S_23060_2 *player) {
     struct S_23060_13 *anim;
     struct S_23060_8 *track;
     s16 i;
 
-    if (arg0->unk10 == -1) {
-        arg0->unk10 = func_80023454(arg0);
+    if (player->unk10 == -1) {
+        player->unk10 = func_80023454(player);
     }
-    if (arg0->unk12 != -1) {
-        if (arg0->unk0->unk4[arg0->unk10].unk0 == 1) {
-            arg0->unk0->unk2C = arg0->unk0->unk4[arg0->unk10].unk4;
+    if (player->unk12 != -1) {
+        if (player->unk0->unk4[player->unk10].unk0 == 1) {
+            player->unk0->unk2C = player->unk0->unk4[player->unk10].unk4;
         }
-        func_800235F0(arg0->unk0);
-        anim = &((struct S_23060_13 *) (arg0->unk0->unk20 + (arg0->unk0->unk0->unk18 & 0xFFFFFF)))[arg0->unk12];
-        track = (struct S_23060_8 *) (arg0->unk0->unk20 + (anim->unk4 & 0xFFFFFF));
-        arg0->unk4 += arg0->unkC;
-        if (anim->unk0 < arg0->unk4) {
-            arg0->unk4 = 0.0f;
+        func_800235F0(player->unk0);
+        anim = &((struct S_23060_13 *) (player->unk0->unk20 + (player->unk0->unk0->unk18 & 0xFFFFFF)))[player->unk12];
+        track = (struct S_23060_8 *) (player->unk0->unk20 + (anim->unk4 & 0xFFFFFF));
+        player->unk4 += player->unkC;
+        if (anim->unk0 < player->unk4) {
+            player->unk4 = 0.0f;
         }
-        if (arg0->unk4 < 0.0f) {
-            arg0->unk4 = anim->unk0;
+        if (player->unk4 < 0.0f) {
+            player->unk4 = anim->unk0;
         }
         for (i = 0; i < anim->unk8; i++) {
             switch (track->unk0) {
                 case 0:
-                    func_80023EA4(arg0->unk0, track, anim->unk0, arg0->unk4);
+                    func_80023EA4(player->unk0, track, anim->unk0, player->unk4);
                     break;
                 case 1:
-                    func_80023F98(arg0->unk0, track, arg0->unk4);
+                    func_80023F98(player->unk0, track, player->unk4);
                     break;
             }
             track++;
         }
-        if (arg0->unk8 == arg0->unk4) {
-            arg0->unk12 = -1;
+        if (player->unk8 == player->unk4) {
+            player->unk12 = -1;
         }
     }
 }
 
-void func_8002428C(struct S_23060_2 *arg0) {
-    if (arg0->unk0->unk14 != NULL) {
-        func_80053B44(arg0->unk0->unk14);
+void func_8002428C(struct S_23060_2 *player) {
+    if (player->unk0->unk14 != NULL) {
+        Mem_FreeDeferred(player->unk0->unk14);
     }
-    arg0->unk0->unk14 = func_8003ECB4(arg0->unk0->unk0->unkC * 0x2C);
-    memcpy(arg0->unk0->unk14, arg0->unk0->unk8, arg0->unk0->unk0->unkC * 0x2C);
+    player->unk0->unk14 = func_8003ECB4(player->unk0->unk0->unkC * 0x2C);
+    memcpy(player->unk0->unk14, player->unk0->unk8, player->unk0->unk0->unkC * 0x2C);
 }
 
-void func_80024324(struct S_23060_2 *arg0, s16 arg1, f32 arg2) {
+void func_80024324(struct S_23060_2 *player, s16 anim, f32 weight) {
     struct S_23060_6 *dst;
     struct S_23060_6 *src;
     s16 i;
 
-    arg0->unk12 = arg1;
-    func_800240B0(arg0);
-    arg0->unk12 = -1;
-    src = arg0->unk0->unk14;
-    dst = arg0->unk0->unk8;
-    for (i = 0; i < arg0->unk0->unk0->unkC; i++) {
-        func_80023694(&dst->unk8, &src->unk8, &dst->unk8, arg2);
-        func_80023748(&dst->unk14, &src->unk14, &dst->unk14, arg2);
-        func_80023694(&dst->unk20, &src->unk20, &dst->unk20, arg2);
+    player->unk12 = anim;
+    func_800240B0(player);
+    player->unk12 = -1;
+    src = player->unk0->unk14;
+    dst = player->unk0->unk8;
+    for (i = 0; i < player->unk0->unk0->unkC; i++) {
+        func_80023694(&dst->unk8, &src->unk8, &dst->unk8, weight);
+        func_80023748(&dst->unk14, &src->unk14, &dst->unk14, weight);
+        func_80023694(&dst->unk20, &src->unk20, &dst->unk20, weight);
         src++;
         dst++;
     }
 }
 
-void func_80024400(struct S_23060_0 *arg0, s16 arg1) {
-    memcpy(arg0->unk18[arg1], D_8009F868[D_8009F860], 0x40);
+void func_80024400(struct S_23060_0 *model, s16 part) {
+    memcpy(model->unk18[part], D_8009F868[D_8009F860], 0x40);
 }
 
-void func_8002444C(struct S_23060_2 *arg0) {
-    arg0->unk0->unk2E = 1;
-    func_800234C8(arg0, func_80024400);
+void func_8002444C(struct S_23060_2 *player) {
+    player->unk0->unk2E = 1;
+    func_800234C8(player, func_80024400);
 }
 
-void func_8002447C(struct S_23060_2 *arg0, s16 arg1) {
-    if (arg0->unk0->unk2E == 0) {
-        func_8002444C(arg0);
+void func_8002447C(struct S_23060_2 *player, s16 part) {
+    if (player->unk0->unk2E == 0) {
+        func_8002444C(player);
     }
-    memcpy(D_800A04E8, arg0->unk0->unk18[arg1], 0x40);
+    memcpy(D_800A04E8, player->unk0->unk18[part], 0x40);
 }
 
 /* Clamps a world point against the view: projects pos through the matrix at D_8009F670.unkC8;
@@ -1021,7 +1021,7 @@ s16 func_800244D8(Vec3 *pos, f32 limit, u8 push) {
     f32 l;
     s32 s;
 
-    if (D_800A94B0.unk4C & 6) {
+    if (gStage.unk4C & 6) {
         return 0;
     }
     z = pos->z;
@@ -1088,8 +1088,8 @@ s16 func_800244D8(Vec3 *pos, f32 limit, u8 push) {
         }
     }
     if (push) {
-        x = func_80056260((struct S_56E60_0 *) pos, (struct S_56E60_0 *) &D_8009F678);
-        if (func_80056250(x) <= 30.0f) {
+        x = Math_Vec3DistSq((struct S_56E60_0 *) pos, (struct S_56E60_0 *) &D_8009F678);
+        if (Math_Sqrtf(x) <= 30.0f) {
             d[0] = pos->x - D_8009F670.unk8[0];
             d[1] = pos->y - D_8009F670.unk8[1];
             d[2] = pos->z - D_8009F670.unk8[2];
@@ -1102,13 +1102,13 @@ s16 func_800244D8(Vec3 *pos, f32 limit, u8 push) {
             } else {
                 s = 1;
             }
-            d[0] = func_80056250(x * inv * (900.0f - z)) * s;
+            d[0] = Math_Sqrtf(x * inv * (900.0f - z)) * s;
             if (d[1] < 0.0f) {
                 s = -1;
             } else {
                 s = 1;
             }
-            d[1] = func_80056250(y * inv * (900.0f - z)) * s;
+            d[1] = Math_Sqrtf(y * inv * (900.0f - z)) * s;
             pos->x = d[0] + D_8009F670.unk8[0];
             pos->y = d[1] + D_8009F670.unk8[1];
             pos->z = d[2] + D_8009F670.unk8[2];
@@ -1117,38 +1117,38 @@ s16 func_800244D8(Vec3 *pos, f32 limit, u8 push) {
     return clipped;
 }
 
-f32 func_80024A60(Vec3 *arg0, f32 arg1) {
-    return (arg1 * (D_8009F670.unkC8[1][3] * arg0->y + D_8009F670.unkC8[2][3] * arg0->z + D_8009F670.unkC8[3][3]) -
-            (D_8009F670.unkC8[1][0] * arg0->y + D_8009F670.unkC8[2][0] * arg0->z + D_8009F670.unkC8[3][0])) /
-           (D_8009F670.unkC8[0][0] - D_8009F670.unkC8[0][3] * arg1);
+f32 func_80024A60(Vec3 *pos, f32 screenX) {
+    return (screenX * (D_8009F670.unkC8[1][3] * pos->y + D_8009F670.unkC8[2][3] * pos->z + D_8009F670.unkC8[3][3]) -
+            (D_8009F670.unkC8[1][0] * pos->y + D_8009F670.unkC8[2][0] * pos->z + D_8009F670.unkC8[3][0])) /
+           (D_8009F670.unkC8[0][0] - D_8009F670.unkC8[0][3] * screenX);
 }
 
-f32 func_80024AD0(Vec3 *arg0, f32 arg1) {
-    return (arg1 * (D_8009F670.unkC8[0][3] * arg0->x + D_8009F670.unkC8[2][3] * arg0->z + D_8009F670.unkC8[3][3]) -
-            (D_8009F670.unkC8[0][1] * arg0->x + D_8009F670.unkC8[2][1] * arg0->z + D_8009F670.unkC8[3][1])) /
-           (D_8009F670.unkC8[1][1] - D_8009F670.unkC8[1][3] * arg1);
+f32 func_80024AD0(Vec3 *pos, f32 screenY) {
+    return (screenY * (D_8009F670.unkC8[0][3] * pos->x + D_8009F670.unkC8[2][3] * pos->z + D_8009F670.unkC8[3][3]) -
+            (D_8009F670.unkC8[0][1] * pos->x + D_8009F670.unkC8[2][1] * pos->z + D_8009F670.unkC8[3][1])) /
+           (D_8009F670.unkC8[1][1] - D_8009F670.unkC8[1][3] * screenY);
 }
 
-void func_80024B40(struct S_23060_2 *arg0, f32 arg1) {
-    arg0->unk0->unk28 = arg1;
+void func_80024B40(struct S_23060_2 *player, f32 scale) {
+    player->unk0->unk28 = scale;
 }
 
-void func_80024B50(struct S_23060_2 *arg0) {
-    struct S_23060_6 *j;
+void func_80024B50(struct S_23060_2 *player) {
+    struct S_23060_6 *joint;
     s16 i;
 
-    if (arg0->unk0->unk0->unkC != 0) {
-        j = arg0->unk0->unk8;
-        for (i = 0; i < arg0->unk0->unk0->unkC; i++, j++) {
-            if (j->unk8.x != 0.0f || j->unk8.y != 0.0f || j->unk8.z != 0.0f) {
-                j->unk8.x *= arg0->unk0->unk28;
-                j->unk8.y *= arg0->unk0->unk28;
+    if (player->unk0->unk0->unkC != 0) {
+        joint = player->unk0->unk8;
+        for (i = 0; i < player->unk0->unk0->unkC; i++, joint++) {
+            if (joint->unk8.x != 0.0f || joint->unk8.y != 0.0f || joint->unk8.z != 0.0f) {
+                joint->unk8.x *= player->unk0->unk28;
+                joint->unk8.y *= player->unk0->unk28;
             }
         }
     }
 }
 
-void func_80024BFC(struct S_23060_2 *arg0, f32 arg1, f32 arg2) {
+void func_80024BFC(struct S_23060_2 *player, f32 scaleX, f32 scaleY) {
     s32 pad;
     Vec3 v;
     struct S_23060_0 *model;
@@ -1158,7 +1158,7 @@ void func_80024BFC(struct S_23060_2 *arg0, f32 arg1, f32 arg2) {
     s16 i;
     s16 n;
 
-    model = arg0->unk0;
+    model = player->unk0;
     n = model->unk0->unkC;
     if (n != 0) {
         dst = model->unk8;
@@ -1170,11 +1170,11 @@ void func_80024BFC(struct S_23060_2 *arg0, f32 arg1, f32 arg2) {
                 v.x += off->x;
                 v.y += off->y;
                 v.z = 0.0f;
-                func_800561D0(&v);
-                v.x *= arg1;
-                v.y *= arg2;
+                Math_Vec3Normalize(&v);
+                v.x *= scaleX;
+                v.y *= scaleY;
                 dst->unk8 = v;
-                model = arg0->unk0;
+                model = player->unk0;
                 n = model->unk0->unkC;
             }
             src++;

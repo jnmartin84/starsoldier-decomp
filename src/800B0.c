@@ -2,8 +2,8 @@
 /* The stage data: a unit with no code, linked between src/4EFD0.c and src/4FFE0.c. Its .data is
    0x8007F4B0-0x8007FFC0 and its .rodata, the stage names, 0x80085CA0-0x80085D60 (MEASURED
    2026-10-04 with tools/unitchk.py). src/4FFE0.c reads most of it; src/29F40.c reads
-   D_8007FF7C and src/23060.c D_8007FFA4. D_8007F638, which src/4FFE0.c names inside
-   D_8007F4D0, is a linker alias. */
+   gChainBonusScores and src/23060.c gRankScores. D_8007F638, which src/4FFE0.c names inside
+   gHudImages, is a linker alias. */
 
 /* An image drawn by func_8000C4B8 (0x18 bytes; src/4FFE0.c's struct S_4FFE0_4, src/B6B0.c's
    struct S_B6B0_8). */
@@ -27,7 +27,7 @@ struct S_800B0_1 {
     /* 0xA */ u16 unkA;
 };
 /* A timed event (0x10 bytes, ended by a zero time): a time and a sound (src/4FFE0.c's
-   struct S_4FFE0_9; a stage script hands its address to D_800A94B0.unk14). */
+   struct S_4FFE0_9; a stage script hands its address to gStage.unk14). */
 struct S_800B0_2 {
     /* 0x0 */ u64 unk0;
     /* 0x8 */ s16 unk8;
@@ -54,17 +54,17 @@ struct S_800B0_3 {
     /* 0x40 */ u64 unk40;
 };
 
-u16 D_8007F4B0[16] = { 0x0000, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF };
-struct S_800B0_0 D_8007F4D0[16] = {
+u16 sHudGrayPalette[16] = { 0x0000, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF };
+struct S_800B0_0 gHudImages[16] = {
     { 0x01000008, (void *) 0x01000090, 1.0f, 212, 20, 16, 16, 0x10 },
     { 0x01000298, (void *) 0x01000320, 1.0f, 212, 20, 16, 16, 0x10 },
     { 0x01000528, (void *) 0x010005B0, 1.0f, 212, 20, 16, 16, 0x10 },
     { 0x01000008, (void *) 0x01000090, 1.0f, 250, 28, 16, 16, 0x10 },
     { 0x01000298, (void *) 0x01000320, 1.0f, 250, 28, 16, 16, 0x10 },
     { 0x01000528, (void *) 0x010005B0, 1.0f, 250, 28, 16, 16, 0x10 },
-    { 0x01000008, D_8007F4B0, 1.0f, 212, 20, 16, 16, 0x10 },
-    { 0x01000298, D_8007F4B0, 1.0f, 212, 20, 16, 16, 0x10 },
-    { 0x01000528, D_8007F4B0, 1.0f, 212, 20, 16, 16, 0x10 },
+    { 0x01000008, sHudGrayPalette, 1.0f, 212, 20, 16, 16, 0x10 },
+    { 0x01000298, sHudGrayPalette, 1.0f, 212, 20, 16, 16, 0x10 },
+    { 0x01000528, sHudGrayPalette, 1.0f, 212, 20, 16, 16, 0x10 },
     { 0x010007B8, (void *) 0x01000840, 1.0f, 236, 20, 16, 16, 0x10 },
     { 0x01000A48, (void *) 0x01000AD0, 1.0f, 260, 20, 16, 16, 0x10 },
     { 0x01000CD8, (void *) 0x01000E60, 1.0f, 20, 32, 96, 8, 0x08 },
@@ -73,7 +73,7 @@ struct S_800B0_0 D_8007F4D0[16] = {
     { 0x01002F48, (void *) 0x01003D10, 1.0f, 72, 100, 176, 40, 0x08 },
     { 0x01003F18, (void *) 0x01004BA0, 1.0f, 214, 194, 80, 40, 0x14 },
 };
-struct S_800B0_1 D_8007F650[16] = {
+struct S_800B0_1 gStageRules[16] = {
     { 1, 0, 0, 1, 0, 0x1F },
     { 2, 0, 0, 2, 0, 0x1F },
     { 3, 0, 0, 4, 0, 0x1B },
@@ -91,7 +91,7 @@ struct S_800B0_1 D_8007F650[16] = {
     { 12, 0, 0, 7, 0, 0x1B },
     { -1, 0, 0, 0, 0, 0x0 },
 };
-struct S_800B0_2 D_8007F710[10] = {
+struct S_800B0_2 sTimeCallouts[10] = {
     { 240000, 703 },
     { 180000, 704 },
     { 120000, 705 },
@@ -103,7 +103,7 @@ struct S_800B0_2 D_8007F710[10] = {
     { 1000, 711 },
     { 0, -1 },
 };
-struct S_800B0_3 D_8007F7B0[27] = {
+struct S_800B0_3 gStageTable[27] = {
     { 0x7DEDD0, 0x818E10, 0x818E10, 0x81A2D0, 0x1000000, 0x1000E1C, -1, 0, 0x9982E0, 0x998360, 0x1000000, 0x1000028, 0x1000050, 0, 0, 0, 0, 999999 },
     { 0x81A2D0, 0x854310, 0x854310, 0x855490, 0x1000000, 0x1001124, -1, 0, 0x998360, 0x99DB10, 0x1000000, 0x1001108, 0x1001130, 0xA55590, 0xA60CB0, 0xA312E0, 0xA3EC90, 120000 },
     { 0x81A2D0, 0x854310, 0x854310, 0x855490, 0x1000000, 0x100114C, -1, 0, 0x998360, 0x99DB10, 0x1000000, 0x1001108, 0x1001130, 0xA55590, 0xA60CB0, 0xA312E0, 0xA3EC90, 300000 },
@@ -132,10 +132,10 @@ struct S_800B0_3 D_8007F7B0[27] = {
     { 0x96FF60, 0x971A50, 0x971A50, 0x971BB0, 0x1000000, 0x10000D8, -1, 0, 0x9A8710, 0x9A87B0, 0x1000000, 0x1000028, 0x1000078, 0, 0, 0, 0, 999999 },
     { 0x96FF60, 0x971A50, 0x971A50, 0x971BB0, 0x1000000, 0x10000D8, -1, 0, 0x9A87B0, 0x9A8850, 0x1000000, 0x1000028, 0x1000078, 0, 0, 0, 0, 120000 },
 };
-char *D_8007FF48[13] = {
+char *gStageNames[13] = {
     "2 MINUTES MODE", "5 MINUTES MODE", "MISSION 1", "MISSION 2",
     "MISSION 3", "MISSION 4", "MISSION 5", "MISSION 6", "FINAL MISSION",
     "SPECIAL MISSION 1", "SPECIAL MISSION 2", "SPECIAL MISSION 3", "DEBUG STAGE",
 };
-s32 D_8007FF7C[10] = { 10000, 20000, 40000, 80000, 160000, 320000, 640000, 1280000, 2560000, 5120000 };
-u32 D_8007FFA4[5] = { 30000000, 130000000, 250000000, 400000000, 550000000 };
+s32 gChainBonusScores[10] = { 10000, 20000, 40000, 80000, 160000, 320000, 640000, 1280000, 2560000, 5120000 };
+u32 gRankScores[5] = { 30000000, 130000000, 250000000, 400000000, 550000000 };

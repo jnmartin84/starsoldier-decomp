@@ -20,9 +20,9 @@ glabel entrypoint
     /* 1018 80000418 AD000004 */  sw         $zero, 0x4($t0)
     /* 101C 8000041C 1520FFFC */  bnez       $t1, .L80000410
     /* 1020 80000420 21080008 */   addi      $t0, $t0, 0x8 /* handwritten instruction */
-    /* 1024 80000424 3C0A8005 */  lui        $t2, %hi(func_80055D60)
+    /* 1024 80000424 3C0A8005 */  lui        $t2, %hi(Boot_Main)
     /* 1028 80000428 3C1D800C */  lui        $sp, %hi(D_800C17B8)
-    /* 102C 8000042C 254A5D60 */  addiu      $t2, $t2, %lo(func_80055D60)
+    /* 102C 8000042C 254A5D60 */  addiu      $t2, $t2, %lo(Boot_Main)
     /* 1030 80000430 01400008 */  jr         $t2
     /* 1034 80000434 27BD17B8 */   addiu     $sp, $sp, %lo(D_800C17B8)
     /* 1038 80000438 00000000 */  nop

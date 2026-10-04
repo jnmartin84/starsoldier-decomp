@@ -1,16 +1,16 @@
 #include "common.h"
 
-/* src/56EA0.c made whole (worker k, round 3): func_800562A0 EXACT, func_800565A4 OK with the
+/* src/56EA0.c made whole (worker k, round 3): Math_Atan2 EXACT, Math_Atan2Deg OK with the
  * literal 57.29578f; the object's .rodata is byte-identical to rodata_56EA0 (0x873F0, 0x40
  * bytes). Replace src/56EA0.c with this and switch the yaml entry to [0x873F0, .rodata, 56EA0]. */
 
 
 
-f32 func_800562A0(f32 y, f32 x);
-f32 func_800565A4(f32 arg0, f32 arg1);
+f32 Math_Atan2(f32 y, f32 x);
+f32 Math_Atan2Deg(f32 y, f32 x);
 
-/* Reciprocals 1/i of the series in func_800562A0 (entry 98 holds 1/89). */
-f32 D_80080640[100] = {
+/* Reciprocals 1/i of the series in Math_Atan2 (entry 98 holds 1/89). */
+f32 sAtanReciprocals[100] = {
     0.0f, 1.0f, 0.5f, 0.33333334f, 0.25f, 0.2f, 0.16666667f, 0.14285715f,
     0.125f, 0.11111111f, 0.1f, 0.09090909f, 0.083333336f, 0.07692308f, 0.071428575f, 0.06666667f,
     0.0625f, 0.05882353f, 0.055555556f, 0.05263158f, 0.05f, 0.04761905f, 0.045454547f, 0.04347826f,
@@ -26,7 +26,7 @@ f32 D_80080640[100] = {
     0.010416667f, 0.010309278f, 0.011235955f, 0.01010101f,
 };
 
-f32 func_800562A0(f32 y, f32 x) {
+f32 Math_Atan2(f32 y, f32 x) {
     f32 t, t2, inv, u, sum, term, r;
     s32 i;
 
@@ -44,7 +44,7 @@ f32 func_800562A0(f32 y, f32 x) {
         return (x > 0.0f) ? -0.7853982f : 2.3561945f;
     }
     if (t > 1.0f || t < -1.0f) {
-        r = func_800562A0(x, y);
+        r = Math_Atan2(x, y);
         if (x > 0.0f) {
             return 1.5707964f - r;
         }
@@ -61,12 +61,12 @@ f32 func_800562A0(f32 y, f32 x) {
         if (term >= -1e-07f && term <= 1e-07f) {
             break;
         }
-        term *= u * i * D_80080640[i + 1];
+        term *= u * i * sAtanReciprocals[i + 1];
     }
     sum *= t * inv;
     return (x > 0.0f) ? sum : ((y > 0.0f) ? 3.1415927f + sum : -3.1415927f + sum);
 }
 
-f32 func_800565A4(f32 arg0, f32 arg1) {
-    return func_800562A0(arg0, arg1) * 57.29578f;
+f32 Math_Atan2Deg(f32 y, f32 x) {
+    return Math_Atan2(y, x) * 57.29578f;
 }

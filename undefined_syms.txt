@@ -21,15 +21,15 @@ D_80089AC1 = D_80089AB8 + 0x9;
 D_80089AC2 = D_80089AB8 + 0xA;
 D_80089BBC = D_80089AB8 + 0x104;
 /* Symbols the code names inside src/445B0.c's menu tables */
-D_8007D752 = D_8007D750 + 0x2;
-D_8007D7BA = D_8007D7B8 + 0x2;
-D_8007D7EE = D_8007D7B8 + 0x36;
-D_8007D822 = D_8007D7B8 + 0x6A;
-D_8007D88A = D_8007D888 + 0x2;
-D_8007D8BE = D_8007D888 + 0x36;
-D_8007D8F2 = D_8007D888 + 0x6A;
+D_8007D752 = gOptionsDifficulty + 0x2;
+D_8007D7BA = gOptionsSound + 0x2;
+D_8007D7EE = gOptionsSound + 0x36;
+D_8007D822 = gOptionsSound + 0x6A;
+D_8007D88A = gOptionsButtons + 0x2;
+D_8007D8BE = gOptionsButtons + 0x36;
+D_8007D8F2 = gOptionsButtons + 0x6A;
 /* ... and inside src/800B0.c's image table */
-D_8007F638 = D_8007F4D0 + 0x168;
+D_8007F638 = gHudImages + 0x168;
 /* libultra: the 2.0J objects call the PI raw DMA routines by their 2.0J names; the 2.0I objects at
    0x80067A40 and 0x80067B20 define them under the 2.0I names (same functions) */
 __osPiRawStartDma = osPiRawStartDma;
@@ -103,36 +103,36 @@ D_800A117C = D_800A0C30 + 0x54C;
 D_800A13A4 = D_800A0C30 + 0x774;
 D_800A1484 = D_800A0C30 + 0x854;
 /* src/44310.c's spawn list table, second half */
-D_8007D59C = D_8007D590 + 0xC;
+D_8007D59C = sShotPatterns + 0xC;
 /* src/45860.c's entity pool */
-D_800A38F0 = D_800A38E0 + 0x10;
-/* src/4FFE0.c's game state D_800A94B0 (0x3C0 bytes) */
-D_800A94B8 = D_800A94B0 + 0x8;
-D_800A94BC = D_800A94B0 + 0xC;
-D_800A94C4 = D_800A94B0 + 0x14;
-D_800A94D8 = D_800A94B0 + 0x28;
-D_800A94DC = D_800A94B0 + 0x2C;
-D_800A94FC = D_800A94B0 + 0x4C;
-D_800A94FE = D_800A94B0 + 0x4E;
-D_800A9500 = D_800A94B0 + 0x50;
-D_800A9502 = D_800A94B0 + 0x52;
-D_800A950A = D_800A94B0 + 0x5A;
-D_800A9510 = D_800A94B0 + 0x60;
-D_800A9517 = D_800A94B0 + 0x67;
-D_800A9518 = D_800A94B0 + 0x68;
-D_800A9519 = D_800A94B0 + 0x69;
-D_800A951D = D_800A94B0 + 0x6D;
-D_800A953D = D_800A94B0 + 0x8D;
+D_800A38F0 = gEntityPool + 0x10;
+/* src/4FFE0.c's game state gStage (0x3C0 bytes) */
+D_800A94B8 = gStage + 0x8;
+D_800A94BC = gStage + 0xC;
+D_800A94C4 = gStage + 0x14;
+D_800A94D8 = gStage + 0x28;
+D_800A94DC = gStage + 0x2C;
+D_800A94FC = gStage + 0x4C;
+D_800A94FE = gStage + 0x4E;
+D_800A9500 = gStage + 0x50;
+D_800A9502 = gStage + 0x52;
+D_800A950A = gStage + 0x5A;
+D_800A9510 = gStage + 0x60;
+D_800A9517 = gStage + 0x67;
+D_800A9518 = gStage + 0x68;
+D_800A9519 = gStage + 0x69;
+D_800A951D = gStage + 0x6D;
+D_800A953D = gStage + 0x8D;
 /* src/530E0.c's frame buffer table and scheduler */
-D_8007FFD0 = D_8007FFC0 + 0x10;
-D_800A9C38 = D_800A9A20 + 0x218;
-D_800A9C60 = D_800A9A20 + 0x240;
-D_800A9C70 = D_800A9A20 + 0x250;
-D_800A9C84 = D_800A9A20 + 0x264;
-D_800A9C87 = D_800A9A20 + 0x267;
-D_800A9C88 = D_800A9A20 + 0x268;
+D_8007FFD0 = gFramebuffers + 0x10;
+D_800A9C38 = gScheduler + 0x218;
+D_800A9C60 = gScheduler + 0x240;
+D_800A9C70 = gScheduler + 0x250;
+D_800A9C84 = gScheduler + 0x264;
+D_800A9C87 = gScheduler + 0x267;
+D_800A9C88 = gScheduler + 0x268;
 /* the entry code's stack pointer: the end of src/56810.c's boot stack */
-D_800C17B8 = D_800C07B0 + 0x1008;
+D_800C17B8 = gBootStack + 0x1008;
 /* Data pass t, batch 3 */
 /* src/18EC0.c's object pool D_80090BF0 (0xD538 bytes), and src/1C530.c's pending spawns */
 D_80090BFE = D_80090BF0 + 0xE;
@@ -143,16 +143,16 @@ D_8009E10C = D_80090BF0 + 0xD51C;
 D_8009E110 = D_80090BF0 + 0xD520;
 D_8009E125 = D_80090BF0 + 0xD535;
 D_8009E14C = D_8009E130 + 0x1C;
-/* src/547E0.c's D_800AB920 and src/55920.c's game thread block */
-D_800AB92B = D_800AB920 + 0xB;
-D_800ABBE4 = D_800ABAE0 + 0x104;
-D_800ABC10 = D_800ABC00 + 0x10;
-D_800ABC18 = D_800ABC00 + 0x18;
-D_800ABC19 = D_800ABC00 + 0x19;
-D_800ABC1A = D_800ABC00 + 0x1A;
-D_800ABC1C = D_800ABC00 + 0x1C;
-D_800ABC2C = D_800ABC28 + 0x4;
-D_800ABC2E = D_800ABC28 + 0x6;
+/* src/547E0.c's gMenuState and src/55920.c's game thread block */
+D_800AB92B = gMenuState + 0xB;
+D_800ABBE4 = gGameSchedClient + 0x104;
+D_800ABC10 = gGame + 0x10;
+D_800ABC18 = gGame + 0x18;
+D_800ABC19 = gGame + 0x19;
+D_800ABC1A = gGame + 0x1A;
+D_800ABC1C = gGame + 0x1C;
+D_800ABC2C = gScreenScratch + 0x4;
+D_800ABC2E = gScreenScratch + 0x6;
 /* src/1050.c's title ships D_80087FD8 (0x710 bytes) */
 D_80087FDC = D_80087FD8 + 0x4;
 D_80088020 = D_80087FD8 + 0x48;

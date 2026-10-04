@@ -41,7 +41,7 @@ struct S_10110_2 {
     /* 0x6A */ u8 unk6A;
 };
 extern struct S_D_800899D0 D_800899D0;
-extern struct S_D_800ABC00 D_800ABC00;
+extern struct S_D_800ABC00 gGame;
 /* The rumble state: the Rumble Pak status, a pulse request (active, on, countdown) and a
  * checksummed block. */
 struct S_D_80089AB8 {
@@ -61,70 +61,70 @@ u8 D_80089A50[0x68];
 struct S_D_80089AB8 D_80089AB8;
 extern u8 D_80089AC0[0x200];
 extern u8 D_80089AC1;
-extern struct S_10110_1 D_800A9CA0[25];
-extern struct S_10110_1 D_800A9DD0[15];
+extern struct S_10110_1 gScoreTable[25];
+extern struct S_10110_1 gPasswordTable[15];
 extern u8 D_8007D752;
-extern struct S_10110_2 D_8007D7B8;
-extern struct S_10110_2 D_8007D888;
+extern struct S_10110_2 gOptionsSound;
+extern struct S_10110_2 gOptionsButtons;
 extern s8 D_800A365C;
-extern u8 D_800A9E84[3];
+extern u8 gLastName[3];
 void func_8000FAF4(void);
 void func_8000F850(void);
 u8 func_8000F810(void);
-void func_8000F510(OSPfs *arg0);
-void func_8000F568(OSPfs *arg0);
+void func_8000F510(OSPfs *pfs);
+void func_8000F568(OSPfs *pfs);
 
 
-void func_8000F510(OSPfs *arg0) {
+void func_8000F510(OSPfs *pfs) {
     if (D_800899D0.unk7D & 1) {
-        if (__osMotorAccess(arg0, 1) != 0) {
+        if (__osMotorAccess(pfs, 1) != 0) {
             D_800899D0.unk7D &= ~1;
             func_8000E298(4);
         }
     }
 }
 
-void func_8000F568(OSPfs *arg0) {
-    s32 r;
+void func_8000F568(OSPfs *pfs) {
+    s32 ret;
 
     if (D_800899D0.unk7D & 1) {
-        if ((r = osMotorInit(&D_800899D0.unk0, arg0, 0)) != 0) {
-            if (r != 4) {
+        if ((ret = osMotorInit(&D_800899D0.unk0, pfs, 0)) != 0) {
+            if (ret != 4) {
                 D_800899D0.unk7D &= ~1;
             }
-        } else if ((r = __osMotorAccess(arg0, 0)) != 0) {
-            if (r != 4) {
+        } else if ((ret = __osMotorAccess(pfs, 0)) != 0) {
+            if (ret != 4) {
                 D_800899D0.unk7D &= ~1;
             }
         }
     }
 }
 
-void func_8000F600(s8 arg0) {
-    struct S_D_80089AB8 *r = &D_80089AB8;
+void func_8000F600(s8 duration) {
+    struct S_D_80089AB8 *rumble = &D_80089AB8;
 
-    if (D_800ABC00.unk1C == 0 && r->unk4 == 0) {
-        r->unk4 = 1;
-        r->unk5 = 0;
-        r->unk6 = arg0;
+    if (gGame.unk1C == 0 && rumble->unk4 == 0) {
+        rumble->unk4 = 1;
+        rumble->unk5 = 0;
+        rumble->unk6 = duration;
     }
 }
 
 void func_8000F644(void) {
-    struct S_D_80089AB8 *r = &D_80089AB8;
+    struct S_D_80089AB8 *rumble = &D_80089AB8;
     s32 on;
     s32 old;
 
     if (!(D_800899D0.unk7D & 1)) {
         return;
     }
-    if (r->unk4 == 0) {
-        if (r->unk6 != 0) {
-            r->unk6--;
+    if (rumble->unk4 == 0) {
+        if (rumble->unk6 != 0) {
+            rumble->unk6--;
             func_8000F568(&D_800899D0.unk80);
         } else {
-            r->unk6 = 0;
-            r->unk5 = 0;
+            rumble->unk6 = 0;
+            rumble->unk5 = 0;
             if (D_800899D0.unk70 % 10 < 2) {
                 func_8000F568(&D_800899D0.unk80);
             }
@@ -132,15 +132,15 @@ void func_8000F644(void) {
         return;
     }
     on = 0;
-    if (--r->unk6 <= 0) {
+    if (--rumble->unk6 <= 0) {
         on = 1;
-        r->unk4 = 0;
-        r->unk6 = 3;
+        rumble->unk4 = 0;
+        rumble->unk6 = 3;
     }
-    old = r->unk5;
+    old = rumble->unk5;
     if (old != on) {
-        r->unk5 = on;
-        if (r->unk5) {
+        rumble->unk5 = on;
+        if (rumble->unk5) {
             func_8000F510(&D_800899D0.unk80);
         } else {
             func_8000F568(&D_800899D0.unk80);
@@ -149,41 +149,41 @@ void func_8000F644(void) {
 }
 
 void func_8000F75C(void) {
-    struct S_D_80089AB8 *r = &D_80089AB8;
+    struct S_D_80089AB8 *rumble = &D_80089AB8;
 
     osPfsIsPlug(&D_800899D0.unk0, &D_800899D0.unk7C);
     D_800899D0.unk7D = 0;
     if (!(D_800899D0.unk7C & 1)) {
-        r->unk0 = 1;
+        rumble->unk0 = 1;
         return;
     }
-    if ((r->unk0 = osPfsInitPak(&D_800899D0.unk0, &D_800899D0.unk80, 0)) != 0) {
+    if ((rumble->unk0 = osPfsInitPak(&D_800899D0.unk0, &D_800899D0.unk80, 0)) != 0) {
         if (osMotorInit(&D_800899D0.unk0, &D_800899D0.unk80, 0) == 0) {
             D_800899D0.unk7D |= 1;
-            r->unk0 = 99;
-            r->unk4 = 0;
-            r->unk6 = 0;
+            rumble->unk0 = 99;
+            rumble->unk4 = 0;
+            rumble->unk6 = 0;
         }
     }
 }
 
 u8 func_8000F810(void) {
-    u8 *p;
+    u8 *ptr;
     u8 sum;
     s16 i;
 
-    p = D_80089AB8.unk9;
+    ptr = D_80089AB8.unk9;
     sum = 0x18;
     i = 0;
     do {
-        sum ^= *p++;
+        sum ^= *ptr++;
     } while (++i < 0x1FF);
     return sum;
 }
 
 void func_8000F850(void) {
-    struct S_10110_1 *e;
-    u8 *p;
+    struct S_10110_1 *entry;
+    u8 *ptr;
     s16 i;
     s16 j;
     u32 v;
@@ -191,125 +191,125 @@ void func_8000F850(void) {
 
     func_8003EF48(D_80089AC0, 0, 0x200);
     D_80089AC0[1] = 0x18;
-    p = &D_80089AC0[2];
-    e = D_800A9CA0;
-    for (i = 0; i < 25; i++, e++) {
-        v = e->unk0;
-        w = e->unk4;
-        for (j = 0; j < 4; j++, v <<= 8) { *p = (v >> 24) & 0xFF; p++; }
-        for (j = 0; j < 2; j++, w <<= 8) { *p = (w >> 8) & 0xFF; p++; }
-        *p++ = e->unk6;
+    ptr = &D_80089AC0[2];
+    entry = gScoreTable;
+    for (i = 0; i < 25; i++, entry++) {
+        v = entry->unk0;
+        w = entry->unk4;
+        for (j = 0; j < 4; j++, v <<= 8) { *ptr = (v >> 24) & 0xFF; ptr++; }
+        for (j = 0; j < 2; j++, w <<= 8) { *ptr = (w >> 8) & 0xFF; ptr++; }
+        *ptr++ = entry->unk6;
         for (j = 0; j < 3; j++) {
-            *p++ = e->unk7[j];
+            *ptr++ = entry->unk7[j];
         }
     }
-    p = &D_80089AC0[0xFC];
-    e = D_800A9DD0;
-    for (i = 0; i < 15; i++, e++) {
-        v = e->unk0;
-        w = e->unk4;
-        for (j = 0; j < 4; j++, v <<= 8) { *p = (v >> 24) & 0xFF; p++; }
-        for (j = 0; j < 2; j++, w <<= 8) { *p = (w >> 8) & 0xFF; p++; }
-        *p++ = e->unk6;
+    ptr = &D_80089AC0[0xFC];
+    entry = gPasswordTable;
+    for (i = 0; i < 15; i++, entry++) {
+        v = entry->unk0;
+        w = entry->unk4;
+        for (j = 0; j < 4; j++, v <<= 8) { *ptr = (v >> 24) & 0xFF; ptr++; }
+        for (j = 0; j < 2; j++, w <<= 8) { *ptr = (w >> 8) & 0xFF; ptr++; }
+        *ptr++ = entry->unk6;
         for (j = 0; j < 3; j++) {
-            *p++ = e->unk7[j];
+            *ptr++ = entry->unk7[j];
         }
     }
-    D_80089AC0[0x192] = D_800ABC00.unk18;
-    D_80089AC0[0x193] = D_800ABC00.unk19;
-    D_80089AC0[0x194] = (D_800ABC00.unk4 >> 16) & 0xFF;
-    D_80089AC0[0x195] = (D_800ABC00.unk4 >> 8) & 0xFF;
-    D_80089AC0[0x196] = D_800ABC00.unk4 & 0xFF;
-    D_80089AC0[0x197] = (D_800ABC00.unk8 >> 16) & 0xFF;
-    D_80089AC0[0x198] = (D_800ABC00.unk8 >> 8) & 0xFF;
-    D_80089AC0[0x199] = D_800ABC00.unk8 & 0xFF;
-    D_80089AC0[0x19A] = (D_800ABC00.unkC >> 16) & 0xFF;
-    D_80089AC0[0x19B] = (D_800ABC00.unkC >> 8) & 0xFF;
-    D_80089AC0[0x19C] = D_800ABC00.unkC & 0xFF;
+    D_80089AC0[0x192] = gGame.unk18;
+    D_80089AC0[0x193] = gGame.unk19;
+    D_80089AC0[0x194] = (gGame.unk4 >> 16) & 0xFF;
+    D_80089AC0[0x195] = (gGame.unk4 >> 8) & 0xFF;
+    D_80089AC0[0x196] = gGame.unk4 & 0xFF;
+    D_80089AC0[0x197] = (gGame.unk8 >> 16) & 0xFF;
+    D_80089AC0[0x198] = (gGame.unk8 >> 8) & 0xFF;
+    D_80089AC0[0x199] = gGame.unk8 & 0xFF;
+    D_80089AC0[0x19A] = (gGame.unkC >> 16) & 0xFF;
+    D_80089AC0[0x19B] = (gGame.unkC >> 8) & 0xFF;
+    D_80089AC0[0x19C] = gGame.unkC & 0xFF;
     D_80089AC0[0x19D] = D_8007D752 & 0xFF;
-    D_80089AC0[0x19E] = D_8007D7B8.unk2 & 0xFF;
-    D_80089AC0[0x19F] = D_8007D7B8.unk36 & 0xFF;
-    D_80089AC0[0x1A0] = D_8007D7B8.unk6A & 0xFF;
-    D_80089AC0[0x1A1] = D_8007D888.unk2 & 0xFF;
-    D_80089AC0[0x1A2] = D_8007D888.unk36 & 0xFF;
-    D_80089AC0[0x1A3] = D_8007D888.unk6A & 0xFF;
+    D_80089AC0[0x19E] = gOptionsSound.unk2 & 0xFF;
+    D_80089AC0[0x19F] = gOptionsSound.unk36 & 0xFF;
+    D_80089AC0[0x1A0] = gOptionsSound.unk6A & 0xFF;
+    D_80089AC0[0x1A1] = gOptionsButtons.unk2 & 0xFF;
+    D_80089AC0[0x1A2] = gOptionsButtons.unk36 & 0xFF;
+    D_80089AC0[0x1A3] = gOptionsButtons.unk6A & 0xFF;
     D_80089AC0[0x1A4] = D_800A365C;
-    D_80089AC0[0x1A5] = D_800A9E84[0];
-    D_80089AC0[0x1A6] = D_800A9E84[1];
-    D_80089AC0[0x1A7] = D_800A9E84[2];
+    D_80089AC0[0x1A5] = gLastName[0];
+    D_80089AC0[0x1A6] = gLastName[1];
+    D_80089AC0[0x1A7] = gLastName[2];
     D_80089AC0[0] = func_8000F810();
 }
 
 void func_8000FAF4(void) {
-    struct S_10110_1 *e;
-    u8 *p;
+    struct S_10110_1 *entry;
+    u8 *ptr;
     s16 i;
     s16 j;
     u32 v;
     u16 w;
 
-    p = &D_80089AC0[2];
-    e = D_800A9CA0;
-    for (i = 0; i < 25; i++, e++) {
+    ptr = &D_80089AC0[2];
+    entry = gScoreTable;
+    for (i = 0; i < 25; i++, entry++) {
         v = 0;
         w = 0;
         for (j = 0; j < 4; j++) {
-            v = (*p & 0xFF) | (v << 8);
-            p++;
+            v = (*ptr & 0xFF) | (v << 8);
+            ptr++;
         }
-        for (j = 0; j < 2; j++) { w = (*p & 0xFF) | (w << 8); p++; }
-        e->unk6 = *p;
-        p++;
+        for (j = 0; j < 2; j++) { w = (*ptr & 0xFF) | (w << 8); ptr++; }
+        entry->unk6 = *ptr;
+        ptr++;
         for (j = 0; j < 3; j++) {
-            e->unk7[j] = *p;
-            p++;
+            entry->unk7[j] = *ptr;
+            ptr++;
         }
-        e->unk0 = v;
-        e->unk4 = w;
-        e->unk7[3] = 0;
+        entry->unk0 = v;
+        entry->unk4 = w;
+        entry->unk7[3] = 0;
     }
-    p = &D_80089AC0[0xFC];
-    e = D_800A9DD0;
-    for (i = 0; i < 15; i++, e++) {
+    ptr = &D_80089AC0[0xFC];
+    entry = gPasswordTable;
+    for (i = 0; i < 15; i++, entry++) {
         v = 0;
         w = 0;
         for (j = 0; j < 4; j++) {
-            v = (*p & 0xFF) | (v << 8);
-            p++;
+            v = (*ptr & 0xFF) | (v << 8);
+            ptr++;
         }
-        for (j = 0; j < 2; j++) { w = (*p & 0xFF) | (w << 8); p++; }
-        e->unk6 = *p;
-        p++;
+        for (j = 0; j < 2; j++) { w = (*ptr & 0xFF) | (w << 8); ptr++; }
+        entry->unk6 = *ptr;
+        ptr++;
         for (j = 0; j < 3; j++) {
-            e->unk7[j] = *p;
-            p++;
+            entry->unk7[j] = *ptr;
+            ptr++;
         }
-        e->unk0 = v;
-        e->unk4 = w;
-        e->unk7[3] = 0;
+        entry->unk0 = v;
+        entry->unk4 = w;
+        entry->unk7[3] = 0;
     }
-    D_800ABC00.unk18 = D_80089AC0[0x192];
-    D_800ABC00.unk19 = D_80089AC0[0x193];
-    D_800ABC00.unk4 = (D_80089AC0[0x194] & 0xFF) << 16;
-    D_800ABC00.unk4 |= (D_80089AC0[0x195] & 0xFF) << 8;
-    D_800ABC00.unk4 |= D_80089AC0[0x196] & 0xFF;
-    D_800ABC00.unk8 = (D_80089AC0[0x197] & 0xFF) << 16;
-    D_800ABC00.unk8 |= (D_80089AC0[0x198] & 0xFF) << 8;
-    D_800ABC00.unk8 |= D_80089AC0[0x199] & 0xFF;
-    D_800ABC00.unkC = (D_80089AC0[0x19A] & 0xFF) << 16;
-    D_800ABC00.unkC |= (D_80089AC0[0x19B] & 0xFF) << 8;
-    D_800ABC00.unkC |= D_80089AC0[0x19C] & 0xFF;
-    D_8007D7B8.unk2 = D_80089AC0[0x19E];
-    D_8007D7B8.unk36 = D_80089AC0[0x19F];
-    D_8007D7B8.unk6A = D_80089AC0[0x1A0];
-    D_8007D888.unk2 = D_80089AC0[0x1A1];
-    D_8007D888.unk36 = D_80089AC0[0x1A2];
-    D_8007D888.unk6A = D_80089AC0[0x1A3];
+    gGame.unk18 = D_80089AC0[0x192];
+    gGame.unk19 = D_80089AC0[0x193];
+    gGame.unk4 = (D_80089AC0[0x194] & 0xFF) << 16;
+    gGame.unk4 |= (D_80089AC0[0x195] & 0xFF) << 8;
+    gGame.unk4 |= D_80089AC0[0x196] & 0xFF;
+    gGame.unk8 = (D_80089AC0[0x197] & 0xFF) << 16;
+    gGame.unk8 |= (D_80089AC0[0x198] & 0xFF) << 8;
+    gGame.unk8 |= D_80089AC0[0x199] & 0xFF;
+    gGame.unkC = (D_80089AC0[0x19A] & 0xFF) << 16;
+    gGame.unkC |= (D_80089AC0[0x19B] & 0xFF) << 8;
+    gGame.unkC |= D_80089AC0[0x19C] & 0xFF;
+    gOptionsSound.unk2 = D_80089AC0[0x19E];
+    gOptionsSound.unk36 = D_80089AC0[0x19F];
+    gOptionsSound.unk6A = D_80089AC0[0x1A0];
+    gOptionsButtons.unk2 = D_80089AC0[0x1A1];
+    gOptionsButtons.unk36 = D_80089AC0[0x1A2];
+    gOptionsButtons.unk6A = D_80089AC0[0x1A3];
     D_800A365C = D_80089AC0[0x1A4];
-    D_800A9E84[0] = D_80089AC0[0x1A5];
-    D_800A9E84[1] = D_80089AC0[0x1A6];
-    D_800A9E84[2] = D_80089AC0[0x1A7];
-    func_800439B0(-1);
+    gLastName[0] = D_80089AC0[0x1A5];
+    gLastName[1] = D_80089AC0[0x1A6];
+    gLastName[2] = D_80089AC0[0x1A7];
+    Options_Apply(-1);
 }
 
 void func_8000FDB0(void) {
@@ -321,7 +321,7 @@ void func_8000FDB0(void) {
             func_8003EF48(D_80089AC0, 0, 0x200);
         }
         if (D_80089AB8.unk8 != func_8000F810() || D_80089AC1 != 0x18) {
-            func_80053430();
+            Save_ResetProgress();
         } else {
             func_8000FAF4();
         }

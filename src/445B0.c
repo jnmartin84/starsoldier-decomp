@@ -18,7 +18,7 @@ struct S_D_800ABC00 {
     /* 0x10 */ char pad10[0xA];
     /* 0x1A */ s8 unk1A;
 };
-extern struct S_D_800ABC00 D_800ABC00;
+extern struct S_D_800ABC00 gGame;
 extern s8 D_800ABC1A;
 extern u8 D_8007D7BA;
 extern u8 D_8007D7EE;
@@ -41,12 +41,12 @@ struct S_445B0_3 {
     /* 0x12 */ s16 unk12;
     /* 0x14 */ u32 unk14;
 };
-extern struct S_445B0_2 D_800A9CA0[];
-extern char *D_8007FFF4[];
+extern struct S_445B0_2 gScoreTable[];
+extern char *gRankSuffixes[];
 int sprintf(char *, const char *, ...);
 extern s8 D_8009E430;
 extern u8 D_800ABC2C;
-void func_800439B0(s8 arg0);
+void Options_Apply(s8 which);
 extern s32 D_8009F800;
 struct S_D_800ABC28 {
     /* 0x0 */ void *unk0;
@@ -106,9 +106,9 @@ struct S_D_8009E4B0 {
     /* 0x6 */ char pad6[0x2];
     /* 0x8 */ s16 unk8;
 };
-extern struct S_D_800ABC28 D_800ABC28;
+extern struct S_D_800ABC28 gScreenScratch;
 extern struct S_D_8009F670 D_8009F670;
-extern struct S_445B0_2 D_800A9DD0[];
+extern struct S_445B0_2 gPasswordTable[];
 extern u16 D_80089A44;
 extern struct S_D_8009E4B0 D_8009E4B0;
 extern char D_800A1800[];
@@ -118,11 +118,11 @@ extern u8 D_7736D0[];
 extern u8 D_77BC80[];
 void *memcpy(void *, const void *, size_t);
 void func_8003F02C(s32, u16, u8, u8, u8);
-s32 func_800447D4(void);
-void func_80044350(void);
-void func_80044004(s32 arg0, s32 arg1, s32 arg2);
-void func_80044094(void);
-void func_80044310(void);
+s32 Options_HandleInput(void);
+void Options_Draw(void);
+void Options_DrawBackupClear(s32 item, s32 x, s32 y);
+void Options_UpdateRollingLabel(void);
+void Options_Free(void);
 
 /* A submenu: its items and their count. */
 struct S_445B0_6 {
@@ -133,11 +133,11 @@ struct S_445B0_6 {
 /* This unit's .data, 0x8007D5B0-0x8007DB70: the options menu, its submenus, the volume steps,
    three sprites and the value drawers. The strings open the unit's .rodata at 0x80084BF0, before
    the functions' own (MEASURED 2026-10-04 with tools/unitchk.py). D_8007D7BA, D_8007D7EE and
-   D_8007D822 (func_800439B0) and D_8007D752, D_8007D88A, D_8007D8BE and D_8007D8F2 (other files)
+   D_8007D822 (Options_Apply) and D_8007D752, D_8007D88A, D_8007D8BE and D_8007D8F2 (other files)
    are linker aliases inside these arrays. Both "CONTROL PAD" literals of the unit occupy 16 bytes
    in the ROM (5 NULs): written with two explicit NULs, the size of "CONTROL STICK", which
-   func_80044094 prints over D_8007D888[1].unkC[1]. */
-struct S_445B0_1 D_8007D5B0[8] = {
+   Options_UpdateRollingLabel prints over gOptionsButtons[1].unkC[1]. */
+struct S_445B0_1 sOptionsItems[8] = {
     { 0, 0, 0, 0, 0, "DIFFICULTY", { NULL } },
     { 0, 0, 0, 0, 1, "SOUND", { NULL } },
     { 0, 0, 0, 0, 2, "BUTTON CONFIG", { NULL } },
@@ -147,147 +147,147 @@ struct S_445B0_1 D_8007D5B0[8] = {
     { 0, 0, 0, 0, 6, "BACKUP CLEAR", { NULL } },
     { 1, 0, 0, 0, 7, "EXIT", { NULL } },
 };
-struct S_445B0_1 D_8007D750[2] = {
+struct S_445B0_1 gOptionsDifficulty[2] = {
     { 0, 0, 1, 3, 9, "DIFFICULTY", { "BEGINNER", "REGULAR", "MASTER" } },
     { 1, 0, 0, 0, 8, "EXIT", { NULL } },
 };
-struct S_445B0_1 D_8007D7B8[4] = {
+struct S_445B0_1 gOptionsSound[4] = {
     { 0, 0, 0, 2, 12, "SOUND", { "STEREO", "MONAURAL" } },
     { 0, 0, 9, 10, 13, "MUSIC VOL", { " 1", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " 9", "10" } },
     { 0, 0, 9, 10, 14, "SOUND VOL", { " 1", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " 9", "10" } },
     { 1, 0, 0, 0, 8, "EXIT", { NULL } },
 };
-struct S_445B0_1 D_8007D888[4] = {
+struct S_445B0_1 gOptionsButtons[4] = {
     { 0, 0, 0, 2, 15, "MOVE", { "CONTROL STICK", "CONTROL PAD\0\0" } },
     { 0, 0, 0, 2, 16, "ROLLING", { "R BUTTON", "CONTROL STICK" } },
     { 0, 0, 1, 2, 17, "RAPID FIRE", { "OFF", "ON" } },
     { 1, 0, 0, 0, 8, "EXIT", { NULL } },
 };
-struct S_445B0_1 D_8007D958[2] = {
+struct S_445B0_1 sOptionsScore[2] = {
     { 0, 1, 0, 5, -1, "SCORE", { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" } },
     { 1, 0, 0, 0, 8, "EXIT", { NULL } },
 };
-struct S_445B0_1 D_8007D9C0[2] = {
+struct S_445B0_1 sOptionsPassword[2] = {
     { 0, 2, 0, 5, -1, "PASSWORD", { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" } },
     { 1, 0, 0, 0, 8, "EXIT", { NULL } },
 };
-struct S_445B0_1 D_8007DA28[1] = {
+struct S_445B0_1 sOptionsWarCareer[1] = {
     { 1, 3, 0, 0, 8, "EXIT", { NULL } },
 };
-struct S_445B0_1 D_8007DA5C[2] = {
+struct S_445B0_1 sOptionsBackupClear[2] = {
     { 2, 4, 0, 0, 18, "YES", { NULL } },
     { 1, 0, 0, 0, 8, "NO", { NULL } },
 };
-struct S_445B0_6 D_8007DAC4[7] = {
-    { D_8007D750, 2 },
-    { D_8007D7B8, 4 },
-    { D_8007D888, 4 },
-    { D_8007D958, 2 },
-    { D_8007D9C0, 2 },
-    { D_8007DA28, 1 },
-    { D_8007DA5C, 2 },
+struct S_445B0_6 sOptionsSubmenus[7] = {
+    { gOptionsDifficulty, 2 },
+    { gOptionsSound, 4 },
+    { gOptionsButtons, 4 },
+    { sOptionsScore, 2 },
+    { sOptionsPassword, 2 },
+    { sOptionsWarCareer, 1 },
+    { sOptionsBackupClear, 2 },
 };
-s8 D_8007DAFC[12] = { 0x60, 0x62, 0x65, 0x68, 0x6B, 0x6E, 0x71, 0x75, 0x78, 0x7F, 0, 0 };
-u8 D_8007DB08[12] = { 0x60, 0x62, 0x65, 0x68, 0x6B, 0x6E, 0x71, 0x75, 0x78, 0x7F, 0, 0 };
-struct S_445B0_3 D_8007DB14[3] = {
+s8 sMusicVolumeSteps[12] = { 0x60, 0x62, 0x65, 0x68, 0x6B, 0x6E, 0x71, 0x75, 0x78, 0x7F, 0, 0 };
+u8 sSoundVolumeSteps[12] = { 0x60, 0x62, 0x65, 0x68, 0x6B, 0x6E, 0x71, 0x75, 0x78, 0x7F, 0, 0 };
+struct S_445B0_3 sShipIcons[3] = {
     { 0x01000008, 0x01000090, 1.0f, 280, 0, 16, 16, 0x10000000 },
     { 0x01000298, 0x01000320, 1.0f, 280, 0, 16, 16, 0x10000000 },
     { 0x01000528, 0x010005B0, 1.0f, 280, 0, 16, 16, 0x10000000 },
 };
 /* The value drawers, by item type. */
-void (*D_8007DB5C[5])(struct S_445B0_1 *, s16, s16) = {
-    func_80043A68, func_80043AB0, func_80043C6C, func_80043E7C,
-    (void (*)(struct S_445B0_1 *, s16, s16)) func_80044004,
+void (*sOptionsValueDrawers[5])(struct S_445B0_1 *, s16, s16) = {
+    Options_DrawValue, Options_DrawScores, Options_DrawPasswords, Options_DrawWarCareer,
+    (void (*)(struct S_445B0_1 *, s16, s16)) Options_DrawBackupClear,
 };
 
 /* Sixteen 15-byte name records. */
-char D_800A37F0[16 * 15];
+char sPasswords[16 * 15];
 
-void func_800439B0(s8 arg0) {
-    if (arg0 == 0 || arg0 < 0) {
-        func_800023B0(D_8007D7BA);
+void Options_Apply(s8 which) {
+    if (which == 0 || which < 0) {
+        Audio_SetMono(D_8007D7BA);
     }
-    if (arg0 == 1 || arg0 < 0) {
-        func_80003310(D_8007DAFC[D_8007D7EE]);
+    if (which == 1 || which < 0) {
+        Music_SetMasterVolume(sMusicVolumeSteps[D_8007D7EE]);
     }
-    if (arg0 == 2 || arg0 < 0) {
-        D_800ABC00.unk1A = D_8007DB08[D_8007D822];
-        func_800095A0(D_800ABC00.unk1A);
-        func_800095EC(D_800ABC1A);
+    if (which == 2 || which < 0) {
+        gGame.unk1A = sSoundVolumeSteps[D_8007D822];
+        Sfx_SetMasterVolume(gGame.unk1A);
+        Sfx_SetDefaultVolume(D_800ABC1A);
     }
 }
 
-void func_80043A68(struct S_445B0_1 *arg0, s16 arg1, s16 arg2) {
-    func_8001CBEC(arg1, arg2, arg0->unkC[arg0->unk2], 0);
+void Options_DrawValue(struct S_445B0_1 *item, s16 x, s16 y) {
+    func_8001CBEC(x, y, item->unkC[item->unk2], 0);
 }
 
-void func_80043AB0(struct S_445B0_1 *arg0, s16 arg1, s16 arg2) {
+void Options_DrawScores(struct S_445B0_1 *item, s16 x, s16 y) {
     s16 i;
-    struct S_445B0_2 *e;
+    struct S_445B0_2 *entry;
     struct S_445B0_3 *spr;
 
-    func_80043A68(arg0, arg1, arg2);
+    Options_DrawValue(item, x, y);
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-    e = &D_800A9CA0[arg0->unk2 * 5];
-    for (i = 0; i < 5; i++, e++) {
-        sprintf((char *) &D_8009E430, "%d%s\t%s\t%9d\t%5d", i + 1, D_8007FFF4[i], e->unk7, e->unk0, e->unk4);
+    entry = &gScoreTable[item->unk2 * 5];
+    for (i = 0; i < 5; i++, entry++) {
+        sprintf((char *) &D_8009E430, "%d%s\t%s\t%9d\t%5d", i + 1, gRankSuffixes[i], entry->unk7, entry->unk0, entry->unk4);
         func_8001CBEC(20, i * 16 + 100, (char *) &D_8009E430, 1);
     }
-    e = &D_800A9CA0[arg0->unk2 * 5];
-    for (i = 0; i < 5; i++, e++) {
-        spr = &D_8007DB14[e->unk6 & 3];
+    entry = &gScoreTable[item->unk2 * 5];
+    for (i = 0; i < 5; i++, entry++) {
+        spr = &sShipIcons[entry->unk6 & 3];
         spr->unkC = 280;
         spr->unkE = i * 16 + 100;
-        func_8000C4B8(spr, D_800ABC28.unk0);
+        func_8000C4B8(spr, gScreenScratch.unk0);
     }
     func_8001CA24();
 }
 
-void func_80043C6C(struct S_445B0_1 *arg0, s16 arg1, s16 arg2) {
+void Options_DrawPasswords(struct S_445B0_1 *item, s16 x, s16 y) {
     s16 i;
-    struct S_445B0_2 *e;
+    struct S_445B0_2 *entry;
     struct S_445B0_3 *spr;
 
-    func_80043A68(arg0, arg1, arg2);
+    Options_DrawValue(item, x, y);
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-    e = &D_800A9DD0[arg0->unk2 * 3];
-    for (i = 0; i < 3; i++, e++) {
-        sprintf((char *) &D_8009E430, "  %9d %5d %s", e->unk0, e->unk4, e->unk7);
+    entry = &gPasswordTable[item->unk2 * 3];
+    for (i = 0; i < 3; i++, entry++) {
+        sprintf((char *) &D_8009E430, "  %9d %5d %s", entry->unk0, entry->unk4, entry->unk7);
         func_8001CBEC(20, (i << 5) + 100, (char *) &D_8009E430, 1);
     }
     func_8001DE80();
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
     for (i = 0; i < 3; i++) {
-        sprintf((char *) &D_8009E430, "%s", &D_800A37F0[(arg0->unk2 * 3 + i) * 15]);
+        sprintf((char *) &D_8009E430, "%s", &sPasswords[(item->unk2 * 3 + i) * 15]);
         func_8001F000((char *) &D_8009E430);
         func_8001DF74(0x68, (i << 5) + 0x74, (char *) &D_8009E430);
     }
     for (i = 0; i < 3; i++) {
-        spr = &D_8007DB14[i];
+        spr = &sShipIcons[i];
         spr->unkC = 20;
         spr->unkE = (i << 5) + 100;
-        func_8000C4B8(spr, D_800ABC28.unk0);
+        func_8000C4B8(spr, gScreenScratch.unk0);
     }
     func_8001CA24();
 }
 
-void func_80043E7C(struct S_445B0_1 *arg0, s16 arg1, s16 arg2) {
+void Options_DrawWarCareer(struct S_445B0_1 *item, s16 x, s16 y) {
     s16 i;
 
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
     i = 0;
-    sprintf((char *) &D_8009E430, "NORMAL  MODE    %7d", D_800ABC00.unk4);
+    sprintf((char *) &D_8009E430, "NORMAL  MODE    %7d", gGame.unk4);
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), i * 16 + 100, (char *) &D_8009E430, 0);
     i++;
-    sprintf((char *) &D_8009E430, "CARAVAN MODE    %7d", D_800ABC00.unk8);
+    sprintf((char *) &D_8009E430, "CARAVAN MODE    %7d", gGame.unk8);
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), i * 16 + 100, (char *) &D_8009E430, 0);
     i++;
-    sprintf((char *) &D_8009E430, "CARAVAN RESTART %7d", D_800ABC00.unkC);
+    sprintf((char *) &D_8009E430, "CARAVAN RESTART %7d", gGame.unkC);
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), i * 16 + 100, (char *) &D_8009E430, 0);
 }
 
 
-void func_80044004(s32 arg0, s32 arg1, s32 arg2) {
+void Options_DrawBackupClear(s32 item, s32 x, s32 y) {
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
     if (D_800ABC2C == 1) {
         sprintf(&D_8009E430, "ALL DATA CLEAR");
@@ -299,24 +299,24 @@ void func_80044004(s32 arg0, s32 arg1, s32 arg2) {
 
 
 
-void func_80044094(void) {
-    if (D_8007D888[0].unk2 != 0) {
-        sprintf(D_8007D888[1].unkC[1], "%s", "CONTROL PAD\0\0");
+void Options_UpdateRollingLabel(void) {
+    if (gOptionsButtons[0].unk2 != 0) {
+        sprintf(gOptionsButtons[1].unkC[1], "%s", "CONTROL PAD\0\0");
         return;
     }
-    sprintf(D_8007D888[1].unkC[1], "%s", "CONTROL STICK");
+    sprintf(gOptionsButtons[1].unkC[1], "%s", "CONTROL STICK");
 }
 
-void func_800440F4(void) {
+void Options_Init(void) {
     s16 i;
-    struct S_445B0_2 *e;
+    struct S_445B0_2 *entry;
 
     func_8001F9C0(1, 0x10, 0, 0, 0);
-    D_800ABC28.unk4 = 0;
-    D_800ABC28.unk5 = 0;
-    D_800ABC28.unk6 = -1;
-    D_800ABC28.unk0 = func_80053904((u32) D_7CBA50, (u32) D_7CE180);
-    D_8009F670.unk190 = func_80053904((u32) D_7736D0, (u32) D_77BC80);
+    gScreenScratch.unk4 = 0;
+    gScreenScratch.unk5 = 0;
+    gScreenScratch.unk6 = -1;
+    gScreenScratch.unk0 = File_LoadCompressed((u32) D_7CBA50, (u32) D_7CE180);
+    D_8009F670.unk190 = File_LoadCompressed((u32) D_7736D0, (u32) D_77BC80);
     D_8009F670.unk198.imageW = 320 << 2;
     D_8009F670.unk198.imageH = 240 << 2;
     D_8009F670.unk198.frameW = D_8009F670.unk178 << 2;
@@ -341,20 +341,20 @@ void func_800440F4(void) {
     D_8009F670.unk1C0.flag = 0x1012C10;
     D_8009F670.unk1C0.mask = -1;
     func_8003EFA0();
-    e = D_800A9DD0;
-    for (i = 0; i < 15; i++, e++) {
-        func_8003F02C(e->unk0, e->unk4, e->unk6 & 3, i / 3, (e->unk6 >> 2) & 3);
-        memcpy(&D_800A37F0[i * 15], D_800A1800, 15);
+    entry = gPasswordTable;
+    for (i = 0; i < 15; i++, entry++) {
+        func_8003F02C(entry->unk0, entry->unk4, entry->unk6 & 3, i / 3, (entry->unk6 >> 2) & 3);
+        memcpy(&sPasswords[i * 15], D_800A1800, 15);
     }
     func_8001DE2C();
 }
 
 
-void func_80044310(void) {
-    func_800439B0(-1);
-    func_800536D8(D_800ABC28.unk0);
+void Options_Free(void) {
+    Options_Apply(-1);
+    File_Release(gScreenScratch.unk0);
     func_8001DE5C();
-    func_800536D8(D_8009F800);
+    File_Release(D_8009F800);
 }
 
 /* The help texts. */
@@ -363,12 +363,12 @@ extern u8 D_8009F830[];
 #define gSPObjLoadTxtr(pkt, tptr) gDma0p(pkt, 0xC1, tptr, 23)
 #define gSPBgRectCopy(pkt, m) gDma0p(pkt, 0x02, m, 0)
 
-void func_80044350(void) {
+void Options_Draw(void) {
     struct S_445B0_1 *item;
     struct S_445B0_6 *sub;
     s16 i;
     s16 y;
-    char *s;
+    char *help;
 
     func_80021D04(1);
     func_800211BC();
@@ -385,11 +385,11 @@ void func_80044350(void) {
     gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
     gDPPipeSync(D_8009F670.unk4->unk8++);
     func_8001CA24();
-    if (D_800ABC28.unk6 != -1) {
-        sub = &D_8007DAC4[D_800ABC28.unk5];
+    if (gScreenScratch.unk6 != -1) {
+        sub = &sOptionsSubmenus[gScreenScratch.unk5];
         item = sub->unk0;
         for (i = 0; i < sub->unk4; i++, item++) {
-            if (i == D_800ABC28.unk6) {
+            if (i == gScreenScratch.unk6) {
                 func_800207A8(0, 0xFF, 0xFF, 0xFF);
             } else {
                 func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
@@ -397,13 +397,13 @@ void func_80044350(void) {
             y = i * 16 + 52;
             func_8001CBEC(20, y, item->unk8, 0);
             if (item->unk1 != 0 || item->unk3 != 0) {
-                D_8007DB5C[item->unk1](item, 154, y);
+                sOptionsValueDrawers[item->unk1](item, 154, y);
             }
         }
     } else {
-        item = D_8007D5B0;
+        item = sOptionsItems;
         for (i = 0; i < 8; i++, item++) {
-            if (i == D_800ABC28.unk5) {
+            if (i == gScreenScratch.unk5) {
                 func_800207A8(0, 0xFF, 0xFF, 0xFF);
             } else {
                 func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
@@ -413,10 +413,10 @@ void func_80044350(void) {
     }
     func_8001C564();
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-    s = D_80076710[D_8007D5B0[D_800ABC28.unk5].unk4];
-    func_8001C72C(D_8009F670.unk178 - func_8001EF3C(s) * D_8009E4B0.unk4 - 20, 196, s);
-    if (D_800ABC28.unk6 != -1) {
-        item = &D_8007DAC4[D_800ABC28.unk5].unk0[D_800ABC28.unk6];
+    help = D_80076710[sOptionsItems[gScreenScratch.unk5].unk4];
+    func_8001C72C(D_8009F670.unk178 - func_8001EF3C(help) * D_8009E4B0.unk4 - 20, 196, help);
+    if (gScreenScratch.unk6 != -1) {
+        item = &sOptionsSubmenus[gScreenScratch.unk5].unk0[gScreenScratch.unk6];
         if (item->unk4 != -1) {
             i = item->unk4;
             if (i == 9) {
@@ -425,73 +425,73 @@ void func_80044350(void) {
             if (i == 18 && (D_80089A44 & 1)) {
                 i++;
             }
-            s = D_80076710[i];
-            func_8001C72C(D_8009F670.unk178 - func_8001EF3C(s) * D_8009E4B0.unk4 - 20, 208, s);
+            help = D_80076710[i];
+            func_8001C72C(D_8009F670.unk178 - func_8001EF3C(help) * D_8009E4B0.unk4 - 20, 208, help);
         }
     }
 }
 
 extern u16 D_80089A48;
 
-s32 func_800447D4(void) {
+s32 Options_HandleInput(void) {
     struct S_445B0_1 *item;
     struct S_445B0_6 *sub;
 
-    if (D_800ABC28.unk6 == -1) {
+    if (gScreenScratch.unk6 == -1) {
         if (D_80089A48 & 0x400) {
-            D_800ABC28.unk5++;
+            gScreenScratch.unk5++;
         }
         if (D_80089A48 & 0x800) {
-            D_800ABC28.unk5--;
+            gScreenScratch.unk5--;
         }
         if (D_80089A48 & 0xC00) {
-            func_80000D70(0xDC);
+            Sound_Play(0xDC);
         }
-        if (D_800ABC28.unk5 < 0) {
-            D_800ABC28.unk5 = 7;
+        if (gScreenScratch.unk5 < 0) {
+            gScreenScratch.unk5 = 7;
         }
-        if (D_800ABC28.unk5 >= 8) {
-            D_800ABC28.unk5 = 0;
+        if (gScreenScratch.unk5 >= 8) {
+            gScreenScratch.unk5 = 0;
         }
         if (D_80089A48 & 0x9300) {
-            if (D_8007D5B0[D_800ABC28.unk5].unk0 == 1) {
+            if (sOptionsItems[gScreenScratch.unk5].unk0 == 1) {
                 return 1;
             }
-            if (D_800ABC28.unk5 == 6) {
-                D_800ABC28.unk6 = 1;
+            if (gScreenScratch.unk5 == 6) {
+                gScreenScratch.unk6 = 1;
             } else {
-                D_800ABC28.unk6 = 0;
+                gScreenScratch.unk6 = 0;
             }
-            if (D_800ABC28.unk5 == 1) {
-                func_80003040(0xD);
+            if (gScreenScratch.unk5 == 1) {
+                Music_Play(0xD);
             }
         }
         if (D_80089A48 & 0x4000) {
-            func_80000D70(0xDD);
+            Sound_Play(0xDD);
             return 1;
         }
     } else {
-    sub = &D_8007DAC4[D_800ABC28.unk5];
+    sub = &sOptionsSubmenus[gScreenScratch.unk5];
     if (D_80089A48 & 0x400) {
-        D_800ABC28.unk6++;
+        gScreenScratch.unk6++;
     }
     if (D_80089A48 & 0x800) {
-        D_800ABC28.unk6--;
+        gScreenScratch.unk6--;
     }
     if (D_80089A48 & 0xC00) {
-        func_80000D70(0xDC);
+        Sound_Play(0xDC);
     }
-    if (D_800ABC28.unk6 < 0) {
-        D_800ABC28.unk6 = sub->unk4 - 1;
+    if (gScreenScratch.unk6 < 0) {
+        gScreenScratch.unk6 = sub->unk4 - 1;
     }
-    if (D_800ABC28.unk6 >= sub->unk4) {
-        D_800ABC28.unk6 = 0;
+    if (gScreenScratch.unk6 >= sub->unk4) {
+        gScreenScratch.unk6 = 0;
     }
-    item = &sub->unk0[D_800ABC28.unk6];
+    item = &sub->unk0[gScreenScratch.unk6];
     switch (item->unk0) {
     case 0:
         if (D_80089A48 & 0x9300) {
-            func_80000D70(0xDC);
+            Sound_Play(0xDC);
             if (D_80089A48 & 0x200) {
                 item->unk2--;
                 if (item->unk2 >= item->unk3) {
@@ -503,67 +503,67 @@ s32 func_800447D4(void) {
                     item->unk2 = 0;
                 }
             }
-            if (D_800ABC28.unk5 == 1) {
-                func_800439B0(D_800ABC28.unk6);
-                if (D_800ABC28.unk6 == 2) {
-                    func_80008054(0x58);
+            if (gScreenScratch.unk5 == 1) {
+                Options_Apply(gScreenScratch.unk6);
+                if (gScreenScratch.unk6 == 2) {
+                    Sfx_Play(0x58);
                 }
             }
         }
         break;
     case 1:
         if (D_80089A48 & 0x9000) {
-            D_800ABC28.unk6 = -1;
-            func_80000D70(0xDD);
+            gScreenScratch.unk6 = -1;
+            Sound_Play(0xDD);
         }
         break;
     case 2:
         if (D_80089A48 & 0x9000) {
-            func_80053430();
-            D_800ABC28.unk4 = 3;
+            Save_ResetProgress();
+            gScreenScratch.unk4 = 3;
         }
         break;
     }
     if (D_80089A48 & 0x4000) {
-        D_800ABC28.unk6 = -1;
-        func_80000D70(0xDD);
+        gScreenScratch.unk6 = -1;
+        Sound_Play(0xDD);
     }
-    if (D_800ABC28.unk6 == -1) {
-        func_800031FC();
+    if (gScreenScratch.unk6 == -1) {
+        Music_Stop();
     }
     }
     return 0;
 }
 
-s32 func_80044B40(void) {
-    switch (D_800ABC28.unk4) {
+s32 Options_Update(void) {
+    switch (gScreenScratch.unk4) {
     case 0:
         if (!(D_8009F670.unk184 & 0xB)) {
-            D_800ABC28.unk4++;
+            gScreenScratch.unk4++;
         }
         break;
     case 1:
-        if (func_800447D4() != 0) {
-            D_800ABC28.unk4++;
+        if (Options_HandleInput() != 0) {
+            gScreenScratch.unk4++;
             func_8001F9C0(6, 0x10, 0, 0, 0);
             func_8000E298(1);
         }
-        func_80044094();
+        Options_UpdateRollingLabel();
         break;
     case 2:
         if (!(D_8009F670.unk184 & 0xB)) {
             D_8009F670.unk184 = 0;
-            func_80044310();
-            func_80054E20();
+            Options_Free();
+            Game_ClearFrame();
             return 5;
         }
         break;
     case 3:
         if (!(D_80089A44 & 1)) {
-            D_800ABC28.unk4 = 1;
+            gScreenScratch.unk4 = 1;
         }
         break;
     }
-    func_80044350();
+    Options_Draw();
     return 10;
 }

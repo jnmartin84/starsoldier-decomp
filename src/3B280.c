@@ -95,7 +95,7 @@ struct S_D_8009F674 {
 };
 extern struct S_D_8009F674 *D_8009F674;
 void *memcpy(void *, const void *, size_t);
-s32 func_80053904(s32, s32);
+s32 File_LoadCompressed(s32, s32);
 void func_8003AB60(void);
 void func_8003AD08(void);
 void func_8003AFEC(void);
@@ -103,53 +103,53 @@ void func_8003B24C(void);
 
 struct S_D_800A0C30 D_800A0C30;
 
-void func_8003A680(u8 arg0, u8 arg1, u8 arg2) {
-    func_80022480((struct S_23060_0 *) D_800A0C30.unk88, arg0, arg1, arg2);
+void func_8003A680(u8 axis0, u8 axis1, u8 axis2) {
+    func_80022480((struct S_23060_0 *) D_800A0C30.unk88, axis0, axis1, axis2);
 }
 
-void func_8003A6BC(s32 arg0, Vec3 *arg1) {
-    struct S_3B280_3 *n;
-    struct S_3B280_4 *pt;
-    f32 t;
+void func_8003A6BC(s32 offset, Vec3 *pos) {
+    struct S_3B280_3 *node;
+    struct S_3B280_4 *point;
+    f32 total;
     Vec3 prev;
     f32 dist;
 
-    n = D_800A0C30.unk14 = (struct S_3B280_3 *) ((arg0 & 0xFFFFFF) + D_800A0C30.unk4);
+    node = D_800A0C30.unk14 = (struct S_3B280_3 *) ((offset & 0xFFFFFF) + D_800A0C30.unk4);
     D_800A0C30.unk86 = 0;
-    prev = *arg1;
+    prev = *pos;
     dist = 0.0f;
-    for (; n->unk16 != -1; n++) {
-        pt = &D_800A0C30.unk10[n->unk16];
-        t = func_80056250(func_80056260((struct S_56E60_0 *) &prev, (struct S_56E60_0 *) arg1)) + n->unkC + dist;
-        n->unk10 = t;
-        dist = t;
-        prev = *arg1;
-        n->unk0 = *arg1;
-        arg1->x += pt->unk18.x;
-        arg1->y += pt->unk18.y;
-        arg1->z += pt->unk18.z;
+    for (; node->unk16 != -1; node++) {
+        point = &D_800A0C30.unk10[node->unk16];
+        total = Math_Sqrtf(Math_Vec3DistSq((struct S_56E60_0 *) &prev, (struct S_56E60_0 *) pos)) + node->unkC + dist;
+        node->unk10 = total;
+        dist = total;
+        prev = *pos;
+        node->unk0 = *pos;
+        pos->x += point->unk18.x;
+        pos->y += point->unk18.y;
+        pos->z += point->unk18.z;
         D_800A0C30.unk86++;
     }
 }
 
 void func_8003A824(void) {
-    struct S_3B280_3 *n;
-    Vec3 *v;
+    struct S_3B280_3 *node;
+    Vec3 *step;
     s16 i;
 
     D_800A0C30.unk82 = 0;
-    for (i = 0, n = D_800A0C30.unk14; n->unk16 != -1; i++, n++) {
-        if (D_800A0C30.unk70 < n->unk10) {
+    for (i = 0, node = D_800A0C30.unk14; node->unk16 != -1; i++, node++) {
+        if (D_800A0C30.unk70 < node->unk10) {
             D_800A0C30.unk82 = i;
             break;
         }
     }
-    if (n->unk16 == -1) {
+    if (node->unk16 == -1) {
         D_800A0C30.unk82 = D_800A0C30.unk86 - 1;
-        v = &D_800A0C30.unk10[D_800A0C30.unk14[D_800A0C30.unk82].unk16].unk18;
-        D_800A0C30.unkF0.x -= v->x;
-        D_800A0C30.unkF0.y -= v->y;
-        D_800A0C30.unkF0.z += v->z;
+        step = &D_800A0C30.unk10[D_800A0C30.unk14[D_800A0C30.unk82].unk16].unk18;
+        D_800A0C30.unkF0.x -= step->x;
+        D_800A0C30.unkF0.y -= step->y;
+        D_800A0C30.unkF0.z += step->z;
         D_800A0C30.unk70 -= D_800A0C30.unk14[D_800A0C30.unk82].unk10 - D_800A0C30.unk14[D_800A0C30.unk82 - 1].unk10;
     }
     if (D_800A0C30.unk82 >= 0) {
@@ -179,124 +179,124 @@ void func_8003A990(void) {
             func_80022D40(D_800A0C30.unk70C[i].unk0);
         }
         if (D_800A0C30.unk70C[i].unk14 != 0) {
-            func_800536D8(D_800A0C30.unk70C[i].unk14);
+            File_Release(D_800A0C30.unk70C[i].unk14);
         }
         if (D_800A0C30.unk70C[i].unk18 != 0) {
-            func_800536D8(D_800A0C30.unk70C[i].unk18);
+            File_Release(D_800A0C30.unk70C[i].unk18);
         }
         if (D_800A0C30.unk70C[i].unk1C != 0) {
-            func_80053B44(D_800A0C30.unk70C[i].unk1C);
+            Mem_FreeDeferred(D_800A0C30.unk70C[i].unk1C);
         }
         if (D_800A0C30.unk70C[i].unk20 != 0) {
-            func_80053B44(D_800A0C30.unk70C[i].unk20);
+            Mem_FreeDeferred(D_800A0C30.unk70C[i].unk20);
         }
         if (D_800A0C30.unk70C[i].unk24 != 0) {
-            func_80053B44(D_800A0C30.unk70C[i].unk24);
+            Mem_FreeDeferred(D_800A0C30.unk70C[i].unk24);
         }
         D_800A0C30.unk70C[i].unkA8 = 0;
     }
 }
 
-void func_8003AA70(s8 arg0) {
-    struct S_3B280_1 *p;
+void func_8003AA70(s8 index) {
+    struct S_3B280_1 *layer;
 
-    p = &D_800A0C30.unk70C[arg0];
-    if (p->unk0 != NULL) {
-        func_80022D40(p->unk0);
+    layer = &D_800A0C30.unk70C[index];
+    if (layer->unk0 != NULL) {
+        func_80022D40(layer->unk0);
     }
-    if (p->unk14 != 0) {
-        func_800536D8(p->unk14);
+    if (layer->unk14 != 0) {
+        File_Release(layer->unk14);
     }
-    if (p->unk18 != 0) {
-        func_800536D8(p->unk18);
+    if (layer->unk18 != 0) {
+        File_Release(layer->unk18);
     }
-    if (p->unk1C != 0) {
-        func_80053B44(p->unk1C);
+    if (layer->unk1C != 0) {
+        Mem_FreeDeferred(layer->unk1C);
     }
-    if (p->unk20 != 0) {
-        func_80053B44(p->unk20);
+    if (layer->unk20 != 0) {
+        Mem_FreeDeferred(layer->unk20);
     }
-    if (p->unk24 != 0) {
-        func_80053B44(p->unk24);
+    if (layer->unk24 != 0) {
+        Mem_FreeDeferred(layer->unk24);
     }
-    p->unk0 = NULL;
-    p->unk14 = 0;
-    p->unk18 = 0;
-    p->unk1C = 0;
-    p->unk20 = 0;
-    p->unk24 = 0;
-    p->unkA8 = 0;
+    layer->unk0 = NULL;
+    layer->unk14 = 0;
+    layer->unk18 = 0;
+    layer->unk1C = 0;
+    layer->unk20 = 0;
+    layer->unk24 = 0;
+    layer->unkA8 = 0;
 }
 
 void func_8003AB60(void) {
-    struct S_3B280_1 *p;
+    struct S_3B280_1 *layer;
     s16 i;
 
-    p = D_800A0C30.unk70C;
-    for (i = 0; i < 5; i++, p++) {
-        if (i < 3 && p->unkA8 != 0) {
-            D_800766F0[i](p);
+    layer = D_800A0C30.unk70C;
+    for (i = 0; i < 5; i++, layer++) {
+        if (i < 3 && layer->unkA8 != 0) {
+            D_800766F0[i](layer);
         }
     }
 }
 
 void func_8003ABE8(void) {
-    struct S_3B280_1 *p;
+    struct S_3B280_1 *layer;
     s16 i;
 
-    p = D_800A0C30.unk70C;
-    for (i = 0; i < 5; i++, p++) {
-        if (i >= 3 && p->unkA8 != 0) {
-            D_800766F0[i](p);
+    layer = D_800A0C30.unk70C;
+    for (i = 0; i < 5; i++, layer++) {
+        if (i >= 3 && layer->unkA8 != 0) {
+            D_800766F0[i](layer);
         }
     }
 }
 
 void func_8003AC70(void) {
-    struct S_3B280_2 *p;
+    struct S_3B280_2 *slot;
     s16 i;
 
-    p = D_800A0C30.unkA68;
+    slot = D_800A0C30.unkA68;
     for (i = 0; i < 3; i++) {
-        p->unk0 = NULL;
-        p++;
+        slot->unk0 = NULL;
+        slot++;
     }
 }
 
-void func_8003ACA0(f32 arg0[4][4], struct S_23060_2 *arg1) {
-    struct S_3B280_2 *p;
+void func_8003ACA0(f32 mtx[4][4], struct S_23060_2 *model) {
+    struct S_3B280_2 *slot;
     s16 i;
 
-    p = D_800A0C30.unkA68;
-    for (i = 0; i < 3; i++, p++) {
-        if (p->unk0 == NULL) {
-            p->unk0 = arg1;
-            memcpy(p->unk4, arg0, 0x40);
+    slot = D_800A0C30.unkA68;
+    for (i = 0; i < 3; i++, slot++) {
+        if (slot->unk0 == NULL) {
+            slot->unk0 = model;
+            memcpy(slot->unk4, mtx, 0x40);
             return;
         }
     }
 }
 
 void func_8003AD08(void) {
-    struct S_3B280_2 *p;
+    struct S_3B280_2 *slot;
     s16 i;
 
-    p = &D_800A0C30.unkA68[2];
-    for (i = 3; i > 0; i--, p--) {
-        if (p->unk0 != NULL) {
-            memcpy(D_8009F868, p->unk4, 0x40);
-            func_80023598(p->unk0);
+    slot = &D_800A0C30.unkA68[2];
+    for (i = 3; i > 0; i--, slot--) {
+        if (slot->unk0 != NULL) {
+            memcpy(D_8009F868, slot->unk4, 0x40);
+            func_80023598(slot->unk0);
         }
     }
 }
 
 void func_8003AD80(void) {
     s16 i;
-    struct S_3B280_4 *pt;
+    struct S_3B280_4 *point;
 
     D_800A0C30.unkC = D_800A94D8;
-    D_800A0C30.unk0 = func_80053904(D_800A0C30.unkC->unk0, D_800A0C30.unkC->unk4);
-    D_800A0C30.unk4 = func_800535FC(D_800A0C30.unkC->unk8, D_800A0C30.unkC->unkC);
+    D_800A0C30.unk0 = File_LoadCompressed(D_800A0C30.unkC->unk0, D_800A0C30.unkC->unk4);
+    D_800A0C30.unk4 = File_Load(D_800A0C30.unkC->unk8, D_800A0C30.unkC->unkC);
     D_800A0C30.unk10 = (struct S_3B280_4 *) ((D_800A0C30.unkC->unk10 & 0xFFFFFF) + D_800A0C30.unk4);
     D_800A0C30.unk14 = NULL;
     D_800A0C30.unk8 = 0;
@@ -311,12 +311,12 @@ void func_8003AD80(void) {
         D_800A0C30.unk3DC[i].unk0 = -2.0f;
     }
     func_8003A93C();
-    pt = D_800A0C30.unk10;
-    for (i = 0; !(pt->unk24 & 0x80); i++, pt++) {
-        if (pt->unk14 != 0) {
-            pt->unk0 = func_80022CA0(pt->unk14, (void *) D_800A0C30.unkC->unk0, (void *) D_800A0C30.unkC->unk4);
+    point = D_800A0C30.unk10;
+    for (i = 0; !(point->unk24 & 0x80); i++, point++) {
+        if (point->unk14 != 0) {
+            point->unk0 = func_80022CA0(point->unk14, (void *) D_800A0C30.unkC->unk0, (void *) D_800A0C30.unkC->unk4);
         } else {
-            pt->unk0 = NULL;
+            point->unk0 = NULL;
         }
     }
     D_800A0C30.unkC->unk18 = i;
@@ -331,30 +331,30 @@ void func_8003AD80(void) {
 }
 
 void func_8003AF2C(void) {
-    struct S_3B280_4 *pt;
+    struct S_3B280_4 *point;
     s16 i;
 
-    pt = D_800A0C30.unk10;
-    for (i = 0; i < D_800A0C30.unkC->unk18; i++, pt++) {
-        if (pt->unk0 != NULL) {
-            func_80022D40(pt->unk0);
+    point = D_800A0C30.unk10;
+    for (i = 0; i < D_800A0C30.unkC->unk18; i++, point++) {
+        if (point->unk0 != NULL) {
+            func_80022D40(point->unk0);
         }
     }
-    func_800536D8(D_800A0C30.unk0);
-    func_800536D8(D_800A0C30.unk4);
+    File_Release(D_800A0C30.unk0);
+    File_Release(D_800A0C30.unk4);
     if (D_800A0C30.unk8C != 0) {
-        func_80053B44(D_800A0C30.unk8C);
+        Mem_FreeDeferred(D_800A0C30.unk8C);
     }
     if (D_800A0C30.unk8 != 0) {
-        func_800536D8(D_800A0C30.unk8);
+        File_Release(D_800A0C30.unk8);
     }
     func_8003A990();
 }
 
 void func_8003AFEC(void) {
-    struct S_3B280_3 *n;
+    struct S_3B280_3 *node;
     f32 off[3];
-    struct S_3B280_4 *pt;
+    struct S_3B280_4 *point;
     s16 i;
     s16 end;
 
@@ -362,39 +362,39 @@ void func_8003AFEC(void) {
     if (D_800A0C30.unk14 == NULL || D_800A0C30.unk82 < 0) {
         return;
     }
-    func_80055FE0(D_800A0C30.unk18);
+    Math_MtxFIdentity(D_800A0C30.unk18);
     func_8002249C(D_800A0C30.unk18, &D_800A0C30.unk108, D_800A0C30.unk88);
     func_80022560(D_800A0C30.unk18, -D_800A0C30.unkF0.x, -D_800A0C30.unkF0.y, D_800A0C30.unkF0.z);
     end = D_800A0C30.unk82 + D_800A0C30.unk84;
-    n = &D_800A0C30.unk14[D_800A0C30.unk82];
+    node = &D_800A0C30.unk14[D_800A0C30.unk82];
     off[0] = 0.0f;
     off[1] = 0.0f;
     off[2] = 0.0f;
-    for (i = D_800A0C30.unk82; i < end; i++, n++) {
-        if (n->unk16 == -1) {
-            n--;
-            pt = &D_800A0C30.unk10[n->unk16];
-            off[0] += pt->unk18.x;
-            off[1] += pt->unk18.y;
-            off[2] += pt->unk18.z;
+    for (i = D_800A0C30.unk82; i < end; i++, node++) {
+        if (node->unk16 == -1) {
+            node--;
+            point = &D_800A0C30.unk10[node->unk16];
+            off[0] += point->unk18.x;
+            off[1] += point->unk18.y;
+            off[2] += point->unk18.z;
         }
-        pt = &D_800A0C30.unk10[n->unk16];
-        if (pt->unk0 == NULL) {
+        point = &D_800A0C30.unk10[node->unk16];
+        if (point->unk0 == NULL) {
             continue;
         }
         memcpy(D_8009F868, D_800A0C30.unk18, 0x40);
-        func_80022560(D_8009F868, n->unk0.x, n->unk0.y, n->unk0.z);
+        func_80022560(D_8009F868, node->unk0.x, node->unk0.y, node->unk0.z);
         func_80022560(D_8009F868, off[0], off[1], off[2]);
-        if (pt->unk24 & 0x40) {
+        if (point->unk24 & 0x40) {
             func_8002249C(D_8009F868, &D_800A0C30.unk58, D_800A0C30.unk88);
         }
-        func_80056030(D_8009F868, D_8009F674->unkE060, D_8009F868);
-        switch (pt->unk24 & ~0xC0) {
+        Math_MtxFMul(D_8009F868, D_8009F674->unkE060, D_8009F868);
+        switch (point->unk24 & ~0xC0) {
         case 1:
-            func_8003ACA0(D_8009F868, (struct S_23060_2 *) pt);
+            func_8003ACA0(D_8009F868, (struct S_23060_2 *) point);
             break;
         case 0:
-            func_80023598((struct S_23060_2 *) pt);
+            func_80023598((struct S_23060_2 *) point);
             break;
         }
     }
@@ -409,31 +409,31 @@ void func_8003B24C(void) {
 
 void func_8003B27C(void) {
     s16 i;
-    struct S_3B280_6 *e;
-    struct S_3B280_1 *o;
-    struct S_3B280_4 *pt;
+    struct S_3B280_6 *tween;
+    struct S_3B280_1 *layer;
+    struct S_3B280_4 *point;
 
     func_80029420((struct S_29F40_0 *) &D_800A0C30.unk8C);
-    e = D_800A0C30.unk3DC;
-    for (i = 0; i < 17; i++, e++) {
-        if (e->unk0 != -2.0f) {
-            D_800765F0[i](e);
+    tween = D_800A0C30.unk3DC;
+    for (i = 0; i < 17; i++, tween++) {
+        if (tween->unk0 != -2.0f) {
+            D_800765F0[i](tween);
         }
     }
-    o = D_800A0C30.unk70C;
-    for (i = 0; i < 5; i++, o++) {
-        if (o->unkA8 != 0) {
-            D_800766DC[i](o);
+    layer = D_800A0C30.unk70C;
+    for (i = 0; i < 5; i++, layer++) {
+        if (layer->unkA8 != 0) {
+            D_800766DC[i](layer);
         }
     }
     D_800A0C30.unk82 = -1;
     D_800A0C30.unk84 = -1;
     if (D_800A0C30.unk14 != NULL) {
         func_8003A824();
-        pt = D_800A0C30.unk10;
-        for (i = 0; i < D_800A0C30.unkC->unk18; i++, pt++) {
-            if (pt->unk0 != NULL) {
-                func_800240B0(pt);
+        point = D_800A0C30.unk10;
+        for (i = 0; i < D_800A0C30.unkC->unk18; i++, point++) {
+            if (point->unk0 != NULL) {
+                func_800240B0(point);
             }
         }
     }

@@ -28,7 +28,7 @@ struct S_D_800A94B0 {
     /* 0x4C */ u16 unk4C;
     /* 0x4E */ u16 unk4E;
 };
-extern struct S_D_800A94B0 D_800A94B0;
+extern struct S_D_800A94B0 gStage;
 extern Vec3 D_8009F6A0;
 extern Vec3 D_8009F6AC;
 extern Vec3 D_800A35C4;
@@ -138,68 +138,68 @@ struct S_1CB70_2 D_80074CB0[39] = {
 };
 struct S_1CB70_1 D_8009E410[4];
 
-void func_8001BF70(s16 arg0) {
-    struct S_1CB70_2 *d;
-    struct S_1CB70_1 *p;
+void func_8001BF70(s16 scene) {
+    struct S_1CB70_2 *desc;
+    struct S_1CB70_1 *chan;
     s16 i;
 
-    d = &D_80074CB0[arg0];
-    p = D_8009E410;
-    for (i = 0; i < 4; i++, p++) {
+    desc = &D_80074CB0[scene];
+    chan = D_8009E410;
+    for (i = 0; i < 4; i++, chan++) {
         switch (i) {
         case 0:
-            if ((p->unk0 = d->unk0) != 0) {
-                D_800A94B0.unk4C |= 2;
-                p->unk4 = 0.0f;
-                if (d->unkE & 1) {
-                    ((struct S_1CB70_3 *) p->unk0)->unk0 = D_8009F6A0;
-                    ((struct S_1CB70_3 *) p->unk0)->unk10 = D_8009F6A0;
+            if ((chan->unk0 = desc->unk0) != 0) {
+                gStage.unk4C |= 2;
+                chan->unk4 = 0.0f;
+                if (desc->unkE & 1) {
+                    ((struct S_1CB70_3 *) chan->unk0)->unk0 = D_8009F6A0;
+                    ((struct S_1CB70_3 *) chan->unk0)->unk10 = D_8009F6A0;
                 }
             }
             break;
         case 1:
-            if ((p->unk0 = d->unk4) != 0) {
-                D_800A94B0.unk4C |= 4;
-                p->unk4 = 0.0f;
-                if (d->unkE & 2) {
-                    ((struct S_1CB70_3 *) p->unk0)->unk0 = D_8009F6AC;
-                    ((struct S_1CB70_3 *) p->unk0)->unk10 = D_8009F6AC;
+            if ((chan->unk0 = desc->unk4) != 0) {
+                gStage.unk4C |= 4;
+                chan->unk4 = 0.0f;
+                if (desc->unkE & 2) {
+                    ((struct S_1CB70_3 *) chan->unk0)->unk0 = D_8009F6AC;
+                    ((struct S_1CB70_3 *) chan->unk0)->unk10 = D_8009F6AC;
                 }
             }
             break;
         case 2:
-            if ((p->unk0 = d->unk8) != 0) {
-                D_800A94B0.unk4C |= 0x10;
-                p->unk4 = 0.0f;
-                if (d->unkE & 4) {
-                    ((struct S_1CB70_3 *) p->unk0)->unk0 = D_800A35C4;
-                    ((struct S_1CB70_3 *) p->unk0)->unk10 = D_800A35C4;
+            if ((chan->unk0 = desc->unk8) != 0) {
+                gStage.unk4C |= 0x10;
+                chan->unk4 = 0.0f;
+                if (desc->unkE & 4) {
+                    ((struct S_1CB70_3 *) chan->unk0)->unk0 = D_800A35C4;
+                    ((struct S_1CB70_3 *) chan->unk0)->unk10 = D_800A35C4;
                 }
             }
             break;
         case 3:
-            if (d->unkC != -1) {
-                D_800A94B0.unk4C |= 8;
-                p->unk0 = d->unkC;
-                p->unk4 = 0.0f;
-                func_800004EC(d->unkC);
+            if (desc->unkC != -1) {
+                gStage.unk4C |= 8;
+                chan->unk0 = desc->unkC;
+                chan->unk4 = 0.0f;
+                func_800004EC(desc->unkC);
             }
             break;
         }
     }
-    func_80021888(d->unk10, d->unk11, d->unk12);
+    func_80021888(desc->unk10, desc->unk11, desc->unk12);
 }
 
 void func_8001C1E8(void) {
-    struct S_1CB70_1 *p;
+    struct S_1CB70_1 *chan;
     s16 i;
 
-    p = D_8009E410;
-    for (i = 0; i < 4; i++, p++) {
+    chan = D_8009E410;
+    for (i = 0; i < 4; i++, chan++) {
         if (i == 3) {
-            p->unk0 = -1;
+            chan->unk0 = -1;
         } else {
-            p->unk0 = 0;
+            chan->unk0 = 0;
         }
     }
     func_80000680();
@@ -211,41 +211,41 @@ void func_8001C248(void) {
 }
 
 void func_8001C268(void) {
-    struct S_1CB70_1 *p;
+    struct S_1CB70_1 *chan;
     s16 i;
 
-    p = D_8009E410;
-    for (i = 0; i < 4; i++, p++) {
-        if ((D_800A94B0.unk4E & 0x200) && (D_800A94B0.unk4E & 0x10)) {
-            p->unk4 = 10000.0f;
+    chan = D_8009E410;
+    for (i = 0; i < 4; i++, chan++) {
+        if ((gStage.unk4E & 0x200) && (gStage.unk4E & 0x10)) {
+            chan->unk4 = 10000.0f;
         }
         switch (i) {
         case 0:
-            if ((struct S_D750_1 *) p->unk0 != NULL && 1 == func_8000CE14((struct S_D750_1 *) p->unk0, &D_8009F6A0, p->unk4)) {
-                p->unk0 = 0;
-                D_800A94B0.unk4C &= ~2;
+            if ((struct S_D750_1 *) chan->unk0 != NULL && 1 == func_8000CE14((struct S_D750_1 *) chan->unk0, &D_8009F6A0, chan->unk4)) {
+                chan->unk0 = 0;
+                gStage.unk4C &= ~2;
             }
             break;
         case 1:
-            if ((struct S_D750_1 *) p->unk0 != NULL && 1 == func_8000CE14((struct S_D750_1 *) p->unk0, &D_8009F6AC, p->unk4)) {
-                p->unk0 = 0;
-                D_800A94B0.unk4C &= ~4;
+            if ((struct S_D750_1 *) chan->unk0 != NULL && 1 == func_8000CE14((struct S_D750_1 *) chan->unk0, &D_8009F6AC, chan->unk4)) {
+                chan->unk0 = 0;
+                gStage.unk4C &= ~4;
             }
             break;
         case 2:
-            if ((struct S_D750_1 *) p->unk0 != NULL && 1 == func_8000CE14((struct S_D750_1 *) p->unk0, &D_800A35C4, p->unk4)) {
-                p->unk0 = 0;
-                D_800A94B0.unk4C &= ~0x10;
+            if ((struct S_D750_1 *) chan->unk0 != NULL && 1 == func_8000CE14((struct S_D750_1 *) chan->unk0, &D_800A35C4, chan->unk4)) {
+                chan->unk0 = 0;
+                gStage.unk4C &= ~0x10;
             }
             break;
         case 3:
-            if (p->unk0 >= 0 && func_80000858() == 0) {
-                p->unk0 = -1;
-                D_800A94B0.unk4C &= ~8;
+            if (chan->unk0 >= 0 && func_80000858() == 0) {
+                chan->unk0 = -1;
+                gStage.unk4C &= ~8;
             }
             break;
         }
-        p->unk4 += 2.0f;
+        chan->unk4 += 2.0f;
     }
     func_80021740();
 }

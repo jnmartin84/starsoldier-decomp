@@ -72,7 +72,7 @@ struct S_D_800A3580 {
     /* 0xAC */ s32 unkAC;
 };
 extern struct S_D_8009F670 D_8009F670;
-extern struct S_D_800A94B0 D_800A94B0;
+extern struct S_D_800A94B0 gStage;
 extern struct S_D_800A3580 D_800A3580;
 extern u16 D_800A94FC;
 extern f32 D_8009F868[4][4];
@@ -125,34 +125,34 @@ void func_80000450(void) {
 
     for (i = 0; i < 2; i++) {
         if (D_80087FD8.unk48[i].unk18 != NULL) {
-            func_80053B44(D_80087FD8.unk48[i].unk18);
+            Mem_FreeDeferred(D_80087FD8.unk48[i].unk18);
         }
         D_80087FD8.unk48[i].unk18 = NULL;
     }
     if (D_80087FD8.unk0 != NULL) {
-        func_800536D8(D_80087FD8.unk0);
+        File_Release(D_80087FD8.unk0);
     }
     D_80087FD8.unk0 = NULL;
     D_80087FD8.unk44 = -1;
 }
 
-void func_800004EC(s16 arg0) {
-    struct S_1050_2 *d;
+void func_800004EC(s16 index) {
+    struct S_1050_2 *desc;
     s16 i;
 
-    D_800A94B0.unk4C |= 0x8000;
-    if (arg0 < 0) {
+    gStage.unk4C |= 0x8000;
+    if (index < 0) {
         func_80000450();
         return;
     }
-    d = &D_8006F210[arg0];
-    D_80087FD8.unk44 = arg0;
-    D_80087FD8.unk0 = func_800535FC(d->unk0, d->unk4);
+    desc = &D_8006F210[index];
+    D_80087FD8.unk44 = index;
+    D_80087FD8.unk0 = File_Load(desc->unk0, desc->unk4);
     for (i = 0; i < 2; i++) {
         func_8001867C((struct S_18EC0_0 *) &D_80087FD8.unk48[i]);
         D_80087FD8.unk48[i].unk4 = D_80087FD8.unk0;
         D_80087FD8.unk48[i].unk158 |= 0x80000000;
-        func_80029370((struct S_D_800A0C20 *) D_80087FD8.unk48[i].unk310, d->unk8[i], (s32) D_80087FD8.unk0);
+        func_80029370((struct S_D_800A0C20 *) D_80087FD8.unk48[i].unk310, desc->unk8[i], (s32) D_80087FD8.unk0);
     }
 }
 
@@ -161,7 +161,7 @@ void func_800005F8(void) {
 
     pos = D_80087FD8.unk48[0].unk64;
     func_80018C94(&pos, (struct S_18EC0_0 *) &D_80087FD8.unk48[0]);
-    func_80055FE0(D_80087FD8.unk4);
+    Math_MtxFIdentity(D_80087FD8.unk4);
     func_80022560(D_80087FD8.unk4, pos.x, pos.y, pos.z);
     func_8002249C(D_80087FD8.unk4, &D_80087FD8.unk48[0].unk7C, D_80087FD8.unk48[0].unk344);
 }
@@ -200,7 +200,7 @@ void func_8000076C(void) {
     if (D_800A94FC & 0x8000) {
         return;
     }
-    func_80056030(D_80087FD8.unk4, D_8009F670.unk4->unkE060, D_8009F868);
+    Math_MtxFMul(D_80087FD8.unk4, D_8009F670.unk4->unkE060, D_8009F868);
     gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
     if (D_800A3580.unkAC & 0x200) {
         func_80023598(&D_80087FD8.unk6E8[1]);
@@ -211,57 +211,57 @@ void func_8000076C(void) {
 
 s32 func_80000858(void) {
     s16 i;
-    u8 n;
-    Vec3 tgt;
-    Vec3 d;
-    struct S_1050_1 *o;
+    u8 done;
+    Vec3 target;
+    Vec3 delta;
+    struct S_1050_1 *obj;
 
     if (D_80087FD8.unk44 == -1) {
         return 0;
     }
-    n = 0;
+    done = 0;
     for (i = 0; i < 2; i++) {
-        o = &D_80087FD8.unk48[i];
-        func_80029420((struct S_29F40_0 *) o);
-        func_800194F8((struct S_18EC0_0 *) o);
+        obj = &D_80087FD8.unk48[i];
+        func_80029420((struct S_29F40_0 *) obj);
+        func_800194F8((struct S_18EC0_0 *) obj);
         if (D_80087FD8.unk48[i].unk33C == 0) {
-            n++;
-        } else if ((D_800A94B0.unk4E & 0x200) && (D_800A94B0.unk4E & 0x10)) {
-            func_80046660((struct S_18EC0_0 *) o, -1);
-            n++;
+            done++;
+        } else if ((gStage.unk4E & 0x200) && (gStage.unk4E & 0x10)) {
+            Entity_FadeOwned((struct S_18EC0_0 *) obj, -1);
+            done++;
         }
         D_80087FD8.unk48[i].unk70 = D_80087FD8.unk48[i].unk64;
         if (i == 1) {
-            if (D_800A94B0.unk4C & 0x20) {
-                tgt = D_80087FD8.unk48[0].unk64;
-                d.x = tgt.x - o->unk64.x;
-                d.y = tgt.y - o->unk64.y;
-                d.z = tgt.z - o->unk64.z;
+            if (gStage.unk4C & 0x20) {
+                target = D_80087FD8.unk48[0].unk64;
+                delta.x = target.x - obj->unk64.x;
+                delta.y = target.y - obj->unk64.y;
+                delta.z = target.z - obj->unk64.z;
                 if (-1.0f != D_800A3580.unk94) {
-                    if (D_800A3580.unk94 < func_800561A0(&d)) {
-                        func_800561D0(&d);
-                        d.x = D_800A3580.unk94 * d.x;
-                        d.y = D_800A3580.unk94 * d.y;
-                        d.z = D_800A3580.unk94 * d.z;
+                    if (D_800A3580.unk94 < Math_Vec3Length(&delta)) {
+                        Math_Vec3Normalize(&delta);
+                        delta.x = D_800A3580.unk94 * delta.x;
+                        delta.y = D_800A3580.unk94 * delta.y;
+                        delta.z = D_800A3580.unk94 * delta.z;
                     } else {
                         D_800A3580.unk94 = -1.0f;
                     }
                 }
-                o->unk64.x += d.x;
-                o->unk64.y += d.y;
-                o->unk64.z += d.z;
+                obj->unk64.x += delta.x;
+                obj->unk64.y += delta.y;
+                obj->unk64.z += delta.z;
                 D_800A3580.unk5C = D_80087FD8.unk48[0].unk7C;
             } else {
-                D_800A3580.unk5C = o->unk7C;
+                D_800A3580.unk5C = obj->unk7C;
             }
-            D_800A3580.unk44 = o->unk64;
+            D_800A3580.unk44 = obj->unk64;
         }
     }
     if (D_800A3580.unkAC & 0x400) {
         D_80087FD8.unk48[0].unk64 = D_80087FD8.unk48[1].unk64;
         D_80087FD8.unk48[0].unk7C = D_80087FD8.unk48[1].unk7C;
     }
-    if (n == 2) {
+    if (done == 2) {
         func_80000450();
         return 0;
     }
@@ -272,10 +272,10 @@ s32 func_80000858(void) {
         } else {
             func_800240B0(&D_80087FD8.unk6E8[0]);
         }
-        o = &D_80087FD8.unk48[0];
+        obj = &D_80087FD8.unk48[0];
         if (D_80087FD8.unk48[0].unk158 & 0x100) {
-            for (i = 0; i < o->unk34D; i++) {
-                func_80011970((struct S_10B20_7 *) ((u8 *) o->unk18 + i * 0x1C), D_80087FD8.unk4);
+            for (i = 0; i < obj->unk34D; i++) {
+                func_80011970((struct S_10B20_7 *) ((u8 *) obj->unk18 + i * 0x1C), D_80087FD8.unk4);
             }
         }
     }

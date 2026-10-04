@@ -2,6 +2,6 @@
 
 #pragma intrinsic(sqrtf)
 
-f32 func_80056250(f32 x) {
+f32 Math_Sqrtf(f32 x) {
     return sqrtf(x);
 }

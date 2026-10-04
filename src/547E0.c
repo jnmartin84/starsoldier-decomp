@@ -32,7 +32,7 @@ struct S_D_800ABC00 {
     /* 0x004 */ s32 unk4;
     /* 0x008 */ s32 unk8;                           /* inferred */
     /* 0x00C */ s32 unkC;                           /* inferred */
-    /* 0x010 */ u16 unk10;                          /* the game state (func_80054E5C) */
+    /* 0x010 */ u16 unk10;                          /* the game state (Game_UpdateMode) */
     /* 0x012 */ u16 unk12;                          /* the state at the start of the frame */
     /* 0x014 */ u16 unk14;                          /* the state to enter after the fade */
     /* 0x016 */ s8 unk16;                           /* the fade countdown */
@@ -67,8 +67,8 @@ struct S_D_8009F670 {
     /* 0x1C0 */ uObjTxtr unk1C0;
 };
 extern struct S_D_8009F670 D_8009F670;
-void *func_80053904(void *, void *);
-extern struct S_530E0_0 D_800ABAE0;
+void *File_LoadCompressed(void *, void *);
+extern struct S_530E0_0 gGameSchedClient;
 extern u8 D_7888B0[];
 extern u8 D_78DD70[];
 extern u8 D_71A790[];
@@ -76,21 +76,21 @@ extern u8 D_722FF0[];
 extern char D_8009E430[];
 extern u16 D_80089A48;
 int sprintf(char *, const char *, ...);
-void func_800548C0(void);
-/* A background entry (D_80080230, 16 bytes): the ROM range of its data, its image and palette. */
+void MissionSelect_Draw(void);
+/* A background entry (sTitleBackgrounds, 16 bytes): the ROM range of its data, its image and palette. */
 struct S_547E0_0230 {
     /* 0x0 */ void *unk0;
     /* 0x4 */ void *unk4;
     /* 0x8 */ u64 *unk8;
     /* 0xC */ u64 *unkC;
 };                                                  /* size = 0x10 */
-/* A menu line (D_800801F0, 8 bytes): its text first. */
+/* A menu line (sTitleMenuItems, 8 bytes): its text first. */
 struct S_547E0_01F0 {
     /* 0x0 */ char *unk0;
     /* 0x4 */ u16 unk4;
     /* 0x6 */ s16 unk6;
 };                                                  /* size = 0x8 */
-struct S_547E0_01F0 D_800801F0[8] = {
+struct S_547E0_01F0 sTitleMenuItems[8] = {
     { "ENEMY SELECT", 0x23, -1 },
     { "STAGE SELECT", 0x21, -1 },
     { "NORMAL MODE", 0x19, 3 },
@@ -100,7 +100,7 @@ struct S_547E0_01F0 D_800801F0[8] = {
     { "ENEMY LIST", 0x17, -1 },
     { "MISSION SELECT", 0x15, -1 },
 };
-struct S_547E0_0230 D_80080230[2] = {
+struct S_547E0_0230 sTitleBackgrounds[2] = {
     { (void *)0x722FF0, (void *)0x750210, (u64 *)0x01000008, (u64 *)0x0104B010 },
     { (void *)0x750210, (void *)0x7736D0, (u64 *)0x01000008, (u64 *)0x0104B010 },
 };
@@ -123,41 +123,41 @@ struct S_D_800899D0 {
 extern struct S_D_800899D0 D_800899D0;
 extern u8 D_800A364C;
 extern void *D_8009F800;
-extern struct S_D_800A94B0 D_800A94B0;
-extern struct S_D_800ABC00 D_800ABC00;
-void func_80053D94(void);
-void func_80054094(void);
-void func_800544A8(void);
-void func_8005489C(void);
+extern struct S_D_800A94B0 gStage;
+extern struct S_D_800ABC00 gGame;
+void Title_Free(void);
+void Title_Exit(void);
+void NoController_Free(void);
+void MissionSelect_Free(void);
 
-struct S_D_800AB920 D_800AB920;
+struct S_D_800AB920 gMenuState;
 
-void func_80053BE0(void) {
-    struct S_547E0_0230 *e;
-    u8 n;
+void Title_Init(void) {
+    struct S_547E0_0230 *bg;
+    u8 bgIndex;
 
-    func_800532B0(&D_800ABAE0, 0);
-    func_80054E20();
-    func_800532C4(0);
+    Sched_SetClientEnabled(&gGameSchedClient, 0);
+    Game_ClearFrame();
+    Sched_EnterHiRes(0);
     func_8001FFBC(0, 0, 0, 0);
     func_8002053C(0);
-    D_800AB920.unk0 = 5;
-    D_800AB920.unk6 = 0xFF;
-    D_800AB920.unk8 = 0;
-    D_800AB920.unk2 = 900;
-    if (D_800ABC00.unk18 > 0) {
-        D_800AB920.unkC = 8;
+    gMenuState.unk0 = 5;
+    gMenuState.unk6 = 0xFF;
+    gMenuState.unk8 = 0;
+    gMenuState.unk2 = 900;
+    if (gGame.unk18 > 0) {
+        gMenuState.unkC = 8;
     } else {
-        D_800AB920.unkC = 6;
+        gMenuState.unkC = 6;
     }
-    D_800AB920.unkD = 2;
-    D_800AB920.unkE = 15;
-    n = D_800ABC00.unk18;
-    if (n > 0) {
-        n = 1;
+    gMenuState.unkD = 2;
+    gMenuState.unkE = 15;
+    bgIndex = gGame.unk18;
+    if (bgIndex > 0) {
+        bgIndex = 1;
     }
-    e = &D_80080230[n];
-    D_8009F670.unk190 = func_80053904(e->unk0, e->unk4);
+    bg = &sTitleBackgrounds[bgIndex];
+    D_8009F670.unk190 = File_LoadCompressed(bg->unk0, bg->unk4);
     D_8009F670.unk198.b.imageW = 640 << 2;
     D_8009F670.unk198.b.imageH = 480 << 2;
     D_8009F670.unk198.b.frameW = D_8009F670.unk178 << 2;
@@ -166,7 +166,7 @@ void func_80053BE0(void) {
     D_8009F670.unk198.b.imageY = 0;
     D_8009F670.unk198.b.frameX = 0;
     D_8009F670.unk198.b.frameY = 0;
-    D_8009F670.unk198.b.imagePtr = e->unk8;
+    D_8009F670.unk198.b.imagePtr = bg->unk8;
     D_8009F670.unk198.b.imageLoad = G_BGLT_LOADTILE;
     D_8009F670.unk198.b.imageFmt = G_IM_FMT_CI;
     D_8009F670.unk198.b.imageSiz = G_IM_SIZ_8b;
@@ -174,27 +174,27 @@ void func_80053BE0(void) {
     D_8009F670.unk198.b.imageFlip = 0;
     guS2DInitBg(&D_8009F670.unk198);
     D_8009F670.unk1C0.tlut.type = G_OBJLT_TLUT;
-    D_8009F670.unk1C0.tlut.image = e->unkC;
+    D_8009F670.unk1C0.tlut.image = bg->unkC;
     D_8009F670.unk1C0.tlut.phead = 256;
     D_8009F670.unk1C0.tlut.pnum = 255;
     D_8009F670.unk1C0.tlut.zero = 0;
     D_8009F670.unk1C0.tlut.sid = 0;
-    D_8009F670.unk1C0.tlut.flag = (u32)e->unkC;
+    D_8009F670.unk1C0.tlut.flag = (u32)bg->unkC;
     D_8009F670.unk1C0.tlut.mask = -1;
     func_8001DE2C();
-    func_800532B0(&D_800ABAE0, 1);
+    Sched_SetClientEnabled(&gGameSchedClient, 1);
 }
 
 
-void func_80053D94(void) {
+void Title_Free(void) {
     func_8001DE5C();
-    func_800536D8(D_8009F800);
+    File_Release(D_8009F800);
 }
 
-void func_80053DC0(void) {
+void Title_Draw(void) {
     s16 i;
     s16 y;
-    struct S_547E0_01F0 *e;
+    struct S_547E0_01F0 *item;
 
     func_80021D04(1);
     func_800211BC();
@@ -212,86 +212,86 @@ void func_80053DC0(void) {
     gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
     gDPPipeSync(D_8009F670.unk4->unk8++);
     func_8001DE80();
-    func_800207A8(0xFF, 0xFF, 0xFF, D_800AB920.unk6);
+    func_800207A8(0xFF, 0xFF, 0xFF, gMenuState.unk6);
     func_8001CA24();
     func_8001C4C4(1.3f);
-    y = D_800AB920.unkE;
-    for (i = D_800AB920.unkD; i < D_800AB920.unkC; i++) {
-        if (i == D_800AB920.unk9) {
-            func_800207A8(0, 0xFF, 0, D_800AB920.unk6);
+    y = gMenuState.unkE;
+    for (i = gMenuState.unkD; i < gMenuState.unkC; i++) {
+        if (i == gMenuState.unk9) {
+            func_800207A8(0, 0xFF, 0, gMenuState.unk6);
         } else {
-            func_800207A8(0xFF, 0xFF, 0xFF, D_800AB920.unk6);
+            func_800207A8(0xFF, 0xFF, 0xFF, gMenuState.unk6);
         }
-        e = &D_800801F0[i];
-        func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(e->unk0) * D_8009E4B0.unk8) >> 1), y++ * D_8009E4B0.unkA, e->unk0, 0);
+        item = &sTitleMenuItems[i];
+        func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(item->unk0) * D_8009E4B0.unk8) >> 1), y++ * D_8009E4B0.unkA, item->unk0, 0);
     }
 }
 
 
-void func_80054094(void) {
-    func_80053D94();
-    func_80054E20();
-    func_80053358();
+void Title_Exit(void) {
+    Title_Free();
+    Game_ClearFrame();
+    Sched_ExitHiRes();
 }
 
-s32 func_800540C4(void) {
+s32 Title_Update(void) {
     s16 i;
 
-    if (D_800899D0.unk7A && D_800AB920.unk8 == 0 && !(D_800899D0.unk78 & 0x9C00)) {
-        D_800AB920.unk2 -= 2;
-        if (D_800AB920.unk2 < 0) {
-            D_800AB920.unk8 = 2;
+    if (D_800899D0.unk7A && gMenuState.unk8 == 0 && !(D_800899D0.unk78 & 0x9C00)) {
+        gMenuState.unk2 -= 2;
+        if (gMenuState.unk2 < 0) {
+            gMenuState.unk8 = 2;
         }
     }
-    if (D_800AB920.unk8 == 0) {
+    if (gMenuState.unk8 == 0) {
         if (D_800899D0.unk78 & 0x800) {
-            D_800AB920.unk9--;
+            gMenuState.unk9--;
         }
         if (D_800899D0.unk78 & 0x400) {
-            D_800AB920.unk9++;
+            gMenuState.unk9++;
         }
         if (D_800899D0.unk78 & 0xC00) {
-            func_80000D70(0xD4);
+            Sound_Play(0xD4);
         }
-        if (D_800AB920.unk9 < D_800AB920.unkD) {
-            D_800AB920.unk9 = D_800AB920.unkC - 1;
+        if (gMenuState.unk9 < gMenuState.unkD) {
+            gMenuState.unk9 = gMenuState.unkC - 1;
         }
-        if (D_800AB920.unk9 >= D_800AB920.unkC) {
-            D_800AB920.unk9 = D_800AB920.unkD;
+        if (gMenuState.unk9 >= gMenuState.unkC) {
+            gMenuState.unk9 = gMenuState.unkD;
         }
     }
-    switch (D_800AB920.unk8) {
+    switch (gMenuState.unk8) {
         case 0:
             if (D_800899D0.unk7A && (D_800899D0.unk78 & 0x9000)) {
-                D_800AB920.unk8++;
-                func_80000D70(0xD5);
+                gMenuState.unk8++;
+                Sound_Play(0xD5);
             }
             break;
         case 1:
-            D_800AB920.unk6 -= 6;
-            if (D_800AB920.unk6 < 0) {
-                D_800AB920.unk6 = 0;
-                func_80054094();
-                D_800A94B0.unk50 = D_800801F0[D_800AB920.unk9].unk6;
-                return D_800801F0[D_800AB920.unk9].unk4;
+            gMenuState.unk6 -= 6;
+            if (gMenuState.unk6 < 0) {
+                gMenuState.unk6 = 0;
+                Title_Exit();
+                gStage.unk50 = sTitleMenuItems[gMenuState.unk9].unk6;
+                return sTitleMenuItems[gMenuState.unk9].unk4;
             }
             break;
         case 2:
-            D_800AB920.unk6 -= 8;
-            if (D_800AB920.unk6 < 0) {
-                D_800AB920.unk6 = 0;
-                func_80054094();
-                if (D_800AB920.unkB ^= 1) {
+            gMenuState.unk6 -= 8;
+            if (gMenuState.unk6 < 0) {
+                gMenuState.unk6 = 0;
+                Title_Exit();
+                if (gMenuState.unkB ^= 1) {
                     return 1;
                 }
-                func_8004F3E0();
-                D_800A364C = D_800A94B0.unk6A;
-                D_800A94B0.unk6A = (D_800A94B0.unk6A + 1) % 3;
-                D_800A94B0.unk6B = 1;
+                Stage_ResetRun();
+                D_800A364C = gStage.unk6A;
+                gStage.unk6A = (gStage.unk6A + 1) % 3;
+                gStage.unk6B = 1;
                 for (i = 0; i < 27; i++) {
-                    D_800A94B0.unk50 = func_800406E8(0, 6) + 3;
-                    if (i != 0 && D_800AB920.unk4 != D_800A94B0.unk50) {
-                        D_800AB920.unk4 = D_800A94B0.unk50;
+                    gStage.unk50 = func_800406E8(0, 6) + 3;
+                    if (i != 0 && gMenuState.unk4 != gStage.unk50) {
+                        gMenuState.unk4 = gStage.unk50;
                         break;
                     }
                 }
@@ -300,16 +300,16 @@ s32 func_800540C4(void) {
             }
             break;
     }
-    func_80053DC0();
+    Title_Draw();
     return 6;
 }
 
-void func_80054360(void) {
-    func_800532B0(&D_800ABAE0, 0);
+void NoController_Init(void) {
+    Sched_SetClientEnabled(&gGameSchedClient, 0);
     func_8001FFBC(0, 0, 0, 0);
     func_8002053C(0);
     func_8001F9C0(1, 0x10, 0, 0, 0);
-    D_8009F670.unk190 = func_80053904(D_71A790, D_722FF0);
+    D_8009F670.unk190 = File_LoadCompressed(D_71A790, D_722FF0);
     D_8009F670.unk198.b.imageW = 320 << 2;
     D_8009F670.unk198.b.imageH = 240 << 2;
     D_8009F670.unk198.b.frameW = D_8009F670.unk178 << 2;
@@ -334,18 +334,18 @@ void func_80054360(void) {
     D_8009F670.unk1C0.tlut.flag = 0x01012C10;
     D_8009F670.unk1C0.tlut.mask = -1;
     func_8001DE2C();
-    func_80000D70(3);
-    func_800532B0(&D_800ABAE0, 1);
+    Sound_Play(3);
+    Sched_SetClientEnabled(&gGameSchedClient, 1);
 }
 
 
-void func_800544A8(void) {
+void NoController_Free(void) {
     func_8001DE5C();
-    func_800536D8(D_8009F800);
+    File_Release(D_8009F800);
 }
 
-s32 func_800544D4(void) {
-    s16 c;
+s32 NoController_Update(void) {
+    s16 red;
 
     func_80021D04(1);
     func_800211BC();
@@ -362,12 +362,12 @@ s32 func_800544D4(void) {
     gDPPipeSync(D_8009F670.unk4->unk8++);
     gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
     gDPPipeSync(D_8009F670.unk4->unk8++);
-    c = (D_8009F670.unk4->unkE358 & 0x1F) << 3;
-    if (c >= 0x80) {
-        c = 0xFF - c;
+    red = (D_8009F670.unk4->unkE358 & 0x1F) << 3;
+    if (red >= 0x80) {
+        red = 0xFF - red;
     }
-    c += 0x7F;
-    func_800207A8(c, 0, 0, 0x80);
+    red += 0x7F;
+    func_800207A8(red, 0, 0, 0x80);
     gDPPipeSync(D_8009F670.unk4->unk8++);
     func_80020808(3, 2);
     gDPFillRectangle(D_8009F670.unk4->unk8++, 56, 180, 264, 204);
@@ -378,11 +378,11 @@ s32 func_800544D4(void) {
     return 8;
 }
 
-void func_80054790(void) {
-    func_8004F3E0();
-    D_800AB920.unk8 = 0;
+void MissionSelect_Init(void) {
+    Stage_ResetRun();
+    gMenuState.unk8 = 0;
     func_8001F9C0(1, 0x10, 0, 0, 0);
-    D_8009F670.unk190 = func_80053904(D_7888B0, D_78DD70);
+    D_8009F670.unk190 = File_LoadCompressed(D_7888B0, D_78DD70);
     D_8009F670.unk198.b.imageW = 320 << 2;
     D_8009F670.unk198.b.imageH = 240 << 2;
     D_8009F670.unk198.b.frameW = D_8009F670.unk178 << 2;
@@ -409,11 +409,11 @@ void func_80054790(void) {
 }
 
 
-void func_8005489C(void) {
-    func_800536D8(D_8009F800);
+void MissionSelect_Free(void) {
+    File_Release(D_8009F800);
 }
 
-void func_800548C0(void) {
+void MissionSelect_Draw(void) {
     s16 i;
 
     func_80021D04(1);
@@ -434,7 +434,7 @@ void func_800548C0(void) {
     sprintf(D_8009E430, "MISSION SELECT");
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), 0x14, D_8009E430, 0);
     for (i = 0; i < 6; i++) {
-        if (i == D_800AB920.unkA) {
+        if (i == gMenuState.unkA) {
             func_800207A8(0, 0xFF, 0xFF, 0xFF);
         } else {
             func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
@@ -444,45 +444,45 @@ void func_800548C0(void) {
     }
 }
 
-s32 func_80054BA8(void) {
-    switch (D_800AB920.unk8) {
+s32 MissionSelect_Update(void) {
+    switch (gMenuState.unk8) {
         case 0:
             if (!(D_8009F670.unk184 & 0xB)) {
-                D_800AB920.unk8++;
+                gMenuState.unk8++;
             }
             break;
         case 1:
             if (D_80089A48 & 0x800) {
-                D_800AB920.unkA--;
+                gMenuState.unkA--;
             }
             if (D_80089A48 & 0x400) {
-                D_800AB920.unkA++;
+                gMenuState.unkA++;
             }
             if (D_80089A48 & 0xC00) {
-                func_80000D70(0xDC);
+                Sound_Play(0xDC);
             }
-            if (D_800AB920.unkA < 0) {
-                D_800AB920.unkA = 5;
+            if (gMenuState.unkA < 0) {
+                gMenuState.unkA = 5;
             }
-            if (D_800AB920.unkA >= 6) {
-                D_800AB920.unkA = 0;
+            if (gMenuState.unkA >= 6) {
+                gMenuState.unkA = 0;
             }
             if (D_80089A48 & 0x9000) {
-                D_800AB920.unk8++;
-                func_80000D70(0xD9);
+                gMenuState.unk8++;
+                Sound_Play(0xD9);
                 func_8001F9C0(2, 8, 0, 0, 0);
-                D_800A94B0.unk50 = D_800AB920.unkA + 3;
-                D_800A94B0.unk6D = 2;
+                gStage.unk50 = gMenuState.unkA + 3;
+                gStage.unk6D = 2;
             }
             break;
         case 2:
             if (!(D_8009F670.unk184 & 0xB)) {
-                func_8005489C();
-                func_80054E20();
+                MissionSelect_Free();
+                Game_ClearFrame();
                 return 0x19;
             }
             break;
     }
-    func_800548C0();
+    MissionSelect_Draw();
     return 0x16;
 }

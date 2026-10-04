@@ -104,8 +104,8 @@ struct S_29030_1 D_800757C0[35] = {
 struct S_D_800A0BD0 D_800A0BD0;
 
 void func_80028430(void) {
-    struct S_29030_1 *v;
-    struct S_29030_2 *m;
+    struct S_29030_1 *entry;
+    struct S_29030_2 *kind;
 
     if (D_800A0BD0.unk2A < 0) {
         D_800A0BD0.unk2A = 34;
@@ -113,37 +113,37 @@ void func_80028430(void) {
     if (D_800A0BD0.unk2A >= 35) {
         D_800A0BD0.unk2A = 0;
     }
-    v = &D_800757C0[D_800A0BD0.unk2A];
-    m = &D_80070380[v->unkC];
-    if (m->unk24 != 0) {
-        D_800A0BD0.unk30.unk0 = func_80022CF0(m->unk0, m->unk4, m->unk8);
+    entry = &D_800757C0[D_800A0BD0.unk2A];
+    kind = &D_80070380[entry->unkC];
+    if (kind->unk24 != 0) {
+        D_800A0BD0.unk30.unk0 = func_80022CF0(kind->unk0, kind->unk4, kind->unk8);
     } else {
-        D_800A0BD0.unk30.unk0 = func_80022CA0(m->unk0, m->unk4, m->unk8);
+        D_800A0BD0.unk30.unk0 = func_80022CA0(kind->unk0, kind->unk4, kind->unk8);
     }
     D_800A0BD0.unk30.unk10 = -1;
     D_800A0BD0.unk30.unk12 = -1;
-    D_800A0BD0.unk10 = v->unk0;
-    D_800A0BD0.unk14 = v->unk4;
-    D_800A0BD0.unk18 = v->unk8;
+    D_800A0BD0.unk10 = entry->unk0;
+    D_800A0BD0.unk14 = entry->unk4;
+    D_800A0BD0.unk18 = entry->unk8;
     D_800A0BD0.unk2C = D_800A0BD0.unk18 - 20.0f;
     D_800A0BD0.unk2E = D_800A0BD0.unk18 + 20.0f;
 }
 
 void func_80028554(void) {
-    struct S_29030_1 *v;
+    struct S_29030_1 *entry;
 
-    v = &D_800757C0[D_800A0BD0.unk2A];
+    entry = &D_800757C0[D_800A0BD0.unk2A];
     func_8001C564();
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
     func_8001C72C(194, 184, "R      NEXT");
     func_8001C72C(194, 192, "L or Z BACK");
-    if (v->unkE != 0) {
+    if (entry->unkE != 0) {
         func_8001C72C(194, 200, "A or B MOTION");
     }
     func_8001C72C(194, 212, "START  EXIT");
     func_8001CA24();
     func_8001C4C4(0.75f);
-    func_8001CBEC(48, 28, v->unk14, 0);
+    func_8001CBEC(48, 28, entry->unk14, 0);
     func_8001CBEC(32, 175, "POWER", 0);
     func_8001CBEC(32, 190, "DEFENSE", 0);
     func_8001CBEC(32, 205, "MOBILITY", 0);
@@ -195,21 +195,21 @@ void func_80028680(void) {
 }
 
 void func_800288EC(void) {
-    struct S_29030_2 *m;
+    struct S_29030_2 *kind;
     f32 defense;
     f32 mobility;
     f32 power;
     s32 a;
     s32 d;
-    struct S_29030_1 *e;
+    struct S_29030_1 *entry;
 
     func_8000B6E4(42, 24, 150, 32, 0, 0, 0, 0xFF);
     func_8000B6E4(192, 182, 98, 38, 0, 0, 0, 0xFF);
     func_8000B6E4(30, 172, 100, 48, 0, 0, 0, 0xFF);
-    e = &D_800757C0[D_800A0BD0.unk2A];
-    m = &D_80070380[e->unkC];
-    a = m->unkC;
-    d = m->unk10;
+    entry = &D_800757C0[D_800A0BD0.unk2A];
+    kind = &D_80070380[entry->unkC];
+    a = kind->unkC;
+    d = kind->unk10;
     power = (f32) a / D_800A0BD0.unk1C * 100.0f;
     defense = (f32) d / D_800A0BD0.unk20 * 100.0f;
     mobility = (f32) (a / d) / D_800A0BD0.unk24 * 100.0f;
@@ -219,24 +219,24 @@ void func_800288EC(void) {
 }
 
 void func_80028AFC(void) {
-    struct S_29030_1 *e;
+    struct S_29030_1 *entry;
     s16 i;
-    struct S_29030_2 *m;
+    struct S_29030_2 *kind;
 
-    e = D_800757C0;
+    entry = D_800757C0;
     D_800A0BD0.unk1C = 0.0f;
     D_800A0BD0.unk20 = 0.0f;
     D_800A0BD0.unk24 = 0.0f;
-    for (i = 0; i < 35; i++, e++) {
-        m = &D_80070380[e->unkC];
-        if (D_800A0BD0.unk1C < (f32) m->unkC) {
-            D_800A0BD0.unk1C = m->unkC;
+    for (i = 0; i < 35; i++, entry++) {
+        kind = &D_80070380[entry->unkC];
+        if (D_800A0BD0.unk1C < (f32) kind->unkC) {
+            D_800A0BD0.unk1C = kind->unkC;
         }
-        if (D_800A0BD0.unk20 < (f32) m->unk10) {
-            D_800A0BD0.unk20 = m->unk10;
+        if (D_800A0BD0.unk20 < (f32) kind->unk10) {
+            D_800A0BD0.unk20 = kind->unk10;
         }
-        if (D_800A0BD0.unk24 < (f32) (m->unkC / m->unk10)) {
-            D_800A0BD0.unk24 = m->unkC / m->unk10;
+        if (D_800A0BD0.unk24 < (f32) (kind->unkC / kind->unk10)) {
+            D_800A0BD0.unk24 = kind->unkC / kind->unk10;
         }
     }
     func_8001F9C0(1, 0x10, 0, 0, 0);
@@ -247,7 +247,7 @@ void func_80028AFC(void) {
     D_800A0BD0.unk4 = 126.0f;
     D_800A0BD0.unk8 = 180.0f;
     D_800A0BD0.unkC = 150.0f;
-    D_800A0BD0.unk0 = func_80053904((u32) D_9A8850, (u32) D_9D5FD0);
+    D_800A0BD0.unk0 = File_LoadCompressed((u32) D_9A8850, (u32) D_9D5FD0);
     func_80021848(0.0f, 0.0f, 100.0f);
     func_80021868(0.0f, 0.0f, 0.0f);
     func_80021740();
@@ -256,7 +256,7 @@ void func_80028AFC(void) {
 
 
 void func_80028CC8(void) {
-    func_800536D8(D_800A0BD0.unk0);
+    File_Release(D_800A0BD0.unk0);
     func_80022D40(D_800A0BD0.unk30.unk0);
 }
 
@@ -285,11 +285,11 @@ void func_80028CF8(void) {
     func_80028554();
     func_80021848(D_800A0BD0.unk10, D_800A0BD0.unk14, D_800A0BD0.unk18);
     func_80021740();
-    func_80055FE0(mtx);
+    Math_MtxFIdentity(mtx);
     func_800226D4(mtx, D_800A0BD0.unk4);
     func_800227D0(mtx, D_800A0BD0.unk8);
     func_800228C4(mtx, D_800A0BD0.unkC);
-    func_80056030(mtx, D_8009F670.unk4->unkE060, D_8009F868);
+    Math_MtxFMul(mtx, D_8009F670.unk4->unkE060, D_8009F868);
     gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
     gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_1, 0xFFFFFF00);
     gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0x7F7F7F00);
@@ -299,12 +299,12 @@ void func_80028CF8(void) {
 
 s32 func_80029024(void) {
     u16 held;
-    s32 trg;
+    s32 pressed;
 
     held = D_800899D0.unk76;
     if (held & 0x1000) {
         func_80028CC8();
-        func_80054E20();
+        Game_ClearFrame();
         return 5;
     }
     if (held & 8) {
@@ -320,21 +320,21 @@ s32 func_80029024(void) {
         D_800A0BD0.unk18 = D_800A0BD0.unk2E;
     }
     if (D_800757C0[D_800A0BD0.unk2A].unkE > 0) {
-        trg = D_800899D0.unk78;
-        if (trg & 0x8000) {
+        pressed = D_800899D0.unk78;
+        if (pressed & 0x8000) {
             D_800A0BD0.unk30.unk12 = 0;
             D_800A0BD0.unk30.unkC = 2.0f;
             D_800A0BD0.unk30.unk4 = 0.0f;
             D_800A0BD0.unk30.unk8 = 60.0f;
         }
-        if (trg & 0x4000) {
+        if (pressed & 0x4000) {
             D_800A0BD0.unk30.unk12 = 0;
             D_800A0BD0.unk30.unk8 = 0.0f;
             D_800A0BD0.unk30.unk4 = 60.0f;
             D_800A0BD0.unk30.unkC = -2.0f;
         }
     }
-    trg = D_80089A48;
+    pressed = D_80089A48;
     if (held & 0x800) {
         D_800A0BD0.unk28 = 1;
         D_800A0BD0.unk4 -= 2.0f;
@@ -363,14 +363,14 @@ s32 func_80029024(void) {
     if (D_800A0BD0.unkC >= 360.0f) {
         D_800A0BD0.unkC = 0.0f;
     }
-    if (trg & 0x2020) {
+    if (pressed & 0x2020) {
         D_800A0BD0.unk28 = 0;
         D_800A0BD0.unk4 = 126.0f;
         D_800A0BD0.unkC = 150.0f;
         func_80022D40(D_800A0BD0.unk30.unk0);
         D_800A0BD0.unk2A--;
         func_80028430();
-    } else if (trg & 0x10) {
+    } else if (pressed & 0x10) {
         D_800A0BD0.unk28 = 0;
         D_800A0BD0.unk4 = 126.0f;
         D_800A0BD0.unkC = 150.0f;

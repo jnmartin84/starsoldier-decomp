@@ -42,7 +42,7 @@ struct S_45860_2 {
     /* 0x4 */ f32 (*unk4)[4];
     /* 0x8 */ s16 unk8;
 };
-/* An entity in the 96-entry pool at D_800A38E0 + 0x10 (0xBC bytes each; src/483C0.c). */
+/* An entity in the 96-entry pool at gEntityPool + 0x10 (0xBC bytes each; src/483C0.c). */
 struct S_483C0_0 {
     /* 0x000 */ s8 *unk0;
     /* 0x004 */ struct S_18EC0_0 *unk4;
@@ -108,7 +108,7 @@ struct S_D_800A38E0 {
     /* 0x000C */ f32 unkC;
     /* 0x0010 */ struct S_483C0_0 unk10[0x60];
 };
-/* The 0x38-byte spawn template func_80044D88 builds an entity from. */
+/* The 0x38-byte spawn template Entity_Spawn builds an entity from. */
 struct S_D_800A9470 {
     /* 0x00 */ Vec3 unk0;
     /* 0x0C */ Vec3 unkC;
@@ -131,7 +131,7 @@ struct S_D_800A9470 {
     /* 0x34 */ s8 unk34;
     /* 0x35 */ char pad35[0x3];
 };
-/* A deferred spawn request in the 64-entry queue at D_800A7F70 (0x54 bytes each). */
+/* A deferred spawn request in the 64-entry queue at sSpawnQueue (0x54 bytes each). */
 struct S_45860_1 {
     /* 0x00 */ struct S_18EC0_0 *unk0;
     /* 0x04 */ Vec3 *unk4;
@@ -147,22 +147,22 @@ struct S_D_800A94B0 {
     /* 0x69 */ s8 unk69;
 };
 extern struct S_D_8009F670 D_8009F670;
-extern void (*D_8007E850[])(struct S_483C0_0 *);
-extern struct S_D_800A94B0 D_800A94B0;
+extern void (*gEntityDrawFuncs[])(struct S_483C0_0 *);
+extern struct S_D_800A94B0 gStage;
 extern struct S_D_800A3580 D_800A3580;
 extern struct S_D_80090BF0 D_80090BF0;
-extern struct S_D_800A9470 D_8007C5A8;
+extern struct S_D_800A9470 gShotBurstTemplate;
 extern s16 D_800A9500;
-extern void (*D_8007E6F8[])(struct S_483C0_0 *);
+extern void (*gEntityInitFuncs[])(struct S_483C0_0 *);
 extern s16 D_800A3642;
 extern f32 D_800A0D40;
-extern void (*D_8007E7A4[])(struct S_483C0_0 *);
+extern void (*gEntityUpdateFuncs[])(struct S_483C0_0 *);
 void *memcpy(void *, const void *, s32);
-void func_80044C60(void);
-struct S_483C0_0 *func_80044D88(struct S_18EC0_0 *arg0, Vec3 *arg1, s8 *arg2, struct S_45860_2 *arg3);
-void func_80045060(struct S_483C0_0 *arg0, u8 arg1);
-void func_80046628(struct S_483C0_0 *arg0);
-void *func_80053904(void *, void *);
+void Entity_ResetTemplate(void);
+struct S_483C0_0 *Entity_Spawn(struct S_18EC0_0 *owner, Vec3 *pos, s8 *counter, struct S_45860_2 *attach);
+void Entity_Destroy(struct S_483C0_0 *entity, u8 hit);
+void Entity_StartFade(struct S_483C0_0 *entity);
+void *File_LoadCompressed(void *, void *);
 extern u8 D_7BDDE0[];
 extern u8 D_7C6F10[];
 extern u8 D_7CBA50[];
@@ -179,7 +179,7 @@ struct S_B6B0_9 {
     /* 0x10 */ s32 unk10;
 };
 /* The entity textures (32 by 32, segment 1). */
-struct S_B6B0_9 D_8007DB70[115] = {
+struct S_B6B0_9 gEntityTextures[115] = {
     { 0, 2, 32, 32, 0x01000008, 0x01000210, 0 },
     { 0, 2, 32, 32, 0x01000238, 0x01000440, 0 },
     { 0, 2, 32, 32, 0x01000468, 0x01000670, 0 },
@@ -297,208 +297,208 @@ struct S_B6B0_9 D_8007DB70[115] = {
     { 0, 2, 32, 32, 0x0100F7A0, 0x0100F9A8, 0 },
 };
 /* First and last texture of each animation. */
-u8 D_8007E46C[21][2] = {
+u8 sEntityAnimRanges[21][2] = {
     { 8, 12 }, { 13, 17 }, { 19, 21 }, { 22, 25 }, { 26, 29 }, { 30, 32 }, { 35, 39 }, { 43, 46 }, { 47, 50 }, { 52, 56 }, { 111, 114 }, { 63, 66 }, { 68, 71 }, { 76, 79 }, { 80, 81 }, { 83, 85 }, { 86, 89 }, { 91, 95 }, { 96, 100 }, { 102, 105 }, { 107, 110 },
 };
-Vtx D_8007E498[4] = {
+Vtx sEntityQuadVtx[4] = {
     { { { 1, -1, 0 }, 0, { 1024, 1024 }, { 0, 0, 127, 255 } } },
     { { { 1, 1, 0 }, 0, { 1024, 0 }, { 0, 0, 127, 255 } } },
     { { { -1, 1, 0 }, 0, { 0, 0 }, { 0, 0, 127, 255 } } },
     { { { -1, -1, 0 }, 0, { 0, 1024 }, { 0, 0, 127, 255 } } },
 };
-Vec3 D_8007E4D8[4] = { { 10.0f, -10.0f, 0.0f }, { 10.0f, 10.0f, 0.0f }, { -10.0f, 10.0f, 0.0f }, { -10.0f, -10.0f, 0.0f } };
+Vec3 gEntityQuadCorners[4] = { { 10.0f, -10.0f, 0.0f }, { 10.0f, 10.0f, 0.0f }, { -10.0f, 10.0f, 0.0f }, { -10.0f, -10.0f, 0.0f } };
 /* Tints. */
-u8 D_8007E508[13][3] = {
+u8 sStageShotTints[13][3] = {
     { 255, 0, 120 }, { 255, 0, 120 }, { 255, 255, 0 }, { 255, 255, 0 }, { 0, 255, 255 }, { 128, 255, 128 }, { 255, 128, 128 }, { 255, 255, 0 }, { 255, 255, 0 }, { 0, 255, 255 }, { 255, 255, 0 }, { 32, 255, 196 }, { 255, 255, 255 },
 };
-struct S_D_800A38E0 D_800A38E0;
-struct S_45860_1 D_800A7F70[0x40];
-struct S_D_800A9470 D_800A9470;
+struct S_D_800A38E0 gEntityPool;
+struct S_45860_1 sSpawnQueue[0x40];
+struct S_D_800A9470 gSpawnTemplate;
 
-void func_80044C60(void) {
-    D_800A9470.unk20 = 0;
-    D_800A9470.unk24 = -1;
-    D_800A9470.unk26 = 0;
-    D_800A9470.unk2A = -1;
-    D_800A9470.unk2B = -1;
-    D_800A9470.unk2C = -1;
-    D_800A9470.unk2D = -1;
-    D_800A9470.unk2E = 0;
-    D_800A9470.unk2F = 0;
-    D_800A9470.unk30 = 0;
-    D_800A9470.unk31 = -1;
-    D_800A9470.unk32 = -1;
-    D_800A9470.unk0.x = 0.0f;
-    D_800A9470.unk0.y = 0.0f;
-    D_800A9470.unk0.z = 0.0f;
-    D_800A9470.unkC.x = 0.0f;
-    D_800A9470.unkC.y = 0.0f;
-    D_800A9470.unkC.z = 0.0f;
-    D_800A9470.unk18 = 0.0f;
-    D_800A9470.unk1C = 0.0f;
+void Entity_ResetTemplate(void) {
+    gSpawnTemplate.unk20 = 0;
+    gSpawnTemplate.unk24 = -1;
+    gSpawnTemplate.unk26 = 0;
+    gSpawnTemplate.unk2A = -1;
+    gSpawnTemplate.unk2B = -1;
+    gSpawnTemplate.unk2C = -1;
+    gSpawnTemplate.unk2D = -1;
+    gSpawnTemplate.unk2E = 0;
+    gSpawnTemplate.unk2F = 0;
+    gSpawnTemplate.unk30 = 0;
+    gSpawnTemplate.unk31 = -1;
+    gSpawnTemplate.unk32 = -1;
+    gSpawnTemplate.unk0.x = 0.0f;
+    gSpawnTemplate.unk0.y = 0.0f;
+    gSpawnTemplate.unk0.z = 0.0f;
+    gSpawnTemplate.unkC.x = 0.0f;
+    gSpawnTemplate.unkC.y = 0.0f;
+    gSpawnTemplate.unkC.z = 0.0f;
+    gSpawnTemplate.unk18 = 0.0f;
+    gSpawnTemplate.unk1C = 0.0f;
 }
 
-struct S_483C0_0 *func_80044CC4(s8 arg0, s8 arg1) {
+struct S_483C0_0 *Entity_Alloc(s8 kind, s8 side) {
     s16 start;
     s16 end;
     s16 i;
-    struct S_483C0_0 *p;
+    struct S_483C0_0 *entity;
 
-    if (arg1 < 0) {
+    if (side < 0) {
         start = 0x40;
         end = 0x60;
     } else {
         start = 0;
         end = 0x40;
     }
-    p = &D_800A38E0.unk10[start];
-    for (i = start; i < end; i++, p++) {
-        if (!(p->unk84 & 1)) {
-            D_800A38E0.unk8++;
-            p->unk84 = 1;
-            p->unk8 = NULL;
-            p->unkC = NULL;
-            p->unk9C.unk0 = NULL;
-            p->unk4 = NULL;
-            p->unk0 = NULL;
-            p->unkB0.unk0 = NULL;
-            return p;
+    entity = &gEntityPool.unk10[start];
+    for (i = start; i < end; i++, entity++) {
+        if (!(entity->unk84 & 1)) {
+            gEntityPool.unk8++;
+            entity->unk84 = 1;
+            entity->unk8 = NULL;
+            entity->unkC = NULL;
+            entity->unk9C.unk0 = NULL;
+            entity->unk4 = NULL;
+            entity->unk0 = NULL;
+            entity->unkB0.unk0 = NULL;
+            return entity;
         }
     }
     return NULL;
 }
 
-struct S_483C0_0 *func_80044D88(struct S_18EC0_0 *arg0, Vec3 *arg1, s8 *arg2, struct S_45860_2 *arg3) {
-    Vec3 d;
-    struct S_483C0_0 *p;
+struct S_483C0_0 *Entity_Spawn(struct S_18EC0_0 *owner, Vec3 *pos, s8 *counter, struct S_45860_2 *attach) {
+    Vec3 toPlayer;
+    struct S_483C0_0 *entity;
 
-    p = func_80044CC4(D_800A9470.unk2A, D_800A9470.unk2B);
-    if (p == NULL) {
+    entity = Entity_Alloc(gSpawnTemplate.unk2A, gSpawnTemplate.unk2B);
+    if (entity == NULL) {
         return NULL;
     }
-    p->unk84 |= D_800A9470.unk20;
-    p->unk0 = arg2;
-    p->unk4 = arg0;
-    p->unk10 = arg1;
-    p->unk68 = D_800A9470.unk18;
-    p->unk6C = D_800A9470.unk18;
-    p->unk70 = D_800A9470.unk1C;
-    p->unk7C = 30.0f;
-    p->unk78 = 200.0f;
-    p->unk88 = D_800A9470.unk24;
-    p->unk8A = D_800A9470.unk26;
-    p->unk8E = D_800A9470.unk2A;
-    p->unk8F = D_800A9470.unk2B;
-    p->unk91 = D_800A9470.unk2C;
-    p->unk92 = D_800A9470.unk2D;
-    p->unk93 = -1;
-    if (p->unk68 == 0.0f) {
-        p->unk74 = 60.0f;
+    entity->unk84 |= gSpawnTemplate.unk20;
+    entity->unk0 = counter;
+    entity->unk4 = owner;
+    entity->unk10 = pos;
+    entity->unk68 = gSpawnTemplate.unk18;
+    entity->unk6C = gSpawnTemplate.unk18;
+    entity->unk70 = gSpawnTemplate.unk1C;
+    entity->unk7C = 30.0f;
+    entity->unk78 = 200.0f;
+    entity->unk88 = gSpawnTemplate.unk24;
+    entity->unk8A = gSpawnTemplate.unk26;
+    entity->unk8E = gSpawnTemplate.unk2A;
+    entity->unk8F = gSpawnTemplate.unk2B;
+    entity->unk91 = gSpawnTemplate.unk2C;
+    entity->unk92 = gSpawnTemplate.unk2D;
+    entity->unk93 = -1;
+    if (entity->unk68 == 0.0f) {
+        entity->unk74 = 60.0f;
     } else {
-        p->unk74 = 2.0f / p->unk68 * 30.0f;
+        entity->unk74 = 2.0f / entity->unk68 * 30.0f;
     }
-    memcpy(&p->unk97, &D_800A9470.unk31, 4);
-    p->unk2C.z = 0.0f;
-    p->unk2C.y = 0.0f;
-    p->unk2C.x = 0.0f;
-    p->unk44 = D_800A9470.unk0;
-    p->unk50 = D_800A9470.unkC;
-    p->unk14.x = p->unk50.x + arg1->x;
-    p->unk14.y = p->unk50.y + arg1->y;
-    p->unk14.z = p->unk50.z + arg1->z;
-    p->unk20 = p->unk14;
-    p->unk5C = p->unk14;
-    p->unk94 = D_800A9470.unk2E;
-    p->unk95 = D_800A9470.unk2F;
-    p->unk96 = D_800A9470.unk30;
-    p->unk84 &= ~0x800;
-    if (arg3 != NULL) {
-        memcpy(&p->unkB0, arg3, 0xC);
-        p->unk84 |= 0x800;
+    memcpy(&entity->unk97, &gSpawnTemplate.unk31, 4);
+    entity->unk2C.z = 0.0f;
+    entity->unk2C.y = 0.0f;
+    entity->unk2C.x = 0.0f;
+    entity->unk44 = gSpawnTemplate.unk0;
+    entity->unk50 = gSpawnTemplate.unkC;
+    entity->unk14.x = entity->unk50.x + pos->x;
+    entity->unk14.y = entity->unk50.y + pos->y;
+    entity->unk14.z = entity->unk50.z + pos->z;
+    entity->unk20 = entity->unk14;
+    entity->unk5C = entity->unk14;
+    entity->unk94 = gSpawnTemplate.unk2E;
+    entity->unk95 = gSpawnTemplate.unk2F;
+    entity->unk96 = gSpawnTemplate.unk30;
+    entity->unk84 &= ~0x800;
+    if (attach != NULL) {
+        memcpy(&entity->unkB0, attach, 0xC);
+        entity->unk84 |= 0x800;
     }
-    if (D_800A9470.unk2B < 0) {
-        p->unk84 |= 4;
+    if (gSpawnTemplate.unk2B < 0) {
+        entity->unk84 |= 4;
     } else {
-        p->unk84 |= 2;
+        entity->unk84 |= 2;
     }
-    if (p->unk84 & 0x40) {
-        p->unk84 &= ~0x40;
-        d.x = func_80042788()->x - p->unk14.x;
-        d.y = func_80042788()->y - p->unk14.y;
-        d.z = func_80042788()->z - p->unk14.z;
-        p->unk44.z = func_800565A4(d.x, -d.y);
+    if (entity->unk84 & 0x40) {
+        entity->unk84 &= ~0x40;
+        toPlayer.x = func_80042788()->x - entity->unk14.x;
+        toPlayer.y = func_80042788()->y - entity->unk14.y;
+        toPlayer.z = func_80042788()->z - entity->unk14.z;
+        entity->unk44.z = Math_Atan2Deg(toPlayer.x, -toPlayer.y);
     }
-    D_8007E6F8[p->unk8E](p);
-    func_80000D70(D_800A9470.unk28);
-    return p;
+    gEntityInitFuncs[entity->unk8E](entity);
+    Sound_Play(gSpawnTemplate.unk28);
+    return entity;
 }
 
-void func_80045060(struct S_483C0_0 *arg0, u8 arg1) {
-    if (arg1 && arg0->unk8E == 0x20) {
-        memcpy(&D_800A9470, &D_8007C5A8, 0x38);
-        D_800A9470.unk2B = arg0->unk8F;
+void Entity_Destroy(struct S_483C0_0 *entity, u8 hit) {
+    if (hit && entity->unk8E == 0x20) {
+        memcpy(&gSpawnTemplate, &gShotBurstTemplate, 0x38);
+        gSpawnTemplate.unk2B = entity->unk8F;
         if (D_800A9500 == 0) {
-            D_800A9470.unk28 = -1;
+            gSpawnTemplate.unk28 = -1;
         }
-        func_80044D88(arg0->unk4, &arg0->unk14, 0, NULL);
-        arg1 = 0;
+        Entity_Spawn(entity->unk4, &entity->unk14, 0, NULL);
+        hit = 0;
     }
-    if (arg1 == 0 || !(arg0->unk84 & 0x100)) {
-        if (arg0->unk0 != NULL) {
-            (*arg0->unk0)--;
+    if (hit == 0 || !(entity->unk84 & 0x100)) {
+        if (entity->unk0 != NULL) {
+            (*entity->unk0)--;
         }
-        if (arg0->unk8 != NULL) {
-            func_80053B44(arg0->unk8);
+        if (entity->unk8 != NULL) {
+            Mem_FreeDeferred(entity->unk8);
         }
-        if (arg0->unkC != NULL) {
-            func_80053B44(arg0->unkC);
+        if (entity->unkC != NULL) {
+            Mem_FreeDeferred(entity->unkC);
         }
-        if (arg0->unk9C.unk0 != NULL) {
-            func_80022D40(arg0->unk9C.unk0);
+        if (entity->unk9C.unk0 != NULL) {
+            func_80022D40(entity->unk9C.unk0);
         }
-        arg0->unk84 = 0;
-        arg0->unk8 = NULL;
-        arg0->unkC = NULL;
-        arg0->unk9C.unk0 = NULL;
-        arg0->unk4 = NULL;
-        arg0->unk0 = NULL;
-        D_800A38E0.unk8--;
+        entity->unk84 = 0;
+        entity->unk8 = NULL;
+        entity->unkC = NULL;
+        entity->unk9C.unk0 = NULL;
+        entity->unk4 = NULL;
+        entity->unk0 = NULL;
+        gEntityPool.unk8--;
     }
 }
 
-void func_8004518C(struct S_483C0_0 *arg0) {
+void Entity_AllocTrail(struct S_483C0_0 *entity) {
     s16 i;
-    Vtx *v;
-    Vec3 *t;
+    Vtx *vtx;
+    Vec3 *trail;
 
-    if (arg0->unk99 != -1) {
-        v = arg0->unk8 = func_8003ECB4(arg0->unk99 * 0x30);
-        for (i = 0; i < arg0->unk99 * 3; i += 4) {
-            memcpy(v, D_8007E498, 0x40);
-            v += 4;
+    if (entity->unk99 != -1) {
+        vtx = entity->unk8 = func_8003ECB4(entity->unk99 * 0x30);
+        for (i = 0; i < entity->unk99 * 3; i += 4) {
+            memcpy(vtx, sEntityQuadVtx, 0x40);
+            vtx += 4;
         }
     }
     i = 0;
-    if (arg0->unk9A != -1) {
-        arg0->unk90 = 0;
-        t = arg0->unkC = func_8003ECB4(arg0->unk9A * sizeof(Vec3));
-        for (; i < arg0->unk9A; i++) {
-            *t = arg0->unk14;
-            t++;
+    if (entity->unk9A != -1) {
+        entity->unk90 = 0;
+        trail = entity->unkC = func_8003ECB4(entity->unk9A * sizeof(Vec3));
+        for (; i < entity->unk9A; i++) {
+            *trail = entity->unk14;
+            trail++;
         }
     }
 }
 
-void func_800452B8(struct S_483C0_0 *arg0, struct S_483C0_0 *arg1) {
+void Entity_CopyTrail(struct S_483C0_0 *from, struct S_483C0_0 *to) {
     s16 i;
     Vec3 *src;
     Vec3 *dst;
 
-    if (arg0->unkC != NULL && arg1->unkC != NULL && arg0->unk9A == arg1->unk9A) {
-        arg1->unk90 = arg0->unk90;
-        src = arg0->unkC;
-        dst = arg1->unkC;
-        for (i = 0; i < arg0->unk9A; i++) {
+    if (from->unkC != NULL && to->unkC != NULL && from->unk9A == to->unk9A) {
+        to->unk90 = from->unk90;
+        src = from->unkC;
+        dst = to->unkC;
+        for (i = 0; i < from->unk9A; i++) {
             *dst = *src;
             src++;
             dst++;
@@ -506,428 +506,428 @@ void func_800452B8(struct S_483C0_0 *arg0, struct S_483C0_0 *arg1) {
     }
 }
 
-void func_80045344(Vtx *arg0, Vec3 *arg1, Vec3 *arg2, f32 arg3, f32 arg4, f32 arg5, s16 arg6, u8 arg7) {
+void Entity_BuildTrailQuad(Vtx *vtx, Vec3 *head, Vec3 *tail, f32 halfWidth, f32 segment, f32 segCount, s16 alpha, u8 fade) {
     s16 i;
-    f32 a;
-    f32 b;
-    f32 m[4][4];
-    Vec3 c[4];
-    Vec3 d;
+    f32 frac0;
+    f32 frac1;
+    f32 mtx[4][4];
+    Vec3 corners[4];
+    Vec3 dir;
 
-    c[0].x = arg3;
-    c[0].y = 0.0f;
-    c[0].z = 0.0f;
-    c[1].x = arg3;
-    c[1].y = 1.0f;
-    c[1].z = 0.0f;
-    c[2].x = -arg3;
-    c[2].y = 1.0f;
-    c[2].z = 0.0f;
-    c[3].x = -arg3;
-    c[3].y = 0.0f;
-    c[3].z = 0.0f;
-    d.x = arg1->x - arg2->x;
-    d.y = arg1->y - arg2->y;
-    func_80055FE0(m);
-    func_800228C4(m, func_800565A4(d.x, -d.y));
+    corners[0].x = halfWidth;
+    corners[0].y = 0.0f;
+    corners[0].z = 0.0f;
+    corners[1].x = halfWidth;
+    corners[1].y = 1.0f;
+    corners[1].z = 0.0f;
+    corners[2].x = -halfWidth;
+    corners[2].y = 1.0f;
+    corners[2].z = 0.0f;
+    corners[3].x = -halfWidth;
+    corners[3].y = 0.0f;
+    corners[3].z = 0.0f;
+    dir.x = head->x - tail->x;
+    dir.y = head->y - tail->y;
+    Math_MtxFIdentity(mtx);
+    func_800228C4(mtx, Math_Atan2Deg(dir.x, -dir.y));
     for (i = 0; i < 4; i++) {
-        func_800565D0((struct S_571D0_0 *) m, (struct S_571D0_0 *) &c[i], (struct S_571D0_0 *) &c[i]);
+        Math_MtxFTransformPoint((struct S_571D0_0 *) mtx, (struct S_571D0_0 *) &corners[i], (struct S_571D0_0 *) &corners[i]);
     }
-    c[0].x += arg1->x;
-    c[0].y += arg1->y;
-    c[0].z += arg1->z;
-    c[1].x += arg2->x;
-    c[1].y += arg2->y;
-    c[1].z += arg2->z;
-    c[2].x += arg2->x;
-    c[2].y += arg2->y;
-    c[2].z += arg2->z;
-    c[3].x += arg1->x;
-    c[3].y += arg1->y;
-    c[3].z += arg1->z;
-    if (arg7) {
-        a = 1.0f - arg4 / arg5;
-        b = 1.0f - (arg4 + 1.0f) / arg5;
+    corners[0].x += head->x;
+    corners[0].y += head->y;
+    corners[0].z += head->z;
+    corners[1].x += tail->x;
+    corners[1].y += tail->y;
+    corners[1].z += tail->z;
+    corners[2].x += tail->x;
+    corners[2].y += tail->y;
+    corners[2].z += tail->z;
+    corners[3].x += head->x;
+    corners[3].y += head->y;
+    corners[3].z += head->z;
+    if (fade) {
+        frac0 = 1.0f - segment / segCount;
+        frac1 = 1.0f - (segment + 1.0f) / segCount;
     } else {
-        b = 1.0f;
-        a = 0.0f;
+        frac1 = 1.0f;
+        frac0 = 0.0f;
     }
-    if (arg4 != 0.0f) {
-        memcpy(arg0, arg0 - 3, sizeof(Vtx));
-        memcpy(arg0 + 3, arg0 - 2, sizeof(Vtx));
+    if (segment != 0.0f) {
+        memcpy(vtx, vtx - 3, sizeof(Vtx));
+        memcpy(vtx + 3, vtx - 2, sizeof(Vtx));
     }
-    for (i = 0; i < 4; i++, arg0++) {
+    for (i = 0; i < 4; i++, vtx++) {
         if (i == 0 || i == 3) {
-            if (arg4 != 0.0f) {
+            if (segment != 0.0f) {
                 continue;
             }
-            arg0->v.tc[1] = 32.0f * a * 32.0f;
-            arg0->v.cn[3] = (arg6 < 0) ? ((arg6 < 0) ? -arg6 : arg6) : arg6 * a;
+            vtx->v.tc[1] = 32.0f * frac0 * 32.0f;
+            vtx->v.cn[3] = (alpha < 0) ? ((alpha < 0) ? -alpha : alpha) : alpha * frac0;
         } else {
-            arg0->v.tc[1] = 32.0f * b * 32.0f;
-            arg0->v.cn[3] = (arg6 < 0) ? ((arg6 < 0) ? -arg6 : arg6) : arg6 * b;
+            vtx->v.tc[1] = 32.0f * frac1 * 32.0f;
+            vtx->v.cn[3] = (alpha < 0) ? ((alpha < 0) ? -alpha : alpha) : alpha * frac1;
         }
-        arg0->v.ob[0] = c[i].x;
-        arg0->v.ob[1] = c[i].y;
-        arg0->v.ob[2] = c[i].z;
+        vtx->v.ob[0] = corners[i].x;
+        vtx->v.ob[1] = corners[i].y;
+        vtx->v.ob[2] = corners[i].z;
     }
 }
 
-void func_800458EC(Vtx *arg0, Vec3 *arg1, Vec3 *arg2, f32 arg3, f32 arg4, f32 arg5, s16 arg6, Vec3 *arg7) {
+void Entity_BuildRibbonQuad(Vtx *vtx, Vec3 *head, Vec3 *tail, f32 halfWidth, f32 segment, f32 segCount, s16 alpha, Vec3 *color) {
     s16 i;
-    f32 a;
-    f32 b;
-    f32 m[4][4];
-    Vec3 c[4];
-    Vec3 d;
+    f32 frac0;
+    f32 frac1;
+    f32 mtx[4][4];
+    Vec3 corners[4];
+    Vec3 dir;
 
-    c[0].x = 0.0f;
-    c[0].y = 0.0f;
-    c[0].z = 0.0f;
-    c[1].x = 0.0f;
-    c[1].y = 1.0f;
-    c[1].z = 0.0f;
-    c[2].x = 0.0f;
-    c[2].y = 1.0f;
-    c[2].z = 0.0f;
-    c[3].x = 0.0f;
-    c[3].y = 0.0f;
-    c[3].z = 0.0f;
-    d.x = arg1[0].x - arg1[1].x;
-    d.y = arg1[0].y - arg1[1].y;
-    func_80055FE0(m);
-    func_800228C4(m, func_800565A4(d.x, -d.y));
+    corners[0].x = 0.0f;
+    corners[0].y = 0.0f;
+    corners[0].z = 0.0f;
+    corners[1].x = 0.0f;
+    corners[1].y = 1.0f;
+    corners[1].z = 0.0f;
+    corners[2].x = 0.0f;
+    corners[2].y = 1.0f;
+    corners[2].z = 0.0f;
+    corners[3].x = 0.0f;
+    corners[3].y = 0.0f;
+    corners[3].z = 0.0f;
+    dir.x = head[0].x - head[1].x;
+    dir.y = head[0].y - head[1].y;
+    Math_MtxFIdentity(mtx);
+    func_800228C4(mtx, Math_Atan2Deg(dir.x, -dir.y));
     for (i = 0; i < 4; i++) {
-        func_800565D0((struct S_571D0_0 *) m, (struct S_571D0_0 *) &c[i], (struct S_571D0_0 *) &c[i]);
+        Math_MtxFTransformPoint((struct S_571D0_0 *) mtx, (struct S_571D0_0 *) &corners[i], (struct S_571D0_0 *) &corners[i]);
     }
-    c[0].x += arg1[0].x;
-    c[0].y += arg1[0].y;
-    c[0].z += arg1[0].z;
-    c[1].x += arg1[1].x;
-    c[1].y += arg1[1].y;
-    c[1].z += arg1[1].z;
-    c[2].x += arg2[1].x;
-    c[2].y += arg2[1].y;
-    c[2].z += arg2[1].z;
-    c[3].x += arg2[0].x;
-    c[3].y += arg2[0].y;
-    c[3].z += arg2[0].z;
-    a = arg4 / arg5;
-    b = (arg4 + 1.0f) / arg5;
-    if (arg4 > 1.0f) {
-        memcpy(arg0, arg0 - 1, sizeof(Vtx));
-        memcpy(arg0 + 1, arg0 - 2, sizeof(Vtx));
+    corners[0].x += head[0].x;
+    corners[0].y += head[0].y;
+    corners[0].z += head[0].z;
+    corners[1].x += head[1].x;
+    corners[1].y += head[1].y;
+    corners[1].z += head[1].z;
+    corners[2].x += tail[1].x;
+    corners[2].y += tail[1].y;
+    corners[2].z += tail[1].z;
+    corners[3].x += tail[0].x;
+    corners[3].y += tail[0].y;
+    corners[3].z += tail[0].z;
+    frac0 = segment / segCount;
+    frac1 = (segment + 1.0f) / segCount;
+    if (segment > 1.0f) {
+        memcpy(vtx, vtx - 1, sizeof(Vtx));
+        memcpy(vtx + 1, vtx - 2, sizeof(Vtx));
     }
-    for (i = 0; i < 4; i++, arg0++) {
+    for (i = 0; i < 4; i++, vtx++) {
         if (i < 2) {
-            if (arg4 > 1.0f) {
+            if (segment > 1.0f) {
                 continue;
             }
-            arg0->v.cn[3] = (arg6 < 0) ? ((arg6 < 0) ? -arg6 : arg6) : arg6 - a * arg6;
+            vtx->v.cn[3] = (alpha < 0) ? ((alpha < 0) ? -alpha : alpha) : alpha - frac0 * alpha;
         } else {
-            arg0->v.cn[3] = (arg6 < 0) ? ((arg6 < 0) ? -arg6 : arg6) : arg6 - b * arg6;
+            vtx->v.cn[3] = (alpha < 0) ? ((alpha < 0) ? -alpha : alpha) : alpha - frac1 * alpha;
         }
-        arg0->v.ob[0] = c[i].x;
-        arg0->v.ob[1] = c[i].y;
-        arg0->v.ob[2] = c[i].z;
-        arg0->v.cn[0] = (s32) arg7->x;
-        arg0->v.cn[1] = (s32) arg7->y;
-        arg0->v.cn[2] = (s32) arg7->z;
+        vtx->v.ob[0] = corners[i].x;
+        vtx->v.ob[1] = corners[i].y;
+        vtx->v.ob[2] = corners[i].z;
+        vtx->v.cn[0] = (s32) color->x;
+        vtx->v.cn[1] = (s32) color->y;
+        vtx->v.cn[2] = (s32) color->z;
     }
 }
 
-void func_80045E70(struct S_483C0_0 *arg0) {
-    arg0->unk20 = arg0->unk14;
-    arg0->unk14.x += arg0->unk2C.x; arg0->unk14.y += arg0->unk2C.y; arg0->unk14.z += arg0->unk2C.z;
+void Entity_Move(struct S_483C0_0 *entity) {
+    entity->unk20 = entity->unk14;
+    entity->unk14.x += entity->unk2C.x; entity->unk14.y += entity->unk2C.y; entity->unk14.z += entity->unk2C.z;
 }
 
-void func_80045EBC(struct S_483C0_0 *arg0, Vec3 *arg1, f32 arg2) {
-    f32 d = func_800565A4(arg1->x, -arg1->y) - arg0->unk44.z;
+void Entity_TurnToward(struct S_483C0_0 *entity, Vec3 *dir, f32 maxTurn) {
+    f32 delta = Math_Atan2Deg(dir->x, -dir->y) - entity->unk44.z;
 
-    while (d > 180.0f) {
-        d -= 360.0f;
+    while (delta > 180.0f) {
+        delta -= 360.0f;
     }
-    while (d < -180.0f) {
-        d += 360.0f;
+    while (delta < -180.0f) {
+        delta += 360.0f;
     }
-    if (((d < 0.0f) ? -d : d) > arg2) {
-        d = ((d < 0.0f) ? -1 : 1) * arg2;
+    if (((delta < 0.0f) ? -delta : delta) > maxTurn) {
+        delta = ((delta < 0.0f) ? -1 : 1) * maxTurn;
     }
-    arg0->unk44.z += d;
+    entity->unk44.z += delta;
 }
 
-void func_80045FD4(struct S_483C0_0 *arg0) {
+void Entity_UpdateHoming(struct S_483C0_0 *entity) {
     Vec3 target;
     Vec3 dir;
 
-    arg0->unk74 -= 2.0f;
-    if (arg0->unk74 < -60.0f) {
-        arg0->unk84 &= ~0x10;
-    } else if (arg0->unk74 > 0.0f) {
+    entity->unk74 -= 2.0f;
+    if (entity->unk74 < -60.0f) {
+        entity->unk84 &= ~0x10;
+    } else if (entity->unk74 > 0.0f) {
         return;
     }
-    if (arg0->unk84 & 4) {
+    if (entity->unk84 & 4) {
         target = *func_80042788();
-        arg0->unk78 = target.z;
-    } else if (arg0->unk84 & 0x20000) {
-        arg0->unk78 = 200.0f;
+        entity->unk78 = target.z;
+    } else if (entity->unk84 & 0x20000) {
+        entity->unk78 = 200.0f;
         return;
     } else {
-        if (arg0->unk93 == -1 || (D_80090BF0.unk18[arg0->unk93].unk158 & 0xC0083000) != 0xC0000000) {
-            arg0->unk93 = func_8001A348(&arg0->unk14);
+        if (entity->unk93 == -1 || (D_80090BF0.unk18[entity->unk93].unk158 & 0xC0083000) != 0xC0000000) {
+            entity->unk93 = func_8001A348(&entity->unk14);
         }
-        if (arg0->unk93 == -1) {
+        if (entity->unk93 == -1) {
             return;
         }
-        target = D_80090BF0.unk18[arg0->unk93].unk70;
-        arg0->unk78 = target.z;
+        target = D_80090BF0.unk18[entity->unk93].unk70;
+        entity->unk78 = target.z;
     }
-    dir.x = target.x - arg0->unk14.x;
-    dir.y = target.y - arg0->unk14.y;
-    dir.z = target.z - arg0->unk14.z;
-    func_80045EBC(arg0, &dir, 6.0f);
+    dir.x = target.x - entity->unk14.x;
+    dir.y = target.y - entity->unk14.y;
+    dir.z = target.z - entity->unk14.z;
+    Entity_TurnToward(entity, &dir, 6.0f);
 }
 
-void func_8004619C(struct S_483C0_0 *arg0) {
+void Entity_UpdateDelayedHoming(struct S_483C0_0 *entity) {
     Vec3 target;
     Vec3 dir;
-    f32 old = arg0->unk74;
-    s32 s0;
-    s32 s1;
+    f32 prevTimer = entity->unk74;
+    s32 prevSign;
+    s32 sign;
 
-    arg0->unk74 -= 2;
-    if (arg0->unk74 < -60.0f) {
-        arg0->unk84 &= ~0x20;
-    } else if (arg0->unk74 > 0.0f) {
-        arg0->unk68 = arg0->unk6C * (arg0->unk74 / (30.0f * (2.0f / arg0->unk6C)));
+    entity->unk74 -= 2;
+    if (entity->unk74 < -60.0f) {
+        entity->unk84 &= ~0x20;
+    } else if (entity->unk74 > 0.0f) {
+        entity->unk68 = entity->unk6C * (entity->unk74 / (30.0f * (2.0f / entity->unk6C)));
         return;
     } else {
-        arg0->unk68 = arg0->unk6C;
+        entity->unk68 = entity->unk6C;
     }
-    s0 = (old < 0) ? -1 : 1;
-    s1 = (arg0->unk74 < 0) ? -1 : 1;
-    if (s1 == s0) {
+    prevSign = (prevTimer < 0) ? -1 : 1;
+    sign = (entity->unk74 < 0) ? -1 : 1;
+    if (sign == prevSign) {
         return;
     }
-    if (arg0->unk84 & 4) {
+    if (entity->unk84 & 4) {
         target = *func_80042788();
-        arg0->unk78 = target.z = 200.0f;
-    } else if (arg0->unk84 & 0x20000) {
-        arg0->unk78 = 200.0f;
+        entity->unk78 = target.z = 200.0f;
+    } else if (entity->unk84 & 0x20000) {
+        entity->unk78 = 200.0f;
         return;
     } else {
-        if (arg0->unk93 == -1 || (D_80090BF0.unk18[arg0->unk93].unk158 & 0xC0083000) != 0xC0000000) {
-            arg0->unk93 = func_8001A348(&arg0->unk14);
+        if (entity->unk93 == -1 || (D_80090BF0.unk18[entity->unk93].unk158 & 0xC0083000) != 0xC0000000) {
+            entity->unk93 = func_8001A348(&entity->unk14);
         }
-        if (arg0->unk93 == -1) {
+        if (entity->unk93 == -1) {
             return;
         }
-        target = D_80090BF0.unk18[arg0->unk93].unk70;
-        arg0->unk78 = target.z;
+        target = D_80090BF0.unk18[entity->unk93].unk70;
+        entity->unk78 = target.z;
     }
-    dir.x = target.x - arg0->unk14.x;
-    dir.y = target.y - arg0->unk14.y;
-    dir.z = target.z - arg0->unk14.z;
-    func_80045EBC(arg0, &dir, 89.0f);
+    dir.x = target.x - entity->unk14.x;
+    dir.y = target.y - entity->unk14.y;
+    dir.z = target.z - entity->unk14.z;
+    Entity_TurnToward(entity, &dir, 89.0f);
 }
 
-void func_800463EC(struct S_483C0_0 *arg0) {
-    f32 d;
+void Entity_ApproachDepth(struct S_483C0_0 *entity) {
+    f32 dz;
     f32 div;
     f32 step;
 
-    arg0->unk44.x = 0.0f;
-    d = arg0->unk14.z - arg0->unk78;
-    arg0->unk7C -= 2;
-    div = (arg0->unk7C <= 0.0f) ? 2 : arg0->unk7C;
-    if (d != 0.0f) {
-        step = d / div * 2;
-        if (((step < 0) ? -step : step) < ((d < 0) ? -d : d)) {
-            arg0->unk14.z -= step;
+    entity->unk44.x = 0.0f;
+    dz = entity->unk14.z - entity->unk78;
+    entity->unk7C -= 2;
+    div = (entity->unk7C <= 0.0f) ? 2 : entity->unk7C;
+    if (dz != 0.0f) {
+        step = dz / div * 2;
+        if (((step < 0) ? -step : step) < ((dz < 0) ? -dz : dz)) {
+            entity->unk14.z -= step;
         } else {
-            arg0->unk14.z -= d;
+            entity->unk14.z -= dz;
         }
     }
 }
 
-void func_800464B4(struct S_483C0_0 *arg0) {
-    f32 m[4][4];
-    Vec3 v;
-    f32 d;
+void Entity_ApproachDepthArc(struct S_483C0_0 *entity) {
+    f32 mtx[4][4];
+    Vec3 stepVec;
+    f32 dz;
     f32 div;
     f32 step;
 
-    arg0->unk44.x = 0.0f;
-    d = arg0->unk14.z - arg0->unk78;
-    arg0->unk7C -= 2;
-    div = (arg0->unk7C < 0.0f) ? 2 : arg0->unk7C;
-    if (d != 0.0f) {
-        step = d / div * 2;
-        if (((step < 0) ? -step : step) < ((d < 0) ? -d : d)) {
-            v.x = 0.0f;
-            v.y = -((step < 0) ? -step : step) * 0.5f;
-            v.z = -step;
-            func_80055FE0(m);
-            func_800228C4(m, arg0->unk44.z);
-            func_800565D0(m, &v, &v);
-            arg0->unk14.x += v.x;
-            arg0->unk14.y += v.y;
-            arg0->unk14.z += v.z;
+    entity->unk44.x = 0.0f;
+    dz = entity->unk14.z - entity->unk78;
+    entity->unk7C -= 2;
+    div = (entity->unk7C < 0.0f) ? 2 : entity->unk7C;
+    if (dz != 0.0f) {
+        step = dz / div * 2;
+        if (((step < 0) ? -step : step) < ((dz < 0) ? -dz : dz)) {
+            stepVec.x = 0.0f;
+            stepVec.y = -((step < 0) ? -step : step) * 0.5f;
+            stepVec.z = -step;
+            Math_MtxFIdentity(mtx);
+            func_800228C4(mtx, entity->unk44.z);
+            Math_MtxFTransformPoint(mtx, &stepVec, &stepVec);
+            entity->unk14.x += stepVec.x;
+            entity->unk14.y += stepVec.y;
+            entity->unk14.z += stepVec.z;
         } else {
-            arg0->unk14.z -= d;
+            entity->unk14.z -= dz;
         }
     }
 }
 
-void func_80046628(struct S_483C0_0 *arg0) {
-    arg0->unk84 &= ~0x100;
-    arg0->unk84 |= 8;
-    arg0->unk8A = (arg0->unk8A < 0) ? -arg0->unk8A : arg0->unk8A;
+void Entity_StartFade(struct S_483C0_0 *entity) {
+    entity->unk84 &= ~0x100;
+    entity->unk84 |= 8;
+    entity->unk8A = (entity->unk8A < 0) ? -entity->unk8A : entity->unk8A;
 }
 
-void func_80046660(struct S_18EC0_0 *arg0, s8 arg1) {
+void Entity_FadeOwned(struct S_18EC0_0 *owner, s8 kind) {
     s16 i;
-    struct S_483C0_0 *p = D_800A38E0.unk10;
+    struct S_483C0_0 *entity = gEntityPool.unk10;
 
-    for (i = 0; i < 0x60; i++, p++) {
-        if ((p->unk84 & 1) && (p->unk84 & 0x100) && !(p->unk84 & 0x20000) && p->unk4 == arg0 &&
-            (arg1 == -1 || p->unk8E == arg1)) {
-            func_80046628(p);
+    for (i = 0; i < 0x60; i++, entity++) {
+        if ((entity->unk84 & 1) && (entity->unk84 & 0x100) && !(entity->unk84 & 0x20000) && entity->unk4 == owner &&
+            (kind == -1 || entity->unk8E == kind)) {
+            Entity_StartFade(entity);
         }
     }
 }
 
-void func_8004672C(struct S_18EC0_0 *arg0) {
+void Entity_DestroyOwnedKind35(struct S_18EC0_0 *owner) {
     s16 i;
-    struct S_483C0_0 *p = D_800A38E0.unk10;
+    struct S_483C0_0 *entity = gEntityPool.unk10;
 
-    for (i = 0; i < 0x60; i++, p++) {
-        if ((p->unk84 & 1) && p->unk4 == arg0 && p->unk8E == 0x23) {
-            func_80045060(p, 0);
+    for (i = 0; i < 0x60; i++, entity++) {
+        if ((entity->unk84 & 1) && entity->unk4 == owner && entity->unk8E == 0x23) {
+            Entity_Destroy(entity, 0);
         }
     }
 }
 
-void func_800467C0(void) {
+void Entity_ClearEnemyShots(void) {
     s16 i;
-    struct S_483C0_0 *p = D_800A38E0.unk10;
+    struct S_483C0_0 *entity = gEntityPool.unk10;
 
-    for (i = 0; i < 0x60; i++, p++) {
-        if (!(p->unk84 & 0x4000000) && (p->unk84 & 4) && p->unk8E != 0x23) {
-            if (p->unk8E == 0xD) {
-                p->unk68 -= 5.0f;
-                if (p->unk68 < 1.0f) {
-                    p->unk68 = 1.0f;
+    for (i = 0; i < 0x60; i++, entity++) {
+        if (!(entity->unk84 & 0x4000000) && (entity->unk84 & 4) && entity->unk8E != 0x23) {
+            if (entity->unk8E == 0xD) {
+                entity->unk68 -= 5.0f;
+                if (entity->unk68 < 1.0f) {
+                    entity->unk68 = 1.0f;
                 }
             } else {
-                func_80045060(p, 0);
+                Entity_Destroy(entity, 0);
                 func_80042510(1);
             }
         }
     }
 }
 
-void func_800468B0(void) {
+void Entity_DestroyEnemyShots(void) {
     s16 i;
-    struct S_483C0_0 *p = D_800A38E0.unk10;
+    struct S_483C0_0 *entity = gEntityPool.unk10;
 
-    for (i = 0; i < 0x60; i++, p++) {
-        if (p->unk84 & 4) {
-            func_80045060(p, 0);
+    for (i = 0; i < 0x60; i++, entity++) {
+        if (entity->unk84 & 4) {
+            Entity_Destroy(entity, 0);
         }
     }
 }
 
-void func_80046914(struct S_18EC0_0 *arg0) {
+void Entity_DetachCounters(struct S_18EC0_0 *owner) {
     s16 i;
-    struct S_483C0_0 *p = D_800A38E0.unk10;
+    struct S_483C0_0 *entity = gEntityPool.unk10;
 
-    for (i = 0; i < 0x60; i++, p++) {
-        if ((p->unk84 & 1) && p->unk4 == arg0) {
-            p->unk0 = NULL;
+    for (i = 0; i < 0x60; i++, entity++) {
+        if ((entity->unk84 & 1) && entity->unk4 == owner) {
+            entity->unk0 = NULL;
         }
     }
 }
 
-f32 func_8004695C(struct S_18EC0_0 *arg0) {
-    Vec3 v;
+f32 Entity_GetOwnerAngle(struct S_18EC0_0 *obj) {
+    Vec3 origin;
 
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
-    func_800565D0(arg0->unk24, &v, &v);
-    return func_800565A4(arg0->unk70.x - v.x, -(arg0->unk70.y - v.y));
+    origin.x = 0.0f;
+    origin.y = 0.0f;
+    origin.z = 0.0f;
+    Math_MtxFTransformPoint(obj->unk24, &origin, &origin);
+    return Math_Atan2Deg(obj->unk70.x - origin.x, -(obj->unk70.y - origin.y));
 }
 
-void func_800469C0(void) {
+void Entity_DestroyAll(void) {
     s16 i;
-    struct S_483C0_0 *p = D_800A38E0.unk10;
+    struct S_483C0_0 *entity = gEntityPool.unk10;
 
-    for (i = 0; i < 0x60; i++, p++) {
-        if (p->unk84 & 1) {
-            func_80045060(p, 0);
+    for (i = 0; i < 0x60; i++, entity++) {
+        if (entity->unk84 & 1) {
+            Entity_Destroy(entity, 0);
         }
     }
 }
 
-void func_80046A24(void) {
+void Entity_Init(void) {
     s16 i;
-    struct S_483C0_0 *p;
+    struct S_483C0_0 *entity;
 
-    D_800A38E0.unk0 = func_80053904(D_7BDDE0, D_7C6F10);
-    D_800A38E0.unk4 = func_80053904(D_7C6F10, D_7CBA50);
-    D_800A38E0.unk8 = 0;
-    D_800A38E0.unkC = 0.0f;
-    p = D_800A38E0.unk10;
-    for (i = 0; i < 0x60; i++, p++) {
-        p->unk84 = 0;
-        p->unk8 = NULL;
-        p->unkC = NULL;
-        p->unk9C.unk0 = NULL;
-        p->unk4 = NULL;
-        p->unk0 = NULL;
+    gEntityPool.unk0 = File_LoadCompressed(D_7BDDE0, D_7C6F10);
+    gEntityPool.unk4 = File_LoadCompressed(D_7C6F10, D_7CBA50);
+    gEntityPool.unk8 = 0;
+    gEntityPool.unkC = 0.0f;
+    entity = gEntityPool.unk10;
+    for (i = 0; i < 0x60; i++, entity++) {
+        entity->unk84 = 0;
+        entity->unk8 = NULL;
+        entity->unkC = NULL;
+        entity->unk9C.unk0 = NULL;
+        entity->unk4 = NULL;
+        entity->unk0 = NULL;
     }
 }
 
-void func_80046AC4(void) {
+void Entity_Free(void) {
     s16 i;
-    struct S_483C0_0 *p = D_800A38E0.unk10;
+    struct S_483C0_0 *entity = gEntityPool.unk10;
 
-    for (i = 0; i < 0x60; i++, p++) {
-        if (p->unk8 != NULL) {
-            func_80053B44(p->unk8);
+    for (i = 0; i < 0x60; i++, entity++) {
+        if (entity->unk8 != NULL) {
+            Mem_FreeDeferred(entity->unk8);
         }
-        if (p->unkC != NULL) {
-            func_80053B44(p->unkC);
+        if (entity->unkC != NULL) {
+            Mem_FreeDeferred(entity->unkC);
         }
-        if (p->unk9C.unk0 != NULL) {
-            func_80022D40(p->unk9C.unk0);
+        if (entity->unk9C.unk0 != NULL) {
+            func_80022D40(entity->unk9C.unk0);
         }
     }
-    func_800536D8(D_800A38E0.unk0);
-    func_800536D8(D_800A38E0.unk4);
+    File_Release(gEntityPool.unk0);
+    File_Release(gEntityPool.unk4);
 }
 
-void func_80046B60(void) {
+void Entity_DrawAll(void) {
     s16 i;
-    s16 layer;
-    struct S_483C0_0 *p;
+    s16 tex;
+    struct S_483C0_0 *entity;
     s32 first;
     s32 tint;
 
-    func_80056670(D_8009F670.unk4->unkE060, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
+    Math_MtxFToMtx(D_8009F670.unk4->unkE060, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
     gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     D_8009F670.unk4->unkE35C++;
     func_8000B7D0(2);
     gSPClearGeometryMode(D_8009F670.unk4->unk8++, G_CULL_BOTH);
-    for (layer = -1; layer < 0x73; layer++) {
-        if (layer == 0) {
+    for (tex = -1; tex < 0x73; tex++) {
+        if (tex == 0) {
             func_8000B7D0(6);
         }
-        p = D_800A38E0.unk10;
+        entity = gEntityPool.unk10;
         tint = (u8)(D_800A9500 - 1);
-        if (layer >= 0) {
+        if (tex >= 0) {
             first = 1;
         } else {
             first = 0;
@@ -935,273 +935,273 @@ void func_80046B60(void) {
         if (tint >= 0xC) {
             tint = 0xC;
         }
-        for (i = 0; i < 0x60; i++, p++) {
-            if ((p->unk84 & 1) && layer == p->unk91 && p->unk9C.unk0 == NULL) {
+        for (i = 0; i < 0x60; i++, entity++) {
+            if ((entity->unk84 & 1) && tex == entity->unk91 && entity->unk9C.unk0 == NULL) {
                 if (first) {
-                    func_8000B88C(&D_8007DB70[layer], D_800A38E0.unk0, 2, 0, 0);
+                    func_8000B88C(&gEntityTextures[tex], gEntityPool.unk0, 2, 0, 0);
                     first = 0;
                 }
-                if ((p->unk84 & 0x100000) || p->unk91 >= 0x65) {
-                    if (p->unk84 & 0x100000) {
-                        func_800207A8(D_8007E508[tint][0], D_8007E508[tint][1], D_8007E508[tint][2], 0xFF);
+                if ((entity->unk84 & 0x100000) || entity->unk91 >= 0x65) {
+                    if (entity->unk84 & 0x100000) {
+                        func_800207A8(sStageShotTints[tint][0], sStageShotTints[tint][1], sStageShotTints[tint][2], 0xFF);
                     } else {
-                        func_800207A8(p->unk94, p->unk95, p->unk96, 0xFF);
+                        func_800207A8(entity->unk94, entity->unk95, entity->unk96, 0xFF);
                     }
                     func_80020808(0, 7);
-                    D_8007E850[p->unk8E](p);
+                    gEntityDrawFuncs[entity->unk8E](entity);
                     func_80020808(0, 6);
                 } else {
-                    D_8007E850[p->unk8E](p);
+                    gEntityDrawFuncs[entity->unk8E](entity);
                 }
             }
         }
     }
     gSPSetGeometryMode(D_8009F670.unk4->unk8++, G_CULL_BACK);
-    for (layer = -1; layer < 0x73; layer++) {
-        if (layer >= 0) {
+    for (tex = -1; tex < 0x73; tex++) {
+        if (tex >= 0) {
             first = 1;
         } else {
             first = 0;
         }
-        p = D_800A38E0.unk10;
-        for (i = 0; i < 0x60; i++, p++) {
-            if ((p->unk84 & 1) && layer == p->unk91 && p->unk9C.unk0 != NULL) {
+        entity = gEntityPool.unk10;
+        for (i = 0; i < 0x60; i++, entity++) {
+            if ((entity->unk84 & 1) && tex == entity->unk91 && entity->unk9C.unk0 != NULL) {
                 if (first) {
-                    func_8000B88C(&D_8007DB70[layer], D_800A38E0.unk0, 2, 0, 0);
+                    func_8000B88C(&gEntityTextures[tex], gEntityPool.unk0, 2, 0, 0);
                     first = 0;
                 }
-                D_8007E850[p->unk8E](p);
+                gEntityDrawFuncs[entity->unk8E](entity);
             }
         }
     }
 }
 
-void func_80046F18(void) {
+void Entity_UpdateAll(void) {
     s16 i;
-    struct S_483C0_0 *p = D_800A38E0.unk10;
-    s32 s0;
-    s32 s1;
+    struct S_483C0_0 *entity = gEntityPool.unk10;
+    s32 prevSign;
+    s32 sign;
     f32 dist;
     struct S_18EC0_0 *owner;
     struct S_18EC0_0 *parent;
 
-    for (i = 0; i < 0x60; i++, p++) {
-        if (!(p->unk84 & 1)) {
+    for (i = 0; i < 0x60; i++, entity++) {
+        if (!(entity->unk84 & 1)) {
             continue;
         }
-        if (p->unk84 & 8) {
-            p->unk70 *= 0.9f;
-            s0 = (p->unk8A < 0) ? -1 : 1;
-            p->unk8A -= s0 * 16;
-            s1 = (p->unk8A < 0) ? -1 : 1;
-            if (s1 != s0) {
-                p->unk84 &= ~8;
-                func_80045060(p, 0);
+        if (entity->unk84 & 8) {
+            entity->unk70 *= 0.9f;
+            prevSign = (entity->unk8A < 0) ? -1 : 1;
+            entity->unk8A -= prevSign * 16;
+            sign = (entity->unk8A < 0) ? -1 : 1;
+            if (sign != prevSign) {
+                entity->unk84 &= ~8;
+                Entity_Destroy(entity, 0);
                 continue;
             }
         } else {
-            if ((p->unk84 & 4) && (p->unk84 & 0x1000)) {
-                p->unk44.z = func_8004695C(p->unk4);
+            if ((entity->unk84 & 4) && (entity->unk84 & 0x1000)) {
+                entity->unk44.z = Entity_GetOwnerAngle(entity->unk4);
             }
-            if ((p->unk84 & 4) && (p->unk84 & 0x4000)) {
-                p->unk44.z = p->unk4->unk7C.z;
+            if ((entity->unk84 & 4) && (entity->unk84 & 0x4000)) {
+                entity->unk44.z = entity->unk4->unk7C.z;
             }
-            if ((p->unk84 & 4) && (p->unk84 & 0x8000)) {
-                owner = p->unk4;
+            if ((entity->unk84 & 4) && (entity->unk84 & 0x8000)) {
+                owner = entity->unk4;
                 parent = owner->unk1C;
                 if (parent != NULL) {
-                    p->unk44.z = parent->unk7C.z;
+                    entity->unk44.z = parent->unk7C.z;
                 }
             }
-            if ((p->unk84 & 4) && (p->unk84 & 0x200000)) {
-                p->unk44.z = p->unk4->unk7C.z + p->unk88;
+            if ((entity->unk84 & 4) && (entity->unk84 & 0x200000)) {
+                entity->unk44.z = entity->unk4->unk7C.z + entity->unk88;
             }
         }
-        if (!(p->unk84 & 0x40000)) {
-            dist = func_80056250(func_80056260(&p->unk14, &p->unk5C));
-            if (D_800A38E0.unkC < dist) {
-                D_800A38E0.unkC = dist;
+        if (!(entity->unk84 & 0x40000)) {
+            dist = Math_Sqrtf(Math_Vec3DistSq(&entity->unk14, &entity->unk5C));
+            if (gEntityPool.unkC < dist) {
+                gEntityPool.unkC = dist;
             }
             if (1000.0f < dist) {
-                func_80045060(p, 0);
+                Entity_Destroy(entity, 0);
                 continue;
             }
         }
-        if (p->unk92 != -1) {
-            p->unk91++;
-            if (p->unk91 < D_8007E46C[p->unk92][0] || D_8007E46C[p->unk92][1] < p->unk91) {
-                p->unk91 = D_8007E46C[p->unk92][0];
+        if (entity->unk92 != -1) {
+            entity->unk91++;
+            if (entity->unk91 < sEntityAnimRanges[entity->unk92][0] || sEntityAnimRanges[entity->unk92][1] < entity->unk91) {
+                entity->unk91 = sEntityAnimRanges[entity->unk92][0];
             }
         }
-        if (p->unk84 & 0x10) {
-            func_80045FD4(p);
+        if (entity->unk84 & 0x10) {
+            Entity_UpdateHoming(entity);
         }
-        if (p->unk84 & 0x20) {
-            func_8004619C(p);
+        if (entity->unk84 & 0x20) {
+            Entity_UpdateDelayedHoming(entity);
         }
-        if (p->unk84 & 0x200) {
-            func_800463EC(p);
+        if (entity->unk84 & 0x200) {
+            Entity_ApproachDepth(entity);
         }
-        if (p->unk84 & 0x400) {
-            func_800464B4(p);
+        if (entity->unk84 & 0x400) {
+            Entity_ApproachDepthArc(entity);
         }
-        D_8007E7A4[p->unk8E](p);
-        if ((p->unk84 & 0x10000) && !(p->unk84 & 0x10)) {
-            func_80045060(p, 0);
+        gEntityUpdateFuncs[entity->unk8E](entity);
+        if ((entity->unk84 & 0x10000) && !(entity->unk84 & 0x10)) {
+            Entity_Destroy(entity, 0);
         }
     }
 }
 
-void func_800471FC(void) {
+void Entity_CullOrphans(void) {
     s16 i;
-    struct S_483C0_0 *p = D_800A38E0.unk10;
+    struct S_483C0_0 *entity = gEntityPool.unk10;
     struct S_18EC0_0 *owner;
 
-    for (i = 0; i < 0x60; i++, p++) {
-        if (p->unk84 & 0x100) {
-            if (p->unk84 & 4) {
-                owner = p->unk4;
+    for (i = 0; i < 0x60; i++, entity++) {
+        if (entity->unk84 & 0x100) {
+            if (entity->unk84 & 4) {
+                owner = entity->unk4;
                 if (!(owner->unk158 & 0xC0000000)) {
-                    func_80045060(p, 0);
+                    Entity_Destroy(entity, 0);
                 }
             } else {
-                owner = p->unk4;
+                owner = entity->unk4;
                 if ((void *)&D_800A3580 == (void *)owner && (((struct S_D_800A3580 *)owner)->unkAC & 6)) {
-                    func_80045060(p, 0);
+                    Entity_Destroy(entity, 0);
                 }
             }
         }
     }
 }
 
-void func_800472C8(void) {
+void Entity_ClearSpawnQueue(void) {
     s16 i;
-    struct S_45860_1 *p = D_800A7F70;
+    struct S_45860_1 *req = sSpawnQueue;
 
     for (i = 0; i < 0x40; i++) {
-        p->unk50 = 0;
-        p++;
+        req->unk50 = 0;
+        req++;
     }
 }
 
-struct S_45860_1 *func_800472F8(void) {
+struct S_45860_1 *Entity_GetFreeSpawnRequest(void) {
     s16 i;
-    struct S_45860_1 *p = D_800A7F70;
+    struct S_45860_1 *req = sSpawnQueue;
 
-    for (i = 0; i < 0x40; i++, p++) {
-        if (p->unk50 == 0) {
-            return p;
+    for (i = 0; i < 0x40; i++, req++) {
+        if (req->unk50 == 0) {
+            return req;
         }
     }
     return NULL;
 }
 
-void func_80047338(struct S_18EC0_0 *arg0, Vec3 *arg1, s32 arg2, struct S_45860_2 *arg3, u16 arg4) {
-    struct S_45860_1 *p;
+void Entity_QueueSpawn(struct S_18EC0_0 *owner, Vec3 *pos, s32 counter, struct S_45860_2 *attach, u16 flags) {
+    struct S_45860_1 *req;
 
-    if ((!(D_800A9470.unk20 & 0x400000) || D_800A94B0.unk69 != 0) &&
-        (!(D_800A9470.unk20 & 0x2000000) || D_800A94B0.unk69 == 2)) {
-        p = func_800472F8();
-        if (p != NULL) {
-            p->unk50 = arg4 | 1;
-            p->unk0 = arg0;
-            p->unk4 = arg1;
-            p->unk8 = arg2;
-            if (arg3 != NULL) {
-                p->unk50 |= 2;
-                memcpy(&p->unk44, arg3, 0xC);
+    if ((!(gSpawnTemplate.unk20 & 0x400000) || gStage.unk69 != 0) &&
+        (!(gSpawnTemplate.unk20 & 0x2000000) || gStage.unk69 == 2)) {
+        req = Entity_GetFreeSpawnRequest();
+        if (req != NULL) {
+            req->unk50 = flags | 1;
+            req->unk0 = owner;
+            req->unk4 = pos;
+            req->unk8 = counter;
+            if (attach != NULL) {
+                req->unk50 |= 2;
+                memcpy(&req->unk44, attach, 0xC);
             }
-            memcpy(&p->unkC, &D_800A9470, 0x38);
+            memcpy(&req->unkC, &gSpawnTemplate, 0x38);
         }
     }
 }
 
-void func_80047404(struct S_18EC0_0 *arg0) {
+void Entity_CancelQueuedSpawns(struct S_18EC0_0 *owner) {
     s16 i;
-    struct S_45860_1 *p = D_800A7F70;
+    struct S_45860_1 *req = sSpawnQueue;
 
-    for (i = 0; i < 0x40; i++, p++) {
-        if (p->unk50 != 0 && p->unk0 == arg0) {
-            p->unk50 = 0;
+    for (i = 0; i < 0x40; i++, req++) {
+        if (req->unk50 != 0 && req->unk0 == owner) {
+            req->unk50 = 0;
         }
     }
 }
 
-void func_80047448(void) {
+void Entity_ProcessSpawnQueue(void) {
     s16 i;
-    struct S_45860_1 *p = D_800A7F70;
+    struct S_45860_1 *req = sSpawnQueue;
     struct S_18EC0_0 *owner;
-    f32 m[4][4];
+    f32 mtx[4][4];
     struct S_45860_2 *attach;
 
-    for (i = 0; i < 0x40; i++, p++) {
-        if (p->unk50 == 0) {
+    for (i = 0; i < 0x40; i++, req++) {
+        if (req->unk50 == 0) {
             continue;
         }
-        if (D_800A3642 != 0 && !(p->unk50 & 0x100)) {
+        if (D_800A3642 != 0 && !(req->unk50 & 0x100)) {
             continue;
         }
-        if ((p->unk50 & 0x200) && D_800A94B0.unk69 == 0) {
+        if ((req->unk50 & 0x200) && gStage.unk69 == 0) {
             continue;
         }
-        if ((p->unk50 & 0x400) && D_800A94B0.unk69 != 2) {
+        if ((req->unk50 & 0x400) && gStage.unk69 != 2) {
             continue;
         }
-        memcpy(&D_800A9470, &p->unkC, 0x38);
-        owner = p->unk0;
-        if (p->unk50 & 4) {
-            D_800A9470.unk0.z = func_8004695C(owner);
+        memcpy(&gSpawnTemplate, &req->unkC, 0x38);
+        owner = req->unk0;
+        if (req->unk50 & 4) {
+            gSpawnTemplate.unk0.z = Entity_GetOwnerAngle(owner);
         }
-        func_800185D4(owner, (struct S_18EC0_1 *)&D_800A9470);
-        if ((owner->unk158 & 0x40) && !(p->unk50 & 0x800)) {
-            D_800A9470.unkC.x = -D_800A9470.unkC.x;
+        func_800185D4(owner, (struct S_18EC0_1 *)&gSpawnTemplate);
+        if ((owner->unk158 & 0x40) && !(req->unk50 & 0x800)) {
+            gSpawnTemplate.unkC.x = -gSpawnTemplate.unkC.x;
         }
-        if (!(p->unk50 & 2)) {
-            if (!(p->unk50 & 0x70)) {
-                D_800A9470.unk0.x += owner->unk7C.x;
-                D_800A9470.unk0.y += owner->unk7C.y;
-                D_800A9470.unk0.z += owner->unk7C.z;
+        if (!(req->unk50 & 2)) {
+            if (!(req->unk50 & 0x70)) {
+                gSpawnTemplate.unk0.x += owner->unk7C.x;
+                gSpawnTemplate.unk0.y += owner->unk7C.y;
+                gSpawnTemplate.unk0.z += owner->unk7C.z;
             } else {
-                if (p->unk50 & 0x10) {
-                    D_800A9470.unk0.z += owner->unk7C.x;
+                if (req->unk50 & 0x10) {
+                    gSpawnTemplate.unk0.z += owner->unk7C.x;
                 }
-                if (p->unk50 & 0x20) {
-                    D_800A9470.unk0.z += owner->unk7C.y;
+                if (req->unk50 & 0x20) {
+                    gSpawnTemplate.unk0.z += owner->unk7C.y;
                 }
-                if (p->unk50 & 0x40) {
-                    D_800A9470.unk0.z += owner->unk7C.z;
+                if (req->unk50 & 0x40) {
+                    gSpawnTemplate.unk0.z += owner->unk7C.z;
                 }
             }
-            if (p->unk50 & 0x80) {
-                D_800A9470.unk0.z += owner->unk1C->unk7C.z;
+            if (req->unk50 & 0x80) {
+                gSpawnTemplate.unk0.z += owner->unk1C->unk7C.z;
             }
             if (owner->unk158 & 4) {
-                D_800A9470.unk0.z += D_800A0D40;
+                gSpawnTemplate.unk0.z += D_800A0D40;
             }
         }
-        if (D_800A9470.unk2A != 0xC && D_800A9470.unk2A != 0x23) {
-            func_80055FE0(m);
-            if (p->unk50 & 0xC0) {
-                func_800228C4(m, D_800A9470.unk0.z);
+        if (gSpawnTemplate.unk2A != 0xC && gSpawnTemplate.unk2A != 0x23) {
+            Math_MtxFIdentity(mtx);
+            if (req->unk50 & 0xC0) {
+                func_800228C4(mtx, gSpawnTemplate.unk0.z);
             } else {
-                func_8002249C(m, &owner->unk7C, owner->unk344);
+                func_8002249C(mtx, &owner->unk7C, owner->unk344);
             }
-            func_800565D0(m, &D_800A9470.unkC, &D_800A9470.unkC);
+            Math_MtxFTransformPoint(mtx, &gSpawnTemplate.unkC, &gSpawnTemplate.unkC);
         }
-        if (p->unk50 & 8) {
-            D_800A9470.unk0.z += func_800565A4(D_800A9470.unkC.x, -D_800A9470.unkC.y);
+        if (req->unk50 & 8) {
+            gSpawnTemplate.unk0.z += Math_Atan2Deg(gSpawnTemplate.unkC.x, -gSpawnTemplate.unkC.y);
         }
-        if ((D_800A9470.unk20 & 0x800000) && D_800A94B0.unk69 == 0) {
-            D_800A9470.unk18 *= 0.7f;
+        if ((gSpawnTemplate.unk20 & 0x800000) && gStage.unk69 == 0) {
+            gSpawnTemplate.unk18 *= 0.7f;
         }
-        if ((D_800A9470.unk20 & 0x1000000) && D_800A94B0.unk69 == 2) {
-            D_800A9470.unk18 *= 1.3f;
+        if ((gSpawnTemplate.unk20 & 0x1000000) && gStage.unk69 == 2) {
+            gSpawnTemplate.unk18 *= 1.3f;
         }
-        if (p->unk50 & 0x100) {
-            D_800A9470.unk20 |= 0x4000000;
+        if (req->unk50 & 0x100) {
+            gSpawnTemplate.unk20 |= 0x4000000;
         }
-        attach = (p->unk50 & 2) ? &p->unk44 : NULL;
-        func_80044D88(p->unk0, p->unk4, p->unk8, attach);
-        p->unk50 = 0;
+        attach = (req->unk50 & 2) ? &req->unk44 : NULL;
+        Entity_Spawn(req->unk0, req->unk4, req->unk8, attach);
+        req->unk50 = 0;
     }
 }

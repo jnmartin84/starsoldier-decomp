@@ -8,7 +8,7 @@ struct S_A640_2 {
     /* 0x0 */ s16 unk0;
     /* 0x2 */ s16 unk2;
 };
-extern struct S_D_800A9A20 D_800A9A20;
+extern struct S_D_800A9A20 gScheduler;
 extern OSMesgQueue D_80088ECC;
 /* The audio manager's command lists and frame infos. */
 struct S_D_80088EE8 {
@@ -35,7 +35,7 @@ extern u8 D_8006B700[];
 extern u8 D_8006B7D0[];
 extern u8 D_8006B7D0_end[];
 extern u8 D_80087150[];
-s32 func_8000A0BC(struct S_A640_3 *arg0, struct S_A640_3 *arg1);
+s32 func_8000A0BC(struct S_A640_3 *frame, struct S_A640_3 *lastFrame);
 
 /* The audio manager configuration func_80009DE4 takes. */
 struct S_A640_1 {
@@ -44,8 +44,8 @@ struct S_A640_1 {
     /* 0x18 */ s32 unk18;
     /* 0x1C */ s32 unk1C;
 };
-extern u8 D_800BE7B0[];
-void func_80009F4C(void *arg0);
+extern u8 gPadThreadStack[];
+void func_80009F4C(void *arg);
 
 /* The audio statistics (flag bits at 0, maxima at 4, 8 and 0xC). Fields, not an array: a
  * chained zero assignment re-reads each field (func_80009A40). */
@@ -71,8 +71,8 @@ struct S_D_80089140 {
 s32 func_8000A2CC(s32 addr, s32 len, void *state);
 void func_80009E70(void);
 s32 *func_80009ECC(void);
-void *func_80009ED8(s32 arg0);
-s32 *func_8000A468(s32 **arg0);
+void *func_80009ED8(s32 size);
+s32 *func_8000A468(s32 **state);
 /* The audio manager configuration func_80009A40 takes. */
 struct S_A640_6 {
     /* 0x00 */ u16 unk0;
@@ -117,7 +117,7 @@ OSIoMesg D_80089170[50];
 OSMesgQueue D_80089620;
 OSMesg D_80089638[50];
 
-s32 func_80009A40(ALSynConfig *c, struct S_A640_6 *amc) {
+s32 func_80009A40(ALSynConfig *synConfig, struct S_A640_6 *amConfig) {
     s32 i;
     f32 fsize;
     struct S_A640_5 *dmaBuffs;
@@ -127,12 +127,12 @@ s32 func_80009A40(ALSynConfig *c, struct S_A640_6 *amc) {
     D_8008914C = D_80089158 = 0;
     err = 0;
     D_80089148 = D_8008914C;
-    D_80089150 = amc->unk0;
-    D_80089154 = amc->unk4;
-    D_80089138 = c->heap;
-    c->dmaproc = (ALDMANew) func_8000A468;
-    c->outputRate = osAiSetFrequency(amc->unk10);
-    fsize = (f32) amc->unk8 * c->outputRate / 60.0f;
+    D_80089150 = amConfig->unk0;
+    D_80089154 = amConfig->unk4;
+    D_80089138 = synConfig->heap;
+    synConfig->dmaproc = (ALDMANew) func_8000A468;
+    synConfig->outputRate = osAiSetFrequency(amConfig->unk10);
+    fsize = (f32) amConfig->unk8 * synConfig->outputRate / 60.0f;
     D_80089164 = (s32) fsize;
     if (D_80089164 < fsize) {
         D_80089164++;
@@ -142,7 +142,7 @@ s32 func_80009A40(ALSynConfig *c, struct S_A640_6 *amc) {
     }
     D_8008915C = D_80089164 - 0x10;
     D_80089160 = D_80089164 + 0x100;
-    alInit(&D_800890E8, c);
+    alInit(&D_800890E8, synConfig);
     dmaBuffs = func_80009ED8(D_80089150 * sizeof(struct S_A640_5));
     if (dmaBuffs == NULL) {
         err = 1;
@@ -162,7 +162,7 @@ s32 func_80009A40(ALSynConfig *c, struct S_A640_6 *amc) {
     }
     D_80089140.unk0 = NULL;
     D_80089140.unk4 = dmaBuffs;
-    D_80089168 = amc->unkC;
+    D_80089168 = amConfig->unkC;
     for (i = 0; i < 2; i++) {
         if ((D_80088EE8.unk0[i] = func_80009ED8(D_80089168 * sizeof(Acmd))) == NULL) {
             err = 1;
@@ -186,12 +186,12 @@ done:
     return err;
 }
 
-void func_80009DE4(struct S_A640_1 *arg0) {
-    if (arg0->unk14 != 0) {
-        D_80088DC0 = func_800532BC(arg0->unk14);
-        func_800531A4(&D_80088DC8, 0, 0);
+void func_80009DE4(struct S_A640_1 *config) {
+    if (config->unk14 != 0) {
+        D_80088DC0 = Sched_GetTaskQueue(config->unk14);
+        Sched_AddClient(&D_80088DC8, 0, 0);
     }
-    osCreateThread(&D_80088F00, arg0->unk1C, func_80009F4C, NULL, D_800BE7B0, arg0->unk18);
+    osCreateThread(&D_80088F00, config->unk1C, func_80009F4C, NULL, gPadThreadStack, config->unk18);
     osStartThread(&D_80088F00);
 }
 
@@ -205,9 +205,9 @@ void func_80009E70(void) {
 /* Warning: struct ALAuxBus_s is not defined (only forward-declared) */
 /* Warning: struct ALFilter_s is not defined (only forward-declared) */
 
-void func_80009EA0(u32 arg0) {
+void func_80009EA0(u32 frames) {
     D_8008916C = 0;
-    while (D_8008916C < arg0) {
+    while (D_8008916C < frames) {
     }
 }
 
@@ -217,15 +217,15 @@ s32 *func_80009ECC(void) {
 }
 
 
-void *func_80009ED8(s32 arg0) {
-    if ((D_80089138->len - (D_80089138->cur - D_80089138->base)) < arg0) {
+void *func_80009ED8(s32 size) {
+    if ((D_80089138->len - (D_80089138->cur - D_80089138->base)) < size) {
         D_80088DB0.unk0 |= 1;
         return NULL;
     }
-    return alHeapDBAlloc(NULL, 0, D_80089138, 1, arg0);
+    return alHeapDBAlloc(NULL, 0, D_80089138, 1, size);
 }
 
-void func_80009F4C(void *arg0) {
+void func_80009F4C(void *arg) {
     s32 done;
     s32 count;
     struct S_A640_2 msg;
@@ -233,20 +233,20 @@ void func_80009F4C(void *arg0) {
 
     done = 0;
     lastInfo = NULL;
-    func_80053BA8();
+    Sys_DisableFpuExceptions();
     while (!done) {
         osRecvMesg(&D_80088ECC, (OSMesg *) &msg, OS_MESG_BLOCK);
-        if (D_800A9A20.unk267 != 0) {
-            func_80002FE0();
+        if (gScheduler.unk267 != 0) {
+            Music_Shutdown();
             done = 1;
-            func_80008004();
+            Sfx_Shutdown();
         } else {
             switch (msg.unk2) {
             case 0:
                 if (func_8000A0BC(D_80088EE8.unk8[D_80089148 % 3], lastInfo) != 0) {
                     osRecvMesg(&D_800890B0, (OSMesg *) &lastInfo, OS_MESG_BLOCK);
-                    func_80002D98();
-                    func_800061B8();
+                    Music_Update();
+                    Sfx_Update();
                 }
                 D_8008916C++;
                 break;
@@ -259,24 +259,24 @@ void func_80009F4C(void *arg0) {
     alClose(&D_800890E8);
 }
 
-s32 func_8000A0BC(struct S_A640_3 *arg0, struct S_A640_3 *arg1) {
-    s16 *out;
+s32 func_8000A0BC(struct S_A640_3 *frame, struct S_A640_3 *lastFrame) {
+    s16 *outBuf;
     Acmd *cmdp;
     s32 cmdLen;
     s32 left;
-    struct S_A640_4 *t;
+    struct S_A640_4 *task;
 
     func_8000A480();
-    out = (s16 *) osVirtualToPhysical(arg0->unk0);
-    if (arg1 != NULL) {
-        osAiSetNextBuffer(arg1->unk0, arg1->unk4 << 2);
+    outBuf = (s16 *) osVirtualToPhysical(frame->unk0);
+    if (lastFrame != NULL) {
+        osAiSetNextBuffer(lastFrame->unk0, lastFrame->unk4 << 2);
     }
     left = osAiGetLength() >> 2;
-    arg0->unk4 = ((D_80089164 - left + 0xF0) & ~0xF) + 16;
-    if (arg0->unk4 < D_8008915C) {
-        arg0->unk4 = D_8008915C;
+    frame->unk4 = ((D_80089164 - left + 0xF0) & ~0xF) + 16;
+    if (frame->unk4 < D_8008915C) {
+        frame->unk4 = D_8008915C;
     }
-    cmdp = alAudioFrame(D_80088EE8.unk0[D_80089158], &cmdLen, out, arg0->unk4);
+    cmdp = alAudioFrame(D_80088EE8.unk0[D_80089158], &cmdLen, outBuf, frame->unk4);
     if (D_80088DB0.unkC < cmdLen) {
         D_80088DB0.unkC = cmdLen;
     }
@@ -290,26 +290,26 @@ s32 func_8000A0BC(struct S_A640_3 *arg0, struct S_A640_3 *arg1) {
     if (cmdLen == 0) {
         return 0;
     }
-    t = &arg0->unk8;
-    t->unk50 = 8;
-    t->unkC = &D_800890B0;
-    t->unk8 = arg0;
-    t->unk10.t.data_ptr = (u64 *) D_80088EE8.unk0[D_80089158];
-    t->unk10.t.data_size = (cmdp - D_80088EE8.unk0[D_80089158]) * sizeof(Acmd);
-    t->unk10.t.type = M_AUDTASK;
-    t->unk10.t.ucode_boot = (u64 *) D_8006B700;
-    t->unk10.t.ucode_boot_size = D_8006B7D0_end - D_8006B700;
-    t->unk10.t.flags = 0;
-    t->unk10.t.ucode = (u64 *) D_8006B7D0;
-    t->unk10.t.ucode_data = (u64 *) D_80087150;
-    t->unk10.t.ucode_data_size = 0x800;
-    t->unk10.t.dram_stack = NULL;
-    t->unk10.t.dram_stack_size = 0;
-    t->unk10.t.output_buff = NULL;
-    t->unk10.t.output_buff_size = 0;
-    t->unk10.t.yield_data_ptr = NULL;
-    t->unk10.t.yield_data_size = 0;
-    osSendMesg((OSMesgQueue *) D_80088DC0, t, OS_MESG_BLOCK);
+    task = &frame->unk8;
+    task->unk50 = 8;
+    task->unkC = &D_800890B0;
+    task->unk8 = frame;
+    task->unk10.t.data_ptr = (u64 *) D_80088EE8.unk0[D_80089158];
+    task->unk10.t.data_size = (cmdp - D_80088EE8.unk0[D_80089158]) * sizeof(Acmd);
+    task->unk10.t.type = M_AUDTASK;
+    task->unk10.t.ucode_boot = (u64 *) D_8006B700;
+    task->unk10.t.ucode_boot_size = D_8006B7D0_end - D_8006B700;
+    task->unk10.t.flags = 0;
+    task->unk10.t.ucode = (u64 *) D_8006B7D0;
+    task->unk10.t.ucode_data = (u64 *) D_80087150;
+    task->unk10.t.ucode_data_size = 0x800;
+    task->unk10.t.dram_stack = NULL;
+    task->unk10.t.dram_stack_size = 0;
+    task->unk10.t.output_buff = NULL;
+    task->unk10.t.output_buff_size = 0;
+    task->unk10.t.yield_data_ptr = NULL;
+    task->unk10.t.yield_data_size = 0;
+    osSendMesg((OSMesgQueue *) D_80088DC0, task, OS_MESG_BLOCK);
     D_80089158 ^= 1;
     return 1;
 }
@@ -361,13 +361,13 @@ s32 func_8000A2CC(s32 addr, s32 len, void *state) {
     addr -= delta;
     dmaPtr->unk8 = addr;
     dmaPtr->unkC = D_80089148;
-    func_800534D4((void *) addr, foundBuffer, D_80089154, 0, &D_80089170[D_8008914C++], &D_80089620, 0);
+    File_DmaRead((void *) addr, foundBuffer, D_80089154, 0, &D_80089170[D_8008914C++], &D_80089620, 0);
     return osVirtualToPhysical(foundBuffer) + delta;
 }
 
 
-s32 *func_8000A468(s32 **arg0) {
-    *arg0 = (s32 *) &D_80089140;
+s32 *func_8000A468(s32 **state) {
+    *state = (s32 *) &D_80089140;
     return (s32 *) func_8000A2CC;
 }
 
