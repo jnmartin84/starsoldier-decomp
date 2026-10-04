@@ -134,8 +134,25 @@ plus a `{ type: bss, vram: END, name: bss_END }` continuation), and check with t
 and `mips-linux-gnu-nm` (tools/unitchk.py on a tools/trycc.sh object is off by the missing
 GLOBAL_ASM bodies while the file still has some).
 
-Split units: src/483C0.c was two units, split at 0x8004EC60 (src/4F860.c, INFERRED boundary,
-see its header). A unit's .rodata is its own constants after another unit's strings when
+The .data pass (worker p, MEASURED 2026-10-04 with tools/unitchk.py ALL MATCH on each):
+every .rodata start assigned earlier from %hi/%lo references was wrong for units with .data
+string tables: a unit's .rodata opens with the strings its .data initialisers point to, so
+the "unreferenced" strings before a unit's first code reference are its own, and a "" or
+zero word between two ranges is usually the padding of the previous string. src/41380.c
+(.data 0x80077950-0x8007C3E0, .rodata 0x80083D00-0x80084B40), src/445B0.c (.data
+0x8007D5B0-0x8007DB70, .rodata 0x80084BF0-0x80084EB0), src/800B0.c (a unit with no code: the
+stage data, .data 0x8007F4B0-0x8007FFC0, .rodata 0x80085CA0-0x80085D60) and src/4EFD0.c (the
+credits, .data 0x8007E900-0x8007F4B0, .rodata 0x80084F40-0x80085CA0). IDO pads a unit's
+.data to 16 itself. Worker p's generators are work/agent_p/gen_*.py; its dossiers
+pending/data-pass-*.md.
+
+Split units: src/483C0.c was two units: src/483C0.c and the credits, src/4EFD0.c (text from
+0x8004E3D0, INFERRED: the five page drawers are reached only through the credits' table
+D_8007F480 and share its state; first split at 0x8004EC60, moved after the .data pass).
+
+`cc -S` prints the code generator's output before as1 schedules it, with the final register
+numbers, reload points and alias directives (worker n; helper work/agent_n/n_s.sh): the
+instrument for register-allocation residues. A unit's .rodata is its own constants after another unit's strings when
 the strings come from .data initialisers of the other unit.
 
 ## Tools
