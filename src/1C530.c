@@ -19,7 +19,7 @@ void func_8001BDB0(void);
 s32 func_8001BA70(struct S_1C530_0 *arg0, s16 arg1) {
     struct S_1C530_0 *temp_v0;
 
-    temp_v0 = func_8001879C();
+    temp_v0 = func_8001879C(arg0);
     if (temp_v0 == NULL) {
         return 0;
     }

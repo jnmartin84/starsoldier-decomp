@@ -12,8 +12,9 @@ src=$1; shift
 CC=$(python3 "$ROOT/tools/setup_ido.py" --cc-path)
 # the vector-math files (0x80055FE0-0x800577B0, MIPS1_FILES in the Makefile) are -mips1: pick it
 # when the candidate defines a function there and MIPS is not set
-if [ -z "$MIPS" ] && grep -Eq '^[A-Za-z].*\bfunc_80055F[E-F][0-9A-F]{2}\(|^[A-Za-z].*\bfunc_8005[67][0-9A-F]{3}\(' "$src"; then
-  for a in $(grep -Eo '\bfunc_8005[5-7][0-9A-F]{3}\(' "$src" | tr -d '(' | sed 's/func_//' | sort -u); do
+# (a definition: the line ends with "{"; a declaration ends with ";")
+if [ -z "$MIPS" ] && grep -Eq '^[A-Za-z].*\bfunc_8005[5-7][0-9A-F]{3} *\(.*\) *\{ *$' "$src"; then
+  for a in $(grep -E '^[A-Za-z].*\bfunc_8005[5-7][0-9A-F]{3} *\(.*\) *\{ *$' "$src" | grep -Eo '\bfunc_8005[5-7][0-9A-F]{3}' | sed 's/func_//' | sort -u); do
     if [ $((0x$a)) -ge $((0x80055FE0)) ] && [ $((0x$a)) -lt $((0x800577B0)) ]; then MIPS=-mips1; break; fi
   done
 fi

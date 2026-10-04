@@ -201,7 +201,6 @@ extern struct S_D_80090BF0 D_80090BF0;
 extern struct S_D_8009F674 *D_8009F674;
 extern f32 D_8009F868[4][4];
 void func_80056030 (f32 (*)[4], f32 (*)[4], f32 (*)[4]);
-void func_80023598(struct S_23060_2 *);
 void func_800207A8(u8, u8, u8, u8);
 void func_8001A8AC(struct S_18EC0_0 *);
 s32 func_800536D8(void *);
@@ -212,12 +211,11 @@ void *memcpy(void *, void *, s32);
 s32 func_80047338(struct S_18EC0_0 *, Vec3 *, s32, s32, s32);
 extern struct S_D_800A9470 D_800A9470;
 extern struct S_D_800A9470 D_80070334;
-void func_8001867C(struct S_18EC0_0 *);
+void func_8001867C(struct S_18EC0_0 *arg0);
 void *func_800535FC(void *, void *);
 void func_8001A014(struct S_18EC0_0 *, s32, s32);
 u32 func_8001A6FC(s16, f32);
 extern struct S_D_80070380 D_80070380[];
-void func_80029370(struct S_D_800A0C20 *arg0, s32 arg1, s32 arg2);
 s32 func_80042510(s32);
 s32 func_800429A8(s32, char *);
 int sprintf(char *, const char *, ...);
@@ -526,7 +524,31 @@ void func_8001A280(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/18EC0/func_8001A348.s")
+s8 func_8001A348(Vec3 *arg0) {
+    struct S_18EC0_0 *p;
+    f32 best;
+    f32 dist;
+    Vec3 d;
+    s16 i;
+    s16 found;
+
+    best = 18446744073709551616.0f;
+    found = -1;
+    p = D_80090BF0.unk18;
+    for (i = 0; i < 64; i++, p++) {
+        if ((p->unk158 & 0xC0083008) == 0xC0000000) {
+            d.x = arg0->x - p->unk70.x;
+            d.y = arg0->y - p->unk70.y;
+            d.z = arg0->z - p->unk70.z;
+            dist = func_800561A0(&d);
+            if (dist < best) {
+                found = i;
+                best = dist;
+            }
+        }
+    }
+    return found;
+}
 
 
 s32 func_8001A454(void) {
