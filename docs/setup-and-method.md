@@ -185,6 +185,31 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
   - Two linker symbols at one address (a segment's end and the next one's start) compile
     differently from one symbol used twice: IDO keeps the single address in a saved register
     across the call (func_80017EA4).
+- Worker d (src/1FCA0.c, src/4FFE0.c, src/1D060.c, src/45860.c):
+  - Constants share a register only when their types match: `2` and `2.0f`, `12 * x` and
+    `12.0f * x`, a u32 field's 2 (func_800463EC, func_8001C4C4, func_8001F0A0). A ROM `mul.s`
+    by a shared 2.0 came from writing every 2 as the integer `2`.
+  - `(c - 0x20) * 2` reassociates to `(c << 1) - 0x40`; `<< 1` does not (func_8001F000).
+  - Copying an s16 local into another s16 still emits sll/sra (func_80044CC4); a narrowing
+    cast that is optimised away still consumes temporary register numbers (func_80020678).
+  - `a = b = c = 0.0f` into global fields re-reads each stored field; into a local Vec3 it
+    does not (func_80020B70, func_80020DFC).
+  - `OS_K0_TO_PHYSICAL(&s->arr[i])` folds the field offset into the 0x8000xxxx constant;
+    `(u32) &... + 0x80000000` does not (func_80046B60).
+  - A u64 field compared with 0 loads both words before branching; `>=` on it is unsigned
+    (func_80050ACC, func_80050BF0).
+  - Named pointer locals get `$a` registers where common-subexpression temporaries get `$t`
+    registers (func_80046F18).
+  - `p++` in the loop body or in the for-increment decides whether the increment is
+    scheduled before the stores (func_800472C8 body, func_80046A24 for; INFERRED: it depends
+    on the number of stores).
+  - A switch needs an explicit `case 0` when the ROM's jump table starts at 0
+    (func_80020808).
+- The display state (src/1FCA0.c): 0xE360 bytes (Gfx list, Vp, Mtx[0x100], LookAt[8],
+  Hilite[8], three task records, counters at 0xE358); D_8009F670 is the camera/view block
+  (uObjBg at 0x198, uObjTxtr at 0x1C0). The entity (S_483C0_0) is exactly 0xBC bytes; the
+  entity pool D_800A38E0 holds 0x60 of them from +0x10. src/4FFE0.c: D_800A94B0 is the stage
+  state (stage table D_8007F7B0, rule table D_8007F650, eleven 0x4A-byte text lines at 0x90).
 - The object table of src/10B20.c: D_80089CEC[0x60] of a 0x44-byte entry (S_10B20_2): +0 a
   union (f32, s32, a handle, `Vtx *`, block pointers), +4 `Vec3 *`, Vec3 at 8, 0x14, 0x20,
   0x2C, f32 at 0x38, the s8 kind at 0x3C. Particles: D_8008B66C[0x60]. src/2A70.c is the sound
