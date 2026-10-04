@@ -1,4 +1,5 @@
 #include "common.h"
+void func_80008CD8(s16, s16, f32);
 
 struct S_1850_0 {
     /* 0x0 */ s16 unk0;
@@ -51,7 +52,6 @@ extern struct S_1850_2 D_80088728[9];
 extern struct S_1850_3 D_800887B8[4];
 extern struct S_1850_4 D_800887D0[2];
 extern s16 D_800887E8[3];
-extern f64 D_800820B8; /* pi / 180 */
 extern struct S_D_8009F670 D_8009F670;
 extern struct S_D_800ABC00 D_800ABC00;
 extern u8 D_9F130[];
@@ -222,7 +222,43 @@ void func_800010FC(s16 arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1850/func_800011A0.s")
+void func_800011A0(void) {
+    struct S_1850_2 *p;
+    s16 i;
+    f32 pan;
+    f32 dist;
+    f32 d;
+    f32 diff;
+
+    p = D_80088728;
+    for (i = 0; i < 9; i++, p++) {
+        if (p->unkC == -1) {
+            continue;
+        }
+        if (p->unk8 == 360.0f) {
+            func_80000D70(p->unkC);
+            p->unk4 = func_80056250(func_80056260(&D_8009F6A0, p->unk0));
+        }
+        if ((p->unkE = func_800085F8(p->unkC)) == -1) {
+            func_800010FC(p->unkC);
+            continue;
+        }
+        d = func_80056250(func_80056260(&D_8009F6A0, p->unk0));
+        func_800092A8(p->unkE, 0, d - p->unk4);
+        p->unk4 = d;
+        func_80000E34(p->unk0, &pan, &dist, (p->unk8 == 360.0f) ? NULL : &p->unk8);
+        if (p->unk8 == 360.0f) {
+            p->unk8 = pan;
+        } else {
+            diff = (p->unk8 < pan) ? -(p->unk8 - pan) : p->unk8 - pan;
+            if (diff > 90.0f) {
+                p->unk8 += -((p->unk8 < 0.0f) ? -1 : 1) * 10.0f;
+                pan = p->unk8;
+            }
+        }
+        func_80008CD8(p->unkE, pan * 0.8f, dist);
+    }
+}
 
 void func_800013F0(f32 arg0, s16 arg1) {
     func_80008470(340.0f, arg0, arg1);
@@ -313,14 +349,40 @@ void func_8000162C(s16 arg0, f32 arg1, f32 arg2) {
                 p->unk8 = arg0;
                 p->unk0 = arg1;
                 p->unk4 = arg2;
-                func_8000939C(p->unkA, __cosf(arg1 * D_800820B8) * 63.0f + 64.0f);
+                func_8000939C(p->unkA, __cosf(arg1 * 0.017453292519943295) * 63.0f + 64.0f);
             }
             return;
         }
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1850/func_80001790.s")
+void func_80001790(void) {
+    struct S_1850_4 *p;
+    s16 i;
+    f32 step;
+
+    p = D_800887D0;
+    for (i = 0; i < 2; i++, p++) {
+        if (p->unk8 != -1) {
+            if ((p->unkA = func_800085F8(p->unk8)) == -1) {
+                p->unk8 = -1;
+            } else {
+                step = p->unk4;
+                p->unk0 += step;
+                if (step < 0.0f) {
+                    if (p->unk0 < 0.0f) {
+                        p->unk0 = 0.0f;
+                        p->unk4 = -step;
+                    }
+                } else if (p->unk0 > 180.0f) {
+                    p->unk0 = 180.0f;
+                    p->unk4 = -step;
+                }
+                func_8000939C(p->unkA, __cosf(p->unk0 * 0.017453292519943295) * 63.0f + 64.0f);
+            }
+        }
+    }
+}
 
 void func_80001964(void) {
     s16 *p;

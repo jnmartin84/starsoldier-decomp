@@ -1452,7 +1452,29 @@ void func_8002D5E4(struct S_29F40_0 *arg0) {
     D_800A0C20->unk2C = -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_8002D680.s")
+void func_8002D680(struct S_29F40_0 *arg0) {
+    u32 type;
+    struct S_D_80070380 *e;
+
+    type = *D_800A0C20->unk0++;
+    e = &D_80070380[type];
+    if (e->unk24 != 0) {
+        arg0->unk170 = func_80022CF0(e->unk0, e->unk4, e->unk8);
+    } else {
+        arg0->unk170 = func_80022CA0(e->unk0, e->unk4, e->unk8);
+    }
+    arg0->unk168 = type;
+    arg0->unk180 = e->unk14;
+    arg0->unk182 = -1;
+    arg0->unk15C = e->unkC;
+    arg0->unk160 = e->unk10;
+    arg0->unk158 |= 0x40000000;
+    if (arg0->unk168 == 0x8F && arg0->unk34A == 10) {
+        arg0->unk160 = 1500;
+    }
+    arg0->unk160 = func_8001A6FC(arg0->unk168, arg0->unk160);
+    D_800A0C20->unk2C = -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_8002D850.s")
 

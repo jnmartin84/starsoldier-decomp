@@ -562,7 +562,6 @@ SECTIONS
         build/src/26A20.o(.rodata);
         build/src/29030.o(.rodata);
         build/src/29F40.o(.rodata);
-        build/asm/data/rodata_1850.rodata.o(.rodata);
         build/asm/data/rodata_2A70.rodata.o(.rodata);
         build/asm/data/rodata_B6B0.rodata.o(.rodata);
         build/asm/data/rodata_E6C0.rodata.o(.rodata);

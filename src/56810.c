@@ -1,6 +1,11 @@
 #include "common.h"
 
 extern s32 D_80080630;
+extern u8 D_80087FD0[];
+extern u8 D_800C07B0[];
+extern OSThread D_800ABC50;
+extern u8 D_800AD7B0[];
+void func_8005E580(void);
 void func_80055C10(void *arg0);
 
 
@@ -14,4 +19,20 @@ loop_1:
 
 #pragma GLOBAL_ASM("asm/nonmatchings/56810/func_80055C60.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/56810/func_80055D60.s")
+void func_80055D60(void *arg) {
+    s32 i;
+    u32 *p;
+
+    func_8003EF48(D_80087FD0, 0, (D_800C07B0 - D_80087FD0) >> 3);
+    p = (u32 *) 0x80100000;
+    i = 0;
+    do {
+        *p++ = 0;
+        i++;
+    } while (i < 0xC0000);
+    func_8005E580();
+    osInitialize();
+    D_80080630 = 0;
+    osCreateThread(&D_800ABC50, 1, func_80055C10, arg, D_800AD7B0, 10);
+    osStartThread(&D_800ABC50);
+}

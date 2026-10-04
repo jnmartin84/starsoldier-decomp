@@ -321,7 +321,7 @@ segments:
       - [0x82B80, .data, libultra/io/piacs]
       - [0x82B90, .data, libultra/libc/xlitob]
       - [0x82BC0, data, data_82BC0]
-      - [0x82CB0, rodata, rodata_1850]
+      - [0x82CB0, .rodata, 1850]
       - [0x82CD0, rodata, rodata_2A70]
       - [0x83020, rodata, rodata_B6B0]
       - [0x83050, rodata, rodata_E6C0]

@@ -23,7 +23,7 @@ for fn in sys.argv[2:]:
     for line in head.split("\n"):
         line = line.rstrip()
         sym = re.search(r"\b((?:D|func)_[0-9A-F]{8})\b", line)
-        if not sym or line.startswith("#"):
+        if not sym or line.startswith("#") or line.lstrip().startswith(("/*", "*")):
             continue
         if not re.search(r"^[^\n]*\b%s\b[^\n]*;" % sym.group(1), s.split("#pragma")[0] if False else s, re.M) \
                 or not re.search(r"^(extern |[A-Za-z_][\w\s\*]*\b%s\()" % sym.group(1), s, re.M):
