@@ -114,10 +114,18 @@ seen on this ROM.
   rebuild the object word for word (on a .s input cc passes -noglobal to as1, which
   differs, so run as0/as1 by hand: work/agent_o/o_ugen.sh, o_asm.sh). Hand-editing that text
   shows whether the source must change what uopt hands ugen or only the schedule.
-- Still assembly in the library: ultralib's hand-written .s code (exception and interrupt
-  handling, bcopy, bzero, cache and CP0 routines) and objects that differ from 2.0I (EEPROM
-  and Controller Pak code around 0x80063E80-0x80066FF0, 0x8005BA80-0x8005E580, the two
-  synthesizer functions above).
+- Still assembly in the library (2026-10-04, final): only ultralib's hand-written .s code, 26
+  routines in 19 objects (27 counted with the padding below): the exception handler
+  (asm/617E0.s, os/exceptasm.s, with its .data __osHwIntTable and .rodata __osIntOffTable/__osIntTable; func_80061124 is its static
+  send_mesg), __osDisableInt/__osRestoreInt, __osProbeTLB, osMapTLBRdb, osUnmapTLBAll,
+  osSetIntMask (with its .rodata __osRcpImTable), __osSetSR/__osGetSR, __osSetFpcCsr,
+  __osGetFpcCsr, __osSetCompare, osGetCount, the cache routines (osInvalDCache, osInvalICache,
+  osWritebackDCache, osWritebackDCacheAll), bcopy, bzero, bcmp. gu/libm_vals.s has only
+  .rodata (__libm_qnan_f). func_8005D5E0 is 24 nops with no return: padding, not a function.
+- Libultra data (worker ff, MEASURED): osViModeTable is io/vitbl.c at the 2.0J revision (56
+  modes, 0x1180 bytes; 2.0I's is 0xD20); the vimodes pallan1, mpallan1, ntsclan1 are C;
+  __osThreadSave is debug/kdebugserver.c (_FINALROM: only the thread). Record:
+  pending/libultra-data-ff.md.
 
 ## Completing a file (MEASURED 2026-10-04 on 3B280, 573B0, 1850, 530E0)
 
