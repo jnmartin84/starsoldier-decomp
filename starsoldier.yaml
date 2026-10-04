@@ -1,0 +1,93 @@
+name: Star Soldier - Vanishing Earth (US)
+sha1: 14dfd0172567b47c819b3e61d1ce13281e0ffed6
+options:
+  basename: starsoldier
+  target_path: baserom.us.z64
+  elf_path: build/starsoldier.elf
+  base_path: .
+  platform: n64
+  compiler: IDO
+
+  ld_script_path: starsoldier.ld
+  ld_dependencies: True
+
+  find_file_boundaries: True
+  header_encoding: ASCII
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  mips_abi_float_regs: o32
+
+  symbol_addrs_path:
+    - symbol_addrs.txt
+
+  undefined_funcs_auto_path: undefined_funcs_auto.txt
+  undefined_syms_auto_path: undefined_syms_auto.txt
+
+  asm_nonmatching_label_macro: ""
+  asm_end_label: ""
+  # asm-processor accepts only glabel/.L labels inside migrated .late_rodata blocks
+  asm_data_macro: glabel
+  # include/macro.inc is maintained by hand (no .ent in glabel): splat must not rewrite it
+  generate_asm_macros_files: False
+  # jump-table targets are global so a GLOBAL_ASM function can be reached from a plain rodata file
+  asm_jtbl_label_macro: jlabel
+  # rodata stays in plain asm files (one per translation unit) until a whole file is C
+  migrate_rodata_to_functions: False
+  asm_data_end_label: ""
+
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  libultra_symbols: True
+  hardware_regs: True
+
+segments:
+  - name: header
+    type: header
+    start: 0x0
+
+  - name: ipl3
+    type: bin
+    start: 0x40
+
+  # 0x80000400: bss clear loop + stack setup + jump to the boot function (0x80055D60).
+  - name: entry
+    type: code
+    start: 0x1000
+    vram: 0x80000400
+    subsegments:
+      - [0x1000, hasm]
+
+  # Layout (MEASURED 2026-10-03 from the entry stub, code references and the ucode table at
+  # 0x800754D8):
+  #   .text         0x80000450-0x8006B700  game code, then libultra (ends with libc ldiv)
+  #   RSP ucode     0x8006B700-0x8006F210  rspboot, aspMain, F3DLX.NoN 1.23, S2DEX 1.07
+  #   .data         0x8006F210-0x800820B0
+  #   .rodata       0x800820B0-0x80087150
+  #   ucode data    0x80087150-0x80087FD0  aspMain, F3DLX.NoN, S2DEX
+  #   .bss          0x80087FD0-0x800C5340  (size 0x3D370, cleared by the entry stub)
+  - name: main
+    type: code
+    start: 0x1050
+    vram: 0x80000450
+    follows_vram: entry
+    subalign: 4
+    bss_size: 0x3D370
+    subsegments:
+      - [0x1050, asm]
+      - [0x6C300, textbin, rspboot_text]
+      - [0x6C3D0, textbin, aspMain_text]
+      - [0x6D1F0, textbin, gspF3DLX_NoN_text]
+      - [0x6E620, textbin, gspS2DEX_text]
+      - [0x6FE10, data]
+      - [0x82CB0, rodata]
+      - [0x87D50, rodatabin, aspMain_data]
+      - [0x88010, rodatabin, gspF3DLX_NoN_data]
+      - [0x88810, rodatabin, gspS2DEX_data]
+      - { type: bss, vram: 0x80087FD0 }
+
+  - name: assets
+    type: bin
+    start: 0x88BD0
+
+  - [0xC00000]

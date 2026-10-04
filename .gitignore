@@ -1,0 +1,10 @@
+*.z64
+.venv/
+build
+work
+ref/
+assets/
+tools/ido5.3/
+__pycache__/
+.DS_Store
+pending/

@@ -1,0 +1,2 @@
+# IDO's scheduler reads line numbers: never normalise line endings or layout
+* -text
