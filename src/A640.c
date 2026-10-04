@@ -352,7 +352,7 @@ s32 func_8000A2CC(s32 addr, s32 len, void *state) {
     addr -= delta;
     dmaPtr->unk8 = addr;
     dmaPtr->unkC = D_80089148;
-    func_800534D4(addr, foundBuffer, D_80089154, 0, &D_80089170[D_8008914C++], &D_80089620, 0);
+    func_800534D4((void *) addr, foundBuffer, D_80089154, 0, &D_80089170[D_8008914C++], &D_80089620, 0);
     return osVirtualToPhysical(foundBuffer) + delta;
 }
 

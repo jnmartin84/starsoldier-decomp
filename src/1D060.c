@@ -83,7 +83,10 @@ void func_8001E3C4(void);
 u16 func_8001DC60(u16);
 extern u16 D_80074FC0[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001C460.s")
+void func_8001C460(void) {
+    D_800AA118 = (u32)&D_8A6E0 - (u32)D_88BD0;
+    func_800534D4(D_88BD0, (void *)0x80100000, D_800AA118, 0, &D_800AA0C8, &D_800AA0B0, 1);
+}
 
 void func_8001C4C4(f32 arg0) {
     D_8009E4B0.unk0 = arg0;

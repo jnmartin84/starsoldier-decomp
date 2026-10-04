@@ -375,7 +375,7 @@ void func_80009928(s8 arg0, s8 arg1, s8 arg2, s8 arg3);
 void func_800099A0(s8 arg0);
 
 void func_80001E70(u32 arg0, void *arg1, u32 arg2) {
-    func_800534D4(arg0, arg1, arg2, 0, &D_800AA0C8, &D_800888C8, 1);
+    func_800534D4((void *) arg0, arg1, arg2, 0, &D_800AA0C8, &D_800888C8, 1);
 }
 
 s16 func_80001EB0(s8 arg0) {

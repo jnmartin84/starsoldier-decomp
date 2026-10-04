@@ -53,7 +53,7 @@ u32 __osSetFpcCsr(u32);
 void func_800533D0(void);
 void func_80053430(void);
 void func_80053470(void);
-void func_800534D4(u32 arg0, void *arg1, u32 arg2, s32 arg3, OSIoMesg *arg4, OSMesgQueue *arg5, u8 arg6);
+void func_800534D4(void *arg0, void *arg1, u32 arg2, s32 arg3, OSIoMesg *arg4, OSMesgQueue *arg5, u8 arg6);
 void func_80053BA8(void);
 
 
@@ -83,9 +83,9 @@ void func_80053470(void) {
 }
 
 
-void func_800534D4(u32 arg0, void *arg1, u32 arg2, s32 arg3, OSIoMesg *arg4, OSMesgQueue *arg5, u8 arg6) {
+void func_800534D4(void *arg0, void *arg1, u32 arg2, s32 arg3, OSIoMesg *arg4, OSMesgQueue *arg5, u8 arg6) {
     osWritebackDCache(arg1, arg2);
-    osPiStartDma(arg4, arg3, 0, arg0, arg1, arg2, arg5);
+    osPiStartDma(arg4, arg3, 0, (u32) arg0, arg1, arg2, arg5);
     if (arg6 != 0) {
         osRecvMesg(arg5, &D_800AA0E0, 1);
     }
@@ -133,7 +133,7 @@ void *func_800535FC(u32 arg0, u32 arg1) {
             size = arg1 - arg0;
             D_800AA118 = size;
             p->unk8 = func_8003ECB4(D_800AA118);
-            func_800534D4(arg0, p->unk8, D_800AA118, 0, &D_800AA0C8, &D_800AA0B0, 1);
+            func_800534D4((void *) arg0, p->unk8, D_800AA118, 0, &D_800AA0C8, &D_800AA0B0, 1);
             return p->unk8;
         }
     }

@@ -62,7 +62,6 @@ extern u8 D_800A9C90[5];
 void *memcpy(void *, const void *, size_t);
 void func_8005DCE0(OSPri);
 void func_80052EAC(void *arg0);
-void func_8001C460(void);
 extern OSThread *__osGetCurrFaultedThread(void);
 extern OSThread *D_8007FFD4;
 extern OSThread D_800A9870;
