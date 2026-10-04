@@ -205,6 +205,27 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
     on the number of stores).
   - A switch needs an explicit `case 0` when the ROM's jump table starts at 0
     (func_80020808).
+- Worker e (src/41890.c, src/3D010.c, src/26A20.c, src/547E0.c, src/B6B0.c):
+  - A call result compared with a constant: `bne $const, $v0` when the callee returns u8,
+    `bne $v0, $const` for s8, s16 or int returns (probe; func_80027010, func_800271E0 needed
+    func_8002608C to return u8).
+  - A local pointer initialised to a global's address is constant-propagated (each access its
+    own lui/%lo); direct `global.field` code shares one base register once there are two or
+    more accesses (func_8003DFF4, func_8003D918).
+  - Moves between two fields of one global keep their order; between two globals the loads
+    are hoisted above the stores (func_8003DFF4).
+  - A Vec3 local kept in registers still reserves its 12-byte slot (func_800413FC).
+  - After an endless loop IDO pads the dead epilogue with nops to a 16-byte boundary of the
+    object (probe; func_80055368, func_800555E8): such functions only match in the real
+    build, where asm-processor gives every function its final offset; land them under the
+    full-ROM gate.
+  - `x op= c` on a global keeps the address in one register; separate lui/%lo pairs for the
+    load and the store mean the two sides name the address through different symbols
+    (`D_800A94B0.unk68 = D_800A9518 ^ 1`, func_80041E84).
+  - With stack array elements, `a = b = x` stores b first (func_8000AF80): the opposite of
+    func_80030524's global fields, where the leftmost target is stored first.
+  - `ABS(x += c)` (an argument with a side effect) reproduces the ROM's double add-and-store
+    (func_8004163C).
 - The display state (src/1FCA0.c): 0xE360 bytes (Gfx list, Vp, Mtx[0x100], LookAt[8],
   Hilite[8], three task records, counters at 0xE358); D_8009F670 is the camera/view block
   (uObjBg at 0x198, uObjTxtr at 0x1C0). The entity (S_483C0_0) is exactly 0xBC bytes; the
