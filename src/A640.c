@@ -18,10 +18,34 @@ struct S_D_80088EE8 {
     /* 0x8 */ void *unk8[3];
 };
 extern struct S_D_80088EE8 D_80088EE8;
+/* A scheduler task (src/530E0.c's S_D_800A9C60). */
+struct S_A640_4 {
+    /* 0x00 */ void *unk0;
+    /* 0x04 */ void *unk4;
+    /* 0x08 */ OSMesg unk8;
+    /* 0x0C */ OSMesgQueue *unkC;
+    /* 0x10 */ OSTask unk10;
+    /* 0x50 */ s32 unk50;
+};
+/* An audio frame: the buffer, its length and its task. */
+struct S_A640_3 {
+    /* 0x00 */ s16 *unk0;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ char pad6[0x2];
+    /* 0x08 */ struct S_A640_4 unk8;
+};
+extern s32 D_80089158;
+extern u32 D_8008915C;
+extern s32 D_80089164;
+extern u32 D_80089168;
+extern u8 D_8006B700[];
+extern u8 D_8006B7D0[];
+extern u8 D_8006B7D0_end[];
+extern u8 D_80087150[];
 extern u32 D_80089148;
 extern u32 D_8008916C;
 extern ALGlobals D_800890E8;
-s32 func_8000A0BC(void *, void *);
+s32 func_8000A0BC(struct S_A640_3 *arg0, struct S_A640_3 *arg1);
 
 /* The audio manager configuration func_80009DE4 takes. */
 struct S_A640_1 {
@@ -140,7 +164,60 @@ void func_80009F4C(void *arg0) {
     alClose(&D_800890E8);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/A640/func_8000A0BC.s")
+s32 func_8000A0BC(struct S_A640_3 *arg0, struct S_A640_3 *arg1) {
+    s16 *out;
+    Acmd *cmdp;
+    s32 cmdLen;
+    s32 left;
+    struct S_A640_4 *t;
+
+    func_8000A480();
+    out = (s16 *) osVirtualToPhysical(arg0->unk0);
+    if (arg1 != NULL) {
+        osAiSetNextBuffer(arg1->unk0, arg1->unk4 << 2);
+    }
+    left = osAiGetLength() >> 2;
+    arg0->unk4 = ((D_80089164 - left + 0xF0) & ~0xF) + 16;
+    if (arg0->unk4 < D_8008915C) {
+        arg0->unk4 = D_8008915C;
+    }
+    cmdp = alAudioFrame(D_80088EE8.unk0[D_80089158], &cmdLen, out, arg0->unk4);
+    if (D_80088DB0[3] < cmdLen) {
+        D_80088DB0[3] = cmdLen;
+    }
+    if (D_80089168 < cmdLen) {
+        D_80088DB0[0] |= 8;
+        return 0;
+    }
+    if (cmdLen == 0) {
+        return 0;
+    }
+    if (cmdLen == 0) {
+        return 0;
+    }
+    t = &arg0->unk8;
+    t->unk50 = 8;
+    t->unkC = &D_800890B0;
+    t->unk8 = arg0;
+    t->unk10.t.data_ptr = (u64 *) D_80088EE8.unk0[D_80089158];
+    t->unk10.t.data_size = (cmdp - D_80088EE8.unk0[D_80089158]) * sizeof(Acmd);
+    t->unk10.t.type = M_AUDTASK;
+    t->unk10.t.ucode_boot = (u64 *) D_8006B700;
+    t->unk10.t.ucode_boot_size = D_8006B7D0_end - D_8006B700;
+    t->unk10.t.flags = 0;
+    t->unk10.t.ucode = (u64 *) D_8006B7D0;
+    t->unk10.t.ucode_data = (u64 *) D_80087150;
+    t->unk10.t.ucode_data_size = 0x800;
+    t->unk10.t.dram_stack = NULL;
+    t->unk10.t.dram_stack_size = 0;
+    t->unk10.t.output_buff = NULL;
+    t->unk10.t.output_buff_size = 0;
+    t->unk10.t.yield_data_ptr = NULL;
+    t->unk10.t.yield_data_size = 0;
+    osSendMesg((OSMesgQueue *) D_80088DC0, t, OS_MESG_BLOCK);
+    D_80089158 ^= 1;
+    return 1;
+}
 
 s32 func_8000A2CC(s32 addr, s32 len, void *state) {
     u8 *foundBuffer;
