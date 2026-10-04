@@ -569,6 +569,21 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
     temporary's priority low; a separate index raises it to 27.5 and it takes $v0
     (func_8001D67C). `a = 1.0f - q; a *= 255.0f;` puts a in $f0; the same expression passed as
     the argument does the opposite.
+- Worker cc (round 8):
+  - as1's basic-block scheduler orders independent instructions that tie by their source line,
+    lower line first (equal lines keep their order): editing only a `.loc` line in the `cc -S`
+    text flips two loads, and so does putting two statements on one C line (func_800244D8:
+    `l = sy; } if (limit < l) {`). Stock as1's `-xbbdbg 9` prints the cross-block moves.
+  - An empty `if (v) { }` adds a use of v and an optimiser block to every range live through
+    it, which can reorder two ranges of equal priority (func_800244D8).
+  - The compiler area below the named locals is sized by common-subexpression homes; ranges
+    that do not interfere share one. Locals declared in an inner block still took slots when
+    the buffer array was at function scope (func_8001F000's 0xA8 frame needed `u8 buf[0x7C]`).
+  - A parameter of an old-style definition is homed (`sw $a0/$a1`). uopt drops a same-size
+    conversion of a variable (u32 or s32 to pointer), so an integer holding an address gives no
+    separate copy range.
+  - A copy before a dead increment (`q = e++;`) keeps q a range of its own; as1 then forwards
+    e's register into q's loads and deletes the move (func_8001F000).
 - Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
   limit no game function prints uopt's "procedure not optimized" warning; forcing
   `-Olimit 50` does, and changes the code completely (func_8000ABD8).

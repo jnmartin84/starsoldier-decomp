@@ -221,7 +221,6 @@ extern u32 D_8007FFA4[];
 extern s8 D_800A9E84[3];
 extern u8 D_7888B0[];
 extern u8 D_78DD70[];
-void func_8005BA80(uObjBg *);
 extern u16 D_800AB920;
 f32 func_800236E4(f32 arg0, f32 arg1, f32 arg2);
 void *func_80053904(void *, void *);
