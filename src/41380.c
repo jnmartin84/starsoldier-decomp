@@ -7,14 +7,6 @@ struct S_D_800899D0 {
     /* 0x078 */ u16 unk78;                          /* inferred */
     /* 0x07A */ char pad7A[0x786];                  /* maybe part of unk78[0x3C4]s32 */
 };                                                  /* size = 0x800 */
-struct S_D_800A3580 {
-    /* 0x000 */ char pad0[0xCC];
-    /* 0x0CC */ s8 unkCC;                           /* inferred */
-    /* 0x0CD */ char padCD[0xF];                    /* maybe part of unkCC[0x10]s32 */
-    /* 0x0DC */ s8 unkDC;                           /* inferred */
-    /* 0x0DD */ char padDD[0x75];
-    /* 0x152 */ u16 unk152;
-};
 /* The debug menu state: the sound list position and the stage list position. */
 struct S_D_800A3570 {
     /* 0x0 */ s16 unk0;
@@ -54,7 +46,7 @@ int sprintf(char *, const char *, ...);
 void DebugStageSelect_Draw();
 extern s16 D_800A9500;
 extern struct S_D_800899D0 gController;
-extern struct S_D_800A3580 gPlayer;
+extern Player gPlayer;
 void DebugStageSelect_Exit(void);
 s32 DebugObjectSelect_Update(void);
 
@@ -533,7 +525,7 @@ s32 DebugStageSelect_Update(void) {
     if (gController.unk78 & 0x1000) {
         gStage.unk50 = sDebugStageList[gDebugMenu.unk2].unk0;
         gStage.unk6D = 1;
-        gPlayer.unk152 |= sDebugStageList[gDebugMenu.unk2].unk2;
+        gPlayer.routeFlags |= sDebugStageList[gDebugMenu.unk2].unk2;
         DebugStageSelect_Exit();
         Game_ClearFrame();
         return 0x19;
@@ -597,7 +589,7 @@ s32 DebugObjectSelect_Update(void) {
 
     if (gController.unk78 & 0x1000) {
         D_800A9500 = 0xD;
-        gPlayer.unkCC = gPlayer.unkDC;
+        gPlayer.ship = gPlayer.shipCursor;
         Player_Init();
         DebugObjectSelect_Exit();
         Game_ClearFrame();

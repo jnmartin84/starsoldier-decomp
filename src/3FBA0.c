@@ -68,20 +68,12 @@ extern u8 D_781D80[];
 
 void Password_InitKeys(void);
 void Password_Encode();
-struct S_D_800A3580 {
-    /* 0x000 */ char pad0[0xCC];
-    /* 0x0CC */ s8 unkCC;
-    /* 0x0CD */ char padCD[0xF];
-    /* 0x0DC */ s8 unkDC;
-    /* 0x0DD */ char padDD[0x33];
-    /* 0x110 */ AnimPlayer unk110[3];
-};
 struct S_D_800ABC00 {
     /* 0x0 */ char pad0[0x4];
     /* 0x4 */ u32 unk4;
     /* 0x8 */ u32 unk8;
 };
-extern struct S_D_800A3580 gPlayer;
+extern Player gPlayer;
 extern struct S_D_800ABC00 gGame;
 extern u16 D_80089A48;
 extern s16 D_800A9500;
@@ -205,11 +197,6 @@ void Password_InitKeys(void) {
     }
 }
 
-/* A ship's speeds (gShipStats, 8 bytes): move and roll. */
-struct S_3FBA0_1 {
-    /* 0x0 */ f32 unk0;
-    /* 0x4 */ f32 unk4;
-};
 /* The option item for the controls (src/445B0.c's S_445B0_1, 0x34 bytes). */
 struct S_3FBA0_2 {
     /* 0x00 */ char pad0[0x2];
@@ -221,7 +208,7 @@ struct S_D_8009E4B0 {
     /* 0x0 */ char pad0[0x4];
     /* 0x4 */ s16 unk4;
 };
-extern struct S_3FBA0_1 gShipStats[];
+extern ShipStats gShipStats[];
 extern struct S_3FBA0_2 gOptionsButtons[];
 extern struct S_D_8009E4B0 gTextMetrics;
 extern s8 D_800A365C;
@@ -361,7 +348,7 @@ void ShipSelect_Draw(void) {
     f32 mtx[4][4];
     s16 y;
     s16 i;
-    struct S_3FBA0_1 *stats;
+    ShipStats *stats;
 
     Gfx_BeginTask(1);
     Gfx_ClearDepth();
@@ -412,13 +399,13 @@ void ShipSelect_Draw(void) {
             Text_DrawSmall(RIGHT(*names), y += 8, *names);
         }
     }
-    f = stats->unk0 / 7.0f;
+    f = stats->moveSpeed / 7.0f;
     Gfx_SetPrimColor(0, 0xFF, 0, 0xFF);
     gDPPipeSync(gGfx.unk4->unk8++);
     Gfx_SetRenderMode(3, 2);
     gDPFillRectangle(gGfx.unk4->unk8++, 62, 140, 84.0f * f + 62.0f, 147);
     gDPPipeSync(gGfx.unk4->unk8++);
-    f = stats->unk4 / 4.5f;
+    f = stats->rollSpeed / 4.5f;
     Gfx_SetPrimColor(0xFF, 0xFF, 0, 0xFF);
     gDPPipeSync(gGfx.unk4->unk8++);
     Gfx_SetRenderMode(3, 2);
@@ -453,7 +440,7 @@ void ShipSelect_Draw(void) {
     Math_MtxFScale(mtx, 1.0f, 1.0f, 1.0f);
     Math_MtxFMul(mtx, gGfx.unk4->unkE060, gMatrixStack);
     gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
-    AnimPlayer_Draw(&gPlayer.unk110[gPlayer.unkDC]);
+    AnimPlayer_Draw(&gPlayer.shipModels[gPlayer.shipCursor]);
     switch (gScreenScratch.unk10) {
     case 2:
     case 3:
@@ -498,25 +485,25 @@ s32 ShipSelect_Update(void) {
         }
         if (gScreenScratch.unk12 == 0) {
             if (D_80089A48 & 0x100) {
-                gPlayer.unkDC++;
+                gPlayer.shipCursor++;
             }
             if (D_80089A48 & 0x200) {
-                gPlayer.unkDC--;
+                gPlayer.shipCursor--;
             }
             if (D_80089A48 & 0x300) {
                 Sound_Play(0xDC);
             }
-            if (gPlayer.unkDC < 0) {
-                gPlayer.unkDC = 2;
+            if (gPlayer.shipCursor < 0) {
+                gPlayer.shipCursor = 2;
             }
-            if (gPlayer.unkDC >= 3) {
-                gPlayer.unkDC = 0;
+            if (gPlayer.shipCursor >= 3) {
+                gPlayer.shipCursor = 0;
             }
         }
         if (D_80089A48 & 0x9000) {
             gScreenScratch.unk10++;
             if (gScreenScratch.unk12 == 0) {
-                gPlayer.unkCC = gPlayer.unkDC;
+                gPlayer.ship = gPlayer.shipCursor;
                 Player_Init();
                 Sound_Play(0x2B7);
                 Sound_Play(0x12);

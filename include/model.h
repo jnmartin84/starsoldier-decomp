@@ -1,6 +1,9 @@
 #ifndef MODEL_H
 #define MODEL_H
 
+#include <ultra64.h>
+#include "vec.h"
+
 /* Models and their animation (src/23060.c, src/25990.c). A loaded model file starts with a
  * ModelHeader; its offsets are 24-bit offsets from the file base (segment 1). */
 

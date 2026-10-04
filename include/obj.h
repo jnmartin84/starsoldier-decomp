@@ -1,6 +1,10 @@
 #ifndef OBJ_H
 #define OBJ_H
 
+#include <ultra64.h>
+#include "vec.h"
+#include "model.h"
+
 /* The script-driven objects (src/18EC0.c, the pool; src/29F40.c, the script commands;
  * src/B6B0.c, the task handlers). */
 

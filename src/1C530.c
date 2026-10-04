@@ -1,35 +1,12 @@
 #include "common.h"
 
-struct S_1C530_2 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-};
-struct S_1C530_3 {
-    /* 0x00 */ char pad0[0x1C];
-    /* 0x1C */ struct S_1C530_2 unk1C;
-};
 struct S_1C530_4 {
     /* 0x00 */ char pad0[0x24];
     /* 0x24 */ s32 unk24;
     /* 0x28 */ char pad28[0x8];
 };
-struct S_D_800A0C30 {
-    /* 0x000 */ char pad0[0x70];
-    /* 0x070 */ f32 unk70;
-    /* 0x074 */ f32 unk74;
-    /* 0x078 */ char pad78[0xA];
-    /* 0x082 */ s16 unk82;
-    /* 0x084 */ s16 unk84;
-    /* 0x086 */ s16 unk86;
-    /* 0x088 */ char pad88[0x68];
-    /* 0x0F0 */ f32 unkF0;
-    /* 0x0F4 */ f32 unkF4;
-};
-extern struct S_D_800A0C30 gCourse;
-extern struct S_1C530_3 *D_800A94D8;
+extern Course gCourse;
+extern StageInfo *D_800A94D8;
 extern struct S_1C530_4 gDebugObjectList[];
 extern s16 gDebugMenu;
 extern s16 D_800A9500;
@@ -390,12 +367,12 @@ s32 SpawnList_CanAdvance(u8 list) {
             return 0;
         }
         if (gSpawnList.holdFlags & 0x10) {
-            if (gCourse.unk86 != gCourse.unk82 + 1) {
+            if (gCourse.nodeCount != gCourse.curNode + 1) {
                 return 0;
             }
-            gCourse.unkF0 = 0.0f;
-            gCourse.unkF4 = 0.0f;
-            gCourse.unk70 = 0;
+            gCourse.obj.pos.x = 0.0f;
+            gCourse.obj.pos.y = 0.0f;
+            gCourse.distance = 0;
             gSpawnList.list2 = gSpawnList.list2Start;
             gSpawnList.holdFlags &= ~0x10;
             return 0;
@@ -486,12 +463,12 @@ void SpawnList_SetLists(s32 list0, s32 list1, s32 list2) {
 }
 
 void SpawnList_Init(void) {
-    struct S_1C530_2 *file;
+    StageSpawnFile *file;
     struct S_1C530_4 *entry;
 
-    file = &D_800A94D8->unk1C;
-    gSpawnList.file = File_Load(file->unk0, file->unk4);
-    SpawnList_SetLists(file->unk8, file->unkC, file->unk10);
+    file = &D_800A94D8->spawnFile;
+    gSpawnList.file = File_Load(file->romStart, file->romEnd);
+    SpawnList_SetLists(file->list0, file->list1, file->list2);
     gSpawnList.holdFlags = 0;
     SpawnList_ClearPending();
     if (D_800A9500 == 0xD) {
@@ -524,7 +501,7 @@ void SpawnList_Update(void) {
     }
     while (SpawnList_CanAdvance(1)) {
         if (gSpawnList.list1->script != 0) {
-            if (gCourse.unk74 < gSpawnList.list1->distance) {
+            if (gCourse.totalDistance < gSpawnList.list1->distance) {
                 break;
             }
             SpawnList_Queue(gSpawnList.list1);
@@ -535,7 +512,7 @@ void SpawnList_Update(void) {
     while (SpawnList_CanAdvance(2)) {
         if (gSpawnList.list2->script != 0) {
             n = gSpawnList.list2->pathNode;
-            if (n < gCourse.unk82 || n >= gCourse.unk82 + gCourse.unk84) {
+            if (n < gCourse.curNode || n >= gCourse.curNode + gCourse.nodesDrawn) {
                 break;
             }
             SpawnList_Queue(gSpawnList.list2);

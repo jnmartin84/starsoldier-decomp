@@ -1,21 +1,11 @@
 #include "common.h"
 
-/* A table entry (gShipStats, 8 bytes): gPlayer.unk0 points at entry gPlayer.unkCC. */
-struct S_41890_C4A0 {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ f32 unk4;
-};                                                  /* size = 0x8 */
 /* A model table entry (sShipModels, 8 bytes): the model's argument and its +0x10 value. */
 struct S_41890_C3E0 {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s16 unk4;
     /* 0x06 */ char pad6[0x2];
 };                                                  /* size = 0x8 */
-/* A text line (0x42 bytes): a timer and the text (Player_ShowMessage prints into it). */
-struct S_41890_160 {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ char unk2[0x40];
-};                                                  /* size = 0x42 */
 struct S_D_800A94B0 {
     /* 0x000 */ char pad0[0x2C];
     /* 0x02C */ f32 unk2C;
@@ -51,12 +41,6 @@ struct S_41890_9CA0 {
     /* 0x0 */ u32 unk0;
     /* 0x4 */ char pad4[0x8];
 };                                                  /* size = 0xC */
-struct S_D_800A0C30 {
-    /* 0x000 */ char pad0[0x7C];
-    /* 0x07C */ f32 unk7C;
-    /* 0x080 */ char pad80[0x8C];
-    /* 0x10C */ f32 unk10C;
-};
 /* The player's controller input (0x2A bytes, copied from D_80089A14 by Player_Update): stick at
  * 1, buttons pressed at 0x1A, buttons held at 0x1C. */
 struct S_41890_9A14 {
@@ -68,70 +52,6 @@ struct S_41890_9A14 {
     /* 0x1C */ u16 unk1C;
     /* 0x1E */ char pad1E[0xC];
 };                                                  /* size = 0x2A */
-struct S_D_800A3580 {
-    /* 0x000 */ struct S_41890_C4A0 *unk0;
-    /* 0x004 */ f32 unk4[4][4];
-    /* 0x044 */ Vec3 unk44;
-    /* 0x050 */ Vec3 unk50;
-    /* 0x05C */ Vec3 unk5C;
-    /* 0x068 */ Vec3 unk68;
-    /* 0x074 */ f32 unk74;
-    /* 0x078 */ f32 unk78;
-    /* 0x07C */ f32 unk7C;
-    /* 0x080 */ Vec3 unk80;
-    /* 0x08C */ f32 unk8C;
-    /* 0x090 */ f32 unk90;
-    /* 0x094 */ char pad94[0x4];
-    /* 0x098 */ f32 unk98;
-    /* 0x09C */ f32 unk9C;
-    /* 0x0A0 */ f32 unkA0;
-    /* 0x0A4 */ s32 unkA4;
-    /* 0x0A8 */ s32 unkA8;
-    /* 0x0AC */ s32 unkAC;
-    /* 0x0B0 */ u32 unkB0;
-    /* 0x0B4 */ s32 unkB4;
-    /* 0x0B8 */ u32 unkB8;
-    /* 0x0BC */ u32 unkBC;
-    /* 0x0C0 */ s16 unkC0;
-    /* 0x0C2 */ s16 unkC2;
-    /* 0x0C4 */ s16 unkC4;
-    /* 0x0C6 */ s8 unkC6;
-    /* 0x0C7 */ s8 unkC7;
-    /* 0x0C8 */ s8 unkC8;
-    /* 0x0C9 */ s8 unkC9;
-    /* 0x0CA */ u8 unkCA;
-    /* 0x0CB */ s8 unkCB;
-    /* 0x0CC */ u8 unkCC;
-    /* 0x0CD */ u8 unkCD;
-    /* 0x0CE */ u8 unkCE[10];
-    /* 0x0D8 */ s8 unkD8;
-    /* 0x0D9 */ s8 unkD9;
-    /* 0x0DA */ s8 unkDA;
-    /* 0x0DB */ s8 unkDB;
-    /* 0x0DC */ s8 unkDC;
-    /* 0x0DD */ u8 unkDD;
-    /* 0x0DE */ char padDE[0x2];
-    /* 0x0E0 */ f32 unkE0;
-    /* 0x0E4 */ f32 unkE4;
-    /* 0x0E8 */ f32 unkE8;
-    /* 0x0EC */ f32 unkEC;
-    /* 0x0F0 */ f32 unkF0;
-    /* 0x0F4 */ f32 unkF4;
-    /* 0x0F8 */ u8 unkF8;
-    /* 0x0F9 */ char padF9[0x3];
-    /* 0x0FC */ AnimPlayer unkFC;
-    /* 0x110 */ AnimPlayer unk110[3];
-    /* 0x14C */ s32 unk14C;
-    /* 0x150 */ s16 unk150;
-    /* 0x152 */ u16 unk152;
-    /* 0x154 */ s8 unk154;
-    /* 0x155 */ char pad155[0x3];
-    /* 0x158 */ u32 unk158;
-    /* 0x15C */ s8 unk15C;
-    /* 0x15D */ s8 unk15D;
-    /* 0x15E */ char pad15E[0x2];
-    /* 0x160 */ struct S_41890_160 unk160[4];
-};                                                  /* size = 0x268 */
 extern Model *D_800A367C;
 void Player_UpdateCombo(void);
 extern u16 D_800A94FE;
@@ -154,7 +74,7 @@ extern struct S_D_8009F674 *D_8009F674;
 extern f32 gMatrixStack[4][4];
 extern struct S_41890_9CA0 gScoreTable[];
 extern char gTextBuffer[];
-extern struct S_D_800A0C30 gCourse;
+extern Course gCourse;
 f32 __sinf(f32);
 extern f32 D_800A94DC;
 /* A speed table entry (D_8007C4BC, 12 bytes). */
@@ -202,7 +122,7 @@ f32 sPlayerRespawnPath[5][4] = { { 30.0f, -200.0f, 300.0f, -1.0f }, { 30.0f, -20
 f32 sPlayerEntryPath[4][4] = { { 0.0f, -150.0f, 250.0f, -1.0f }, { 0.0f, -150.0f, 250.0f, 0.0f }, { 0.0f, -100.0f, 200.0f, 16.0f }, { 0.0f, -100.0f, 200.0f, -2.0f } };
 Vec3 D_8007C488 = { 0.0f, -100.0f, 200.0f };
 s32 sExtendScores[3] = { 3000000, 6000000, 9000000 };
-struct S_41890_C4A0 gShipStats[3] = { { 5.5f, 4.0f }, { 7.0f, 4.5f }, { 4.0f, 3.0f } };
+ShipStats gShipStats[3] = { { 5.5f, 4.0f }, { 7.0f, 4.5f }, { 4.0f, 3.0f } };
 struct S_41890_C4B8 gSpeedLevels[4] = { { "MID", 1.0f, 427 }, { "HIGH", 1.2f, 427 }, { "MID", 1.0f, 428 }, { "LOW", 0.8f, 428 } };
 Emitter sPlayerSmokePoints[5] = {
     { { 20.0f, 20.0f, -10.0f }, -40.0f, 0.0f, 0.0f, 4.0f, 10.0f, -1, 0 },
@@ -211,20 +131,20 @@ Emitter sPlayerSmokePoints[5] = {
     { { -20.0f, -20.0f, -10.0f }, -40.0f, 0.0f, 0.0f, 4.0f, 10.0f, -1, 0 },
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1, -1 },
 };
-struct S_D_800A3580 gPlayer;
+Player gPlayer;
 
 void Player_LoadShipModels(void) {
     s16 i;
 
     for (i = 0; i < 3; i++) {
-        gPlayer.unk110[i].model = Model_LoadCompressed(sShipModels[i].unk0, &D_7D4480, &D_7DEDD0);
-        gPlayer.unk110[i].anim = 0;
-        gPlayer.unk110[i].frame = 0.0f;
-        gPlayer.unk110[i].endFrame = 0.0f;
-        gPlayer.unk110[i].speed = 0.0f;
-        gPlayer.unk110[i].rootPart = sShipModels[i].unk4;
-        AnimPlayer_Update(&gPlayer.unk110[i].model);
-        gPlayer.unk110[i].anim = -1;
+        gPlayer.shipModels[i].model = Model_LoadCompressed(sShipModels[i].unk0, &D_7D4480, &D_7DEDD0);
+        gPlayer.shipModels[i].anim = 0;
+        gPlayer.shipModels[i].frame = 0.0f;
+        gPlayer.shipModels[i].endFrame = 0.0f;
+        gPlayer.shipModels[i].speed = 0.0f;
+        gPlayer.shipModels[i].rootPart = sShipModels[i].unk4;
+        AnimPlayer_Update(&gPlayer.shipModels[i].model);
+        gPlayer.shipModels[i].anim = -1;
     }
 }
 
@@ -232,19 +152,19 @@ void Player_FreeShipModels(void) {
     s16 i;
 
     for (i = 0; i < 3; i++) {
-        Model_Free(gPlayer.unk110[i].model);
+        Model_Free(gPlayer.shipModels[i].model);
     }
 }
 
 
 
 void Player_ResetAnimation(void) {
-    gPlayer.unkFC.anim = 0;
-    gPlayer.unkFC.frame = 0.0f;
-    gPlayer.unkFC.endFrame = 0.0f;
-    gPlayer.unkFC.speed = 0.0f;
+    gPlayer.model.anim = 0;
+    gPlayer.model.frame = 0.0f;
+    gPlayer.model.endFrame = 0.0f;
+    gPlayer.model.speed = 0.0f;
     AnimPlayer_Update(&D_800A367C);
-    gPlayer.unkFC.anim = -1;
+    gPlayer.model.anim = -1;
 }
 
 void Player_LoadModel(void) {
@@ -253,80 +173,80 @@ void Player_LoadModel(void) {
     if (D_800A367C != NULL) {
         Model_Free(D_800A367C);
     }
-    entry = &sShipModels[gPlayer.unkCC];
+    entry = &sShipModels[gPlayer.ship];
     D_800A367C = Model_LoadCompressed(entry->unk0, &D_7D4480, &D_7DEDD0);
-    gPlayer.unkFC.rootPart = entry->unk4;
+    gPlayer.model.rootPart = entry->unk4;
     Player_ResetAnimation();
 }
 
 void Player_ResetState(void) {
     s16 i;
 
-    gPlayer.unkB0 = 0;
-    gPlayer.unkB4 = 0;
-    gPlayer.unkB8 = 0;
-    gPlayer.unkBC = 0;
-    gPlayer.unkC6 = 0;
-    gPlayer.unkC0 = 0;
-    gPlayer.unkC2 = 0;
-    gPlayer.unkC7 = 0;
-    gPlayer.unkC4 = 0;
-    gPlayer.unkCB = 0;
-    gPlayer.unkDA = 0;
-    gPlayer.unkDD = 0;
-    gPlayer.unk44.x = 0.0f;
-    gPlayer.unk44.y = 0.0f;
-    gPlayer.unk44.z = 200.0f;
-    gPlayer.unk50.x = 0.0f;
-    gPlayer.unk50.y = 0.0f;
-    gPlayer.unk50.z = 200.0f;
-    gPlayer.unk5C.x = 0.0f;
-    gPlayer.unk5C.y = 0.0f;
-    gPlayer.unk5C.z = 0.0f;
-    gPlayer.unk68.x = 0.0f;
-    gPlayer.unk68.y = 0.0f;
-    gPlayer.unk68.z = 0.0f;
-    gPlayer.unk8C = 0.0f;
-    gPlayer.unk90 = 0.0f;
+    gPlayer.rollingBonusCount = 0;
+    gPlayer.attackBonusCount = 0;
+    gPlayer.enemyMaxHits = 0;
+    gPlayer.bossMaxHits = 0;
+    gPlayer.rollSpeed = 0;
+    gPlayer.invincibleTimer = 0;
+    gPlayer.blinkTimer = 0;
+    gPlayer.hitsTimer = 0;
+    gPlayer.hits = 0;
+    gPlayer.speedCooldown = 0;
+    gPlayer.fireCooldown = 0;
+    gPlayer.rumble = 0;
+    gPlayer.pos.x = 0.0f;
+    gPlayer.pos.y = 0.0f;
+    gPlayer.pos.z = 200.0f;
+    gPlayer.prevPos.x = 0.0f;
+    gPlayer.prevPos.y = 0.0f;
+    gPlayer.prevPos.z = 200.0f;
+    gPlayer.rot.x = 0.0f;
+    gPlayer.rot.y = 0.0f;
+    gPlayer.rot.z = 0.0f;
+    gPlayer.vel.x = 0.0f;
+    gPlayer.vel.y = 0.0f;
+    gPlayer.vel.z = 0.0f;
+    gPlayer.rollStick = 0.0f;
+    gPlayer.rollAngle = 0.0f;
     for (i = 0; i < 4; i++) {
-        gPlayer.unk160[i].unk0 = -1;
+        gPlayer.messages[i].timer = -1;
     }
     if (D_8007D8BE != 0) {
-        gPlayer.unkAC |= 0x100000;
+        gPlayer.flags |= 0x100000;
     }
-    gPlayer.unkAC &= ~0x20;
+    gPlayer.flags &= ~0x20;
 }
 
 void Player_Init(void) {
     s16 i;
     s32 v;
 
-    gPlayer.unk0 = &gShipStats[gPlayer.unkCC];
-    gPlayer.unkA4 = 0;
-    gPlayer.unkA8 = -1;
-    gPlayer.unkC8 = 2;
-    gPlayer.unkC9 = 3;
-    gPlayer.unkD9 = 0;
-    gPlayer.unk15D = -1;
+    gPlayer.stats = &gShipStats[gPlayer.ship];
+    gPlayer.score = 0;
+    gPlayer.nextExtend = -1;
+    gPlayer.lives = 2;
+    gPlayer.exArmsStock = 3;
+    gPlayer.powerStep = 0;
+    gPlayer.rankPlace = -1;
     Entity_DetachCounters((Obj *)&gPlayer);
     for (i = 0; i < 10; i++) {
-        gPlayer.unkCE[i] = 0;
+        gPlayer.shotCounters[i] = 0;
     }
-    gPlayer.unkDB = 0;
+    gPlayer.exArmsShots = 0;
     if (D_800A9500 < 3) {
         v = 1;
     } else {
         v = D_8007D752;
     }
     if (v == 0) {
-        gPlayer.unkD8 = 3;
-        gPlayer.unkD9 = 2;
-        gPlayer.unkC8 = 9;
-        gPlayer.unkC9 = 3;
+        gPlayer.power = 3;
+        gPlayer.powerStep = 2;
+        gPlayer.lives = 9;
+        gPlayer.exArmsStock = 3;
     }
     if (D_800A9500 < 3) {
-        gPlayer.unkD8 = 3;
-        gPlayer.unkD9 = 2;
+        gPlayer.power = 3;
+        gPlayer.powerStep = 2;
     }
     Player_ResetState();
 }
@@ -334,74 +254,74 @@ void Player_Init(void) {
 
 
 void Player_FinishRun(void) {
-    gPlayer.unkC7 = 0;
+    gPlayer.hitsTimer = 0;
     Player_UpdateCombo();
-    if (gPlayer.unk14C < gPlayer.unkA4) {
-        gPlayer.unk14C = gPlayer.unkA4;
-        gPlayer.unk154 = gPlayer.unkDC;
+    if (gPlayer.bestScore < gPlayer.score) {
+        gPlayer.bestScore = gPlayer.score;
+        gPlayer.bestScoreShip = gPlayer.shipCursor;
     }
 }
 
 void Player_Retire(void) {
-    gPlayer.unkAC &= 0x400000;
-    gPlayer.unkAC |= 0x200000;
+    gPlayer.flags &= 0x400000;
+    gPlayer.flags |= 0x200000;
     Player_FinishRun();
 }
 
 s32 Player_TryFinishStage(void) {
-    if (gPlayer.unkAC & 0x86) {
+    if (gPlayer.flags & 0x86) {
         return 0;
     }
-    gPlayer.unk152 = D_800A9502;
-    gPlayer.unkAC &= 0x600000;
+    gPlayer.routeFlags = D_800A9502;
+    gPlayer.flags &= 0x600000;
     return 1;
 }
 
 
 
 void Player_StopRoll(void) {
-    gPlayer.unkAC &= ~0x108;
-    gPlayer.unkC6 = 0;
-    gPlayer.unk8C = 0.0f;
-    gPlayer.unk90 = 0.0f;
+    gPlayer.flags &= ~0x108;
+    gPlayer.rollSpeed = 0;
+    gPlayer.rollStick = 0.0f;
+    gPlayer.rollAngle = 0.0f;
 }
 
 void Player_StartInvincibility(u8 blink) {
-    if (!(gPlayer.unkAC & 2)) {
-        gPlayer.unkAC &= ~0x7A;
-        gPlayer.unkAC |= 1;
-        gPlayer.unkC0 = 0x78;
+    if (!(gPlayer.flags & 2)) {
+        gPlayer.flags &= ~0x7A;
+        gPlayer.flags |= 1;
+        gPlayer.invincibleTimer = 0x78;
         if (blink) {
-            gPlayer.unkC2 = 0x78;
+            gPlayer.blinkTimer = 0x78;
         }
         Player_StopRoll();
     }
 }
 
 void Player_LoseLife(void) {
-    gPlayer.unkAC &= ~0xF8;
-    gPlayer.unkAC |= 2;
-    gPlayer.unk98 = 0.0f;
+    gPlayer.flags &= ~0xF8;
+    gPlayer.flags |= 2;
+    gPlayer.pathTime = 0.0f;
     Player_StopRoll();
     Player_ResetAnimation();
     Player_StartRoll(1.0f);
     Sound_Play(0x1AF);
     gStage.unk5A = 0;
     gStage.unk58 = 0xB4;
-    if (gPlayer.unkD8 > 0) {
-        gPlayer.unkD8--;
+    if (gPlayer.power > 0) {
+        gPlayer.power--;
     }
-    if (gPlayer.unkC9 == 0) {
-        gPlayer.unkC9 = 1;
+    if (gPlayer.exArmsStock == 0) {
+        gPlayer.exArmsStock = 1;
     }
 }
 
 void Player_StartGameOver(void) {
-    gPlayer.unkAC &= ~0xFF;
-    gPlayer.unkAC |= 4;
-    gPlayer.unkC0 = 0x78;
-    gPlayer.unkC2 = 0x78;
-    gPlayer.unk98 = 0.0f;
+    gPlayer.flags &= ~0xFF;
+    gPlayer.flags |= 4;
+    gPlayer.invincibleTimer = 0x78;
+    gPlayer.blinkTimer = 0x78;
+    gPlayer.pathTime = 0.0f;
     Player_StopRoll();
     Player_ResetAnimation();
     Sound_Play(0x1AA);
@@ -410,18 +330,18 @@ void Player_StartGameOver(void) {
 void Player_Hit(u8 byShot) {
     if (gStage.unk4C & 0x800) {
         if (byShot) {
-            gPlayer.unkAC |= 0x80000;
+            gPlayer.flags |= 0x80000;
         } else {
-            gPlayer.unkAC |= 0x40000;
+            gPlayer.flags |= 0x40000;
         }
     }
     if (!(gStage.unk4C & 0x836)) {
-        if (!(gPlayer.unkAC & 0x200087)) {
+        if (!(gPlayer.flags & 0x200087)) {
             if (gStage.unk67 == 0) {
-                Effect_SpawnExplosion(&gPlayer.unk44, &gPlayer.unk68, 10.0f, 0.0f, -1);
-                Effect_SpawnFlashRing(&gPlayer.unk44, 0xC, 0xE6, 0x91, 0x28);
-                gPlayer.unkC8--;
-                if (gPlayer.unkC8 < 0) {
+                Effect_SpawnExplosion(&gPlayer.pos, &gPlayer.vel, 10.0f, 0.0f, -1);
+                Effect_SpawnFlashRing(&gPlayer.pos, 0xC, 0xE6, 0x91, 0x28);
+                gPlayer.lives--;
+                if (gPlayer.lives < 0) {
                     Player_StartGameOver();
                 } else {
                     Player_LoseLife();
@@ -435,75 +355,75 @@ void Player_UpdateMatrix(void) {
     Vec3 v;
     Vec3 rot;
 
-    v = gPlayer.unk5C;
-    if (gPlayer.unkAC & 8) {
-        v.y += gPlayer.unk90;
+    v = gPlayer.rot;
+    if (gPlayer.flags & 8) {
+        v.y += gPlayer.rollAngle;
     }
-    v.x -= gCourse.unk7C;
-    if (!(gPlayer.unkAC & 0x1000)) {
-        v.y += gCourse.unk10C;
+    v.x -= gCourse.tilt;
+    if (!(gPlayer.flags & 0x1000)) {
+        v.y += gCourse.obj.rot.y;
     }
-    if ((gPlayer.unkAC & 0x80) && gPlayer.unkCD == 0) {
-        gPlayer.unk9C += 27.0f;
-        rot.x = __sinf(gPlayer.unk9C * 1.5f * 0.017453292519943295) * 2.0f;
-        rot.y = __sinf(gPlayer.unk9C * 0.017453292519943295) * 2.0f;
+    if ((gPlayer.flags & 0x80) && gPlayer.exArmsVariant == 0) {
+        gPlayer.exArmsWobble += 27.0f;
+        rot.x = __sinf(gPlayer.exArmsWobble * 1.5f * 0.017453292519943295) * 2.0f;
+        rot.y = __sinf(gPlayer.exArmsWobble * 0.017453292519943295) * 2.0f;
     } else {
         rot.x = 0.0f;
         rot.y = 0.0f;
     }
     rot.z = 0.0f;
-    Math_MtxFIdentity(gPlayer.unk4);
-    Math_MtxFTranslate(gPlayer.unk4, gPlayer.unk44.x, gPlayer.unk44.y, gPlayer.unk44.z);
-    Math_MtxFTranslate(gPlayer.unk4, rot.x, rot.y, rot.z);
-    Math_MtxFRotateX(gPlayer.unk4, v.x);
-    Math_MtxFRotateY(gPlayer.unk4, v.y);
-    Math_MtxFRotateZ(gPlayer.unk4, v.z);
+    Math_MtxFIdentity(gPlayer.mtx);
+    Math_MtxFTranslate(gPlayer.mtx, gPlayer.pos.x, gPlayer.pos.y, gPlayer.pos.z);
+    Math_MtxFTranslate(gPlayer.mtx, rot.x, rot.y, rot.z);
+    Math_MtxFRotateX(gPlayer.mtx, v.x);
+    Math_MtxFRotateY(gPlayer.mtx, v.y);
+    Math_MtxFRotateZ(gPlayer.mtx, v.z);
 }
 
 void Player_StartRoll(f32 dir) {
-    gPlayer.unkAC |= 8;
-    gPlayer.unkC6 = -(dir < 0.0f ? -1 : 1) * (gPlayer.unk0->unk4 * 2);
-    gPlayer.unk90 = -(dir < 0.0f ? -1 : 1) * 45.0f;
+    gPlayer.flags |= 8;
+    gPlayer.rollSpeed = -(dir < 0.0f ? -1 : 1) * (gPlayer.stats->rollSpeed * 2);
+    gPlayer.rollAngle = -(dir < 0.0f ? -1 : 1) * 45.0f;
     Sound_Play(0x1AD);
     Effect_SpawnPlayerAura();
 }
 
 void Player_UpdateRoll(f32 stickX, u16 buttons) {
-    if ((gPlayer.unkAC & 0x100000) && !(D_800A94FC & 0x800)) {
-        if (!(gPlayer.unkAC & 8)) {
-            if (0.0f == gPlayer.unk8C) {
+    if ((gPlayer.flags & 0x100000) && !(D_800A94FC & 0x800)) {
+        if (!(gPlayer.flags & 8)) {
+            if (0.0f == gPlayer.rollStick) {
                 if (((stickX < 0) ? -stickX : stickX) > 42.7f) {
-                    gPlayer.unk8C = stickX;
-                    gPlayer.unkC6 = 0x10;
+                    gPlayer.rollStick = stickX;
+                    gPlayer.rollSpeed = 0x10;
                 }
             } else {
-                gPlayer.unkC6 -= 2;
-                if (gPlayer.unkC6 < 0.0f) {
-                    gPlayer.unk8C = 0.0f;
+                gPlayer.rollSpeed -= 2;
+                if (gPlayer.rollSpeed < 0.0f) {
+                    gPlayer.rollStick = 0.0f;
                 } else if (((stickX < 0) ? -stickX : stickX) > 42.7f) {
-                    if (((stickX < 0) ? -1 : 1) != ((gPlayer.unk8C < 0) ? -1 : 1)) {
-                        Player_StartRoll(gPlayer.unk8C);
+                    if (((stickX < 0) ? -1 : 1) != ((gPlayer.rollStick < 0) ? -1 : 1)) {
+                        Player_StartRoll(gPlayer.rollStick);
                     }
                 }
             }
         } else {
-            if (((gPlayer.unk90 += gPlayer.unkC6) < 0 ? -(gPlayer.unk90 += gPlayer.unkC6) : (gPlayer.unk90 += gPlayer.unkC6)) >= 360.0f) {
+            if (((gPlayer.rollAngle += gPlayer.rollSpeed) < 0 ? -(gPlayer.rollAngle += gPlayer.rollSpeed) : (gPlayer.rollAngle += gPlayer.rollSpeed)) >= 360.0f) {
                 Player_StopRoll();
             }
         }
-    } else if (gPlayer.unkAC & 0x100) {
-        gPlayer.unkC6 -= 2;
-        if (gPlayer.unkC6 <= 0) {
+    } else if (gPlayer.flags & 0x100) {
+        gPlayer.rollSpeed -= 2;
+        if (gPlayer.rollSpeed <= 0) {
             Player_StopRoll();
         }
-    } else if (!(gPlayer.unkAC & 8)) {
+    } else if (!(gPlayer.flags & 8)) {
         if (buttons & 0x10) {
             Player_StartRoll(-stickX);
         }
-    } else if (((gPlayer.unk90 += gPlayer.unkC6) < 0 ? -(gPlayer.unk90 += gPlayer.unkC6) : (gPlayer.unk90 += gPlayer.unkC6)) >= 360.0f) {
+    } else if (((gPlayer.rollAngle += gPlayer.rollSpeed) < 0 ? -(gPlayer.rollAngle += gPlayer.rollSpeed) : (gPlayer.rollAngle += gPlayer.rollSpeed)) >= 360.0f) {
         Player_StopRoll();
-        gPlayer.unkAC |= 0x100;
-        gPlayer.unkC6 = 0x28;
+        gPlayer.flags |= 0x100;
+        gPlayer.rollSpeed = 0x28;
     }
 }
 
@@ -514,7 +434,7 @@ void Player_Move(struct S_41890_9A14 *input) {
     f32 speed;
     s32 flag;
 
-    speed = D_8007C4BC[gPlayer.unkCA].unk0 * gPlayer.unk0->unk0;
+    speed = D_8007C4BC[gPlayer.speedLevel].unk0 * gPlayer.stats->moveSpeed;
     v.x = input->unk1;
     v.y = input->unk2;
     v.z = 0.0f;
@@ -524,38 +444,38 @@ void Player_Move(struct S_41890_9A14 *input) {
         mag = 61.0f;
     }
     mag /= 61.0f;
-    gPlayer.unk68.x = __cosf(ang * 0.017453292519943295) * (speed * mag);
-    gPlayer.unk68.y = __sinf(ang * 0.017453292519943295) * (speed * mag);
-    gPlayer.unk68.z = 0.0f;
-    if (gPlayer.unkAC & 0x10) {
-        v.x = gPlayer.unk44.x - gPlayer.unk74;
-        v.y = gPlayer.unk44.y - gPlayer.unk78;
+    gPlayer.vel.x = __cosf(ang * 0.017453292519943295) * (speed * mag);
+    gPlayer.vel.y = __sinf(ang * 0.017453292519943295) * (speed * mag);
+    gPlayer.vel.z = 0.0f;
+    if (gPlayer.flags & 0x10) {
+        v.x = gPlayer.pos.x - gPlayer.pushFromX;
+        v.y = gPlayer.pos.y - gPlayer.pushFromY;
         v.z = 0.0f;
         if (v.x == 0.0f && v.y == 0.0f) {
             v.y = -1.0f;
         }
         Math_Vec3Normalize(&v);
-        gPlayer.unkAC &= ~0x10;
-        gPlayer.unk68.x += gPlayer.unk7C * v.x;
-        gPlayer.unk68.y += gPlayer.unk7C * v.y;
+        gPlayer.flags &= ~0x10;
+        gPlayer.vel.x += gPlayer.pushStrength * v.x;
+        gPlayer.vel.y += gPlayer.pushStrength * v.y;
     }
     flag = gStage.unk4C & 0x100;
     if (flag) {
-        if (((gPlayer.unk44.x < 0) ? -gPlayer.unk44.x : gPlayer.unk44.x) > gStage.unk2C) {
-            gPlayer.unk68.x = 0.0f;
+        if (((gPlayer.pos.x < 0) ? -gPlayer.pos.x : gPlayer.pos.x) > gStage.unk2C) {
+            gPlayer.vel.x = 0.0f;
         }
     }
-    gPlayer.unk44.x += gPlayer.unk68.x;
-    gPlayer.unk44.y += gPlayer.unk68.y;
-    gPlayer.unk5C.y += gPlayer.unk68.x;
-    if (((gPlayer.unk5C.y < 0) ? -gPlayer.unk5C.y : gPlayer.unk5C.y) > 45.0f) {
-        gPlayer.unk5C.y = ((gPlayer.unk5C.y < 0) ? -1 : 1) * 45.0f;
+    gPlayer.pos.x += gPlayer.vel.x;
+    gPlayer.pos.y += gPlayer.vel.y;
+    gPlayer.rot.y += gPlayer.vel.x;
+    if (((gPlayer.rot.y < 0) ? -gPlayer.rot.y : gPlayer.rot.y) > 45.0f) {
+        gPlayer.rot.y = ((gPlayer.rot.y < 0) ? -1 : 1) * 45.0f;
     }
     if (flag) {
-        if (((gPlayer.unk44.x < 0) ? -gPlayer.unk44.x : gPlayer.unk44.x) > gStage.unk2C) {
-            v.x = ((gPlayer.unk44.x < 0) ? -1 : 1) * gStage.unk2C - gPlayer.unk44.x;
+        if (((gPlayer.pos.x < 0) ? -gPlayer.pos.x : gPlayer.pos.x) > gStage.unk2C) {
+            v.x = ((gPlayer.pos.x < 0) ? -1 : 1) * gStage.unk2C - gPlayer.pos.x;
             flag = ((v.x < 0) ? -v.x : v.x) > speed;
-            gPlayer.unk44.x += flag ? ((v.x < 0) ? -1 : 1) * speed : v.x;
+            gPlayer.pos.x += flag ? ((v.x < 0) ? -1 : 1) * speed : v.x;
         }
     }
     Player_UpdateRoll(input->unk1, input->unk1C);
@@ -563,33 +483,33 @@ void Player_Move(struct S_41890_9A14 *input) {
 
 void Player_Push(f32 *from, f32 strength) {
     if (!(D_800A94FC & 8)) {
-        if (!(gPlayer.unkAC & 0xE)) {
-            gPlayer.unkAC |= 0x10;
-            gPlayer.unk74 = from[0];
-            gPlayer.unk78 = from[1];
-            gPlayer.unk7C = strength;
+        if (!(gPlayer.flags & 0xE)) {
+            gPlayer.flags |= 0x10;
+            gPlayer.pushFromX = from[0];
+            gPlayer.pushFromY = from[1];
+            gPlayer.pushStrength = strength;
         }
     }
 }
 
 void Player_SetExArms(s16 phase) {
-    if (gPlayer.unkFC.anim == -1) {
+    if (gPlayer.model.anim == -1) {
         switch (phase) {
             case 0:
-                gPlayer.unkAC |= 0x80;
-                gPlayer.unkC9--;
-                gPlayer.unkFC.anim = 0;
-                gPlayer.unkA0 = 120.0f;
-                gPlayer.unkFC.endFrame = 60.0f;
-                gPlayer.unk9C = 0.0f;
-                gPlayer.unkFC.frame = 0.0f;
-                gPlayer.unkFC.speed = 2.0f;
-                switch (gPlayer.unkCC * 2 + gPlayer.unkCD) {
+                gPlayer.flags |= 0x80;
+                gPlayer.exArmsStock--;
+                gPlayer.model.anim = 0;
+                gPlayer.exArmsTimer = 120.0f;
+                gPlayer.model.endFrame = 60.0f;
+                gPlayer.exArmsWobble = 0.0f;
+                gPlayer.model.frame = 0.0f;
+                gPlayer.model.speed = 2.0f;
+                switch (gPlayer.ship * 2 + gPlayer.exArmsVariant) {
                     case 0:
                         break;
                     case 1:
                         Stage_PlaySound(0x1CA);
-                        Effect_SpawnFlashRing(&gPlayer.unk44, 0x10, 0xFF, 0, 0);
+                        Effect_SpawnFlashRing(&gPlayer.pos, 0x10, 0xFF, 0, 0);
                         break;
                     case 2:
                         Stage_PlaySound(0x1C5);
@@ -606,11 +526,11 @@ void Player_SetExArms(s16 phase) {
                 }
                 break;
             case 1:
-                gPlayer.unkAC &= ~0x80;
-                gPlayer.unkFC.anim = 0;
-                gPlayer.unkFC.endFrame = 0.0f;
-                gPlayer.unkFC.frame = 60.0f;
-                gPlayer.unkFC.speed = -2.0f;
+                gPlayer.flags &= ~0x80;
+                gPlayer.model.anim = 0;
+                gPlayer.model.endFrame = 0.0f;
+                gPlayer.model.frame = 60.0f;
+                gPlayer.model.speed = -2.0f;
                 break;
         }
     }
@@ -622,71 +542,71 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
     u32 n;
     f32 d;
 
-    if (gPlayer.unkAC & 1) {
-        gPlayer.unkC0 -= 2;
-        if (gPlayer.unkC0 < 0) {
-            gPlayer.unkAC &= ~1;
+    if (gPlayer.flags & 1) {
+        gPlayer.invincibleTimer -= 2;
+        if (gPlayer.invincibleTimer < 0) {
+            gPlayer.flags &= ~1;
         }
     }
-    if (gPlayer.unkC2 != 0) {
-        gPlayer.unkC2 -= 2;
+    if (gPlayer.blinkTimer != 0) {
+        gPlayer.blinkTimer -= 2;
     }
-    if (gPlayer.unkAC & 0x20000) {
-        gPlayer.unk98 += 2.0f;
-        if (Spline_EvalVec3Keys(sPlayerEntryPath, &gPlayer.unk44, gPlayer.unk98) == 1) {
-            gPlayer.unkAC &= ~0x20000;
+    if (gPlayer.flags & 0x20000) {
+        gPlayer.pathTime += 2.0f;
+        if (Spline_EvalVec3Keys(sPlayerEntryPath, &gPlayer.pos, gPlayer.pathTime) == 1) {
+            gPlayer.flags &= ~0x20000;
         }
         return;
     }
-    if (gPlayer.unkAC & 2) {
+    if (gPlayer.flags & 2) {
         Game_Rumble(3);
-        gPlayer.unk98 += 2.0f;
-        if (Spline_EvalVec3Keys(sPlayerRespawnPath, &gPlayer.unk44, gPlayer.unk98) == 1) {
-            gPlayer.unkAC &= ~2;
+        gPlayer.pathTime += 2.0f;
+        if (Spline_EvalVec3Keys(sPlayerRespawnPath, &gPlayer.pos, gPlayer.pathTime) == 1) {
+            gPlayer.flags &= ~2;
             Player_StartInvincibility(1);
         }
         return;
     }
-    if (gPlayer.unkAC & 4) {
+    if (gPlayer.flags & 4) {
         Game_Rumble(1);
         if (D_8009F674->unkE358 % 3 == 0) {
-            Effect_SpawnExplosion(&gPlayer.unk44, &gPlayer.unk68, 10.0f, 10.0f, -1);
+            Effect_SpawnExplosion(&gPlayer.pos, &gPlayer.vel, 10.0f, 10.0f, -1);
         }
-        gPlayer.unk98 += 2.0f;
-        if (gPlayer.unk98 < 60.0f) {
-            gPlayer.unk44.y += 4.0f;
-            gPlayer.unk44.z -= 4.0f;
+        gPlayer.pathTime += 2.0f;
+        if (gPlayer.pathTime < 60.0f) {
+            gPlayer.pos.y += 4.0f;
+            gPlayer.pos.z -= 4.0f;
         } else {
             Player_Retire();
         }
         return;
     }
-    if (gPlayer.unkAC & 0x200004) {
+    if (gPlayer.flags & 0x200004) {
         return;
     }
-    if (gPlayer.unkCB != 0) {
-        gPlayer.unkCB -= 2;
-        if (gPlayer.unkCB <= 0) {
-            gPlayer.unkCB = 0;
+    if (gPlayer.speedCooldown != 0) {
+        gPlayer.speedCooldown -= 2;
+        if (gPlayer.speedCooldown <= 0) {
+            gPlayer.speedCooldown = 0;
         }
     }
-    if (gPlayer.unkAC & 0x80) {
-        if (0.0f <= gPlayer.unkA0) {
-            if (gPlayer.unkCD) {
+    if (gPlayer.flags & 0x80) {
+        if (0.0f <= gPlayer.exArmsTimer) {
+            if (gPlayer.exArmsVariant) {
                 Entity_ClearEnemyShots();
                 Obj_DamageAll();
             }
             Game_Rumble(2);
             Player_FireSubShots();
-            gPlayer.unkA0 -= 2.0f;
-            if (gPlayer.unkA0 < 0.0f) {
+            gPlayer.exArmsTimer -= 2.0f;
+            if (gPlayer.exArmsTimer < 0.0f) {
                 Entity_FadeOwned((Obj *)&gPlayer, -1);
             }
-        } else if (gPlayer.unkDB == 0) {
+        } else if (gPlayer.exArmsShots == 0) {
             Player_SetExArms(1);
         }
     }
-    gPlayer.unkAC &= ~0x40;
+    gPlayer.flags &= ~0x40;
     if (gStage.unk4C & 0x800) {
         Player_Autopilot(input);
     }
@@ -709,14 +629,14 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
     stickX = input->unk1;
     if (!(gStage.unk4C & 0x36) && gStage.unk67 == 0) {
         Player_Move(input);
-        Camera_ClipPoint(&gPlayer.unk44, 0.8f, 1);
-        if (!(gPlayer.unkAC & 0x80)) {
+        Camera_ClipPoint(&gPlayer.pos, 0.8f, 1);
+        if (!(gPlayer.flags & 0x80)) {
             mask = D_8007D88A ? 0x20 : 0x2000;
-            if (gPlayer.unkC9 > 0 && ((mask | 0x4000) & input->unk1C)) {
+            if (gPlayer.exArmsStock > 0 && ((mask | 0x4000) & input->unk1C)) {
                 if (input->unk1C & 0x4000) {
-                    gPlayer.unkCD = 1;
+                    gPlayer.exArmsVariant = 1;
                 } else {
-                    gPlayer.unkCD = 0;
+                    gPlayer.exArmsVariant = 0;
                 }
                 Player_SetExArms(0);
             }
@@ -730,7 +650,7 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
                 }
             }
             if (input->unk1C & 0x8000) {
-                gPlayer.unkAC |= 0x40;
+                gPlayer.flags |= 0x40;
                 Player_FireShots();
             }
         }
@@ -739,11 +659,11 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
         Player_UpdateRoll(0.0f, 0);
     }
     if (D_800A9517 == 0) {
-        if (gPlayer.unkCB == 0 && (input->unk1A & 4)) {
-            gPlayer.unkCA = (gPlayer.unkCA + 1) & 3;
-            gPlayer.unkCB = 20;
+        if (gPlayer.speedCooldown == 0 && (input->unk1A & 4)) {
+            gPlayer.speedLevel = (gPlayer.speedLevel + 1) & 3;
+            gPlayer.speedCooldown = 20;
             if (!(D_800A94FC & 0x1018)) {
-                Player_IgniteThruster(8, D_8007C4BC[gPlayer.unkCA].unk4);
+                Player_IgniteThruster(8, D_8007C4BC[gPlayer.speedLevel].unk4);
             }
         }
         if (D_80089A48 & 8) {
@@ -752,11 +672,11 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
         }
     }
     if (stickX == 0) {
-        d = 0.0f - gPlayer.unk5C.y;
+        d = 0.0f - gPlayer.rot.y;
         if (((d < 0) ? -d : d) > 4.0f) {
             d = ((d < 0) ? -1 : 1) * 4.0f;
         }
-        gPlayer.unk5C.y += d;
+        gPlayer.rot.y += d;
     }
     AnimPlayer_Update(&D_800A367C);
     if (input->unk1C & 0x8000) {
@@ -766,9 +686,9 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
 
 void Player_AddScore(s32 points) {
     if (D_800A9517 != 3) {
-        gPlayer.unkA4 += points;
-        if (gPlayer.unkA4 >= 1000000000) {
-            gPlayer.unkA4 = 999999999;
+        gPlayer.score += points;
+        if (gPlayer.score >= 1000000000) {
+            gPlayer.score = 999999999;
         }
     }
 }
@@ -777,11 +697,11 @@ void Player_AddScore(s32 points) {
 
 void Player_UpdateMaxHits(void) {
     if (D_800A94FE & 0x40) {
-        if ((u32) gPlayer.unkBC < (u32) gPlayer.unkC4) {
-            gPlayer.unkBC = (u32) gPlayer.unkC4;
+        if ((u32) gPlayer.bossMaxHits < (u32) gPlayer.hits) {
+            gPlayer.bossMaxHits = (u32) gPlayer.hits;
         }
-    } else if ((u32) gPlayer.unkB8 < (u32) gPlayer.unkC4) {
-        gPlayer.unkB8 = (u32) gPlayer.unkC4;
+    } else if ((u32) gPlayer.enemyMaxHits < (u32) gPlayer.hits) {
+        gPlayer.enemyMaxHits = (u32) gPlayer.hits;
     }
 }
 
@@ -789,17 +709,17 @@ void Player_UpdateCombo(void) {
     f32 f;
     s32 bonus;
 
-    if (gPlayer.unkC4 > 0) {
-        gPlayer.unkC7 -= 2;
-        if (gPlayer.unkC7 < 0) {
+    if (gPlayer.hits > 0) {
+        gPlayer.hitsTimer -= 2;
+        if (gPlayer.hitsTimer < 0) {
             Player_UpdateMaxHits();
-            if (gPlayer.unk150 < gPlayer.unkC4) {
-                gPlayer.unk150 = gPlayer.unkC4;
+            if (gPlayer.maxHits < gPlayer.hits) {
+                gPlayer.maxHits = gPlayer.hits;
             }
-            if (gPlayer.unkC4 >= 100) {
-                f = gPlayer.unkC4;
+            if (gPlayer.hits >= 100) {
+                f = gPlayer.hits;
                 bonus = Math_Sqrtf(f * 0.8f) * f * 20.0f;
-                sprintf(gTextBuffer, "%dHITS\n COMBO", gPlayer.unkC4);
+                sprintf(gTextBuffer, "%dHITS\n COMBO", gPlayer.hits);
                 Player_ShowMessage(0, gTextBuffer);
                 sprintf(gTextBuffer, "+ %9d\n HIT BONUS", bonus);
                 Player_ShowMessage(1, gTextBuffer);
@@ -808,7 +728,7 @@ void Player_UpdateCombo(void) {
                     Sound_Play(0xE0);
                 }
             }
-            gPlayer.unkC4 = 0;
+            gPlayer.hits = 0;
         }
     }
 }
@@ -817,32 +737,32 @@ void Player_AddHits(s32 hits) {
     if (hits == 0) {
         hits = 1;
     }
-    gPlayer.unkC4 += hits;
-    gPlayer.unkC7 = 0x30;
+    gPlayer.hits += hits;
+    gPlayer.hitsTimer = 0x30;
     Player_UpdateMaxHits();
-    if (gPlayer.unkC4 > 20000) {
-        gPlayer.unkC7 = 0;
+    if (gPlayer.hits > 20000) {
+        gPlayer.hitsTimer = 0;
         Player_UpdateCombo();
     }
 }
 
 void Player_AddRollingBonus(void) {
-    gPlayer.unkB0++;
-    if (gPlayer.unkB0 >= 1000) {
-        gPlayer.unkB0 = 999;
+    gPlayer.rollingBonusCount++;
+    if (gPlayer.rollingBonusCount >= 1000) {
+        gPlayer.rollingBonusCount = 999;
     }
 }
 
 
 
 void Player_AddAttackBonus(void) {
-    gPlayer.unkB4 += 1;
+    gPlayer.attackBonusCount += 1;
 }
 
 Vec3 *Player_GetTargetPos(void) {
-    gPlayer.unk80 = gPlayer.unk44;
-    gPlayer.unk80.z = 200.0f;
-    return &gPlayer.unk80;
+    gPlayer.targetPos = gPlayer.pos;
+    gPlayer.targetPos.z = 200.0f;
+    return &gPlayer.targetPos;
 }
 
 void Player_IgniteThruster(u8 flags, s16 sound) {
@@ -851,16 +771,16 @@ void Player_IgniteThruster(u8 flags, s16 sound) {
     Vec3 vel;
 
     if (!(D_800A94FC & 0x1000)) {
-        gPlayer.unkAC |= 0x20;
+        gPlayer.flags |= 0x20;
         Sound_Play(sound);
-        gPlayer.unkF8 = flags | 4;
-        gPlayer.unkE4 = -20.0f;
-        gPlayer.unkE0 = 0.0f;
-        gPlayer.unkE8 = 0.0f;
-        gPlayer.unkF0 = 0.0f;
-        gPlayer.unkEC = 2.0f;
-        gPlayer.unkF4 = 6.0f;
-        pos = gPlayer.unk44;
+        gPlayer.thruster.flags = flags | 4;
+        gPlayer.thruster.offset.y = -20.0f;
+        gPlayer.thruster.offset.x = 0.0f;
+        gPlayer.thruster.offset.z = 0.0f;
+        gPlayer.thruster.angle = 0.0f;
+        gPlayer.thruster.size = 2.0f;
+        gPlayer.thruster.angleStep = 6.0f;
+        pos = gPlayer.pos;
         vel.z = 0.0f;
         vel.y = 0.0f;
         vel.x = 0.0f;
@@ -875,23 +795,23 @@ void Player_IgniteThruster(u8 flags, s16 sound) {
 
 
 void Player_ShutOffThruster(void) {
-    gPlayer.unkF8 |= 8;
+    gPlayer.thruster.flags |= 8;
 }
 
 void Player_UpdateMessages(void) {
-    struct S_41890_160 *line = gPlayer.unk160;
+    PlayerMessage *line = gPlayer.messages;
     s16 i;
 
     for (i = 0; i < 4; i++, line++) {
-        if (line->unk0 >= 0) {
-            line->unk0 -= 2;
+        if (line->timer >= 0) {
+            line->timer -= 2;
         }
     }
 }
 
 void Player_ShowMessage(u8 line, char *text) {
-    gPlayer.unk160[line].unk0 = 0x78;
-    sprintf(gPlayer.unk160[line].unk2, "%s", text);
+    gPlayer.messages[line].timer = 0x78;
+    sprintf(gPlayer.messages[line].text, "%s", text);
 }
 
 void Player_CollectItem(s8 kind) {
@@ -901,11 +821,11 @@ void Player_CollectItem(s8 kind) {
         case 0:
             flag = 1;
             Player_StartInvincibility(0);
-            if (gPlayer.unkD8 * 3 + gPlayer.unkD9 < 11) {
-                gPlayer.unkD9++;
-                if (gPlayer.unkD9 >= 3) {
-                    gPlayer.unkD8++;
-                    gPlayer.unkD9 -= 3;
+            if (gPlayer.power * 3 + gPlayer.powerStep < 11) {
+                gPlayer.powerStep++;
+                if (gPlayer.powerStep >= 3) {
+                    gPlayer.power++;
+                    gPlayer.powerStep -= 3;
                     Sound_Play(0x1CC);
                     flag = 0;
                 }
@@ -920,8 +840,8 @@ void Player_CollectItem(s8 kind) {
         case 1:
             Player_StartInvincibility(0);
             Sound_Play(0x1CB);
-            if (gPlayer.unkC9 < 3) {
-                gPlayer.unkC9++;
+            if (gPlayer.exArmsStock < 3) {
+                gPlayer.exArmsStock++;
             } else {
                 Player_AddScore(10000);
                 sprintf(gTextBuffer, "ITEM BONUS\n %d", 10000);
@@ -936,10 +856,10 @@ void Player_CollectItem(s8 kind) {
 
 void Player_CheckController(void) {
     if (D_80089A14 != 0) {
-        gPlayer.unkAC |= 0x400000;
+        gPlayer.flags |= 0x400000;
         return;
     }
-    gPlayer.unkAC &= 0xFFBFFFFF;
+    gPlayer.flags &= 0xFFBFFFFF;
 }
 
 void Player_FindRank(void) {
@@ -957,21 +877,21 @@ void Player_FindRank(void) {
     rank = -1;
     entry = &gScoreTable[row * 5];
     for (i = 0; i < 5; i++, entry++) {
-        if (entry->unk0 < gPlayer.unkA4) {
+        if (entry->unk0 < gPlayer.score) {
             rank = i;
             break;
         }
     }
-    gPlayer.unk15D = rank;
+    gPlayer.rankPlace = rank;
     if (rank == -1) {
         rank = 5;
     }
     rank--;
-    gPlayer.unk15C = rank;
+    gPlayer.rank = rank;
     if (rank != -1) {
-        gPlayer.unk158 = gScoreTable[row * 5 + rank].unk0;
+        gPlayer.nextRankScore = gScoreTable[row * 5 + rank].unk0;
     } else {
-        gPlayer.unk158 = 0;
+        gPlayer.nextRankScore = 0;
     }
 }
 
@@ -991,9 +911,9 @@ void Player_EmitSmoke(void) {
             pos.x = scale * pos.x;
             pos.y = scale * pos.y;
             pos.z = scale * pos.z;
-            pos.x += gPlayer.unk44.x;
-            pos.y += gPlayer.unk44.y;
-            pos.z += gPlayer.unk44.z;
+            pos.x += gPlayer.pos.x;
+            pos.y += gPlayer.pos.y;
+            pos.z += gPlayer.pos.z;
             Math_MtxFIdentity(gMatrixStack);
             Math_MtxFRotateX(gMatrixStack, point->rot.x);
             Math_MtxFRotateY(gMatrixStack, point->rot.y);
@@ -1010,8 +930,8 @@ void Player_EmitSmoke(void) {
 
 
 void Player_StartEntry(void) {
-    gPlayer.unkAC |= 0x20000;
-    gPlayer.unk98 = 0.0f;
+    gPlayer.flags |= 0x20000;
+    gPlayer.pathTime = 0.0f;
 }
 
 
@@ -1035,14 +955,14 @@ void Player_FreeModel(void) {
 void Player_Draw(void) {
     s32 color;
 
-    if (!(gStage.unk4C & 0x1000) && !(gPlayer.unkAC & 0x200000)) {
+    if (!(gStage.unk4C & 0x1000) && !(gPlayer.flags & 0x200000)) {
         color = -0x100;
-        if (gStage.unk67 < 4 && (gPlayer.unkAC & 0x81) && (D_8009F674->unkE358 & 3) >= 2) {
+        if (gStage.unk67 < 4 && (gPlayer.flags & 0x81) && (D_8009F674->unkE358 & 3) >= 2) {
             color = 0;
         }
-        Math_MtxFMul(gPlayer.unk4, D_8009F674->unkE060, gMatrixStack);
+        Math_MtxFMul(gPlayer.mtx, D_8009F674->unkE060, gMatrixStack);
         gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, color);
-        AnimPlayer_Draw(&gPlayer.unkFC);
+        AnimPlayer_Draw(&gPlayer.model);
     }
 }
 
@@ -1052,46 +972,46 @@ void Player_Update(void) {
 
     memcpy(&buf, &D_80089A14, 0x2A);
     Player_CheckController();
-    if (gPlayer.unkDA >= 0) {
-        gPlayer.unkDA -= 2;
+    if (gPlayer.fireCooldown >= 0) {
+        gPlayer.fireCooldown -= 2;
     }
     Player_UpdateCombo();
-    gPlayer.unk50 = gPlayer.unk44;
+    gPlayer.prevPos = gPlayer.pos;
     Player_UpdateControl(&buf);
-    gPlayer.unk68.x = gPlayer.unk44.x - gPlayer.unk50.x;
-    gPlayer.unk68.y = gPlayer.unk44.y - gPlayer.unk50.y;
-    gPlayer.unk68.z = 0.0f;
+    gPlayer.vel.x = gPlayer.pos.x - gPlayer.prevPos.x;
+    gPlayer.vel.y = gPlayer.pos.y - gPlayer.prevPos.y;
+    gPlayer.vel.z = 0.0f;
     Player_UpdateMatrix();
     Player_UpdateMessages();
-    if ((gPlayer.unkAC & 0x20) && !(gPlayer.unkAC & 0x200000) && !(D_800A94FC & 0x1000)) {
-        Effect_AddThruster(&gPlayer.unkE0, gPlayer.unk4);
-        if (180.0f == gPlayer.unkF0) {
-            gPlayer.unkAC &= ~0x20;
+    if ((gPlayer.flags & 0x20) && !(gPlayer.flags & 0x200000) && !(D_800A94FC & 0x1000)) {
+        Effect_AddThruster(&gPlayer.thruster.offset.x, gPlayer.mtx);
+        if (180.0f == gPlayer.thruster.angle) {
+            gPlayer.flags &= ~0x20;
         }
     }
-    if (!(gPlayer.unkAC & 0x200004)) {
-        if (gPlayer.unkA8 < 0) {
-            gPlayer.unkA8 = sExtendScores[D_800A9519];
+    if (!(gPlayer.flags & 0x200004)) {
+        if (gPlayer.nextExtend < 0) {
+            gPlayer.nextExtend = sExtendScores[D_800A9519];
         }
         n = 0;
-        while (gPlayer.unkA4 >= gPlayer.unkA8) {
-            gPlayer.unkA8 += sExtendScores[D_800A9519];
-            if (gPlayer.unkC8 + n < 9) {
+        while (gPlayer.score >= gPlayer.nextExtend) {
+            gPlayer.nextExtend += sExtendScores[D_800A9519];
+            if (gPlayer.lives + n < 9) {
                 n++;
             }
         }
         if (n != 0) {
-            gPlayer.unkC8 += n;
+            gPlayer.lives += n;
             Sound_Play(0xDE);
-            sprintf(gTextBuffer, "%dUP\n NEXT %d", n, gPlayer.unkA8);
+            sprintf(gTextBuffer, "%dUP\n NEXT %d", n, gPlayer.nextExtend);
             Player_ShowMessage(3, gTextBuffer);
         }
     }
-    if (gPlayer.unkAC & 0x800) {
+    if (gPlayer.flags & 0x800) {
         Player_EmitSmoke();
     }
-    if (gPlayer.unkDD) {
-        Game_Rumble(gPlayer.unkDD);
+    if (gPlayer.rumble) {
+        Game_Rumble(gPlayer.rumble);
     }
 }
 
@@ -1129,7 +1049,7 @@ void Player_Autopilot(struct S_41890_9A14 *input) {
             continue;
         }
         v = obj->worldPos;
-        v.x -= gPlayer.unk44.x; v.y -= gPlayer.unk44.y;
+        v.x -= gPlayer.pos.x; v.y -= gPlayer.pos.y;
         v.z = 0.0f;
         Math_Vec3Normalize(&v);
         input->unk1 = v.x * 61.0f;
@@ -1162,9 +1082,9 @@ void Player_Autopilot(struct S_41890_9A14 *input) {
     }
     if (input->unk1 == 0 && input->unk2 == 0 && found) {
         v.y -= 100.0f;
-        v.x -= gPlayer.unk44.x; v.y -= gPlayer.unk44.y;
+        v.x -= gPlayer.pos.x; v.y -= gPlayer.pos.y;
         v.z = 0.0f;
-        lim = D_8007C4BC[gPlayer.unkCA].unk0 * gPlayer.unk0->unk0 * 1.5f;
+        lim = D_8007C4BC[gPlayer.speedLevel].unk0 * gPlayer.stats->moveSpeed * 1.5f;
         if (Math_Vec3Length(&v) < lim) {
             v.x = 0.0f;
             v.y = 0.0f;
@@ -1176,8 +1096,8 @@ void Player_Autopilot(struct S_41890_9A14 *input) {
             input->unk2 = v.y * 63.0f;
         }
     }
-    if ((gPlayer.unkAC & 0x40000) || gPlayer.unkCA != 1) {
-        if (gPlayer.unkCA == 1 && gPlayer.unkC9 != 0) {
+    if ((gPlayer.flags & 0x40000) || gPlayer.speedLevel != 1) {
+        if (gPlayer.speedLevel == 1 && gPlayer.exArmsStock != 0) {
             switch (D_8009F674->unkE358 % 40) {
                 case 0:
                 case 1:
@@ -1191,8 +1111,8 @@ void Player_Autopilot(struct S_41890_9A14 *input) {
         }
         input->unk1A |= 4;
     }
-    if (gPlayer.unkAC & 0xC0000) {
-        gPlayer.unkAC &= ~0xC0000;
+    if (gPlayer.flags & 0xC0000) {
+        gPlayer.flags &= ~0xC0000;
         input->unk1C |= 0x10;
     }
     input->unk1A |= PadMgr_StickToDirection(input->unk1, input->unk2);

@@ -90,16 +90,6 @@ struct S_D_8009F674 {
     /* 0xE0A0 */ char padE0A0[0x2BC];
     /* 0xE35C */ u8 unkE35C;
 };
-/* The player (src/41890.c); only the fields used here: three ship models' animation
- * players at 0x110 and the score fields. */
-struct S_D_800A3580 {
-    /* 0x000 */ char pad0[0x110];
-    /* 0x110 */ AnimPlayer unk110[3];
-    /* 0x14C */ s32 unk14C;
-    /* 0x150 */ s16 unk150;
-    /* 0x152 */ char pad152[0x2];
-    /* 0x154 */ s8 unk154;
-};
 struct S_23060_1 {
     /* 0x000 */ f32 unk0;
     /* 0x004 */ f32 unk4;
@@ -114,7 +104,7 @@ extern struct S_D_800A0554 D_800A0554;
 extern s8 D_800A055E;
 extern s8 D_800A055F;
 extern struct S_D_800A94B0 gStage;
-extern struct S_D_800A3580 gPlayer;
+extern Player gPlayer;
 extern u32 gRankScores[];
 extern s8 gLastName[3];
 extern u8 D_7888B0[];
@@ -281,10 +271,10 @@ void Results_Init(void) {
         sResults.unk10 = gStage.unk69 + 3;
     }
     sResults.unk10--;
-    sResults.unk0 = (f32) (score = gPlayer.unk14C) / gRankScores[sResults.unk10] * 100.0f;
+    sResults.unk0 = (f32) (score = gPlayer.bestScore) / gRankScores[sResults.unk10] * 100.0f;
     sResults.unk14.unk0 = score;
-    sResults.unk14.unk4 = gPlayer.unk150;
-    sResults.unk14.unk6 = gPlayer.unk154;
+    sResults.unk14.unk4 = gPlayer.maxHits;
+    sResults.unk14.unk6 = gPlayer.bestScoreShip;
     *rank = Results_GetRank(score);
     *cursor = 0;
     for (i = 0; i < 3; i++) {
@@ -300,7 +290,7 @@ void Results_Init(void) {
     } else {
         Sound_Play(0x2B9);
     }
-    sResults.unk12 = Password_Generate(gPlayer.unk14C, gPlayer.unk150, gPlayer.unk154, sResults.unk10);
+    sResults.unk12 = Password_Generate(gPlayer.bestScore, gPlayer.maxHits, gPlayer.bestScoreShip, sResults.unk10);
     gGfx.unk190 = File_LoadCompressed(D_7888B0, D_78DD70);
     gGfx.unk198.b.imageW = 160 << 3;
     gGfx.unk198.b.imageH = 120 << 3;
@@ -374,7 +364,7 @@ void Results_Draw(void) {
         Math_MtxFScale(mtx, 1.0f, 1.0f, 1.0f);
         Math_MtxFMul(mtx, gGfx.unk4->unkE060, gMatrixStack);
         gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0x7F7F7F00);
-        AnimPlayer_Draw(&gPlayer.unk110[D_800A055A]);
+        AnimPlayer_Draw(&gPlayer.shipModels[D_800A055A]);
         Text_SetupLargeFont();
         Gfx_SetPrimColor(0x60, 0x80, 0xFF, 0xFF);
         sprintf(gTextBuffer, "%s MODE RESULT", gModeNames[D_800A0550]);

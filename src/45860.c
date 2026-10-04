@@ -1,59 +1,6 @@
 #include "common.h"
 
 /* A model (src/23060.c); only a pointer here. */
-/* The player object (src/10B20.c). */
-struct S_D_800A3580 {
-    /* 0x000 */ char pad0[0xAC];
-    /* 0x0AC */ s32 unkAC;
-};
-/* The 0xC-byte attachment an entity copies to 0xB0: an animation player, a matrix and a joint. */
-struct S_45860_2 {
-    /* 0x0 */ AnimPlayer *unk0;
-    /* 0x4 */ f32 (*unk4)[4];
-    /* 0x8 */ s16 unk8;
-};
-/* An entity in the 96-entry pool at gEntityPool + 0x10 (0xBC bytes each; src/483C0.c). */
-struct S_483C0_0 {
-    /* 0x000 */ s8 *unk0;
-    /* 0x004 */ Obj *unk4;
-    /* 0x008 */ Vtx *unk8;
-    /* 0x00C */ Vec3 *unkC;
-    /* 0x010 */ Vec3 *unk10;
-    /* 0x014 */ Vec3 unk14;
-    /* 0x020 */ Vec3 unk20;
-    /* 0x02C */ Vec3 unk2C;
-    /* 0x038 */ Vec3 unk38;
-    /* 0x044 */ Vec3 unk44;
-    /* 0x050 */ Vec3 unk50;
-    /* 0x05C */ Vec3 unk5C;
-    /* 0x068 */ f32 unk68;
-    /* 0x06C */ f32 unk6C;
-    /* 0x070 */ f32 unk70;
-    /* 0x074 */ f32 unk74;
-    /* 0x078 */ f32 unk78;
-    /* 0x07C */ f32 unk7C;
-    /* 0x080 */ f32 unk80;
-    /* 0x084 */ s32 unk84;
-    /* 0x088 */ s16 unk88;
-    /* 0x08A */ s16 unk8A;
-    /* 0x08C */ s16 unk8C;
-    /* 0x08E */ s8 unk8E;
-    /* 0x08F */ s8 unk8F;
-    /* 0x090 */ s8 unk90;
-    /* 0x091 */ s8 unk91;
-    /* 0x092 */ s8 unk92;
-    /* 0x093 */ s8 unk93;
-    /* 0x094 */ u8 unk94;
-    /* 0x095 */ u8 unk95;
-    /* 0x096 */ u8 unk96;
-    /* 0x097 */ s8 unk97;
-    /* 0x098 */ s8 unk98;
-    /* 0x099 */ s8 unk99;
-    /* 0x09A */ s8 unk9A;
-    /* 0x09B */ char pad9B[0x1];
-    /* 0x09C */ AnimPlayer unk9C;
-    /* 0x0B0 */ struct S_45860_2 unkB0;
-};
 /* The display state gGfx.unk4 points to (src/483C0.c's D_8009F674). */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
@@ -69,69 +16,27 @@ struct S_D_8009F670 {
     /* 0x0 */ s32 unk0;
     /* 0x4 */ struct S_D_8009F674 *unk4;
 };
-/* The entity pool. */
-struct S_D_800A38E0 {
-    /* 0x0000 */ void *unk0;
-    /* 0x0004 */ void *unk4;
-    /* 0x0008 */ s16 unk8;
-    /* 0x000A */ char padA[0x2];
-    /* 0x000C */ f32 unkC;
-    /* 0x0010 */ struct S_483C0_0 unk10[0x60];
-};
-/* The 0x38-byte spawn template Entity_Spawn builds an entity from. */
-struct S_D_800A9470 {
-    /* 0x00 */ Vec3 unk0;
-    /* 0x0C */ Vec3 unkC;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s16 unk24;
-    /* 0x26 */ s16 unk26;
-    /* 0x28 */ s16 unk28;
-    /* 0x2A */ s8 unk2A;
-    /* 0x2B */ s8 unk2B;
-    /* 0x2C */ s8 unk2C;
-    /* 0x2D */ s8 unk2D;
-    /* 0x2E */ u8 unk2E;
-    /* 0x2F */ u8 unk2F;
-    /* 0x30 */ u8 unk30;
-    /* 0x31 */ s8 unk31;
-    /* 0x32 */ s8 unk32;
-    /* 0x33 */ s8 unk33;
-    /* 0x34 */ s8 unk34;
-    /* 0x35 */ char pad35[0x3];
-};
-/* A deferred spawn request in the 64-entry queue at sSpawnQueue (0x54 bytes each). */
-struct S_45860_1 {
-    /* 0x00 */ Obj *unk0;
-    /* 0x04 */ Vec3 *unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ struct S_D_800A9470 unkC;
-    /* 0x44 */ struct S_45860_2 unk44;
-    /* 0x50 */ u16 unk50;
-    /* 0x52 */ char pad52[0x2];
-};
 /* (src/18EC0.c's layout) */
 struct S_D_800A94B0 {
     /* 0x00 */ char pad0[0x69];
     /* 0x69 */ s8 unk69;
 };
 extern struct S_D_8009F670 gGfx;
-extern void (*gEntityDrawFuncs[])(struct S_483C0_0 *);
+extern void (*gEntityDrawFuncs[])(Entity *);
 extern struct S_D_800A94B0 gStage;
-extern struct S_D_800A3580 gPlayer;
+extern Player gPlayer;
 extern ObjPool gObjPool;
-extern struct S_D_800A9470 gShotBurstTemplate;
+extern EntityTemplate gShotBurstTemplate;
 extern s16 D_800A9500;
-extern void (*gEntityInitFuncs[])(struct S_483C0_0 *);
+extern void (*gEntityInitFuncs[])(Entity *);
 extern s16 D_800A3642;
 extern f32 D_800A0D40;
-extern void (*gEntityUpdateFuncs[])(struct S_483C0_0 *);
+extern void (*gEntityUpdateFuncs[])(Entity *);
 void *memcpy(void *, const void *, s32);
 void Entity_ResetTemplate(void);
-struct S_483C0_0 *Entity_Spawn(Obj *owner, Vec3 *pos, s8 *counter, struct S_45860_2 *attach);
-void Entity_Destroy(struct S_483C0_0 *entity, u8 hit);
-void Entity_StartFade(struct S_483C0_0 *entity);
+Entity *Entity_Spawn(Obj *owner, Vec3 *pos, s8 *counter, EntityAttach *attach);
+void Entity_Destroy(Entity *entity, u8 hit);
+void Entity_StartFade(Entity *entity);
 void *File_LoadCompressed(void *, void *);
 extern u8 D_7BDDE0[];
 extern u8 D_7C6F10[];
@@ -281,38 +186,38 @@ Vec3 gEntityQuadCorners[4] = { { 10.0f, -10.0f, 0.0f }, { 10.0f, 10.0f, 0.0f }, 
 u8 sStageShotTints[13][3] = {
     { 255, 0, 120 }, { 255, 0, 120 }, { 255, 255, 0 }, { 255, 255, 0 }, { 0, 255, 255 }, { 128, 255, 128 }, { 255, 128, 128 }, { 255, 255, 0 }, { 255, 255, 0 }, { 0, 255, 255 }, { 255, 255, 0 }, { 32, 255, 196 }, { 255, 255, 255 },
 };
-struct S_D_800A38E0 gEntityPool;
-struct S_45860_1 sSpawnQueue[0x40];
-struct S_D_800A9470 gSpawnTemplate;
+EntityPool gEntityPool;
+EntitySpawnRequest sSpawnQueue[0x40];
+EntityTemplate gSpawnTemplate;
 
 void Entity_ResetTemplate(void) {
-    gSpawnTemplate.unk20 = 0;
-    gSpawnTemplate.unk24 = -1;
-    gSpawnTemplate.unk26 = 0;
-    gSpawnTemplate.unk2A = -1;
-    gSpawnTemplate.unk2B = -1;
-    gSpawnTemplate.unk2C = -1;
-    gSpawnTemplate.unk2D = -1;
-    gSpawnTemplate.unk2E = 0;
-    gSpawnTemplate.unk2F = 0;
-    gSpawnTemplate.unk30 = 0;
-    gSpawnTemplate.unk31 = -1;
-    gSpawnTemplate.unk32 = -1;
-    gSpawnTemplate.unk0.x = 0.0f;
-    gSpawnTemplate.unk0.y = 0.0f;
-    gSpawnTemplate.unk0.z = 0.0f;
-    gSpawnTemplate.unkC.x = 0.0f;
-    gSpawnTemplate.unkC.y = 0.0f;
-    gSpawnTemplate.unkC.z = 0.0f;
-    gSpawnTemplate.unk18 = 0.0f;
-    gSpawnTemplate.unk1C = 0.0f;
+    gSpawnTemplate.flags = 0;
+    gSpawnTemplate.param = -1;
+    gSpawnTemplate.alpha = 0;
+    gSpawnTemplate.kind = -1;
+    gSpawnTemplate.side = -1;
+    gSpawnTemplate.texture = -1;
+    gSpawnTemplate.anim = -1;
+    gSpawnTemplate.colorR = 0;
+    gSpawnTemplate.colorG = 0;
+    gSpawnTemplate.colorB = 0;
+    gSpawnTemplate.segments = -1;
+    gSpawnTemplate.segmentSpacing = -1;
+    gSpawnTemplate.rot.x = 0.0f;
+    gSpawnTemplate.rot.y = 0.0f;
+    gSpawnTemplate.rot.z = 0.0f;
+    gSpawnTemplate.offset.x = 0.0f;
+    gSpawnTemplate.offset.y = 0.0f;
+    gSpawnTemplate.offset.z = 0.0f;
+    gSpawnTemplate.speed = 0.0f;
+    gSpawnTemplate.size = 0.0f;
 }
 
-struct S_483C0_0 *Entity_Alloc(s8 kind, s8 side) {
+Entity *Entity_Alloc(s8 kind, s8 side) {
     s16 start;
     s16 end;
     s16 i;
-    struct S_483C0_0 *entity;
+    Entity *entity;
 
     if (side < 0) {
         start = 0x40;
@@ -321,154 +226,154 @@ struct S_483C0_0 *Entity_Alloc(s8 kind, s8 side) {
         start = 0;
         end = 0x40;
     }
-    entity = &gEntityPool.unk10[start];
+    entity = &gEntityPool.entities[start];
     for (i = start; i < end; i++, entity++) {
-        if (!(entity->unk84 & 1)) {
-            gEntityPool.unk8++;
-            entity->unk84 = 1;
-            entity->unk8 = NULL;
-            entity->unkC = NULL;
-            entity->unk9C.model = NULL;
-            entity->unk4 = NULL;
-            entity->unk0 = NULL;
-            entity->unkB0.unk0 = NULL;
+        if (!(entity->flags & 1)) {
+            gEntityPool.count++;
+            entity->flags = 1;
+            entity->vtx = NULL;
+            entity->trail = NULL;
+            entity->animPlayer.model = NULL;
+            entity->owner = NULL;
+            entity->counter = NULL;
+            entity->attach.animPlayer = NULL;
             return entity;
         }
     }
     return NULL;
 }
 
-struct S_483C0_0 *Entity_Spawn(Obj *owner, Vec3 *pos, s8 *counter, struct S_45860_2 *attach) {
+Entity *Entity_Spawn(Obj *owner, Vec3 *pos, s8 *counter, EntityAttach *attach) {
     Vec3 toPlayer;
-    struct S_483C0_0 *entity;
+    Entity *entity;
 
-    entity = Entity_Alloc(gSpawnTemplate.unk2A, gSpawnTemplate.unk2B);
+    entity = Entity_Alloc(gSpawnTemplate.kind, gSpawnTemplate.side);
     if (entity == NULL) {
         return NULL;
     }
-    entity->unk84 |= gSpawnTemplate.unk20;
-    entity->unk0 = counter;
-    entity->unk4 = owner;
-    entity->unk10 = pos;
-    entity->unk68 = gSpawnTemplate.unk18;
-    entity->unk6C = gSpawnTemplate.unk18;
-    entity->unk70 = gSpawnTemplate.unk1C;
-    entity->unk7C = 30.0f;
-    entity->unk78 = 200.0f;
-    entity->unk88 = gSpawnTemplate.unk24;
-    entity->unk8A = gSpawnTemplate.unk26;
-    entity->unk8E = gSpawnTemplate.unk2A;
-    entity->unk8F = gSpawnTemplate.unk2B;
-    entity->unk91 = gSpawnTemplate.unk2C;
-    entity->unk92 = gSpawnTemplate.unk2D;
-    entity->unk93 = -1;
-    if (entity->unk68 == 0.0f) {
-        entity->unk74 = 60.0f;
+    entity->flags |= gSpawnTemplate.flags;
+    entity->counter = counter;
+    entity->owner = owner;
+    entity->anchor = pos;
+    entity->speed = gSpawnTemplate.speed;
+    entity->baseSpeed = gSpawnTemplate.speed;
+    entity->size = gSpawnTemplate.size;
+    entity->depthFrames = 30.0f;
+    entity->targetDepth = 200.0f;
+    entity->param = gSpawnTemplate.param;
+    entity->alpha = gSpawnTemplate.alpha;
+    entity->kind = gSpawnTemplate.kind;
+    entity->side = gSpawnTemplate.side;
+    entity->texture = gSpawnTemplate.texture;
+    entity->anim = gSpawnTemplate.anim;
+    entity->target = -1;
+    if (entity->speed == 0.0f) {
+        entity->homingTimer = 60.0f;
     } else {
-        entity->unk74 = 2.0f / entity->unk68 * 30.0f;
+        entity->homingTimer = 2.0f / entity->speed * 30.0f;
     }
-    memcpy(&entity->unk97, &gSpawnTemplate.unk31, 4);
-    entity->unk2C.z = 0.0f;
-    entity->unk2C.y = 0.0f;
-    entity->unk2C.x = 0.0f;
-    entity->unk44 = gSpawnTemplate.unk0;
-    entity->unk50 = gSpawnTemplate.unkC;
-    entity->unk14.x = entity->unk50.x + pos->x;
-    entity->unk14.y = entity->unk50.y + pos->y;
-    entity->unk14.z = entity->unk50.z + pos->z;
-    entity->unk20 = entity->unk14;
-    entity->unk5C = entity->unk14;
-    entity->unk94 = gSpawnTemplate.unk2E;
-    entity->unk95 = gSpawnTemplate.unk2F;
-    entity->unk96 = gSpawnTemplate.unk30;
-    entity->unk84 &= ~0x800;
+    memcpy(&entity->segments, &gSpawnTemplate.segments, 4);
+    entity->vel.z = 0.0f;
+    entity->vel.y = 0.0f;
+    entity->vel.x = 0.0f;
+    entity->rot = gSpawnTemplate.rot;
+    entity->offset = gSpawnTemplate.offset;
+    entity->pos.x = entity->offset.x + pos->x;
+    entity->pos.y = entity->offset.y + pos->y;
+    entity->pos.z = entity->offset.z + pos->z;
+    entity->prevPos = entity->pos;
+    entity->spawnPos = entity->pos;
+    entity->colorR = gSpawnTemplate.colorR;
+    entity->colorG = gSpawnTemplate.colorG;
+    entity->colorB = gSpawnTemplate.colorB;
+    entity->flags &= ~0x800;
     if (attach != NULL) {
-        memcpy(&entity->unkB0, attach, 0xC);
-        entity->unk84 |= 0x800;
+        memcpy(&entity->attach, attach, 0xC);
+        entity->flags |= 0x800;
     }
-    if (gSpawnTemplate.unk2B < 0) {
-        entity->unk84 |= 4;
+    if (gSpawnTemplate.side < 0) {
+        entity->flags |= 4;
     } else {
-        entity->unk84 |= 2;
+        entity->flags |= 2;
     }
-    if (entity->unk84 & 0x40) {
-        entity->unk84 &= ~0x40;
-        toPlayer.x = Player_GetTargetPos()->x - entity->unk14.x;
-        toPlayer.y = Player_GetTargetPos()->y - entity->unk14.y;
-        toPlayer.z = Player_GetTargetPos()->z - entity->unk14.z;
-        entity->unk44.z = Math_Atan2Deg(toPlayer.x, -toPlayer.y);
+    if (entity->flags & 0x40) {
+        entity->flags &= ~0x40;
+        toPlayer.x = Player_GetTargetPos()->x - entity->pos.x;
+        toPlayer.y = Player_GetTargetPos()->y - entity->pos.y;
+        toPlayer.z = Player_GetTargetPos()->z - entity->pos.z;
+        entity->rot.z = Math_Atan2Deg(toPlayer.x, -toPlayer.y);
     }
-    gEntityInitFuncs[entity->unk8E](entity);
-    Sound_Play(gSpawnTemplate.unk28);
+    gEntityInitFuncs[entity->kind](entity);
+    Sound_Play(gSpawnTemplate.soundId);
     return entity;
 }
 
-void Entity_Destroy(struct S_483C0_0 *entity, u8 hit) {
-    if (hit && entity->unk8E == 0x20) {
+void Entity_Destroy(Entity *entity, u8 hit) {
+    if (hit && entity->kind == 0x20) {
         memcpy(&gSpawnTemplate, &gShotBurstTemplate, 0x38);
-        gSpawnTemplate.unk2B = entity->unk8F;
+        gSpawnTemplate.side = entity->side;
         if (D_800A9500 == 0) {
-            gSpawnTemplate.unk28 = -1;
+            gSpawnTemplate.soundId = -1;
         }
-        Entity_Spawn(entity->unk4, &entity->unk14, 0, NULL);
+        Entity_Spawn(entity->owner, &entity->pos, 0, NULL);
         hit = 0;
     }
-    if (hit == 0 || !(entity->unk84 & 0x100)) {
-        if (entity->unk0 != NULL) {
-            (*entity->unk0)--;
+    if (hit == 0 || !(entity->flags & 0x100)) {
+        if (entity->counter != NULL) {
+            (*entity->counter)--;
         }
-        if (entity->unk8 != NULL) {
-            Mem_FreeDeferred(entity->unk8);
+        if (entity->vtx != NULL) {
+            Mem_FreeDeferred(entity->vtx);
         }
-        if (entity->unkC != NULL) {
-            Mem_FreeDeferred(entity->unkC);
+        if (entity->trail != NULL) {
+            Mem_FreeDeferred(entity->trail);
         }
-        if (entity->unk9C.model != NULL) {
-            Model_Free(entity->unk9C.model);
+        if (entity->animPlayer.model != NULL) {
+            Model_Free(entity->animPlayer.model);
         }
-        entity->unk84 = 0;
-        entity->unk8 = NULL;
-        entity->unkC = NULL;
-        entity->unk9C.model = NULL;
-        entity->unk4 = NULL;
-        entity->unk0 = NULL;
-        gEntityPool.unk8--;
+        entity->flags = 0;
+        entity->vtx = NULL;
+        entity->trail = NULL;
+        entity->animPlayer.model = NULL;
+        entity->owner = NULL;
+        entity->counter = NULL;
+        gEntityPool.count--;
     }
 }
 
-void Entity_AllocTrail(struct S_483C0_0 *entity) {
+void Entity_AllocTrail(Entity *entity) {
     s16 i;
     Vtx *vtx;
     Vec3 *trail;
 
-    if (entity->unk99 != -1) {
-        vtx = entity->unk8 = Heap_Alloc(entity->unk99 * 0x30);
-        for (i = 0; i < entity->unk99 * 3; i += 4) {
+    if (entity->quadVertices != -1) {
+        vtx = entity->vtx = Heap_Alloc(entity->quadVertices * 0x30);
+        for (i = 0; i < entity->quadVertices * 3; i += 4) {
             memcpy(vtx, sEntityQuadVtx, 0x40);
             vtx += 4;
         }
     }
     i = 0;
-    if (entity->unk9A != -1) {
-        entity->unk90 = 0;
-        trail = entity->unkC = Heap_Alloc(entity->unk9A * sizeof(Vec3));
-        for (; i < entity->unk9A; i++) {
-            *trail = entity->unk14;
+    if (entity->trailLength != -1) {
+        entity->trailHead = 0;
+        trail = entity->trail = Heap_Alloc(entity->trailLength * sizeof(Vec3));
+        for (; i < entity->trailLength; i++) {
+            *trail = entity->pos;
             trail++;
         }
     }
 }
 
-void Entity_CopyTrail(struct S_483C0_0 *from, struct S_483C0_0 *to) {
+void Entity_CopyTrail(Entity *from, Entity *to) {
     s16 i;
     Vec3 *src;
     Vec3 *dst;
 
-    if (from->unkC != NULL && to->unkC != NULL && from->unk9A == to->unk9A) {
-        to->unk90 = from->unk90;
-        src = from->unkC;
-        dst = to->unkC;
-        for (i = 0; i < from->unk9A; i++) {
+    if (from->trail != NULL && to->trail != NULL && from->trailLength == to->trailLength) {
+        to->trailHead = from->trailHead;
+        src = from->trail;
+        dst = to->trail;
+        for (i = 0; i < from->trailLength; i++) {
             *dst = *src;
             src++;
             dst++;
@@ -606,13 +511,13 @@ void Entity_BuildRibbonQuad(Vtx *vtx, Vec3 *head, Vec3 *tail, f32 halfWidth, f32
     }
 }
 
-void Entity_Move(struct S_483C0_0 *entity) {
-    entity->unk20 = entity->unk14;
-    entity->unk14.x += entity->unk2C.x; entity->unk14.y += entity->unk2C.y; entity->unk14.z += entity->unk2C.z;
+void Entity_Move(Entity *entity) {
+    entity->prevPos = entity->pos;
+    entity->pos.x += entity->vel.x; entity->pos.y += entity->vel.y; entity->pos.z += entity->vel.z;
 }
 
-void Entity_TurnToward(struct S_483C0_0 *entity, Vec3 *dir, f32 maxTurn) {
-    f32 delta = Math_Atan2Deg(dir->x, -dir->y) - entity->unk44.z;
+void Entity_TurnToward(Entity *entity, Vec3 *dir, f32 maxTurn) {
+    f32 delta = Math_Atan2Deg(dir->x, -dir->y) - entity->rot.z;
 
     while (delta > 180.0f) {
         delta -= 360.0f;
@@ -623,114 +528,114 @@ void Entity_TurnToward(struct S_483C0_0 *entity, Vec3 *dir, f32 maxTurn) {
     if (((delta < 0.0f) ? -delta : delta) > maxTurn) {
         delta = ((delta < 0.0f) ? -1 : 1) * maxTurn;
     }
-    entity->unk44.z += delta;
+    entity->rot.z += delta;
 }
 
-void Entity_UpdateHoming(struct S_483C0_0 *entity) {
+void Entity_UpdateHoming(Entity *entity) {
     Vec3 target;
     Vec3 dir;
 
-    entity->unk74 -= 2.0f;
-    if (entity->unk74 < -60.0f) {
-        entity->unk84 &= ~0x10;
-    } else if (entity->unk74 > 0.0f) {
+    entity->homingTimer -= 2.0f;
+    if (entity->homingTimer < -60.0f) {
+        entity->flags &= ~0x10;
+    } else if (entity->homingTimer > 0.0f) {
         return;
     }
-    if (entity->unk84 & 4) {
+    if (entity->flags & 4) {
         target = *Player_GetTargetPos();
-        entity->unk78 = target.z;
-    } else if (entity->unk84 & 0x20000) {
-        entity->unk78 = 200.0f;
+        entity->targetDepth = target.z;
+    } else if (entity->flags & 0x20000) {
+        entity->targetDepth = 200.0f;
         return;
     } else {
-        if (entity->unk93 == -1 || (gObjPool.objects[entity->unk93].flags & 0xC0083000) != 0xC0000000) {
-            entity->unk93 = Obj_FindNearest(&entity->unk14);
+        if (entity->target == -1 || (gObjPool.objects[entity->target].flags & 0xC0083000) != 0xC0000000) {
+            entity->target = Obj_FindNearest(&entity->pos);
         }
-        if (entity->unk93 == -1) {
+        if (entity->target == -1) {
             return;
         }
-        target = gObjPool.objects[entity->unk93].worldPos;
-        entity->unk78 = target.z;
+        target = gObjPool.objects[entity->target].worldPos;
+        entity->targetDepth = target.z;
     }
-    dir.x = target.x - entity->unk14.x;
-    dir.y = target.y - entity->unk14.y;
-    dir.z = target.z - entity->unk14.z;
+    dir.x = target.x - entity->pos.x;
+    dir.y = target.y - entity->pos.y;
+    dir.z = target.z - entity->pos.z;
     Entity_TurnToward(entity, &dir, 6.0f);
 }
 
-void Entity_UpdateDelayedHoming(struct S_483C0_0 *entity) {
+void Entity_UpdateDelayedHoming(Entity *entity) {
     Vec3 target;
     Vec3 dir;
-    f32 prevTimer = entity->unk74;
+    f32 prevTimer = entity->homingTimer;
     s32 prevSign;
     s32 sign;
 
-    entity->unk74 -= 2;
-    if (entity->unk74 < -60.0f) {
-        entity->unk84 &= ~0x20;
-    } else if (entity->unk74 > 0.0f) {
-        entity->unk68 = entity->unk6C * (entity->unk74 / (30.0f * (2.0f / entity->unk6C)));
+    entity->homingTimer -= 2;
+    if (entity->homingTimer < -60.0f) {
+        entity->flags &= ~0x20;
+    } else if (entity->homingTimer > 0.0f) {
+        entity->speed = entity->baseSpeed * (entity->homingTimer / (30.0f * (2.0f / entity->baseSpeed)));
         return;
     } else {
-        entity->unk68 = entity->unk6C;
+        entity->speed = entity->baseSpeed;
     }
     prevSign = (prevTimer < 0) ? -1 : 1;
-    sign = (entity->unk74 < 0) ? -1 : 1;
+    sign = (entity->homingTimer < 0) ? -1 : 1;
     if (sign == prevSign) {
         return;
     }
-    if (entity->unk84 & 4) {
+    if (entity->flags & 4) {
         target = *Player_GetTargetPos();
-        entity->unk78 = target.z = 200.0f;
-    } else if (entity->unk84 & 0x20000) {
-        entity->unk78 = 200.0f;
+        entity->targetDepth = target.z = 200.0f;
+    } else if (entity->flags & 0x20000) {
+        entity->targetDepth = 200.0f;
         return;
     } else {
-        if (entity->unk93 == -1 || (gObjPool.objects[entity->unk93].flags & 0xC0083000) != 0xC0000000) {
-            entity->unk93 = Obj_FindNearest(&entity->unk14);
+        if (entity->target == -1 || (gObjPool.objects[entity->target].flags & 0xC0083000) != 0xC0000000) {
+            entity->target = Obj_FindNearest(&entity->pos);
         }
-        if (entity->unk93 == -1) {
+        if (entity->target == -1) {
             return;
         }
-        target = gObjPool.objects[entity->unk93].worldPos;
-        entity->unk78 = target.z;
+        target = gObjPool.objects[entity->target].worldPos;
+        entity->targetDepth = target.z;
     }
-    dir.x = target.x - entity->unk14.x;
-    dir.y = target.y - entity->unk14.y;
-    dir.z = target.z - entity->unk14.z;
+    dir.x = target.x - entity->pos.x;
+    dir.y = target.y - entity->pos.y;
+    dir.z = target.z - entity->pos.z;
     Entity_TurnToward(entity, &dir, 89.0f);
 }
 
-void Entity_ApproachDepth(struct S_483C0_0 *entity) {
+void Entity_ApproachDepth(Entity *entity) {
     f32 dz;
     f32 div;
     f32 step;
 
-    entity->unk44.x = 0.0f;
-    dz = entity->unk14.z - entity->unk78;
-    entity->unk7C -= 2;
-    div = (entity->unk7C <= 0.0f) ? 2 : entity->unk7C;
+    entity->rot.x = 0.0f;
+    dz = entity->pos.z - entity->targetDepth;
+    entity->depthFrames -= 2;
+    div = (entity->depthFrames <= 0.0f) ? 2 : entity->depthFrames;
     if (dz != 0.0f) {
         step = dz / div * 2;
         if (((step < 0) ? -step : step) < ((dz < 0) ? -dz : dz)) {
-            entity->unk14.z -= step;
+            entity->pos.z -= step;
         } else {
-            entity->unk14.z -= dz;
+            entity->pos.z -= dz;
         }
     }
 }
 
-void Entity_ApproachDepthArc(struct S_483C0_0 *entity) {
+void Entity_ApproachDepthArc(Entity *entity) {
     f32 mtx[4][4];
     Vec3 stepVec;
     f32 dz;
     f32 div;
     f32 step;
 
-    entity->unk44.x = 0.0f;
-    dz = entity->unk14.z - entity->unk78;
-    entity->unk7C -= 2;
-    div = (entity->unk7C < 0.0f) ? 2 : entity->unk7C;
+    entity->rot.x = 0.0f;
+    dz = entity->pos.z - entity->targetDepth;
+    entity->depthFrames -= 2;
+    div = (entity->depthFrames < 0.0f) ? 2 : entity->depthFrames;
     if (dz != 0.0f) {
         step = dz / div * 2;
         if (((step < 0) ? -step : step) < ((dz < 0) ? -dz : dz)) {
@@ -738,30 +643,30 @@ void Entity_ApproachDepthArc(struct S_483C0_0 *entity) {
             stepVec.y = -((step < 0) ? -step : step) * 0.5f;
             stepVec.z = -step;
             Math_MtxFIdentity(mtx);
-            Math_MtxFRotateZ(mtx, entity->unk44.z);
+            Math_MtxFRotateZ(mtx, entity->rot.z);
             Math_MtxFTransformPoint(mtx, &stepVec, &stepVec);
-            entity->unk14.x += stepVec.x;
-            entity->unk14.y += stepVec.y;
-            entity->unk14.z += stepVec.z;
+            entity->pos.x += stepVec.x;
+            entity->pos.y += stepVec.y;
+            entity->pos.z += stepVec.z;
         } else {
-            entity->unk14.z -= dz;
+            entity->pos.z -= dz;
         }
     }
 }
 
-void Entity_StartFade(struct S_483C0_0 *entity) {
-    entity->unk84 &= ~0x100;
-    entity->unk84 |= 8;
-    entity->unk8A = (entity->unk8A < 0) ? -entity->unk8A : entity->unk8A;
+void Entity_StartFade(Entity *entity) {
+    entity->flags &= ~0x100;
+    entity->flags |= 8;
+    entity->alpha = (entity->alpha < 0) ? -entity->alpha : entity->alpha;
 }
 
 void Entity_FadeOwned(Obj *owner, s8 kind) {
     s16 i;
-    struct S_483C0_0 *entity = gEntityPool.unk10;
+    Entity *entity = gEntityPool.entities;
 
     for (i = 0; i < 0x60; i++, entity++) {
-        if ((entity->unk84 & 1) && (entity->unk84 & 0x100) && !(entity->unk84 & 0x20000) && entity->unk4 == owner &&
-            (kind == -1 || entity->unk8E == kind)) {
+        if ((entity->flags & 1) && (entity->flags & 0x100) && !(entity->flags & 0x20000) && entity->owner == owner &&
+            (kind == -1 || entity->kind == kind)) {
             Entity_StartFade(entity);
         }
     }
@@ -769,10 +674,10 @@ void Entity_FadeOwned(Obj *owner, s8 kind) {
 
 void Entity_DestroyOwnedKind35(Obj *owner) {
     s16 i;
-    struct S_483C0_0 *entity = gEntityPool.unk10;
+    Entity *entity = gEntityPool.entities;
 
     for (i = 0; i < 0x60; i++, entity++) {
-        if ((entity->unk84 & 1) && entity->unk4 == owner && entity->unk8E == 0x23) {
+        if ((entity->flags & 1) && entity->owner == owner && entity->kind == 0x23) {
             Entity_Destroy(entity, 0);
         }
     }
@@ -780,14 +685,14 @@ void Entity_DestroyOwnedKind35(Obj *owner) {
 
 void Entity_ClearEnemyShots(void) {
     s16 i;
-    struct S_483C0_0 *entity = gEntityPool.unk10;
+    Entity *entity = gEntityPool.entities;
 
     for (i = 0; i < 0x60; i++, entity++) {
-        if (!(entity->unk84 & 0x4000000) && (entity->unk84 & 4) && entity->unk8E != 0x23) {
-            if (entity->unk8E == 0xD) {
-                entity->unk68 -= 5.0f;
-                if (entity->unk68 < 1.0f) {
-                    entity->unk68 = 1.0f;
+        if (!(entity->flags & 0x4000000) && (entity->flags & 4) && entity->kind != 0x23) {
+            if (entity->kind == 0xD) {
+                entity->speed -= 5.0f;
+                if (entity->speed < 1.0f) {
+                    entity->speed = 1.0f;
                 }
             } else {
                 Entity_Destroy(entity, 0);
@@ -799,10 +704,10 @@ void Entity_ClearEnemyShots(void) {
 
 void Entity_DestroyEnemyShots(void) {
     s16 i;
-    struct S_483C0_0 *entity = gEntityPool.unk10;
+    Entity *entity = gEntityPool.entities;
 
     for (i = 0; i < 0x60; i++, entity++) {
-        if (entity->unk84 & 4) {
+        if (entity->flags & 4) {
             Entity_Destroy(entity, 0);
         }
     }
@@ -810,11 +715,11 @@ void Entity_DestroyEnemyShots(void) {
 
 void Entity_DetachCounters(Obj *owner) {
     s16 i;
-    struct S_483C0_0 *entity = gEntityPool.unk10;
+    Entity *entity = gEntityPool.entities;
 
     for (i = 0; i < 0x60; i++, entity++) {
-        if ((entity->unk84 & 1) && entity->unk4 == owner) {
-            entity->unk0 = NULL;
+        if ((entity->flags & 1) && entity->owner == owner) {
+            entity->counter = NULL;
         }
     }
 }
@@ -831,10 +736,10 @@ f32 Entity_GetOwnerAngle(Obj *obj) {
 
 void Entity_DestroyAll(void) {
     s16 i;
-    struct S_483C0_0 *entity = gEntityPool.unk10;
+    Entity *entity = gEntityPool.entities;
 
     for (i = 0; i < 0x60; i++, entity++) {
-        if (entity->unk84 & 1) {
+        if (entity->flags & 1) {
             Entity_Destroy(entity, 0);
         }
     }
@@ -842,46 +747,46 @@ void Entity_DestroyAll(void) {
 
 void Entity_Init(void) {
     s16 i;
-    struct S_483C0_0 *entity;
+    Entity *entity;
 
-    gEntityPool.unk0 = File_LoadCompressed(D_7BDDE0, D_7C6F10);
-    gEntityPool.unk4 = File_LoadCompressed(D_7C6F10, D_7CBA50);
-    gEntityPool.unk8 = 0;
-    gEntityPool.unkC = 0.0f;
-    entity = gEntityPool.unk10;
+    gEntityPool.textures0 = File_LoadCompressed(D_7BDDE0, D_7C6F10);
+    gEntityPool.textures1 = File_LoadCompressed(D_7C6F10, D_7CBA50);
+    gEntityPool.count = 0;
+    gEntityPool.maxDist = 0.0f;
+    entity = gEntityPool.entities;
     for (i = 0; i < 0x60; i++, entity++) {
-        entity->unk84 = 0;
-        entity->unk8 = NULL;
-        entity->unkC = NULL;
-        entity->unk9C.model = NULL;
-        entity->unk4 = NULL;
-        entity->unk0 = NULL;
+        entity->flags = 0;
+        entity->vtx = NULL;
+        entity->trail = NULL;
+        entity->animPlayer.model = NULL;
+        entity->owner = NULL;
+        entity->counter = NULL;
     }
 }
 
 void Entity_Free(void) {
     s16 i;
-    struct S_483C0_0 *entity = gEntityPool.unk10;
+    Entity *entity = gEntityPool.entities;
 
     for (i = 0; i < 0x60; i++, entity++) {
-        if (entity->unk8 != NULL) {
-            Mem_FreeDeferred(entity->unk8);
+        if (entity->vtx != NULL) {
+            Mem_FreeDeferred(entity->vtx);
         }
-        if (entity->unkC != NULL) {
-            Mem_FreeDeferred(entity->unkC);
+        if (entity->trail != NULL) {
+            Mem_FreeDeferred(entity->trail);
         }
-        if (entity->unk9C.model != NULL) {
-            Model_Free(entity->unk9C.model);
+        if (entity->animPlayer.model != NULL) {
+            Model_Free(entity->animPlayer.model);
         }
     }
-    File_Release(gEntityPool.unk0);
-    File_Release(gEntityPool.unk4);
+    File_Release(gEntityPool.textures0);
+    File_Release(gEntityPool.textures1);
 }
 
 void Entity_DrawAll(void) {
     s16 i;
     s16 tex;
-    struct S_483C0_0 *entity;
+    Entity *entity;
     s32 first;
     s32 tint;
 
@@ -895,7 +800,7 @@ void Entity_DrawAll(void) {
         if (tex == 0) {
             Gfx_SetupSpriteMode(6);
         }
-        entity = gEntityPool.unk10;
+        entity = gEntityPool.entities;
         tint = (u8)(D_800A9500 - 1);
         if (tex >= 0) {
             first = 1;
@@ -906,22 +811,22 @@ void Entity_DrawAll(void) {
             tint = 0xC;
         }
         for (i = 0; i < 0x60; i++, entity++) {
-            if ((entity->unk84 & 1) && tex == entity->unk91 && entity->unk9C.model == NULL) {
+            if ((entity->flags & 1) && tex == entity->texture && entity->animPlayer.model == NULL) {
                 if (first) {
-                    Gfx_LoadSprite(&gEntityTextures[tex], gEntityPool.unk0, 2, 0, 0);
+                    Gfx_LoadSprite(&gEntityTextures[tex], gEntityPool.textures0, 2, 0, 0);
                     first = 0;
                 }
-                if ((entity->unk84 & 0x100000) || entity->unk91 >= 0x65) {
-                    if (entity->unk84 & 0x100000) {
+                if ((entity->flags & 0x100000) || entity->texture >= 0x65) {
+                    if (entity->flags & 0x100000) {
                         Gfx_SetPrimColor(sStageShotTints[tint][0], sStageShotTints[tint][1], sStageShotTints[tint][2], 0xFF);
                     } else {
-                        Gfx_SetPrimColor(entity->unk94, entity->unk95, entity->unk96, 0xFF);
+                        Gfx_SetPrimColor(entity->colorR, entity->colorG, entity->colorB, 0xFF);
                     }
                     Gfx_SetRenderMode(0, 7);
-                    gEntityDrawFuncs[entity->unk8E](entity);
+                    gEntityDrawFuncs[entity->kind](entity);
                     Gfx_SetRenderMode(0, 6);
                 } else {
-                    gEntityDrawFuncs[entity->unk8E](entity);
+                    gEntityDrawFuncs[entity->kind](entity);
                 }
             }
         }
@@ -933,14 +838,14 @@ void Entity_DrawAll(void) {
         } else {
             first = 0;
         }
-        entity = gEntityPool.unk10;
+        entity = gEntityPool.entities;
         for (i = 0; i < 0x60; i++, entity++) {
-            if ((entity->unk84 & 1) && tex == entity->unk91 && entity->unk9C.model != NULL) {
+            if ((entity->flags & 1) && tex == entity->texture && entity->animPlayer.model != NULL) {
                 if (first) {
-                    Gfx_LoadSprite(&gEntityTextures[tex], gEntityPool.unk0, 2, 0, 0);
+                    Gfx_LoadSprite(&gEntityTextures[tex], gEntityPool.textures0, 2, 0, 0);
                     first = 0;
                 }
-                gEntityDrawFuncs[entity->unk8E](entity);
+                gEntityDrawFuncs[entity->kind](entity);
             }
         }
     }
@@ -948,7 +853,7 @@ void Entity_DrawAll(void) {
 
 void Entity_UpdateAll(void) {
     s16 i;
-    struct S_483C0_0 *entity = gEntityPool.unk10;
+    Entity *entity = gEntityPool.entities;
     s32 prevSign;
     s32 sign;
     f32 dist;
@@ -956,67 +861,67 @@ void Entity_UpdateAll(void) {
     Obj *parent;
 
     for (i = 0; i < 0x60; i++, entity++) {
-        if (!(entity->unk84 & 1)) {
+        if (!(entity->flags & 1)) {
             continue;
         }
-        if (entity->unk84 & 8) {
-            entity->unk70 *= 0.9f;
-            prevSign = (entity->unk8A < 0) ? -1 : 1;
-            entity->unk8A -= prevSign * 16;
-            sign = (entity->unk8A < 0) ? -1 : 1;
+        if (entity->flags & 8) {
+            entity->size *= 0.9f;
+            prevSign = (entity->alpha < 0) ? -1 : 1;
+            entity->alpha -= prevSign * 16;
+            sign = (entity->alpha < 0) ? -1 : 1;
             if (sign != prevSign) {
-                entity->unk84 &= ~8;
+                entity->flags &= ~8;
                 Entity_Destroy(entity, 0);
                 continue;
             }
         } else {
-            if ((entity->unk84 & 4) && (entity->unk84 & 0x1000)) {
-                entity->unk44.z = Entity_GetOwnerAngle(entity->unk4);
+            if ((entity->flags & 4) && (entity->flags & 0x1000)) {
+                entity->rot.z = Entity_GetOwnerAngle(entity->owner);
             }
-            if ((entity->unk84 & 4) && (entity->unk84 & 0x4000)) {
-                entity->unk44.z = entity->unk4->rot.z;
+            if ((entity->flags & 4) && (entity->flags & 0x4000)) {
+                entity->rot.z = entity->owner->rot.z;
             }
-            if ((entity->unk84 & 4) && (entity->unk84 & 0x8000)) {
-                owner = entity->unk4;
+            if ((entity->flags & 4) && (entity->flags & 0x8000)) {
+                owner = entity->owner;
                 parent = owner->parent;
                 if (parent != NULL) {
-                    entity->unk44.z = parent->rot.z;
+                    entity->rot.z = parent->rot.z;
                 }
             }
-            if ((entity->unk84 & 4) && (entity->unk84 & 0x200000)) {
-                entity->unk44.z = entity->unk4->rot.z + entity->unk88;
+            if ((entity->flags & 4) && (entity->flags & 0x200000)) {
+                entity->rot.z = entity->owner->rot.z + entity->param;
             }
         }
-        if (!(entity->unk84 & 0x40000)) {
-            dist = Math_Sqrtf(Math_Vec3DistSq(&entity->unk14, &entity->unk5C));
-            if (gEntityPool.unkC < dist) {
-                gEntityPool.unkC = dist;
+        if (!(entity->flags & 0x40000)) {
+            dist = Math_Sqrtf(Math_Vec3DistSq(&entity->pos, &entity->spawnPos));
+            if (gEntityPool.maxDist < dist) {
+                gEntityPool.maxDist = dist;
             }
             if (1000.0f < dist) {
                 Entity_Destroy(entity, 0);
                 continue;
             }
         }
-        if (entity->unk92 != -1) {
-            entity->unk91++;
-            if (entity->unk91 < sEntityAnimRanges[entity->unk92][0] || sEntityAnimRanges[entity->unk92][1] < entity->unk91) {
-                entity->unk91 = sEntityAnimRanges[entity->unk92][0];
+        if (entity->anim != -1) {
+            entity->texture++;
+            if (entity->texture < sEntityAnimRanges[entity->anim][0] || sEntityAnimRanges[entity->anim][1] < entity->texture) {
+                entity->texture = sEntityAnimRanges[entity->anim][0];
             }
         }
-        if (entity->unk84 & 0x10) {
+        if (entity->flags & 0x10) {
             Entity_UpdateHoming(entity);
         }
-        if (entity->unk84 & 0x20) {
+        if (entity->flags & 0x20) {
             Entity_UpdateDelayedHoming(entity);
         }
-        if (entity->unk84 & 0x200) {
+        if (entity->flags & 0x200) {
             Entity_ApproachDepth(entity);
         }
-        if (entity->unk84 & 0x400) {
+        if (entity->flags & 0x400) {
             Entity_ApproachDepthArc(entity);
         }
-        gEntityUpdateFuncs[entity->unk8E](entity);
-        if ((entity->unk84 & 0x10000) && !(entity->unk84 & 0x10)) {
+        gEntityUpdateFuncs[entity->kind](entity);
+        if ((entity->flags & 0x10000) && !(entity->flags & 0x10)) {
             Entity_Destroy(entity, 0);
         }
     }
@@ -1024,19 +929,19 @@ void Entity_UpdateAll(void) {
 
 void Entity_CullOrphans(void) {
     s16 i;
-    struct S_483C0_0 *entity = gEntityPool.unk10;
+    Entity *entity = gEntityPool.entities;
     Obj *owner;
 
     for (i = 0; i < 0x60; i++, entity++) {
-        if (entity->unk84 & 0x100) {
-            if (entity->unk84 & 4) {
-                owner = entity->unk4;
+        if (entity->flags & 0x100) {
+            if (entity->flags & 4) {
+                owner = entity->owner;
                 if (!(owner->flags & 0xC0000000)) {
                     Entity_Destroy(entity, 0);
                 }
             } else {
-                owner = entity->unk4;
-                if ((void *)&gPlayer == (void *)owner && (((struct S_D_800A3580 *)owner)->unkAC & 6)) {
+                owner = entity->owner;
+                if ((void *)&gPlayer == (void *)owner && (((Player *)owner)->flags & 6)) {
                     Entity_Destroy(entity, 0);
                 }
             }
@@ -1046,132 +951,132 @@ void Entity_CullOrphans(void) {
 
 void Entity_ClearSpawnQueue(void) {
     s16 i;
-    struct S_45860_1 *req = sSpawnQueue;
+    EntitySpawnRequest *req = sSpawnQueue;
 
     for (i = 0; i < 0x40; i++) {
-        req->unk50 = 0;
+        req->flags = 0;
         req++;
     }
 }
 
-struct S_45860_1 *Entity_GetFreeSpawnRequest(void) {
+EntitySpawnRequest *Entity_GetFreeSpawnRequest(void) {
     s16 i;
-    struct S_45860_1 *req = sSpawnQueue;
+    EntitySpawnRequest *req = sSpawnQueue;
 
     for (i = 0; i < 0x40; i++, req++) {
-        if (req->unk50 == 0) {
+        if (req->flags == 0) {
             return req;
         }
     }
     return NULL;
 }
 
-void Entity_QueueSpawn(Obj *owner, Vec3 *pos, s32 counter, struct S_45860_2 *attach, u16 flags) {
-    struct S_45860_1 *req;
+void Entity_QueueSpawn(Obj *owner, Vec3 *pos, s32 counter, EntityAttach *attach, u16 flags) {
+    EntitySpawnRequest *req;
 
-    if ((!(gSpawnTemplate.unk20 & 0x400000) || gStage.unk69 != 0) &&
-        (!(gSpawnTemplate.unk20 & 0x2000000) || gStage.unk69 == 2)) {
+    if ((!(gSpawnTemplate.flags & 0x400000) || gStage.unk69 != 0) &&
+        (!(gSpawnTemplate.flags & 0x2000000) || gStage.unk69 == 2)) {
         req = Entity_GetFreeSpawnRequest();
         if (req != NULL) {
-            req->unk50 = flags | 1;
-            req->unk0 = owner;
-            req->unk4 = pos;
-            req->unk8 = counter;
+            req->flags = flags | 1;
+            req->owner = owner;
+            req->pos = pos;
+            req->counter = counter;
             if (attach != NULL) {
-                req->unk50 |= 2;
-                memcpy(&req->unk44, attach, 0xC);
+                req->flags |= 2;
+                memcpy(&req->attach, attach, 0xC);
             }
-            memcpy(&req->unkC, &gSpawnTemplate, 0x38);
+            memcpy(&req->tmpl, &gSpawnTemplate, 0x38);
         }
     }
 }
 
 void Entity_CancelQueuedSpawns(Obj *owner) {
     s16 i;
-    struct S_45860_1 *req = sSpawnQueue;
+    EntitySpawnRequest *req = sSpawnQueue;
 
     for (i = 0; i < 0x40; i++, req++) {
-        if (req->unk50 != 0 && req->unk0 == owner) {
-            req->unk50 = 0;
+        if (req->flags != 0 && req->owner == owner) {
+            req->flags = 0;
         }
     }
 }
 
 void Entity_ProcessSpawnQueue(void) {
     s16 i;
-    struct S_45860_1 *req = sSpawnQueue;
+    EntitySpawnRequest *req = sSpawnQueue;
     Obj *owner;
     f32 mtx[4][4];
-    struct S_45860_2 *attach;
+    EntityAttach *attach;
 
     for (i = 0; i < 0x40; i++, req++) {
-        if (req->unk50 == 0) {
+        if (req->flags == 0) {
             continue;
         }
-        if (D_800A3642 != 0 && !(req->unk50 & 0x100)) {
+        if (D_800A3642 != 0 && !(req->flags & 0x100)) {
             continue;
         }
-        if ((req->unk50 & 0x200) && gStage.unk69 == 0) {
+        if ((req->flags & 0x200) && gStage.unk69 == 0) {
             continue;
         }
-        if ((req->unk50 & 0x400) && gStage.unk69 != 2) {
+        if ((req->flags & 0x400) && gStage.unk69 != 2) {
             continue;
         }
-        memcpy(&gSpawnTemplate, &req->unkC, 0x38);
-        owner = req->unk0;
-        if (req->unk50 & 4) {
-            gSpawnTemplate.unk0.z = Entity_GetOwnerAngle(owner);
+        memcpy(&gSpawnTemplate, &req->tmpl, 0x38);
+        owner = req->owner;
+        if (req->flags & 4) {
+            gSpawnTemplate.rot.z = Entity_GetOwnerAngle(owner);
         }
         Obj_MirrorVector(owner, (struct S_18EC0_1 *)&gSpawnTemplate);
-        if ((owner->flags & 0x40) && !(req->unk50 & 0x800)) {
-            gSpawnTemplate.unkC.x = -gSpawnTemplate.unkC.x;
+        if ((owner->flags & 0x40) && !(req->flags & 0x800)) {
+            gSpawnTemplate.offset.x = -gSpawnTemplate.offset.x;
         }
-        if (!(req->unk50 & 2)) {
-            if (!(req->unk50 & 0x70)) {
-                gSpawnTemplate.unk0.x += owner->rot.x;
-                gSpawnTemplate.unk0.y += owner->rot.y;
-                gSpawnTemplate.unk0.z += owner->rot.z;
+        if (!(req->flags & 2)) {
+            if (!(req->flags & 0x70)) {
+                gSpawnTemplate.rot.x += owner->rot.x;
+                gSpawnTemplate.rot.y += owner->rot.y;
+                gSpawnTemplate.rot.z += owner->rot.z;
             } else {
-                if (req->unk50 & 0x10) {
-                    gSpawnTemplate.unk0.z += owner->rot.x;
+                if (req->flags & 0x10) {
+                    gSpawnTemplate.rot.z += owner->rot.x;
                 }
-                if (req->unk50 & 0x20) {
-                    gSpawnTemplate.unk0.z += owner->rot.y;
+                if (req->flags & 0x20) {
+                    gSpawnTemplate.rot.z += owner->rot.y;
                 }
-                if (req->unk50 & 0x40) {
-                    gSpawnTemplate.unk0.z += owner->rot.z;
+                if (req->flags & 0x40) {
+                    gSpawnTemplate.rot.z += owner->rot.z;
                 }
             }
-            if (req->unk50 & 0x80) {
-                gSpawnTemplate.unk0.z += owner->parent->rot.z;
+            if (req->flags & 0x80) {
+                gSpawnTemplate.rot.z += owner->parent->rot.z;
             }
             if (owner->flags & 4) {
-                gSpawnTemplate.unk0.z += D_800A0D40;
+                gSpawnTemplate.rot.z += D_800A0D40;
             }
         }
-        if (gSpawnTemplate.unk2A != 0xC && gSpawnTemplate.unk2A != 0x23) {
+        if (gSpawnTemplate.kind != 0xC && gSpawnTemplate.kind != 0x23) {
             Math_MtxFIdentity(mtx);
-            if (req->unk50 & 0xC0) {
-                Math_MtxFRotateZ(mtx, gSpawnTemplate.unk0.z);
+            if (req->flags & 0xC0) {
+                Math_MtxFRotateZ(mtx, gSpawnTemplate.rot.z);
             } else {
                 Math_MtxFRotateOrdered(mtx, &owner->rot, owner->rotOrder);
             }
-            Math_MtxFTransformPoint(mtx, &gSpawnTemplate.unkC, &gSpawnTemplate.unkC);
+            Math_MtxFTransformPoint(mtx, &gSpawnTemplate.offset, &gSpawnTemplate.offset);
         }
-        if (req->unk50 & 8) {
-            gSpawnTemplate.unk0.z += Math_Atan2Deg(gSpawnTemplate.unkC.x, -gSpawnTemplate.unkC.y);
+        if (req->flags & 8) {
+            gSpawnTemplate.rot.z += Math_Atan2Deg(gSpawnTemplate.offset.x, -gSpawnTemplate.offset.y);
         }
-        if ((gSpawnTemplate.unk20 & 0x800000) && gStage.unk69 == 0) {
-            gSpawnTemplate.unk18 *= 0.7f;
+        if ((gSpawnTemplate.flags & 0x800000) && gStage.unk69 == 0) {
+            gSpawnTemplate.speed *= 0.7f;
         }
-        if ((gSpawnTemplate.unk20 & 0x1000000) && gStage.unk69 == 2) {
-            gSpawnTemplate.unk18 *= 1.3f;
+        if ((gSpawnTemplate.flags & 0x1000000) && gStage.unk69 == 2) {
+            gSpawnTemplate.speed *= 1.3f;
         }
-        if (req->unk50 & 0x100) {
-            gSpawnTemplate.unk20 |= 0x4000000;
+        if (req->flags & 0x100) {
+            gSpawnTemplate.flags |= 0x4000000;
         }
-        attach = (req->unk50 & 2) ? &req->unk44 : NULL;
-        Entity_Spawn(req->unk0, req->unk4, req->unk8, attach);
-        req->unk50 = 0;
+        attach = (req->flags & 2) ? &req->attach : NULL;
+        Entity_Spawn(req->owner, req->pos, req->counter, attach);
+        req->flags = 0;
     }
 }

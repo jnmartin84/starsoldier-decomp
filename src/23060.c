@@ -93,16 +93,6 @@ struct S_D_8009F674 {
     /* 0xE0A0 */ char padE0A0[0x2BC];
     /* 0xE35C */ u8 unkE35C;
 };
-/* The player (src/41890.c); only the fields used here: three ship models' animation
- * players at 0x110 and the score fields. */
-struct S_D_800A3580 {
-    /* 0x000 */ char pad0[0x110];
-    /* 0x110 */ AnimPlayer unk110[3];
-    /* 0x14C */ s32 unk14C;
-    /* 0x150 */ s16 unk150;
-    /* 0x152 */ char pad152[0x2];
-    /* 0x154 */ s8 unk154;
-};
 struct S_23060_1 {
     /* 0x000 */ f32 unk0;
     /* 0x004 */ f32 unk4;
@@ -116,7 +106,7 @@ extern struct S_D_800A0554 D_800A0554;
 extern s8 D_800A055E;
 extern s8 D_800A055F;
 extern struct S_D_800A94B0 gStage;
-extern struct S_D_800A3580 gPlayer;
+extern Player gPlayer;
 extern u32 gRankScores[];
 extern s8 gLastName[3];
 extern u8 D_7888B0[];

@@ -1,36 +1,5 @@
 #include "common.h"
 
-/* A 0x18-byte placement record of the scene (gCourse.unk14): a position and the index of
- * its 0x28-byte path record. */
-struct S_18EC0_10 {
-    /* 0x00 */ Vec3 unk0;
-    /* 0x0C */ char padC[0xA];
-    /* 0x16 */ s16 unk16;
-};
-/* A 0x28-byte path record of the scene (gCourse.unk10): flags at 0x24. */
-struct S_18EC0_11 {
-    /* 0x00 */ char pad0[0x24];
-    /* 0x24 */ u8 unk24;
-    /* 0x25 */ char pad25[0x3];
-};
-/* The scene state (src/1C530.c, src/3C010.c have other views). */
-struct S_D_800A0C30 {
-    /* 0x000 */ char pad0[0x10];
-    /* 0x010 */ struct S_18EC0_11 *unk10;
-    /* 0x014 */ struct S_18EC0_10 *unk14;
-    /* 0x018 */ char pad18[0x64];
-    /* 0x07C */ f32 unk7C;
-    /* 0x080 */ char pad80[0x70];
-    /* 0x0F0 */ f32 unkF0;
-    /* 0x0F4 */ f32 unkF4;
-    /* 0x0F8 */ f32 unkF8;
-};
-/* A 0x38-byte spawn template (src/45860.c). */
-struct S_D_800A9470 {
-    /* 0x00 */ char pad0[0x8];
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ char padC[0x2C];
-};
 /* (0x2C bytes) */
 struct S_D_80070380 {
     /* 0x00 */ char pad0[0x10];
@@ -59,15 +28,6 @@ struct S_D_8009F674 {
     /* 0xE060 */ f32 unkE060[4][4];
     /* 0xE0A0 */ char padE0A0[0x2B8];
     /* 0xE358 */ u32 unkE358;
-};
-/* An entity (src/483C0.c); only the fields used here. */
-struct S_483C0_0 {
-    /* 0x00 */ char pad0[0x14];
-    /* 0x14 */ Vec3 unk14;
-    /* 0x20 */ char pad20[0x24];
-    /* 0x44 */ Vec3 unk44;
-    /* 0x50 */ char pad50[0x34];
-    /* 0x84 */ s32 unk84;
 };
 /* The graphics globals (src/1FCA0.c); only the display state pointer is used here. */
 struct S_D_8009F670 {
@@ -102,7 +62,7 @@ extern s16 D_800A0CB2;
 extern s16 D_800A9500;
 extern s8 D_800A9519;
 extern u8 D_800A9517;
-extern struct S_D_800A0C30 gCourse;
+extern Course gCourse;
 extern Vec3 D_800A0D38;
 extern Vec3 D_800A0C88;
 extern u8 D_800A0CB8[3];
@@ -123,9 +83,9 @@ extern f32 gMatrixStack[4][4];
 void Obj_SetHitLight(Obj *obj);
 s32 ObjTask_ClearAll(Obj *);
 void *memcpy(void *, void *, s32);
-extern struct S_D_800A9470 gSpawnTemplate;
+extern EntityTemplate gSpawnTemplate;
 void Obj_Reset(Obj *obj);
-s32 Obj_TakeDamage(Obj *obj, s32 damage, struct S_483C0_0 *shot);
+s32 Obj_TakeDamage(Obj *obj, s32 damage, Entity *shot);
 u32 Obj_ScaleHitPoints(s16 kind, f32 hp);
 extern struct S_D_80070380 gObjKinds[];
 int sprintf(char *, const char *, ...);
@@ -153,12 +113,7 @@ s16 sExplosionSounds[40] = {
 s16 sCycledSounds[10] = { 0xC5, 0xC2, 0xC8, 0xC6, 0xC3, 0xC9, 0xC7, 0xC4, 0xCA, 0 };
 Vec3 sKindA7DeathScale = { 20.0f, 20.0f, 20.0f };
 Vec3 sZeroRotation = { 0.0f, 0.0f, 0.0f };
-struct S_D_800A9470 sSpiralShotTemplate = {
-    { 0, 0, 0, 0, 0, 0, 0, 0 }, 0.0f,
-    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x40, 0x40, 0x00, 0x00, 0x40, 0x80, 0x00, 0x00,
-      0x00, 0x10, 0x02, 0x10, 0x00, 0x01, 0x00, 0xFF, 0x00, 0x02, 0x04, 0xFF, 0x66, 0x13, 0xFF, 0xFF,
-      0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00 },
-};
+EntityTemplate sSpiralShotTemplate = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 3.0f, 4.0f, 0x00100210, 1, 255, 2, 4, -1, 102, 19, 255, 255, 255, -1, -1, 0, 0 };
 void Obj_DrawDamageGlow(Obj *obj);
 void (*sObjDrawModes[4])(Obj *) = { Obj_DrawParentPart, Obj_DrawTinted, Obj_DrawDamageFrame, Obj_DrawDamageGlow };
 
@@ -230,7 +185,7 @@ void Obj_EmitSpiral(Obj *obj) {
             gObjPool.spiralAngle -= 360;
         }
         memcpy(&gSpawnTemplate, &sSpiralShotTemplate, 0x38);
-        gSpawnTemplate.unk8 = gObjPool.spiralAngle;
+        gSpawnTemplate.rot.z = gObjPool.spiralAngle;
         Entity_QueueSpawn(obj, &obj->worldPos, 0, 0, 0);
     }
 }
@@ -493,8 +448,8 @@ void Obj_UpdateMatrix(Obj *obj) {
     s16 i;
     Vec3 v;
     f32 m[4][4];
-    struct S_18EC0_10 *pl;
-    struct S_18EC0_11 *path;
+    CourseNode *pl;
+    CoursePoint *path;
     Obj *child;
     Vec3 *src;
 
@@ -506,9 +461,9 @@ void Obj_UpdateMatrix(Obj *obj) {
         if (obj->flags & 4) {
             Math_MtxFIdentity(obj->mtx);
             Math_MtxFRotateOrdered(obj->mtx, &D_800A0D38, D_800A0CB8);
-            pl = &gCourse.unk14[obj->pathNode];
-            Math_MtxFTranslate(obj->mtx, -gCourse.unkF0, -gCourse.unkF4, gCourse.unkF8);
-            Math_MtxFTranslate(obj->mtx, pl->unk0.x, pl->unk0.y, pl->unk0.z);
+            pl = &gCourse.path[obj->pathNode];
+            Math_MtxFTranslate(obj->mtx, -gCourse.obj.pos.x, -gCourse.obj.pos.y, gCourse.obj.pos.z);
+            Math_MtxFTranslate(obj->mtx, pl->pos.x, pl->pos.y, pl->pos.z);
             Math_MtxFTranslate(obj->mtx, obj->spawnOffset.x, obj->spawnOffset.y, obj->spawnOffset.z);
             Math_MtxFTranslate(obj->mtx, obj->pos.x, obj->pos.y, obj->pos.z);
             obj->worldPos.x = 0.0f;
@@ -524,11 +479,11 @@ void Obj_UpdateMatrix(Obj *obj) {
     Math_MtxFIdentity(obj->mtx);
     if (obj->flags & 4) {
         Math_MtxFRotateOrdered(obj->mtx, &D_800A0D38, D_800A0CB8);
-        pl = &gCourse.unk14[obj->pathNode];
-        path = &gCourse.unk10[pl->unk16];
-        Math_MtxFTranslate(obj->mtx, -gCourse.unkF0, -gCourse.unkF4, gCourse.unkF8);
-        Math_MtxFTranslate(obj->mtx, pl->unk0.x, pl->unk0.y, pl->unk0.z);
-        if (path->unk24 & 0x40) {
+        pl = &gCourse.path[obj->pathNode];
+        path = &gCourse.points[pl->point];
+        Math_MtxFTranslate(obj->mtx, -gCourse.obj.pos.x, -gCourse.obj.pos.y, gCourse.obj.pos.z);
+        Math_MtxFTranslate(obj->mtx, pl->pos.x, pl->pos.y, pl->pos.z);
+        if (path->flags & 0x40) {
             Math_MtxFRotateOrdered(obj->mtx, &D_800A0C88, D_800A0CB8);
         }
         Math_MtxFTranslate(obj->mtx, obj->spawnOffset.x, obj->spawnOffset.y, obj->spawnOffset.z);
@@ -560,8 +515,8 @@ void Obj_UpdateMatrix(Obj *obj) {
     }
     obj->worldPos = obj->pivot;
     Math_MtxFTransformPoint(obj->mtx, &obj->worldPos, &obj->worldPos);
-    if (0.0f != gCourse.unk7C) {
-        Math_MtxFRotateX(obj->mtx, gCourse.unk7C);
+    if (0.0f != gCourse.tilt) {
+        Math_MtxFRotateX(obj->mtx, gCourse.tilt);
     }
     if (obj->scale != 1.0f) {
         Math_MtxFScale(obj->mtx, obj->scale, obj->scale, obj->scale);
@@ -818,16 +773,16 @@ void Obj_StartDeath(Obj *obj) {
     }
 }
 
-s32 Obj_TakeDamage(Obj *obj, s32 damage, struct S_483C0_0 *shot) {
+s32 Obj_TakeDamage(Obj *obj, s32 damage, Entity *shot) {
     s32 amount;
     Vec3 pos;
     Vec3 dir;
 
-    if ((s32) shot != 0 && (shot->unk84 & 0x80)) {
+    if ((s32) shot != 0 && (shot->flags & 0x80)) {
         dir.x = 0.0f;
         dir.y = 0.0f;
-        dir.z = Rand_Int(0, -20) + (shot->unk44.z + 180.0f);
-        Particle_Spawn(&shot->unk14, &dir, 4.0f, 0.1f, 16.0f, 0xFF, 0xFF, 0xFF);
+        dir.z = Rand_Int(0, -20) + (shot->rot.z + 180.0f);
+        Particle_Spawn(&shot->pos, &dir, 4.0f, 0.1f, 16.0f, 0xFF, 0xFF, 0xFF);
     }
     if (obj->flags & 0x87000) {
         switch (obj->kind) {

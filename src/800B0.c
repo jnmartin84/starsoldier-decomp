@@ -32,27 +32,6 @@ struct S_800B0_2 {
     /* 0x0 */ u64 unk0;
     /* 0x8 */ s16 unk8;
 };
-/* A stage (0x48 bytes; src/4FFE0.c's struct S_4FFE0_3): ROM ranges to load and a time limit. */
-struct S_800B0_3 {
-    /* 0x00 */ u32 unk0;
-    /* 0x04 */ u32 unk4;
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;
-    /* 0x10 */ u32 unk10;
-    /* 0x14 */ u32 unk14;
-    /* 0x18 */ s16 unk18;
-    /* 0x1A */ s16 unk1A;
-    /* 0x1C */ u32 unk1C;
-    /* 0x20 */ u32 unk20;
-    /* 0x24 */ u32 unk24;
-    /* 0x28 */ u32 unk28;
-    /* 0x2C */ u32 unk2C;
-    /* 0x30 */ u32 unk30;
-    /* 0x34 */ u32 unk34;
-    /* 0x38 */ u32 unk38;
-    /* 0x3C */ u32 unk3C;
-    /* 0x40 */ u64 unk40;
-};
 
 u16 sHudGrayPalette[16] = { 0x0000, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF };
 struct S_800B0_0 gHudImages[16] = {
@@ -103,7 +82,7 @@ struct S_800B0_2 sTimeCallouts[10] = {
     { 1000, 711 },
     { 0, -1 },
 };
-struct S_800B0_3 gStageTable[27] = {
+StageInfo gStageTable[27] = {
     { 0x7DEDD0, 0x818E10, 0x818E10, 0x81A2D0, 0x1000000, 0x1000E1C, -1, 0, 0x9982E0, 0x998360, 0x1000000, 0x1000028, 0x1000050, 0, 0, 0, 0, 999999 },
     { 0x81A2D0, 0x854310, 0x854310, 0x855490, 0x1000000, 0x1001124, -1, 0, 0x998360, 0x99DB10, 0x1000000, 0x1001108, 0x1001130, 0xA55590, 0xA60CB0, 0xA312E0, 0xA3EC90, 120000 },
     { 0x81A2D0, 0x854310, 0x854310, 0x855490, 0x1000000, 0x100114C, -1, 0, 0x998360, 0x99DB10, 0x1000000, 0x1001108, 0x1001130, 0xA55590, 0xA60CB0, 0xA312E0, 0xA3EC90, 300000 },

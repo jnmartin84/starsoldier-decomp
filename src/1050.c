@@ -32,19 +32,9 @@ struct S_D_800A94B0 {
     /* 0x4C */ u16 unk4C;
     /* 0x4E */ u16 unk4E;
 };
-struct S_D_800A3580 {
-    /* 0x00 */ char pad0[0x44];
-    /* 0x44 */ Vec3 unk44;
-    /* 0x50 */ char pad50[0xC];
-    /* 0x5C */ Vec3 unk5C;
-    /* 0x68 */ char pad68[0x2C];
-    /* 0x94 */ f32 unk94;
-    /* 0x98 */ char pad98[0x14];
-    /* 0xAC */ s32 unkAC;
-};
 extern struct S_D_8009F670 gGfx;
 extern struct S_D_800A94B0 gStage;
-extern struct S_D_800A3580 gPlayer;
+extern Player gPlayer;
 extern u16 D_800A94FC;
 extern f32 gMatrixStack[4][4];
 extern u8 D_7D4480[];
@@ -173,7 +163,7 @@ void CutsceneShip_Draw(void) {
     }
     Math_MtxFMul(sCutsceneShip.unk4, gGfx.unk4->unkE060, gMatrixStack);
     gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
-    if (gPlayer.unkAC & 0x200) {
+    if (gPlayer.flags & 0x200) {
         AnimPlayer_Draw(&sCutsceneShip.unk6E8[1]);
     } else {
         AnimPlayer_Draw(&sCutsceneShip.unk6E8[0]);
@@ -208,27 +198,27 @@ s32 CutsceneShip_Update(void) {
                 delta.x = target.x - obj->pos.x;
                 delta.y = target.y - obj->pos.y;
                 delta.z = target.z - obj->pos.z;
-                if (-1.0f != gPlayer.unk94) {
-                    if (gPlayer.unk94 < Math_Vec3Length(&delta)) {
+                if (-1.0f != gPlayer.stepLimit) {
+                    if (gPlayer.stepLimit < Math_Vec3Length(&delta)) {
                         Math_Vec3Normalize(&delta);
-                        delta.x = gPlayer.unk94 * delta.x;
-                        delta.y = gPlayer.unk94 * delta.y;
-                        delta.z = gPlayer.unk94 * delta.z;
+                        delta.x = gPlayer.stepLimit * delta.x;
+                        delta.y = gPlayer.stepLimit * delta.y;
+                        delta.z = gPlayer.stepLimit * delta.z;
                     } else {
-                        gPlayer.unk94 = -1.0f;
+                        gPlayer.stepLimit = -1.0f;
                     }
                 }
                 obj->pos.x += delta.x;
                 obj->pos.y += delta.y;
                 obj->pos.z += delta.z;
-                gPlayer.unk5C = sCutsceneShip.unk48[0].rot;
+                gPlayer.rot = sCutsceneShip.unk48[0].rot;
             } else {
-                gPlayer.unk5C = obj->rot;
+                gPlayer.rot = obj->rot;
             }
-            gPlayer.unk44 = obj->pos;
+            gPlayer.pos = obj->pos;
         }
     }
-    if (gPlayer.unkAC & 0x400) {
+    if (gPlayer.flags & 0x400) {
         sCutsceneShip.unk48[0].pos = sCutsceneShip.unk48[1].pos;
         sCutsceneShip.unk48[0].rot = sCutsceneShip.unk48[1].rot;
     }
@@ -238,7 +228,7 @@ s32 CutsceneShip_Update(void) {
     }
     if (sCutsceneShip.unk48[0].script.cmd != 0) {
         CutsceneShip_UpdateMatrix();
-        if (gPlayer.unkAC & 0x200) {
+        if (gPlayer.flags & 0x200) {
             AnimPlayer_Update(&sCutsceneShip.unk6E8[1]);
         } else {
             AnimPlayer_Update(&sCutsceneShip.unk6E8[0]);

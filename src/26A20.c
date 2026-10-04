@@ -41,36 +41,6 @@ struct S_D_8009F670 {
 };
 extern struct S_D_8009F670 gGfx;
 extern u16 D_80089A48;
-/* A trail of points (Collision_TestTrail): a ring of Vec3 at 0xC, a width at 0x70, a head index, a
- * point count, a stride and the ring size at 0x90-0x9A. */
-struct S_26A20_9 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ char pad4[0x8];
-    /* 0x0C */ Vec3 *unkC;
-    /* 0x10 */ char pad10[0x4];
-    /* 0x14 */ Vec3 unk14;
-    /* 0x20 */ Vec3 unk20;
-    /* 0x2C */ char pad2C[0xC];
-    /* 0x38 */ f32 unk38;
-    /* 0x3C */ char pad3C[0x10];
-    /* 0x4C */ f32 unk4C;
-    /* 0x50 */ char pad50[0x20];
-    /* 0x70 */ f32 unk70;
-    /* 0x74 */ char pad74[0xC];
-    /* 0x80 */ f32 unk80;
-    /* 0x84 */ s32 unk84;
-    /* 0x88 */ char pad88[0x2];
-    /* 0x8A */ s16 unk8A;
-    /* 0x8C */ char pad8C[0x2];
-    /* 0x8E */ u8 unk8E;
-    /* 0x8F */ s8 unk8F;
-    /* 0x90 */ s8 unk90;
-    /* 0x91 */ char pad91[0x6];
-    /* 0x97 */ s8 unk97;
-    /* 0x98 */ s8 unk98;
-    /* 0x99 */ char pad99[0x1];
-    /* 0x9A */ s8 unk9A;
-};
 /* A collision body (Collision_TestTrail): a radius, two vectors, and its bounding box at 0x1C. */
 struct S_26A20_8 {
     /* 0x00 */ f32 unk0;
@@ -80,37 +50,12 @@ struct S_26A20_8 {
     /* 0x28 */ Vec3 unk28;
 };
 u8 Collision_CapsuleCapsule(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1);
-u8 Collision_TestTrail(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
-u8 Collision_TestPointPairs(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
-/* An entity (src/483C0.c S_483C0_0, 0xBC bytes) as Collision_TestPlayer sees it: its kind is signed there. */
-struct S_26A20_10 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ char pad4[0x18];
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ char pad20[0x2C];
-    /* 0x4C */ f32 unk4C;
-    /* 0x50 */ char pad50[0x34];
-    /* 0x84 */ s32 unk84;
-    /* 0x88 */ s16 unk88;
-    /* 0x8A */ char pad8A[0x4];
-    /* 0x8E */ s8 unk8E;
-    /* 0x8F */ s8 unk8F;
-    /* 0x90 */ char pad90[0x2C];
-};                                                  /* size = 0xBC */
-extern struct S_26A20_10 D_800A38F0[];
+u8 Collision_TestTrail(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
+u8 Collision_TestPointPairs(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
+extern Entity D_800A38F0[];
 extern u16 D_800A94FC;
-/* The player (src/41890.c gPlayer): its position at 0x44, its flags at 0xAC and an offset
- * added to the position at 0xE0. */
-struct S_D_800A3580 {
-    /* 0x000 */ char pad0[0x44];
-    /* 0x044 */ Vec3 unk44;
-    /* 0x050 */ char pad50[0x5C];
-    /* 0x0AC */ s32 unkAC;
-    /* 0x0B0 */ char padB0[0x30];
-    /* 0x0E0 */ Vec3 unkE0;
-};
-extern struct S_D_800A3580 gPlayer;
-u8 Collision_TestEntity(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
+extern Player gPlayer;
+u8 Collision_TestEntity(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
 extern u8 D_800ABC19;
 extern char *gMissionNames[];
 extern struct S_26A20_7 sHintBoxes[];
@@ -486,71 +431,71 @@ void Collision_BuildModelBodies(AnimPlayer *player, Vec3 *offset) {
     AnimPlayer_ForEachPart(player, Collision_AddPartCapsuleIfShown);
 }
 
-u8 Collision_TestTrail(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
+u8 Collision_TestTrail(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
     s16 i;
     s16 j;
     s16 k;
     Vec3 a;
     Vec3 b;
 
-    for (i = 0; i < entity->unk97; i++) {
-        j = entity->unk90 - i * entity->unk98;
-        k = entity->unk90 - (i * entity->unk98 + entity->unk98);
+    for (i = 0; i < entity->segments; i++) {
+        j = entity->trailHead - i * entity->segmentSpacing;
+        k = entity->trailHead - (i * entity->segmentSpacing + entity->segmentSpacing);
         if (j < 0) {
-            j += entity->unk9A;
+            j += entity->trailLength;
         }
         if (k < 0) {
-            k += entity->unk9A;
+            k += entity->trailLength;
         }
-        a = entity->unkC[j];
-        b = entity->unkC[k];
+        a = entity->trail[j];
+        b = entity->trail[k];
         if (depth != 0.0f) {
             a.z = depth;
             b.z = depth;
         }
-        if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, entity->unk70)) {
+        if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, entity->size)) {
             continue;
         }
-        if (Collision_CapsuleCapsule(&a, &b, entity->unk70, &body->unk4, &body->unk10, body->unk0) == 1) {
+        if (Collision_CapsuleCapsule(&a, &b, entity->size, &body->unk4, &body->unk10, body->unk0) == 1) {
             return 1;
         }
     }
     return 0;
 }
 
-u8 Collision_TestPointPairs(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
+u8 Collision_TestPointPairs(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
     s16 i;
     s16 j;
     Vec3 a;
     Vec3 b;
 
-    for (i = 0; i < entity->unk97; i++) {
-        j = entity->unk90 - i * entity->unk98 * 2;
+    for (i = 0; i < entity->segments; i++) {
+        j = entity->trailHead - i * entity->segmentSpacing * 2;
         if (j < 0) {
-            j += entity->unk9A;
+            j += entity->trailLength;
         }
-        a = entity->unkC[j];
-        b = entity->unkC[j + 1];
+        a = entity->trail[j];
+        b = entity->trail[j + 1];
         if (depth != 0.0f) {
             a.z = depth;
             b.z = depth;
         }
-        if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, entity->unk70)) {
+        if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, entity->size)) {
             continue;
         }
-        if (1 == Collision_CapsuleCapsule(&a, &b, entity->unk70, &body->unk4, &body->unk10, body->unk0)) {
+        if (1 == Collision_CapsuleCapsule(&a, &b, entity->size, &body->unk4, &body->unk10, body->unk0)) {
             return 1;
         }
     }
     return 0;
 }
 
-u8 Collision_TestEntity(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
+u8 Collision_TestEntity(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
     Vec3 a;
     Vec3 b;
     f32 r;
 
-    switch (entity->unk8E) {
+    switch (entity->kind) {
         case 0:
         case 1:
         case 2:
@@ -579,24 +524,24 @@ u8 Collision_TestEntity(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 de
         case 37:
         case 38:
         case 39:
-            a.x = entity->unk14.x;
-            a.y = entity->unk14.y;
+            a.x = entity->pos.x;
+            a.y = entity->pos.y;
             if (depth == 0.0f) {
-                a.z = entity->unk14.z;
+                a.z = entity->pos.z;
             } else {
                 a.z = depth;
             }
-            b.x = entity->unk20.x;
-            b.y = entity->unk20.y;
+            b.x = entity->prevPos.x;
+            b.y = entity->prevPos.y;
             if (depth == 0.0f) {
-                b.z = entity->unk20.z;
+                b.z = entity->prevPos.z;
             } else {
                 b.z = depth;
             }
-            if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, entity->unk70)) {
+            if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, entity->size)) {
                 return 0;
             }
-            return Collision_CapsuleCapsule(&a, &b, entity->unk70, &body->unk4, &body->unk10, body->unk0);
+            return Collision_CapsuleCapsule(&a, &b, entity->size, &body->unk4, &body->unk10, body->unk0);
         case 5:
         case 6:
         case 7:
@@ -609,7 +554,7 @@ u8 Collision_TestEntity(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 de
         case 41:
             return Collision_TestTrail(entity, body, depth, checkBounds);
         case 42:
-            if (entity->unk8A != 0xFF) {
+            if (entity->alpha != 0xFF) {
                 return 0;
             }
             return Collision_TestTrail(entity, body, depth, checkBounds);
@@ -618,24 +563,24 @@ u8 Collision_TestEntity(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 de
             return Collision_TestPointPairs(entity, body, depth, checkBounds);
         case 34:
         case 35:
-            if (entity->unk80 < 40.0f) {
+            if (entity->timer < 40.0f) {
                 return 0;
             }
-            a.x = entity->unk14.x;
-            a.y = entity->unk14.y;
+            a.x = entity->pos.x;
+            a.y = entity->pos.y;
             if (depth == 0.0f) {
-                a.z = entity->unk14.z;
+                a.z = entity->pos.z;
             } else {
                 a.z = depth;
             }
-            b.x = entity->unk20.x;
-            b.y = entity->unk20.y;
+            b.x = entity->prevPos.x;
+            b.y = entity->prevPos.y;
             if (depth == 0.0f) {
-                b.z = entity->unk20.z;
+                b.z = entity->prevPos.z;
             } else {
                 b.z = depth;
             }
-            r = entity->unk38;
+            r = entity->work.x;
             if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, r)) {
                 return 0;
             }
@@ -646,7 +591,7 @@ u8 Collision_TestEntity(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 de
 
 void Collision_TestObject(Obj *obj) {
     struct S_26A20_8 *body;
-    struct S_26A20_10 *entity;
+    Entity *entity;
     s16 i;
     s16 j;
     u8 hit;
@@ -674,17 +619,17 @@ void Collision_TestObject(Obj *obj) {
     }
     if (!(obj->flags & 8)) {
         for (entity = D_800A38F0, j = 0; j < 0x60; j++, entity++) {
-            if ((entity->unk84 & 1) && !(entity->unk84 & 0xC)) {
+            if ((entity->flags & 1) && !(entity->flags & 0xC)) {
                 body = sCollisionBodies;
                 for (i = 0; i < *sCollisionCountPtr; i++, body++) {
-                    if ((obj->flags & 4) && ((entity->unk1C < obj->worldPos.z) ? -(entity->unk1C - obj->worldPos.z) : (entity->unk1C - obj->worldPos.z)) < body->unk0 * 2.0f) {
+                    if ((obj->flags & 4) && ((entity->pos.z < obj->worldPos.z) ? -(entity->pos.z - obj->worldPos.z) : (entity->pos.z - obj->worldPos.z)) < body->unk0 * 2.0f) {
                         r = obj->worldPos.z;
                     } else {
                         r = 0.0f;
                     }
-                    if (Collision_TestEntity((struct S_26A20_9 *) entity, body, r, 1) == 1) {
-                        hit = Obj_TakeDamage((Obj *) obj, (entity->unk84 & 0x20000) ? 2 : entity->unk88, (struct S_483C0_0 *) entity);
-                        Entity_Destroy((struct S_483C0_0 *) entity, 1);
+                    if (Collision_TestEntity((Entity *) entity, body, r, 1) == 1) {
+                        hit = Obj_TakeDamage((Obj *) obj, (entity->flags & 0x20000) ? 2 : entity->param, (Entity *) entity);
+                        Entity_Destroy((Entity *) entity, 1);
                         break;
                     }
                 }
@@ -700,34 +645,34 @@ void Collision_TestObject(Obj *obj) {
     if (D_800A94FC & 0x10) {
         return;
     }
-    if (gPlayer.unkAC & 6) {
+    if (gPlayer.flags & 6) {
         return;
     }
     body = sCollisionBodies;
     for (i = 0; i < sCollisionBodyCount; i++, body++) {
-        if ((gPlayer.unkAC & 0x20) && !(obj->flags & 8)) {
-            pos.x = gPlayer.unk44.x + gPlayer.unkE0.x;
-            pos.y = gPlayer.unk44.y + gPlayer.unkE0.y;
-            pos.z = gPlayer.unk44.z + gPlayer.unkE0.z;
+        if ((gPlayer.flags & 0x20) && !(obj->flags & 8)) {
+            pos.x = gPlayer.pos.x + gPlayer.thruster.offset.x;
+            pos.y = gPlayer.pos.y + gPlayer.thruster.offset.y;
+            pos.z = gPlayer.pos.z + gPlayer.thruster.offset.z;
             if (Collision_PointNearSegment(&body->unk4, &body->unk10, body->unk0 + 10.0f, &pos) == 1) {
                 Obj_TakeDamage((Obj *) obj, 2, NULL);
                 return;
             }
         }
-        if (!(obj->flags & 8) && (gPlayer.unkAC & 8)) {
+        if (!(obj->flags & 8) && (gPlayer.flags & 8)) {
             continue;
         }
         if (obj->flags & 0x100000) {
             continue;
         }
         if ((obj->flags & 4) && ((200.0f < obj->worldPos.z) ? -(200.0f - obj->worldPos.z) : (200.0f - obj->worldPos.z)) < body->unk0 * 2.0f) {
-            pos.x = gPlayer.unk44.x;
-            pos.y = gPlayer.unk44.y;
+            pos.x = gPlayer.pos.x;
+            pos.y = gPlayer.pos.y;
             pos.z = obj->worldPos.z;
             r = 10;
         } else {
             r = 5.0f;
-            pos = gPlayer.unk44;
+            pos = gPlayer.pos;
         }
         if (obj->flags & 8) {
             r = 25.0f;
@@ -774,11 +719,11 @@ void Collision_UpdateObjects(void) {
 
 void Collision_TestPlayer(void) {
     s16 i;
-    struct S_26A20_10 *entity;
+    Entity *entity;
     struct S_26A20_8 *body;
 
     body = &sCollisionBodies;
-    if (gPlayer.unkAC & 8) {
+    if (gPlayer.flags & 8) {
         body->unk0 = 20.0f;
     } else {
         body->unk0 = 5.0f;
@@ -786,22 +731,22 @@ void Collision_TestPlayer(void) {
     if (D_800A94FC & 0x800) {
         body->unk0 = 20.0f;
     }
-    body->unk4 = gPlayer.unk44;
-    body->unk10 = gPlayer.unk44;
+    body->unk4 = gPlayer.pos;
+    body->unk10 = gPlayer.pos;
     body->unk10.y -= 1.0f;
     entity = D_800A38F0;
     for (i = 0; i < 0x60; i++, entity++) {
-        if (!(entity->unk84 & 1) || (entity->unk84 & 0x20000) || (entity->unk84 & 0xA)) {
+        if (!(entity->flags & 1) || (entity->flags & 0x20000) || (entity->flags & 0xA)) {
             continue;
         }
-        if (entity->unk8E == 0x1A || entity->unk8E == 0x1C) {
+        if (entity->kind == 0x1A || entity->kind == 0x1C) {
             continue;
         }
-        if (Collision_TestEntity((struct S_26A20_9 *)entity, body, 0.0f, 0) != 1) {
+        if (Collision_TestEntity((Entity *)entity, body, 0.0f, 0) != 1) {
             continue;
         }
-        if (gPlayer.unkAC & 8) {
-            switch (entity->unk8E) {
+        if (gPlayer.flags & 8) {
+            switch (entity->kind) {
                 case 12:
                 case 13:
                 case 34:
@@ -815,18 +760,18 @@ void Collision_TestPlayer(void) {
                 case 28:
                     break;
                 default:
-                    entity->unk84 |= 0x20002;
-                    entity->unk8F = 0;
-                    entity->unk0 = 0;
-                    entity->unk84 &= ~4;
-                    entity->unk4C += Rand_Int(1, -20) + 180;
+                    entity->flags |= 0x20002;
+                    entity->side = 0;
+                    entity->counter = 0;
+                    entity->flags &= ~4;
+                    entity->rot.z += Rand_Int(1, -20) + 180;
                     Player_AddRollingBonus();
                     break;
             }
         } else {
             Player_Hit(1);
             if (!(D_800A94FC & 0x800)) {
-                Entity_Destroy((struct S_483C0_0 *)entity, 1);
+                Entity_Destroy((Entity *)entity, 1);
             }
         }
     }

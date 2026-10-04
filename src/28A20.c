@@ -45,36 +45,6 @@ struct S_D_8009F670 {
 extern struct S_D_8009F670 gGfx;
 extern u16 D_80089A48;
 void HintScreen_Draw(void);
-/* A trail of points (Collision_TestTrail): a ring of Vec3 at 0xC, a width at 0x70, a head index, a
- * point count, a stride and the ring size at 0x90-0x9A. */
-struct S_26A20_9 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ char pad4[0x8];
-    /* 0x0C */ Vec3 *unkC;
-    /* 0x10 */ char pad10[0x4];
-    /* 0x14 */ Vec3 unk14;
-    /* 0x20 */ Vec3 unk20;
-    /* 0x2C */ char pad2C[0xC];
-    /* 0x38 */ f32 unk38;
-    /* 0x3C */ char pad3C[0x10];
-    /* 0x4C */ f32 unk4C;
-    /* 0x50 */ char pad50[0x20];
-    /* 0x70 */ f32 unk70;
-    /* 0x74 */ char pad74[0xC];
-    /* 0x80 */ f32 unk80;
-    /* 0x84 */ s32 unk84;
-    /* 0x88 */ char pad88[0x2];
-    /* 0x8A */ s16 unk8A;
-    /* 0x8C */ char pad8C[0x2];
-    /* 0x8E */ u8 unk8E;
-    /* 0x8F */ s8 unk8F;
-    /* 0x90 */ s8 unk90;
-    /* 0x91 */ char pad91[0x6];
-    /* 0x97 */ s8 unk97;
-    /* 0x98 */ s8 unk98;
-    /* 0x99 */ char pad99[0x1];
-    /* 0x9A */ s8 unk9A;
-};
 /* A collision body (Collision_TestTrail): a radius, two vectors, and its bounding box at 0x1C. */
 struct S_26A20_8 {
     /* 0x00 */ f32 unk0;
@@ -84,28 +54,9 @@ struct S_26A20_8 {
     /* 0x28 */ Vec3 unk28;
 };
 extern struct S_26A20_8 sCollisionBodies;
-/* An entity (src/483C0.c S_483C0_0, 0xBC bytes) as Collision_TestPlayer sees it: its kind is signed there. */
-struct S_26A20_10 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ char pad4[0x48];
-    /* 0x4C */ f32 unk4C;
-    /* 0x50 */ char pad50[0x34];
-    /* 0x84 */ s32 unk84;
-    /* 0x88 */ char pad88[0x6];
-    /* 0x8E */ s8 unk8E;
-    /* 0x8F */ s8 unk8F;
-    /* 0x90 */ char pad90[0x2C];
-};                                                  /* size = 0xBC */
-extern struct S_26A20_10 D_800A38F0[];
+extern Entity D_800A38F0[];
 extern u16 D_800A94FC;
-/* The player (src/41890.c gPlayer): its position at 0x44 and its flags at 0xAC. */
-struct S_D_800A3580 {
-    /* 0x000 */ char pad0[0x44];
-    /* 0x044 */ Vec3 unk44;
-    /* 0x050 */ char pad50[0x5C];
-    /* 0x0AC */ s32 unkAC;
-};
-extern struct S_D_800A3580 gPlayer;
+extern Player gPlayer;
 extern u8 D_800ABC19;
 extern char *gMissionNames[];
 /* The font (gTextMetrics): character width at 8. */

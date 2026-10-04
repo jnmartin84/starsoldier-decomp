@@ -61,14 +61,6 @@ struct S_D_80070004 {
     /* 0x012 */ s16 unk12;
     /* 0x014 */ u8 unk14;
 };
-struct S_D_800A3580 {
-    /* 0x000 */ char pad0[0x44];
-    /* 0x044 */ Vec3 unk44;
-    /* 0x050 */ char pad50[0x5C];
-    /* 0x0AC */ s32 unkAC;
-    /* 0x0B0 */ char padB0[0x16];
-    /* 0x0C6 */ s8 unkC6;
-};
 /* One entry of the particle table D_8008B66C (0x60 entries of 0x24 bytes). */
 struct S_10B20_5 {
     /* 0x000 */ Vec3 unk0;
@@ -148,7 +140,7 @@ void Effect_SpawnShockwave(Vec3 *pos, f32 scale);
 extern struct S_D_800A94B0 gStage;
 f32 __sinf(f32);
 f32 __cosf(f32);
-extern struct S_D_800A3580 gPlayer;
+extern Player gPlayer;
 extern u8 gSpawnTemplate[];
 extern f32 gMatrixStack[4][4];
 /* A 0x14-byte entry of the table sEffectSprites (indexed by the object's frame, +0x3F). */
@@ -515,9 +507,9 @@ void Effect_SpawnDelayedShot(owner) s32 owner; {
         p->unk2C.z = 60.0f;
         p->unk0.i = owner;
         radius = Rand_Int(1, 0x32);
-        p->unk8.x = __sinf(Rand_Int(1, 0x168) * 0.017453292519943295) * radius + gPlayer.unk44.x;
-        p->unk8.y = __sinf(Rand_Int(1, 0x168) * 0.017453292519943295) * radius + gPlayer.unk44.y;
-        p->unk8.z = gPlayer.unk44.z;
+        p->unk8.x = __sinf(Rand_Int(1, 0x168) * 0.017453292519943295) * radius + gPlayer.pos.x;
+        p->unk8.y = __sinf(Rand_Int(1, 0x168) * 0.017453292519943295) * radius + gPlayer.pos.y;
+        p->unk8.z = gPlayer.pos.z;
         p->unk20.z = p->unk20.y = p->unk20.x = 10.0f;
     }
 }
@@ -628,7 +620,7 @@ void Effect_SpawnExplosion(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx)
     Vec3 off;
     s16 i;
 
-    if (pos == &gPlayer.unk44 && sEffects.unk15 >= 0x18) {
+    if (pos == &gPlayer.pos && sEffects.unk15 >= 0x18) {
         p = D_80089CEC;
         for (i = 0; i < 0x60; i++, p++) {
             if (p->unk3C == 3) {
@@ -637,7 +629,7 @@ void Effect_SpawnExplosion(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx)
             }
         }
     }
-    if (pos == &gPlayer.unk44 || sEffects.unk15 < 0x18) {
+    if (pos == &gPlayer.pos || sEffects.unk15 < 0x18) {
         p = Effect_Alloc();
         if (p != NULL) {
             if (sfx != -1) {
@@ -1210,7 +1202,7 @@ void Effect_SpawnPlayerAura(void) {
     if (p != NULL) {
         p->unk3C = 0xA;
         p->unk38 = 0.0f;
-        p->unk8 = gPlayer.unk44;
+        p->unk8 = gPlayer.pos;
         p->unk2C.z = 0.0f;
         p->unk2C.y = 0.0f;
         p->unk2C.x = 0.0f;
@@ -1222,9 +1214,9 @@ void Effect_SpawnPlayerAura(void) {
 }
 
 void Effect_UpdatePlayerAura(struct S_10B20_2 *effect) {
-    if (gPlayer.unkAC & 8) {
-        effect->unk8 = gPlayer.unk44;
-        effect->unk2C.y += gPlayer.unkC6 * -2.0f;
+    if (gPlayer.flags & 8) {
+        effect->unk8 = gPlayer.pos;
+        effect->unk2C.y += gPlayer.rollSpeed * -2.0f;
         effect->unk38 += 16.0f;
         if (effect->unk38 > 96.0f) {
             effect->unk38 = 96.0f;

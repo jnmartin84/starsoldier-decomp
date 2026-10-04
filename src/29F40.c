@@ -4,13 +4,8 @@ union U_29F40_140 {
     f32 f;
     s8 s;
 };
-struct S_45860_2 {
-    /* 0x0 */ AnimPlayer *unk0;
-    /* 0x4 */ f32 (*unk4)[4];
-    /* 0x8 */ s16 unk8;
-};
 struct S_29F40_15 {
-    /* 0x00 */ struct S_D_800A9470 *unk0;
+    /* 0x00 */ EntityTemplate *unk0;
     /* 0x04 */ f32 unk4;
     /* 0x08 */ f32 unk8;
     /* 0x0C */ f32 unkC;
@@ -31,13 +26,6 @@ struct S_29F40_14 {
     /* 0x2C */ u8 unk2C;
     /* 0x2D */ u8 unk2D;
 };                                                  /* size = 0x30 */
-struct S_29F40_1 {
-    /* 0x00 */ Vec3 unk0;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ char pad16[0x2];
-};                                                  /* size = 0x18 */
 struct S_D_80070380 {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
@@ -55,64 +43,6 @@ struct S_D_800702BC {
     /* 0x2 */ s16 unk2;
     /* 0x4 */ s16 unk4;
 };                                                  /* size = 0x6 */
-struct S_29F40_9 {
-    /* 0x00 */ char pad0[0x4];
-    /* 0x04 */ Vec3 unk4;
-    /* 0x10 */ char pad10[0x2];
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ char pad14[0x14];
-};                                                  /* size = 0x28 */
-struct S_29F40_4 {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
-};                                                  /* size = 0x30 */
-struct S_D_800A0C30 {
-    /* 0x000 */ char pad0[0x10];
-    /* 0x010 */ struct S_29F40_9 *unk10;
-    /* 0x014 */ struct S_29F40_1 *unk14;
-    /* 0x018 */ char pad18[0x58];
-    /* 0x070 */ f32 unk70;
-    /* 0x074 */ f32 unk74;
-    /* 0x078 */ f32 unk78;
-    /* 0x07C */ char pad7C[0x4];
-    /* 0x080 */ u16 unk80;
-    /* 0x082 */ s16 unk82;
-    /* 0x084 */ char pad84[0x8];
-    /* 0x08C */ char unk8C[0x64];
-    /* 0x0F0 */ f32 unkF0;
-    /* 0x0F4 */ f32 unkF4;
-    /* 0x0F8 */ f32 unkF8;
-    /* 0x0FC */ char padFC[0xC];
-    /* 0x108 */ f32 unk108;
-    /* 0x10C */ f32 unk10C;
-    /* 0x110 */ f32 unk110;
-    /* 0x114 */ f32 unk114;
-    /* 0x118 */ char pad118[0x4];
-    /* 0x11C */ f32 unk11C;
-    /* 0x120 */ char pad120[0xB0];
-    /* 0x1D0 */ f32 unk1D0;
-    /* 0x1D4 */ char pad1D4[0x208];
-    /* 0x3DC */ struct S_29F40_4 unk3DC[17];
-    /* 0x70C */ char pad70C[0x68];
-    /* 0x774 */ f32 unk774;
-    /* 0x778 */ f32 unk778;
-    /* 0x77C */ f32 unk77C;
-    /* 0x780 */ Vec3 unk780;
-    /* 0x78C */ char pad78C[0x1C];
-    /* 0x7A8 */ f32 unk7A8;
-    /* 0x7AC */ f32 unk7AC;
-    /* 0x7B0 */ char pad7B0[0x50];
-};                                                  /* size = 0x800 */
 struct S_D_80076410 {
     /* 0x00 */ f32 unk0;
     /* 0x04 */ f32 unk4;
@@ -126,12 +56,6 @@ struct S_D_80076410 {
     /* 0x24 */ u8 unk24;
     /* 0x25 */ char pad25[0x3];
 };                                                  /* size = 0x28 */
-struct S_D_800A9470 {
-    /* 0x00 */ Vec3 unk0;
-    /* 0x0C */ char padC[0xC];
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ char pad1C[0x1C];
-};                                                  /* size = 0x38 */
 struct S_D_80087FD8 {
     /* 0x000 */ char pad0[0x6E8];
     /* 0x6E8 */ s32 unk6E8;
@@ -139,13 +63,6 @@ struct S_D_80087FD8 {
     /* 0x6F8 */ char pad6F8[0x2];
     /* 0x6FA */ s16 unk6FA;
 };
-struct S_D_800A3580 {
-    /* 0x000 */ char pad0[0x44];
-    /* 0x044 */ Vec3 unk44;
-    /* 0x050 */ char pad50[0x5C];
-    /* 0x0AC */ s32 unkAC;
-    /* 0x0B0 */ char padB0[0x750];
-};                                                  /* size = 0x800 */
 struct S_D_800A94B0 {
     /* 0x000 */ char pad0[0x18];
     /* 0x018 */ u64 unk18;
@@ -194,7 +111,7 @@ extern s32 D_8009E10C;
 extern s32 D_8009E110;
 extern u8 D_800A9517;
 extern struct S_D_800A94B0 gStage;
-extern struct S_D_800A3580 gPlayer;
+extern Player gPlayer;
 extern Vec3 D_800A35C4;
 extern f32 D_800A3614;
 extern f32 D_800A1484;
@@ -209,11 +126,11 @@ extern Vec3 D_800A13A4;
 extern s16 D_800A9510;
 extern s8 D_800A3649;
 extern struct S_D_80087FD8 sCutsceneShip;
-extern struct S_29F40_4 D_800A100C[];
+extern CourseTween D_800A100C[];
 void *File_LoadCompressed(s32, s32);
 extern void *D_800A94B8;
 extern void *D_800A94BC;
-extern struct S_D_800A9470 gSpawnTemplate;
+extern EntityTemplate gSpawnTemplate;
 void *memcpy(void *, const void *, u32);
 void Effect_SpawnDelayedShot();
 extern f32 D_800A10FC;
@@ -228,7 +145,7 @@ extern f32 D_800A115C;
 extern f32 D_800A1174;
 extern f32 D_800A1178;
 extern f32 D_800A117C;
-extern struct S_D_800A0C30 gCourse;
+extern Course gCourse;
 extern s32 D_800A0C34;
 s32 ObjTask_ClearAll();
 extern s8 D_800A364D;
@@ -1041,7 +958,7 @@ void ScriptCmd_WaitCourseNode(Obj *obj) {
         sCurScript->timer = *sCurScript->pc;
         sCurScript->pc++;
     }
-    if (gCourse.unk82 == sCurScript->timer) {
+    if (gCourse.curNode == sCurScript->timer) {
         sCurScript->cmd = -1;
     }
 }
@@ -1052,7 +969,7 @@ void ScriptCmd_WaitCourseDistance(Obj *obj) {
         sCurScript->timer = *sCurScript->pc;
         sCurScript->pc++;
     }
-    sCurScript->timer -= (gCourse.unk1D0 < 0) ? -gCourse.unk1D0 : gCourse.unk1D0;
+    sCurScript->timer -= (gCourse.obj.speed < 0) ? -gCourse.obj.speed : gCourse.obj.speed;
     if (sCurScript->timer < 0.0f) {
         sCurScript->cmd = -1;
     }
@@ -1949,28 +1866,28 @@ void ScriptCmd_AddHeading(Obj *obj) {
 
 void ScriptCmd_ResetStageStart(Obj *obj) {
     s16 i;
-    struct S_29F40_4 *tween;
+    CourseTween *tween;
     struct S_D_80076410 *start;
 
-    gCourse.unk74 = 0.0f;
+    gCourse.totalDistance = 0.0f;
     Rand_Seed(1, 0x1105);
     Entity_DestroyAll();
     if (D_800A9500 > 0 && D_800A9500 < 13) {
         start = &sStageStartTable[D_800A9500 - 1];
-        gCourse.unk1D0 = start->unk0;
-        gCourse.unk70 = start->unk4;
-        gCourse.unkF0 = start->unk8;
-        gCourse.unkF4 = start->unkC;
-        gCourse.unkF8 = start->unk10;
-        gCourse.unk82 = start->unk20;
+        gCourse.obj.speed = start->unk0;
+        gCourse.distance = start->unk4;
+        gCourse.obj.pos.x = start->unk8;
+        gCourse.obj.pos.y = start->unkC;
+        gCourse.obj.pos.z = start->unk10;
+        gCourse.curNode = start->unk20;
         Course_SetRotationOrder(start->unk22, start->unk23, start->unk24);
-        gPlayer.unk44.x = start->unk14.x;
-        gPlayer.unk44.y = start->unk14.y;
-        gPlayer.unk44.z = start->unk14.z;
+        gPlayer.pos.x = start->unk14.x;
+        gPlayer.pos.y = start->unk14.y;
+        gPlayer.pos.z = start->unk14.z;
         tween = D_800A100C;
         for (i = 0; i < 17; i++, tween++) {
-            if (i != 1 && tween->unk0 != -2.0f) {
-                tween->unk0 = -2.0f;
+            if (i != 1 && tween->duration != -2.0f) {
+                tween->duration = -2.0f;
             }
         }
     }
@@ -2088,7 +2005,7 @@ void ScriptCmd_SpawnRepeated(Obj *obj) {
         if (buf->unk2C) {
             buf->unk14 = obj->spawnOffset;
         }
-        if ((def->unk24 & 4) && obj != (Obj *) gCourse.unk8C) {
+        if ((def->unk24 & 4) && obj != &gCourse.obj) {
             buf->unk22 = obj->pathNode;
         }
     }
@@ -2580,13 +2497,13 @@ void ScriptCmd_PlayAnimThenReverse(Obj *obj) {
 
 void ScriptCmd_SpawnEntities(Obj *obj) {
     s16 count;
-    struct S_D_800A9470 *tmpl;
+    EntityTemplate *tmpl;
     s16 i;
 
     count = (u16) *sCurScript->pc++;
-    tmpl = (struct S_D_800A9470 *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
+    tmpl = (EntityTemplate *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
     for (i = 0; i < count; i++, tmpl++) {
-        memcpy(&gSpawnTemplate, tmpl, sizeof(struct S_D_800A9470));
+        memcpy(&gSpawnTemplate, tmpl, sizeof(EntityTemplate));
         Entity_QueueSpawn(obj, &obj->worldPos, 0, 0, 0);
     }
     sCurScript->cmd = -1;
@@ -2595,17 +2512,17 @@ void ScriptCmd_SpawnEntities(Obj *obj) {
 void ScriptCmd_SpawnEntitiesAtJoint(Obj *obj) {
     s16 count;
     s16 i;
-    struct S_D_800A9470 *tmpl;
-    struct S_45860_2 anim;
+    EntityTemplate *tmpl;
+    EntityAttach anim;
 
     count = (u16) *sCurScript->pc++;
-    tmpl = (struct S_D_800A9470 *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
-    anim.unk0 = (AnimPlayer *) &obj->anim.model;
-    anim.unk4 = obj->mtx;
-    anim.unk8 = (u16) *sCurScript->pc;
+    tmpl = (EntityTemplate *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
+    anim.animPlayer = (AnimPlayer *) &obj->anim.model;
+    anim.partMtx = obj->mtx;
+    anim.part = (u16) *sCurScript->pc;
     sCurScript->pc++;
     for (i = 0; i < count; i++, tmpl++) {
-        memcpy(&gSpawnTemplate, tmpl, sizeof(struct S_D_800A9470));
+        memcpy(&gSpawnTemplate, tmpl, sizeof(EntityTemplate));
         Entity_QueueSpawn(obj, &obj->worldPos, 0, &anim, 0);
     }
     sCurScript->cmd = -1;
@@ -2635,15 +2552,15 @@ void ScriptCmd_SpawnEntitiesWithFlags(Obj *obj) {
     s16 count;
     s32 addr;
     u16 flags;
-    struct S_D_800A9470 *tmpl;
+    EntityTemplate *tmpl;
     s16 i;
 
     count = (u16) *sCurScript->pc++;
     addr = Script_ReadWord(sCurScript->pc++);
     flags = *sCurScript->pc++;
-    tmpl = (struct S_D_800A9470 *) Script_ResolveAddress(addr, obj->file);
+    tmpl = (EntityTemplate *) Script_ResolveAddress(addr, obj->file);
     for (i = 0; i < count; i++, tmpl++) {
-        memcpy(&gSpawnTemplate, tmpl, sizeof(struct S_D_800A9470));
+        memcpy(&gSpawnTemplate, tmpl, sizeof(EntityTemplate));
         Entity_QueueSpawn(obj, &obj->worldPos, 0, 0, flags);
     }
     sCurScript->cmd = -1;
@@ -2658,8 +2575,8 @@ void ScriptCmd_SpawnEntityVolley(Obj *obj) {
         volley = (struct S_29F40_15 *) Script_AllocScratch(&obj->scratch, sizeof(struct S_29F40_15));
         volley->unk16 = (u32) *sCurScript->pc;
         sCurScript->pc++;
-        volley->unk0 = (struct S_D_800A9470 *) Script_ReadWord(sCurScript->pc++);
-        volley->unk0 = (struct S_D_800A9470 *) Script_ResolveAddress((u32) volley->unk0, obj->file);
+        volley->unk0 = (EntityTemplate *) Script_ReadWord(sCurScript->pc++);
+        volley->unk0 = (EntityTemplate *) Script_ResolveAddress((u32) volley->unk0, obj->file);
         volley->unk14 = *sCurScript->pc;
         sCurScript->pc++;
         volley->unk4 = *sCurScript->pc;
@@ -2674,9 +2591,9 @@ void ScriptCmd_SpawnEntityVolley(Obj *obj) {
     volley = (struct S_29F40_15 *) obj->scratch;
     sCurScript->timer -= 2.0f;
     if (sCurScript->timer < 0.0f) {
-        memcpy(&gSpawnTemplate, volley->unk0, sizeof(struct S_D_800A9470));
-        gSpawnTemplate.unk18 *= volley->unk8;
-        gSpawnTemplate.unk0.z = Rand_Int(1, volley->unk14) + volley->unk4;
+        memcpy(&gSpawnTemplate, volley->unk0, sizeof(EntityTemplate));
+        gSpawnTemplate.speed *= volley->unk8;
+        gSpawnTemplate.rot.z = Rand_Int(1, volley->unk14) + volley->unk4;
         Entity_QueueSpawn(obj, &obj->worldPos, 0, 0, 0);
         volley->unk8 += volley->unkC;
         sCurScript->timer = volley->unk10;
@@ -2690,14 +2607,14 @@ void ScriptCmd_SpawnEntityVolley(Obj *obj) {
 
 void ScriptCmd_SpawnEntitiesIfFar(Obj *obj) {
     s16 count;
-    struct S_D_800A9470 *tmpl;
+    EntityTemplate *tmpl;
     s16 i;
 
     count = (u16) *sCurScript->pc++;
-    tmpl = (struct S_D_800A9470 *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
+    tmpl = (EntityTemplate *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
     if (Math_Sqrtf(Math_Vec3DistSq((struct S_56E60_0 *) &obj->worldPos, (struct S_56E60_0 *) &D_800A35C4)) > 80.0f) {
         for (i = 0; i < count; i++, tmpl++) {
-            memcpy(&gSpawnTemplate, tmpl, sizeof(struct S_D_800A9470));
+            memcpy(&gSpawnTemplate, tmpl, sizeof(EntityTemplate));
             Entity_QueueSpawn(obj, &obj->worldPos, 0, 0, 0);
         }
     }
@@ -2792,18 +2709,18 @@ void ScriptCmd_SetCoursePointPose(Obj *obj) {
     s16 index;
     s16 anim;
     f32 frame;
-    struct S_29F40_9 *point;
+    CoursePoint *point;
 
     index = *sCurScript->pc++;
     anim = (u16) *sCurScript->pc++;
     frame = *sCurScript->pc;
     sCurScript->pc++;
-    point = &gCourse.unk10[index];
-    point->unk12 = anim;
-    point->unk4.x = frame;
-    point->unk4.z = 0.0f;
+    point = &gCourse.points[index];
+    point->anim.anim = anim;
+    point->anim.frame = frame;
+    point->anim.speed = 0.0f;
     AnimPlayer_Update(point);
-    point->unk12 = -1;
+    point->anim.anim = -1;
     sCurScript->cmd = -1;
 }
 
@@ -2813,7 +2730,7 @@ void ScriptCmd_PlayCoursePointAnim(Obj *obj) {
     f32 frame;
     f32 b;
     f32 speed;
-    struct S_29F40_9 *point;
+    CoursePoint *point;
 
     index = *sCurScript->pc++;
     anim = (u16) *sCurScript->pc++;
@@ -2823,11 +2740,11 @@ void ScriptCmd_PlayCoursePointAnim(Obj *obj) {
     sCurScript->pc++;
     speed = *sCurScript->pc;
     sCurScript->pc++;
-    point = &gCourse.unk10[index];
-    point->unk12 = anim;
-    point->unk4.x = frame;
-    point->unk4.y = b;
-    point->unk4.z = speed;
+    point = &gCourse.points[index];
+    point->anim.anim = anim;
+    point->anim.frame = frame;
+    point->anim.endFrame = b;
+    point->anim.speed = speed;
     sCurScript->cmd = -1;
 }
 
@@ -2879,11 +2796,11 @@ void ScriptCmd_SetFog(Obj *obj) {
 }
 
 void ScriptCmd_TweenCourseSpeed(Obj *obj) {
-    gCourse.unk3DC[0].unk18 = gCourse.unk1D0;
-    gCourse.unk3DC[0].unk1C = *sCurScript->pc;
+    gCourse.tweens[0].startValue = gCourse.obj.speed;
+    gCourse.tweens[0].endValue = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[0].unk20 = 0.0f;
-    gCourse.unk3DC[0].unk0 = *sCurScript->pc;
+    gCourse.tweens[0].time = 0.0f;
+    gCourse.tweens[0].duration = *sCurScript->pc;
     sCurScript->pc++;
     sCurScript->cmd = -1;
 }
@@ -2897,7 +2814,7 @@ void ScriptCmd_StartCourseScroll(Obj *obj) {
     sCurScript->pc++;
     obj->speed = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[1].unk0 = *sCurScript->pc;
+    gCourse.tweens[1].duration = *sCurScript->pc;
     sCurScript->pc++;
     sCurScript->cmd = -1;
 }
@@ -2905,28 +2822,28 @@ void ScriptCmd_StartCourseScroll(Obj *obj) {
 void ScriptCmd_TweenCourseHeadingX(Obj *obj) {
     u8 flag;
 
-    gCourse.unk3DC[2].unk18 = gCourse.unk114;
-    gCourse.unk3DC[2].unk1C = *sCurScript->pc;
+    gCourse.tweens[2].startValue = gCourse.obj.heading.x;
+    gCourse.tweens[2].endValue = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[2].unk20 = 0.0f;
-    gCourse.unk3DC[2].unk0 = *sCurScript->pc;
+    gCourse.tweens[2].time = 0.0f;
+    gCourse.tweens[2].duration = *sCurScript->pc;
     sCurScript->pc++;
     flag = *sCurScript->pc++;
-    gCourse.unk3DC[2].unk24 = gCourse.unk108;
+    gCourse.tweens[2].startValue2 = gCourse.obj.rot.x;
     if (flag) {
-        gCourse.unk80 |= 1;
+        gCourse.flags |= 1;
     } else {
-        gCourse.unk80 &= ~1;
+        gCourse.flags &= ~1;
     }
     sCurScript->cmd = -1;
 }
 
 void ScriptCmd_TweenCourseRotationY(Obj *obj) {
-    gCourse.unk3DC[3].unk18 = gCourse.unk10C;
-    gCourse.unk3DC[3].unk1C = *sCurScript->pc;
+    gCourse.tweens[3].startValue = gCourse.obj.rot.y;
+    gCourse.tweens[3].endValue = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[3].unk20 = 0.0f;
-    gCourse.unk3DC[3].unk0 = *sCurScript->pc;
+    gCourse.tweens[3].time = 0.0f;
+    gCourse.tweens[3].duration = *sCurScript->pc;
     sCurScript->pc++;
     sCurScript->cmd = -1;
 }
@@ -2934,21 +2851,21 @@ void ScriptCmd_TweenCourseRotationY(Obj *obj) {
 void ScriptCmd_TweenCourseHeadingZ(Obj *obj) {
     u8 flag;
 
-    gCourse.unk3DC[4].unk18 = gCourse.unk11C;
-    gCourse.unk3DC[4].unk1C = *sCurScript->pc;
+    gCourse.tweens[4].startValue = gCourse.obj.heading.z;
+    gCourse.tweens[4].endValue = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[4].unk20 = 0.0f;
-    gCourse.unk3DC[4].unk28 = *sCurScript->pc;
+    gCourse.tweens[4].time = 0.0f;
+    gCourse.tweens[4].bank = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[4].unk0 = *sCurScript->pc;
+    gCourse.tweens[4].duration = *sCurScript->pc;
     sCurScript->pc++;
     flag = *sCurScript->pc++;
-    gCourse.unk3DC[4].unk2C = gCourse.unk110;
-    gCourse.unk78 = gCourse.unk10C;
+    gCourse.tweens[4].startValue3 = gCourse.obj.rot.z;
+    gCourse.rotYBase = gCourse.obj.rot.y;
     if (flag) {
-        gCourse.unk80 |= 2;
+        gCourse.flags |= 2;
     } else {
-        gCourse.unk80 &= ~2;
+        gCourse.flags &= ~2;
     }
     sCurScript->cmd = -1;
 }
@@ -3016,7 +2933,7 @@ void ScriptCmd_TweenCoursePosX(Obj *obj) {
     f32 duration;
     s16 nodeIndex;
     f32 offset;
-    struct S_29F40_1 *node;
+    CourseNode *node;
 
     duration = *sCurScript->pc;
     sCurScript->pc++;
@@ -3025,11 +2942,11 @@ void ScriptCmd_TweenCoursePosX(Obj *obj) {
     offset = *sCurScript->pc;
     sCurScript->pc++;
     if (nodeIndex == -1) {
-        nodeIndex = gCourse.unk82;
+        nodeIndex = gCourse.curNode;
     }
-    node = &gCourse.unk14[nodeIndex];
-    D_800A1114 = gCourse.unkF0;
-    D_800A1118 = node->unk0.x + offset;
+    node = &gCourse.path[nodeIndex];
+    D_800A1114 = gCourse.obj.pos.x;
+    D_800A1118 = node->pos.x + offset;
     D_800A111C = 0.0f;
     D_800A10FC = duration;
     sCurScript->cmd = -1;
@@ -3039,7 +2956,7 @@ void ScriptCmd_TweenCoursePosY(Obj *obj) {
     f32 duration;
     s16 nodeIndex;
     f32 offset;
-    struct S_29F40_1 *node;
+    CourseNode *node;
 
     duration = *sCurScript->pc;
     sCurScript->pc++;
@@ -3048,11 +2965,11 @@ void ScriptCmd_TweenCoursePosY(Obj *obj) {
     offset = *sCurScript->pc;
     sCurScript->pc++;
     if (nodeIndex == -1) {
-        nodeIndex = gCourse.unk82;
+        nodeIndex = gCourse.curNode;
     }
-    node = &gCourse.unk14[nodeIndex];
-    D_800A1144 = gCourse.unkF4;
-    D_800A1148 = node->unk0.y + offset;
+    node = &gCourse.path[nodeIndex];
+    D_800A1144 = gCourse.obj.pos.y;
+    D_800A1148 = node->pos.y + offset;
     D_800A114C = 0.0f;
     D_800A112C = duration;
     sCurScript->cmd = -1;
@@ -3062,7 +2979,7 @@ void ScriptCmd_TweenCoursePosZ(Obj *obj) {
     f32 duration;
     s16 nodeIndex;
     f32 offset;
-    struct S_29F40_1 *node;
+    CourseNode *node;
 
     duration = *sCurScript->pc;
     sCurScript->pc++;
@@ -3071,14 +2988,14 @@ void ScriptCmd_TweenCoursePosZ(Obj *obj) {
     offset = *sCurScript->pc;
     sCurScript->pc++;
     if (nodeIndex == -1) {
-        nodeIndex = gCourse.unk82;
+        nodeIndex = gCourse.curNode;
     }
     if (nodeIndex < 0) {
         nodeIndex = 0;
     }
-    node = &gCourse.unk14[nodeIndex];
-    D_800A1174 = gCourse.unkF8;
-    D_800A1178 = offset - node->unk0.z;
+    node = &gCourse.path[nodeIndex];
+    D_800A1174 = gCourse.obj.pos.z;
+    D_800A1178 = offset - node->pos.z;
     D_800A117C = 0.0f;
     D_800A115C = duration;
     sCurScript->cmd = -1;
@@ -3088,12 +3005,12 @@ void ScriptCmd_TweenCameraPosX(Obj *obj) {
     s16 nodeIndex;
 
     nodeIndex = (u16) *sCurScript->pc++;
-    gCourse.unk3DC[8].unk4 = gCourse.unk70;
-    gCourse.unk3DC[8].unk8 = gCourse.unk14[nodeIndex].unk10;
-    gCourse.unk3DC[8].unkC = gGfx.unk30.x;
-    gCourse.unk3DC[8].unk10 = *sCurScript->pc;
+    gCourse.tweens[8].startDistance = gCourse.distance;
+    gCourse.tweens[8].endDistance = gCourse.path[nodeIndex].distance;
+    gCourse.tweens[8].from = gGfx.unk30.x;
+    gCourse.tweens[8].to = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[8].unk0 = 0.0f;
+    gCourse.tweens[8].duration = 0.0f;
     sCurScript->cmd = -1;
 }
 
@@ -3101,12 +3018,12 @@ void ScriptCmd_TweenCameraPosY(Obj *obj) {
     s16 nodeIndex;
 
     nodeIndex = (u16) *sCurScript->pc++;
-    gCourse.unk3DC[9].unk4 = gCourse.unk70;
-    gCourse.unk3DC[9].unk8 = gCourse.unk14[nodeIndex].unk10;
-    gCourse.unk3DC[9].unkC = gGfx.unk30.y;
-    gCourse.unk3DC[9].unk10 = *sCurScript->pc;
+    gCourse.tweens[9].startDistance = gCourse.distance;
+    gCourse.tweens[9].endDistance = gCourse.path[nodeIndex].distance;
+    gCourse.tweens[9].from = gGfx.unk30.y;
+    gCourse.tweens[9].to = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[9].unk0 = 0.0f;
+    gCourse.tweens[9].duration = 0.0f;
     sCurScript->cmd = -1;
 }
 
@@ -3114,12 +3031,12 @@ void ScriptCmd_TweenCameraPosZ(Obj *obj) {
     s16 nodeIndex;
 
     nodeIndex = (u16) *sCurScript->pc++;
-    gCourse.unk3DC[10].unk4 = gCourse.unk70;
-    gCourse.unk3DC[10].unk8 = gCourse.unk14[nodeIndex].unk10;
-    gCourse.unk3DC[10].unkC = gGfx.unk30.z;
-    gCourse.unk3DC[10].unk10 = *sCurScript->pc;
+    gCourse.tweens[10].startDistance = gCourse.distance;
+    gCourse.tweens[10].endDistance = gCourse.path[nodeIndex].distance;
+    gCourse.tweens[10].from = gGfx.unk30.z;
+    gCourse.tweens[10].to = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[10].unk0 = 0.0f;
+    gCourse.tweens[10].duration = 0.0f;
     sCurScript->cmd = -1;
 }
 
@@ -3127,12 +3044,12 @@ void ScriptCmd_TweenCameraAngleX(Obj *obj) {
     s16 nodeIndex;
 
     nodeIndex = (u16) *sCurScript->pc++;
-    gCourse.unk3DC[11].unk4 = gCourse.unk70;
-    gCourse.unk3DC[11].unk8 = gCourse.unk14[nodeIndex].unk10;
-    gCourse.unk3DC[11].unkC = gGfx.unk3C.x;
-    gCourse.unk3DC[11].unk10 = *sCurScript->pc;
+    gCourse.tweens[11].startDistance = gCourse.distance;
+    gCourse.tweens[11].endDistance = gCourse.path[nodeIndex].distance;
+    gCourse.tweens[11].from = gGfx.unk3C.x;
+    gCourse.tweens[11].to = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[11].unk0 = 0.0f;
+    gCourse.tweens[11].duration = 0.0f;
     sCurScript->cmd = -1;
 }
 
@@ -3140,12 +3057,12 @@ void ScriptCmd_TweenCameraAngleY(Obj *obj) {
     s16 nodeIndex;
 
     nodeIndex = (u16) *sCurScript->pc++;
-    gCourse.unk3DC[12].unk4 = gCourse.unk70;
-    gCourse.unk3DC[12].unk8 = gCourse.unk14[nodeIndex].unk10;
-    gCourse.unk3DC[12].unkC = gGfx.unk3C.y;
-    gCourse.unk3DC[12].unk10 = *sCurScript->pc;
+    gCourse.tweens[12].startDistance = gCourse.distance;
+    gCourse.tweens[12].endDistance = gCourse.path[nodeIndex].distance;
+    gCourse.tweens[12].from = gGfx.unk3C.y;
+    gCourse.tweens[12].to = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[12].unk0 = 0.0f;
+    gCourse.tweens[12].duration = 0.0f;
     sCurScript->cmd = -1;
 }
 
@@ -3153,12 +3070,12 @@ void ScriptCmd_TweenCameraAngleZ(Obj *obj) {
     s16 nodeIndex;
 
     nodeIndex = (u16) *sCurScript->pc++;
-    gCourse.unk3DC[13].unk4 = gCourse.unk70;
-    gCourse.unk3DC[13].unk8 = gCourse.unk14[nodeIndex].unk10;
-    gCourse.unk3DC[13].unkC = gGfx.unk3C.z;
-    gCourse.unk3DC[13].unk10 = *sCurScript->pc;
+    gCourse.tweens[13].startDistance = gCourse.distance;
+    gCourse.tweens[13].endDistance = gCourse.path[nodeIndex].distance;
+    gCourse.tweens[13].from = gGfx.unk3C.z;
+    gCourse.tweens[13].to = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[13].unk0 = 0.0f;
+    gCourse.tweens[13].duration = 0.0f;
     sCurScript->cmd = -1;
 }
 
@@ -3168,16 +3085,16 @@ void ScriptCmd_TweenCoursePosXByDistance(Obj *obj) {
     s32 slot;
 
     nodeIndex = (u16) *sCurScript->pc++;
-    gCourse.unk3DC[14].unk4 = gCourse.unk70;
-    gCourse.unk3DC[14].unk8 = gCourse.unk14[nodeIndex].unk10;
-    gCourse.unk3DC[14].unkC = gCourse.unkF0;
-    gCourse.unk3DC[14].unk10 = *sCurScript->pc;
+    gCourse.tweens[14].startDistance = gCourse.distance;
+    gCourse.tweens[14].endDistance = gCourse.path[nodeIndex].distance;
+    gCourse.tweens[14].from = gCourse.obj.pos.x;
+    gCourse.tweens[14].to = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[14].unk0 = 0.0f;
+    gCourse.tweens[14].duration = 0.0f;
     flag = *sCurScript->pc++;
     slot = 14;
     if (flag) {
-        gCourse.unk3DC[slot].unk10 -= gCourse.unk14[nodeIndex].unk0.x;
+        gCourse.tweens[slot].to -= gCourse.path[nodeIndex].pos.x;
     }
     sCurScript->cmd = -1;
 }
@@ -3188,16 +3105,16 @@ void ScriptCmd_TweenCoursePosZByDistance(Obj *obj) {
     s32 slot;
 
     nodeIndex = (u16) *sCurScript->pc++;
-    gCourse.unk3DC[15].unk4 = gCourse.unk70;
-    gCourse.unk3DC[15].unk8 = gCourse.unk14[nodeIndex].unk10;
-    gCourse.unk3DC[15].unkC = gCourse.unkF8;
-    gCourse.unk3DC[15].unk10 = *sCurScript->pc;
+    gCourse.tweens[15].startDistance = gCourse.distance;
+    gCourse.tweens[15].endDistance = gCourse.path[nodeIndex].distance;
+    gCourse.tweens[15].from = gCourse.obj.pos.z;
+    gCourse.tweens[15].to = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[15].unk0 = 0.0f;
+    gCourse.tweens[15].duration = 0.0f;
     flag = *sCurScript->pc++;
     slot = 15;
     if (flag) {
-        gCourse.unk3DC[slot].unk10 -= gCourse.unk14[nodeIndex].unk0.z;
+        gCourse.tweens[slot].to -= gCourse.path[nodeIndex].pos.z;
     }
     sCurScript->cmd = -1;
 }
@@ -3206,58 +3123,58 @@ void ScriptCmd_StartCourseTurnAtX(Obj *obj) {
     u8 flag;
     s16 nodeIndex;
     f32 offset;
-    struct S_29F40_1 *node;
-    struct S_29F40_4 *turn;
-    struct S_29F40_4 *posX;
+    CourseNode *node;
+    CourseTween *turn;
+    CourseTween *posX;
 
-    turn = &gCourse.unk3DC[16];
-    posX = &gCourse.unk3DC[5];
-    gCourse.unk3DC[16].unk18 = gCourse.unk11C;
-    gCourse.unk3DC[16].unk1C = *sCurScript->pc;
+    turn = &gCourse.tweens[16];
+    posX = &gCourse.tweens[5];
+    gCourse.tweens[16].startValue = gCourse.obj.heading.z;
+    gCourse.tweens[16].endValue = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[16].unk20 = 0.0f;
-    gCourse.unk3DC[16].unk28 = *sCurScript->pc;
+    gCourse.tweens[16].time = 0.0f;
+    gCourse.tweens[16].bank = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk3DC[16].unk0 = *sCurScript->pc;
+    gCourse.tweens[16].duration = *sCurScript->pc;
     sCurScript->pc++;
     flag = *sCurScript->pc++;
     nodeIndex = (u16) *sCurScript->pc++;
     offset = *sCurScript->pc++;
-    gCourse.unk3DC[16].unk2C = gCourse.unk110;
-    gCourse.unk78 = gCourse.unk10C;
+    gCourse.tweens[16].startValue3 = gCourse.obj.rot.z;
+    gCourse.rotYBase = gCourse.obj.rot.y;
     if (flag) {
-        gCourse.unk80 |= 2;
+        gCourse.flags |= 2;
     } else {
-        gCourse.unk80 &= ~2;
+        gCourse.flags &= ~2;
     }
     if (nodeIndex == -1) {
-        nodeIndex = gCourse.unk82;
+        nodeIndex = gCourse.curNode;
     }
-    node = &gCourse.unk14[nodeIndex];
-    turn->unkC = node->unk0.x + offset;
-    turn->unk4 = 1.0f;
-    turn->unk8 = *sCurScript->pc++;
+    node = &gCourse.path[nodeIndex];
+    turn->from = node->pos.x + offset;
+    turn->startDistance = 1.0f;
+    turn->endDistance = *sCurScript->pc++;
     nodeIndex = *sCurScript->pc++;
     offset = *sCurScript->pc++;
     if (nodeIndex == -1) {
-        nodeIndex = gCourse.unk82;
+        nodeIndex = gCourse.curNode;
     }
-    node = &gCourse.unk14[nodeIndex];
-    posX->unk1C = node->unk0.x + offset;
-    posX->unk20 = 0.0f;
-    posX->unk0 = -2.0f;
+    node = &gCourse.path[nodeIndex];
+    posX->endValue = node->pos.x + offset;
+    posX->time = 0.0f;
+    posX->duration = -2.0f;
     sCurScript->cmd = -1;
 }
 
 void ScriptCmd_StartCourseWave(Obj *obj) {
     CourseWave_Init();
-    gCourse.unk7A8 = *sCurScript->pc;
+    gCourse.layers[0].amplitude = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk780.x = *sCurScript->pc;
+    gCourse.layers[0].vec74.x = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk780.y = *sCurScript->pc;
+    gCourse.layers[0].vec74.y = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk780.z = *sCurScript->pc;
+    gCourse.layers[0].vec74.z = *sCurScript->pc;
     sCurScript->pc++;
     sCurScript->cmd = -1;
 }
@@ -3271,30 +3188,30 @@ void ScriptCmd_StopCourseWave(s32 obj) {
 
 void ScriptCmd_AnchorCourseWave(Obj *obj) {
     s16 nodeIndex;
-    struct S_29F40_1 *node;
+    CourseNode *node;
 
     nodeIndex = (u16) *sCurScript->pc++;
-    node = &gCourse.unk14[nodeIndex];
-    D_800A13A4 = node->unk0;
-    gCourse.unk80 |= 4;
+    node = &gCourse.path[nodeIndex];
+    D_800A13A4 = node->pos;
+    gCourse.flags |= 4;
     sCurScript->cmd = -1;
 }
 
 void ScriptCmd_AnchorCourseWaveHere(Obj *obj) {
-    struct S_29F40_1 *node;
+    CourseNode *node;
 
-    node = &gCourse.unk14[gCourse.unk82];
-    gCourse.unk774 = gCourse.unkF0;
-    gCourse.unk778 = gCourse.unkF4;
-    gCourse.unk77C = node->unk0.z;
-    gCourse.unk80 |= 8;
+    node = &gCourse.path[gCourse.curNode];
+    gCourse.layers[0].pos.x = gCourse.obj.pos.x;
+    gCourse.layers[0].pos.y = gCourse.obj.pos.y;
+    gCourse.layers[0].pos.z = node->pos.z;
+    gCourse.flags |= 8;
     sCurScript->cmd = -1;
 }
 
 void ScriptCmd_SetCourseWaveDrift(Obj *obj) {
-    gCourse.unk7AC = *sCurScript->pc;
+    gCourse.layers[0].driftTimer = *sCurScript->pc;
     sCurScript->pc++;
-    gCourse.unk7AC /= gCourse.unk1D0;
+    gCourse.layers[0].driftTimer /= gCourse.obj.speed;
     sCurScript->cmd = -1;
 }
 
@@ -3392,7 +3309,7 @@ void ScriptCmd_SetCourseNodeDrawCount(Obj *obj) {
 
     nodeIndex = (u16) *sCurScript->pc++;
     count = (u16) *sCurScript->pc++;
-    gCourse.unk14[nodeIndex].unk14 = count;
+    gCourse.path[nodeIndex].drawCount = count;
     sCurScript->cmd = -1;
 }
 
@@ -3409,7 +3326,7 @@ void ScriptCmd_SetPlayerFlags(Obj *obj) {
     u32 flags;
 
     flags = *sCurScript->pc++;
-    gPlayer.unkAC |= flags;
+    gPlayer.flags |= flags;
     sCurScript->cmd = -1;
 }
 
@@ -3417,7 +3334,7 @@ void ScriptCmd_ClearPlayerFlags(Obj *obj) {
     u32 flags;
 
     flags = *sCurScript->pc++;
-    gPlayer.unkAC &= ~flags;
+    gPlayer.flags &= ~flags;
     sCurScript->cmd = -1;
 }
 
@@ -4605,8 +4522,8 @@ void ScriptCmd_SpawnEntityVolleyByDifficulty(Obj *obj) {
         sCurScript->pc++;
         countNormal = (u32) *sCurScript->pc++;
         countHard = (u32) *sCurScript->pc++;
-        volley->unk0 = (struct S_D_800A9470 *) Script_ReadWord(sCurScript->pc++);
-        volley->unk0 = (struct S_D_800A9470 *) Script_ResolveAddress((u32) volley->unk0, obj->file);
+        volley->unk0 = (EntityTemplate *) Script_ReadWord(sCurScript->pc++);
+        volley->unk0 = (EntityTemplate *) Script_ResolveAddress((u32) volley->unk0, obj->file);
         volley->unk14 = *sCurScript->pc;
         sCurScript->pc++;
         volley->unk4 = *sCurScript->pc;
@@ -4627,9 +4544,9 @@ void ScriptCmd_SpawnEntityVolleyByDifficulty(Obj *obj) {
     volley = (struct S_29F40_15 *) obj->scratch;
     sCurScript->timer -= 2.0f;
     if (sCurScript->timer < 0.0f) {
-        memcpy(&gSpawnTemplate, volley->unk0, sizeof(struct S_D_800A9470));
-        gSpawnTemplate.unk18 *= volley->unk8;
-        gSpawnTemplate.unk0.z = Rand_Int(1, volley->unk14) + volley->unk4;
+        memcpy(&gSpawnTemplate, volley->unk0, sizeof(EntityTemplate));
+        gSpawnTemplate.speed *= volley->unk8;
+        gSpawnTemplate.rot.z = Rand_Int(1, volley->unk14) + volley->unk4;
         Entity_QueueSpawn(obj, &obj->worldPos, 0, 0, 0);
         volley->unk8 += volley->unkC;
         sCurScript->timer = volley->unk10;
@@ -4648,25 +4565,25 @@ void ScriptCmd_SpawnEntitiesByDifficulty(Obj *obj) {
     s16 countHard;
     s32 listNormal;
     s32 listHard;
-    struct S_D_800A9470 *tmpl;
+    EntityTemplate *tmpl;
 
     count = (u16) *sCurScript->pc++;
-    tmpl = (struct S_D_800A9470 *) Script_ReadWord(sCurScript->pc++);
+    tmpl = (EntityTemplate *) Script_ReadWord(sCurScript->pc++);
     countNormal = (u16) *sCurScript->pc++;
     listNormal = Script_ReadWord(sCurScript->pc++);
     countHard = (u16) *sCurScript->pc++;
     listHard = Script_ReadWord(sCurScript->pc++);
-    tmpl = (struct S_D_800A9470 *) Script_ResolveAddress((u32) tmpl, obj->file);
+    tmpl = (EntityTemplate *) Script_ResolveAddress((u32) tmpl, obj->file);
     if (D_800A9519 == 1) {
         count = countNormal;
-        tmpl = (struct S_D_800A9470 *) Script_ResolveAddress(listNormal, obj->file);
+        tmpl = (EntityTemplate *) Script_ResolveAddress(listNormal, obj->file);
     }
     if (D_800A9519 == 2) {
         count = countHard;
-        tmpl = (struct S_D_800A9470 *) Script_ResolveAddress(listHard, obj->file);
+        tmpl = (EntityTemplate *) Script_ResolveAddress(listHard, obj->file);
     }
     for (i = 0; i < count; i++, tmpl++) {
-        memcpy(&gSpawnTemplate, tmpl, sizeof(struct S_D_800A9470));
+        memcpy(&gSpawnTemplate, tmpl, sizeof(EntityTemplate));
         Entity_QueueSpawn(obj, &obj->worldPos, 0, 0, 0);
     }
     sCurScript->cmd = -1;

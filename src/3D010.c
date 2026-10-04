@@ -1,34 +1,5 @@
 #include "common.h"
 
-/* A point (0x10 bytes) of the tables CourseWave_ComputeDistances measures. */
-struct S_3D010_C410 {
-    /* 0x0 */ s16 unk0;
-    /* 0x2 */ s16 unk2;
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ char pad6[0x4];
-    /* 0xA */ s16 unkA;
-    /* 0xC */ char padC[0x4];
-};                                                  /* size = 0x10 */
-/* An effect object (0xAC bytes; gCourse holds an array of them at 0x70C). */
-struct S_3D010_0 {
-    /* 0x00 */ AnimPlayer unk0;
-    /* 0x14 */ void *unk14;
-    /* 0x18 */ void *unk18;
-    /* 0x1C */ struct S_3D010_C410 *unk1C;
-    /* 0x20 */ f32 *unk20;
-    /* 0x24 */ f32 *unk24;
-    /* 0x28 */ f32 unk28[4][4];
-    /* 0x68 */ Vec3 unk68;
-    /* 0x74 */ Vec3 unk74;
-    /* 0x80 */ Vec3 unk80;
-    /* 0x8C */ Vec3 unk8C;
-    /* 0x98 */ f32 unk98;
-    /* 0x9C */ f32 unk9C;
-    /* 0xA0 */ f32 unkA0;
-    /* 0xA4 */ f32 unkA4;
-    /* 0xA8 */ u8 unkA8;
-    /* 0xA9 */ char padA9[0x3];
-};                                                  /* size = 0xAC */
 /* A data entry (sCourseImageTable, 0x14 bytes): two ROM addresses for File_LoadCompressed. */
 struct S_3D010_6640 {
     /* 0x00 */ void *unk0;
@@ -40,37 +11,7 @@ struct S_3D010_6640 {
     /* 0x12 */ u8 unk12;
     /* 0x13 */ u8 unk13;
 };                                                  /* size = 0x14 */
-/* An entry of the table gCourse.unk14 points to (0x18 bytes). */
-struct S_3D010_14 {
-    /* 0x00 */ char pad0[0x8];
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ char padC[0xC];
-};                                                  /* size = 0x18 */
-struct S_D_800A0C30 {
-    /* 0x000 */ char pad0[0x8];
-    /* 0x008 */ void *unk8;
-    /* 0x00C */ char padC[0x8];
-    /* 0x014 */ struct S_3D010_14 *unk14;
-    /* 0x018 */ f32 unk18[4][4];
-    /* 0x058 */ char pad58[0x28];
-    /* 0x080 */ u16 unk80;
-    /* 0x082 */ s16 unk82;
-    /* 0x084 */ char pad84[0x4];
-    /* 0x088 */ u8 unk88[3];
-    /* 0x08B */ char pad8B[0x65];
-    /* 0x0F0 */ f32 unkF0;
-    /* 0x0F4 */ f32 unkF4;
-    /* 0x0F8 */ char padF8[0x10];
-    /* 0x108 */ Vec3 unk108;
-    /* 0x114 */ f32 unk114;
-    /* 0x118 */ f32 unk118;
-    /* 0x11C */ f32 unk11C;
-    /* 0x120 */ char pad120[0xB0];
-    /* 0x1D0 */ f32 unk1D0;
-    /* 0x1D4 */ char pad1D4[0x538];
-    /* 0x70C */ struct S_3D010_0 unk70C[5];
-};
-extern struct S_D_800A0C30 gCourse;
+extern Course gCourse;
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
@@ -97,7 +38,7 @@ extern struct S_D_8009F670 gGfx;
 extern f32 D_800A0D28;
 extern u8 D_1000000[];
 extern f32 gMatrixStack[4][4];
-void CourseBackdrop_Update(struct S_3D010_0 *layer);
+void CourseBackdrop_Update(CourseLayer *layer);
 void CourseModel_Draw(s32 layer);
 void *File_LoadCompressed(void *, void *);
 /* A model entry (sCourseModelTable, 12 bytes): the arguments of Model_LoadCompressed. */
@@ -128,133 +69,133 @@ struct S_3D010_66B8 sCourseModelTable[3] = {
     { 0x01006334, (void *) 0x992CD0, (void *) 0x9982E0 },
     { 0x0100AD30, (void *) 0x992CD0, (void *) 0x9982E0 },
 };
-void CourseWave_Draw(struct S_3D010_0 *layer);
+void CourseWave_Draw(CourseLayer *layer);
 /* The effect handlers src/3B280.c calls (per kind: start, update). */
-void (*gCourseLayerUpdateHandlers[5])(struct S_3D010_0 *) = { CourseWave_Update, CourseBackdrop_Update, CourseModel_Update, CourseImage_Update, CourseImage_Update };
-void (*gCourseLayerDrawHandlers[5])(struct S_3D010_0 *) = { (void (*)(struct S_3D010_0 *)) CourseWave_Draw, CourseBackdrop_Draw, (void (*)(struct S_3D010_0 *)) CourseModel_Draw, CourseImage_Draw, CourseImage_Draw };
+void (*gCourseLayerUpdateHandlers[5])(CourseLayer *) = { CourseWave_Update, CourseBackdrop_Update, CourseModel_Update, CourseImage_Update, CourseImage_Update };
+void (*gCourseLayerDrawHandlers[5])(CourseLayer *) = { (void (*)(CourseLayer *)) CourseWave_Draw, CourseBackdrop_Draw, (void (*)(CourseLayer *)) CourseModel_Draw, CourseImage_Draw, CourseImage_Draw };
 
-void CourseWave_ComputeDistances(f32 *out, struct S_3D010_C410 *points, s16 center) {
+void CourseWave_ComputeDistances(f32 *out, Vtx *points, s16 center) {
     s16 i;
     Vec3 a;
     Vec3 b;
 
-    a.x = points[center].unk0;
-    a.y = points[center].unk2;
-    a.z = points[center].unk4;
+    a.x = points[center].v.ob[0];
+    a.y = points[center].v.ob[1];
+    a.z = points[center].v.ob[2];
     for (i = 0; i < 0x69; i++, out++, points++) {
-        b.x = points->unk0;
-        b.y = points->unk2;
-        b.z = points->unk4;
+        b.x = points->v.ob[0];
+        b.y = points->v.ob[1];
+        b.z = points->v.ob[2];
         *out = Math_Sqrtf(Math_Vec3DistSq(&a, &b));
     }
 }
 
 void CourseWave_Init(void) {
-    struct S_3D010_0 *layer = &gCourse.unk70C[0];
+    CourseLayer *layer = &gCourse.layers[0];
     s16 i;
-    struct S_3D010_C410 *src;
+    Vtx *src;
 
-    gCourse.unk80 &= 0xFFF3;
-    if (gCourse.unk70C[0].unk14 != NULL) {
+    gCourse.flags &= 0xFFF3;
+    if (gCourse.layers[0].imageBank != NULL) {
         Course_FreeLayer(0);
     }
-    layer->unk14 = File_Load((u32)D_971BB0, (u32)D_972970);
-    layer->unk1C = Heap_Alloc(0x13B0);
-    layer->unk20 = Heap_Alloc(0x1A4);
-    layer->unk24 = Heap_Alloc(0x1A4);
-    src = (struct S_3D010_C410 *)((u8 *)layer->unk14 + ((u32)D_1000430 & 0xFFFFFF));
+    layer->imageBank = File_Load((u32)D_971BB0, (u32)D_972970);
+    layer->waveVerts = Heap_Alloc(0x13B0);
+    layer->waveDist0 = Heap_Alloc(0x1A4);
+    layer->waveDist1 = Heap_Alloc(0x1A4);
+    src = (Vtx *)((u8 *)layer->imageBank + ((u32)D_1000430 & 0xFFFFFF));
     for (i = 0; i < 3; i++) {
-        memcpy(&layer->unk1C[i * 0x69], src, 0x690);
+        memcpy(&layer->waveVerts[i * 0x69], src, 0x690);
     }
-    CourseWave_ComputeDistances(layer->unk20, src, 0x34);
-    CourseWave_ComputeDistances(layer->unk24, src, 0x1A);
-    layer->unk98 = 0.0f;
-    layer->unk9C = 0.0f;
-    layer->unkA0 = 0.0f;
-    layer->unkA4 = 0.0f;
-    layer->unk68.x = 0.0f;
-    layer->unk68.y = 0.0f;
-    layer->unk68.z = 0.0f;
-    layer->unk74.x = 0.0f;
-    layer->unk74.y = 0.0f;
-    layer->unk74.z = 0.0f;
-    layer->unk80.x = 0.0f;
-    layer->unk80.y = 0.0f;
-    layer->unk80.z = 0.0f;
-    layer->unkA8 = 1;
+    CourseWave_ComputeDistances(layer->waveDist0, src, 0x34);
+    CourseWave_ComputeDistances(layer->waveDist1, src, 0x1A);
+    layer->wavePhase = 0.0f;
+    layer->amplitude = 0.0f;
+    layer->driftTimer = 0.0f;
+    layer->phase = 0.0f;
+    layer->pos.x = 0.0f;
+    layer->pos.y = 0.0f;
+    layer->pos.z = 0.0f;
+    layer->vec74.x = 0.0f;
+    layer->vec74.y = 0.0f;
+    layer->vec74.z = 0.0f;
+    layer->vec80.x = 0.0f;
+    layer->vec80.y = 0.0f;
+    layer->vec80.z = 0.0f;
+    layer->active = 1;
 }
 
-void CourseWave_Update(struct S_3D010_0 *layer) {
+void CourseWave_Update(CourseLayer *layer) {
     f32 m[4][4];
     Vec3 v;
     f32 speed;
 
-    if (!(gCourse.unk80 & 0xC)) {
-        speed = gCourse.unk1D0 * 2 * 2.482425f;
+    if (!(gCourse.flags & 0xC)) {
+        speed = gCourse.obj.speed * 2 * 2.482425f;
     } else {
         speed = 1.0f;
-        if (gCourse.unk80 & 4) {
-            if (((layer->unk68.x < 0) ? -layer->unk68.x : layer->unk68.x) <= ((gCourse.unkF0 < 0) ? -gCourse.unkF0 : gCourse.unkF0) &&
-                ((layer->unk68.y < 0) ? -layer->unk68.y : layer->unk68.y) <= ((gCourse.unkF4 < 0) ? -gCourse.unkF4 : gCourse.unkF4)) {
-                gCourse.unk80 &= 0xFFFB;
+        if (gCourse.flags & 4) {
+            if (((layer->pos.x < 0) ? -layer->pos.x : layer->pos.x) <= ((gCourse.obj.pos.x < 0) ? -gCourse.obj.pos.x : gCourse.obj.pos.x) &&
+                ((layer->pos.y < 0) ? -layer->pos.y : layer->pos.y) <= ((gCourse.obj.pos.y < 0) ? -gCourse.obj.pos.y : gCourse.obj.pos.y)) {
+                gCourse.flags &= 0xFFFB;
             }
         }
     }
-    if (layer->unkA0 > 0.0f) {
-        layer->unkA0 -= 2.0f;
+    if (layer->driftTimer > 0.0f) {
+        layer->driftTimer -= 2.0f;
         speed *= 2.0f;
         Math_MtxFIdentity(m);
-        Math_MtxFRotateX(m, gCourse.unk114);
-        Math_MtxFRotateY(m, gCourse.unk118);
-        Math_MtxFRotateZ(m, gCourse.unk11C);
+        Math_MtxFRotateX(m, gCourse.obj.heading.x);
+        Math_MtxFRotateY(m, gCourse.obj.heading.y);
+        Math_MtxFRotateZ(m, gCourse.obj.heading.z);
         v.x = 0.0f;
         v.z = 0.0f;
-        v.y = gCourse.unk1D0 * 2;
+        v.y = gCourse.obj.speed * 2;
         Math_MtxFTransformPoint(m, &v, &v);
-        layer->unk80.x += v.x;
-        layer->unk80.y += v.y;
-        layer->unk80.z += v.z;
+        layer->vec80.x += v.x;
+        layer->vec80.y += v.y;
+        layer->vec80.z += v.z;
     }
-    layer->unkA4 += speed;
-    layer->unk98 += 3.0f;
+    layer->phase += speed;
+    layer->wavePhase += 3.0f;
 }
 
-void CourseWave_Draw(struct S_3D010_0 *layer) {
-    struct S_3D010_C410 *dst;
-    struct S_3D010_C410 *src;
+void CourseWave_Draw(CourseLayer *layer) {
+    Vtx *dst;
+    Vtx *src;
     f32 *a;
     f32 *b;
-    struct S_3D010_C410 *vtx;
+    Vtx *vtx;
     s16 i;
     s16 phase;
-    struct S_3D010_14 *e;
+    CourseNode *e;
 
-    vtx = &layer->unk1C[gGfx.unk4->unkE35F * 0x69];
-    src = (struct S_3D010_C410 *) ((u8 *) layer->unk14 + ((u32) D_1000430 & 0xFFFFFF));
-    a = layer->unk20;
-    b = layer->unk24;
-    phase = (s32) layer->unkA4 & 0x7FF & 0xFFFF & 0x7FFF;
+    vtx = &layer->waveVerts[gGfx.unk4->unkE35F * 0x69];
+    src = (Vtx *) ((u8 *) layer->imageBank + ((u32) D_1000430 & 0xFFFFFF));
+    a = layer->waveDist0;
+    b = layer->waveDist1;
+    phase = (s32) layer->phase & 0x7FF & 0xFFFF & 0x7FFF;
     dst = vtx;
     for (i = 0; i < 0x69; i++, src++, dst++, a++, b++) {
-        dst->unkA = src->unkA + phase;
-        dst->unk4 = __sinf((*a + layer->unk98) * 0.017453292519943295) * layer->unk9C;
-        dst->unk4 += layer->unk9C * __sinf((*b + layer->unk98 * 0.4f) * 0.017453292519943295);
+        dst->v.tc[1] = src->v.tc[1] + phase;
+        dst->v.ob[2] = __sinf((*a + layer->wavePhase) * 0.017453292519943295) * layer->amplitude;
+        dst->v.ob[2] += layer->amplitude * __sinf((*b + layer->wavePhase * 0.4f) * 0.017453292519943295);
     }
-    memcpy(gMatrixStack, gCourse.unk18, 0x40);
-    if (!(gCourse.unk80 & 0xC)) {
-        e = &gCourse.unk14[gCourse.unk82];
-        Math_MtxFTranslate(gMatrixStack, gCourse.unkF0, gCourse.unkF4, e->unk8);
+    memcpy(gMatrixStack, gCourse.mtx, 0x40);
+    if (!(gCourse.flags & 0xC)) {
+        e = &gCourse.path[gCourse.curNode];
+        Math_MtxFTranslate(gMatrixStack, gCourse.obj.pos.x, gCourse.obj.pos.y, e->pos.z);
     } else {
-        Math_MtxFTranslate(gMatrixStack, layer->unk68.x, layer->unk68.y, layer->unk68.z);
+        Math_MtxFTranslate(gMatrixStack, layer->pos.x, layer->pos.y, layer->pos.z);
     }
-    Math_MtxFTranslate(gMatrixStack, layer->unk80.x, layer->unk80.y, layer->unk80.z);
-    Math_MtxFRotateZ(gMatrixStack, layer->unk74.z);
+    Math_MtxFTranslate(gMatrixStack, layer->vec80.x, layer->vec80.y, layer->vec80.z);
+    Math_MtxFRotateZ(gMatrixStack, layer->vec74.z);
     Math_MtxFMul(gMatrixStack, gGfx.unk4->unkE060, gMatrixStack);
     Math_MtxFToMtx(gMatrixStack, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
     gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gGfx.unk4->unkE35C++;
-    gSPSegment(gGfx.unk4->unk8++, 1, (u32) layer->unk14 + 0x80000000);
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32) layer->imageBank + 0x80000000);
     gDPSetRenderMode(gGfx.unk4->unk8++, 0xFA006230, 0);
     gDPSetCombine(gGfx.unk4->unk8++, 0x127E24, 0xFFFFF9FC);
     Gfx_EnableFog();
@@ -338,36 +279,36 @@ void CourseWave_Draw(struct S_3D010_0 *layer) {
 }
 
 void CourseLayer_PreloadImageBank(u8 index) {
-    gCourse.unk8 = File_LoadCompressed(sCourseImageTable[index].unk0, sCourseImageTable[index].unk4);
+    gCourse.preloadedImages = File_LoadCompressed(sCourseImageTable[index].unk0, sCourseImageTable[index].unk4);
 }
 
 void CourseBackdrop_Init(u8 image, Vec3 *rotSpeed, Vec3 *scale) {
-    struct S_3D010_0 *layer = &gCourse.unk70C[1];
+    CourseLayer *layer = &gCourse.layers[1];
 
-    if (layer->unk14 != NULL) {
+    if (layer->imageBank != NULL) {
         Course_FreeLayer(1);
     }
-    layer->unk14 = File_LoadCompressed(sCourseImageTable[image].unk0, sCourseImageTable[image].unk4);
-    layer->unk18 = File_Load((u32)D_972970, (u32)D_973A70);
-    layer->unkA4 = image;
-    layer->unk9C = 0.0f;
-    layer->unk68.x = 0.0f;
-    layer->unk68.y = 0.0f;
-    layer->unk68.z = 0.0f;
-    layer->unk74 = *rotSpeed;
-    layer->unk80 = *scale;
-    layer->unkA8 = 1;
+    layer->imageBank = File_LoadCompressed(sCourseImageTable[image].unk0, sCourseImageTable[image].unk4);
+    layer->vertexBank = File_Load((u32)D_972970, (u32)D_973A70);
+    layer->phase = image;
+    layer->amplitude = 0.0f;
+    layer->pos.x = 0.0f;
+    layer->pos.y = 0.0f;
+    layer->pos.z = 0.0f;
+    layer->vec74 = *rotSpeed;
+    layer->vec80 = *scale;
+    layer->active = 1;
 }
 
 
 
-void CourseBackdrop_Update(struct S_3D010_0 *layer) {
-    layer->unk68.x += layer->unk74.x * gCourse.unk1D0;
-    layer->unk68.y += layer->unk74.y * gCourse.unk1D0;
-    layer->unk68.z += layer->unk74.z * gCourse.unk1D0;
+void CourseBackdrop_Update(CourseLayer *layer) {
+    layer->pos.x += layer->vec74.x * gCourse.obj.speed;
+    layer->pos.y += layer->vec74.y * gCourse.obj.speed;
+    layer->pos.z += layer->vec74.z * gCourse.obj.speed;
 }
 
-void CourseBackdrop_Draw(struct S_3D010_0 *layer) {
+void CourseBackdrop_Draw(CourseLayer *layer) {
     s16 j;
     s16 i;
     f32 m[4][4];
@@ -375,27 +316,27 @@ void CourseBackdrop_Draw(struct S_3D010_0 *layer) {
     u32 vtx;
     struct S_3D010_6640 *e;
 
-    e = &sCourseImageTable[(s8)layer->unkA4];
-    gSPSegment(gGfx.unk4->unk8++, 1, (u32)layer->unk14 + 0x80000000);
+    e = &sCourseImageTable[(s8)layer->phase];
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32)layer->imageBank + 0x80000000);
     gDPSetRenderMode(gGfx.unk4->unk8++, 0x552230, 0);
     gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
     gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
     gDPLoadTLUT_pal256(gGfx.unk4->unk8++, e->unkC);
     Math_MtxFIdentity(m);
-    Math_MtxFTranslate(m, 0.0f, 0.0f, layer->unk9C + D_800A0D28);
-    Math_MtxFRotateX(m, layer->unk68.x);
-    Math_MtxFRotateY(m, layer->unk68.y);
-    Math_MtxFRotateZ(m, layer->unk68.z);
-    Math_MtxFScale(m, layer->unk80.x, layer->unk80.y, layer->unk80.z);
+    Math_MtxFTranslate(m, 0.0f, 0.0f, layer->amplitude + D_800A0D28);
+    Math_MtxFRotateX(m, layer->pos.x);
+    Math_MtxFRotateY(m, layer->pos.y);
+    Math_MtxFRotateZ(m, layer->pos.z);
+    Math_MtxFScale(m, layer->vec80.x, layer->vec80.y, layer->vec80.z);
     Math_MtxFMul(m, gGfx.unk4->unkE060, m);
     Math_MtxFToMtx(m, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
     gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gGfx.unk4->unkE35C++;
-    vtx = (u32)layer->unk18 + ((u32)D_1000000 & 0xFFFFFF);
+    vtx = (u32)layer->vertexBank + ((u32)D_1000000 & 0xFFFFFF);
     for (j = 0; j < 4; j++) {
-        img = (u32)layer->unk14 + (e->unk8 & 0xFFFFFF);
+        img = (u32)layer->imageBank + (e->unk8 & 0xFFFFFF);
         gDPSetCombine(gGfx.unk4->unk8++, 0xFFFFFF, 0xFFFCF87C);
         for (i = 0; i < 0x80; i += 8) {
             gDPLoadTextureBlock(gGfx.unk4->unk8++, (i << 8) + img, G_IM_FMT_CI, G_IM_SIZ_8b, 256, 8, 0,
@@ -413,96 +354,96 @@ void CourseBackdrop_Draw(struct S_3D010_0 *layer) {
 }
 
 void CourseModel_Init(s8 model, Vec3 *pos, Vec3 *rot, Vec3 *spin) {
-    struct S_3D010_0 *layer = &gCourse.unk70C[2];
+    CourseLayer *layer = &gCourse.layers[2];
 
-    if (layer->unk0.model != NULL) {
+    if (layer->anim.model != NULL) {
         Course_FreeLayer(2);
     }
-    layer->unk0.model = Model_LoadCompressed(sCourseModelTable[model].unk0, sCourseModelTable[model].unk4, sCourseModelTable[model].unk8);
-    layer->unk0.rootPart = -1;
-    layer->unk68 = *pos;
-    layer->unk8C = *spin;
-    layer->unk74 = gCourse.unk108;
-    layer->unkA8 = 1;
-    Math_MtxFIdentity(layer->unk28);
-    Math_MtxFRotateOrdered(layer->unk28, rot, gCourse.unk88);
+    layer->anim.model = Model_LoadCompressed(sCourseModelTable[model].unk0, sCourseModelTable[model].unk4, sCourseModelTable[model].unk8);
+    layer->anim.rootPart = -1;
+    layer->pos = *pos;
+    layer->spin = *spin;
+    layer->vec74 = gCourse.obj.rot;
+    layer->active = 1;
+    Math_MtxFIdentity(layer->mtx);
+    Math_MtxFRotateOrdered(layer->mtx, rot, gCourse.rotOrder);
 }
 
-void CourseModel_Update(struct S_3D010_0 *layer) {
+void CourseModel_Update(CourseLayer *layer) {
     f32 m[4][4];
     Vec3 d;
 
-    d.x = gCourse.unk108.x - layer->unk74.x;
-    d.y = gCourse.unk108.y - layer->unk74.y;
-    d.z = gCourse.unk108.z - layer->unk74.z;
-    layer->unk74 = gCourse.unk108;
+    d.x = gCourse.obj.rot.x - layer->vec74.x;
+    d.y = gCourse.obj.rot.y - layer->vec74.y;
+    d.z = gCourse.obj.rot.z - layer->vec74.z;
+    layer->vec74 = gCourse.obj.rot;
     Math_MtxFIdentity(m);
-    Math_MtxFRotateOrdered(m, &layer->unk8C, gCourse.unk88);
-    Math_MtxFRotateOrdered(m, &d, gCourse.unk88);
-    Math_MtxFMul(layer->unk28, m, layer->unk28);
+    Math_MtxFRotateOrdered(m, &layer->spin, gCourse.rotOrder);
+    Math_MtxFRotateOrdered(m, &d, gCourse.rotOrder);
+    Math_MtxFMul(layer->mtx, m, layer->mtx);
 }
 
 
 void CourseModel_Draw(s32 layer) {
     Math_MtxFIdentity(gMatrixStack);
-    Math_MtxFMul(gMatrixStack, ((struct S_3D010_0 *)layer)->unk28, gMatrixStack);
+    Math_MtxFMul(gMatrixStack, ((CourseLayer *)layer)->mtx, gMatrixStack);
     Math_MtxFMul(gMatrixStack, D_8009F674->unkE060, gMatrixStack);
-    AnimPlayer_Draw(&((struct S_3D010_0 *)layer)->unk0);
+    AnimPlayer_Draw(&((CourseLayer *)layer)->anim);
 }
 
 void CourseImage_SetScroll(u8 slot, f32 targetY, f32 step) {
-    gCourse.unk70C[slot].unk74.y = targetY;
-    gCourse.unk70C[slot].unk9C = step;
+    gCourse.layers[slot].vec74.y = targetY;
+    gCourse.layers[slot].amplitude = step;
 }
 
 void CourseImage_Init(u8 slot, u8 image, Vec3 *pos) {
-    struct S_3D010_0 *layer;
+    CourseLayer *layer;
     struct S_3D010_6640 *e;
 
-    if (gCourse.unk70C[slot].unk14 != NULL) {
+    if (gCourse.layers[slot].imageBank != NULL) {
         Course_FreeLayer(slot);
     }
-    layer = &gCourse.unk70C[slot];
+    layer = &gCourse.layers[slot];
     e = &sCourseImageTable[image];
-    layer->unk14 = File_LoadCompressed(e->unk0, e->unk4);
-    layer->unkA4 = image;
-    layer->unk9C = 0.0f;
-    layer->unk68 = *pos;
-    layer->unk74.z = 0.0f;
-    layer->unk74.y = 0.0f;
-    layer->unk74.x = 0.0f;
-    layer->unkA8 = 1;
+    layer->imageBank = File_LoadCompressed(e->unk0, e->unk4);
+    layer->phase = image;
+    layer->amplitude = 0.0f;
+    layer->pos = *pos;
+    layer->vec74.z = 0.0f;
+    layer->vec74.y = 0.0f;
+    layer->vec74.x = 0.0f;
+    layer->active = 1;
 }
 
-void CourseImage_Update(struct S_3D010_0 *layer) {
+void CourseImage_Update(CourseLayer *layer) {
     s32 done;
 
-    if (layer->unk9C != 0.0f) {
-        layer->unk68.y += layer->unk9C;
+    if (layer->amplitude != 0.0f) {
+        layer->pos.y += layer->amplitude;
         done = 0;
-        if (layer->unk9C < 0.0f) {
-            if (layer->unk68.y <= layer->unk74.y) {
+        if (layer->amplitude < 0.0f) {
+            if (layer->pos.y <= layer->vec74.y) {
                 done = 1;
             }
         } else {
-            if (layer->unk74.y <= layer->unk68.y) {
+            if (layer->vec74.y <= layer->pos.y) {
                 done = 1;
             }
         }
         if (done) {
-            layer->unk9C = 0.0f;
-            layer->unk68.y = layer->unk74.y;
+            layer->amplitude = 0.0f;
+            layer->pos.y = layer->vec74.y;
         }
     }
 }
 
-void CourseImage_Draw(struct S_3D010_0 *layer) {
+void CourseImage_Draw(CourseLayer *layer) {
     s16 y;
     s16 sy;
     struct S_3D010_6640 *e;
 
-    e = &sCourseImageTable[(s8)layer->unkA4];
-    gSPSegment(gGfx.unk4->unk8++, 1, (u32)layer->unk14 + 0x80000000);
+    e = &sCourseImageTable[(s8)layer->phase];
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32)layer->imageBank + 0x80000000);
     Gfx_SetRenderMode(2, 3);
     gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
     gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
@@ -510,7 +451,7 @@ void CourseImage_Draw(struct S_3D010_0 *layer) {
     case 0:
         gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, e->unkC);
         for (y = 0; y < gGfx.unk17A; y += 8) {
-            sy = y + layer->unk68.y;
+            sy = y + layer->pos.y;
             if (sy < 0) {
                 continue;
             }
@@ -527,7 +468,7 @@ void CourseImage_Draw(struct S_3D010_0 *layer) {
     case 1:
         gDPLoadTLUT_pal256(gGfx.unk4->unk8++, e->unkC);
         for (y = 0; y < gGfx.unk17A; y += 6) {
-            sy = y + layer->unk68.y;
+            sy = y + layer->pos.y;
             if (sy < 0) {
                 continue;
             }

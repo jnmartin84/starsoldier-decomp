@@ -96,11 +96,49 @@ parameters were split off first. src/1C530.c's S_1C530_0 was one view of both an
 object Obj_Spawn returns: SpawnList_SpawnOne now takes an ObjDef and keeps the result in an
 Obj.
 
+### include/vec.h
+
+Vec3 (moved from game.h) and SplineKey. Every header in include/ includes what it uses
+(ultra64.h, vec.h and the headers of the types it embeds) and compiles on its own (main window's
+request, 2026-10-04; work/agent_types_d/hdrchk.sh compiles each one alone with clang and IDO).
+
+### include/entity.h (src/45860.c, src/483C0.c, src/44310.c)
+
+| type | size | replaces | notes |
+| --- | --- | --- | --- |
+| EntityAttach | 0xC | S_45860_2 (45860, 29F40); src/483C0.c's three fields at 0xB0 | b-structs |
+| EntityTemplate | 0x38 | S_D_800A9470 (18EC0, 29F40, 44310, 45860, 483C0); the `u32 [14]` arrays gShotBurstTemplate, gLightningTemplate and the 14 words of every shot pattern line | b-structs names; colours as three u8 fields (the array law above). sSpiralShotTemplate (src/18EC0.c, written as bytes) and src/44310.c's word arrays rewritten as field initialisers (work/agent_types_d/tmplconv.py; .data unchanged) |
+| Entity | 0xBC | S_483C0_0 (483C0, 45860, 18EC0), S_26A20_9 and S_26A20_10 (26A20, 28A20), S_44310_2 (44310) | b-structs; 0x70/0x74/0x78 are three f32 `size`, `homingTimer`, `targetDepth` (src/45860.c's view; src/483C0.c viewed them as one Vec3: Entity_UpdateKind36 copies the three as a rotation, now `*(Vec3 *) &entity->size`); 0x8C `phase` (b: per-kind phase or timer) |
+| EntityPool | 0x4690 | S_D_800A38E0 (45860, 483C0) | b-structs |
+| EntitySpawnRequest | 0x54 | S_45860_1 (45860) | b-structs |
+| ShotPattern | 0x3C | S_44310_1 (44310) | b-structs: `limit`, `level`, `cooldown`, `tmpl` |
+
+### include/player.h (src/41890.c)
+
+| type | size | replaces | notes |
+| --- | --- | --- | --- |
+| ShipStats | 0x8 | S_41890_C4A0 (41890), S_3FBA0_1 (3FBA0) | a-structs |
+| PlayerMessage | 0x42 | S_41890_160 (41890), S_4FFE0_7 (4FFE0) | a-structs |
+| Player | 0x268 | S_D_800A3580 in 1050, 10B20, 23060, 25990, 26A20, 28A20, 29F40, 3FBA0, 41380, 41890, 44310, 45860, 4FFE0 | a-structs names; 0x094 `stepLimit` MEASURED: src/1050.c's title ship moves at most this far once and clears it to -1, which ScriptCmd_WaitPlayerSignalCleared waits for (a-structs' scriptSignal named only the script side; c-structs: path step limit); 0x0E0 is a Thruster (`thruster`) |
+
+### include/stage.h, include/course.h (src/3B280.c, src/3C010.c, src/3D010.c)
+
+| type | size | replaces | notes |
+| --- | --- | --- | --- |
+| StageSpawnFile | 0x14 | S_1C530_2 (1C530) | SpawnList_Init takes its address |
+| StageInfo | 0x48 | S_3B280_5 (3B280), S_4FFE0_3 (4FFE0), S_800B0_3 (800B0, gStageTable), S_1C530_3 (1C530) | ROM addresses are `void *`: Stage_Init tests the optional blocks against NULL, and with u32 fields that test compiled differently (6 words of Stage_Init); `void *` fields keep every user and gStageTable's integer initialisers. 0x00/0x04 `modelRom*`: Stage_Init and Course_Init both load that range, and Course_Init loads the point models from it |
+| CourseNode | 0x18 | S_3B280_3, S_29F40_1, S_18EC0_10, S_3D010_14 | a-structs |
+| CoursePoint | 0x28 | S_3B280_4, S_29F40_9, S_18EC0_11 | a-structs |
+| CourseTween | 0x30 | S_3B280_6, S_3C010_1, S_29F40_4 | a-structs |
+| CourseLayer | 0xAC | S_3B280_1, S_3D010_0 | a-structs; the wave grid points (S_3D010_C410) are the libultra Vtx: `v.ob[0..2]`, `v.tc[1]` match the view's separate s16 fields |
+| CourseQueuedModel | 0x44 | S_3B280_2 | a-structs |
+| Course | 0xB34 | S_D_800A0C30 in 3B280, 3C010, 3D010, 29F40, 41890, 18EC0, 1C530 | a-structs; 0x08C is the embedded Obj `obj` (its script at gCourse.obj.script) |
+
 ## Tags left (to do)
 
-The course (S_D_800A0C30 and its node, point, tween, layer records), the entity, the player,
-gGfx and the display state, the stage, the game state, the screen scratch union, and the
+gGfx and the display state, the stage state, the game state, the screen scratch union, and the
 smaller records listed in the brief. The S_18EC0_7 / S_23060_3 byte triples (axis orders).
+src/29F40.c's S_29F40_14 (an ObjDef copy with a timer) and S_29F40_15 (a volley's scratch).
 
 ## Aliases
 

@@ -422,4 +422,1112 @@ DIFFICULTY_BEGINNER in a mission), `START_LIVES 2`, `START_EXARMS 3`, `MAX_SHOT_
 modes and BEGINNER start at level 3 with 2 pieces; Player_CollectItem stops at
 `level * 3 + pieces == 11`). Form: #define.
 
+## 12. OBJ_FLAG_* (pool object +0x158, s32) and OBJ_FLAG2_* (+0x164, u16)
+
+What: the state bits of the 64 scripted objects (gObjPool +0x18, 0x350 bytes each). Obj_Spawn sets
+LIVE and ORs in the object definition's flag word (+0x24 of the 0x28-byte definition: the course
+data chooses the initial bits); scripts set and clear any bits (ScriptCmd_SetFlags,
+ScriptCmd_ClearFlags, ScriptCmd_SetFamilyFlags, ScriptCmd_ClearFamilyFlags, commands 58-61; the
+flags2 word with commands 62-63). Readers: src/18EC0.c (the pool), src/26A20.c (collision),
+src/29F40.c (scripts), src/45860.c (entities: Entity_UpdateHoming, Entity_CullOrphans,
+Entity_ProcessSpawnQueue), src/41890.c (Player_Autopilot), src/1050.c.
+
+| Bit | Name | Evidence |
+|---|---|---|
+| 0x00000001 | OBJ_FLAG_APPEAR_CHECK | MEASURED: ScriptCmd_StartAppearCheck sets it (timer +0x16C = 0); Obj_UpdateVisibility clears it when Camera_ClipPoint first sees the object (then sets SEEN) and destroys an unplaced object still unseen after 180 time units; ScriptCmd_WaitUntilOnScreen waits while set |
+| 0x00000002 | OBJ_FLAG_SEEN | MEASURED: set by Obj_UpdateVisibility on first sight; while set, 60 time units out of view mark the object FREE; Obj_CountEnemies counts a seen object only while its timer < 3 |
+| 0x00000004 | OBJ_FLAG_ON_COURSE | MEASURED: Obj_Spawn copies the definition's course node (+0x22) into +0x166 when set; Obj_UpdateMatrix places the object relative to that node (gCourse +0x14 node table); the aim, the spawn queue and the collision depth add the course terms; ScriptCmd_Unplace clears it (`&= ~4`); gDebugObjectList entries with it go to spawn list 2 |
+| 0x00000008 | OBJ_FLAG_ITEM | MEASURED: Collision_TestObject skips shots for it and, on touching the player, calls Player_CollectItem(subtype) and destroys it (25-unit radius); excluded from targets and damage; Player_Autopilot steers to it (pending/names-brief: "flag 8: collected on contact") |
+| 0x00000010 | OBJ_FLAG_FACE_HEADING | MEASURED: Obj_UpdateMotion turns the rotation (+0x7C) towards the heading (+0x88) by the turn rate (+0x14C) per axis; with 0x20000 (`& 0x20010`) the aim and spin act on the heading |
+| 0x00000020 | OBJ_FLAG_AIM_PLAYER | MEASURED: Obj_UpdateMotion turns the rotation (or heading) Z towards Player_GetTargetPos from the aim origin (+0xC4), limited by the turn rate |
+| 0x00000040 | OBJ_FLAG_MIRRORED | MEASURED: Obj_MirrorVector negates the axes whose mirror byte (+0x347..0x349) is 0; ScriptCmd_SetPos, ScriptCmd_AddPosMirrored, the spawn offsets and Entity_ProcessSpawnQueue honour it; ScriptCmd_MirrorIfLeftOfPlayer toggles it (`^= 0x40`) |
+| 0x00000080 | OBJ_FLAG_SCROLL_SPEED | MEASURED: Obj_UpdateMotion sets the speed (+0x144) to abs(course speed, gCourse +0x1D0) each frame |
+| 0x00000100 | OBJ_FLAG_THRUSTERS | MEASURED: ScriptCmd_EnableThrusters sets, ScriptCmd_DisableThrusters clears it; Obj_UpdateAll (and CutsceneShip_Update) call Effect_AddThruster for each record at +0x18 |
+| 0x00000200 | OBJ_FLAG_MOVE_FORWARD | MEASURED: Obj_UpdateMotion also moves by speed * 2 along the rotated Z axis with its Z dropped (the screen-plane projection of the facing); INFERRED name |
+| 0x00000400 | OBJ_FLAG_FULL_BRIGHT | MEASURED: Obj_SetHitLight sets LIGHT_2 white instead of the hit flash or the depth glow; INFERRED name |
+| 0x00000800 | OBJ_FLAG_EXPLODED | MEASURED: Obj_UpdateAll sets it after the first death explosion (with sound and debris); later explosions come every fourth frame without sound; Obj_CountEnemies no longer counts it |
+| 0x00001000 | OBJ_FLAG_INVULNERABLE | MEASURED: excluded from Collision_UpdateObjects, Obj_DamageAll, Obj_TakeDamage (0x87000), Obj_FindNearest and the homing targets (0xC0083000); Obj_DrawTinted skips the tint; ON_COURSE together with it (`(f & 0x1004) == 0x1004`) is not an enemy |
+| 0x00002000 | OBJ_FLAG_FREE | MEASURED: Obj_UpdateAll destroys the object at the end of its update; set by Obj_UpdateVisibility, Obj_StartDeath without a death script, ScriptCmd_WaitBonusGroup; Script_Run stops on it |
+| 0x00004000 | OBJ_FLAG_SHIELDED | MEASURED: Obj_TakeDamage returns 0 without damage (0x87000) while shots still collide and are destroyed (Collision_UpdateObjects only excludes 0x83000); kinds 0xA7 and 0xFC play their clink sounds (0x263, 0x1D3) |
+| 0x00008000 | OBJ_FLAG_EXPLODING | MEASURED: set by Obj_StartDeath (0x88000); Obj_UpdateAll spawns the kind's explosion and debris each frame while set |
+| 0x00010000 | OBJ_FLAG_GROUP_MEMBER | MEASURED: Obj_Destroy and Obj_TakeDamage count a kill in the parent's bonus group record (Obj_CountGroupKill clears it) |
+| 0x00020000 | OBJ_FLAG_STEER_HEADING | MEASURED: with FACE_HEADING (`& 0x20010`) Obj_UpdateMotion, ScriptCmd_AddRotByIndex, ScriptCmd_SetSpin and the wobble task act on the heading (+0x88) instead of the rotation; INFERRED name |
+| 0x00040000 | OBJ_FLAG_KEEP_CHILD_SLOT | MEASURED: Obj_RemoveFromParent clears it and returns without clearing the parent's slot (once) |
+| 0x00080000 | OBJ_FLAG_DEAD | MEASURED: Obj_StartDeath; ScriptCmd_RunDeathScript tests it; 0x880000 means "gone" to ScriptCmd_WaitChildGone; excluded from damage and targets |
+| 0x00100000 | OBJ_FLAG_NO_RAM | MEASURED: Collision_TestObject skips the player-ramming test for it (shots still hit); INFERRED name |
+| 0x00200000 | OBJ_FLAG_AWARDS_BONUS | MEASURED: ScriptCmd_AwardBonus awards only when it is set; set by definitions or scripts; INFERRED name |
+| 0x00400000 | OBJ_FLAG_NOT_ENEMY | MEASURED: Obj_CountEnemies skips objects (and pending spawns whose definition has it, mask 0x40000C) with it, so spawn list 0's "wait until no enemies" ignores them |
+| 0x01000000 | OBJ_FLAG_FREE_WHEN_PASSED | MEASURED: ScriptCmd_FreeWhenPassed sets it (clearing SEEN); Obj_UpdateVisibility frees the object when its course node is behind the current node (gCourse +0x82) |
+| 0x02000000 | OBJ_FLAG_JOINT_PART | MEASURED: a child placed on its parent's model joint (ScriptCmd_SpawnPart): Obj_UpdateMatrix builds it from the parent's part matrix, Collision_TestObject tests the parent's part capsule, ScriptCmd_LeaveParent and Obj_StartDeath keep it in the parent's table; hittable (Collision_UpdateObjects first loop) |
+| 0x04000000 | OBJ_FLAG_FOLLOW_PARENT | MEASURED: Obj_UpdateMatrix takes the position and rotation relative to the parent (+0x1C); set by ScriptCmd_UnplaceAndAttachChildren, cleared by ScriptCmd_Detach |
+| 0x08000000 | OBJ_FLAG_CARRY_PARENT | MEASURED: Obj_UpdateLinks moves the parent to this object's position plus the parent's offset and, for kinds 0x94, 0x98, 0x9B, 0xA3, 0xA4, 0xA9 (rotation Y) and 0x95, 0x9C, 0xA7, 0xA8 (rotation Z), copies this object's Z rotation |
+| 0x10000000 | OBJ_FLAG_DAMAGE_SCRIPT | MEASURED: ScriptCmd_SetDamageScript sets it with the address in +8 (ScriptCmd_SetDeathScript clears it); Obj_TakeDamage restarts the script there on the next non-fatal hit and clears it |
+| 0x20000000 | OBJ_FLAG_SCALE_JOINTS | MEASURED: ScriptCmd_SetTranslationScale sets it; Obj_UpdateAll calls AnimPlayer_ScaleTranslations |
+| 0x40000000 | OBJ_FLAG_HAS_MODEL | MEASURED: ScriptCmd_SetKind sets it after loading the kind's model; Obj_UpdateMatrix, Collision_TestObject and the drawing use the object's own model only when set; hittable (Collision_UpdateObjects second loop) |
+| 0x80000000 | OBJ_FLAG_LIVE | MEASURED: Obj_Spawn sets it, Obj_Destroy clears the word; Obj_FindFree, every pool loop |
+
+Masks the code spells (write as ORs): 0x40000C, 0x1004, 0x83000 (DEAD | FREE | INVULNERABLE),
+0x87000 (| SHIELDED), 0x88000 (Obj_StartDeath), 0x880000, 0x20010, 0x42000000 (drawable: JOINT_PART
+or HAS_MODEL), 0xC0000000, 0xC0083000, 0xC0083008. Bit 31 forces #define (see the top). Form:
+#define. Every bit is measured; their initial values come from the course data's definitions
+(observed).
+
+**OBJ_FLAG2_*** (+0x164, u16):
+
+| Bit | Name | Evidence |
+|---|---|---|
+| 0x0001 | OBJ_FLAG2_SPIRAL | MEASURED: ScriptCmd_StartTimeoutSpiral sets it, ScriptCmd_StopTimeoutSpiral clears it (`&= 0xFFFE`); Obj_UpdateAll calls Obj_EmitSpiral while set |
+| 0x0002 | OBJ_FLAG2_TRANSLUCENT | MEASURED: ScriptCmd_SetAlpha sets it on the object and its children; Obj_DrawAll sends it to the late list and Obj_DrawLate draws it with the alpha at +0x150 |
+
+**Mirror bytes** (+0x347..+0x349, written by Obj_SetMirror / ScriptCmd_SetMirrorAxes):
+`OBJ_MIRROR_NEGATE 0` (Obj_MirrorVector negates that axis), `OBJ_MIRROR_DEFAULT 2` (Obj_Reset;
+any non-zero value keeps the axis). MEASURED.
+
+## 13. OBJ_KIND_*: the object kind (pool object +0x168, s16; gObjKinds[297], 0x2C bytes)
+
+What: the record a scripted object takes its model, score, hit points, sounds, debris sizes, draw
+mode and a three-character label from (ScriptCmd_SetKind, ScriptCmd_ChangeModel,
+ScriptCmd_SpawnPart; the course scripts pass the index). The C names only a few kinds; the rest are
+chosen by the asset data. Count 297 (`OBJ_KIND_COUNT`), MEASURED.
+
+Named kinds:
+
+| Value | Label | Name | Evidence |
+|---|---|---|---|
+| 0x1C (28) | "9b " | OBJ_KIND_1C | MEASURED: Obj_TakeDamage plays sound 0x2F when it is hit; no evidence for a name (stage 1 course block) |
+| 0x46-0x72 | (35 kinds) | see the model viewer list below | MEASURED: sModelViewerEntries names them |
+| 0x4D (77) | "0c " | OBJ_KIND_4D | MEASURED: Obj_ScaleHitPoints leaves its hit points unscaled; not in the model viewer; no name |
+| 0x8D (141) | "ip " | OBJ_KIND_ITEM_POWER | MEASURED: the timed-spawn script (course file +0x1A78, decoded) sets subtype 0 and kind 0x8D; Stage_Clear destroys every 0x8D; INFERRED label reading "item power" |
+| 0x8E (142) | "ir " | OBJ_KIND_ITEM_EXARMS | MEASURED: the script at +0x1AF8 (subtype 1, kind 0x8E); Stage_Clear destroys every 0x8E |
+| 0x8F (143) | "bc " | OBJ_KIND_BC | MEASURED: Obj_UpdateMatrix spins it (Obj_ApplySpinRotation: subtypes 1-12 except 3, 7, 11 add the pool spin to Z, scale sSpinScales[subtype]); Obj_UpdateLinks moves its children with it at subtype 0; ScriptCmd_SetKind gives subtype 10 1500 hit points; 100000 points; INFERRED: a boss core |
+| 0x90 (144) | "bc2" | OBJ_KIND_BC2 | MEASURED: the same spin and child handling; 5000 hit points |
+| 0x91-0xA9 | "b01".."b13" | OBJ_KIND_BOSS_01_* .. | MEASURED: kinds 0x8F and up play sound 0x1D0 when hit (Obj_TakeDamage `kind >= 0x8F`); labels b01-b13 with each boss's own ROM block (0xA06900 .. 0xA8F990, the stage blocks gStageTable loads); INFERRED: the 13 bosses (13 boss stages 14-26), but no table ties b01..b13 to the stage names, so no boss names are proposed |
+| 0x94, 0x98, 0x9B, 0xA3, 0xA4, 0xA9 | b02, b04, b05, b10, b11, b10 | (carry parent, Y) | MEASURED: Obj_UpdateLinks copies their Z rotation to the carried parent's Y |
+| 0x95, 0x9C, 0xA7, 0xA8 | b03, b06, b13, b06 | (carry parent, Z) | MEASURED: copies to the parent's Z |
+| 0xA7 (167) | "b13" | OBJ_KIND_B13 | MEASURED: Obj_TakeDamage plays 0x263 and spawns a sprite (sKindA7DeathScale) when it is hit while shielded or dead; the final mission's second block (0xA79430) |
+| 0xFC (252) | "sld" | OBJ_KIND_SHIELD_FC | MEASURED: Obj_TakeDamage plays 0x1D3 when it is hit while shielded; INFERRED label reading "shield" |
+| 0x5D (93), 0x70 (112) | "1f ", "2e " | OBJ_KIND_CORSEQUE, OBJ_KIND_GEBEIRU | MEASURED: Obj_ScaleHitPoints leaves them unscaled; the model viewer names them (below) |
+
+The model viewer's 35 names (MEASURED, certain: sModelViewerEntries' kind index and name string;
+the name is the second line, the first is the model number). Proposed `OBJ_KIND_<NAME>`:
+
+| Kind | Name string | Proposed |
+|---|---|---|
+| 70 | "VEF-164\nBARLONG" | OBJ_KIND_BARLONG |
+| 71 | "VEF-193\nPARAN.IRANG" | OBJ_KIND_PARANIRANG |
+| 72 | "VEF-238\nKASUTA.NE" | OBJ_KIND_KASUTANE |
+| 73 | "VR-16\nDIRK" | OBJ_KIND_DIRK |
+| 74 | "FEK-37\nJAMBIIYA" | OBJ_KIND_JAMBIIYA |
+| 76 | "VEF-R-16\nFUSET" | OBJ_KIND_FUSET |
+| 78 | "RA-209\nWAMARA" | OBJ_KIND_WAMARA |
+| 79 | "VEF-241\nZAFARU.TAKIE" | OBJ_KIND_ZAFARUTAKIE |
+| 80 | "WN-31\nKATORAS" | OBJ_KIND_KATORAS |
+| 81 | "NHF-30\nBERDISHE" | OBJ_KIND_BERDISHE |
+| 84 | "VEF-223\nKUKRI" | OBJ_KIND_KUKRI |
+| 86 | "VEN-91\nKATAR" | OBJ_KIND_KATAR |
+| 87 | "VEF-5-39\nFLAMBERGE" | OBJ_KIND_FLAMBERGE |
+| 88 | "HT-981\nSPONTOON" | OBJ_KIND_SPONTOON |
+| 89 | "HTR-110\nCHAKRAM" | OBJ_KIND_CHAKRAM |
+| 90 | "RA-106\nBAGUNAK" | OBJ_KIND_BAGUNAK |
+| 92 | "GR-138\nKUREWANG" | OBJ_KIND_KUREWANG |
+| 93 | "GM-90\nCORSEQUE" | OBJ_KIND_CORSEQUE |
+| 94 | "DSK-47\nFRANCISCA" | OBJ_KIND_FRANCISCA |
+| 95 | "CV-06\nMONDRAGON" | OBJ_KIND_MONDRAGON |
+| 96 | "VEF-164-R\nCLAYMORE" | OBJ_KIND_CLAYMORE |
+| 97 | "NHF-88\nHALBERD" | OBJ_KIND_HALBERD |
+| 98 | "NHF-30-R\nPATISUTANAYA" | OBJ_KIND_PATISUTANAYA |
+| 103 | "VR-16D\nGARAND" | OBJ_KIND_GARAND |
+| 104 | "VR-37D\nKALTHOFF" | OBJ_KIND_KALTHOFF |
+| 105 | "VR-37\nMAKAHNA" | OBJ_KIND_MAKAHNA |
+| 106 | "RHM-61\nSHUWARUTSUROHZE" | OBJ_KIND_SHUWARUTSUROHZE |
+| 107 | "RFM-34\nJEDOBARAD" | OBJ_KIND_JEDOBARAD |
+| 108 | "FEK-84\nCODARA" | OBJ_KIND_CODARA |
+| 109 | "AS-10\nHATCHET" | OBJ_KIND_HATCHET |
+| 110 | "DHS-8\nTARUWAHRU" | OBJ_KIND_TARUWAHRU |
+| 111 | "VR-57\nHOUSEVEIL" | OBJ_KIND_HOUSEVEIL |
+| 112 | "GM-178\nGEBEIRU" | OBJ_KIND_GEBEIRU |
+| 113 | "VEF-216\nESUTOK" | OBJ_KIND_ESUTOK |
+| 114 | "DSK-68\nAMENTAM" | OBJ_KIND_AMENTAM |
+
+The table's structure by asset block (MEASURED from gObjKinds' ROM ranges; labels in quotes):
+
+| Kinds | Asset block (ROM) | Labels |
+|---|---|---|
+| 0-29 | 0x81A2D0-0x854310 (the caravan stages' block) | 12 14 16 17 c04 .. c2f 95 96 97 99 9a 9b 9c |
+| 30-34 | 0x855490-0x86F5F0 (mission 1's block) | 90 91 92 94 98 |
+| 35-38 | 0x86FF40-0x88B7B0 (mission 2) | 07a 07 07c 07d |
+| 39-44 | 0x903C90-0x93C9D0 (mission 6) | 40 45 46 48 5b 71 |
+| 45-47 | 0x952A00-0x9627B0 (special mission 2) | 81 82 83 |
+| 48-63 | 0x962DA0-0x96F6F0 (special mission 3) | 14 15 16 17 18 19a 19b 1a 74 74a 75 76 77 78 78a 79 |
+| 64-132, 140 | 0x9A8850-0x9D5FD0 (the common enemy block Obj_InitPool loads) | 00 .. 8d, xx (140: 999999 hit points) |
+| 133-139 | 0xA0D7B0, 0xA312E0 (boss blocks) | 100 100 101 .. 105 |
+| 141-144 | 0x9D5FD0-0x9DA470 (the common item block) | ip ir bc bc2 |
+| 145-169 | the boss blocks | b01 .. b13 (several kinds per boss) |
+| 170-296 | none (ROM 0): draw mode 0, a part of the parent's model | fs ls rs lf1 .. hed wng amr bdy gun sld ... (left/right parts of the bosses) |
+
+Form: #define, and only for the kinds the C names (the scripts choose the rest; a 297-entry enum of
+labels would invent names the evidence does not give: labels repeat, "ls " appears 9 times).
+
+## 14. OBJ_TASK_*, OBJ_DRAW_MODE_*, BONUS_*, GROUP_KIND_*
+
+**OBJ_TASK_*** (the slot of an object's 11 timed tasks, 0x24 bytes each at +0x184; the index of
+sObjTaskHandlers; ObjTask_UpdateAll runs slot i with handler i). MEASURED, certain: the table.
+
+| Value | Name | Handler (started by) |
+|---|---|---|
+| 0 | OBJ_TASK_WOBBLE | ObjTask_Wobble (ScriptCmd_StartWobble) |
+| 1 | OBJ_TASK_TURN_TO | ObjTask_TurnTo (ScriptCmd_StartTurnTo) |
+| 2 | OBJ_TASK_PUSH | ObjTask_Push (ScriptCmd_StartPush) |
+| 3 | OBJ_TASK_SPLINE_SPEED | ObjTask_SplineSpeed (ScriptCmd_StartSplineSpeed, ...ByDifficulty) |
+| 4 | OBJ_TASK_OSCILLATE | ObjTask_Oscillate (ScriptCmd_StartOscillate; Obj_AddOscillation reads slot 4) |
+| 5 | OBJ_TASK_SPLINE_DEPTH | ObjTask_SplineDepth (ScriptCmd_StartSplineDepth) |
+| 6 | OBJ_TASK_SPAWN_BURST | ObjTask_SpawnBurst (ScriptCmd_StartSpawnBurst, ScriptCmd_StopSpawnBurst) |
+| 7 | OBJ_TASK_BLEND_ANIMATION | ObjTask_BlendAnimation (ScriptCmd_StartBlendAnimation) |
+| 8 | OBJ_TASK_MOVE | ObjTask_Move (ScriptCmd_StartMove) |
+| 9 | OBJ_TASK_RAMP_ALPHA | ObjTask_RampAlpha (ScriptCmd_StartRampAlpha) |
+| 10 | OBJ_TASK_SET_ANIMATION | ObjTask_SetAnimation (ScriptCmd_PlayAnimThenReverse) |
+
+`OBJ_TASK_COUNT 11`. Form: enum (the slot is an array index; the C indexes `unk184[n]` or the
+alias offsets directly) or #define.
+
+**OBJ_DRAW_MODE_*** (gObjKinds +0x26, s8: the index of sObjDrawModes; -1 draws the object's own
+model with Obj_Draw). MEASURED, certain: the table and Obj_DrawAll's `!= -1` test.
+
+| Value | Name | Handler |
+|---|---|---|
+| -1 | OBJ_DRAW_MODE_MODEL | Obj_Draw (166 kinds) |
+| 0 | OBJ_DRAW_MODE_PARENT_PART | Obj_DrawParentPart (127 kinds, the parts 170-296) |
+| 1 | OBJ_DRAW_MODE_TINTED | Obj_DrawTinted (2 kinds) |
+| 2 | OBJ_DRAW_MODE_DAMAGE_FRAME | Obj_DrawDamageFrame (1 kind) |
+| 3 | OBJ_DRAW_MODE_DAMAGE_GLOW | Obj_DrawDamageGlow (1 kind) |
+
+Other gObjKinds bytes: +0x24 `OBJ_KIND_MODEL_COMPRESSED` 1 / raw 0 (ModelViewer_LoadEntry and
+ScriptCmd_SetKind pick Model_LoadCompressed or Model_LoadRaw; 170 kinds compressed), +0x25
+translucent (late draw, 13 kinds). MEASURED.
+
+**BONUS_*** (the index of sGroupBonusNames: Obj_AwardGroupBonus's first argument,
+ScriptCmd_AwardBonus's kind, ScriptCmd_AwardZegBonus). MEASURED, certain: the strings.
+
+| Value | Name | Evidence |
+|---|---|---|
+| 0 | BONUS_ANNIHILATION | "ANNIHILATION"; Obj_CheckGroupBonus for a group of kind 0 (every member destroyed by the player) |
+| 1 | BONUS_SIMULTANEOUS | "SIMULTANEOUS"; group kind 1 (members destroyed within the time limit) |
+| 2 | BONUS_LAZARO | "LAZARO"; awarded only by scripts (ScriptCmd_AwardBonus) |
+| 3 | BONUS_ZEG | "ZEG"; ScriptCmd_AwardZegBonus with gChainBonusScores[count]; Obj_AwardGroupBonus resets the item timer (gStage +0x5A) for every bonus except this one |
+
+**GROUP_KIND_*** (the bonus group record's kind, ScriptCmd_CreateBonusGroup; Obj_CheckGroupBonus's
+switch): `GROUP_KIND_ANNIHILATION 0`, `GROUP_KIND_SIMULTANEOUS 1` (the group timer runs once a
+member dies). MEASURED. Form for both: #define.
+
+## 15. SPAWN_LIST_*, SPAWN_HOLD_* (the stage spawner, gSpawnList, src/1C530.c)
+
+**SPAWN_LIST_*** (the argument of SpawnList_CanAdvance; the three lists SpawnList_SetLists sets).
+
+| Value | Name | Evidence (MEASURED: SpawnList_Update's three loops) |
+|---|---|---|
+| 0 | SPAWN_LIST_SEQUENTIAL | advances every frame until held |
+| 1 | SPAWN_LIST_DISTANCE | an entry spawns once the total scrolled distance (gCourse +0x74) reaches its distance (+0) |
+| 2 | SPAWN_LIST_NODE | an entry spawns while its course node (+0x22) is inside the drawn node range (gCourse +0x82 .. +0x82 + +0x84) |
+
+**SPAWN_HOLD_*** (gSpawnList +0x18; each spawn description's +4 word is ORed in as the list
+passes it; SpawnList_SetLists clears a list's hold bit):
+
+| Bit | Name | Evidence (MEASURED: SpawnList_CanAdvance) |
+|---|---|---|
+| 0x01 | SPAWN_HOLD_RESTART_SEQUENTIAL | list 0 jumps back to its start and stops for this frame |
+| 0x02 | SPAWN_HOLD_DISTANCE | list 1 stops |
+| 0x04 | SPAWN_HOLD_NODE | list 2 stops |
+| 0x08 | SPAWN_HOLD_UNTIL_CLEAR | list 0 waits until Obj_CountEnemies counts no enemy |
+| 0x10 | SPAWN_HOLD_LOOP_COURSE | list 2 waits for the last course node, then rewinds the course position and distance and restarts list 2 |
+
+`SPAWN_PENDING_COUNT 16`. Form: #define.
+
+## 16. ENTITY_KIND_*: the entity kind (entity +0x8E, s8; spawn template +0x2A)
+
+What: the shots and bullets of the 96-entry entity pool (gEntityPool +0x10, 0xBC bytes: 0x00-0x3F
+the player's side, 0x40-0x5F the enemies'). The kind indexes gEntityInitFuncs, gEntityUpdateFuncs
+and gEntityDrawFuncs (43 entries each, src/483C0.c); Collision_TestEntity switches on it (a point
+for 0-4, 14-33, 37-39; a trail for 5-11, 36, 40-42; point pairs for 12-13; a long segment for
+34-35); Collision_TestPlayer skips 26 and 28 and, for a rolling player, absorbs 12, 13, 34, 35,
+40-42 instead of deflecting; Entity_Destroy bursts kind 32; Entity_ClearEnemyShots slows kind 13 and
+spares 35; Entity_DestroyOwnedKind35. The templates come from the course data, the shot patterns
+(src/44310.c) and the handlers' own templates. Indices MEASURED and certain (the three tables);
+names INFERRED from the handlers' measured behaviour (docs/names/b.txt); "player:" marks the
+kinds sShotPatterns uses (decoded from src/44310.c's templates, +0x2A).
+
+| Value | Name | Behaviour (handlers) |
+|---|---|---|
+| 0 | ENTITY_KIND_FLASH | sprite, alpha 0xFF held 10 frames then faded by 0x40 (Entity_InitKind00/UpdateKind00, DrawSprite) |
+| 1 | ENTITY_KIND_SLOWING | sprite slowing to 0.6 (Kind01) |
+| 2 | ENTITY_KIND_SPINNING | sprite turning its heading by a rate from the speed (Kind02) |
+| 3 | ENTITY_KIND_U_TURN | sprite turning through 180 degrees (Kind03) |
+| 4 | ENTITY_KIND_BULLET | the plain straight sprite (Entity_InitSprite, Entity_MoveStraight); player: SHIP_VENIDIUM and SHIP_WISTERIA shots |
+| 5 | ENTITY_KIND_SPLIT_TRAIL | trail that becomes kind 11 and adds two copies at +-10 degrees (Kind05) |
+| 6 | ENTITY_KIND_BURST_TRAIL | trail that slows, then bursts into eight kind-11 copies 45 degrees apart, sound 0xBD (Kind06) |
+| 7 | ENTITY_KIND_FORK_TRAIL | trail that forks into two copies at +-30 degrees, recursively while its top flag bits last, sound 0x1EE (Kind07) |
+| 8 | ENTITY_KIND_REVERSE_TRAIL | trail that turns into kind 11 heading 180 degrees after 6 frames (Kind08); player: SHIP_LATHYRUS level 3 |
+| 9 | ENTITY_KIND_U_TURN_TRAIL | trail turning through 180 degrees (Kind09) |
+| 10 | ENTITY_KIND_SPINNING_TRAIL | trail with a spin rate (Kind10) |
+| 11 | ENTITY_KIND_TRAIL | the plain straight trail (Entity_InitTrail, Entity_UpdateTrail, Entity_DrawTrail); player: SHIP_LATHYRUS shots |
+| 12 | ENTITY_KIND_BEAM | a beam fixed to its owner's part or offset (Entity_InitBeam, UpdateBeam, DrawBeam) |
+| 13 | ENTITY_KIND_AIMED_BEAM | a beam aiming at the player that fires kind-29 bursts from its end every 20 frames, sounds sKind13Sounds (Kind13); slowed, not cleared, by Entity_ClearEnemyShots |
+| 14 | ENTITY_KIND_MISSILE | model 0x010034EC with particles and a trail (Kind14, Entity_UpdateModelTrail, Entity_DrawModelTrail) |
+| 15 | ENTITY_KIND_TIMED_MISSILE | model 0x0100065C, life 110 +- 10, then a kind-29 burst (Kind15) |
+| 16 | ENTITY_KIND_DASH_MISSILE | model 0x0100065C, winds up 60 frames, dashes at the player, bursts near it (Kind16) |
+| 17 | ENTITY_KIND_MISSILE_2 | model 0x0100308C with a trail (Kind17, the kind-14 update and draw) |
+| 18 | ENTITY_KIND_BOBBING_MINE | model 0x0100065C, stops at depth 200, bobs 60 frames, bursts (Kind18) |
+| 19 | ENTITY_KIND_DIVING_BOMB | model 0x01000C44, after 60 frames doubles its speed and dives, bursts at depth 200 (Kind19) |
+| 20 | ENTITY_KIND_SPLITTING_BOMB | model 0x0100153C, dives, splits into four kind-30 bursts (Kind20) |
+| 21 | ENTITY_KIND_TIMED_BOMB | model 0x0100153C, turns into a kind-0 flash after a random time (Kind21) |
+| 22 | ENTITY_KIND_ANIMATED_MODEL | model 0x01001C54 animated at speed 2 (Kind22) |
+| 23 | ENTITY_KIND_ANIMATED_MODEL_2 | model 0x01004F44 animated, with alpha (Kind23) |
+| 24 | ENTITY_KIND_RING_SPAWNER | model 0x010054A4 growing and spinning, two rings of eight kind-23 entities, sound 0x254 (Kind24) |
+| 25 | ENTITY_KIND_TUMBLING_MODEL | model 0x01006E1C growing and tumbling (Kind25, Entity_DrawTumblingModel) |
+| 26 | ENTITY_KIND_OBJECT_SPAWNER | model 0x01006E1C riding its owner, spawns sKind26ObjectDef objects every 4 frames (Kind26); no player collision |
+| 27 | ENTITY_KIND_OBJECT_SPAWNER_RING | spawns four sKind27ObjectDef objects every 12 frames (Kind27) |
+| 28 | ENTITY_KIND_ATTACHED_GLOW | model 0x010067FC on its attachment, fading in (Kind28); no player collision |
+| 29 | ENTITY_KIND_BURST | model 0x010054A4 scaled along sBurstScaleCurve (Kind29, Entity_DrawPulsingModel); gShotBurstTemplate and the bombs' bursts |
+| 30 | ENTITY_KIND_CHAIN_BURST | a burst that spawns another kind-30 burst after 10 frames (Kind30) |
+| 31 | ENTITY_KIND_CURVING_BURST | a burst with a random heading turning back to 0 and accelerating (Kind31) |
+| 32 | ENTITY_KIND_EXARMS_MISSILE | model 0x01003D54 with a trail; Entity_Destroy turns a hit one into gShotBurstTemplate (kind 29) (Kind32); player: SHIP_VENIDIUM EXARMS_ATTACK_1 |
+| 33 | ENTITY_KIND_EXARMS_BURST | model 0x010058F4 at a random offset, the burst curve (Kind33); player: SHIP_VENIDIUM EXARMS_ATTACK_2 |
+| 34 | ENTITY_KIND_LASER | model 0x01005D84 riding its owner with sLaserScaleCurve length and a scrolled texture (Entity_InitLaser, Kind34) |
+| 35 | ENTITY_KIND_MEGA_LASER | kind 34 with particle sprays and ripples (Kind35); spared by Entity_ClearEnemyShots; player: SHIP_LATHYRUS EXARMS_ATTACK_1 (the spec's "MEGA LASER", 34 damage); INFERRED name |
+| 36 | ENTITY_KIND_SPARK_TRAIL | trail with a random heading and particles (Kind36); player: SHIP_LATHYRUS EXARMS_ATTACK_2 |
+| 37 | ENTITY_KIND_TINTED_MODEL | model 0x0100427C in the entity colour with particles (Kind37, Entity_DrawTintedModel); player: SHIP_WISTERIA EXARMS_ATTACK_1 |
+| 38 | ENTITY_KIND_LIGHTNING_CORE | model 0x010054A4 with 14 kind-40 children (gLightningTemplate) and sparks (Kind38); player: SHIP_WISTERIA EXARMS_ATTACK_2 |
+| 39 | ENTITY_KIND_SPINNING_MODEL | model 0x010047A4 spinning 16 degrees a frame (Kind39) |
+| 40 | ENTITY_KIND_LIGHTNING | a jagged chain from the owner along a wandering heading (Kind40, Entity_DrawLightning) |
+| 41 | ENTITY_KIND_LIGHTNING_TO_TARGET | a jagged chain to the point Obj_FindKindPosition returns (Kind41) |
+| 42 | ENTITY_KIND_FLICKERING_LIGHTNING | kind 40 with a flickering alpha (Kind42) |
+
+`ENTITY_KIND_COUNT 43`. Phase A left the handlers as Entity_InitKindNN / Entity_UpdateKindNN; once
+these names land the handlers can follow them (Entity_InitKind16 becomes Entity_InitDashMissile).
+Form: C enum used for its constants (the field is s8; templates store it as a byte in a u32 word).
+
+## 17. ENTITY_FLAG_* (entity +0x84, s32; spawn template +0x20) and ENTITY_SPAWN_* (queued spawn request +0x50)
+
+**ENTITY_FLAG_***: Entity_Spawn ORs in the template's flag word (+0x20) after Entity_Alloc sets
+LIVE; the side bit comes from the template's side byte (+0x2B: negative = enemy).
+
+| Bit | Name | Evidence |
+|---|---|---|
+| 0x00000001 | ENTITY_FLAG_LIVE | MEASURED: Entity_Alloc sets the word to 1; Entity_Destroy clears it |
+| 0x00000002 | ENTITY_FLAG_PLAYER_SIDE | MEASURED: Entity_Spawn sets it for side >= 0; Collision_TestPlayer skips 0xA (player side or fading); Collision_TestPlayer sets 0x20002 on a deflected bullet |
+| 0x00000004 | ENTITY_FLAG_ENEMY_SIDE | MEASURED: side < 0; Collision_TestObject skips 0xC; the homing and owner-angle code target the player for it |
+| 0x00000008 | ENTITY_FLAG_FADING | MEASURED: Entity_StartFade sets it (clearing OWNER_BOUND); Entity_UpdateAll fades the alpha by 16 and destroys at 0 |
+| 0x00000010 | ENTITY_FLAG_HOMING | MEASURED: Entity_UpdateHoming (turns 6 degrees a frame after the delay; cleared after 60 more) |
+| 0x00000020 | ENTITY_FLAG_DELAYED_HOMING | MEASURED: Entity_UpdateDelayedHoming |
+| 0x00000040 | ENTITY_FLAG_AIM_AT_PLAYER | MEASURED: Entity_Spawn points the heading at the player once and clears it |
+| 0x00000080 | ENTITY_FLAG_PLAYER_SHOT | MEASURED: Player_FireShots sets it on each main shot; Obj_TakeDamage spawns hit sparks for it |
+| 0x00000100 | ENTITY_FLAG_OWNER_BOUND | MEASURED: Entity_Destroy(hit) does not destroy it (it pierces); Entity_CullOrphans destroys it when the owner dies (enemy side) or is respawning or falling (player side); Entity_FadeOwned fades only these; Lathyrus shots and every EXARMS sub-shot but kind 32 carry it |
+| 0x00000200 | ENTITY_FLAG_APPROACH_DEPTH | MEASURED: Entity_ApproachDepth eases the depth to +0x78; set by kinds 19 and 20 when they dive |
+| 0x00000400 | ENTITY_FLAG_APPROACH_DEPTH_ARC | MEASURED: Entity_ApproachDepthArc |
+| 0x00000800 | ENTITY_FLAG_ATTACHED | MEASURED: Entity_Spawn sets it when an attachment (model player, matrix, joint) is given and clears it otherwise; beams and kinds 28 and 35 follow the attachment |
+| 0x00001000 | ENTITY_FLAG_HEADING_FROM_OWNER_ANGLE | MEASURED: Entity_UpdateAll sets an enemy entity's heading to Entity_GetOwnerAngle each frame |
+| 0x00002000 | ENTITY_FLAG_BILLBOARD | MEASURED: Entity_DrawSprite skips the heading rotation and multiplies by the billboard matrix D_8009F778 |
+| 0x00004000 | ENTITY_FLAG_HEADING_FROM_OWNER | MEASURED: heading = the owner's rotation Z each frame (enemy side) |
+| 0x00008000 | ENTITY_FLAG_HEADING_FROM_OWNER_PARENT | MEASURED: heading = the owner's parent's rotation Z |
+| 0x00010000 | ENTITY_FLAG_DIE_AFTER_HOMING | MEASURED: Entity_UpdateAll destroys the entity once HOMING has cleared |
+| 0x00020000 | ENTITY_FLAG_DEFLECTED | MEASURED: Collision_TestPlayer sets it (with PLAYER_SIDE) on a bullet a rolling player deflects; the homing code then flies it at depth 200; Collision_TestObject deals 2 damage for it instead of the template damage |
+| 0x00040000 | ENTITY_FLAG_NO_RANGE_CULL | MEASURED: Entity_UpdateAll skips the 1000-unit distance cull |
+| 0x00100000 | ENTITY_FLAG_STAGE_TINT | MEASURED: Entity_DrawAll tints the sprite with sStageShotTints[stage - 1] |
+| 0x00200000 | ENTITY_FLAG_HEADING_FROM_OWNER_PLUS | MEASURED: heading = the owner's rotation Z + the entity's +0x88 each frame |
+| 0x00400000 | ENTITY_FLAG_NOT_BEGINNER | MEASURED: Entity_QueueSpawn drops the request on DIFFICULTY_BEGINNER |
+| 0x00800000 | ENTITY_FLAG_SLOW_ON_BEGINNER | MEASURED: Entity_ProcessSpawnQueue multiplies the speed by 0.7 on BEGINNER |
+| 0x01000000 | ENTITY_FLAG_FAST_ON_MASTER | MEASURED: speed x1.3 on MASTER |
+| 0x02000000 | ENTITY_FLAG_MASTER_ONLY | MEASURED: Entity_QueueSpawn drops the request unless MASTER |
+| 0x04000000 | ENTITY_FLAG_PROTECTED | MEASURED: Entity_ClearEnemyShots spares it; Entity_ProcessSpawnQueue sets it for requests with ENTITY_SPAWN_PROTECTED |
+| 0xF0000000 | ENTITY_FLAG_GENERATION_MASK | MEASURED: kind 7 (and kind 30) pass `flags >> 28` on to their copies and stop forking at 0; INFERRED name |
+
+Masks the code spells: 0xA, 0xC, 0x20002, 0x200 | 0x100 (Entity_UpdateKind30's child).
+Form: #define.
+
+**ENTITY_SPAWN_*** (the queued request's flag word, +0x50 of the 0x54-byte request; the scripts
+pass it to ScriptCmd_SpawnEntitiesWithFlags and the burst task; Entity_ProcessSpawnQueue reads it):
+
+| Bit | Name | Evidence (MEASURED: Entity_ProcessSpawnQueue) |
+|---|---|---|
+| 0x002 | ENTITY_SPAWN_ATTACHED | passes the request's attachment (+0x44) to Entity_Spawn and keeps the template heading |
+| 0x004 | ENTITY_SPAWN_AIM_FROM_OWNER | heading Z = Entity_GetOwnerAngle(owner) |
+| 0x008 | ENTITY_SPAWN_AIM_ALONG_OFFSET | adds the angle of the rotated offset to the heading |
+| 0x010 | ENTITY_SPAWN_ADD_OWNER_ROT_X | adds the owner's rotation X to the heading Z (0x70 replaces the default "add all three axes") |
+| 0x020 | ENTITY_SPAWN_ADD_OWNER_ROT_Y | adds rotation Y |
+| 0x040 | ENTITY_SPAWN_ADD_OWNER_ROT_Z | adds rotation Z |
+| 0x080 | ENTITY_SPAWN_ADD_PARENT_ROT_Z | adds the owner's parent's rotation Z; with 0x40 (`& 0xC0`) the offset is rotated by Z only |
+| 0x100 | ENTITY_SPAWN_PROTECTED | sets ENTITY_FLAG_PROTECTED; while D_800A3642 (gPlayer +0xC2, the timer Player_StartInvincibility may set) is non-zero the other requests wait in the queue and only these are processed |
+| 0x200 | ENTITY_SPAWN_NOT_BEGINNER | skipped on BEGINNER |
+| 0x400 | ENTITY_SPAWN_MASTER_ONLY | skipped unless MASTER |
+| 0x800 | ENTITY_SPAWN_NO_MIRROR | the offset X is not negated for a mirrored owner |
+
+`ENTITY_POOL_SIZE 0x60`, `ENTITY_PLAYER_SLOTS 0x40` (Entity_Alloc), `SPAWN_QUEUE_SIZE 64`.
+Form: #define.
+
+## 18. EFFECT_KIND_*: the effect kind (effect slot +0x3C, s8; -1 = free)
+
+What: the 96 effect slots (sEffects +0x2C, 0x44 bytes). Each Effect_Spawn* stores its kind
+(`p->unk3C = n`, MEASURED in src/10B20.c); sEffectUpdateFuncs[28] and sEffectDrawFuncs[28] are
+indexed by it; Effect_KillKind(kind) frees every slot of a kind (ScriptCmd_KillEffectKind, command
+203, passes a kind from the script; Stage_CheckFailure kills 0x18; the one-at-a-time spawners kill
+their own kind first). MEASURED, certain: the stores and the two tables.
+
+| Value | Name | Spawner (update / draw) |
+|---|---|---|
+| 0 | EFFECT_KIND_SPRITE | Effect_SpawnSprite (Effect_UpdateSprite / Effect_DrawSprites, kinds 0-4 drawn together) |
+| 1 | EFFECT_KIND_DELAYED_SHOT | Effect_SpawnDelayedShot (Effect_UpdateDelayedShot) |
+| 2 | EFFECT_KIND_DEBRIS | Effect_SpawnDebris (Effect_UpdateDebris) |
+| 3 | EFFECT_KIND_BLAST | Effect_SpawnBlast and Effect_SpawnExplosion (Effect_UpdateExplosion) |
+| 4 | EFFECT_KIND_SHOCKWAVE | Effect_SpawnShockwave (Effect_UpdateShockwave) |
+| 5 | EFFECT_KIND_THRUSTER | Effect_AddThruster (no table handler: Effect_ResetThrusters frees them each frame, Effect_DrawThrusters draws them) |
+| 6 | EFFECT_KIND_CHARGE | Effect_SpawnCharge (Effect_UpdateCharge / Effect_DrawCharge) |
+| 7 | EFFECT_KIND_TIMED_CHARGE | Effect_SpawnTimedCharge (Effect_UpdateTimedCharge / Effect_DrawCharge) |
+| 8 | EFFECT_KIND_RIPPLE | Effect_SpawnRipple |
+| 9 | EFFECT_KIND_FLASH_RING | Effect_SpawnFlashRing |
+| 10 | EFFECT_KIND_PLAYER_AURA | Effect_SpawnPlayerAura (one at a time) |
+| 11 | EFFECT_KIND_VORTEX | Effect_SpawnVortex (Effect_DrawVortex) |
+| 12 | EFFECT_KIND_TUBE | Effect_SpawnTube |
+| 13 | EFFECT_KIND_BIG_VORTEX | Effect_SpawnBigVortex (Effect_DrawVortex) |
+| 14 | EFFECT_KIND_VORTEX_2 | Effect_SpawnVortex2 |
+| 15 | EFFECT_KIND_VORTEX_3 | Effect_SpawnVortex3 |
+| 16 | EFFECT_KIND_VORTEX_4 | Effect_SpawnVortex4 |
+| 17 | EFFECT_KIND_GLOW | Effect_SpawnGlow (one at a time) |
+| 18 | EFFECT_KIND_SLOW_RING | Effect_SpawnSlowRing (one at a time) |
+| 19 | EFFECT_KIND_RING_STACK | Effect_SpawnRingStack (one at a time) |
+| 20 | EFFECT_KIND_DRIFT_MODEL | Effect_SpawnDriftModel |
+| 21 | EFFECT_KIND_BEAM | Effect_SpawnBeam |
+| 22 | EFFECT_KIND_LENS_FLARE | Effect_SpawnLensFlare |
+| 23 | EFFECT_KIND_TEXT_SMALL | Effect_SpawnTextSmall (Effect_UpdateText / Effect_DrawTextSmall) |
+| 24 | EFFECT_KIND_TEXT_LARGE | Effect_SpawnTextLarge (Effect_UpdateTextLarge / Effect_DrawTextLarge) |
+| 25 | EFFECT_KIND_SCREEN_NOISE | Effect_SpawnScreenNoise (one at a time) |
+| 26 | EFFECT_KIND_SHAKE_RAMP | Effect_SpawnShakeRamp (one at a time; no draw) |
+| 27 | EFFECT_KIND_SCREEN_IMAGE | Effect_SpawnScreenImage (one at a time; drawn by the HUD through Effect_DrawScreenImage) |
+
+`EFFECT_KIND_COUNT 28`, `EFFECT_KIND_NONE -1`, `EFFECT_POOL_SIZE 0x60`, `PARTICLE_POOL_SIZE 0x60`.
+The live-count caps (MEASURED: c.txt): blasts 0x18, debris 8, shockwaves 8. Form: C enum used for
+its constants (the field is s8).
+
+## 19. SCRIPT_CMD_*: the object script commands (sScriptCmdTable[292], the last entry NULL)
+
+What: a script is a stream of f32 words; the first word of a command is its index into
+sScriptCmdTable (Script_Run converts it and calls the handler with the object). The indices live in
+the asset data (the course files' scripts) and in sBuiltinScripts (src/29F40.c, written as u32
+words: 0x42D20000 = 105.0 = SCRIPT_CMD_ALLOC_THRUSTERS); the C only ever compares the current
+command with -1. MEASURED, certain: each row is sScriptCmdTable[n], parsed from src/29F40.c on
+2026-10-04 (291 handlers, casts stripped, every one matching worker a's "command n" evidence). Names
+are the handler names in UPPER_SNAKE_CASE ("ExArms" kept as one word, "Vortex2" as one word).
+
+Related values (MEASURED): `SCRIPT_CMD_NONE -1` (the script state's current command when none is
+running: Script_Start, every finished handler, Script_Run's fetch loop), `SCRIPT_CMD_COUNT 291`,
+`SCRIPT_CMD_FLAG_FIRST_FRAME 1` (Script_Run sets bit 0 of the state's command flags before the
+first call of a command; the multi-frame handlers clear it), `SCRIPT_ADDR_ABSOLUTE 0x80000000U`
+(Script_ResolveAddress returns a word at or above it unchanged) and `SCRIPT_ADDR_OFFSET_MASK
+0xFFFFFF` (otherwise base + (word & 0xFFFFFF); SpawnList_SetLists uses the same mask),
+`SCRIPT_CALL_DEPTH 4` (ScriptCmd_Call's stack), `SCRIPT_LOOP_SLOTS 2`.
+
+Form: C enum used for its constants (nothing in the C stores one; an asset tool or a later
+rewrite of sBuiltinScripts as `(f32) SCRIPT_CMD_...` words would use it).
+
+| Value | Name | Handler |
+|---|---|---|
+| 0 | SCRIPT_CMD_HALT | ScriptCmd_Halt |
+| 1 | SCRIPT_CMD_SET_SUBTYPE | ScriptCmd_SetSubtype |
+| 2 | SCRIPT_CMD_START_CAMERA_SCENE | ScriptCmd_StartCameraScene |
+| 3 | SCRIPT_CMD_SET_EXPLOSION_SOUND_BANK | ScriptCmd_SetExplosionSoundBank |
+| 4 | SCRIPT_CMD_SET_CAMERA_ROTATION_ORDER | ScriptCmd_SetCameraRotationOrder |
+| 5 | SCRIPT_CMD_SET_CAMERA_POS | ScriptCmd_SetCameraPos |
+| 6 | SCRIPT_CMD_SET_CAMERA_ANGLES | ScriptCmd_SetCameraAngles |
+| 7 | SCRIPT_CMD_SET_STAGE_EVENT_FLAGS | ScriptCmd_SetStageEventFlags |
+| 8 | SCRIPT_CMD_CLEAR_STAGE_EVENT_FLAGS | ScriptCmd_ClearStageEventFlags |
+| 9 | SCRIPT_CMD_WAIT_STAGE_EVENT_FLAGS | ScriptCmd_WaitStageEventFlags |
+| 10 | SCRIPT_CMD_SET_SPAWN_LISTS | ScriptCmd_SetSpawnLists |
+| 11 | SCRIPT_CMD_SPREAD_JOINTS | ScriptCmd_SpreadJoints |
+| 12 | SCRIPT_CMD_AWARD_ZEG_BONUS | ScriptCmd_AwardZegBonus |
+| 13 | SCRIPT_CMD_AWARD_BONUS | ScriptCmd_AwardBonus |
+| 14 | SCRIPT_CMD_SET_TIME_ANNOUNCEMENTS | ScriptCmd_SetTimeAnnouncements |
+| 15 | SCRIPT_CMD_ADD_TICKER_MESSAGE | ScriptCmd_AddTickerMessage |
+| 16 | SCRIPT_CMD_CLEAR_TICKER | ScriptCmd_ClearTicker |
+| 17 | SCRIPT_CMD_PLAY_MODE_MUSIC | ScriptCmd_PlayModeMusic |
+| 18 | SCRIPT_CMD_SET_SCALE | ScriptCmd_SetScale |
+| 19 | SCRIPT_CMD_SET_PLAYER_RUMBLE | ScriptCmd_SetPlayerRumble |
+| 20 | SCRIPT_CMD_SET_DEATH_SCRIPT | ScriptCmd_SetDeathScript |
+| 21 | SCRIPT_CMD_SET_DAMAGE_SCRIPT | ScriptCmd_SetDamageScript |
+| 22 | SCRIPT_CMD_RUN_DEATH_SCRIPT | ScriptCmd_RunDeathScript |
+| 23 | SCRIPT_CMD_CALL | ScriptCmd_Call |
+| 24 | SCRIPT_CMD_RETURN | ScriptCmd_Return |
+| 25 | SCRIPT_CMD_END_BRANCH | ScriptCmd_EndBranch |
+| 26 | SCRIPT_CMD_RETURN_IF_NO_BRANCH | ScriptCmd_ReturnIfNoBranch |
+| 27 | SCRIPT_CMD_JUMP | ScriptCmd_Jump |
+| 28 | SCRIPT_CMD_WAIT | ScriptCmd_Wait |
+| 29 | SCRIPT_CMD_WAIT_UNTIL_ON_SCREEN | ScriptCmd_WaitUntilOnScreen |
+| 30 | SCRIPT_CMD_WAIT_COURSE_NODE | ScriptCmd_WaitCourseNode |
+| 31 | SCRIPT_CMD_WAIT_COURSE_DISTANCE | ScriptCmd_WaitCourseDistance |
+| 32 | SCRIPT_CMD_WAIT_BONUS_GROUP | ScriptCmd_WaitBonusGroup |
+| 33 | SCRIPT_CMD_WAIT_CAMERA_PATHS | ScriptCmd_WaitCameraPaths |
+| 34 | SCRIPT_CMD_WAIT_CAMERA_SCENE_SCRIPTS | ScriptCmd_WaitCameraSceneScripts |
+| 35 | SCRIPT_CMD_WAIT_CHILD_GONE | ScriptCmd_WaitChildGone |
+| 36 | SCRIPT_CMD_WAIT_GRANDCHILD_GONE | ScriptCmd_WaitGrandchildGone |
+| 37 | SCRIPT_CMD_WAIT_CHILDREN_IDLE | ScriptCmd_WaitChildrenIdle |
+| 38 | SCRIPT_CMD_WAIT_SIBLINGS_IDLE | ScriptCmd_WaitSiblingsIdle |
+| 39 | SCRIPT_CMD_WAIT_SIGNAL2 | ScriptCmd_WaitSignal2 |
+| 40 | SCRIPT_CMD_LOOP_START | ScriptCmd_LoopStart |
+| 41 | SCRIPT_CMD_LOOP_END | ScriptCmd_LoopEnd |
+| 42 | SCRIPT_CMD_SET_BRANCH_TABLE | ScriptCmd_SetBranchTable |
+| 43 | SCRIPT_CMD_CALL_BRANCH_BY_INDEX | ScriptCmd_CallBranchByIndex |
+| 44 | SCRIPT_CMD_CALL_QUEUED_BRANCH | ScriptCmd_CallQueuedBranch |
+| 45 | SCRIPT_CMD_CALL_BRANCH_IF_CHILD_BUSY | ScriptCmd_CallBranchIfChildBusy |
+| 46 | SCRIPT_CMD_CALL_RANDOM_BRANCH | ScriptCmd_CallRandomBranch |
+| 47 | SCRIPT_CMD_SET_RESUME_POINT | ScriptCmd_SetResumePoint |
+| 48 | SCRIPT_CMD_RESTART_FAMILY | ScriptCmd_RestartFamily |
+| 49 | SCRIPT_CMD_JUMP_TO_RESUME_POINT | ScriptCmd_JumpToResumePoint |
+| 50 | SCRIPT_CMD_FREE_KIND | ScriptCmd_FreeKind |
+| 51 | SCRIPT_CMD_FREE_SELF | ScriptCmd_FreeSelf |
+| 52 | SCRIPT_CMD_WAIT_PLAYER_NEAR_X | ScriptCmd_WaitPlayerNearX |
+| 53 | SCRIPT_CMD_WAIT_PLAYER_NEAR_Y | ScriptCmd_WaitPlayerNearY |
+| 54 | SCRIPT_CMD_SET_STAGE_END_SCRIPT | ScriptCmd_SetStageEndScript |
+| 55 | SCRIPT_CMD_BRANCH_ON_STAGE_END | ScriptCmd_BranchOnStageEnd |
+| 56 | SCRIPT_CMD_WAIT_KIND_NEAR_X | ScriptCmd_WaitKindNearX |
+| 57 | SCRIPT_CMD_WAIT_KIND_NEAR_Y | ScriptCmd_WaitKindNearY |
+| 58 | SCRIPT_CMD_SET_FLAGS | ScriptCmd_SetFlags |
+| 59 | SCRIPT_CMD_CLEAR_FLAGS | ScriptCmd_ClearFlags |
+| 60 | SCRIPT_CMD_SET_FAMILY_FLAGS | ScriptCmd_SetFamilyFlags |
+| 61 | SCRIPT_CMD_CLEAR_FAMILY_FLAGS | ScriptCmd_ClearFamilyFlags |
+| 62 | SCRIPT_CMD_SET_FLAGS2 | ScriptCmd_SetFlags2 |
+| 63 | SCRIPT_CMD_CLEAR_FLAGS2 | ScriptCmd_ClearFlags2 |
+| 64 | SCRIPT_CMD_START_APPEAR_CHECK | ScriptCmd_StartAppearCheck |
+| 65 | SCRIPT_CMD_CLEAR_STAGE | ScriptCmd_ClearStage |
+| 66 | SCRIPT_CMD_SET_TRANSLATION_SCALE | ScriptCmd_SetTranslationScale |
+| 67 | SCRIPT_CMD_SET_STAGE_STATE_FLAGS | ScriptCmd_SetStageStateFlags |
+| 68 | SCRIPT_CMD_CLEAR_STAGE_STATE_FLAGS | ScriptCmd_ClearStageStateFlags |
+| 69 | SCRIPT_CMD_LIMIT_PLAYER_X | ScriptCmd_LimitPlayerX |
+| 70 | SCRIPT_CMD_UNLIMIT_PLAYER_X | ScriptCmd_UnlimitPlayerX |
+| 71 | SCRIPT_CMD_SET_CLEAR_COLOR | ScriptCmd_SetClearColor |
+| 72 | SCRIPT_CMD_DISABLE_CLEAR | ScriptCmd_DisableClear |
+| 73 | SCRIPT_CMD_SET_ROUTE_FLAGS | ScriptCmd_SetRouteFlags |
+| 74 | SCRIPT_CMD_SET_ROUTE_FLAGS_IF_ALL | ScriptCmd_SetRouteFlagsIfAll |
+| 75 | SCRIPT_CMD_SET_ROUTE_FLAGS_IF_NONE | ScriptCmd_SetRouteFlagsIfNone |
+| 76 | SCRIPT_CMD_CLEAR_ROUTE_FLAGS | ScriptCmd_ClearRouteFlags |
+| 77 | SCRIPT_CMD_START_TIME_LIMIT | ScriptCmd_StartTimeLimit |
+| 78 | SCRIPT_CMD_FREEZE_TIME_LIMIT | ScriptCmd_FreezeTimeLimit |
+| 79 | SCRIPT_CMD_START_TIMED_SPAWNS | ScriptCmd_StartTimedSpawns |
+| 80 | SCRIPT_CMD_STOP_TIMED_SPAWNS | ScriptCmd_StopTimedSpawns |
+| 81 | SCRIPT_CMD_START_DRIFT_MODELS | ScriptCmd_StartDriftModels |
+| 82 | SCRIPT_CMD_SET_POS | ScriptCmd_SetPos |
+| 83 | SCRIPT_CMD_ADD_RANDOM_POS_X | ScriptCmd_AddRandomPosX |
+| 84 | SCRIPT_CMD_ADD_RANDOM_POS_Y | ScriptCmd_AddRandomPosY |
+| 85 | SCRIPT_CMD_ADD_RANDOM_POS_Z | ScriptCmd_AddRandomPosZ |
+| 86 | SCRIPT_CMD_SET_ROT | ScriptCmd_SetRot |
+| 87 | SCRIPT_CMD_SET_HEADING | ScriptCmd_SetHeading |
+| 88 | SCRIPT_CMD_SET_KIND | ScriptCmd_SetKind |
+| 89 | SCRIPT_CMD_CHANGE_MODEL | ScriptCmd_ChangeModel |
+| 90 | SCRIPT_CMD_SET_SCREEN_X | ScriptCmd_SetScreenX |
+| 91 | SCRIPT_CMD_SET_SCREEN_Y | ScriptCmd_SetScreenY |
+| 92 | SCRIPT_CMD_SET_RANDOM_SCREEN_X | ScriptCmd_SetRandomScreenX |
+| 93 | SCRIPT_CMD_SET_RANDOM_SCREEN_Y | ScriptCmd_SetRandomScreenY |
+| 94 | SCRIPT_CMD_SET_DEPTH | ScriptCmd_SetDepth |
+| 95 | SCRIPT_CMD_ADD_SPAWN_OFFSET_BY_INDEX | ScriptCmd_AddSpawnOffsetByIndex |
+| 96 | SCRIPT_CMD_ADD_ROT_BY_INDEX | ScriptCmd_AddRotByIndex |
+| 97 | SCRIPT_CMD_SET_TURN_RATE | ScriptCmd_SetTurnRate |
+| 98 | SCRIPT_CMD_SET_ROTATION_ORDER | ScriptCmd_SetRotationOrder |
+| 99 | SCRIPT_CMD_ADD_POS | ScriptCmd_AddPos |
+| 100 | SCRIPT_CMD_ADD_POS_MIRRORED | ScriptCmd_AddPosMirrored |
+| 101 | SCRIPT_CMD_ADD_ROT | ScriptCmd_AddRot |
+| 102 | SCRIPT_CMD_ADD_HEADING | ScriptCmd_AddHeading |
+| 103 | SCRIPT_CMD_RESET_STAGE_START | ScriptCmd_ResetStageStart |
+| 104 | SCRIPT_CMD_SET_MIRROR_AXES | ScriptCmd_SetMirrorAxes |
+| 105 | SCRIPT_CMD_ALLOC_THRUSTERS | ScriptCmd_AllocThrusters |
+| 106 | SCRIPT_CMD_SET_THRUSTER | ScriptCmd_SetThruster |
+| 107 | SCRIPT_CMD_SHUT_OFF_THRUSTER | ScriptCmd_ShutOffThruster |
+| 108 | SCRIPT_CMD_ENABLE_THRUSTERS | ScriptCmd_EnableThrusters |
+| 109 | SCRIPT_CMD_DISABLE_THRUSTERS | ScriptCmd_DisableThrusters |
+| 110 | SCRIPT_CMD_SET_SPEED | ScriptCmd_SetSpeed |
+| 111 | SCRIPT_CMD_CREATE_BONUS_GROUP | ScriptCmd_CreateBonusGroup |
+| 112 | SCRIPT_CMD_SPAWN_REPEATED | ScriptCmd_SpawnRepeated |
+| 113 | SCRIPT_CMD_SPAWN | ScriptCmd_Spawn |
+| 114 | SCRIPT_CMD_UNPLACE | ScriptCmd_Unplace |
+| 115 | SCRIPT_CMD_UNPLACE_AND_ATTACH_CHILDREN | ScriptCmd_UnplaceAndAttachChildren |
+| 116 | SCRIPT_CMD_DETACH | ScriptCmd_Detach |
+| 117 | SCRIPT_CMD_SET_SUBTYPE2 | ScriptCmd_SetSubtype2 |
+| 118 | SCRIPT_CMD_SET_PIVOT | ScriptCmd_SetPivot |
+| 119 | SCRIPT_CMD_ALIGN_PIVOT_DEPTH | ScriptCmd_AlignPivotDepth |
+| 120 | SCRIPT_CMD_SET_AIM_ORIGIN | ScriptCmd_SetAimOrigin |
+| 121 | SCRIPT_CMD_ADD_SPAWN_OFFSET | ScriptCmd_AddSpawnOffset |
+| 122 | SCRIPT_CMD_SET_SCREEN_X_FACING_PLAYER | ScriptCmd_SetScreenXFacingPlayer |
+| 123 | SCRIPT_CMD_MIRROR_IF_LEFT_OF_PLAYER | ScriptCmd_MirrorIfLeftOfPlayer |
+| 124 | SCRIPT_CMD_SET_POS_X_TO_PLAYER | ScriptCmd_SetPosXToPlayer |
+| 125 | SCRIPT_CMD_SET_POS_Y_TO_PLAYER | ScriptCmd_SetPosYToPlayer |
+| 126 | SCRIPT_CMD_FREE_WHEN_PASSED | ScriptCmd_FreeWhenPassed |
+| 127 | SCRIPT_CMD_SET_ALPHA | ScriptCmd_SetAlpha |
+| 128 | SCRIPT_CMD_START_TIMEOUT_SPIRAL | ScriptCmd_StartTimeoutSpiral |
+| 129 | SCRIPT_CMD_STOP_TIMEOUT_SPIRAL | ScriptCmd_StopTimeoutSpiral |
+| 130 | SCRIPT_CMD_SET_SPIN | ScriptCmd_SetSpin |
+| 131 | SCRIPT_CMD_BEGIN_SPLINE_MOVE | ScriptCmd_BeginSplineMove |
+| 132 | SCRIPT_CMD_SPLINE_MOVE | ScriptCmd_SplineMove |
+| 133 | SCRIPT_CMD_STOP_MOTION | ScriptCmd_StopMotion |
+| 134 | SCRIPT_CMD_START_WOBBLE | ScriptCmd_StartWobble |
+| 135 | SCRIPT_CMD_START_TURN_TO | ScriptCmd_StartTurnTo |
+| 136 | SCRIPT_CMD_START_PUSH | ScriptCmd_StartPush |
+| 137 | SCRIPT_CMD_START_SPLINE_SPEED | ScriptCmd_StartSplineSpeed |
+| 138 | SCRIPT_CMD_START_OSCILLATE | ScriptCmd_StartOscillate |
+| 139 | SCRIPT_CMD_START_SPLINE_DEPTH | ScriptCmd_StartSplineDepth |
+| 140 | SCRIPT_CMD_START_MOVE | ScriptCmd_StartMove |
+| 141 | SCRIPT_CMD_START_RAMP_ALPHA | ScriptCmd_StartRampAlpha |
+| 142 | SCRIPT_CMD_PLAY_ANIM_THEN_REVERSE | ScriptCmd_PlayAnimThenReverse |
+| 143 | SCRIPT_CMD_SPAWN_ENTITIES | ScriptCmd_SpawnEntities |
+| 144 | SCRIPT_CMD_SPAWN_ENTITIES_AT_JOINT | ScriptCmd_SpawnEntitiesAtJoint |
+| 145 | SCRIPT_CMD_START_SPAWN_BURST | ScriptCmd_StartSpawnBurst |
+| 146 | SCRIPT_CMD_SPAWN_ENTITIES_WITH_FLAGS | ScriptCmd_SpawnEntitiesWithFlags |
+| 147 | SCRIPT_CMD_SPAWN_ENTITY_VOLLEY | ScriptCmd_SpawnEntityVolley |
+| 148 | SCRIPT_CMD_SPAWN_ENTITIES_IF_FAR | ScriptCmd_SpawnEntitiesIfFar |
+| 149 | SCRIPT_CMD_CANCEL_ENTITIES | ScriptCmd_CancelEntities |
+| 150 | SCRIPT_CMD_CANCEL_PARENT_ENTITIES | ScriptCmd_CancelParentEntities |
+| 151 | SCRIPT_CMD_CANCEL_ENTITY_GROUP | ScriptCmd_CancelEntityGroup |
+| 152 | SCRIPT_CMD_STOP_SPAWN_BURST | ScriptCmd_StopSpawnBurst |
+| 153 | SCRIPT_CMD_SET_ANIM_POSE | ScriptCmd_SetAnimPose |
+| 154 | SCRIPT_CMD_PLAY_ANIM | ScriptCmd_PlayAnim |
+| 155 | SCRIPT_CMD_SET_COURSE_POINT_POSE | ScriptCmd_SetCoursePointPose |
+| 156 | SCRIPT_CMD_PLAY_COURSE_POINT_ANIM | ScriptCmd_PlayCoursePointAnim |
+| 157 | SCRIPT_CMD_START_BLEND_ANIMATION | ScriptCmd_StartBlendAnimation |
+| 158 | SCRIPT_CMD_BUILD_COURSE_PATH | ScriptCmd_BuildCoursePath |
+| 159 | SCRIPT_CMD_SET_FOG | ScriptCmd_SetFog |
+| 160 | SCRIPT_CMD_TWEEN_COURSE_SPEED | ScriptCmd_TweenCourseSpeed |
+| 161 | SCRIPT_CMD_START_COURSE_SCROLL | ScriptCmd_StartCourseScroll |
+| 162 | SCRIPT_CMD_TWEEN_COURSE_HEADING_X | ScriptCmd_TweenCourseHeadingX |
+| 163 | SCRIPT_CMD_TWEEN_COURSE_ROTATION_Y | ScriptCmd_TweenCourseRotationY |
+| 164 | SCRIPT_CMD_TWEEN_COURSE_HEADING_Z | ScriptCmd_TweenCourseHeadingZ |
+| 165 | SCRIPT_CMD_SET_COURSE_ROTATION_ORDER | ScriptCmd_SetCourseRotationOrder |
+| 166 | SCRIPT_CMD_CHECK_SECRET_PATH | ScriptCmd_CheckSecretPath |
+| 167 | SCRIPT_CMD_TWEEN_COURSE_POS_X | ScriptCmd_TweenCoursePosX |
+| 168 | SCRIPT_CMD_TWEEN_COURSE_POS_Y | ScriptCmd_TweenCoursePosY |
+| 169 | SCRIPT_CMD_TWEEN_COURSE_POS_Z | ScriptCmd_TweenCoursePosZ |
+| 170 | SCRIPT_CMD_TWEEN_CAMERA_POS_X | ScriptCmd_TweenCameraPosX |
+| 171 | SCRIPT_CMD_TWEEN_CAMERA_POS_Y | ScriptCmd_TweenCameraPosY |
+| 172 | SCRIPT_CMD_TWEEN_CAMERA_POS_Z | ScriptCmd_TweenCameraPosZ |
+| 173 | SCRIPT_CMD_TWEEN_CAMERA_ANGLE_X | ScriptCmd_TweenCameraAngleX |
+| 174 | SCRIPT_CMD_TWEEN_CAMERA_ANGLE_Y | ScriptCmd_TweenCameraAngleY |
+| 175 | SCRIPT_CMD_TWEEN_CAMERA_ANGLE_Z | ScriptCmd_TweenCameraAngleZ |
+| 176 | SCRIPT_CMD_TWEEN_COURSE_POS_X_BY_DISTANCE | ScriptCmd_TweenCoursePosXByDistance |
+| 177 | SCRIPT_CMD_TWEEN_COURSE_POS_Z_BY_DISTANCE | ScriptCmd_TweenCoursePosZByDistance |
+| 178 | SCRIPT_CMD_START_COURSE_TURN_AT_X | ScriptCmd_StartCourseTurnAtX |
+| 179 | SCRIPT_CMD_START_COURSE_WAVE | ScriptCmd_StartCourseWave |
+| 180 | SCRIPT_CMD_STOP_COURSE_WAVE | ScriptCmd_StopCourseWave |
+| 181 | SCRIPT_CMD_ANCHOR_COURSE_WAVE | ScriptCmd_AnchorCourseWave |
+| 182 | SCRIPT_CMD_ANCHOR_COURSE_WAVE_HERE | ScriptCmd_AnchorCourseWaveHere |
+| 183 | SCRIPT_CMD_SET_COURSE_WAVE_DRIFT | ScriptCmd_SetCourseWaveDrift |
+| 184 | SCRIPT_CMD_PRELOAD_COURSE_IMAGES | ScriptCmd_PreloadCourseImages |
+| 185 | SCRIPT_CMD_START_COURSE_BACKDROP | ScriptCmd_StartCourseBackdrop |
+| 186 | SCRIPT_CMD_SET_COURSE_BACKDROP_DEPTH | ScriptCmd_SetCourseBackdropDepth |
+| 187 | SCRIPT_CMD_FREE_COURSE_LAYER | ScriptCmd_FreeCourseLayer |
+| 188 | SCRIPT_CMD_START_COURSE_IMAGE | ScriptCmd_StartCourseImage |
+| 189 | SCRIPT_CMD_SCROLL_COURSE_IMAGE | ScriptCmd_ScrollCourseImage |
+| 190 | SCRIPT_CMD_START_COURSE_MODEL | ScriptCmd_StartCourseModel |
+| 191 | SCRIPT_CMD_SET_COURSE_NODE_DRAW_COUNT | ScriptCmd_SetCourseNodeDrawCount |
+| 192 | SCRIPT_CMD_SET_PLAYER_SIGNAL | ScriptCmd_SetPlayerSignal |
+| 193 | SCRIPT_CMD_SET_PLAYER_FLAGS | ScriptCmd_SetPlayerFlags |
+| 194 | SCRIPT_CMD_CLEAR_PLAYER_FLAGS | ScriptCmd_ClearPlayerFlags |
+| 195 | SCRIPT_CMD_IGNITE_PLAYER_THRUSTER | ScriptCmd_IgnitePlayerThruster |
+| 196 | SCRIPT_CMD_SHUT_OFF_PLAYER_THRUSTER | ScriptCmd_ShutOffPlayerThruster |
+| 197 | SCRIPT_CMD_WAIT_PLAYER_SIGNAL_CLEARED | ScriptCmd_WaitPlayerSignalCleared |
+| 198 | SCRIPT_CMD_SET_POS_TO_PLAYER | ScriptCmd_SetPosToPlayer |
+| 199 | SCRIPT_CMD_FLASH_RING_AT_PLAYER | ScriptCmd_FlashRingAtPlayer |
+| 200 | SCRIPT_CMD_FIRE_PLAYER_EXARMS2 | ScriptCmd_FirePlayerExArms2 |
+| 201 | SCRIPT_CMD_WAIT_PLAYER_EXARMS | ScriptCmd_WaitPlayerExArms |
+| 202 | SCRIPT_CMD_ROLL_PLAYER | ScriptCmd_RollPlayer |
+| 203 | SCRIPT_CMD_KILL_EFFECT_KIND | ScriptCmd_KillEffectKind |
+| 204 | SCRIPT_CMD_SPAWN_CHARGE | ScriptCmd_SpawnCharge |
+| 205 | SCRIPT_CMD_SPAWN_TIMED_CHARGE | ScriptCmd_SpawnTimedCharge |
+| 206 | SCRIPT_CMD_SPAWN_TEXT_SMALL | ScriptCmd_SpawnTextSmall |
+| 207 | SCRIPT_CMD_SPAWN_TEXT_LARGE | ScriptCmd_SpawnTextLarge |
+| 208 | SCRIPT_CMD_SPAWN_SCREEN_IMAGE | ScriptCmd_SpawnScreenImage |
+| 209 | SCRIPT_CMD_SPAWN_SPRITE | ScriptCmd_SpawnSprite |
+| 210 | SCRIPT_CMD_SPAWN_SPRITE_JITTERED | ScriptCmd_SpawnSpriteJittered |
+| 211 | SCRIPT_CMD_SPAWN_PARTICLE | ScriptCmd_SpawnParticle |
+| 212 | SCRIPT_CMD_SET_EMITTER_LIST | ScriptCmd_SetEmitterList |
+| 213 | SCRIPT_CMD_ENABLE_EMITTER | ScriptCmd_EnableEmitter |
+| 214 | SCRIPT_CMD_DISABLE_EMITTER | ScriptCmd_DisableEmitter |
+| 215 | SCRIPT_CMD_SPAWN_DELAYED_SHOT | ScriptCmd_SpawnDelayedShot |
+| 216 | SCRIPT_CMD_SPAWN_SHAKE_RAMP | ScriptCmd_SpawnShakeRamp |
+| 217 | SCRIPT_CMD_SPAWN_BEAM | ScriptCmd_SpawnBeam |
+| 218 | SCRIPT_CMD_SPAWN_LENS_FLARE | ScriptCmd_SpawnLensFlare |
+| 219 | SCRIPT_CMD_SPAWN_SCREEN_NOISE | ScriptCmd_SpawnScreenNoise |
+| 220 | SCRIPT_CMD_START_FADE | ScriptCmd_StartFade |
+| 221 | SCRIPT_CMD_START_FADE_TO_ALPHA | ScriptCmd_StartFadeToAlpha |
+| 222 | SCRIPT_CMD_WAIT_FADE | ScriptCmd_WaitFade |
+| 223 | SCRIPT_CMD_SET_MOTION_BLUR | ScriptCmd_SetMotionBlur |
+| 224 | SCRIPT_CMD_SET_FLASH | ScriptCmd_SetFlash |
+| 225 | SCRIPT_CMD_SPAWN_EXPLOSION | ScriptCmd_SpawnExplosion |
+| 226 | SCRIPT_CMD_SPAWN_VORTEX | ScriptCmd_SpawnVortex |
+| 227 | SCRIPT_CMD_SPAWN_TUBE | ScriptCmd_SpawnTube |
+| 228 | SCRIPT_CMD_SPAWN_BIG_VORTEX | ScriptCmd_SpawnBigVortex |
+| 229 | SCRIPT_CMD_SPAWN_VORTEX2 | ScriptCmd_SpawnVortex2 |
+| 230 | SCRIPT_CMD_SPAWN_VORTEX3 | ScriptCmd_SpawnVortex3 |
+| 231 | SCRIPT_CMD_SPAWN_VORTEX4 | ScriptCmd_SpawnVortex4 |
+| 232 | SCRIPT_CMD_SPAWN_GLOW | ScriptCmd_SpawnGlow |
+| 233 | SCRIPT_CMD_SPAWN_SLOW_RING | ScriptCmd_SpawnSlowRing |
+| 234 | SCRIPT_CMD_SPAWN_RING_STACK | ScriptCmd_SpawnRingStack |
+| 235 | SCRIPT_CMD_PLAY_SOUND | ScriptCmd_PlaySound |
+| 236 | SCRIPT_CMD_STOP_SOUND | ScriptCmd_StopSound |
+| 237 | SCRIPT_CMD_PLAY_SOUND_AT_SELF | ScriptCmd_PlaySoundAtSelf |
+| 238 | SCRIPT_CMD_PLAY_TRACKED_SOUND | ScriptCmd_PlayTrackedSound |
+| 239 | SCRIPT_CMD_STOP_TRACKED_SOUND | ScriptCmd_StopTrackedSound |
+| 240 | SCRIPT_CMD_PLAY_MUSIC | ScriptCmd_PlayMusic |
+| 241 | SCRIPT_CMD_FADE_OUT_MUSIC | ScriptCmd_FadeOutMusic |
+| 242 | SCRIPT_CMD_SET_SOUND_FX_MIX | ScriptCmd_SetSoundFxMix |
+| 243 | SCRIPT_CMD_WAIT_MUSIC_CHANNEL_VOLUME | ScriptCmd_WaitMusicChannelVolume |
+| 244 | SCRIPT_CMD_PICK_SOUND_FROM_SET | ScriptCmd_PickSoundFromSet |
+| 245 | SCRIPT_CMD_PLAY_PICKED_SOUND | ScriptCmd_PlayPickedSound |
+| 246 | SCRIPT_CMD_FADE_OUT_PICKED_SOUND | ScriptCmd_FadeOutPickedSound |
+| 247 | SCRIPT_CMD_PLAY_KIND_SOUND0 | ScriptCmd_PlayKindSound0 |
+| 248 | SCRIPT_CMD_PLAY_KIND_SOUND1 | ScriptCmd_PlayKindSound1 |
+| 249 | SCRIPT_CMD_PLAY_KIND_SOUND2 | ScriptCmd_PlayKindSound2 |
+| 250 | SCRIPT_CMD_PLAY_FREE_SOUND | ScriptCmd_PlayFreeSound |
+| 251 | SCRIPT_CMD_STOP_PICKED_SOUND | ScriptCmd_StopPickedSound |
+| 252 | SCRIPT_CMD_SET_SOUND_DISTANCE_MODEL | ScriptCmd_SetSoundDistanceModel |
+| 253 | SCRIPT_CMD_PLAY_PANNING_SOUND | ScriptCmd_PlayPanningSound |
+| 254 | SCRIPT_CMD_QUEUE_VOICE | ScriptCmd_QueueVoice |
+| 255 | SCRIPT_CMD_ALLOC_CHILDREN | ScriptCmd_AllocChildren |
+| 256 | SCRIPT_CMD_SPAWN_PART | ScriptCmd_SpawnPart |
+| 257 | SCRIPT_CMD_KILL_CHILDREN | ScriptCmd_KillChildren |
+| 258 | SCRIPT_CMD_QUEUE_CHILD_BRANCH | ScriptCmd_QueueChildBranch |
+| 259 | SCRIPT_CMD_QUEUE_SIBLING_BRANCH | ScriptCmd_QueueSiblingBranch |
+| 260 | SCRIPT_CMD_QUEUE_GRANDCHILD_BRANCH | ScriptCmd_QueueGrandchildBranch |
+| 261 | SCRIPT_CMD_KILL_SIBLING | ScriptCmd_KillSibling |
+| 262 | SCRIPT_CMD_LEAVE_PARENT | ScriptCmd_LeaveParent |
+| 263 | SCRIPT_CMD_KILL_PARENT | ScriptCmd_KillParent |
+| 264 | SCRIPT_CMD_FLAG_PARENT_JOINT | ScriptCmd_FlagParentJoint |
+| 265 | SCRIPT_CMD_LOAD_STAGE_BANK | ScriptCmd_LoadStageBank |
+| 266 | SCRIPT_CMD_CLEAR_SIGNALS | ScriptCmd_ClearSignals |
+| 267 | SCRIPT_CMD_SET_BYTE | ScriptCmd_SetByte |
+| 268 | SCRIPT_CMD_INCREMENT_BYTE | ScriptCmd_IncrementByte |
+| 269 | SCRIPT_CMD_CALL_BY_BYTE | ScriptCmd_CallByByte |
+| 270 | SCRIPT_CMD_WAIT_BYTE | ScriptCmd_WaitByte |
+| 271 | SCRIPT_CMD_SET_SHARED_BRANCH_TABLE | ScriptCmd_SetSharedBranchTable |
+| 272 | SCRIPT_CMD_ADVANCE_SHARED_BRANCH | ScriptCmd_AdvanceSharedBranch |
+| 273 | SCRIPT_CMD_CALL_SHARED_BRANCH | ScriptCmd_CallSharedBranch |
+| 274 | SCRIPT_CMD_SET_POOL_COLOR | ScriptCmd_SetPoolColor |
+| 275 | SCRIPT_CMD_WAIT_BY_DIFFICULTY | ScriptCmd_WaitByDifficulty |
+| 276 | SCRIPT_CMD_LOOP_START_BY_DIFFICULTY | ScriptCmd_LoopStartByDifficulty |
+| 277 | SCRIPT_CMD_LOOP_END_IF_EASY | ScriptCmd_LoopEndIfEasy |
+| 278 | SCRIPT_CMD_LOOP_END_UNLESS_HARD | ScriptCmd_LoopEndUnlessHard |
+| 279 | SCRIPT_CMD_CALL_IF_HARD | ScriptCmd_CallIfHard |
+| 280 | SCRIPT_CMD_START_SPAWN_BURST_BY_DIFFICULTY | ScriptCmd_StartSpawnBurstByDifficulty |
+| 281 | SCRIPT_CMD_SPAWN_ENTITY_VOLLEY_BY_DIFFICULTY | ScriptCmd_SpawnEntityVolleyByDifficulty |
+| 282 | SCRIPT_CMD_SPAWN_ENTITIES_BY_DIFFICULTY | ScriptCmd_SpawnEntitiesByDifficulty |
+| 283 | SCRIPT_CMD_PLAY_ANIM_BY_DIFFICULTY | ScriptCmd_PlayAnimByDifficulty |
+| 284 | SCRIPT_CMD_SET_TURN_RATE_BY_DIFFICULTY | ScriptCmd_SetTurnRateByDifficulty |
+| 285 | SCRIPT_CMD_START_SPLINE_SPEED_BY_DIFFICULTY | ScriptCmd_StartSplineSpeedByDifficulty |
+| 286 | SCRIPT_CMD_SET_SPEED_BY_DIFFICULTY | ScriptCmd_SetSpeedByDifficulty |
+| 287 | SCRIPT_CMD_PLAY_SOUND_BY_DIFFICULTY | ScriptCmd_PlaySoundByDifficulty |
+| 288 | SCRIPT_CMD_WAIT_SKIPPABLE | ScriptCmd_WaitSkippable |
+| 289 | SCRIPT_CMD_CALL_IF_SKIPPING | ScriptCmd_CallIfSkipping |
+| 290 | SCRIPT_CMD_RESET_SCREEN_EFFECTS | ScriptCmd_ResetScreenEffects |
+
+## 20. COURSE_TWEEN_*, COURSE_LAYER_*, COURSE_FLAG_* (gCourse, src/3B280.c, 3C010.c, 3D010.c)
+
+**COURSE_TWEEN_*** (the 17 tween slots at gCourse +0x3DC; gCourseTweenHandlers[18], NULL-ended;
+Course_Update runs slot i with handler i while its +0 is not -2.0; the TweenCourse* / TweenCamera*
+script commands start them; ScriptCmd_ResetStageStart frees every slot except the scroll). MEASURED,
+certain: the table.
+
+| Value | Name | Handler |
+|---|---|---|
+| 0 | COURSE_TWEEN_SPEED | CourseTween_UpdateSpeed |
+| 1 | COURSE_TWEEN_SCROLL | CourseTween_UpdateScroll |
+| 2 | COURSE_TWEEN_HEADING_X | CourseTween_UpdateHeadingX |
+| 3 | COURSE_TWEEN_ROTATION_Y | CourseTween_UpdateRotationY |
+| 4 | COURSE_TWEEN_HEADING_Z | CourseTween_UpdateHeadingZ |
+| 5 | COURSE_TWEEN_POS_X | CourseTween_UpdatePosX |
+| 6 | COURSE_TWEEN_POS_Y | CourseTween_UpdatePosY |
+| 7 | COURSE_TWEEN_POS_Z | CourseTween_UpdatePosZ |
+| 8 | COURSE_TWEEN_CAMERA_POS_X | CourseTween_UpdateCameraPosX |
+| 9 | COURSE_TWEEN_CAMERA_POS_Y | CourseTween_UpdateCameraPosY |
+| 10 | COURSE_TWEEN_CAMERA_POS_Z | CourseTween_UpdateCameraPosZ |
+| 11 | COURSE_TWEEN_CAMERA_ANGLE_X | CourseTween_UpdateCameraAngleX |
+| 12 | COURSE_TWEEN_CAMERA_ANGLE_Y | CourseTween_UpdateCameraAngleY |
+| 13 | COURSE_TWEEN_CAMERA_ANGLE_Z | CourseTween_UpdateCameraAngleZ |
+| 14 | COURSE_TWEEN_POS_X_BY_DISTANCE | CourseTween_UpdatePosXByDistance |
+| 15 | COURSE_TWEEN_POS_Z_BY_DISTANCE | CourseTween_UpdatePosZByDistance |
+| 16 | COURSE_TWEEN_TURN_AT_X | CourseTween_UpdateTurnAtX |
+
+`COURSE_TWEEN_COUNT 17`, `COURSE_TWEEN_FREE -2.0f` (the slot's +0 when free: Course_Init,
+ScriptCmd_ResetStageStart), `COURSE_TWEEN_FOREVER -1.0f` (the scroll slot runs forever with -1).
+
+**COURSE_LAYER_*** (the five layer slots at gCourse +0x70C; gCourseLayerUpdateHandlers[5] and
+gCourseLayerDrawHandlers[5]; Course_DrawLayers draws 0-2, Course_DrawBackgrounds 3-4).
+MEASURED, certain: the tables.
+
+| Value | Name | Handlers (started by) |
+|---|---|---|
+| 0 | COURSE_LAYER_WAVE | CourseWave_Update / CourseWave_Draw (ScriptCmd_StartCourseWave; ScriptCmd_StopCourseWave frees slot 0) |
+| 1 | COURSE_LAYER_BACKDROP | CourseBackdrop_Update / _Draw (ScriptCmd_StartCourseBackdrop) |
+| 2 | COURSE_LAYER_MODEL | CourseModel_Update / _Draw (ScriptCmd_StartCourseModel) |
+| 3 | COURSE_LAYER_IMAGE_0 | CourseImage_Update / _Draw (ScriptCmd_StartCourseImage with slot 3) |
+| 4 | COURSE_LAYER_IMAGE_1 | the same handlers (slot 4) |
+
+`COURSE_LAYER_COUNT 5`, `COURSE_MODEL_QUEUE_SIZE 3`.
+
+**COURSE_FLAG_*** (gCourse +0x80, u8):
+
+| Bit | Name | Evidence (MEASURED) |
+|---|---|---|
+| 0x1 | COURSE_FLAG_HEADING_TURNS_ROTATION | ScriptCmd_TweenCourseHeadingX sets or clears it; CourseTween_UpdateHeadingX then also turns rotation X and the tilt at +0x7C |
+| 0x2 | COURSE_FLAG_BANK | ScriptCmd_TweenCourseHeadingZ and ScriptCmd_StartCourseTurnAtX set or clear it; CourseTween_UpdateHeadingZ then banks rotations Y and Z |
+| 0x4 | COURSE_FLAG_WAVE_ANCHORED_NODE | ScriptCmd_AnchorCourseWave; CourseWave_Update slows the wave and clears it (`&= 0xFFFB`) once the course passes the anchor |
+| 0x8 | COURSE_FLAG_WAVE_ANCHORED_HERE | ScriptCmd_AnchorCourseWaveHere; CourseWave_Update slows the wave while 0xC has a bit |
+
+Also from Course_Init / Course_DrawPath (MEASURED, a.txt): the course point flags `0x80` (end of the
+point list), `0x40` (the point model spins); the point model kinds 0 (drawn at once) and 1 (queued
+with Course_QueueModel, drawn last). Proposed `COURSE_POINT_FLAG_LAST 0x80`,
+`COURSE_POINT_FLAG_SPIN 0x40`, `COURSE_POINT_DRAW_NOW 0`, `COURSE_POINT_DRAW_LAST 1`. The course node
+flag 0x40 that Obj_UpdateMatrix tests on the path entry (`path->unk24 & 0x40`: rotate by the node's
+extra rotation) is `COURSE_NODE_FLAG_ROTATE` (MEASURED, INFERRED name). Form: #define for all three
+groups (enum acceptable for the two slot sets).
+
+## 21. CAMERA_SCENE_*: the camera scene index (sCameraScenes[39])
+
+What: CameraScene_Start(n) starts scene n's paths; the index comes from scripts
+(ScriptCmd_StartCameraScene, command 2) except for one call in the C: Stage_Clear starts scene 0x26.
+
+| Value | Name | Evidence |
+|---|---|---|
+| 0x26 (38) | CAMERA_SCENE_STAGE_CLEAR | MEASURED: Stage_Clear calls CameraScene_Start(0x26); the entry has no paths and cut-scene ship script 25 (the last of sCutsceneShipScripts' 26) |
+
+`CAMERA_SCENE_COUNT 39`. The scene record's byte +0xE: `SCENE_FROM_CURRENT_CAMERA_POS 1`,
+`SCENE_FROM_CURRENT_CAMERA_ROT 2`, `SCENE_FROM_CURRENT_PLAYER_POS 4` (CameraScene_Start copies the
+current value into the path's first two keys when the bit is set, MEASURED). The four channels:
+`SCENE_CHANNEL_CAMERA_POS 0`, `_CAMERA_ROT 1`, `_PLAYER_POS 2`, `_CUTSCENE_SHIP 3` (MEASURED: the
+`switch (i)` in CameraScene_Start and CameraScene_Update), paired with STAGE_FLAG_CAMERA_POS_PATH,
+STAGE_FLAG_CAMERA_ROT_PATH, STAGE_FLAG_PLAYER_ON_PATH and STAGE_FLAG_CUTSCENE_SHIP. Form: #define.
+
+## 22. SFX_*: sound effect and voice ids (the index into the 'T3' sound table)
+
+What: the id Sound_Play, Sound_PlayAt, Sound_PlayTracked, Sound_PlayDucking, Stage_PlaySound and
+Sfx_Play take (validated against the table count). MEASURED: the table at ROM 0x205280 (passed by
+Sound_Init to Sfx_SetRom) has header 'T3' and **775** entries (0-774). Only the ids below appear in
+the C; the rest are chosen by the asset data (scripts, spawn templates, gObjKinds' sound fields,
+sExplosionSounds, sCycledSounds). Every name is INFERRED from the single call site (observed:
+another site in the asset data may use the same id for something else); the id/site pairing is
+MEASURED. Ids from 0x2BF up are played through Sound_PlayDucking or right at screen starts: INFERRED
+voices (Sound_PlayDucking lowers the effects to 7/8 while they play).
+
+| Id | Name | Call site (MEASURED) |
+|---|---|---|
+| 3 | SFX_NO_CONTROLLER | NoController_Init |
+| 15, 16 | SFX_AIMED_BEAM_SHOT_A, _B | sKind13Sounds (ENTITY_KIND_AIMED_BEAM picks one with Sound_PlayFromList) |
+| 0x12 | SFX_SHIP_CONFIRM | ShipSelect_Update on confirming a ship (with 0x2B7) |
+| 0x2F | SFX_KIND_1C_HIT | Obj_TakeDamage for kind 0x1C |
+| 0x31 | SFX_GROUP_BONUS | Obj_AwardGroupBonus |
+| 0x41 | SFX_OBJECT_SPAWNER | Entity_UpdateKind26 and Entity_UpdateKind27 on each spawn |
+| 0x58 | SFX_OPTIONS_VOLUME_TEST | Options_HandleInput (Sfx_Play) after a SOUND VOL change |
+| 0xBD | SFX_BURST_TRAIL | Entity_UpdateKind06 |
+| 0xD4 | SFX_TITLE_CURSOR | Title_Update cursor move |
+| 0xD5 | SFX_TITLE_SELECT | Title_Update selection |
+| 0xD9 | SFX_MENU_CONFIRM | MissionSelect_Update, Results_UpdateNameEntry (A advances) |
+| 0xDA | SFX_NAME_ENTRY_DONE | Results_UpdateNameEntry (A/START finishes) |
+| 0xDB | SFX_SECRET_UNLOCK | Logos_Update when 10-14 START presses unlock Game_RecordClear(1) |
+| 0xDC | SFX_MENU_CURSOR | Options, MissionSelect, ShipSelect, Continue, name entry cursor moves |
+| 0xDD | SFX_MENU_CANCEL | Options (B, EXIT), ShipSelect, name entry back |
+| 0xDE | SFX_EXTEND | Player_Update on an extra life |
+| 0xDF | SFX_RESULT_TALLY | Stage_UpdateResults while counting the bonus (not on STAGE_END_FINAL_CLEAR) |
+| 0xE0 | SFX_COMBO_BONUS | Player_UpdateCombo (100 hits or more) |
+| 0xE1 | SFX_ITEM_BONUS | Player_CollectItem at the cap |
+| 0xE3 | SFX_HUD_TOGGLE | Player_UpdateControl on C-up (toggles gStage +0x68, the HUD) |
+| 0x16C | SFX_SLOW_RING_BURST | Effect_UpdateSlowRing |
+| 0x17D | SFX_BIG_VORTEX_END | Effect_UpdateBigVortex |
+| 0x17F | SFX_BIG_VORTEX | Effect_SpawnBigVortex |
+| 0x1AA | SFX_PLAYER_GAME_OVER | Player_StartGameOver |
+| 0x1AB (427) | SFX_SPEED_UP | gSpeedLevels[0, 1] (Player_IgniteThruster on a speed change) |
+| 0x1AC (428) | SFX_SPEED_DOWN | gSpeedLevels[2, 3] |
+| 0x1AD | SFX_ROLL | Player_StartRoll |
+| 0x1AF | SFX_PLAYER_RESPAWN | Player_LoseLife |
+| 0x1B6 (438) .. 0x1B9 | SFX_SHOT_VENIDIUM_0 .. _3 | sShotSoundBases[0] + shot level (Player_FireShots) |
+| 0x1BA (442) .. 0x1BD | SFX_SHOT_LATHYRUS_0 .. _3 | sShotSoundBases[1] + level |
+| 0x1BE (446) .. 0x1C1 | SFX_SHOT_WISTERIA_0 .. _3 | sShotSoundBases[2] + level |
+| 0x1C2 | SFX_POWER_PIECE | Player_CollectItem(ITEM_KIND_POWER) without a level-up |
+| 0x1C4 | SFX_EXARMS_MISSILE_BURST | gShotBurstTemplate's sound (Entity_Destroy for kind 32) |
+| 0x1C5 | SFX_EXARMS_LATHYRUS_1 | Player_SetExArms, ship 1 attack 1 |
+| 0x1C7 | SFX_EXARMS_LATHYRUS_2 | ship 1 attack 2 |
+| 0x1C8 | SFX_EXARMS_WISTERIA_2 | ship 2 attack 2 |
+| 0x1CA | SFX_EXARMS_VENIDIUM_2 | ship 0 attack 2 (with a flash ring); ship 0 attack 1 plays nothing |
+| 0x1CB | SFX_ITEM_EXARMS | Player_CollectItem(ITEM_KIND_EXARMS) |
+| 0x1CC | SFX_POWER_LEVEL_UP | Player_CollectItem on a level-up |
+| 0x1CD | SFX_POWER_ITEM | Player_CollectItem(ITEM_KIND_POWER) (level-up case) |
+| 0x1CE | SFX_EXARMS_WISTERIA_1 | ship 2 attack 1 |
+| 0x1D0 | SFX_BOSS_HIT | Obj_TakeDamage for kinds >= 0x8F |
+| 0x1D3 | SFX_SHIELD_FC_HIT | Obj_TakeDamage for kind 0xFC while shielded |
+| 0x1D8, 0x1D9, 0x246 | SFX_LOOP_1D8, _1D9, _246 | Sound_Play never restarts these while they play (INFERRED: looping sounds; no name) |
+| 0x1EE | SFX_FORK_TRAIL | Entity_UpdateKind07 |
+| 0x254 | SFX_RING_SPAWNER | Entity_UpdateKind24 |
+| 0x263 | SFX_KIND_A7_HIT | Obj_TakeDamage for kind 0xA7 while shielded or dead |
+| 0x2B5 | SFX_VOICE_SHIP_SELECT | ShipSelect_Init |
+| 0x2B7 | SFX_VOICE_SHIP_CONFIRM | ShipSelect_Update on confirming |
+| 0x2B9 | SFX_VOICE_RANKED | Results_Init when the score enters the table |
+| 0x2BF (703) .. 0x2C7 (711) | SFX_VOICE_TIME_4_MINUTES, _3_MINUTES, _2_MINUTES, _1_MINUTE, _30_SECONDS, _10_SECONDS, _3, _2, _1 | sTimeCallouts { 240000 ms 703, 180000 704, 120000 705, 60000 706, 30000 707, 10000 708, 3000 709, 2000 710, 1000 711 } (Stage_Update plays each with Sound_PlayDucking as the remaining time passes it) |
+| 0x2C8 | SFX_VOICE_CARAVAN_TIME_UP | Stage_CheckFailure, STAGE_END_CARAVAN_TIME_UP |
+| 0x2CA | SFX_VOICE_CARAVAN_RESULT | Stage_UpdateResults in a caravan mode |
+| 0x2CD | SFX_VOICE_MISSION_COMPLETE | Stage_UpdateResults in a mission |
+| 0x2CE | SFX_VOICE_GAME_OVER | Stage_CheckFailure, STAGE_END_GAME_OVER |
+| 0x2D4 | SFX_VOICE_FINAL_TIME_UP | Stage_CheckFailure, STAGE_END_FINAL_TIME_UP (Sound_PlayDucking) |
+| 0x2E5 | SFX_VOICE_STAFF_ROLL | StaffRoll_Init |
+| 0x2E9 | SFX_VOICE_HARD_END | HardEndImage_Update after the fade-in |
+
+`SFX_NONE -1` (templates and Sound_PlayFromList lists end or mute with -1; Entity_Destroy and
+Player_FireSubShots store -1 to mute on the opening stage), `SFX_COUNT 775`. Form: #define (the ids
+pass through s16 parameters and s16 table fields).
+
+## 23. SEQ_*: music sequence ids (the 'S2' sequence table)
+
+What: the index Music_Play, Stage_PlayMusic and ScriptCmd_PlayMusic take; gStage +0x60 holds one
+queued by a script (-1 none). MEASURED: the table at ROM 0x9F130 (Sound_Init passes it to
+Music_SetRom) has header 'S2' and **25** sequences (0-24). Names INFERRED from the single call site.
+
+| Id | Name | Call site (MEASURED) |
+|---|---|---|
+| 0x0D | SEQ_SHIP_SELECT | ShipSelect_Init; Options_HandleInput when the SOUND submenu opens |
+| 0x0E | SEQ_CREDITS | Credits_Init (the good ending) |
+| 0x10 | SEQ_CONTINUE | Continue_Init |
+| 0x11 | SEQ_RESULTS | Results_Init |
+| 0x12 | SEQ_STAGE_CLEAR | Stage_UpdateResults phase 0 (not on STAGE_FINAL_MISSION) |
+| 0x14 | SEQ_CARAVAN_2_MINUTES | ScriptCmd_PlayModeMusic when the stage is below 2 (the opening and the 2-minute mode) |
+| 0x15 | SEQ_CARAVAN_5_MINUTES | ScriptCmd_PlayModeMusic otherwise |
+
+`SEQ_NONE -1`, `SEQ_COUNT 25`. Music_GetState's extra values: `MUSIC_STATE_PAUSED 0x100`,
+`MUSIC_STATE_PENDING 0x200` (MEASURED: Music_GetState; otherwise alCSPGetState's AL_STOPPED 0 /
+AL_PLAYING 1). Form: #define.
+
+## 24. Controller: libultra CONT_*, the game's masks, PAD_REQUEST_*
+
+The game tests button masks against gController +0x5E (pad buttons held), +0x60 (pad buttons newly
+pressed), +0x76 (held: buttons | stick direction, alias D_80089A46), +0x78 (pressed: buttons | stick
+direction, alias D_80089A48), +0x56 (auto-repeat) and the player's 0x2A-byte copy (gPlayer input +0x1A
+held = gController +0x5E, +0x1C pressed = +0x60; note the comment in src/41890.c has the two
+swapped). PadMgr_StickToDirection maps the stick to the D-pad bits (sStickDirections { 0x800, 0x100,
+0x400, 0x200 }), so the menus' "Up/Down" tests accept both. Use libultra's names (os_cont.h); the
+same file defines the readable aliases A_BUTTON, B_BUTTON, Z_TRIG, START_BUTTON, U_JPAD, D_JPAD,
+L_JPAD, R_JPAD, L_TRIG, R_TRIG, U_CBUTTONS, D_CBUTTONS, L_CBUTTONS, R_CBUTTONS for the same values;
+either set is libultra (the pad bits are certain: os_cont.h).
+
+| Mask | libultra | The game's use (MEASURED) |
+|---|---|---|
+| 0x8000 | CONT_A (A_BUTTON) | fire (Player_UpdateControl; held with RAPID FIRE ON), confirm everywhere, name entry advance, model viewer motion |
+| 0x4000 | CONT_B (B_BUTTON) | EXARMS_ATTACK_2; cancel/back (options, name entry); model viewer reverse motion |
+| 0x2000 | CONT_G (Z_TRIG) | EXARMS_ATTACK_1 with MOVE = CONTROL STICK; model viewer back ("L or Z BACK", tested as 0x2020) |
+| 0x1000 | CONT_START (START_BUTTON) | pause, skip a scene, confirm, leave the hint screen, the debug menus and the model viewer; the logos' secret counter |
+| 0x0800 | CONT_UP (U_JPAD) | menus up; MOVE = CONTROL PAD steers (stick Y = 63) |
+| 0x0400 | CONT_DOWN (D_JPAD) | menus down; pad steering (-63) |
+| 0x0200 | CONT_LEFT (L_JPAD) | menus; pad steering (-61) |
+| 0x0100 | CONT_RIGHT (R_JPAD) | menus; pad steering (61) |
+| 0x0020 | CONT_L (L_TRIG) | EXARMS_ATTACK_1 with MOVE = CONTROL PAD; model viewer back |
+| 0x0010 | CONT_R (R_TRIG) | roll (Player_UpdateRoll; Player_Autopilot presses it); model viewer next |
+| 0x0008 | CONT_E (U_CBUTTONS) | HUD toggle (gStage +0x68); model viewer zoom |
+| 0x0004 | CONT_D (D_CBUTTONS) | speed level (Player_UpdateControl; Player_Autopilot presses it); model viewer zoom |
+| 0x0002 | CONT_C (L_CBUTTONS) | auto-repeat only (sPadRepeatButtons) |
+| 0x0001 | CONT_F (R_CBUTTONS) | auto-repeat only |
+
+Combined masks the code spells (write as ORs of the libultra names): 0x9000 (A | START, "confirm",
+about 15 sites), 0x9300 (A | START | LEFT | RIGHT: the options' value change), 0x9C00 (A | START |
+UP | DOWN: Title_Update's idle test), 0xC00 (UP | DOWN), 0x300 (LEFT | RIGHT), 0x2020 (Z | L).
+A game macro `#define BTN_CONFIRM (CONT_A | CONT_START)` is optional and must stay a constant
+expression. sPadRepeatButtons lists the 14 buttons in the order { A, B, L, R, Z, START, UP, LEFT,
+RIGHT, DOWN, C-up, C-left, C-right, C-down } (MEASURED: 0x8000, 0x4000, 0x20, 0x10, 0x2000, 0x1000,
+0x800, 0x200, 0x100, 0x400, 8, 2, 1, 4).
+
+Pad constants (MEASURED: PadMgr_UpdateInput, PadMgr_StickToDirection, Player_UpdateRoll):
+`PAD_STICK_DEADZONE 8`, `PAD_STICK_MAX_X 61`, `PAD_STICK_MAX_Y 63`, `PAD_REPEAT_DELAY 30` (the
+counters add 2 per frame up to 30), `PAD_REPEAT_BUTTON_COUNT 14`, `STICK_ROLL_THRESHOLD 42.7f`.
+
+**PAD_REQUEST_*** (gController +0x74 bits; PadMgr_Request ORs one; the controller thread runs
+sPadRequestHandlers[bit index] and clears it):
+
+| Bit | Name | Evidence (MEASURED: sPadRequestHandlers) |
+|---|---|---|
+| 0x1 | PAD_REQUEST_SAVE_WRITE | Save_Write (EEPROM); Gfx_EndFrame shows "NOW SAVING" while set; GAME_MODE_TRANSITION waits for it |
+| 0x2 | PAD_REQUEST_SAVE_READ | Save_Read; Game_ThreadMain requests it at boot, GAME_MODE_BOOT waits for 1 and 2 |
+| 0x4 | PAD_REQUEST_RUMBLE_PROBE | Rumble_Probe; requested on a Controller Pak change, by Stage_Init and by Rumble_Start on failure |
+
+Form: #define.
+
+## 25. FADE_*: the screen fade mode (gGfx +0x184, u8)
+
+What: Fade_Start(mode, speed, r, g, b) and Fade_StartToAlpha(mode, alpha, target, speed, ...) set
+it; Fade_Draw steps the alpha (gGfx +0x164) and clears a bit when its target is reached; every
+screen waits with `!(gGfx.unk184 & 0xB)`; ScriptCmd_StartFade, ScriptCmd_StartFadeToAlpha and
+ScriptCmd_WaitFade pass and test the same bits; ScriptCmd_ResetScreenEffects and Stage_Free set 0.
+
+| Bit | Name | Evidence (MEASURED: Fade_Start, Fade_Draw) |
+|---|---|---|
+| 0x1 | FADE_IN | alpha starts at 255 and falls by the speed; cleared at 0 (`Fade_Start(1, ...)` at every screen init) |
+| 0x2 | FADE_OUT | alpha rises from 0; cleared at 255 (`Fade_Start(2, ...)` before leaving a screen) |
+| 0x4 | FADE_HOLD | Fade_Draw keeps drawing the overlay without stepping it when the mode is exactly 4; `Fade_Start(6, ...)` (FADE_OUT \| FADE_HOLD) fades out and stays black (ShipSelect_Update, Credits_Update, Logos_Update) |
+| 0x8 | FADE_TO_ALPHA | steps towards the target alpha (gGfx +0x186) and clears the bit there (Fade_StartToAlpha) |
+
+`FADE_BUSY_MASK 0xB` (FADE_IN | FADE_OUT | FADE_TO_ALPHA: about 15 sites test it). Form: #define.
+
+## 26. GFX_RENDER_MODE_*, GFX_COMBINER_*, GFX_UCODE_*, MODEL_PART_*, ANIM_TRACK_*
+
+**GFX_RENDER_MODE_*** and **GFX_COMBINER_*** (the two arguments of Gfx_SetRenderMode, src/205C0.c;
+about 60 call sites pass literals). MEASURED, certain: each case's gDPSetRenderMode /
+gDPSetCombine words, decoded by compiling gbi.h's macros (work/agent_constants_e/rm.c).
+
+| Value | Render mode name | gDPSetRenderMode words = libultra |
+|---|---|---|
+| 0 | GFX_RENDER_MODE_KEEP | no command |
+| 1 | GFX_RENDER_MODE_NOOP | (0, 0) = G_RM_NOOP, G_RM_NOOP2 |
+| 2 | GFX_RENDER_MODE_OPA | 0x0F0A4000 = G_RM_OPA_SURF \| G_RM_OPA_SURF2 |
+| 3 | GFX_RENDER_MODE_XLU | 0x00504240 = G_RM_XLU_SURF \| G_RM_XLU_SURF2 |
+| 4 | GFX_RENDER_MODE_ZB_XLU | 0x00504A50 = G_RM_ZB_XLU_SURF \| G_RM_ZB_XLU_SURF2 |
+
+| Value | Combiner name | gDPSetCombine words = libultra |
+|---|---|---|
+| 0 | GFX_COMBINER_KEEP | no command |
+| 1 | GFX_COMBINER_SHADE | 0xFFFFFF / 0xFFFE793C = G_CC_SHADE, G_CC_SHADE |
+| 2 | GFX_COMBINER_PRIMITIVE | 0xFFFFFF / 0xFFFDF6FB = G_CC_PRIMITIVE |
+| 3 | GFX_COMBINER_DECALRGB | 0xFFFFFF / 0xFFFCF87C = G_CC_DECALRGB |
+| 4 | GFX_COMBINER_DECALRGBA | 0xFFFFFF / 0xFFFCF279 = G_CC_DECALRGBA |
+| 5 | GFX_COMBINER_MODULATEI | 0x127E24 / 0xFFFFF9FC = G_CC_MODULATEI (the same bits as G_CC_MODULATERGB) |
+| 6 | GFX_COMBINER_MODULATEIA | 0x121824 / 0xFF33FFFF = G_CC_MODULATEIA (= G_CC_MODULATERGBA) |
+| 7 | GFX_COMBINER_MODULATEIA_PRIM | 0x119623 / 0xFF2FFFFF = G_CC_MODULATEIA_PRIM (= G_CC_MODULATERGBA_PRIM); the fonts (Text_SetupSmallFont, Kanji_SetupDraw) |
+| 8 | GFX_COMBINER_MODULATEI_ALPHA_PRIM | 0x121624 / 0xFF2FFFFF = TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0 (both cycles); no gbi.h name |
+| 9 | GFX_COMBINER_PRIM_TIMES_TEXEL | 0x30B261 / 0xFF67FFFF = PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0 (both cycles; G_CC_MODULATEIA_PRIM with the operands swapped); Gfx_DrawImageCI4Blend |
+
+`GFX_RENDER_MODE_COUNT 5`, `GFX_COMBINER_COUNT 10`. Form: #define (the parameters are u8).
+
+**GFX_UCODE_*** (Gfx_BeginTask's argument, the index of sGfxMicrocodes; Gfx_InitTaskState's switch):
+`GFX_UCODE_F3DLX 0` (F3DLX.NoN 1.23: the 3D tasks, Game_ClearFrame), `GFX_UCODE_S2DEX 1` (S2DEX
+1.07: the background copies). MEASURED, certain. `GFX_TASKS_PER_FRAME 3` (Gfx_BeginTask halts with
+FATAL_ERROR_TOO_MANY_TASKS past three).
+
+**MODEL_PART_*** (a model part's flag word: the low bits a kind, two flag bits; Model_DrawPart,
+Model_DrawPartIfShown, Model_FindRootPart, Collision_AddPartCapsuleIfShown, ScriptCmd_SpawnPart and
+ScriptCmd_FlagParentJoint). MEASURED: the switches on `flags & 0xFFFF3FFF` and the bit tests.
+
+| Value | Name | Evidence |
+|---|---|---|
+| 0 | MODEL_PART_NORMAL | the default case |
+| 1 | MODEL_PART_SKELETON_ROOT | Model_FindRootPart returns the first part of kind 1 (AnimPlayer_ForEachPart walks the skeleton from it) |
+| 2 | MODEL_PART_BILLBOARD | Model_DrawPart pushes the inverse rotation with the recorded scale |
+| 3 | MODEL_PART_HILITE | Gfx_SetupHilite before, Gfx_DisableTextureGen after |
+| 4 | MODEL_PART_ENV_MAP | Gfx_SetupEnvMap before, Gfx_DisableTextureGenDither after |
+| 0x4000 | MODEL_PART_FLAG_HIDDEN | Model_DrawPartIfShown and the collision walk skip it; ScriptCmd_SpawnPart and ScriptCmd_FlagParentJoint set it on the parent's joint |
+| 0x8000 | MODEL_PART_FLAG_FOG | Model_DrawPart calls Gfx_EnableFog when set, Gfx_DisableFog otherwise |
+
+`MODEL_PART_KIND_MASK 0xFFFF3FFF` (as spelled). **ANIM_TRACK_*** (the track kind AnimPlayer_Update
+switches on): `ANIM_TRACK_POSE 0` (Anim_EvalPoseTrack), `ANIM_TRACK_WEIGHT 1`
+(Anim_EvalWeightTrack). MEASURED (c.txt). `ANIM_NONE -1` (the player's queued animation, +0x12,
+when none; ObjTask_SetAnimation waits for it). Form: #define.
+
+## 27. FATAL_ERROR_*: the code passed to Game_FatalError (it blacks the screen forever)
+
+| Value | Name | Call site (MEASURED, certain: every caller) |
+|---|---|---|
+| 0 | FATAL_ERROR_DISPLAY_LIST_FULL | Gfx_EndFrame: 0x1400 or more commands in the frame's list |
+| 1 | FATAL_ERROR_MATRIX_FULL | Gfx_EndFrame: 0x100 or more matrices (display state +0xE35C) |
+| 2 | FATAL_ERROR_LOOKAT_FULL | Gfx_EndFrame: 8 or more LookAt records (+0xE35D) |
+| 3 | FATAL_ERROR_TOO_MANY_TASKS | Gfx_BeginTask: no free task record of the three |
+| 4 | FATAL_ERROR_OUT_OF_MEMORY | Heap_Alloc: no block has room |
+| 5 | FATAL_ERROR_ALLOC_OUTSIDE_HEAP | Heap_Alloc: the new block lies outside 0x80139300 + 0x1D0000 |
+| 6 | FATAL_ERROR_FREE_OUTSIDE_HEAP | Heap_Free: the block lies outside the heap |
+| 7 | FATAL_ERROR_HEAP_CORRUPT | Heap_Free: the block's links do not agree |
+| 8 | FATAL_ERROR_DEFERRED_FREE_FULL | Mem_FreeDeferred: all 0x200 slots are in use |
+
+Form: #define.
+
+## 28. Scheduler: SCHED_MSG_*, SCHED_TASK_*, SCHED_FLAG_*, the video modes
+
+**SCHED_MSG_*** (the scheduler thread's message, Sched_ThreadMain's switch): `SCHED_MSG_RETRACE 0`
+(osViSetEvent with a NULL message), `SCHED_MSG_SP_DONE 1`, `SCHED_MSG_DP_DONE 2` (Sched_Init's
+osSetEventMesg(OS_EVENT_SP, ..., 1) and (OS_EVENT_DP, ..., 2)), `SCHED_MSG_PRENMI 4`
+(OS_EVENT_PRENMI; sets gScheduler +0x267, the threads stop), `SCHED_MSG_FAULT 5` (sets +0x268 and
+records __osGetCurrFaultedThread for Crash_Draw; nothing in the C registers it). MEASURED.
+The audio thread's own messages (AudioMgr_ThreadEntry's switch on the message's +2 halfword):
+`AUDIO_MSG_FRAME 0`, `AUDIO_MSG_QUIT 10` (MEASURED).
+
+**SCHED_TASK_*** (the task record's flag word +0x50; Gfx_EndFrame stores `flags | 4`, AudioMgr_HandleFrame 8):
+
+| Bit | Name | Evidence (MEASURED: Sched_CheckTaskDone, Sched_FinishGfxTask, Sched_YieldGfxTask, Sched_HandleRspDone) |
+|---|---|---|
+| 0x004 | SCHED_TASK_GFX | Gfx_EndFrame; Sched_CheckTaskDone's `case 4` |
+| 0x008 | SCHED_TASK_AUDIO | AudioMgr_HandleFrame; queued in the audio queue, never yielded |
+| 0x010 | SCHED_TASK_YIELD | Sched_YieldGfxTask sets it with osSpTaskYield |
+| 0x020 | SCHED_TASK_YIELDED | Sched_HandleRspDone when osSpTaskYielded says so |
+| 0x040 | SCHED_TASK_RELEASE_FRAMEBUFFER | Sched_FinishGfxTask calls Sched_ReleaseFramebuffer |
+| 0x080 | SCHED_TASK_SWAP | Sched_FinishGfxTask calls osViSwapBuffer (Gfx_EndFrame ends the last task with 0xC0) |
+| 0x100 | SCHED_TASK_RSP_DONE | Sched_HandleRspDone |
+| 0x200 | SCHED_TASK_RDP_DONE | Sched_HandleRdpDone; a graphics task is done at 0x300 |
+
+**SCHED_FLAG_*** (gScheduler +0x264): `SCHED_FLAG_BLANKING 1` (Sched_BlankScreen; osViBlack(0)
+when the count runs out), `SCHED_FLAG_HIRES 2` (frame buffers 3-4: Sched_EnterHiRes sets 6,
+Sched_ExitHiRes clears it), `SCHED_FLAG_RESOLUTION_CHANGE 4` (Sched_HandleRetrace holds the clients
+registered with "pause on mode change" until the frame buffers are free). MEASURED.
+
+**Video modes**: Sched_SetViMode(0 / 8 / 9) = libultra OS_VI_NTSC_LPN1 / OS_VI_NTSC_HPN1 /
+OS_VI_NTSC_HPF1, remapped when `osTvType == 2` (OS_TV_MPAL) to 0x1C / 0x24 / 0x25 = OS_VI_MPAL_LPN1
+/ OS_VI_MPAL_HPN1 / OS_VI_MPAL_HPF1; its osViSetSpecialFeatures arguments 2, 8, 0x20, 0x80, 4, 0x10,
+0x40 are OS_VI_GAMMA_OFF, OS_VI_GAMMA_DITHER_OFF, OS_VI_DIVOT_OFF, OS_VI_DITHER_FILTER_OFF,
+OS_VI_GAMMA_DITHER_ON, OS_VI_DIVOT_ON, OS_VI_DITHER_FILTER_ON; PadMgr_Init's `osSetEventMesg(5U,
+...)` is OS_EVENT_SI. MEASURED, certain (os_vi.h, os_message.h, os_system.h): use the libultra
+names. Frame buffers: `FRAMEBUFFER_COUNT 5` (gFramebuffers; 0-2 low resolution, 3-4 high, 5 = "none"
+from Sched_GetFramebufferIndex). Form: #define.
+
+## 29. Audio: SFX_HANDLE_FLAG_*, SFX_PARAM_*, SEQ_FLAG_*, SFX_SCRIPT_OP_*, VIBRATO_*, AUDIO_ERROR_*
+
+**SFX_HANDLE_FLAG_*** (a sound handle's flag word +8, src/2A70.c):
+
+| Bit | Name | Evidence (MEASURED) |
+|---|---|---|
+| 0x0001 | SFX_HANDLE_PITCH_DIRTY | Sfx_ApplyHandleParams calls alSndpSetPitch and clears it; Sfx_SetPitch sets it |
+| 0x0002 | SFX_HANDLE_VOLUME_DIRTY | alSndpSetVol; Sfx_SetVolume, Sfx_MarkAllVolumeDirty |
+| 0x0004 | SFX_HANDLE_PAN_DIRTY | alSndpSetPan; Sfx_SetPan, Audio_SetMono |
+| 0x0008 | SFX_HANDLE_FXMIX_DIRTY | alSndpSetFXMix; Sfx_SetFxMix, script opcode 0xA8 |
+| 0x1000 | SFX_HANDLE_START_PENDING | Sfx_Play sets it; Sfx_Update starts the sound (Sfx_StartHandle) and clears it |
+| 0x2000 | SFX_HANDLE_KILL | Sfx_Kill: stop at once |
+
+**SFX_PARAM_*** (the parameter block's flags, Sfx_GetParams from the 'T2'/'T3' entry's +4 word):
+`SFX_PARAM_FXMIX_LOCKED 0x10` (entry bit 0x8000; Sfx_SetFxMix leaves the handle alone),
+`SFX_PARAM_STOP_ON_PAUSE 0x40` (bit 0x4000; Sfx_Pause stops it instead of muting it),
+`SFX_PARAM_RETRIGGER_DELAY 0x80` (bit 0x2000; Sfx_HasRetriggerDelay, Sound_StartCooldown), and
+`SFX_PARAM_NO_ECHO 0x20` (Sfx_AddEcho returns for a handle with it). MEASURED (0x20: the test in
+Sfx_AddEcho; INFERRED name). The entry's sound index mask `0x1FFF`.
+
+**SEQ_FLAG_*** (sSeqFlags): `SEQ_FLAG_START_PENDING 1`, `SEQ_FLAG_PAUSED 2`, `SEQ_FLAG_BANK_LOADING
+0x100` (MEASURED: Music_Play, Music_Pause, Music_LoadAndPlay). Table magics: `SEQ_TABLE_S1 0x5331`,
+`SEQ_TABLE_S2 0x5332`, `SFX_TABLE_T1 0x5431`, `SFX_TABLE_T2 0x5432`, `SFX_TABLE_T3 0x5433`,
+`BANK_FILE_REVISION_B1 0x4231` (MEASURED: the switches and Sfx_LoadBankFile's check).
+
+**SFX_SCRIPT_OP_*** (the sound script opcodes, Sfx_RunScript's `switch (op - 0x80)`; each opcode is
+followed by a 16-bit delay, then its own bytes). MEASURED: the cases; names INFERRED from what
+each case writes.
+
+| Opcode | Name | Operands and effect |
+|---|---|---|
+| 0x80 | SFX_SCRIPT_OP_END_ALL | ends the script and stops its child sounds (state flags 0x300) |
+| 0x81 | SFX_SCRIPT_OP_END | ends the script (0x200) |
+| 0x82 | SFX_SCRIPT_OP_WAIT | only the delay |
+| 0x83 | SFX_SCRIPT_OP_PLAY_CHILD | 16-bit sound id: plays it as a child (at most 3) with the parent's volume, pan, pitch and fx mix |
+| 0x84 | SFX_SCRIPT_OP_LOOP | count, 16-bit relative offset |
+| 0x85 | SFX_SCRIPT_OP_JUMP | 16-bit relative offset |
+| 0x88 | SFX_SCRIPT_OP_SET_VIBRATO | shape, rate, depth (+0x1D, +0x1F, +0x1E) |
+| 0x89 | SFX_SCRIPT_OP_SET_VIBRATO_SCALE | 16-bit value / 100 (+0x2C) |
+| 0x90 | SFX_SCRIPT_OP_SET_VOLUME | byte (+0x10) |
+| 0x91 | SFX_SCRIPT_OP_ADD_VOLUME | signed byte |
+| 0x98 | SFX_SCRIPT_OP_SET_PAN | byte (+0x12) |
+| 0x99 | SFX_SCRIPT_OP_ADD_PAN | signed byte |
+| 0x9A | SFX_SCRIPT_OP_PAN_SWEEP | direction (bit 0: up, flag 8; else down, 0x10), 16-bit duration |
+| 0xA0 | SFX_SCRIPT_OP_SET_PITCH | 16-bit cents (+0xE) |
+| 0xA1 | SFX_SCRIPT_OP_ADD_PITCH | signed 16-bit cents |
+| 0xA2 | SFX_SCRIPT_OP_VIBRATO | byte: non-zero starts the vibrato (flag 2), 0 stops it |
+| 0xA3 | SFX_SCRIPT_OP_PITCH_SWEEP | flag, 16-bit cents, 16-bit duration |
+| 0xA4 | SFX_SCRIPT_OP_PITCH_ENVELOPE | table index, two 16-bit values (flag 0x20) |
+| 0xA5 | SFX_SCRIPT_OP_PITCH_ENVELOPE_SCALE | 16-bit value / 100 (+0x40) |
+| 0xA6 | SFX_SCRIPT_OP_PITCH_ENVELOPE_OFF | clears 0x20 |
+| 0xA8 | SFX_SCRIPT_OP_SET_FXMIX | byte; sets the handle's fx mix and SFX_HANDLE_FXMIX_DIRTY |
+
+**VIBRATO_*** (the shape byte Sfx_ScriptUpdatePitch switches on): `VIBRATO_SINE 1`, `VIBRATO_TRIANGLE
+2`, `VIBRATO_SAW 3`, `VIBRATO_SQUARE 4`, `VIBRATO_RANDOM 5` (MEASURED: the cases' formulas, b.txt).
+
+**AUDIO_ERROR_*** (sAudioStats word 0, Audio_GetErrorFlags): `AUDIO_ERROR_HEAP 1` (AudioMgr_Alloc
+short), `AUDIO_ERROR_DMA_MESSAGE 2`, `AUDIO_ERROR_CMD_LIST_LONG 8`, `AUDIO_ERROR_NO_DMA_BUFFER 0x10`
+(MEASURED: c.txt). Counts: `SFX_HANDLE_COUNT 13` (2 shared + 11 fixed), `ECHO_SLOT_COUNT 13`,
+`TRACKED_SOUND_COUNT 9`, `FADING_SOUND_COUNT 4`, `PANNING_SOUND_COUNT 2`, `DUCKING_SOUND_COUNT 3`,
+`OUTPUT_RATE 32000`. Form: #define throughout.
+
 <!-- sections follow -->
