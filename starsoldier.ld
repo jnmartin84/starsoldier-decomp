@@ -605,7 +605,6 @@ SECTIONS
         build/asm/data/rodata_41890.rodata.o(.rodata);
         build/src/445B0.o(.rodata);
         build/src/45860.o(.rodata);
-        build/asm/data/rodata_45860.rodata.o(.rodata);
         build/src/483C0.o(.rodata);
         build/src/4EFD0.o(.rodata);
         build/src/800B0.o(.rodata);

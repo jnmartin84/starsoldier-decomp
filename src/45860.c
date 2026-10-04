@@ -163,9 +163,6 @@ extern void (*D_8007E6F8[])(struct S_483C0_0 *);
 extern Vtx D_8007E498[4];
 extern s16 D_800A3642;
 extern f32 D_800A0D40;
-extern f32 D_80084EB4; /* 0.7f */
-extern f32 D_80084EB8; /* 1.3f */
-extern f32 D_80084EB0; /* 0.9f */
 extern u8 D_8007E46C[][2];
 extern void (*D_8007E7A4[])(struct S_483C0_0 *);
 void *memcpy(void *, const void *, s32);
@@ -853,7 +850,7 @@ void func_80046F18(void) {
             continue;
         }
         if (p->unk84 & 8) {
-            p->unk70 *= D_80084EB0;
+            p->unk70 *= 0.9f;
             s0 = (p->unk8A < 0) ? -1 : 1;
             p->unk8A -= s0 * 16;
             s1 = (p->unk8A < 0) ? -1 : 1;
@@ -1055,10 +1052,10 @@ void func_80047448(void) {
             D_800A9470.unk0.z += func_800565A4(D_800A9470.unkC.x, -D_800A9470.unkC.y);
         }
         if ((D_800A9470.unk20 & 0x800000) && D_800A94B0.unk69 == 0) {
-            D_800A9470.unk18 *= D_80084EB4;
+            D_800A9470.unk18 *= 0.7f;
         }
         if ((D_800A9470.unk20 & 0x1000000) && D_800A94B0.unk69 == 2) {
-            D_800A9470.unk18 *= D_80084EB8;
+            D_800A9470.unk18 *= 1.3f;
         }
         if (p->unk50 & 0x100) {
             D_800A9470.unk20 |= 0x4000000;
