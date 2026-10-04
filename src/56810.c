@@ -1,7 +1,6 @@
 #include "common.h"
 
 extern u8 D_80087FD0[];
-void func_8005E580(void);
 void func_80055C10(void *arg0);
 
 
@@ -67,7 +66,7 @@ void func_80055D60(void *arg) {
         *p++ = 0;
         i++;
     } while (i < 0xC0000);
-    func_8005E580();
+    osUnmapTLBAll();
     osInitialize();
     D_80080630 = 0;
     osCreateThread(&D_800ABC50, 1, func_80055C10, arg, D_800AD7B0, 10);

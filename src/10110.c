@@ -68,7 +68,6 @@ extern struct S_10110_2 D_8007D7B8;
 extern struct S_10110_2 D_8007D888;
 extern s8 D_800A365C;
 extern u8 D_800A9E84[3];
-void func_8005CCA0(void);
 void func_8000FAF4(void);
 void func_8000F850(void);
 u8 func_8000F810(void);
@@ -315,7 +314,7 @@ void func_8000FAF4(void) {
 
 void func_8000FDB0(void) {
     if ((D_800899D0.unk7E = osEepromProbe(&D_800899D0.unk0)) == 1) {
-        func_8005CCA0();
+        osWritebackDCacheAll();
         osInvalDCache(D_80089AC0, 0x200);
         osInvalICache(D_80089AC0, 0x200);
         if (osEepromLongRead(&D_800899D0.unk0, 0, D_80089AC0, 0x200) != 0) {
@@ -332,7 +331,7 @@ void func_8000FDB0(void) {
 void func_8000FE8C(void) {
     if ((D_800899D0.unk7E = osEepromProbe(&D_800899D0.unk0)) == 1) {
         func_8000F850();
-        func_8005CCA0();
+        osWritebackDCacheAll();
         osInvalDCache(D_80089AC0, 0x200);
         osInvalICache(D_80089AC0, 0x200);
         osEepromLongWrite(&D_800899D0.unk0, 0, D_80089AC0, 0x200);

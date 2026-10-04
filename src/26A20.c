@@ -120,7 +120,7 @@ struct S_26A20_8 {
     /* 0x1C */ Vec3 unk1C;
     /* 0x28 */ Vec3 unk28;
 };
-u8 func_8002608C(Vec3 *arg0, Vec3 *arg1, f32 arg2, Vec3 *arg3, Vec3 *arg4, f32 arg5);
+u8 func_8002608C(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1);
 u8 func_80027010(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
 u8 func_800271E0(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
 /* An entity (src/483C0.c S_483C0_0, 0xBC bytes) as func_80027C00 sees it: its kind is signed there. */
@@ -223,7 +223,114 @@ u8 func_80025E20(Vec3 *arg0, Vec3 *arg1, f32 arg2, Vec3 *arg3) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_8002608C.s")
+u8 func_8002608C(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1) {
+    f64 ux;
+    f64 uy;
+    f64 uz;
+    f64 vx;
+    f64 vy;
+    f64 vz;
+    f64 wx;
+    f64 wy;
+    f64 wz;
+    f64 sc;
+    f64 tc;
+    f64 dx;
+    f64 dy;
+    f64 dz;
+    f64 r;
+    f64 a;
+    f64 c;
+    f64 b;
+    f64 d;
+    f64 e;
+    f64 k;
+    f64 D;
+    f64 ac;
+    f64 s1;
+    f64 px;
+    f64 py;
+    f64 pz;
+
+    ux = (f64) p1->x - (f64) p0->x;
+    uy = (f64) p1->y - (f64) p0->y;
+    uz = (f64) p1->z - (f64) p0->z;
+    vx = (f64) q1->x - (f64) q0->x;
+    vy = (f64) q1->y - (f64) q0->y;
+    vz = (f64) q1->z - (f64) q0->z;
+    wx = (f64) q0->x - (f64) p0->x;
+    wy = (f64) q0->y - (f64) p0->y;
+    wz = (f64) q0->z - (f64) p0->z;
+    a = ux * ux + uy * uy + uz * uz;
+    b = ux * vx + uy * vy + uz * vz;
+    c = vx * vx + vy * vy + vz * vz;
+    ac = a * c;
+    D = ac - b * b;
+    if (0.0 != ac) {
+        k = D / ac;
+    } else {
+        k = 0.0;
+    }
+    r = (f64) r0 + (f64) r1;
+    if (-D_800756C0 <= k && k <= D_800756C0) {
+        if (a == 0.0) {
+            sc = 0.0;
+        } else {
+            sc = (ux * wx + uy * wy + uz * wz) / a;
+            if (sc < 0.0) {
+                sc = 0.0;
+            }
+            if (sc > 1.0) {
+                sc = 1.0;
+            }
+        }
+        px = wx - sc * ux;
+        py = wy - sc * uy;
+        pz = wz - sc * uz;
+        if (c == 0.0) {
+            tc = 0.0;
+        } else {
+            tc = -(vx * px + vy * py + vz * pz) / c;
+            if (tc < 0.0) {
+                tc = 0.0;
+            }
+            if (tc > 1.0) {
+                tc = 1.0;
+            }
+        }
+        dx = tc * vx + px;
+        dy = tc * vy + py;
+        dz = tc * vz + pz;
+        if (dx * dx + dy * dy + dz * dz < r * r) {
+            return 1;
+        }
+    } else {
+        s1 = c;
+        d = ux * wx + uy * wy + uz * wz;
+        e = vx * wx + vy * wy + vz * wz;
+        sc = (c * d - b * e) / D;
+        tc = (b * d - a * e) / D;
+        if (sc < 0.0) {
+            sc = 0.0;
+        }
+        if (sc > 1.0) {
+            sc = 1.0;
+        }
+        if (tc < 0.0) {
+            tc = 0.0;
+        }
+        if (tc > 1.0) {
+            tc = 1.0;
+        }
+        dx = tc * vx + wx - sc * ux;
+        dy = tc * vy + wy - sc * uy;
+        dz = tc * vz + wz - sc * uz;
+        if (dx * dx + dy * dy + dz * dz < r * r) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 func_800264F4(Vec3 *arg0, Vec3 *arg1, f32 arg2, f32 arg3) {
     Vec3 d;

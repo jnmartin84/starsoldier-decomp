@@ -544,6 +544,7 @@ void func_800254F4(void);
 void func_80025530(void);
 u16 func_80025D04(void);
 u8 func_80025E20(Vec3 *arg0, Vec3 *arg1, f32 arg2, Vec3 *arg3);
+u8 func_8002608C(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1);
 s32 func_800264F4(Vec3 *arg0, Vec3 *arg1, f32 arg2, f32 arg3);
 s32 func_80026578(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2, Vec3 *arg3, f32 arg4);
 void func_800266B4(u8 arg0, Vec3 *arg1, Vec3 *arg2, f32 x, f32 y, f32 z);

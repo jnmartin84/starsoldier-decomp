@@ -29,8 +29,8 @@ extern struct S_D_800ABC00 D_800ABC00;
 void func_80053748(u8 *src, u8 *dst, s32 arg2);
 void *func_8005359C(u32 arg0, u32 arg1);
 void func_80053B44(void *arg0);
-s32 func_8005E480();
 u32 __osSetFpcCsr(u32);
+u32 __osGetFpcCsr(void);
 void func_800533D0(void);
 void func_80053430(void);
 void func_80053470(void);
@@ -348,5 +348,5 @@ void func_80053B44(void *arg0) {
 
 
 void func_80053BA8(void) {
-    __osSetFpcCsr(func_8005E480() & ~0xF80);
+    __osSetFpcCsr(__osGetFpcCsr() & ~0xF80);
 }

@@ -60,7 +60,6 @@ void *memcpy(void *, const void *, size_t);
 void func_80052EAC(void *arg0);
 extern OSThread *__osGetCurrFaultedThread(void);
 extern u8 D_800B87B0[];
-s32 func_8005CCA0();
 void func_800524E0(f32 arg0);
 void func_80052834(struct S_530E0_0 *arg0);
 void func_800528BC(void);
@@ -233,7 +232,7 @@ void func_800528FC(void) {
         func_8001F0F8(1, 0x3F003F);
         func_8001F0F8(2, 0x07C107C1);
     }
-    func_8005CCA0();
+    osWritebackDCacheAll();
     osSpTaskLoad(&D_800A9C60->unk10);
     osSpTaskStartGo(&D_800A9C60->unk10);
 }

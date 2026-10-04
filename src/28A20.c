@@ -106,7 +106,6 @@ struct S_26A20_8 {
     /* 0x1C */ Vec3 unk1C;
     /* 0x28 */ Vec3 unk28;
 };
-u8 func_8002608C(Vec3 *arg0, Vec3 *arg1, f32 arg2, Vec3 *arg3, Vec3 *arg4, f32 arg5);
 extern struct S_26A20_8 D_800A0570;
 /* An entity (src/483C0.c S_483C0_0, 0xBC bytes) as func_80027C00 sees it: its kind is signed there. */
 struct S_26A20_10 {
