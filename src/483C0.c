@@ -307,7 +307,7 @@ void Entity_MoveStraight(Entity *entity) {
     entity->vel.x = entity->pos.x - entity->prevPos.x;
     entity->vel.y = entity->pos.y - entity->prevPos.y;
     entity->vel.z = entity->pos.z - entity->prevPos.z;
-    if (entity->kind < 5 && !(entity->flags & ENTITY_FLAG_HOMING) && Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1) {
+    if (entity->kind < ENTITY_KIND_SPLIT_TRAIL && !(entity->flags & ENTITY_FLAG_HOMING) && Camera_ClipPoint(&entity->pos, 1.0f, 0) == 1) {
         Entity_Destroy(entity, 0);
     }
 }

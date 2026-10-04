@@ -1014,7 +1014,7 @@ u16 Stage_Update(void) {
             gStage.flags2 |= STAGE_EVENT_SKIPPING;
         }
     }
-    if ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && (gStage.flags2 & STAGE_EVENT_SKIPPING)) {
+    if (STAGE_SKIPPING()) {
         gGfx.fadeMode = 0;
         Fade_Start(FADE_IN, 8, 0xFF, 0xFF, 0xFF);
     }
