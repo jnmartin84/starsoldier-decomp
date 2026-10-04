@@ -21,9 +21,22 @@ struct S_4FFE0_2 {
     /* 0x47 */ u8 unk47;
     /* 0x48 */ u8 unk48;
 };
+/* A stage (0x48 bytes, the table D_8007F7B0): ROM ranges to load and a time limit. */
+struct S_4FFE0_3 {
+    /* 0x00 */ void *unk0;
+    /* 0x04 */ void *unk4;
+    /* 0x08 */ char pad8[0x28];
+    /* 0x30 */ void *unk30;
+    /* 0x34 */ void *unk34;
+    /* 0x38 */ void *unk38;
+    /* 0x3C */ void *unk3C;
+    /* 0x40 */ u64 unk40;
+};
 struct S_D_800ABC00 {
     /* 0x00 */ char pad0[0x19];
     /* 0x19 */ u8 unk19;
+    /* 0x1A */ char pad1A[0x2];
+    /* 0x1C */ u8 unk1C;
 };
 struct S_D_8007D750 {
     /* 0x0 */ char pad0[0x2];
@@ -36,9 +49,11 @@ struct S_D_800A94B0 {
     /* 0x008 */ s32 unk8;
     /* 0x00C */ s32 unkC;
     /* 0x010 */ s32 unk10;
-    /* 0x014 */ char pad14[0xC];
+    /* 0x014 */ s32 unk14;
+    /* 0x018 */ char pad18[0x8];
     /* 0x020 */ u64 unk20;
-    /* 0x028 */ char pad28[0x8];
+    /* 0x028 */ struct S_4FFE0_3 *unk28;
+    /* 0x02C */ char pad2C[0x4];
     /* 0x030 */ Vec3 unk30;
     /* 0x03C */ Vec3 unk3C;
     /* 0x048 */ s32 unk48;
@@ -48,7 +63,10 @@ struct S_D_800A94B0 {
     /* 0x052 */ u16 unk52;
     /* 0x054 */ u16 unk54;
     /* 0x056 */ s16 unk56;
-    /* 0x058 */ char pad58[0xC];
+    /* 0x058 */ char pad58[0x6];
+    /* 0x05E */ s16 unk5E;
+    /* 0x060 */ s16 unk60;
+    /* 0x062 */ s16 unk62;
     /* 0x064 */ s16 unk64;
     /* 0x066 */ u8 unk66;
     /* 0x067 */ u8 unk67;
@@ -58,7 +76,11 @@ struct S_D_800A94B0 {
     /* 0x06B */ u8 unk6B;
     /* 0x06C */ u8 unk6C;
     /* 0x06D */ u8 unk6D;
-    /* 0x06E */ char pad6E[0x6];
+    /* 0x06E */ u8 unk6E;
+    /* 0x06F */ u8 unk6F;
+    /* 0x070 */ u8 unk70;
+    /* 0x071 */ char pad71[0x2];
+    /* 0x073 */ u8 unk73;
     /* 0x074 */ u8 unk74;
     /* 0x075 */ char pad75[0x3];
     /* 0x078 */ s16 unk78;
@@ -113,7 +135,6 @@ extern u16 D_800A94FC;
 extern struct S_4FFE0_1 D_8007F650[];
 extern struct S_D_800A3580 D_800A3580;
 extern s16 D_800A3644;
-void func_8003ABE8(void);
 void func_8000076C(void);
 void func_8001B23C(void);
 void func_8001AE84(void);
@@ -130,9 +151,20 @@ void func_80020808(u8, u8);
 s32 strlen(const char *);
 extern struct S_D_800ABC00 D_800ABC00;
 extern struct S_D_8007D750 D_8007D750;
+extern struct S_4FFE0_3 D_8007F7B0[];
+extern u8 D_8007D752;
+extern u8 D_800ABAE0[];
+extern u8 D_7D4480[];
+extern u8 D_7DEDD0[];
+extern u8 D_7CBA50[];
+extern u8 D_7CE180[];
+s32 func_80053904(void *, void *);
+s32 func_80040480(s32, s32);
+void func_8001C1E8(void);
+void func_8001B00C(void);
+void func_8001BCEC(void);
 void func_80050364(void);
 extern s16 D_800A9500;
-s32 func_8003AF2C();
 s32 func_800536D8(s32);
 extern s8 D_800ABC1C;
 extern struct S_D_8009F670 D_8009F670;
@@ -142,7 +174,6 @@ s32 func_8001BDD4();
 s32 func_8001C268();
 s32 func_8001E670();
 s32 func_80027C00();
-s32 func_8003B27C();
 s32 func_80042BC0();
 void func_80050E6C(void);
 extern u8 D_800A9517;
@@ -334,7 +365,68 @@ void func_80051834(s16 arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/4FFE0/func_8005186C.s")
+void func_8005186C(void) {
+    func_800532B0((struct S_530E0_0 *)D_800ABAE0, 0);
+    D_800ABC00.unk1C = 0;
+    D_800A94B0.unk28 = &D_8007F7B0[D_800A94B0.unk50];
+    D_800A94B0.unk4C = 0x10D0;
+    D_800A94B0.unk4E = 0;
+    D_800A94B0.unk14 = 0;
+    D_800A94B0.unk48 = 0x10001;
+    D_800A94B0.unk67 = 0;
+    D_800A94B0.unk60 = -1;
+    D_800A94B0.unk20 = D_800A94B0.unk28->unk40;
+    D_800A94B0.unk70 = 0;
+    D_800A94B0.unk8C = 60;
+    D_800A94B0.unk8D = 0;
+    D_800A94B0.unk8E = 0;
+    D_800A94B0.unk73 = 0;
+    D_800A94B0.unk74 = D_800ABC00.unk19;
+    func_8001F9C0(1, 0x10, 0, 0, 0);
+    if (D_800A94B0.unk6B != 0) {
+        D_800A94B0.unk4C |= 0x800;
+        D_800A94B0.unk5E = 0x708;
+        D_800A94B0.unk66 = 0;
+        D_800A94B0.unk62 = 0xB4;
+        D_800A94B0.unk6E = 0;
+        D_800A94B0.unk6F = 0;
+    }
+    func_80040480(1, 0x1105);
+    func_80040480(2, 0x1105);
+    if (D_800A94B0.unk50 < 3) {
+        D_800A94B0.unk69 = 1;
+    } else {
+        D_800A94B0.unk69 = D_8007D752;
+    }
+    D_800A94B0.unk0 = func_80053904(D_800A94B0.unk28->unk0, D_800A94B0.unk28->unk4);
+    D_800A94B0.unk10 = func_80053904(D_7D4480, D_7DEDD0);
+    func_8001C1E8();
+    func_80046A24();
+    func_80042EB4();
+    func_8001B00C();
+    func_8001BCEC();
+    func_8003AD80();
+    func_80017EA4();
+    if (D_800A94B0.unk28->unk30 != NULL) {
+        D_800A94B0.unk8 = func_80053904(D_800A94B0.unk28->unk30, D_800A94B0.unk28->unk34);
+    } else {
+        D_800A94B0.unk8 = 0;
+    }
+    if (D_800A94B0.unk28->unk38 != NULL) {
+        D_800A94B0.unkC = func_80053904(D_800A94B0.unk28->unk38, D_800A94B0.unk28->unk3C);
+    } else {
+        D_800A94B0.unkC = 0;
+    }
+    D_800A94B0.unk4 = func_80053904(D_7CBA50, D_7CE180);
+    func_80021848(0.0f, -200.0f, 400.0f);
+    func_80021868(35.0f, 0.0f, 0.0f);
+    func_80021888(0, 1, 2);
+    func_8000E298(4);
+    func_8000981C(0);
+    func_8001E39C();
+    osSetTime(0);
+    func_800532B0((struct S_530E0_0 *)D_800ABAE0, 1);
+}
 
 
 

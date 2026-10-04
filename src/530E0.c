@@ -65,7 +65,6 @@ void *memcpy(void *, const void *, size_t);
 void func_8005DCE0(OSPri);
 void func_80052EAC(void *arg0);
 void func_8001C460(void);
-void func_80055780(s32);
 extern OSThread *__osGetCurrFaultedThread(void);
 extern s32 D_8007FFD4;
 extern OSThread D_800A9870;

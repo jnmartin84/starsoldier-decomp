@@ -2,7 +2,7 @@
 
 /* A table entry (D_8007C4A0, 8 bytes): D_800A3580.unk0 points at entry D_800A3580.unkCC. */
 struct S_41890_C4A0 {
-    /* 0x00 */ char pad0[0x4];
+    /* 0x00 */ f32 unk0;
     /* 0x04 */ f32 unk4;
 };                                                  /* size = 0x8 */
 /* A model table entry (D_8007C3E0, 8 bytes): the model's argument and its +0x10 value. */
@@ -26,7 +26,9 @@ struct S_41890_160 {
     /* 0x02 */ char unk2[0x40];
 };                                                  /* size = 0x42 */
 struct S_D_800A94B0 {
-    /* 0x000 */ char pad0[0x4C];
+    /* 0x000 */ char pad0[0x2C];
+    /* 0x02C */ f32 unk2C;
+    /* 0x030 */ char pad30[0x1C];
     /* 0x04C */ u16 unk4C;
     /* 0x04E */ u16 unk4E;
     /* 0x050 */ char pad50[0x8];
@@ -108,7 +110,7 @@ struct S_D_800A3580 {
     /* 0x0C7 */ s8 unkC7;
     /* 0x0C8 */ s8 unkC8;
     /* 0x0C9 */ s8 unkC9;
-    /* 0x0CA */ char padCA[0x1];
+    /* 0x0CA */ u8 unkCA;
     /* 0x0CB */ s8 unkCB;
     /* 0x0CC */ u8 unkCC;
     /* 0x0CD */ u8 unkCD;
@@ -183,6 +185,26 @@ extern f64 D_80084BB8; /* 0.0174532925199432955 */
 extern struct S_D_800A0C30 D_800A0C30;
 f32 __sinf(f32);
 extern f32 D_80084BEC; /* 0.075f */
+extern f32 D_80084BC0; /* 42.7f */
+extern f32 D_80084BC4; /* 42.7f */
+extern f64 D_80084BC8; /* 0.0174532925199432955 */
+extern f32 D_800A94DC;
+/* A speed table entry (D_8007C4BC, 12 bytes). */
+struct S_41890_C4BC {
+    /* 0x0 */ f32 unk0;
+    /* 0x4 */ char pad4[0x8];
+};                                                  /* size = 0xC */
+extern struct S_41890_C4BC D_8007C4BC[];
+/* The player's controller input (func_8004190C): stick at 1, buttons at 0x1C. */
+struct S_41890_pad {
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ s8 unk1;
+    /* 0x02 */ s8 unk2;
+    /* 0x03 */ char pad3[0x19];
+    /* 0x1C */ u16 unk1C;
+};
+f32 __cosf(f32);
+void func_800561D0(Vec3 *);
 s32 func_800406E8(s32, s32);
 extern struct S_41890_C4E8 D_8007C4E8[];
 extern char D_80084B9C[];
@@ -461,7 +483,44 @@ void func_80041588(f32 arg0) {
     func_80013334();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/41890/func_8004163C.s")
+void func_8004163C(f32 arg0, u16 arg1) {
+    if ((D_800A3580.unkAC & 0x100000) && !(D_800A94FC & 0x800)) {
+        if (!(D_800A3580.unkAC & 8)) {
+            if (0.0f == D_800A3580.unk8C) {
+                if (((arg0 < 0) ? -arg0 : arg0) > D_80084BC0) {
+                    D_800A3580.unk8C = arg0;
+                    D_800A3580.unkC6 = 0x10;
+                }
+            } else {
+                D_800A3580.unkC6 -= 2;
+                if (D_800A3580.unkC6 < 0.0f) {
+                    D_800A3580.unk8C = 0.0f;
+                } else if (((arg0 < 0) ? -arg0 : arg0) > D_80084BC4) {
+                    if (((arg0 < 0) ? -1 : 1) != ((D_800A3580.unk8C < 0) ? -1 : 1)) {
+                        func_80041588(D_800A3580.unk8C);
+                    }
+                }
+            }
+        } else {
+            if (((D_800A3580.unk90 += D_800A3580.unkC6) < 0 ? -(D_800A3580.unk90 += D_800A3580.unkC6) : (D_800A3580.unk90 += D_800A3580.unkC6)) >= 360.0f) {
+                func_80041154();
+            }
+        }
+    } else if (D_800A3580.unkAC & 0x100) {
+        D_800A3580.unkC6 -= 2;
+        if (D_800A3580.unkC6 <= 0) {
+            func_80041154();
+        }
+    } else if (!(D_800A3580.unkAC & 8)) {
+        if (arg1 & 0x10) {
+            func_80041588(-arg0);
+        }
+    } else if (((D_800A3580.unk90 += D_800A3580.unkC6) < 0 ? -(D_800A3580.unk90 += D_800A3580.unkC6) : (D_800A3580.unk90 += D_800A3580.unkC6)) >= 360.0f) {
+        func_80041154();
+        D_800A3580.unkAC |= 0x100;
+        D_800A3580.unkC6 = 0x28;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/41890/func_8004190C.s")
 

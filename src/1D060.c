@@ -32,7 +32,7 @@ struct S_D_8009E4C8 {
     /* 0x000 */ s16 unk0;
     /* 0x002 */ s16 unk2;
     /* 0x004 */ s8 unk4;
-    /* 0x005 */ s8 unk5;
+    /* 0x005 */ u8 unk5;
     /* 0x006 */ char pad6[0x3];
     /* 0x009 */ u8 unk9[0x800];
 };

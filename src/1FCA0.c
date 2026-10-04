@@ -48,12 +48,14 @@ struct S_D_8009F674 {
     /* 0x0000 */ void *unk0;
     /* 0x0004 */ struct S_1FCA0_2 *unk4;
     /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xA004];
+    /* 0x000C */ char padC[0x4];
+    /* 0x0010 */ Gfx unk10[0x1400];
     /* 0xA010 */ Vp unkA010;
     /* 0xA020 */ Mtx unkA020[0x100];
     /* 0xE020 */ Mtx unkE020;
     /* 0xE060 */ f32 unkE060[4][4];
-    /* 0xE0A0 */ LookAt unkE0A0[12];
+    /* 0xE0A0 */ LookAt unkE0A0[8];
+    /* 0xE1A0 */ Hilite unkE1A0[8];
     /* 0xE220 */ struct S_1FCA0_2 unkE220[3];
     /* 0xE358 */ u32 unkE358;
     /* 0xE35C */ u8 unkE35C;
@@ -100,15 +102,15 @@ struct S_D_8009F670 {
     /* 0x17D */ u8 unk17D;
     /* 0x17E */ u8 unk17E;
     /* 0x17F */ u8 unk17F;
-    /* 0x180 */ s8 unk180;
-    /* 0x181 */ s8 unk181;
-    /* 0x182 */ s8 unk182;
-    /* 0x183 */ s8 unk183;
+    /* 0x180 */ u8 unk180;
+    /* 0x181 */ u8 unk181;
+    /* 0x182 */ u8 unk182;
+    /* 0x183 */ u8 unk183;
     /* 0x184 */ s8 unk184;
     /* 0x185 */ s8 unk185;
     /* 0x186 */ u8 unk186;
     /* 0x187 */ s8 unk187;
-    /* 0x188 */ s8 unk188;
+    /* 0x188 */ u8 unk188;
     /* 0x189 */ struct S_23060_3 unk189;
     /* 0x18C */ char pad18C[0x4];
     /* 0x190 */ void *unk190;
@@ -124,6 +126,8 @@ extern u64 D_800A9C70;
 extern Lights1 D_80075550;
 extern u8 D_800754E8[];
 void func_800214C4(void);
+extern struct S_D_8009F674 D_8010E800[];
+extern void *D_8007FFC0[];
 void *memcpy(void *, const void *, s32);
 void *func_80053904(void *, void *);
 void func_8005BA80(uObjBg *);
@@ -139,6 +143,15 @@ void func_80056E20(f32 (*)[4], Mtx *);
 void func_80056030(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 void func_80056B60(f32 (*)[4], LookAt *, Vec3 *);
 extern Gfx D_80075670[];
+extern Gfx D_80075608[];
+/* The hilite camera: eye, look-at point and up vector. */
+struct S_D_800754FC {
+    /* 0x00 */ Vec3 unk0;
+    /* 0x0C */ Vec3 unkC;
+    /* 0x18 */ Vec3 unk18;
+};
+extern struct S_D_800754FC D_800754FC;
+void func_800567B0(f32 (*)[4], LookAt *, Hilite *, struct S_D_800754FC *);
 extern Gfx D_80075568[];
 extern Gfx D_80075590[];
 void func_80021D04(u8 arg0);
@@ -310,7 +323,26 @@ void func_80020B44(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
     D_8009F670.unk183 = arg3;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80020B70.s")
+void func_80020B70(f32 (*arg0)[4]) {
+    f32 m[4][4];
+
+    D_800754FC.unk0 = D_8009F670.unk8;
+    D_800754FC.unkC.z = 0.0f;
+    D_800754FC.unkC.y = 0.0f;
+    D_800754FC.unkC.x = 0.0f;
+    D_800754FC.unk18 = D_8009F670.unk20;
+    func_800565D0(arg0, &D_800754FC.unkC, &D_800754FC.unkC);
+    func_800567B0(m, &D_8009F670.unk4->unkE0A0[D_8009F670.unk4->unkE35D],
+                 &D_8009F670.unk4->unkE1A0[D_8009F670.unk4->unkE35D], &D_800754FC);
+    func_800207A8(D_8009F670.unk180, D_8009F670.unk181, D_8009F670.unk182, D_8009F670.unk183);
+    gSPLookAt(D_8009F670.unk4->unk8++, &D_8009F670.unk4->unkE0A0[D_8009F670.unk4->unkE35D]);
+    gDPSetEnvColor(D_8009F670.unk4->unk8++, D_8009F670.unk180 >> 2, D_8009F670.unk181 >> 2,
+                   D_8009F670.unk182 >> 2, D_8009F670.unk183);
+    gSPDisplayList(D_8009F670.unk4->unk8++, D_80075608);
+    gDPSetHilite1Tile(D_8009F670.unk4->unk8++, G_TX_RENDERTILE, &D_8009F670.unk4->unkE1A0[D_8009F670.unk4->unkE35D],
+                      32, 32);
+    D_8009F670.unk4->unkE35D++;
+}
 
 void func_80020DFC(f32 (*arg0)[4]) {
     Vec3 up;

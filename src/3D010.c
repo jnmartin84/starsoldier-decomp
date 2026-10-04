@@ -79,7 +79,6 @@ void func_8003DA38(struct S_3D010_0 *arg0);
 void func_8003E1CC(s32 arg0);
 extern struct S_3D010_6640 D_80076640[];
 void *func_80053904(void *, void *);
-s32 func_8003AA70(s8);
 /* A model entry (D_800766B8, 12 bytes): the arguments of func_80022CF0. */
 struct S_3D010_66B8 {
     /* 0x0 */ s32 unk0;

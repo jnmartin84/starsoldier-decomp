@@ -54,7 +54,9 @@ struct S_D_8009F674 {
 struct S_D_8009F670 {
     /* 0x000 */ s32 unk0;
     /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ char pad8[0x17C];
+    /* 0x008 */ char pad8[0x170];
+    /* 0x178 */ s16 unk178;
+    /* 0x17A */ char pad17A[0xA];
     /* 0x184 */ s8 unk184;
 };
 extern struct S_D_8009F670 D_8009F670;
@@ -84,6 +86,19 @@ struct S_26A20_8 {
     /* 0x28 */ Vec3 unk28;
 };
 s32 func_8002608C(Vec3 *arg0, Vec3 *arg1, f32 arg2, Vec3 *arg3, Vec3 *arg4, f32 arg5);
+void func_8001C72C(s16, s16, char *);
+void func_8001CBEC(s16, s16, char *, s32);
+void func_8000C620(void *, void *);
+extern u8 D_800ABC19;
+extern char *D_80077874[];
+extern struct S_26A20_7 D_800756D0[];
+extern char D_80083170[];
+/* The font (D_8009E4B0): character width at 8. */
+struct S_D_8009E4B0 {
+    /* 0x0 */ char pad0[0x8];
+    /* 0x8 */ s16 unk8;
+};
+extern struct S_D_8009E4B0 D_8009E4B0;
 /* A screen box (drawn by func_80027E20): position and size at 0xC. */
 struct S_26A20_7 {
     /* 0x00 */ char pad0[0xC];
@@ -91,7 +106,8 @@ struct S_26A20_7 {
     /* 0x0E */ u16 unkE;
     /* 0x10 */ u16 unk10;
     /* 0x12 */ u16 unk12;
-};
+    /* 0x14 */ char pad14[0x4];
+};                                                  /* size = 0x18 */
 
 #pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_80025E20.s")
 
@@ -265,7 +281,45 @@ void func_8002806C(void) {
     func_800536D8(D_800ABC28.unk0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_80028090.s")
+void func_80028090(void) {
+    s16 i;
+    struct S_26A20_7 *b;
+    struct S_26A20_7 *anim;
+    u8 bits;
+
+    func_80021D04(1);
+    func_800211BC();
+    func_80021338(1);
+    func_8001CA24();
+    func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_80077874[6]) * D_8009E4B0.unk8) >> 1), 0x14, D_80077874[6], 0);
+    b = D_800756D0;
+    anim = &D_800756D0[((D_8009F670.unk4->unkE358 & 7) >> 1) + 6];
+    for (i = 0; i < 3; i++, b++) {
+        anim->unkC = b->unkC + 0x18;
+        func_8000C4B8(anim, (void *)D_800ABC28.unk0);
+    }
+    for (i = 0; i < 3; i++) {
+        b = &D_800756D0[i];
+        func_8000C620(b, (void *)D_800ABC28.unk0);
+        func_8001C564();
+        func_8001C72C(b->unkC, b->unkE - 8, D_80077874[i]);
+    }
+    bits = D_800ABC19;
+    for (i = 0; i < 3; i++, bits >>= 1) {
+        if (bits & 1) {
+            b = &D_800756D0[i + 3];
+            func_8000C620(b, (void *)D_800ABC28.unk0);
+            func_8001C564();
+            func_8001C72C(b->unkC, b->unkE - 0x10, D_80077874[i + 3]);
+        } else {
+            b = &D_800756D0[i + 3];
+            func_80027E20(b);
+            func_8001CA24();
+            func_800207A8(0xFF, D_800ABC28.unk4, D_800ABC28.unk4, 0xFF);
+            func_8001CBEC(b->unkC + 4, b->unkE + 0x10, D_80083170, 0);
+        }
+    }
+}
 
 s32 func_80028318(void) {
     D_800ABC28.unk4 = (D_8009F670.unk4->unkE358 << 4) & 0x1FF;
