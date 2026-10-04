@@ -728,7 +728,7 @@ void Entity_UpdateKind13(struct S_483C0_0 *entity) {
     Vec3 dir;
 
     if (!(entity->unk84 & 8)) {
-        target = *func_80042788();
+        target = *Player_GetTargetPos();
         dir.x = target.x - entity->unk14.x;
         dir.y = target.y - entity->unk14.y;
         dir.z = target.z - entity->unk14.z;
@@ -889,8 +889,8 @@ void Entity_InitKind15(struct S_483C0_0 *entity) {
     entity->unk9A = (segs + 1) * entity->unk98;
     Entity_AllocTrail(entity);
     entity->unk84 |= 0x100;
-    entity->unk38.x = func_800406E8(0, -10) + 110.0f;
-    entity->unk44.z += func_800406E8(0, -10);
+    entity->unk38.x = Rand_Int(0, -10) + 110.0f;
+    entity->unk44.z += Rand_Int(0, -10);
 }
 
 void Entity_UpdateKind15(struct S_483C0_0 *entity) {
@@ -949,7 +949,7 @@ void Entity_UpdateKind16(struct S_483C0_0 *entity) {
             entity->unk38.y -= 2.0f;
             if (entity->unk38.y < 0.0f) {
                 entity->unk8C++;
-                entity->unk38 = *func_80042788();
+                entity->unk38 = *Player_GetTargetPos();
                 pos.x = entity->unk38.x - entity->unk14.x;
                 pos.y = entity->unk38.y - entity->unk14.y;
                 pos.z = entity->unk38.z - entity->unk14.z;
@@ -1152,7 +1152,7 @@ void Entity_DrawKind20(struct S_483C0_0 *entity) {
 void Entity_InitKind21(struct S_483C0_0 *entity) {
     entity->unk9C.unk0 = Model_LoadCompressed(0x0100153C, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
-    entity->unk80 = func_800406E8(1, 0x1E);
+    entity->unk80 = Rand_Int(1, 0x1E);
 }
 
 void Entity_UpdateKind21(struct S_483C0_0 *entity) {
@@ -1352,7 +1352,7 @@ void Entity_UpdateKind26(struct S_483C0_0 *entity) {
                 if (obj != NULL) {
                     Sound_Play(0x41);
                     obj->unk64 = entity->unk14;
-                    obj->unk7C.z = obj->unk88.z = func_800406E8(1, -40);
+                    obj->unk7C.z = obj->unk88.z = Rand_Int(1, -40);
                 }
             }
         }
@@ -1524,7 +1524,7 @@ void Entity_InitKind31(struct S_483C0_0 *entity) {
     entity->unk9C.unk10 = -1;
     entity->unk38.x = 0.0f;
     entity->unk80 = 0.0f;
-    entity->unk44.z = func_800406E8(1, -10) * 6.0f;
+    entity->unk44.z = Rand_Int(1, -10) * 6.0f;
     entity->unk44.z += 30.0f * (entity->unk44.z < 0.0f ? -1 : 1);
 }
 
@@ -1560,7 +1560,7 @@ void Entity_InitKind32(struct S_483C0_0 *entity) {
     Vec3 vel;
     s8 segs;
 
-    entity->unk14.x += func_800406E8(1, -20);
+    entity->unk14.x += Rand_Int(1, -20);
     entity->unk9C.unk0 = Model_LoadCompressed(0x01003D54, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     segs = entity->unk97;
@@ -1629,8 +1629,8 @@ void Entity_InitKind33(struct S_483C0_0 *entity) {
     entity->unk9C.unk10 = -1;
     entity->unk38.x = 0.0f;
     entity->unk80 = 0.0f;
-    dx = func_800406E8(1, -1000) / 1000.0f;
-    dy = func_800406E8(1, -1000) / 1000.0f;
+    dx = Rand_Int(1, -1000) / 1000.0f;
+    dy = Rand_Int(1, -1000) / 1000.0f;
     entity->unk14.x += dx * entity->unk68;
     entity->unk14.y += dy * entity->unk68;
 }
@@ -1714,7 +1714,7 @@ void Entity_InitLaser(struct S_483C0_0 *entity) {
     entity->unk38.z = 1.0f;
     entity->unk80 = 0.0f;
     entity->unk38.y = entity->unk68;
-    entity->unk8 = func_8003ECB4(0x3E0);
+    entity->unk8 = Heap_Alloc(0x3E0);
     memcpy(entity->unk8, entity->unk9C.unk0->unk20 + 0x5B48, 0xB0);
     memcpy(&entity->unk8[11], entity->unk9C.unk0->unk20 + 0x5C30, 0x140);
     memcpy(&entity->unk8[31], entity->unk8, 0x1F0);
@@ -1735,7 +1735,7 @@ void Entity_UpdateKind35(struct S_483C0_0 *entity) {
         rot.y = 0.0f;
         rot.z = 0.0f;
         for (i = 0; i < 20; i++) {
-            rot.z = func_800406E8(0, -45) + entity->unk44.z;
+            rot.z = Rand_Int(0, -45) + entity->unk44.z;
             Particle_Spawn(&entity->unk14, &rot, 6.0f, 0.1f, 10.0f, entity->unk94, entity->unk95, entity->unk96);
         }
     } else if (entity->unk93 <= 0) {
@@ -1773,7 +1773,7 @@ void Entity_UpdateKind35(struct S_483C0_0 *entity) {
     if ((entity->unk84 & 2) && !(entity->unk84 & 8)) {
         rot.x = 0.0f;
         rot.y = 0.0f;
-        rot.z = func_800406E8(0, -60) + 180.0f;
+        rot.z = Rand_Int(0, -60) + 180.0f;
         dir.x = 0.0f;
         dir.y = -100.0f;
         dir.z = 0.0f;
@@ -1802,7 +1802,7 @@ void Entity_DrawKind35(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind36(struct S_483C0_0 *entity) {
-    entity->unk44.z = 2.0f * (f32) func_800406E8(1, 0xB4);
+    entity->unk44.z = 2.0f * (f32) Rand_Int(1, 0xB4);
     Entity_InitTrail(entity);
 }
 
@@ -1814,7 +1814,7 @@ void Entity_UpdateKind36(struct S_483C0_0 *entity) {
     slot = (entity->unk90 + 2) % entity->unk9A;
     pos = entity->unkC[slot];
     rot = entity->unk70;
-    rot.z += 180.0f + func_800406E8(0, -10);
+    rot.z += 180.0f + Rand_Int(0, -10);
     Particle_Spawn(&pos, &rot, 2.0f, 0.1f, 32.0f, entity->unk94, entity->unk95, entity->unk96);
     Entity_UpdateTrail(entity);
 }
@@ -1831,7 +1831,7 @@ void Entity_UpdateKind37(struct S_483C0_0 *entity) {
 
     if (D_8009F674->unkE358 % 7 == 0) {
         rot = entity->unk44;
-        rot.z += 180.0f + func_800406E8(0, -30);
+        rot.z += 180.0f + Rand_Int(0, -30);
         Particle_Spawn(&entity->unk14, &rot, 6.0f, 0.1f, 10.0f, entity->unk94, entity->unk95, entity->unk96);
     }
     Entity_MoveStraight(entity);
@@ -1879,9 +1879,9 @@ void Entity_UpdateKind38(struct S_483C0_0 *entity) {
     vel.y = 0.0f;
     vel.z = 0.0f;
     pos = entity->unk14;
-    pos.x += func_800406E8(0, -100);
-    pos.y += func_800406E8(0, -100);
-    Effect_SpawnSprite(&pos, &size, &vel, 0.0f, -1.0f, func_800406E8(0, 5));
+    pos.x += Rand_Int(0, -100);
+    pos.y += Rand_Int(0, -100);
+    Effect_SpawnSprite(&pos, &size, &vel, 0.0f, -1.0f, Rand_Int(0, 5));
     entity->unk14 = *entity->unk10;
     if (Spline_EvalFloatKeys(sBurstScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
         entity->unk80 += 2.0f;
@@ -2115,7 +2115,7 @@ void Entity_UpdateKind01(struct S_483C0_0 *entity) {
 
 void Entity_InitKind40(struct S_483C0_0 *entity) {
     if (!(entity->unk84 & 0x80000)) {
-        entity->unk44.z = 2.0f * func_800406E8(1, 0xB4);
+        entity->unk44.z = 2.0f * Rand_Int(1, 0xB4);
     }
     Entity_InitTrail(entity);
 }
@@ -2128,7 +2128,7 @@ void Entity_UpdateKind40(struct S_483C0_0 *entity) {
     Vec3 step;
 
     if (!(entity->unk84 & 0x80000) && !(D_8009F674->unkE358 & 3)) {
-        entity->unk44.z += func_800406E8(1, -36);
+        entity->unk44.z += Rand_Int(1, -36);
     }
     entity->unk20 = entity->unk14;
     Math_MtxFIdentity(mtx);
@@ -2148,8 +2148,8 @@ void Entity_UpdateKind40(struct S_483C0_0 *entity) {
     for (i = 0; i < entity->unk9A; i++) {
         tmp = pos;
         if (i > 0 && i < entity->unk9A - 1) {
-            tmp.x += func_800406E8(1, -10);
-            tmp.y += func_800406E8(1, -10);
+            tmp.x += Rand_Int(1, -10);
+            tmp.y += Rand_Int(1, -10);
         }
         entity->unkC[i] = tmp;
         pos.x += step.x;
@@ -2223,8 +2223,8 @@ void Entity_UpdateKind41(struct S_483C0_0 *entity) {
     for (i = 0; i < entity->unk9A; i++) {
         s.tmp = pos;
         if (i > 0 && i < entity->unk9A - 1) {
-            s.tmp.x += func_800406E8(1, -10);
-            s.tmp.y += func_800406E8(1, -10);
+            s.tmp.x += Rand_Int(1, -10);
+            s.tmp.y += Rand_Int(1, -10);
         }
         entity->unkC[i] = s.tmp;
         pos.x += s.d.x;
@@ -2280,8 +2280,8 @@ void Entity_UpdateKind42(struct S_483C0_0 *entity) {
     for (i = 0; i < entity->unk9A; i++) {
         tmp = pos;
         if (i > 0 && i < entity->unk9A - 1) {
-            tmp.x += func_800406E8(1, -10);
-            tmp.y += func_800406E8(1, -10);
+            tmp.x += Rand_Int(1, -10);
+            tmp.y += Rand_Int(1, -10);
         }
         entity->unkC[i] = tmp;
         pos.x += step.x;

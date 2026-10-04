@@ -184,7 +184,7 @@ struct S_23060_0 {
     /* 0x2E */ u8 unk2E;
 };
 /* An animation player: the model, the current and end frames, the speed, and two animation
- * indices. Entities embed one (0x9C in the src/483C0.c objects, 0xFC in D_800A3580). */
+ * indices. Entities embed one (0x9C in the src/483C0.c objects, 0xFC in gPlayer). */
 struct S_23060_2 {
     /* 0x00 */ struct S_23060_0 *unk0;
     /* 0x04 */ f32 unk4;
@@ -216,7 +216,7 @@ extern struct S_D_800A0554 D_800A0554;
 extern s8 D_800A055E;
 extern s8 D_800A055F;
 extern struct S_D_800A94B0 gStage;
-extern struct S_D_800A3580 D_800A3580;
+extern struct S_D_800A3580 gPlayer;
 extern u32 gRankScores[];
 extern s8 gLastName[3];
 extern u8 D_7888B0[];
@@ -247,7 +247,7 @@ extern struct S_D_8009E4B0 gTextMetrics;
 extern char gTextBuffer[];
 extern char *gModeNames[];
 extern char *gRankSuffixes[];
-extern char D_800A1800[];
+extern char gPassword[];
 extern uObjTxtr D_8009F830;
 extern uObjBg D_8009F808;
 extern f32 D_800A0544;
@@ -455,12 +455,12 @@ void Model_Init(struct S_23060_0 *model, s32 header) {
     if (header != 0) {
         model->unk0 = (struct S_23060_4 *) (model->unk20 + ((u32) header & 0xFFFFFF));
         model->unk4 = (struct S_23060_5 *) (model->unk20 + (model->unk0->unk0 & 0xFFFFFF));
-        model->unk18 = func_8003ECB4(model->unk0->unk4 * sizeof(f32[4][4]));
+        model->unk18 = Heap_Alloc(model->unk0->unk4 * sizeof(f32[4][4]));
         if (model->unk0->unkC != 0) {
-            model->unk1C = func_8003ECB4(model->unk0->unkC);
-            model->unk8 = func_8003ECB4(model->unk0->unkC * sizeof(struct S_23060_6));
-            model->unkC = func_8003ECB4(model->unk0->unkC * sizeof(struct S_23060_6));
-            model->unk10 = func_8003ECB4(model->unk0->unkC * sizeof(struct S_23060_6));
+            model->unk1C = Heap_Alloc(model->unk0->unkC);
+            model->unk8 = Heap_Alloc(model->unk0->unkC * sizeof(struct S_23060_6));
+            model->unkC = Heap_Alloc(model->unk0->unkC * sizeof(struct S_23060_6));
+            model->unk10 = Heap_Alloc(model->unk0->unkC * sizeof(struct S_23060_6));
             src = model->unk20 + (model->unk0->unk8 & 0xFFFFFF);
             memcpy(model->unk8, src, model->unk0->unkC * sizeof(struct S_23060_6));
         }
@@ -470,7 +470,7 @@ void Model_Init(struct S_23060_0 *model, s32 header) {
 struct S_23060_0 *Model_LoadRaw(s32 header, void *romStart, void *romEnd) {
     struct S_23060_0 *model;
 
-    model = func_8003ECB4(0x30);
+    model = Heap_Alloc(0x30);
     model->unk20 = File_Load(romStart, romEnd);
     Model_Init(model, header);
     return model;
@@ -479,7 +479,7 @@ struct S_23060_0 *Model_LoadRaw(s32 header, void *romStart, void *romEnd) {
 struct S_23060_0 *Model_LoadCompressed(s32 header, void *romStart, void *romEnd) {
     struct S_23060_0 *model;
 
-    model = func_8003ECB4(0x30);
+    model = Heap_Alloc(0x30);
     model->unk20 = File_LoadCompressed(romStart, romEnd);
     Model_Init(model, header);
     return model;
@@ -960,7 +960,7 @@ void AnimPlayer_SavePose(struct S_23060_2 *player) {
     if (player->unk0->unk14 != NULL) {
         Mem_FreeDeferred(player->unk0->unk14);
     }
-    player->unk0->unk14 = func_8003ECB4(player->unk0->unk0->unkC * 0x2C);
+    player->unk0->unk14 = Heap_Alloc(player->unk0->unk0->unkC * 0x2C);
     memcpy(player->unk0->unk14, player->unk0->unk8, player->unk0->unk0->unkC * 0x2C);
 }
 

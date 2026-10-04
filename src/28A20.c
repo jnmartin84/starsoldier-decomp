@@ -121,16 +121,16 @@ struct S_26A20_10 {
 };                                                  /* size = 0xBC */
 extern struct S_26A20_10 D_800A38F0[];
 extern u16 D_800A94FC;
-/* The player (src/41890.c D_800A3580): its position at 0x44 and its flags at 0xAC. */
+/* The player (src/41890.c gPlayer): its position at 0x44 and its flags at 0xAC. */
 struct S_D_800A3580 {
     /* 0x000 */ char pad0[0x44];
     /* 0x044 */ Vec3 unk44;
     /* 0x050 */ char pad50[0x5C];
     /* 0x0AC */ s32 unkAC;
 };
-extern struct S_D_800A3580 D_800A3580;
+extern struct S_D_800A3580 gPlayer;
 extern u8 D_800ABC19;
-extern char *D_80077874[];
+extern char *gMissionNames[];
 /* The font (gTextMetrics): character width at 8. */
 struct S_D_8009E4B0 {
     /* 0x0 */ char pad0[0x8];
@@ -220,7 +220,7 @@ void HintScreen_Draw(void) {
     Gfx_ClearDepth();
     Gfx_SetColorImage(1);
     Text_SetupLargeFont();
-    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(D_80077874[6]) * gTextMetrics.unk8) >> 1), 0x14, D_80077874[6], 0);
+    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gMissionNames[6]) * gTextMetrics.unk8) >> 1), 0x14, gMissionNames[6], 0);
     box = sHintBoxes;
     anim = &sHintBoxes[((gGfx.unk4->unkE358 & 7) >> 1) + 6];
     for (i = 0; i < 3; i++, box++) {
@@ -231,7 +231,7 @@ void HintScreen_Draw(void) {
         box = &sHintBoxes[i];
         Gfx_DrawImageCI8(box, gScreenScratch.unk0);
         Text_SetupSmallFont();
-        Text_DrawSmall(box->unkC, box->unkE - 8, D_80077874[i]);
+        Text_DrawSmall(box->unkC, box->unkE - 8, gMissionNames[i]);
     }
     bits = D_800ABC19;
     for (i = 0; i < 3; i++, bits >>= 1) {
@@ -239,7 +239,7 @@ void HintScreen_Draw(void) {
             box = &sHintBoxes[i + 3];
             Gfx_DrawImageCI8(box, gScreenScratch.unk0);
             Text_SetupSmallFont();
-            Text_DrawSmall(box->unkC, box->unkE - 0x10, D_80077874[i + 3]);
+            Text_DrawSmall(box->unkC, box->unkE - 0x10, gMissionNames[i + 3]);
         } else {
             box = &sHintBoxes[i + 3];
             HintScreen_DrawFrame(box);

@@ -74,7 +74,7 @@ struct S_D_800A3580 {
 };
 extern struct S_D_8009F670 gGfx;
 extern struct S_D_800A94B0 gStage;
-extern struct S_D_800A3580 D_800A3580;
+extern struct S_D_800A3580 gPlayer;
 extern u16 D_800A94FC;
 extern f32 gMatrixStack[4][4];
 extern u8 D_7D4480[];
@@ -153,7 +153,7 @@ void CutsceneShip_Start(s16 index) {
         Obj_Reset((struct S_18EC0_0 *) &sCutsceneShip.unk48[i]);
         sCutsceneShip.unk48[i].unk4 = sCutsceneShip.unk0;
         sCutsceneShip.unk48[i].unk158 |= 0x80000000;
-        func_80029370((struct S_D_800A0C20 *) sCutsceneShip.unk48[i].unk310, desc->unk8[i], (s32) sCutsceneShip.unk0);
+        Script_Start((struct S_D_800A0C20 *) sCutsceneShip.unk48[i].unk310, desc->unk8[i], (s32) sCutsceneShip.unk0);
     }
 }
 
@@ -203,7 +203,7 @@ void CutsceneShip_Draw(void) {
     }
     Math_MtxFMul(sCutsceneShip.unk4, gGfx.unk4->unkE060, gMatrixStack);
     gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
-    if (D_800A3580.unkAC & 0x200) {
+    if (gPlayer.unkAC & 0x200) {
         AnimPlayer_Draw(&sCutsceneShip.unk6E8[1]);
     } else {
         AnimPlayer_Draw(&sCutsceneShip.unk6E8[0]);
@@ -223,7 +223,7 @@ s32 CutsceneShip_Update(void) {
     done = 0;
     for (i = 0; i < 2; i++) {
         obj = &sCutsceneShip.unk48[i];
-        func_80029420((struct S_29F40_0 *) obj);
+        Script_Run((struct S_29F40_0 *) obj);
         Obj_UpdateMotion((struct S_18EC0_0 *) obj);
         if (sCutsceneShip.unk48[i].unk33C == 0) {
             done++;
@@ -238,27 +238,27 @@ s32 CutsceneShip_Update(void) {
                 delta.x = target.x - obj->unk64.x;
                 delta.y = target.y - obj->unk64.y;
                 delta.z = target.z - obj->unk64.z;
-                if (-1.0f != D_800A3580.unk94) {
-                    if (D_800A3580.unk94 < Math_Vec3Length(&delta)) {
+                if (-1.0f != gPlayer.unk94) {
+                    if (gPlayer.unk94 < Math_Vec3Length(&delta)) {
                         Math_Vec3Normalize(&delta);
-                        delta.x = D_800A3580.unk94 * delta.x;
-                        delta.y = D_800A3580.unk94 * delta.y;
-                        delta.z = D_800A3580.unk94 * delta.z;
+                        delta.x = gPlayer.unk94 * delta.x;
+                        delta.y = gPlayer.unk94 * delta.y;
+                        delta.z = gPlayer.unk94 * delta.z;
                     } else {
-                        D_800A3580.unk94 = -1.0f;
+                        gPlayer.unk94 = -1.0f;
                     }
                 }
                 obj->unk64.x += delta.x;
                 obj->unk64.y += delta.y;
                 obj->unk64.z += delta.z;
-                D_800A3580.unk5C = sCutsceneShip.unk48[0].unk7C;
+                gPlayer.unk5C = sCutsceneShip.unk48[0].unk7C;
             } else {
-                D_800A3580.unk5C = obj->unk7C;
+                gPlayer.unk5C = obj->unk7C;
             }
-            D_800A3580.unk44 = obj->unk64;
+            gPlayer.unk44 = obj->unk64;
         }
     }
-    if (D_800A3580.unkAC & 0x400) {
+    if (gPlayer.unkAC & 0x400) {
         sCutsceneShip.unk48[0].unk64 = sCutsceneShip.unk48[1].unk64;
         sCutsceneShip.unk48[0].unk7C = sCutsceneShip.unk48[1].unk7C;
     }
@@ -268,7 +268,7 @@ s32 CutsceneShip_Update(void) {
     }
     if (sCutsceneShip.unk48[0].unk33C != 0) {
         CutsceneShip_UpdateMatrix();
-        if (D_800A3580.unkAC & 0x200) {
+        if (gPlayer.unkAC & 0x200) {
             AnimPlayer_Update(&sCutsceneShip.unk6E8[1]);
         } else {
             AnimPlayer_Update(&sCutsceneShip.unk6E8[0]);

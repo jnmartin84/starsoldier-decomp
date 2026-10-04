@@ -111,13 +111,13 @@ extern struct S_D_8009F670 gGfx;
 extern struct S_445B0_2 gPasswordTable[];
 extern u16 D_80089A44;
 extern struct S_D_8009E4B0 gTextMetrics;
-extern char D_800A1800[];
+extern char gPassword[];
 extern u8 D_7CBA50[];
 extern u8 D_7CE180[];
 extern u8 D_7736D0[];
 extern u8 D_77BC80[];
 void *memcpy(void *, const void *, size_t);
-void func_8003F02C(s32, u16, u8, u8, u8);
+void Password_Encode(s32, u16, u8, u8, u8);
 s32 Options_HandleInput(void);
 void Options_Draw(void);
 void Options_DrawBackupClear(s32 item, s32 x, s32 y);
@@ -340,11 +340,11 @@ void Options_Init(void) {
     gGfx.unk1C0.sid = 0;
     gGfx.unk1C0.flag = 0x1012C10;
     gGfx.unk1C0.mask = -1;
-    func_8003EFA0();
+    Password_InitKeys();
     entry = gPasswordTable;
     for (i = 0; i < 15; i++, entry++) {
-        func_8003F02C(entry->unk0, entry->unk4, entry->unk6 & 3, i / 3, (entry->unk6 >> 2) & 3);
-        memcpy(&sPasswords[i * 15], D_800A1800, 15);
+        Password_Encode(entry->unk0, entry->unk4, entry->unk6 & 3, i / 3, (entry->unk6 >> 2) & 3);
+        memcpy(&sPasswords[i * 15], gPassword, 15);
     }
     Kanji_LoadFont();
 }
@@ -358,7 +358,7 @@ void Options_Free(void) {
 }
 
 /* The help texts. */
-extern char *D_80076710[];
+extern char *gOptionHelpTexts[];
 extern u8 D_8009F830[];
 #define gSPObjLoadTxtr(pkt, tptr) gDma0p(pkt, 0xC1, tptr, 23)
 #define gSPBgRectCopy(pkt, m) gDma0p(pkt, 0x02, m, 0)
@@ -413,7 +413,7 @@ void Options_Draw(void) {
     }
     Text_SetupSmallFont();
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-    help = D_80076710[sOptionsItems[gScreenScratch.unk5].unk4];
+    help = gOptionHelpTexts[sOptionsItems[gScreenScratch.unk5].unk4];
     Text_DrawSmall(gGfx.unk178 - Text_GetWidth(help) * gTextMetrics.unk4 - 20, 196, help);
     if (gScreenScratch.unk6 != -1) {
         item = &sOptionsSubmenus[gScreenScratch.unk5].unk0[gScreenScratch.unk6];
@@ -425,7 +425,7 @@ void Options_Draw(void) {
             if (i == 18 && (D_80089A44 & 1)) {
                 i++;
             }
-            help = D_80076710[i];
+            help = gOptionHelpTexts[i];
             Text_DrawSmall(gGfx.unk178 - Text_GetWidth(help) * gTextMetrics.unk4 - 20, 208, help);
         }
     }

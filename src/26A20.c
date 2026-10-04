@@ -140,7 +140,7 @@ struct S_26A20_10 {
 };                                                  /* size = 0xBC */
 extern struct S_26A20_10 D_800A38F0[];
 extern u16 D_800A94FC;
-/* The player (src/41890.c D_800A3580): its position at 0x44, its flags at 0xAC and an offset
+/* The player (src/41890.c gPlayer): its position at 0x44, its flags at 0xAC and an offset
  * added to the position at 0xE0. */
 struct S_D_800A3580 {
     /* 0x000 */ char pad0[0x44];
@@ -150,10 +150,10 @@ struct S_D_800A3580 {
     /* 0x0B0 */ char padB0[0x30];
     /* 0x0E0 */ Vec3 unkE0;
 };
-extern struct S_D_800A3580 D_800A3580;
+extern struct S_D_800A3580 gPlayer;
 u8 Collision_TestEntity(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
 extern u8 D_800ABC19;
-extern char *D_80077874[];
+extern char *gMissionNames[];
 extern struct S_26A20_7 sHintBoxes[];
 extern char D_80083170[];
 /* The font (gTextMetrics): character width at 8. */
@@ -741,48 +741,48 @@ void Collision_TestObject(struct S_26A20_0 *obj) {
     if (D_800A94FC & 0x10) {
         return;
     }
-    if (D_800A3580.unkAC & 6) {
+    if (gPlayer.unkAC & 6) {
         return;
     }
     body = sCollisionBodies;
     for (i = 0; i < sCollisionBodyCount; i++, body++) {
-        if ((D_800A3580.unkAC & 0x20) && !(obj->unk158 & 8)) {
-            pos.x = D_800A3580.unk44.x + D_800A3580.unkE0.x;
-            pos.y = D_800A3580.unk44.y + D_800A3580.unkE0.y;
-            pos.z = D_800A3580.unk44.z + D_800A3580.unkE0.z;
+        if ((gPlayer.unkAC & 0x20) && !(obj->unk158 & 8)) {
+            pos.x = gPlayer.unk44.x + gPlayer.unkE0.x;
+            pos.y = gPlayer.unk44.y + gPlayer.unkE0.y;
+            pos.z = gPlayer.unk44.z + gPlayer.unkE0.z;
             if (Collision_PointNearSegment(&body->unk4, &body->unk10, body->unk0 + 10.0f, &pos) == 1) {
                 Obj_TakeDamage((struct S_18EC0_0 *) obj, 2, NULL);
                 return;
             }
         }
-        if (!(obj->unk158 & 8) && (D_800A3580.unkAC & 8)) {
+        if (!(obj->unk158 & 8) && (gPlayer.unkAC & 8)) {
             continue;
         }
         if (obj->unk158 & 0x100000) {
             continue;
         }
         if ((obj->unk158 & 4) && ((200.0f < obj->unk78) ? -(200.0f - obj->unk78) : (200.0f - obj->unk78)) < body->unk0 * 2.0f) {
-            pos.x = D_800A3580.unk44.x;
-            pos.y = D_800A3580.unk44.y;
+            pos.x = gPlayer.unk44.x;
+            pos.y = gPlayer.unk44.y;
             pos.z = obj->unk78;
             r = 10;
         } else {
             r = 5.0f;
-            pos = D_800A3580.unk44;
+            pos = gPlayer.unk44;
         }
         if (obj->unk158 & 8) {
             r = 25.0f;
         }
         if (Collision_PointNearSegment(&body->unk4, &body->unk10, body->unk0 + r, &pos) == 1) {
             if (obj->unk158 & 8) {
-                func_800429FC(obj->unk34A);
+                Player_CollectItem(obj->unk34A);
                 Obj_DestroyCallback((struct S_18EC0_0 *) obj);
                 return;
             }
             Obj_TakeDamage((struct S_18EC0_0 *) obj, 1, NULL);
-            func_800412E4(0);
+            Player_Hit(0);
             if (obj->unk158 & 4) {
-                func_80041CCC(&obj->unk70, 10.0f);
+                Player_Push(&obj->unk70, 10.0f);
             }
             return;
         }
@@ -819,7 +819,7 @@ void Collision_TestPlayer(void) {
     struct S_26A20_8 *body;
 
     body = &sCollisionBodies;
-    if (D_800A3580.unkAC & 8) {
+    if (gPlayer.unkAC & 8) {
         body->unk0 = 20.0f;
     } else {
         body->unk0 = 5.0f;
@@ -827,8 +827,8 @@ void Collision_TestPlayer(void) {
     if (D_800A94FC & 0x800) {
         body->unk0 = 20.0f;
     }
-    body->unk4 = D_800A3580.unk44;
-    body->unk10 = D_800A3580.unk44;
+    body->unk4 = gPlayer.unk44;
+    body->unk10 = gPlayer.unk44;
     body->unk10.y -= 1.0f;
     entity = D_800A38F0;
     for (i = 0; i < 0x60; i++, entity++) {
@@ -841,7 +841,7 @@ void Collision_TestPlayer(void) {
         if (Collision_TestEntity((struct S_26A20_9 *)entity, body, 0.0f, 0) != 1) {
             continue;
         }
-        if (D_800A3580.unkAC & 8) {
+        if (gPlayer.unkAC & 8) {
             switch (entity->unk8E) {
                 case 12:
                 case 13:
@@ -850,7 +850,7 @@ void Collision_TestPlayer(void) {
                 case 40:
                 case 41:
                 case 42:
-                    func_80042744();
+                    Player_AddRollingBonus();
                     break;
                 case 26:
                 case 28:
@@ -860,12 +860,12 @@ void Collision_TestPlayer(void) {
                     entity->unk8F = 0;
                     entity->unk0 = 0;
                     entity->unk84 &= ~4;
-                    entity->unk4C += func_800406E8(1, -20) + 180;
-                    func_80042744();
+                    entity->unk4C += Rand_Int(1, -20) + 180;
+                    Player_AddRollingBonus();
                     break;
             }
         } else {
-            func_800412E4(1);
+            Player_Hit(1);
             if (!(D_800A94FC & 0x800)) {
                 Entity_Destroy((struct S_483C0_0 *)entity, 1);
             }

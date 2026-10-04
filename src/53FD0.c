@@ -189,7 +189,7 @@ void *File_Load(u32 romStart, u32 romEnd) {
             file->unk0 = romStart;
             size = romEnd - romStart;
             gLoadSize = size;
-            file->unk8 = func_8003ECB4(gLoadSize);
+            file->unk8 = Heap_Alloc(gLoadSize);
             File_DmaRead((void *) romStart, file->unk8, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
             return file->unk8;
         }
@@ -284,19 +284,19 @@ void *File_LoadCompressed(romStart, romEnd) u32 romStart; u32 romEnd; {
             file->unk4 = romEnd;
             file->unkC++;
             gLoadSize = 4;
-            hdr = func_8003ECB4(gLoadSize);
+            hdr = Heap_Alloc(gLoadSize);
             File_DmaRead((void *) romStart, hdr, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
             size = (hdr[0] & 0xFF) << 24;
             size |= (hdr[1] & 0xFF) << 16;
             size |= (hdr[2] & 0xFF) << 8;
             size |= hdr[3] & 0xFF;
-            func_8003EE20(hdr);
-            file->unk8 = func_8003ECB4(size);
+            Heap_Free(hdr);
+            file->unk8 = Heap_Alloc(size);
             gLoadSize = romEnd - romStart;
-            packed = func_8003ECB4(gLoadSize);
+            packed = Heap_Alloc(gLoadSize);
             File_DmaRead((void *) romStart, packed, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
             File_Decompress(packed, file->unk8, size);
-            func_8003EE20(packed);
+            Heap_Free(packed);
             return file->unk8;
         }
     }
@@ -323,7 +323,7 @@ void Mem_UpdateDeferredFrees(void) {
         if (entry->unk4 != -1) {
             entry->unk4--;
             if (entry->unk4 < 0) {
-                func_8003EE20(entry->unk0);
+                Heap_Free(entry->unk0);
                 entry->unk4 = -1;
                 entry->unk0 = NULL;
             }

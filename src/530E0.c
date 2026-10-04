@@ -499,7 +499,7 @@ void Sched_EnterHiRes(u8 noDeflicker) {
     } else {
         Sched_SetViMode(9);
     }
-    gScheduler.unk248 = (s32) func_8003ECB4(0x96100);
+    gScheduler.unk248 = (s32) Heap_Alloc(0x96100);
     D_8007FFD0 = gScheduler.unk248 - (gScheduler.unk248 & 0xFF) + 0x100;
 }
 

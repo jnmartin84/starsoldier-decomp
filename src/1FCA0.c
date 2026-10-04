@@ -171,7 +171,7 @@ extern s16 D_8009F7E0;
 extern u8 D_800A9C88;
 extern u16 D_800ABC10;
 extern u16 D_80089A44;
-extern char D_80076760[];
+extern char gNowSavingText[];
 extern OSMesgQueue D_800A9C38;
 extern OSMesgQueue D_800ABBE4;
 extern u8 D_8006B700[];

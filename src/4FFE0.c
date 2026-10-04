@@ -116,12 +116,12 @@ struct S_4FFE0_1 {
     /* 0x8 */ u16 unk8;
     /* 0xA */ u16 unkA;
 };
-/* A line of the player's status text (0x42 bytes, four at D_800A3580+0x160): shown when unk0 >= 0. */
+/* A line of the player's status text (0x42 bytes, four at gPlayer+0x160): shown when unk0 >= 0. */
 struct S_4FFE0_7 {
     /* 0x00 */ s16 unk0;
     /* 0x02 */ char unk2[0x40];
 };
-/* An entry of the table at D_8007C4B8 (0xC bytes): a name first. */
+/* An entry of the table at gSpeedLevels (0xC bytes): a name first. */
 struct S_4FFE0_8 {
     /* 0x0 */ char *unk0;
     /* 0x4 */ char pad4[0x8];
@@ -211,9 +211,9 @@ extern u16 D_80089A48;
 extern u16 D_80089A46;
 extern u64 D_800A9C70;
 s16 Stage_UpdateResults(void);
-extern struct S_4FFE0_8 D_8007C4B8[];
+extern struct S_4FFE0_8 gSpeedLevels[];
 extern struct S_4FFE0_1 gStageRules[];
-extern struct S_D_800A3580 D_800A3580;
+extern struct S_D_800A3580 gPlayer;
 extern s16 D_800A3644;
 void Stage_DrawHud(void);
 void Stage_DrawResults(void);
@@ -255,28 +255,28 @@ void Stage_ResetRun(void) {
     gStage.unk68 = 1;
     gStage.unk6B = 0;
     t = gStage.unk6D;
-    D_800A3580.unk0 = 0;
-    D_800A3580.unkFC = 0;
-    D_800A3580.unkAC = 0;
-    D_800A3580.unkCC = 0;
-    D_800A3580.unkCA = 0;
-    D_800A3580.unkCD = 0;
-    D_800A3580.unkD8 = 0;
+    gPlayer.unk0 = 0;
+    gPlayer.unkFC = 0;
+    gPlayer.unkAC = 0;
+    gPlayer.unkCC = 0;
+    gPlayer.unkCA = 0;
+    gPlayer.unkCD = 0;
+    gPlayer.unkD8 = 0;
     if (t != 0) {
         if (t >= 2) {
-            D_800A3580.unkD8 = 3;
+            gPlayer.unkD8 = 3;
         } else {
-            D_800A3580.unkD8 = 1;
+            gPlayer.unkD8 = 1;
         }
-        t = D_800A3580.unk152;
+        t = gPlayer.unk152;
         gStage.unk52 = t;
         gStage.unk54 = t;
     } else {
         t = -1;
-        D_800A3580.unk14C = t;
-        D_800A3580.unk150 = 0;
-        D_800A3580.unk152 = 0;
-        D_800A3580.unk154 = t;
+        gPlayer.unk14C = t;
+        gPlayer.unk150 = 0;
+        gPlayer.unk152 = 0;
+        gPlayer.unk154 = t;
     }
     gStage.unk6D = 0;
 }
@@ -329,30 +329,30 @@ void Stage_DrawPause(void) {
         }
         Text_SetupSmallFont();
         y = 0x96;
-        sprintf(gTextBuffer, "MAXHIT              %5d", D_800A3580.unk150);
+        sprintf(gTextBuffer, "MAXHIT              %5d", gPlayer.unk150);
         Text_DrawSmall((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
                       gTextBuffer);
         y += 8;
-        sprintf(gTextBuffer, "ENEMY MAXHIT        %5d", D_800A3580.unkB8);
+        sprintf(gTextBuffer, "ENEMY MAXHIT        %5d", gPlayer.unkB8);
         Text_DrawSmall((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
                       gTextBuffer);
         y += 8;
-        sprintf(gTextBuffer, "BOSS  MAXHIT        %5d", D_800A3580.unkBC);
+        sprintf(gTextBuffer, "BOSS  MAXHIT        %5d", gPlayer.unkBC);
         Text_DrawSmall((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
                       gTextBuffer);
         y += 8;
-        if (D_800A3580.unk15D == -1) {
+        if (gPlayer.unk15D == -1) {
             sprintf(gTextBuffer, "OUT OF RANKING           ");
         } else {
-            sprintf(gTextBuffer, "RANKING               %d%s", D_800A3580.unk15D + 1, gRankSuffixes[D_800A3580.unk15D]);
+            sprintf(gTextBuffer, "RANKING               %d%s", gPlayer.unk15D + 1, gRankSuffixes[gPlayer.unk15D]);
         }
         Text_DrawSmall((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
                       gTextBuffer);
         y += 8;
-        if (D_800A3580.unk15C == -1) {
+        if (gPlayer.unk15C == -1) {
             sprintf(gTextBuffer, "YOUR TOP PLAYER          ");
         } else {
-            sprintf(gTextBuffer, "NEXT RANK SCORE %9d", D_800A3580.unk158);
+            sprintf(gTextBuffer, "NEXT RANK SCORE %9d", gPlayer.unk158);
         }
         Text_DrawSmall((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
                       gTextBuffer);
@@ -418,50 +418,50 @@ void Stage_DrawHud(void) {
             Text_DrawSmall(0x84, 0x10, gTextBuffer);
         }
         Text_SetupSmallFont();
-        if (D_800A3580.unkAC & 0x400000) {
+        if (gPlayer.unkAC & 0x400000) {
             Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-            sprintf(gTextBuffer, "SC %9d", D_800A3580.unkA4);
+            sprintf(gTextBuffer, "SC %9d", gPlayer.unkA4);
             Text_DrawSmall(0xD8, 0x24, gTextBuffer);
-            Text_DrawSmall(0x14, 0x18, D_8007C4B8[D_800A3580.unkCA].unk0);
+            Text_DrawSmall(0x14, 0x18, gSpeedLevels[gPlayer.unkCA].unk0);
             Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-            for (line = D_800A3580.unk160, i = 0; i < 4; i++, line++) {
+            for (line = gPlayer.unk160, i = 0; i < 4; i++, line++) {
                 if (line->unk0 >= 0) {
                     Text_DrawSmall(0x14, (i << 4) + 0x54, line->unk2);
                 }
             }
-            if (D_800A3580.unkC8 > 0) {
+            if (gPlayer.unkC8 > 0) {
                 Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-                sprintf(gTextBuffer, "%d", D_800A3580.unkC8);
+                sprintf(gTextBuffer, "%d", gPlayer.unkC8);
                 Text_DrawSmall(0xE4, 0x1C, gTextBuffer);
             }
-            if (D_800A3580.unkC9 > 0) {
+            if (gPlayer.unkC9 > 0) {
                 Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-                sprintf(gTextBuffer, "%d", D_800A3580.unkC9);
+                sprintf(gTextBuffer, "%d", gPlayer.unkC9);
                 Text_DrawSmall(0xFC, 0x1C, gTextBuffer);
             }
             Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-            sprintf(gTextBuffer, "%d-%d", D_800A3580.unkD8, D_800A3580.unkD9);
+            sprintf(gTextBuffer, "%d-%d", gPlayer.unkD8, gPlayer.unkD9);
             Text_DrawSmall(0x116, 0x1C, gTextBuffer);
-            if (D_800A3580.unkC7 > 0) {
+            if (gPlayer.unkC7 > 0) {
                 Text_SetupLargeFont();
                 Stage_SetTimerColor();
                 sprintf(gTextBuffer, "%5d", D_800A3644);
                 Text_DrawLarge(0x38, 0x14, gTextBuffer, 0);
             }
             r = 0;
-            if (D_800A3580.unkC8 > 0) {
+            if (gPlayer.unkC8 > 0) {
                 i = 1;
             } else {
                 i = 0;
             }
-            if ((D_800A3580.unkAC & 0x100) && (gGfx.unk4->unkE358 & 1)) {
+            if ((gPlayer.unkAC & 0x100) && (gGfx.unk4->unkE358 & 1)) {
                 i = 1;
                 r = 6;
             }
             if (i) {
-                Gfx_DrawImageCI4(&gHudImages[r + D_800A3580.unkCC], gStage.unk4);
+                Gfx_DrawImageCI4(&gHudImages[r + gPlayer.unkCC], gStage.unk4);
             }
-            if (D_800A3580.unkC9 > 0) {
+            if (gPlayer.unkC9 > 0) {
                 Gfx_DrawImageCI4(&gHudImages[9], gStage.unk4);
             }
             Gfx_DrawImageCI4(&gHudImages[10], gStage.unk4);
@@ -488,7 +488,7 @@ void Stage_DrawHud(void) {
                 gDPFillRectangle(gGfx.unk4->unk8++, 20, 33, 36.0f * gauge + 20.0f, 35);
                 gDPPipeSync(gGfx.unk4->unk8++);
             }
-            gauge = D_800A3580.unkC7 / 48.0f;
+            gauge = gPlayer.unkC7 / 48.0f;
             if (gauge > 0.0f) {
                 r = 0xFF;
                 g = 0;
@@ -547,39 +547,39 @@ void Stage_BuildResults(void) {
     Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 0x10, 0xFF,
                   0xFF, 0xFF);
     line++;
-    bonus = D_800A3580.unkC8 * 500000;
+    bonus = gPlayer.unkC8 * 500000;
     gStage.unk80 += bonus;
-    sprintf(line->unk0, "PLAYER REMAINING       %d %+9d", D_800A3580.unkC8, bonus);
+    sprintf(line->unk0, "PLAYER REMAINING       %d %+9d", gPlayer.unkC8, bonus);
     Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
-    bonus = D_800A3580.unkC9 * 1000000;
+    bonus = gPlayer.unkC9 * 1000000;
     gStage.unk80 += bonus;
-    sprintf(line->unk0, "ExARMS REMAINING       %d %+9d", D_800A3580.unkC9, bonus);
+    sprintf(line->unk0, "ExARMS REMAINING       %d %+9d", gPlayer.unkC9, bonus);
     Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
-    bonus = D_800A3580.unkB0 * 10000;
+    bonus = gPlayer.unkB0 * 10000;
     gStage.unk80 += bonus;
-    sprintf(line->unk0, "ROLLING BONUS    %7d %+9d", D_800A3580.unkB0, bonus);
+    sprintf(line->unk0, "ROLLING BONUS    %7d %+9d", gPlayer.unkB0, bonus);
     Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
-    bonus = D_800A3580.unkB4 * 1000;
+    bonus = gPlayer.unkB4 * 1000;
     gStage.unk80 += bonus;
-    sprintf(line->unk0, "ATTACK  BONUS    %7d %+9d", D_800A3580.unkB4, bonus);
+    sprintf(line->unk0, "ATTACK  BONUS    %7d %+9d", gPlayer.unkB4, bonus);
     Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
-    bonus = D_800A3580.unkB8 * 1000;
+    bonus = gPlayer.unkB8 * 1000;
     gStage.unk80 += bonus;
-    sprintf(line->unk0, "ENEMY MAXHIT BONUS %5d %+9d", D_800A3580.unkB8, bonus);
+    sprintf(line->unk0, "ENEMY MAXHIT BONUS %5d %+9d", gPlayer.unkB8, bonus);
     Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
-    bonus = D_800A3580.unkBC * 1000;
+    bonus = gPlayer.unkBC * 1000;
     gStage.unk80 += bonus;
-    sprintf(line->unk0, "BOSS  MAXHIT BONUS %5d %+9d", D_800A3580.unkBC, bonus);
+    sprintf(line->unk0, "BOSS  MAXHIT BONUS %5d %+9d", gPlayer.unkBC, bonus);
     Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
@@ -605,7 +605,7 @@ void Stage_BuildResults(void) {
                   0xFF, 0xFF);
     line++;
     gStage.unk88 = line;
-    sprintf(line->unk0, "YOUR SCORE               %9d", D_800A3580.unkA4);
+    sprintf(line->unk0, "YOUR SCORE               %9d", gPlayer.unkA4);
     Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 0x10, 0xFF,
                   0xFF, 0xFF);
     gStage.unk7A = y;
@@ -618,7 +618,7 @@ void Stage_CheckFailure(void) {
     if (gStage.unk20 == 0) {
         Music_Resume(0);
         Sfx_Resume(0);
-        func_80041084();
+        Player_FinishRun();
         if (gStage.unk50 < 3) {
             gStage.unk67 = 3;
             Music_FadeOut(0x3C);
@@ -633,7 +633,7 @@ void Stage_CheckFailure(void) {
         gStage.unk66 = 0;
         gStage.unk48 = 0x10001;
     }
-    if (gStage.unk67 <= 0 && (D_800A3580.unkAC & 0x200000)) {
+    if (gStage.unk67 <= 0 && (gPlayer.unkAC & 0x200000)) {
         gStage.unk67 = 2;
         gStage.unk4C |= 0x200;
         gStage.unk56 = 0x78;
@@ -645,7 +645,7 @@ void Stage_CheckFailure(void) {
 }
 
 s32 Stage_Clear(void) {
-    if (func_80041114() == 0) {
+    if (Player_TryFinishStage() == 0) {
         return 0;
     }
     if (gStage.unk67 != 0) {
@@ -665,7 +665,7 @@ s32 Stage_Clear(void) {
         Stage_BuildResults();
     }
     gStage.unk4C |= 0x200;
-    func_80041084();
+    Player_FinishRun();
     if (!(gStage.unk4C & 0x800)) {
         if (gStage.unk74 != gGame.unk19) {
             gGame.unk19 = gStage.unk74;
@@ -777,7 +777,7 @@ s16 Stage_UpdateResults(void) {
             break;
         }
         if (D_80089A48 & 0x9000) {
-            func_80042510(gStage.unk80);
+            Player_AddScore(gStage.unk80);
             gStage.unk80 = 0;
         } else {
             step = 100;
@@ -801,12 +801,12 @@ s16 Stage_UpdateResults(void) {
             if (gStage.unk67 != 4) {
                 Sound_Play(0xDF);
             }
-            func_80042510(amount);
+            Player_AddScore(amount);
             gStage.unk80 -= amount;
         }
-        func_80041084();
+        Player_FinishRun();
         sprintf(gStage.unk84->unk0, "CLEAR BONUS TOTAL        %+9d", gStage.unk80);
-        sprintf(gStage.unk88->unk0, "YOUR SCORE               %9d", D_800A3580.unkA4);
+        sprintf(gStage.unk88->unk0, "YOUR SCORE               %9d", gPlayer.unkA4);
         break;
     case 5:
         for (i = 0, line = gStage.unk90; i < 11; i++, line++) {
@@ -959,8 +959,8 @@ void Stage_Init(void) {
         gStage.unk6E = 0;
         gStage.unk6F = 0;
     }
-    func_80040480(1, 0x1105);
-    func_80040480(2, 0x1105);
+    Rand_Seed(1, 0x1105);
+    Rand_Seed(2, 0x1105);
     if (gStage.unk50 < 3) {
         gStage.unk69 = 1;
     } else {
@@ -970,10 +970,10 @@ void Stage_Init(void) {
     gStage.unk10 = File_LoadCompressed(D_7D4480, D_7DEDD0);
     CameraScene_Init();
     Entity_Init();
-    func_80042EB4();
+    Player_StartStage();
     Obj_InitPool();
     SpawnList_Init();
-    func_8003AD80();
+    Course_Init();
     Effect_Init();
     if (gStage.unk28->unk30 != NULL) {
         gStage.unk8 = File_LoadCompressed(gStage.unk28->unk30, gStage.unk28->unk34);
@@ -1007,10 +1007,10 @@ void Stage_Free(void) {
     gGfx.unk2C = 0.0f;
     Sound_StopAll();
     CameraScene_Free();
-    func_80042F04();
+    Player_FreeModel();
     Obj_FreePool();
     SpawnList_Free();
-    func_8003AF2C();
+    Course_Free();
     Entity_Free();
     Effect_Destroy();
     Ticker_Free();
@@ -1031,9 +1031,9 @@ void Stage_UpdateObjects(void) {
         Stage_UpdateAmbient();
         Effect_BeginFrame();
         Entity_ClearSpawnQueue();
-        func_8003B27C();
+        Course_Update();
         CameraScene_Update();
-        func_80043030();
+        Player_Update();
         SpawnList_Update();
         Obj_UpdateAll();
         Entity_ProcessSpawnQueue();
@@ -1048,15 +1048,15 @@ void Stage_UpdateObjects(void) {
     } else {
         Camera_ApplyProjection();
     }
-    func_80042BC0();
+    Player_FindRank();
 }
 
 void Stage_Draw(void) {
-    func_8003ABE8();
+    Course_DrawBackgrounds();
     CutsceneShip_Draw();
-    func_80042F38();
+    Player_Draw();
     Obj_DrawAll();
-    func_8003B24C();
+    Course_Draw();
     Obj_DrawLate();
     Entity_DrawAll();
     Effect_DrawAll();
@@ -1191,10 +1191,10 @@ u16 Stage_Update(void) {
             if (++gGame.unkC >= 9999999) {
                 gGame.unkC = 9999999;
             }
-            savedType = D_800A3580.unkCC;
+            savedType = gPlayer.unkCC;
             Stage_ResetRun();
-            D_800A3580.unkCC = savedType;
-            func_80040F98();
+            gPlayer.unkCC = savedType;
+            Player_Init();
             return 0x1B;
         }
         gStage.unk4C ^= 1;

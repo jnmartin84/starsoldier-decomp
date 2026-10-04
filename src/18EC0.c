@@ -17,14 +17,14 @@ struct S_23060_0 {
     /* 0x24 */ char pad24[0xA];
     /* 0x2E */ u8 unk2E;
 };
-/* A 0x18-byte placement record of the scene (D_800A0C30.unk14): a position and the index of
+/* A 0x18-byte placement record of the scene (gCourse.unk14): a position and the index of
  * its 0x28-byte path record. */
 struct S_18EC0_10 {
     /* 0x00 */ Vec3 unk0;
     /* 0x0C */ char padC[0xA];
     /* 0x16 */ s16 unk16;
 };
-/* A 0x28-byte path record of the scene (D_800A0C30.unk10): flags at 0x24. */
+/* A 0x28-byte path record of the scene (gCourse.unk10): flags at 0x24. */
 struct S_18EC0_11 {
     /* 0x00 */ char pad0[0x24];
     /* 0x24 */ u8 unk24;
@@ -273,7 +273,7 @@ extern s16 D_800A0CB2;
 extern s16 D_800A9500;
 extern s8 D_800A9519;
 extern u8 D_800A9517;
-extern struct S_D_800A0C30 D_800A0C30;
+extern struct S_D_800A0C30 gCourse;
 extern Vec3 D_800A0D38;
 extern Vec3 D_800A0C88;
 extern u8 D_800A0CB8[3];
@@ -354,9 +354,9 @@ void Obj_AwardGroupBonus(u8 bonusName, s32 bonus, u8 total, u8 killed, f32 timeU
         return;
     }
     if (total == killed) {
-        func_80042510(bonus);
+        Player_AddScore(bonus);
         sprintf(gTextBuffer, "%s\n BONUS %d", sGroupBonusNames[bonusName], bonus);
-        func_800429A8(2, gTextBuffer);
+        Player_ShowMessage(2, gTextBuffer);
         Sound_Play(0x31);
         if (bonusName != 3) {
             D_800A950A = 0;
@@ -510,7 +510,7 @@ struct S_18EC0_0 *Obj_Spawn(struct S_18EC0_5 *def) {
     if (obj->unk158 & 4) {
         obj->unk166 = def->unk22;
     }
-    func_80029370(&obj->unk310, def->unk10, obj->unk4);
+    Script_Start(&obj->unk310, def->unk10, obj->unk4);
     return obj;
 }
 
@@ -677,8 +677,8 @@ void Obj_UpdateMatrix(struct S_18EC0_0 *obj) {
         if (obj->unk158 & 4) {
             Math_MtxFIdentity(obj->unk24);
             Math_MtxFRotateOrdered(obj->unk24, &D_800A0D38, D_800A0CB8);
-            pl = &D_800A0C30.unk14[obj->unk166];
-            Math_MtxFTranslate(obj->unk24, -D_800A0C30.unkF0, -D_800A0C30.unkF4, D_800A0C30.unkF8);
+            pl = &gCourse.unk14[obj->unk166];
+            Math_MtxFTranslate(obj->unk24, -gCourse.unkF0, -gCourse.unkF4, gCourse.unkF8);
             Math_MtxFTranslate(obj->unk24, pl->unk0.x, pl->unk0.y, pl->unk0.z);
             Math_MtxFTranslate(obj->unk24, obj->unk94.x, obj->unk94.y, obj->unk94.z);
             Math_MtxFTranslate(obj->unk24, obj->unk64.x, obj->unk64.y, obj->unk64.z);
@@ -695,9 +695,9 @@ void Obj_UpdateMatrix(struct S_18EC0_0 *obj) {
     Math_MtxFIdentity(obj->unk24);
     if (obj->unk158 & 4) {
         Math_MtxFRotateOrdered(obj->unk24, &D_800A0D38, D_800A0CB8);
-        pl = &D_800A0C30.unk14[obj->unk166];
-        path = &D_800A0C30.unk10[pl->unk16];
-        Math_MtxFTranslate(obj->unk24, -D_800A0C30.unkF0, -D_800A0C30.unkF4, D_800A0C30.unkF8);
+        pl = &gCourse.unk14[obj->unk166];
+        path = &gCourse.unk10[pl->unk16];
+        Math_MtxFTranslate(obj->unk24, -gCourse.unkF0, -gCourse.unkF4, gCourse.unkF8);
         Math_MtxFTranslate(obj->unk24, pl->unk0.x, pl->unk0.y, pl->unk0.z);
         if (path->unk24 & 0x40) {
             Math_MtxFRotateOrdered(obj->unk24, &D_800A0C88, D_800A0CB8);
@@ -731,8 +731,8 @@ void Obj_UpdateMatrix(struct S_18EC0_0 *obj) {
     }
     obj->unk70 = obj->unkB8;
     Math_MtxFTransformPoint(obj->unk24, &obj->unk70, &obj->unk70);
-    if (0.0f != D_800A0C30.unk7C) {
-        Math_MtxFRotateX(obj->unk24, D_800A0C30.unk7C);
+    if (0.0f != gCourse.unk7C) {
+        Math_MtxFRotateX(obj->unk24, gCourse.unk7C);
     }
     if (obj->unk154 != 1.0f) {
         Math_MtxFScale(obj->unk24, obj->unk154, obj->unk154, obj->unk154);
@@ -815,7 +815,7 @@ void Obj_UpdateMotion(struct S_18EC0_0 *obj) {
         rot = &obj->unk7C;
     }
     if (obj->unk158 & 0x20) {
-        v = *func_80042788();
+        v = *Player_GetTargetPos();
         dir.x = v.x - obj->unk70.x;
         dir.y = v.y - obj->unk70.y;
         dir.z = 0.0f;
@@ -909,9 +909,9 @@ void Obj_UpdateMotion(struct S_18EC0_0 *obj) {
         }
     }
     if (obj->unkEC == -3.0f) {
-        dir.x = func_800406E8(0, obj->unkE0.x);
-        dir.y = func_800406E8(0, obj->unkE0.y);
-        dir.z = func_800406E8(0, obj->unkE0.z);
+        dir.x = Rand_Int(0, obj->unkE0.x);
+        dir.y = Rand_Int(0, obj->unkE0.y);
+        dir.z = Rand_Int(0, obj->unkE0.z);
         obj->unk7C.x += 2 * dir.x;
         obj->unk7C.y += 2 * dir.y;
         obj->unk7C.z += 2 * dir.z;
@@ -976,11 +976,11 @@ void Obj_UpdateLinks(struct S_18EC0_0 *obj) {
 void Obj_StartDeath(struct S_18EC0_0 *obj) {
     obj->unk158 |= 0x88000;
     if (obj->unk8 != 0) {
-        func_80029370(&obj->unk310, obj->unk8, obj->unk4);
+        Script_Start(&obj->unk310, obj->unk8, obj->unk4);
         obj->unk8 = 0;
         obj->unkC = 0;
     } else {
-        func_80029370(&obj->unk310, 0, 0);
+        Script_Start(&obj->unk310, 0, 0);
         obj->unkC = 0;
         obj->unk158 |= 0x2000;
     }
@@ -997,7 +997,7 @@ s32 Obj_TakeDamage(struct S_18EC0_0 *obj, s32 damage, struct S_483C0_0 *shot) {
     if ((s32) shot != 0 && (shot->unk84 & 0x80)) {
         dir.x = 0.0f;
         dir.y = 0.0f;
-        dir.z = func_800406E8(0, -20) + (shot->unk44.z + 180.0f);
+        dir.z = Rand_Int(0, -20) + (shot->unk44.z + 180.0f);
         Particle_Spawn(&shot->unk14, &dir, 4.0f, 0.1f, 16.0f, 0xFF, 0xFF, 0xFF);
     }
     if (obj->unk158 & 0x87000) {
@@ -1021,16 +1021,16 @@ s32 Obj_TakeDamage(struct S_18EC0_0 *obj, s32 damage, struct S_483C0_0 *shot) {
         Sound_Play(0x2F);
     }
     if (shot != NULL) {
-        func_80042770();
+        Player_AddAttackBonus();
     }
     amount = obj->unk160;
     obj->unk160 -= damage;
     if (obj->unk160 >= 0) {
         amount = damage;
     }
-    func_800426E4(amount);
+    Player_AddHits(amount);
     if (obj->unk160 <= 0) {
-        func_80042510(obj->unk15C);
+        Player_AddScore(obj->unk15C);
         if (obj->unk158 & 0x10000) {
             Obj_CountGroupKill(obj, 1);
         }
@@ -1042,7 +1042,7 @@ s32 Obj_TakeDamage(struct S_18EC0_0 *obj, s32 damage, struct S_483C0_0 *shot) {
     }
     if (obj->unk158 & 0x10000000) {
         if (obj->unk8 != 0) {
-            func_80029370(&obj->unk310, obj->unk8, obj->unk4);
+            Script_Start(&obj->unk310, obj->unk8, obj->unk4);
         }
         obj->unk8 = 0;
         obj->unk158 &= ~0x10000000;
@@ -1398,7 +1398,7 @@ void Obj_UpdateAll(void) {
     s16 j;
 
     if (gObjPool.unkD51C != NULL && D_800A9517 == 5) {
-        func_80029370(&gObjPool.unkD51C->unk310, gObjPool.unkD520, gObjPool.unkD51C->unk4);
+        Script_Start(&gObjPool.unkD51C->unk310, gObjPool.unkD520, gObjPool.unkD51C->unk4);
         Obj_ClearPendingScript();
     }
     gObjPool.unk14 += 8.0f;
@@ -1406,7 +1406,7 @@ void Obj_UpdateAll(void) {
     for (i = 0; i < 64; i++, obj++) {
         if (obj->unk158 & 0x80000000) {
             obj->unkA0 = obj->unk70;
-            func_80029420(obj);
+            Script_Run(obj);
             Obj_UpdateMotion(obj);
         }
     }
@@ -1479,7 +1479,7 @@ void Obj_UpdateAll(void) {
                 snd = kindInfo->unk16;
                 if (snd < -1) {
                     snd = D_800702C0[gObjPool.unkD535 * 3 + snd];
-                    snd += func_800406E8(0, 8);
+                    snd += Rand_Int(0, 8);
                 }
                 Effect_SpawnExplosion(&obj->unk70, &obj->unkAC, kindInfo->unk18, kindInfo->unk1C, (obj->unk158 & 0x800) ? -1 : snd);
                 Effect_SpawnDebris(&obj->unk70, kindInfo->unk20, -1);

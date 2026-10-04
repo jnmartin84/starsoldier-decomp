@@ -113,7 +113,7 @@ struct S_D_8009E4B0 {
     /* 0xE */ s16 unkE;
 };
 extern struct S_D_8009E4B0 gTextMetrics;
-extern char D_8007676C[];
+extern char gNoControllerText[];
 /* The controller state (gController): buttons pressed at 0x78, a ready flag at 0x7A. */
 struct S_D_800899D0 {
     /* 0x00 */ char pad0[0x78];
@@ -289,13 +289,13 @@ s32 Title_Update(void) {
                 gStage.unk6A = (gStage.unk6A + 1) % 3;
                 gStage.unk6B = 1;
                 for (i = 0; i < 27; i++) {
-                    gStage.unk50 = func_800406E8(0, 6) + 3;
+                    gStage.unk50 = Rand_Int(0, 6) + 3;
                     if (i != 0 && gMenuState.unk4 != gStage.unk50) {
                         gMenuState.unk4 = gStage.unk50;
                         break;
                     }
                 }
-                func_80040F98();
+                Player_Init();
                 return 0x1B;
             }
             break;
@@ -374,7 +374,7 @@ s32 NoController_Update(void) {
     gDPPipeSync(gGfx.unk4->unk8++);
     Kanji_SetupDraw();
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-    Kanji_DrawString((gGfx.unk178 >> 1) - ((Text_GetWidth(D_8007676C) * gTextMetrics.unkE) >> 1), 0xBA, D_8007676C);
+    Kanji_DrawString((gGfx.unk178 >> 1) - ((Text_GetWidth(gNoControllerText) * gTextMetrics.unkE) >> 1), 0xBA, gNoControllerText);
     return 8;
 }
 

@@ -163,7 +163,7 @@ void Effect_SpawnShockwave(Vec3 *pos, f32 scale);
 extern struct S_D_800A94B0 gStage;
 f32 __sinf(f32);
 f32 __cosf(f32);
-extern struct S_D_800A3580 D_800A3580;
+extern struct S_D_800A3580 gPlayer;
 extern u8 gSpawnTemplate[];
 extern f32 gMatrixStack[4][4];
 /* A 0x14-byte entry of the table sEffectSprites (indexed by the object's frame, +0x3F). */
@@ -374,7 +374,7 @@ void Particle_DrawAll(void) {
     s16 n;
     struct S_D_8009F674 *dispState;
 
-    angle = func_800406E8(0, 360);
+    angle = Rand_Int(0, 360);
     v = base = &sEffects.unkC[gGfx.unk4->unkE35F * 0x180];
     count = 0;
     p = D_8008B66C;
@@ -452,7 +452,7 @@ void Particle_Spawn(Vec3 *pos, Vec3 *rot, f32 speed, f32 scale, f32 fadeRate, u8
             p->unk1C = 0xFF;
             p->unk1E = fadeRate;
             p->unk18 = scale;
-            dist = func_800406E8(0, -0xC8);
+            dist = Rand_Int(0, -0xC8);
             p->unkC.x = 0.0f;
             p->unkC.y = -speed * (dist / 1000.0f + 1.0f);
             p->unkC.z = 0.0f;
@@ -529,10 +529,10 @@ void Effect_SpawnDelayedShot(owner) s32 owner; {
         p->unk3F = sEffectAnims[p->unk3E].unk0;
         p->unk2C.z = 60.0f;
         p->unk0.i = owner;
-        radius = func_800406E8(1, 0x32);
-        p->unk8.x = __sinf(func_800406E8(1, 0x168) * 0.017453292519943295) * radius + D_800A3580.unk44.x;
-        p->unk8.y = __sinf(func_800406E8(1, 0x168) * 0.017453292519943295) * radius + D_800A3580.unk44.y;
-        p->unk8.z = D_800A3580.unk44.z;
+        radius = Rand_Int(1, 0x32);
+        p->unk8.x = __sinf(Rand_Int(1, 0x168) * 0.017453292519943295) * radius + gPlayer.unk44.x;
+        p->unk8.y = __sinf(Rand_Int(1, 0x168) * 0.017453292519943295) * radius + gPlayer.unk44.y;
+        p->unk8.z = gPlayer.unk44.z;
         p->unk20.z = p->unk20.y = p->unk20.x = 10.0f;
     }
 }
@@ -564,7 +564,7 @@ void Effect_SpawnDebris(Vec3 *pos, f32 size, s8 anim) {
         p->unk3C = 2;
         p->unk38 = 255.0f;
         if (anim < 0) {
-            p->unk3E = func_800406E8(0, 3) + 8;
+            p->unk3E = Rand_Int(0, 3) + 8;
         } else {
             p->unk3E = anim;
         }
@@ -574,7 +574,7 @@ void Effect_SpawnDebris(Vec3 *pos, f32 size, s8 anim) {
         p->unk20.x = size * 6.0f; p->unk20.y = size * 6.0f; p->unk20.z = size * 6.0f;
         p->unk14.x = 0.0f; p->unk14.y = -10.0f; p->unk14.z = -2.0f;
         Math_MtxFIdentity(m);
-        Math_MtxFRotateZ(m, func_800406E8(0, 0x168));
+        Math_MtxFRotateZ(m, Rand_Int(0, 0x168));
         Math_MtxFTransformPoint(m, &p->unk14, &p->unk14);
         p->unk14.x = (size * 1.0f) * p->unk14.x;
         p->unk14.y = (size * 1.0f) * p->unk14.y;
@@ -627,7 +627,7 @@ void Effect_SpawnBlast(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx, s16
             off.x = 0.0f;
             off.y = spread;
             Math_MtxFIdentity(m);
-            Math_MtxFRotateZ(m, func_800406E8(0, 0x168));
+            Math_MtxFRotateZ(m, Rand_Int(0, 0x168));
             Math_MtxFTransformPoint(m, &off, &off);
             p->unk8 = *pos;
             p->unk14 = *vel;
@@ -643,7 +643,7 @@ void Effect_SpawnExplosion(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx)
     Vec3 off;
     s16 i;
 
-    if (pos == &D_800A3580.unk44 && sEffects.unk15 >= 0x18) {
+    if (pos == &gPlayer.unk44 && sEffects.unk15 >= 0x18) {
         p = D_80089CEC;
         for (i = 0; i < 0x60; i++, p++) {
             if (p->unk3C == 3) {
@@ -652,7 +652,7 @@ void Effect_SpawnExplosion(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx)
             }
         }
     }
-    if (pos == &D_800A3580.unk44 || sEffects.unk15 < 0x18) {
+    if (pos == &gPlayer.unk44 || sEffects.unk15 < 0x18) {
         p = Effect_Alloc();
         if (p != NULL) {
             if (sfx != -1) {
@@ -661,13 +661,13 @@ void Effect_SpawnExplosion(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx)
             sEffects.unk15++;
             p->unk3C = 3;
             p->unk38 = 255.0f;
-            p->unk3E = func_800406E8(0, 2) + 5;
+            p->unk3E = Rand_Int(0, 2) + 5;
             p->unk3F = sEffectAnims[p->unk3E].unk0;
             off.z = 0.0f;
             off.x = 0.0f;
             off.y = spread;
             Math_MtxFIdentity(m);
-            Math_MtxFRotateZ(m, func_800406E8(0, 0x168));
+            Math_MtxFRotateZ(m, Rand_Int(0, 0x168));
             Math_MtxFTransformPoint(m, &off, &off);
             p->unk8 = *pos;
             p->unk14 = *vel;
@@ -700,13 +700,13 @@ void Effect_UpdateExplosion(struct S_10B20_2 *effect) {
 void Effect_SpawnShockwave(Vec3 *pos, f32 scale) {
     struct S_10B20_2 *p;
 
-    if (func_800406E8(0, 2) == 0 && sEffects.unk16 < 8) {
+    if (Rand_Int(0, 2) == 0 && sEffects.unk16 < 8) {
         p = Effect_Alloc();
         if (p != NULL) {
             sEffects.unk16++;
             p->unk3C = 4;
             p->unk38 = 128.0f;
-            p->unk3F = sShockwaveFrames[func_800406E8(0, 2)];
+            p->unk3F = sShockwaveFrames[Rand_Int(0, 2)];
             p->unk8 = *pos;
             p->unk20.z = p->unk20.y = p->unk20.x = scale * 2.0f;
         }
@@ -1225,7 +1225,7 @@ void Effect_SpawnPlayerAura(void) {
     if (p != NULL) {
         p->unk3C = 0xA;
         p->unk38 = 0.0f;
-        p->unk8 = D_800A3580.unk44;
+        p->unk8 = gPlayer.unk44;
         p->unk2C.z = 0.0f;
         p->unk2C.y = 0.0f;
         p->unk2C.x = 0.0f;
@@ -1237,9 +1237,9 @@ void Effect_SpawnPlayerAura(void) {
 }
 
 void Effect_UpdatePlayerAura(struct S_10B20_2 *effect) {
-    if (D_800A3580.unkAC & 8) {
-        effect->unk8 = D_800A3580.unk44;
-        effect->unk2C.y += D_800A3580.unkC6 * -2.0f;
+    if (gPlayer.unkAC & 8) {
+        effect->unk8 = gPlayer.unk44;
+        effect->unk2C.y += gPlayer.unkC6 * -2.0f;
         effect->unk38 += 16.0f;
         if (effect->unk38 > 96.0f) {
             effect->unk38 = 96.0f;
@@ -1917,17 +1917,17 @@ void Effect_SpawnDriftModel(Vec3 *area, Vec3 *vel) {
         p->unk8.x = 0.0f;
         p->unk8.y = 0.0f;
         p->unk8.z = 0.0f;
-        p->unk8.x = ((f32) func_800406E8(0, -0x3E8) / 1000.0f) * area->x;
+        p->unk8.x = ((f32) Rand_Int(0, -0x3E8) / 1000.0f) * area->x;
         p->unk8.y = area->y;
-        p->unk8.z = (f32) func_800406E8(0, (u32) area->z & 0xFFFF) + 200.0f;
-        scale = ((f32) func_800406E8(0, 0xC8) / 1000.0f) + 0.2f;
+        p->unk8.z = (f32) Rand_Int(0, (u32) area->z & 0xFFFF) + 200.0f;
+        scale = ((f32) Rand_Int(0, 0xC8) / 1000.0f) + 0.2f;
         p->unk20.x = scale;
         p->unk20.y = scale;
         p->unk20.z = scale;
         p->unk14.x = vel->x;
-        p->unk14.y = (((f32) func_800406E8(0, 0x7D0) / 1000.0f) + 1.0f) * -vel->y;
+        p->unk14.y = (((f32) Rand_Int(0, 0x7D0) / 1000.0f) + 1.0f) * -vel->y;
         p->unk14.z = vel->z;
-        p->unk2C.z = (f32) func_800406E8(0, 0x168);
+        p->unk2C.z = (f32) Rand_Int(0, 0x168);
         p->unk20.x *= 10.0f;
         p->unk20.y *= 10.0f;
         p->unk20.z *= 10.0f;
@@ -1972,9 +1972,9 @@ void Effect_SpawnBeam(Vec3 *pos, Vec3 *color, f32 length, f32 width, f32 life) {
         p->unk38 = 255.0f;
         p->unk4 = pos;
         p->unk0.f = life;
-        p->unk2C.x = func_800406E8(0, -0x14);
+        p->unk2C.x = Rand_Int(0, -0x14);
         p->unk2C.y = 0.0f;
-        p->unk2C.z = func_800406E8(0, 0xB4) * 2.0f;
+        p->unk2C.z = Rand_Int(0, 0xB4) * 2.0f;
         p->unk8 = *pos;
         p->unk20.x = width * 0.1f;
         p->unk20.y = length * 0.1f;
@@ -2214,9 +2214,9 @@ void Effect_DrawScreenNoise(struct S_10B20_2 *effect) {
     gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_FILL);
     gDPSetFillColor(gGfx.unk4->unk8++, 0xFFFFFFFF);
     for (i = 0; i < effect->unk3D; i++) {
-        x0 = 0xA0 - func_800406E8(0, 0x96);
-        x1 = func_800406E8(0, 0x96) + 0xA0;
-        y = func_800406E8(0, 0xDC) + 0xA;
+        x0 = 0xA0 - Rand_Int(0, 0x96);
+        x1 = Rand_Int(0, 0x96) + 0xA0;
+        y = Rand_Int(0, 0xDC) + 0xA;
         gDPFillRectangle(gGfx.unk4->unk8++, x0, y, x1, y);
     }
     gDPPipeSync(gGfx.unk4->unk8++);
@@ -2374,14 +2374,14 @@ void Effect_KillKind(s8 kind) {
 
 void Effect_LoadModel(struct S_10B20_2 *effect, s32 modelOffset, s16 rootPart) {
     effect->unk40 |= 1;
-    effect->unk0.h = func_8003ECB4(0x14);
+    effect->unk0.h = Heap_Alloc(0x14);
     effect->unk0.h->unk0 = Model_LoadCompressed(modelOffset, D_7BC030, D_7BDDE0);
     effect->unk0.h->unk10 = rootPart;
 }
 
 void Effect_AllocVertices(struct S_10B20_2 *effect, u16 count) {
     effect->unk40 |= 2;
-    effect->unk0.p = func_8003ECB4(count * 16);
+    effect->unk0.p = Heap_Alloc(count * 16);
 }
 
 void Effect_LoadImage(struct S_10B20_2 *effect, u8 *romStart, u8 *romEnd) {
@@ -2419,11 +2419,11 @@ void Effect_Init(void) {
     sEffects.unk28 = 0;
     sEffects.unk20 = 1.0f;
     sEffects.unk24 = 0.0f;
-    sEffects.unk18 = func_8003ECB4(0x3600);
+    sEffects.unk18 = Heap_Alloc(0x3600);
     for (i = 0; i < 0x360; i += 4) {
         memcpy(&sEffects.unk18[i], sEffectQuadVtx, 0x40);
     }
-    sEffects.unkC = func_8003ECB4(0x4800);
+    sEffects.unkC = Heap_Alloc(0x4800);
     src = (Vtx *) ((u8 *) sEffects.unk4 + 0x240);
     dst = sEffects.unkC;
     for (i = 0; i < 0x480; i += 4) {

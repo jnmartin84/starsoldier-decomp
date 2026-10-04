@@ -29,7 +29,7 @@ struct S_3B280_5 {
     /* 0x14 */ s32 unk14;
     /* 0x18 */ s16 unk18;
 };
-/* An object slot of D_800A0C30 (0xAC bytes, five from +0x70C). */
+/* An object slot of gCourse (0xAC bytes, five from +0x70C). */
 struct S_3B280_1 {
     /* 0x00 */ struct S_23060_0 *unk0;
     /* 0x04 */ char pad4[0x10];
@@ -85,9 +85,9 @@ struct S_D_800A0C30 {
     /* 0xA68 */ struct S_3B280_2 unkA68[3];
 };
 extern struct S_3B280_5 *D_800A94D8;
-extern void (*D_800765F0[])(struct S_3B280_6 *);
-extern void (*D_800766DC[])(struct S_3B280_1 *);
-extern void (*D_800766F0[])(struct S_3B280_1 *);
+extern void (*gCourseTweenHandlers[])(struct S_3B280_6 *);
+extern void (*gCourseLayerUpdateHandlers[])(struct S_3B280_1 *);
+extern void (*gCourseLayerDrawHandlers[])(struct S_3B280_1 *);
 extern f32 gMatrixStack[4][4];
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0xE060];
@@ -96,30 +96,30 @@ struct S_D_8009F674 {
 extern struct S_D_8009F674 *D_8009F674;
 void *memcpy(void *, const void *, size_t);
 s32 File_LoadCompressed(s32, s32);
-void func_8003AB60(void);
-void func_8003AD08(void);
-void func_8003AFEC(void);
-void func_8003B24C(void);
+void Course_DrawLayers(void);
+void Course_DrawModelQueue(void);
+void Course_DrawPath(void);
+void Course_Draw(void);
 
-struct S_D_800A0C30 D_800A0C30;
+struct S_D_800A0C30 gCourse;
 
-void func_8003A680(u8 axis0, u8 axis1, u8 axis2) {
-    Math_SetAxisOrder((struct S_23060_0 *) D_800A0C30.unk88, axis0, axis1, axis2);
+void Course_SetRotationOrder(u8 axis0, u8 axis1, u8 axis2) {
+    Math_SetAxisOrder((struct S_23060_0 *) gCourse.unk88, axis0, axis1, axis2);
 }
 
-void func_8003A6BC(s32 offset, Vec3 *pos) {
+void Course_BuildPath(s32 offset, Vec3 *pos) {
     struct S_3B280_3 *node;
     struct S_3B280_4 *point;
     f32 total;
     Vec3 prev;
     f32 dist;
 
-    node = D_800A0C30.unk14 = (struct S_3B280_3 *) ((offset & 0xFFFFFF) + D_800A0C30.unk4);
-    D_800A0C30.unk86 = 0;
+    node = gCourse.unk14 = (struct S_3B280_3 *) ((offset & 0xFFFFFF) + gCourse.unk4);
+    gCourse.unk86 = 0;
     prev = *pos;
     dist = 0.0f;
     for (; node->unk16 != -1; node++) {
-        point = &D_800A0C30.unk10[node->unk16];
+        point = &gCourse.unk10[node->unk16];
         total = Math_Sqrtf(Math_Vec3DistSq((struct S_56E60_0 *) &prev, (struct S_56E60_0 *) pos)) + node->unkC + dist;
         node->unk10 = total;
         dist = total;
@@ -128,79 +128,79 @@ void func_8003A6BC(s32 offset, Vec3 *pos) {
         pos->x += point->unk18.x;
         pos->y += point->unk18.y;
         pos->z += point->unk18.z;
-        D_800A0C30.unk86++;
+        gCourse.unk86++;
     }
 }
 
-void func_8003A824(void) {
+void Course_FindSegment(void) {
     struct S_3B280_3 *node;
     Vec3 *step;
     s16 i;
 
-    D_800A0C30.unk82 = 0;
-    for (i = 0, node = D_800A0C30.unk14; node->unk16 != -1; i++, node++) {
-        if (D_800A0C30.unk70 < node->unk10) {
-            D_800A0C30.unk82 = i;
+    gCourse.unk82 = 0;
+    for (i = 0, node = gCourse.unk14; node->unk16 != -1; i++, node++) {
+        if (gCourse.unk70 < node->unk10) {
+            gCourse.unk82 = i;
             break;
         }
     }
     if (node->unk16 == -1) {
-        D_800A0C30.unk82 = D_800A0C30.unk86 - 1;
-        step = &D_800A0C30.unk10[D_800A0C30.unk14[D_800A0C30.unk82].unk16].unk18;
-        D_800A0C30.unkF0.x -= step->x;
-        D_800A0C30.unkF0.y -= step->y;
-        D_800A0C30.unkF0.z += step->z;
-        D_800A0C30.unk70 -= D_800A0C30.unk14[D_800A0C30.unk82].unk10 - D_800A0C30.unk14[D_800A0C30.unk82 - 1].unk10;
+        gCourse.unk82 = gCourse.unk86 - 1;
+        step = &gCourse.unk10[gCourse.unk14[gCourse.unk82].unk16].unk18;
+        gCourse.unkF0.x -= step->x;
+        gCourse.unkF0.y -= step->y;
+        gCourse.unkF0.z += step->z;
+        gCourse.unk70 -= gCourse.unk14[gCourse.unk82].unk10 - gCourse.unk14[gCourse.unk82 - 1].unk10;
     }
-    if (D_800A0C30.unk82 >= 0) {
-        D_800A0C30.unk84 = D_800A0C30.unk14[D_800A0C30.unk82].unk14;
+    if (gCourse.unk82 >= 0) {
+        gCourse.unk84 = gCourse.unk14[gCourse.unk82].unk14;
     }
 }
 
-void func_8003A93C(void) {
+void Course_ClearLayers(void) {
     s16 i;
 
     for (i = 0; i < 5; i++) {
-        D_800A0C30.unk70C[i].unk0 = NULL;
-        D_800A0C30.unk70C[i].unk14 = 0;
-        D_800A0C30.unk70C[i].unk18 = 0;
-        D_800A0C30.unk70C[i].unk1C = 0;
-        D_800A0C30.unk70C[i].unk20 = 0;
-        D_800A0C30.unk70C[i].unk24 = 0;
-        D_800A0C30.unk70C[i].unkA8 = 0;
+        gCourse.unk70C[i].unk0 = NULL;
+        gCourse.unk70C[i].unk14 = 0;
+        gCourse.unk70C[i].unk18 = 0;
+        gCourse.unk70C[i].unk1C = 0;
+        gCourse.unk70C[i].unk20 = 0;
+        gCourse.unk70C[i].unk24 = 0;
+        gCourse.unk70C[i].unkA8 = 0;
     }
 }
 
-void func_8003A990(void) {
+void Course_FreeLayers(void) {
     s16 i;
 
     for (i = 0; i < 5; i++) {
-        if (D_800A0C30.unk70C[i].unk0 != NULL) {
-            Model_Free(D_800A0C30.unk70C[i].unk0);
+        if (gCourse.unk70C[i].unk0 != NULL) {
+            Model_Free(gCourse.unk70C[i].unk0);
         }
-        if (D_800A0C30.unk70C[i].unk14 != 0) {
-            File_Release(D_800A0C30.unk70C[i].unk14);
+        if (gCourse.unk70C[i].unk14 != 0) {
+            File_Release(gCourse.unk70C[i].unk14);
         }
-        if (D_800A0C30.unk70C[i].unk18 != 0) {
-            File_Release(D_800A0C30.unk70C[i].unk18);
+        if (gCourse.unk70C[i].unk18 != 0) {
+            File_Release(gCourse.unk70C[i].unk18);
         }
-        if (D_800A0C30.unk70C[i].unk1C != 0) {
-            Mem_FreeDeferred(D_800A0C30.unk70C[i].unk1C);
+        if (gCourse.unk70C[i].unk1C != 0) {
+            Mem_FreeDeferred(gCourse.unk70C[i].unk1C);
         }
-        if (D_800A0C30.unk70C[i].unk20 != 0) {
-            Mem_FreeDeferred(D_800A0C30.unk70C[i].unk20);
+        if (gCourse.unk70C[i].unk20 != 0) {
+            Mem_FreeDeferred(gCourse.unk70C[i].unk20);
         }
-        if (D_800A0C30.unk70C[i].unk24 != 0) {
-            Mem_FreeDeferred(D_800A0C30.unk70C[i].unk24);
+        if (gCourse.unk70C[i].unk24 != 0) {
+            Mem_FreeDeferred(gCourse.unk70C[i].unk24);
         }
-        D_800A0C30.unk70C[i].unkA8 = 0;
+        gCourse.unk70C[i].unkA8 = 0;
     }
 }
 
-void func_8003AA70(s8 index) {
+void Course_FreeLayer(s8 index) {
     struct S_3B280_1 *layer;
 
-    layer = &D_800A0C30.unk70C[index];
+    layer = &gCourse.unk70C[index];
     if (layer->unk0 != NULL) {
         Model_Free(layer->unk0);
     }
@@ -228,46 +228,46 @@ void func_8003AA70(s8 index) {
     layer->unkA8 = 0;
 }
 
-void func_8003AB60(void) {
+void Course_DrawLayers(void) {
     struct S_3B280_1 *layer;
     s16 i;
 
-    layer = D_800A0C30.unk70C;
+    layer = gCourse.unk70C;
     for (i = 0; i < 5; i++, layer++) {
         if (i < 3 && layer->unkA8 != 0) {
-            D_800766F0[i](layer);
+            gCourseLayerDrawHandlers[i](layer);
         }
     }
 }
 
-void func_8003ABE8(void) {
+void Course_DrawBackgrounds(void) {
     struct S_3B280_1 *layer;
     s16 i;
 
-    layer = D_800A0C30.unk70C;
+    layer = gCourse.unk70C;
     for (i = 0; i < 5; i++, layer++) {
         if (i >= 3 && layer->unkA8 != 0) {
-            D_800766F0[i](layer);
+            gCourseLayerDrawHandlers[i](layer);
         }
     }
 }
 
-void func_8003AC70(void) {
+void Course_ClearModelQueue(void) {
     struct S_3B280_2 *slot;
     s16 i;
 
-    slot = D_800A0C30.unkA68;
+    slot = gCourse.unkA68;
     for (i = 0; i < 3; i++) {
         slot->unk0 = NULL;
         slot++;
     }
 }
 
-void func_8003ACA0(f32 mtx[4][4], struct S_23060_2 *model) {
+void Course_QueueModel(f32 mtx[4][4], struct S_23060_2 *model) {
     struct S_3B280_2 *slot;
     s16 i;
 
-    slot = D_800A0C30.unkA68;
+    slot = gCourse.unkA68;
     for (i = 0; i < 3; i++, slot++) {
         if (slot->unk0 == NULL) {
             slot->unk0 = model;
@@ -277,11 +277,11 @@ void func_8003ACA0(f32 mtx[4][4], struct S_23060_2 *model) {
     }
 }
 
-void func_8003AD08(void) {
+void Course_DrawModelQueue(void) {
     struct S_3B280_2 *slot;
     s16 i;
 
-    slot = &D_800A0C30.unkA68[2];
+    slot = &gCourse.unkA68[2];
     for (i = 3; i > 0; i--, slot--) {
         if (slot->unk0 != NULL) {
             memcpy(gMatrixStack, slot->unk4, 0x40);
@@ -290,108 +290,108 @@ void func_8003AD08(void) {
     }
 }
 
-void func_8003AD80(void) {
+void Course_Init(void) {
     s16 i;
     struct S_3B280_4 *point;
 
-    D_800A0C30.unkC = D_800A94D8;
-    D_800A0C30.unk0 = File_LoadCompressed(D_800A0C30.unkC->unk0, D_800A0C30.unkC->unk4);
-    D_800A0C30.unk4 = File_Load(D_800A0C30.unkC->unk8, D_800A0C30.unkC->unkC);
-    D_800A0C30.unk10 = (struct S_3B280_4 *) ((D_800A0C30.unkC->unk10 & 0xFFFFFF) + D_800A0C30.unk4);
-    D_800A0C30.unk14 = NULL;
-    D_800A0C30.unk8 = 0;
-    D_800A0C30.unk80 = 0;
-    D_800A0C30.unk82 = -1;
-    D_800A0C30.unk90 = D_800A0C30.unk4;
-    D_800A0C30.unk8C = 0;
-    D_800A0C30.unk70 = 0.0f;
-    D_800A0C30.unk74 = 0.0f;
-    D_800A0C30.unk7C = 0.0f;
+    gCourse.unkC = D_800A94D8;
+    gCourse.unk0 = File_LoadCompressed(gCourse.unkC->unk0, gCourse.unkC->unk4);
+    gCourse.unk4 = File_Load(gCourse.unkC->unk8, gCourse.unkC->unkC);
+    gCourse.unk10 = (struct S_3B280_4 *) ((gCourse.unkC->unk10 & 0xFFFFFF) + gCourse.unk4);
+    gCourse.unk14 = NULL;
+    gCourse.unk8 = 0;
+    gCourse.unk80 = 0;
+    gCourse.unk82 = -1;
+    gCourse.unk90 = gCourse.unk4;
+    gCourse.unk8C = 0;
+    gCourse.unk70 = 0.0f;
+    gCourse.unk74 = 0.0f;
+    gCourse.unk7C = 0.0f;
     for (i = 0; i < 17; i++) {
-        D_800A0C30.unk3DC[i].unk0 = -2.0f;
+        gCourse.unk3DC[i].unk0 = -2.0f;
     }
-    func_8003A93C();
-    point = D_800A0C30.unk10;
+    Course_ClearLayers();
+    point = gCourse.unk10;
     for (i = 0; !(point->unk24 & 0x80); i++, point++) {
         if (point->unk14 != 0) {
-            point->unk0 = Model_LoadRaw(point->unk14, (void *) D_800A0C30.unkC->unk0, (void *) D_800A0C30.unkC->unk4);
+            point->unk0 = Model_LoadRaw(point->unk14, (void *) gCourse.unkC->unk0, (void *) gCourse.unkC->unk4);
         } else {
             point->unk0 = NULL;
         }
     }
-    D_800A0C30.unkC->unk18 = i;
-    D_800A0C30.unk58.z = 0.0f;
-    D_800A0C30.unk58.y = 0.0f;
-    D_800A0C30.unk58.x = 0.0f;
-    D_800A0C30.unk64.x = 0.1f;
-    D_800A0C30.unk64.y = 0.2f;
-    D_800A0C30.unk64.z = 0.4f;
-    func_8003A680(0, 1, 2);
-    func_80029370((struct S_D_800A0C20 *) D_800A0C30.unk39C, D_800A0C30.unkC->unk14, D_800A0C30.unk4);
+    gCourse.unkC->unk18 = i;
+    gCourse.unk58.z = 0.0f;
+    gCourse.unk58.y = 0.0f;
+    gCourse.unk58.x = 0.0f;
+    gCourse.unk64.x = 0.1f;
+    gCourse.unk64.y = 0.2f;
+    gCourse.unk64.z = 0.4f;
+    Course_SetRotationOrder(0, 1, 2);
+    Script_Start((struct S_D_800A0C20 *) gCourse.unk39C, gCourse.unkC->unk14, gCourse.unk4);
 }
 
-void func_8003AF2C(void) {
+void Course_Free(void) {
     struct S_3B280_4 *point;
     s16 i;
 
-    point = D_800A0C30.unk10;
-    for (i = 0; i < D_800A0C30.unkC->unk18; i++, point++) {
+    point = gCourse.unk10;
+    for (i = 0; i < gCourse.unkC->unk18; i++, point++) {
         if (point->unk0 != NULL) {
             Model_Free(point->unk0);
         }
     }
-    File_Release(D_800A0C30.unk0);
-    File_Release(D_800A0C30.unk4);
-    if (D_800A0C30.unk8C != 0) {
-        Mem_FreeDeferred(D_800A0C30.unk8C);
+    File_Release(gCourse.unk0);
+    File_Release(gCourse.unk4);
+    if (gCourse.unk8C != 0) {
+        Mem_FreeDeferred(gCourse.unk8C);
     }
-    if (D_800A0C30.unk8 != 0) {
-        File_Release(D_800A0C30.unk8);
+    if (gCourse.unk8 != 0) {
+        File_Release(gCourse.unk8);
     }
-    func_8003A990();
+    Course_FreeLayers();
 }
 
-void func_8003AFEC(void) {
+void Course_DrawPath(void) {
     struct S_3B280_3 *node;
     f32 off[3];
     struct S_3B280_4 *point;
     s16 i;
     s16 end;
 
-    func_8003AC70();
-    if (D_800A0C30.unk14 == NULL || D_800A0C30.unk82 < 0) {
+    Course_ClearModelQueue();
+    if (gCourse.unk14 == NULL || gCourse.unk82 < 0) {
         return;
     }
-    Math_MtxFIdentity(D_800A0C30.unk18);
-    Math_MtxFRotateOrdered(D_800A0C30.unk18, &D_800A0C30.unk108, D_800A0C30.unk88);
-    Math_MtxFTranslate(D_800A0C30.unk18, -D_800A0C30.unkF0.x, -D_800A0C30.unkF0.y, D_800A0C30.unkF0.z);
-    end = D_800A0C30.unk82 + D_800A0C30.unk84;
-    node = &D_800A0C30.unk14[D_800A0C30.unk82];
+    Math_MtxFIdentity(gCourse.unk18);
+    Math_MtxFRotateOrdered(gCourse.unk18, &gCourse.unk108, gCourse.unk88);
+    Math_MtxFTranslate(gCourse.unk18, -gCourse.unkF0.x, -gCourse.unkF0.y, gCourse.unkF0.z);
+    end = gCourse.unk82 + gCourse.unk84;
+    node = &gCourse.unk14[gCourse.unk82];
     off[0] = 0.0f;
     off[1] = 0.0f;
     off[2] = 0.0f;
-    for (i = D_800A0C30.unk82; i < end; i++, node++) {
+    for (i = gCourse.unk82; i < end; i++, node++) {
         if (node->unk16 == -1) {
             node--;
-            point = &D_800A0C30.unk10[node->unk16];
+            point = &gCourse.unk10[node->unk16];
             off[0] += point->unk18.x;
             off[1] += point->unk18.y;
             off[2] += point->unk18.z;
         }
-        point = &D_800A0C30.unk10[node->unk16];
+        point = &gCourse.unk10[node->unk16];
         if (point->unk0 == NULL) {
             continue;
         }
-        memcpy(gMatrixStack, D_800A0C30.unk18, 0x40);
+        memcpy(gMatrixStack, gCourse.unk18, 0x40);
         Math_MtxFTranslate(gMatrixStack, node->unk0.x, node->unk0.y, node->unk0.z);
         Math_MtxFTranslate(gMatrixStack, off[0], off[1], off[2]);
         if (point->unk24 & 0x40) {
-            Math_MtxFRotateOrdered(gMatrixStack, &D_800A0C30.unk58, D_800A0C30.unk88);
+            Math_MtxFRotateOrdered(gMatrixStack, &gCourse.unk58, gCourse.unk88);
         }
         Math_MtxFMul(gMatrixStack, D_8009F674->unkE060, gMatrixStack);
         switch (point->unk24 & ~0xC0) {
         case 1:
-            func_8003ACA0(gMatrixStack, (struct S_23060_2 *) point);
+            Course_QueueModel(gMatrixStack, (struct S_23060_2 *) point);
             break;
         case 0:
             AnimPlayer_Draw((struct S_23060_2 *) point);
@@ -401,43 +401,43 @@ void func_8003AFEC(void) {
 }
 
 
-void func_8003B24C(void) {
-    func_8003AFEC();
-    func_8003AB60();
-    func_8003AD08();
+void Course_Draw(void) {
+    Course_DrawPath();
+    Course_DrawLayers();
+    Course_DrawModelQueue();
 }
 
-void func_8003B27C(void) {
+void Course_Update(void) {
     s16 i;
     struct S_3B280_6 *tween;
     struct S_3B280_1 *layer;
     struct S_3B280_4 *point;
 
-    func_80029420((struct S_29F40_0 *) &D_800A0C30.unk8C);
-    tween = D_800A0C30.unk3DC;
+    Script_Run((struct S_29F40_0 *) &gCourse.unk8C);
+    tween = gCourse.unk3DC;
     for (i = 0; i < 17; i++, tween++) {
         if (tween->unk0 != -2.0f) {
-            D_800765F0[i](tween);
+            gCourseTweenHandlers[i](tween);
         }
     }
-    layer = D_800A0C30.unk70C;
+    layer = gCourse.unk70C;
     for (i = 0; i < 5; i++, layer++) {
         if (layer->unkA8 != 0) {
-            D_800766DC[i](layer);
+            gCourseLayerUpdateHandlers[i](layer);
         }
     }
-    D_800A0C30.unk82 = -1;
-    D_800A0C30.unk84 = -1;
-    if (D_800A0C30.unk14 != NULL) {
-        func_8003A824();
-        point = D_800A0C30.unk10;
-        for (i = 0; i < D_800A0C30.unkC->unk18; i++, point++) {
+    gCourse.unk82 = -1;
+    gCourse.unk84 = -1;
+    if (gCourse.unk14 != NULL) {
+        Course_FindSegment();
+        point = gCourse.unk10;
+        for (i = 0; i < gCourse.unkC->unk18; i++, point++) {
             if (point->unk0 != NULL) {
                 AnimPlayer_Update(point);
             }
         }
     }
-    D_800A0C30.unk58.x += D_800A0C30.unk64.x;
-    D_800A0C30.unk58.y += D_800A0C30.unk64.y;
-    D_800A0C30.unk58.z += D_800A0C30.unk64.z;
+    gCourse.unk58.x += gCourse.unk64.x;
+    gCourse.unk58.y += gCourse.unk64.y;
+    gCourse.unk58.z += gCourse.unk64.z;
 }

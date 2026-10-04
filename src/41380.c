@@ -58,25 +58,25 @@ struct S_D_80070380 {
     /* 0x10 */ s32 unk10;
     /* 0x14 */ char pad14[0x18];
 };
-void func_80040A18(void);
-void func_80040A20();
+void DebugObjectSelect_Exit(void);
+void DebugObjectSelect_Draw();
 extern struct S_D_800A94B0 gStage;
 extern struct S_D_80070380 gObjKinds[];
 extern char gTextBuffer[];
 int sprintf(char *, const char *, ...);
-void func_800407A8();
+void DebugStageSelect_Draw();
 extern s16 D_800A9500;
 extern struct S_D_800899D0 gController;
-extern struct S_D_800A3580 D_800A3580;
-void func_800407A0(void);
-s32 func_80040BAC(void);
+extern struct S_D_800A3580 gPlayer;
+void DebugStageSelect_Exit(void);
+s32 DebugObjectSelect_Update(void);
 
 extern u8 D_9DA470[];
 extern u8 D_A06900[];
 
 /* This unit's .data, 0x80077950-0x8007C3E0: the debug stage list and the debug sound list. Their
    strings open the unit's .rodata at 0x80083D00, before the functions' own. */
-struct S_41380_1 D_80077950[28] = {
+struct S_41380_1 sDebugStageList[28] = {
     { 1, 0, "D B caravan 2" },
     { 2, 0, "D B caravan 5" },
     { 3, 0, "DSB stage 1" },
@@ -106,7 +106,7 @@ struct S_41380_1 D_80077950[28] = {
     { 0x19, 0, "M DUOSSCORE COMPLETE" },
     { 0x1A, 0, "M DUOSSCORE HALF DEST" },
 };
-struct S_41380_2 D_80077A30[0x189] = {
+struct S_41380_2 gDebugObjectList[0x189] = {
     { { 0, 8, 1, D_9DA470, D_A06900, 0x01002BB0, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 }, "04_1c", 4 },
     { { 0, 8, 1, D_9DA470, D_A06900, 0x01002BE0, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 }, "04_2c", -1 },
     { { 0, 8, 1, D_9DA470, D_A06900, 0x01002E08, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 }, "04_3c", -1 },
@@ -502,16 +502,16 @@ struct S_41380_2 D_80077A30[0x189] = {
     { { 0, 8, 1, D_9DA470, D_A06900, 0x0102B1B8, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 }, "81_4", -1 },
 };
 
-struct S_D_800A3570 D_800A3570;
+struct S_D_800A3570 gDebugMenu;
 
-void func_80040780(void) {
+void DebugStageSelect_Init(void) {
     Stage_ResetRun();
 }
 
-void func_800407A0(void) {
+void DebugStageSelect_Exit(void) {
 }
 
-void func_800407A8() {
+void DebugStageSelect_Draw() {
     s16 i;
     s16 y;
     s16 x;
@@ -524,13 +524,13 @@ void func_800407A8() {
     Text_SetupSmallFont();
     x = 20;
     y = 12;
-    entry = D_80077950;
+    entry = sDebugStageList;
     for (i = 0; i < 28; i++, y += 8, entry++) {
         if (i == 15) {
             x += 100;
             y = 12;
         }
-        if (i == D_800A3570.unk2) {
+        if (i == gDebugMenu.unk2) {
             Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
         } else {
             Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -540,42 +540,42 @@ void func_800407A8() {
     }
 }
 
-s32 func_800408F8(void) {
+s32 DebugStageSelect_Update(void) {
     s32 buttons;
 
     if (gController.unk78 & 0x1000) {
-        gStage.unk50 = D_80077950[D_800A3570.unk2].unk0;
+        gStage.unk50 = sDebugStageList[gDebugMenu.unk2].unk0;
         gStage.unk6D = 1;
-        D_800A3580.unk152 |= D_80077950[D_800A3570.unk2].unk2;
-        func_800407A0();
+        gPlayer.unk152 |= sDebugStageList[gDebugMenu.unk2].unk2;
+        DebugStageSelect_Exit();
         Game_ClearFrame();
         return 0x19;
     }
     buttons = gController.unk78 | gController.unk56;
     if (buttons & 0x800) {
-        D_800A3570.unk2 -= 1;
+        gDebugMenu.unk2 -= 1;
     }
     if (buttons & 0x400) {
-        D_800A3570.unk2 += 1;
+        gDebugMenu.unk2 += 1;
     }
-    if (D_800A3570.unk2 < 0) {
-        D_800A3570.unk2 = 27;
+    if (gDebugMenu.unk2 < 0) {
+        gDebugMenu.unk2 = 27;
     }
-    if (D_800A3570.unk2 >= 28) {
-        D_800A3570.unk2 = 0;
+    if (gDebugMenu.unk2 >= 28) {
+        gDebugMenu.unk2 = 0;
     }
-    func_800407A8(buttons);
+    DebugStageSelect_Draw(buttons);
     return 0x22;
 }
 
-void func_800409F8(void) {
+void DebugObjectSelect_Init(void) {
     Stage_ResetRun();
 }
 
-void func_80040A18(void) {
+void DebugObjectSelect_Exit(void) {
 }
 
-void func_80040A20() {
+void DebugObjectSelect_Draw() {
     s16 i;
     s16 y;
     struct S_41380_2 *entry;
@@ -588,8 +588,8 @@ void func_80040A20() {
     Text_SetupSmallFont();
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     y = 20;
-    entry = &D_80077A30[D_800A3570.unk0];
-    for (i = D_800A3570.unk0; i < 0x189U; i++, y += 8, entry++) {
+    entry = &gDebugObjectList[gDebugMenu.unk0];
+    for (i = gDebugMenu.unk0; i < 0x189U; i++, y += 8, entry++) {
         if (entry->unk2C != -1) {
             kind = &gObjKinds[entry->unk2C];
             sprintf(gTextBuffer, "%-6s %9d %3d", entry->unk28, kind->unkC, kind->unk10);
@@ -605,30 +605,30 @@ void func_80040A20() {
 
 
 
-s32 func_80040BAC(void) {
+s32 DebugObjectSelect_Update(void) {
     s32 buttons;
 
     if (gController.unk78 & 0x1000) {
         D_800A9500 = 0xD;
-        D_800A3580.unkCC = D_800A3580.unkDC;
-        func_80040F98();
-        func_80040A18();
+        gPlayer.unkCC = gPlayer.unkDC;
+        Player_Init();
+        DebugObjectSelect_Exit();
         Game_ClearFrame();
         return 0x19;
     }
     buttons = gController.unk78 | gController.unk56;
     if (buttons & 0x800) {
-        D_800A3570.unk0 -= 1;
+        gDebugMenu.unk0 -= 1;
     }
     if (buttons & 0x400) {
-        D_800A3570.unk0 += 1;
+        gDebugMenu.unk0 += 1;
     }
-    if (D_800A3570.unk0 < 0) {
-        D_800A3570.unk0 = 0x188;
+    if (gDebugMenu.unk0 < 0) {
+        gDebugMenu.unk0 = 0x188;
     }
-    if ((u32) D_800A3570.unk0 >= 0x189U) {
-        D_800A3570.unk0 = 0;
+    if ((u32) gDebugMenu.unk0 >= 0x189U) {
+        gDebugMenu.unk0 = 0;
     }
-    func_80040A20(buttons);
+    DebugObjectSelect_Draw(buttons);
     return 0x24;
 }

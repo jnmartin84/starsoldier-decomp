@@ -149,7 +149,7 @@ struct S_D_800A94B0 {
 extern struct S_D_8009F670 gGfx;
 extern void (*gEntityDrawFuncs[])(struct S_483C0_0 *);
 extern struct S_D_800A94B0 gStage;
-extern struct S_D_800A3580 D_800A3580;
+extern struct S_D_800A3580 gPlayer;
 extern struct S_D_80090BF0 gObjPool;
 extern struct S_D_800A9470 gShotBurstTemplate;
 extern s16 D_800A9500;
@@ -423,9 +423,9 @@ struct S_483C0_0 *Entity_Spawn(struct S_18EC0_0 *owner, Vec3 *pos, s8 *counter, 
     }
     if (entity->unk84 & 0x40) {
         entity->unk84 &= ~0x40;
-        toPlayer.x = func_80042788()->x - entity->unk14.x;
-        toPlayer.y = func_80042788()->y - entity->unk14.y;
-        toPlayer.z = func_80042788()->z - entity->unk14.z;
+        toPlayer.x = Player_GetTargetPos()->x - entity->unk14.x;
+        toPlayer.y = Player_GetTargetPos()->y - entity->unk14.y;
+        toPlayer.z = Player_GetTargetPos()->z - entity->unk14.z;
         entity->unk44.z = Math_Atan2Deg(toPlayer.x, -toPlayer.y);
     }
     gEntityInitFuncs[entity->unk8E](entity);
@@ -472,7 +472,7 @@ void Entity_AllocTrail(struct S_483C0_0 *entity) {
     Vec3 *trail;
 
     if (entity->unk99 != -1) {
-        vtx = entity->unk8 = func_8003ECB4(entity->unk99 * 0x30);
+        vtx = entity->unk8 = Heap_Alloc(entity->unk99 * 0x30);
         for (i = 0; i < entity->unk99 * 3; i += 4) {
             memcpy(vtx, sEntityQuadVtx, 0x40);
             vtx += 4;
@@ -481,7 +481,7 @@ void Entity_AllocTrail(struct S_483C0_0 *entity) {
     i = 0;
     if (entity->unk9A != -1) {
         entity->unk90 = 0;
-        trail = entity->unkC = func_8003ECB4(entity->unk9A * sizeof(Vec3));
+        trail = entity->unkC = Heap_Alloc(entity->unk9A * sizeof(Vec3));
         for (; i < entity->unk9A; i++) {
             *trail = entity->unk14;
             trail++;
@@ -667,7 +667,7 @@ void Entity_UpdateHoming(struct S_483C0_0 *entity) {
         return;
     }
     if (entity->unk84 & 4) {
-        target = *func_80042788();
+        target = *Player_GetTargetPos();
         entity->unk78 = target.z;
     } else if (entity->unk84 & 0x20000) {
         entity->unk78 = 200.0f;
@@ -710,7 +710,7 @@ void Entity_UpdateDelayedHoming(struct S_483C0_0 *entity) {
         return;
     }
     if (entity->unk84 & 4) {
-        target = *func_80042788();
+        target = *Player_GetTargetPos();
         entity->unk78 = target.z = 200.0f;
     } else if (entity->unk84 & 0x20000) {
         entity->unk78 = 200.0f;
@@ -821,7 +821,7 @@ void Entity_ClearEnemyShots(void) {
                 }
             } else {
                 Entity_Destroy(entity, 0);
-                func_80042510(1);
+                Player_AddScore(1);
             }
         }
     }
@@ -1066,7 +1066,7 @@ void Entity_CullOrphans(void) {
                 }
             } else {
                 owner = entity->unk4;
-                if ((void *)&D_800A3580 == (void *)owner && (((struct S_D_800A3580 *)owner)->unkAC & 6)) {
+                if ((void *)&gPlayer == (void *)owner && (((struct S_D_800A3580 *)owner)->unkAC & 6)) {
                     Entity_Destroy(entity, 0);
                 }
             }

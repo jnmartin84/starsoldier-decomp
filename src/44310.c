@@ -36,7 +36,7 @@ struct S_44310_2 {
     /* 0x00 */ char pad0[0x84];
     /* 0x84 */ s32 unk84;
 };
-extern struct S_D_800A3580 D_800A3580;
+extern struct S_D_800A3580 gPlayer;
 extern struct S_D_800A9470 gSpawnTemplate;
 extern struct S_D_800A94B0 gStage;
 extern struct S_44310_1 *D_8007D59C[];
@@ -135,21 +135,21 @@ void Player_FireShots(void) {
     u8 fired;
     struct S_44310_2 *shot;
 
-    if (D_800A3580.unkDA >= 0) {
+    if (gPlayer.unkDA >= 0) {
         return;
     }
-    entry = sShotPatterns[D_800A3580.unkCC];
+    entry = sShotPatterns[gPlayer.unkCC];
     fired = 0;
-    counter = D_800A3580.unkCE;
+    counter = gPlayer.unkCE;
     for (; entry->unk0 >= 0; entry++) {
-        if (D_800A3580.unkD8 == entry->unk1) {
+        if (gPlayer.unkD8 == entry->unk1) {
             if (*counter < entry->unk0) {
-                if (D_800A3580.unkDA < entry->unk2) {
-                    D_800A3580.unkDA = entry->unk2;
+                if (gPlayer.unkDA < entry->unk2) {
+                    gPlayer.unkDA = entry->unk2;
                 }
                 memcpy(&gSpawnTemplate, entry->unk4, 0x38);
                 gSpawnTemplate.unk2B = 0;
-                shot = Entity_Spawn(&D_800A3580, &D_800A3580.unk44, counter, 0);
+                shot = Entity_Spawn(&gPlayer, &gPlayer.unk44, counter, 0);
                 if (shot != NULL) {
                     (*counter)++;
                     shot->unk84 |= 0x80;
@@ -160,7 +160,7 @@ void Player_FireShots(void) {
         }
     }
     if (fired != 0) {
-        Sound_Play(sShotSoundBases[D_800A3580.unkCC] + D_800A3580.unkD8);
+        Sound_Play(sShotSoundBases[gPlayer.unkCC] + gPlayer.unkD8);
     }
 }
 
@@ -168,24 +168,24 @@ void Player_FireSubShots(void) {
     struct S_44310_1 *entry;
     u8 fired;
 
-    if (D_800A3580.unkDA >= 0) {
+    if (gPlayer.unkDA >= 0) {
         return;
     }
-    entry = D_8007D59C[D_800A3580.unkCC];
+    entry = D_8007D59C[gPlayer.unkCC];
     fired = 0;
     for (; entry->unk0 >= 0; entry++) {
-        if (D_800A3580.unkCD == entry->unk1) {
-            if (D_800A3580.unkDB < entry->unk0) {
-                if (D_800A3580.unkDA < entry->unk2) {
-                    D_800A3580.unkDA = entry->unk2;
+        if (gPlayer.unkCD == entry->unk1) {
+            if (gPlayer.unkDB < entry->unk0) {
+                if (gPlayer.unkDA < entry->unk2) {
+                    gPlayer.unkDA = entry->unk2;
                 }
                 memcpy(&gSpawnTemplate, entry->unk4, 0x38);
                 gSpawnTemplate.unk2B = 0;
                 if (gStage.unk50 == 0) {
                     gSpawnTemplate.unk28 = -1;
                 }
-                if (Entity_Spawn(&D_800A3580, &D_800A3580.unk44, &D_800A3580.unkDB, 0) != NULL) {
-                    D_800A3580.unkDB++;
+                if (Entity_Spawn(&gPlayer, &gPlayer.unk44, &gPlayer.unkDB, 0) != NULL) {
+                    gPlayer.unkDB++;
                 }
                 fired++;
             }

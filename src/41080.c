@@ -6,19 +6,19 @@ struct S_D_800A1810 {
     /* 0x004 */ u32 unk4[0x270];
     /* 0x9C4 */ s16 unk9C4;
 };
-/* The twister's constant pair {0, 0x9908B0DF}, copied into a local by func_80040510. */
+/* The twister's constant pair {0, 0x9908B0DF}, copied into a local by Rand_Next. */
 struct S_D_80077940 {
     /* 0x0 */ u32 unk0[2];
 };
-void func_80040480(u8 gen, u32 seed);
-u32 func_80040510(u8 gen);
+void Rand_Seed(u8 gen, u32 seed);
+u32 Rand_Next(u8 gen);
 
-struct S_D_800A1810 D_800A1810[3];
+struct S_D_800A1810 sRandGenerators[3];
 
-void func_80040480(u8 gen, u32 seed) {
+void Rand_Seed(u8 gen, u32 seed) {
     struct S_D_800A1810 *state;
 
-    state = &D_800A1810[gen];
+    state = &sRandGenerators[gen];
     state->unk9C4 = 1;
     state->unk0 = seed;
     state->unk4[0] = seed;
@@ -27,16 +27,16 @@ void func_80040480(u8 gen, u32 seed) {
     }
 }
 
-u32 func_80040510(u8 gen) {
+u32 Rand_Next(u8 gen) {
     struct S_D_800A1810 *state;
     struct S_D_80077940 mag01 = { { 0, 0x9908B0DF } };
     u32 y;
     s16 kk;
 
-    state = &D_800A1810[gen];
+    state = &sRandGenerators[gen];
     if (state->unk9C4 >= 0x270) {
         if (state->unk9C4 == 0x271) {
-            func_80040480(gen, 4357);
+            Rand_Seed(gen, 4357);
         }
         for (kk = 0; kk < 0x270 - 0x18D; kk++) {
             y = (state->unk4[kk] & 0x80000000) | (state->unk4[kk + 1] & 0x7FFFFFFF);
@@ -58,14 +58,14 @@ u32 func_80040510(u8 gen) {
     return y;
 }
 
-s32 func_800406E8(u8 gen, s32 range) {
+s32 Rand_Int(u8 gen, s32 range) {
     u32 r;
     s32 sr;
 
     if (range == 0) {
         return 0;
     }
-    r = func_80040510(gen);
+    r = Rand_Next(gen);
     sr = r;
     if (range < 0) {
         return sr % range;

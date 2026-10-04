@@ -176,14 +176,14 @@ void PadMgr_ThreadEntry(void *arg) {
             osRecvMesg(&gController.unk0, NULL, OS_MESG_BLOCK);
             osContGetReadData(&D_800899FC);
         } else {
-            func_8003EF48((u8 *) &D_800899FC, 0, 0x18);
+            Lib_MemSet((u8 *) &D_800899FC, 0, 0x18);
         }
         if (gController.unk70 % 10 == 0) {
             if (osContStartQuery(&gController.unk0) == 0) {
                 osRecvMesg(&gController.unk0, NULL, OS_MESG_BLOCK);
                 osContGetQuery(&D_800899EC);
             } else {
-                func_8003EF48((u8 *) &D_800899EC, 0, 0x10);
+                Lib_MemSet((u8 *) &D_800899EC, 0, 0x10);
             }
         }
         gController.unk68 = gController.unk64;
@@ -228,7 +228,7 @@ void PadMgr_Init(void) {
     osContInit(&gController.unk0, &D_80089A4B, &D_800899EC);
     gController.unk7A = gController.unk7B & 1;
     osContSetCh(1U);
-    func_8003EF48(&D_80089A14, 0, 0x2A);
+    Lib_MemSet(&D_80089A14, 0, 0x2A);
     if ((gController.unk7B & 1) && !(gController.unk1F & 8)) {
         gController.unk44 = 1;
     }

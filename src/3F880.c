@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* A heap block header (0x20 bytes, in front of each allocation): the data, the size taken,
- * the free space after it, and the list links. D_800A1770 is the first; D_800A1790 points at
+ * the free space after it, and the list links. sHeapFirstBlock is the first; sHeapHintBlock points at
  * the one with the most free space. */
 struct S_D_800A1770 {
     /* 0x00 */ u8 *unk0;
@@ -12,23 +12,23 @@ struct S_D_800A1770 {
     /* 0x14 */ char pad14[0xC];
 };
 extern u8 D_80139300[];
-void func_8003EC80(void);
+void Heap_Init(void);
 
 
 
-struct S_D_800A1770 D_800A1770;
-struct S_D_800A1770 *D_800A1790;
+struct S_D_800A1770 sHeapFirstBlock;
+struct S_D_800A1770 *sHeapHintBlock;
 
-void func_8003EC80(void) {
-    D_800A1770.unk0 = D_80139300;
-    D_800A1770.unk4 = 0;
-    D_800A1770.unk8 = 0x1D0000;
-    D_800A1770.unkC = 0;
-    D_800A1770.unk10 = 0;
-    D_800A1790 = &D_800A1770;
+void Heap_Init(void) {
+    sHeapFirstBlock.unk0 = D_80139300;
+    sHeapFirstBlock.unk4 = 0;
+    sHeapFirstBlock.unk8 = 0x1D0000;
+    sHeapFirstBlock.unkC = 0;
+    sHeapFirstBlock.unk10 = 0;
+    sHeapHintBlock = &sHeapFirstBlock;
 }
 
-void *func_8003ECB4(u32 size) {
+void *Heap_Alloc(u32 size) {
     u32 need;
     struct S_D_800A1770 *block;
     struct S_D_800A1770 *newBlock;
@@ -41,11 +41,11 @@ void *func_8003ECB4(u32 size) {
         need = need - (need & 0xF) + 0x10;
     }
     found = NULL;
-    if (D_800A1790->unk8 >= need) {
-        found = D_800A1790;
+    if (sHeapHintBlock->unk8 >= need) {
+        found = sHeapHintBlock;
     }
     if (found == NULL) {
-        for (block = &D_800A1770; block != NULL; block = block->unk10) {
+        for (block = &sHeapFirstBlock; block != NULL; block = block->unk10) {
             if (block->unk8 >= need) {
                 found = block;
                 break;
@@ -69,19 +69,19 @@ void *func_8003ECB4(u32 size) {
     newBlock->unk8 = found->unk8 - need;
     newBlock->unkC = found;
     newBlock->unk10 = next;
-    D_800A1790 = newBlock;
+    sHeapHintBlock = newBlock;
     found->unk8 = 0;
     found->unk10 = newBlock;
     if (next != NULL) {
         next->unkC = newBlock;
-        if (D_800A1790->unk8 < next->unk8) {
-            D_800A1790 = next;
+        if (sHeapHintBlock->unk8 < next->unk8) {
+            sHeapHintBlock = next;
         }
     }
     return newBlock->unk0;
 }
 
-void func_8003EE20(void *ptr) {
+void Heap_Free(void *ptr) {
     struct S_D_800A1770 *block;
     struct S_D_800A1770 *prev;
     struct S_D_800A1770 *next;
@@ -97,18 +97,18 @@ void func_8003EE20(void *ptr) {
     }
     prev->unk8 = prev->unk8 + block->unk4 + block->unk8;
     prev->unk10 = next;
-    if (D_800A1790 == block || D_800A1790->unk8 < prev->unk8) {
-        D_800A1790 = prev;
+    if (sHeapHintBlock == block || sHeapHintBlock->unk8 < prev->unk8) {
+        sHeapHintBlock = prev;
     }
     if (next != NULL) {
         next->unkC = prev;
-        if (D_800A1790->unk8 < next->unk8) {
-            D_800A1790 = next;
+        if (sHeapHintBlock->unk8 < next->unk8) {
+            sHeapHintBlock = next;
         }
     }
 }
 
-void *func_8003EF48(u8 *dst, s32 value, s32 count) {
+void *Lib_MemSet(u8 *dst, s32 value, s32 count) {
     u8 *p;
 
     p = dst;
@@ -118,12 +118,12 @@ void *func_8003EF48(u8 *dst, s32 value, s32 count) {
     return dst;
 }
 
-s32 func_8003EF74(void) {
+s32 Heap_GetFreeTotal(void) {
     struct S_D_800A1770 *block;
     s32 total;
 
     total = 0;
-    block = &D_800A1770;
+    block = &sHeapFirstBlock;
     do {
         total += block->unk8;
         block = block->unk10;

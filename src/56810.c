@@ -59,7 +59,7 @@ void Boot_Main(void *arg) {
     s32 i;
     u32 *mem;
 
-    func_8003EF48(D_80087FD0, 0, (gBootStack - D_80087FD0) >> 3);
+    Lib_MemSet(D_80087FD0, 0, (gBootStack - D_80087FD0) >> 3);
     mem = (u32 *) 0x80100000;
     i = 0;
     do {

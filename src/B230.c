@@ -86,7 +86,7 @@ void Opening_Init(void) {
     gStage.unk6A = (u8) ((s32) (gStage.unk6A + 1) % 3);
     gStage.unk6B = 0;
     gStage.unk50 = 0;
-    func_80040F98();
+    Player_Init();
     Stage_Init();
 }
 

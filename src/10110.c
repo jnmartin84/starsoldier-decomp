@@ -189,7 +189,7 @@ void Save_Pack(void) {
     u32 v;
     u16 w;
 
-    func_8003EF48(D_80089AC0, 0, 0x200);
+    Lib_MemSet(D_80089AC0, 0, 0x200);
     D_80089AC0[1] = 0x18;
     ptr = &D_80089AC0[2];
     entry = gScoreTable;
@@ -318,7 +318,7 @@ void Save_Read(void) {
         osInvalDCache(D_80089AC0, 0x200);
         osInvalICache(D_80089AC0, 0x200);
         if (osEepromLongRead(&gController.unk0, 0, D_80089AC0, 0x200) != 0) {
-            func_8003EF48(D_80089AC0, 0, 0x200);
+            Lib_MemSet(D_80089AC0, 0, 0x200);
         }
         if (sRumbleSave.unk8 != Save_Checksum() || D_80089AC1 != 0x18) {
             Save_ResetProgress();

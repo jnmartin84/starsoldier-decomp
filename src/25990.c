@@ -181,7 +181,7 @@ struct S_23060_0 {
     /* 0x2E */ u8 unk2E;
 };
 /* An animation player: the model, the current and end frames, the speed, and two animation
- * indices. Entities embed one (0x9C in the src/483C0.c objects, 0xFC in D_800A3580). */
+ * indices. Entities embed one (0x9C in the src/483C0.c objects, 0xFC in gPlayer). */
 struct S_23060_2 {
     /* 0x00 */ struct S_23060_0 *unk0;
     /* 0x04 */ f32 unk4;
@@ -214,7 +214,7 @@ extern struct S_D_800A0554 D_800A0554;
 extern s8 D_800A055E;
 extern s8 D_800A055F;
 extern struct S_D_800A94B0 gStage;
-extern struct S_D_800A3580 D_800A3580;
+extern struct S_D_800A3580 gPlayer;
 extern u32 gRankScores[];
 extern s8 gLastName[3];
 extern u8 D_7888B0[];
@@ -245,7 +245,7 @@ extern struct S_D_8009E4B0 gTextMetrics;
 extern char gTextBuffer[];
 extern char *gModeNames[];
 extern char *gRankSuffixes[];
-extern char D_800A1800[];
+extern char gPassword[];
 extern uObjTxtr D_8009F830;
 extern uObjBg D_8009F808;
 extern f32 D_800A0544;
@@ -381,10 +381,10 @@ void Results_Init(void) {
         sResults.unk10 = gStage.unk69 + 3;
     }
     sResults.unk10--;
-    sResults.unk0 = (f32) (score = D_800A3580.unk14C) / gRankScores[sResults.unk10] * 100.0f;
+    sResults.unk0 = (f32) (score = gPlayer.unk14C) / gRankScores[sResults.unk10] * 100.0f;
     sResults.unk14.unk0 = score;
-    sResults.unk14.unk4 = D_800A3580.unk150;
-    sResults.unk14.unk6 = D_800A3580.unk154;
+    sResults.unk14.unk4 = gPlayer.unk150;
+    sResults.unk14.unk6 = gPlayer.unk154;
     *rank = Results_GetRank(score);
     *cursor = 0;
     for (i = 0; i < 3; i++) {
@@ -400,7 +400,7 @@ void Results_Init(void) {
     } else {
         Sound_Play(0x2B9);
     }
-    sResults.unk12 = func_8003F304(D_800A3580.unk14C, D_800A3580.unk150, D_800A3580.unk154, sResults.unk10);
+    sResults.unk12 = Password_Generate(gPlayer.unk14C, gPlayer.unk150, gPlayer.unk154, sResults.unk10);
     gGfx.unk190 = File_LoadCompressed(D_7888B0, D_78DD70);
     gGfx.unk198.b.imageW = 160 << 3;
     gGfx.unk198.b.imageH = 120 << 3;
@@ -425,7 +425,7 @@ void Results_Init(void) {
     gGfx.unk1C0.tlut.sid = 0;
     gGfx.unk1C0.tlut.flag = 0x01012C10;
     gGfx.unk1C0.tlut.mask = -1;
-    func_80040C90();
+    Player_LoadShipModels();
     sResults.unk4 = 45.0f;
     sResults.unk8 = 0.0f;
     sResults.unkC = 80.0f;
@@ -440,7 +440,7 @@ void Results_Init(void) {
 void Results_Free(void) {
     Music_Stop();
     File_Release(D_8009F800);
-    func_80040D84();
+    Player_FreeShipModels();
     Kanji_FreeFont();
 }
 
@@ -474,7 +474,7 @@ void Results_Draw(void) {
         Math_MtxFScale(mtx, 1.0f, 1.0f, 1.0f);
         Math_MtxFMul(mtx, gGfx.unk4->unkE060, gMatrixStack);
         gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0x7F7F7F00);
-        AnimPlayer_Draw(&D_800A3580.unk110[D_800A055A]);
+        AnimPlayer_Draw(&gPlayer.unk110[D_800A055A]);
         Text_SetupLargeFont();
         Gfx_SetPrimColor(0x60, 0x80, 0xFF, 0xFF);
         sprintf(gTextBuffer, "%s MODE RESULT", gModeNames[D_800A0550]);
@@ -513,7 +513,7 @@ void Results_Draw(void) {
         }
         Kanji_SetupDraw();
         Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-        sprintf(gTextBuffer, "PASSWORD %s", D_800A1800);
+        sprintf(gTextBuffer, "PASSWORD %s", gPassword);
         Text_ToShiftJis(gTextBuffer);
         Kanji_DrawString((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unkE) >> 1), 200,
                      gTextBuffer);

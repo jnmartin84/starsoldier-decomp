@@ -321,11 +321,11 @@ void Game_UpdateMode(void) {
             break;
         case 25:
             Game_ClearFrame();
-            func_8003F360();
+            ShipSelect_Init();
             gGame.unk10 = 26;
             break;
         case 26:
-            gGame.unk10 = func_80040120();
+            gGame.unk10 = ShipSelect_Update();
             break;
         case 27:
             Game_ClearFrame();
@@ -353,19 +353,19 @@ void Game_UpdateMode(void) {
             break;
         case 33:
             Game_ClearFrame();
-            func_80040780();
+            DebugStageSelect_Init();
             gGame.unk10 = 34;
             break;
         case 34:
-            gGame.unk10 = func_800408F8();
+            gGame.unk10 = DebugStageSelect_Update();
             break;
         case 35:
             Game_ClearFrame();
-            func_800409F8();
+            DebugObjectSelect_Init();
             gGame.unk10 = 36;
             break;
         case 36:
-            gGame.unk10 = func_80040BAC();
+            gGame.unk10 = DebugObjectSelect_Update();
             break;
         case 37:
             Game_ClearFrame();
@@ -414,15 +414,15 @@ void Game_ThreadMain(void *arg) {
     gGame.unk0 = 0;
     gGame.unk17 = 0;
     gGame.unk1D = 1;
-    func_8003EC80();
+    Heap_Init();
     File_ClearCache();
     Mem_ClearDeferredFrees();
-    func_80040480(0, 0x1105);
+    Rand_Seed(0, 0x1105);
     if (osResetType != 0) {
         sNmiBuffer = (u8 *)osAppNMIBuffer;
         (*sNmiBuffer)++;
         for (i = 0; i < *sNmiBuffer; i++) {
-            func_800406E8(0, 1);
+            Rand_Int(0, 1);
         }
     }
     gGame.unk10 = 0;
@@ -436,7 +436,7 @@ void Game_ThreadMain(void *arg) {
         if (gScheduler.unk268) {
             continue;
         }
-        func_800406E8(0, 1);
+        Rand_Int(0, 1);
         switch ((s32)msg) {
             case 0:
                 Sound_UpdateCooldowns();

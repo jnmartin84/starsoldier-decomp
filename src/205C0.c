@@ -182,7 +182,7 @@ extern s16 D_8009F7E0;
 extern u8 D_800A9C88;
 extern u16 D_800ABC10;
 extern u16 D_80089A44;
-extern char D_80076760[];
+extern char gNowSavingText[];
 extern OSMesgQueue D_800A9C38;
 extern OSMesgQueue D_800ABBE4;
 extern u8 D_8006B700[];
@@ -626,8 +626,8 @@ void Camera_Update(void) {
     v.z = 0.0f;
     if (0.0f != gGfx.unk2C) {
         Game_Rumble(2);
-        v.x = func_800406E8(0, -100) / 1000.0f;
-        v.y = func_800406E8(0, -100) / 1000.0f;
+        v.x = Rand_Int(0, -100) / 1000.0f;
+        v.y = Rand_Int(0, -100) / 1000.0f;
         v.x += 0.9f * (v.x < 0 ? -1 : 1);
         v.y += 0.9f * (v.y < 0 ? -1 : 1);
         v.x *= gGfx.unk2C;
@@ -811,7 +811,7 @@ void Gfx_EndFrame(void) {
         Stage_DrawPause();
         if (D_800ABC10 != 0 && (D_80089A44 & 1)) {
             Text_SetupLargeFont();
-            Text_DrawLarge(20, 20, D_80076760, 0);
+            Text_DrawLarge(20, 20, gNowSavingText, 0);
         }
     }
     Gfx_EndTask(0xC0);

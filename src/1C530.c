@@ -69,10 +69,10 @@ struct S_D_800A0C30 {
     /* 0x0F0 */ f32 unkF0;
     /* 0x0F4 */ f32 unkF4;
 };
-extern struct S_D_800A0C30 D_800A0C30;
+extern struct S_D_800A0C30 gCourse;
 extern struct S_1C530_3 *D_800A94D8;
-extern struct S_1C530_4 D_80077A30[];
-extern s16 D_800A3570;
+extern struct S_1C530_4 gDebugObjectList[];
+extern s16 gDebugMenu;
 extern s16 D_800A9500;
 extern u16 D_800A94FC;
 extern s16 D_80090BFE;
@@ -431,12 +431,12 @@ s32 SpawnList_CanAdvance(u8 list) {
             return 0;
         }
         if (gSpawnList.unk18 & 0x10) {
-            if (D_800A0C30.unk86 != D_800A0C30.unk82 + 1) {
+            if (gCourse.unk86 != gCourse.unk82 + 1) {
                 return 0;
             }
-            D_800A0C30.unkF0 = 0.0f;
-            D_800A0C30.unkF4 = 0.0f;
-            D_800A0C30.unk70 = 0;
+            gCourse.unkF0 = 0.0f;
+            gCourse.unkF4 = 0.0f;
+            gCourse.unk70 = 0;
             gSpawnList.unk14 = gSpawnList.unk8;
             gSpawnList.unk18 &= ~0x10;
             return 0;
@@ -536,7 +536,7 @@ void SpawnList_Init(void) {
     gSpawnList.unk18 = 0;
     SpawnList_ClearPending();
     if (D_800A9500 == 0xD) {
-        entry = &D_80077A30[D_800A3570];
+        entry = &gDebugObjectList[gDebugMenu];
         if (entry->unk24 & 4) {
             memcpy(gSpawnList.unk8, entry, 0x28);
         } else {
@@ -565,7 +565,7 @@ void SpawnList_Update(void) {
     }
     while (SpawnList_CanAdvance(1)) {
         if (gSpawnList.unk10->unk10 != 0) {
-            if (D_800A0C30.unk74 < gSpawnList.unk10->unk0) {
+            if (gCourse.unk74 < gSpawnList.unk10->unk0) {
                 break;
             }
             SpawnList_Queue(gSpawnList.unk10);
@@ -576,7 +576,7 @@ void SpawnList_Update(void) {
     while (SpawnList_CanAdvance(2)) {
         if (gSpawnList.unk14->unk10 != 0) {
             n = gSpawnList.unk14->unk22;
-            if (n < D_800A0C30.unk82 || n >= D_800A0C30.unk82 + D_800A0C30.unk84) {
+            if (n < gCourse.unk82 || n >= gCourse.unk82 + gCourse.unk84) {
                 break;
             }
             SpawnList_Queue(gSpawnList.unk14);
