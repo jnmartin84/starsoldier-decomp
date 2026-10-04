@@ -1,6 +1,5 @@
 #include "common.h"
 
-s32 func_800536D8(s32);
 extern s32 D_800ABC28;
 extern s32 D_800ABC2C;
 void func_8000F158(void);

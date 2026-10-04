@@ -10,6 +10,20 @@ struct S_D_800ABC00 {
     /* 0x019 */ s8 unk19;                           /* inferred */
     /* 0x01A */ char pad1A[0x7E6];                  /* maybe part of unk19[0x7E7]s32 */
 };                                                  /* size = 0x800 */
+/* A loaded ROM file (0x10 bytes, 0x80 of them at D_800AA120): its ROM range, the buffer and
+ * a reference count. */
+struct S_53FD0_1 {
+    /* 0x0 */ u32 unk0;
+    /* 0x4 */ u32 unk4;
+    /* 0x8 */ void *unk8;
+    /* 0xC */ u8 unkC;
+};
+/* A deferred free (8 bytes, 0x200 of them at D_800AA920): the buffer and a frame count, -1
+ * when the slot is free. */
+struct S_53FD0_2 {
+    /* 0x0 */ void *unk0;
+    /* 0x4 */ s8 unk4;
+};
 s32 memcpy(s32 *, s32 *, s32);
 extern s32 D_80080008;
 extern s32 D_80080134;
@@ -23,6 +37,13 @@ extern s32 D_800A9E90;
 extern s32 D_800AA090;
 extern void *D_800AA0A8;
 extern OSMesgQueue D_800AA0B0;
+extern struct S_53FD0_1 D_800AA120[0x80];
+extern struct S_53FD0_2 D_800AA920[0x200];
+extern u32 D_800AA118;
+extern OSIoMesg D_800AA0C8;
+void func_80053748(u8 *arg0, u8 *arg1, s32 arg2);
+void *func_8005359C(u32 arg0, u32 arg1);
+void func_80053B44(void *arg0);
 extern void *D_800AA0E4;
 extern OSMesgQueue D_800AA0E8;
 s32 func_8005CCD0(void *, u32);
@@ -72,23 +93,114 @@ void func_800534D4(u32 arg0, void *arg1, u32 arg2, s32 arg3, OSIoMesg *arg4, OSM
     osInvalICache(arg1, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/53FD0/func_80053568.s")
+void func_80053568(void) {
+    s16 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/53FD0/func_8005359C.s")
+    for (i = 0; i < 0x80; i++) {
+        D_800AA120[i].unkC = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/53FD0/func_800535FC.s")
+void *func_8005359C(u32 arg0, u32 arg1) {
+    struct S_53FD0_1 *p;
+    s16 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/53FD0/func_800536D8.s")
+    p = D_800AA120;
+    for (i = 0; i < 0x80; i++, p++) {
+        if (p->unkC != 0 && p->unk0 == arg0 && p->unk4 == arg1) {
+            p->unkC++;
+            return p->unk8;
+        }
+    }
+    return NULL;
+}
+
+void *func_800535FC(u32 arg0, u32 arg1) {
+    void *r;
+    u32 size;
+    struct S_53FD0_1 *p;
+    s16 i;
+
+    if ((r = func_8005359C(arg0, arg1)) != NULL) {
+        return r;
+    }
+    p = D_800AA120;
+    for (i = 0; i < 0x80; i++, p++) {
+        if (p->unkC == 0) {
+            p->unk4 = arg1;
+            p->unkC++;
+            p->unk0 = arg0;
+            size = arg1 - arg0;
+            D_800AA118 = size;
+            p->unk8 = func_8003ECB4(D_800AA118);
+            func_800534D4(arg0, p->unk8, D_800AA118, 0, &D_800AA0C8, &D_800AA0B0, 1);
+            return p->unk8;
+        }
+    }
+    return NULL;
+}
+
+void func_800536D8(void *arg0) {
+    struct S_53FD0_1 *p;
+    s16 i;
+
+    p = D_800AA120;
+    for (i = 0; i < 0x80; i++, p++) {
+        if (p->unkC != 0 && p->unk8 == arg0) {
+            if (--p->unkC == 0) {
+                func_80053B44(p->unk8);
+            }
+            return;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/53FD0/func_80053748.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/53FD0/func_80053904.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/53FD0/func_80053A8C.s")
+void func_80053A8C(void) {
+    struct S_53FD0_2 *p;
+    s16 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/53FD0/func_80053AC4.s")
+    p = D_800AA920;
+    for (i = 0; i < 0x200; i++, p++) {
+        p->unk0 = NULL;
+        p->unk4 = -1;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/53FD0/func_80053B44.s")
+void func_80053AC4(void) {
+    struct S_53FD0_2 *p;
+    s16 i;
+
+    p = D_800AA920;
+    for (i = 0; i < 0x200; i++, p++) {
+        if (p->unk4 != -1) {
+            p->unk4--;
+            if (p->unk4 < 0) {
+                func_8003EE20(p->unk0);
+                p->unk4 = -1;
+                p->unk0 = NULL;
+            }
+        }
+    }
+}
+
+void func_80053B44(void *arg0) {
+    struct S_53FD0_2 *p;
+    s16 i;
+
+    p = D_800AA920;
+    for (i = 0; i < 0x200; i++, p++) {
+        if (p->unk4 == -1) {
+            p->unk0 = arg0;
+            p->unk4 = 3;
+            return;
+        }
+    }
+    func_800555E8(8);
+}
 
 
 void func_80053BA8(void) {

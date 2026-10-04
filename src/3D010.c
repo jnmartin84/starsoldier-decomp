@@ -71,8 +71,6 @@ struct S_D_8009F674 {
     /* 0x000C */ char padC[0xE054];
     /* 0xE060 */ f32 unkE060[4][4];
 };
-void func_80055FE0(f32 (*)[4]);
-void func_80056030(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 extern struct S_D_8009F674 *D_8009F674;
 extern f32 D_8009F868[4][4];
 void func_8003DA38(struct S_3D010_0 *arg0);
@@ -87,12 +85,10 @@ struct S_3D010_66B8 {
 };                                                  /* size = 0xC */
 extern struct S_3D010_66B8 D_800766B8[];
 f32 func_80056250(f32);
-void *func_800535FC(void *, void *);
 extern u8 D_972970[];
 extern u8 D_973A70[];
 extern u8 D_971BB0[];
 extern u8 D_1000430[];
-void *func_8003ECB4(s32);
 void *memcpy(void *, void *, s32);
 extern f32 D_80083440;
 void func_800226D4(f32 arg0[4][4], f32 arg1);
@@ -124,7 +120,7 @@ void func_8003C51C(void) {
     if (D_800A0C30.unk70C[0].unk14 != NULL) {
         func_8003AA70(0);
     }
-    p->unk14 = func_800535FC(D_971BB0, D_972970);
+    p->unk14 = func_800535FC((u32)D_971BB0, (u32)D_972970);
     p->unk1C = func_8003ECB4(0x13B0);
     p->unk20 = func_8003ECB4(0x1A4);
     p->unk24 = func_8003ECB4(0x1A4);
@@ -198,7 +194,7 @@ void func_8003D918(u8 arg0, Vec3 *arg1, Vec3 *arg2) {
         func_8003AA70(1);
     }
     p->unk14 = func_80053904(D_80076640[arg0].unk0, D_80076640[arg0].unk4);
-    p->unk18 = func_800535FC(D_972970, D_973A70);
+    p->unk18 = func_800535FC((u32)D_972970, (u32)D_973A70);
     p->unkA4 = arg0;
     p->unk9C = 0.0f;
     p->unk68.x = 0.0f;

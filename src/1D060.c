@@ -40,7 +40,6 @@ s32 func_80053904(s32 *, s32 *);
 extern s32 D_8009E4C0;
 extern s32 D_8A6E0;
 extern s32 D_9F130;
-s32 func_800536D8(s32);
 extern s8 D_8009E4D1;
 extern struct S_D_8009E4C8 D_8009E4C8;
 extern struct S_D_8009E4B0 D_8009E4B0;

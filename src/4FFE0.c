@@ -44,11 +44,11 @@ struct S_D_8007D750 {
 };
 /* The game state. */
 struct S_D_800A94B0 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ s32 unk4;
-    /* 0x008 */ s32 unk8;
-    /* 0x00C */ s32 unkC;
-    /* 0x010 */ s32 unk10;
+    /* 0x000 */ void *unk0;
+    /* 0x004 */ void *unk4;
+    /* 0x008 */ void *unk8;
+    /* 0x00C */ void *unkC;
+    /* 0x010 */ void *unk10;
     /* 0x014 */ s32 unk14;
     /* 0x018 */ char pad18[0x8];
     /* 0x020 */ u64 unk20;
@@ -158,19 +158,15 @@ extern u8 D_7D4480[];
 extern u8 D_7DEDD0[];
 extern u8 D_7CBA50[];
 extern u8 D_7CE180[];
-s32 func_80053904(void *, void *);
-s32 func_80040480(s32, s32);
+void *func_80053904(void *, void *);
 void func_8001C1E8(void);
 void func_8001B00C(void);
-void func_8001BCEC(void);
 void func_80050364(void);
 extern s16 D_800A9500;
-s32 func_800536D8(s32);
 extern s8 D_800ABC1C;
 extern struct S_D_8009F670 D_8009F670;
 extern struct S_D_800A94B0 D_800A94B0;
 s32 func_8001B360();
-s32 func_8001BDD4();
 s32 func_8001C268();
 s32 func_8001E670();
 s32 func_80027C00();

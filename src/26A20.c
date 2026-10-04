@@ -1,29 +1,37 @@
 #include "common.h"
 
-s32 func_80053904(s32 *, s32 *);
+void *func_80053904(void *, void *);
 extern s32 D_7CE180;
 extern s32 D_7D4480;
 extern u16 D_800AB920;
 extern u16 D_800ABC10;
 /* (D_800ABC28: the screen's data, a blink phase and a state) */
 struct S_D_800ABC28 {
-    /* 0x0 */ s32 unk0;
+    /* 0x0 */ void *unk0;
     /* 0x4 */ s16 unk4;
     /* 0x6 */ u8 unk6;
 };
 extern struct S_D_800ABC28 D_800ABC28;
 extern s8 D_800ABC2E;
-s32 func_800536D8(s32);
 void func_80027FC4(void);
 void func_8002806C(void);
 /* A model (src/23060.c S_23060_0): its joint table at 4 (12-byte entries, flags first). */
 struct S_26A20_5 {
     /* 0x0 */ u16 unk0;
-    /* 0x2 */ char pad2[0xA];
+    /* 0x2 */ char pad2[0x6];
+    /* 0x8 */ u32 unk8;
 };                                                  /* size = 0xC */
 struct S_23060_0 {
     /* 0x00 */ void *unk0;
     /* 0x04 */ struct S_26A20_5 *unk4;
+    /* 0x08 */ char pad8[0x18];
+    /* 0x20 */ u8 *unk20;
+};
+/* A joint's bounding box in the model file: centre, positive and negative extents. */
+struct S_26A20_box {
+    /* 0x00 */ Vec3 unk0;
+    /* 0x0C */ Vec3 unkC;
+    /* 0x18 */ Vec3 unk18;
 };
 struct S_23060_2;
 extern s16 *D_800A0560;
@@ -65,11 +73,26 @@ void func_80028090(void);
 /* A trail of points (func_80027010): a ring of Vec3 at 0xC, a width at 0x70, a head index, a
  * point count, a stride and the ring size at 0x90-0x9A. */
 struct S_26A20_9 {
-    /* 0x00 */ char pad0[0xC];
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ char pad4[0x8];
     /* 0x0C */ Vec3 *unkC;
-    /* 0x10 */ char pad10[0x60];
+    /* 0x10 */ char pad10[0x4];
+    /* 0x14 */ Vec3 unk14;
+    /* 0x20 */ Vec3 unk20;
+    /* 0x2C */ char pad2C[0xC];
+    /* 0x38 */ f32 unk38;
+    /* 0x3C */ char pad3C[0x10];
+    /* 0x4C */ f32 unk4C;
+    /* 0x50 */ char pad50[0x20];
     /* 0x70 */ f32 unk70;
-    /* 0x74 */ char pad74[0x1C];
+    /* 0x74 */ char pad74[0xC];
+    /* 0x80 */ f32 unk80;
+    /* 0x84 */ s32 unk84;
+    /* 0x88 */ char pad88[0x2];
+    /* 0x8A */ s16 unk8A;
+    /* 0x8C */ char pad8C[0x2];
+    /* 0x8E */ u8 unk8E;
+    /* 0x8F */ s8 unk8F;
     /* 0x90 */ s8 unk90;
     /* 0x91 */ char pad91[0x6];
     /* 0x97 */ s8 unk97;
@@ -85,7 +108,33 @@ struct S_26A20_8 {
     /* 0x1C */ Vec3 unk1C;
     /* 0x28 */ Vec3 unk28;
 };
-s32 func_8002608C(Vec3 *arg0, Vec3 *arg1, f32 arg2, Vec3 *arg3, Vec3 *arg4, f32 arg5);
+u8 func_8002608C(Vec3 *arg0, Vec3 *arg1, f32 arg2, Vec3 *arg3, Vec3 *arg4, f32 arg5);
+s32 func_80027010(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
+s32 func_800271E0(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
+extern struct S_26A20_8 D_800A0570;
+/* An entity (src/483C0.c S_483C0_0, 0xBC bytes) as func_80027C00 sees it: its kind is signed there. */
+struct S_26A20_10 {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ char pad4[0x48];
+    /* 0x4C */ f32 unk4C;
+    /* 0x50 */ char pad50[0x34];
+    /* 0x84 */ s32 unk84;
+    /* 0x88 */ char pad88[0x6];
+    /* 0x8E */ s8 unk8E;
+    /* 0x8F */ s8 unk8F;
+    /* 0x90 */ char pad90[0x2C];
+};                                                  /* size = 0xBC */
+extern struct S_26A20_10 D_800A38F0[];
+extern u16 D_800A94FC;
+/* The player (src/41890.c D_800A3580): its position at 0x44 and its flags at 0xAC. */
+struct S_D_800A3580 {
+    /* 0x000 */ char pad0[0x44];
+    /* 0x044 */ Vec3 unk44;
+    /* 0x050 */ char pad50[0x5C];
+    /* 0x0AC */ s32 unkAC;
+};
+extern struct S_D_800A3580 D_800A3580;
+s32 func_80027388(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
 void func_8001C72C(s16, s16, char *);
 void func_8001CBEC(s16, s16, char *, s32);
 void func_8000C620(void *, void *);
@@ -99,6 +148,10 @@ struct S_D_8009E4B0 {
     /* 0x8 */ s16 unk8;
 };
 extern struct S_D_8009E4B0 D_8009E4B0;
+extern struct S_26A20_8 *D_800A0564;
+extern s16 D_8009F860;
+extern f32 D_8009F868[][4][4];
+void *memcpy(void *, void *, s32);
 /* A screen box (drawn by func_80027E20): position and size at 0xC. */
 struct S_26A20_7 {
     /* 0x00 */ char pad0[0xC];
@@ -210,7 +263,91 @@ u8 func_80026878(f32 arg0, f32 arg1, f32 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_800269CC.s")
+void func_800269CC(struct S_23060_0 *arg0, s16 arg1) {
+    struct S_26A20_box *box;
+    struct S_26A20_8 *b;
+    f32 hx;
+    f32 hy;
+    f32 hz;
+    f32 px;
+    f32 nx;
+
+    b = &D_800A0564[(*D_800A0560)++];
+    box = (struct S_26A20_box *)((arg0->unk4[arg1].unk8 & 0xFFFFFF) + arg0->unk20);
+    memcpy(D_800A0B88, D_8009F868[D_8009F860], 0x40);
+    func_800266B4(1, &b->unk1C, &b->unk28, box->unk0.x + box->unkC.x, box->unk0.y + box->unkC.y, box->unk0.z + box->unkC.z);
+    func_800266B4(0, &b->unk1C, &b->unk28, box->unk0.x + box->unkC.x, box->unk0.y - box->unk18.y, box->unk0.z + box->unkC.z);
+    func_800266B4(0, &b->unk1C, &b->unk28, box->unk0.x - box->unk18.x, box->unk0.y + box->unkC.y, box->unk0.z + box->unkC.z);
+    func_800266B4(0, &b->unk1C, &b->unk28, box->unk0.x - box->unk18.x, box->unk0.y - box->unk18.y, box->unk0.z + box->unkC.z);
+    func_800266B4(0, &b->unk1C, &b->unk28, box->unk0.x + box->unkC.x, box->unk0.y + box->unkC.y, box->unk0.z - box->unk18.z);
+    func_800266B4(0, &b->unk1C, &b->unk28, box->unk0.x + box->unkC.x, box->unk0.y - box->unk18.y, box->unk0.z - box->unk18.z);
+    func_800266B4(0, &b->unk1C, &b->unk28, box->unk0.x - box->unk18.x, box->unk0.y + box->unkC.y, box->unk0.z - box->unk18.z);
+    func_800266B4(0, &b->unk1C, &b->unk28, box->unk0.x - box->unk18.x, box->unk0.y - box->unk18.y, box->unk0.z - box->unk18.z);
+    hx = (box->unkC.x + box->unk18.x) * 0.5f;
+    hy = (box->unkC.y + box->unk18.y) * 0.5f;
+    hz = (box->unkC.z + box->unk18.z) * 0.5f;
+    switch (func_80026878(hx, hy, hz)) {
+        case 0:
+            px = box->unkC.x;
+            if (px == 0.0f) {
+                px = 1.0f;
+            }
+            nx = box->unk18.x;
+            if (nx == 0.0f) {
+                nx = 1.0f;
+            }
+            b->unk4.x = box->unk0.x + px;
+            b->unk4.y = box->unk0.y;
+            b->unk4.z = box->unk0.z;
+            b->unk10.x = box->unk0.x - nx;
+            b->unk10.y = box->unk0.y;
+            b->unk10.z = box->unk0.z;
+            b->unk0 = (hy + hz) * 0.5f;
+            break;
+        case 1:
+            px = box->unkC.y;
+            if (px == 0.0f) {
+                px = 1.0f;
+            }
+            nx = box->unk18.y;
+            if (nx == 0.0f) {
+                nx = 1.0f;
+            }
+            b->unk4.x = box->unk0.x;
+            b->unk4.y = box->unk0.y + px;
+            b->unk4.z = box->unk0.z;
+            b->unk10.x = box->unk0.x;
+            b->unk10.y = box->unk0.y - nx;
+            b->unk10.z = box->unk0.z;
+            b->unk0 = (hx + hz) * 0.5f;
+            break;
+        case 2:
+            px = box->unkC.z;
+            if (px == 0.0f) {
+                px = 1.0f;
+            }
+            nx = box->unk18.z;
+            if (nx == 0.0f) {
+                nx = 1.0f;
+            }
+            b->unk4.x = box->unk0.x;
+            b->unk4.y = box->unk0.y;
+            b->unk4.z = box->unk0.z + px;
+            b->unk10.x = box->unk0.x;
+            b->unk10.y = box->unk0.y;
+            b->unk10.z = box->unk0.z - nx;
+            b->unk0 = (hx + hy) * 0.5f;
+            break;
+    }
+    b->unk4.x += D_800A0568->x;
+    b->unk4.y += D_800A0568->y;
+    b->unk4.z += D_800A0568->z;
+    b->unk10.x += D_800A0568->x;
+    b->unk10.y += D_800A0568->y;
+    b->unk10.z += D_800A0568->z;
+    func_800565D0(D_8009F868[D_8009F860], &b->unk4, &b->unk4);
+    func_800565D0(D_8009F868[D_8009F860], &b->unk10, &b->unk10);
+}
 
 void func_80026F88(struct S_23060_0 *arg0, s16 arg1) {
     if (!(arg0->unk4[arg1].unk0 & 0x4000)) {
@@ -224,9 +361,64 @@ void func_80026FD8(struct S_23060_2 *arg0, Vec3 *arg1) {
     func_800234C8(arg0, func_80026F88);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_80027010.s")
+s32 func_80027010(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3) {
+    s16 i;
+    s16 j;
+    s16 k;
+    Vec3 a;
+    Vec3 b;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_800271E0.s")
+    for (i = 0; i < arg0->unk97; i++) {
+        j = arg0->unk90 - i * arg0->unk98;
+        k = arg0->unk90 - (i * arg0->unk98 + arg0->unk98);
+        if (j < 0) {
+            j += arg0->unk9A;
+        }
+        if (k < 0) {
+            k += arg0->unk9A;
+        }
+        a = arg0->unkC[j];
+        b = arg0->unkC[k];
+        if (arg2 != 0.0f) {
+            a.z = arg2;
+            b.z = arg2;
+        }
+        if (arg3 && !func_80026578(&arg1->unk1C, &arg1->unk28, &a, &b, arg0->unk70)) {
+            continue;
+        }
+        if (func_8002608C(&a, &b, arg0->unk70, &arg1->unk4, &arg1->unk10, arg1->unk0) == 1) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+s32 func_800271E0(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3) {
+    s16 i;
+    s16 j;
+    Vec3 a;
+    Vec3 b;
+
+    for (i = 0; i < arg0->unk97; i++) {
+        j = arg0->unk90 - i * arg0->unk98 * 2;
+        if (j < 0) {
+            j += arg0->unk9A;
+        }
+        a = arg0->unkC[j];
+        b = arg0->unkC[j + 1];
+        if (arg2 != 0.0f) {
+            a.z = arg2;
+            b.z = arg2;
+        }
+        if (arg3 && !func_80026578(&arg1->unk1C, &arg1->unk28, &a, &b, arg0->unk70)) {
+            continue;
+        }
+        if (1 == func_8002608C(&a, &b, arg0->unk70, &arg1->unk4, &arg1->unk10, arg1->unk0)) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_80027388.s")
 
@@ -296,11 +488,11 @@ void func_80028090(void) {
     anim = &D_800756D0[((D_8009F670.unk4->unkE358 & 7) >> 1) + 6];
     for (i = 0; i < 3; i++, b++) {
         anim->unkC = b->unkC + 0x18;
-        func_8000C4B8(anim, (void *)D_800ABC28.unk0);
+        func_8000C4B8(anim, D_800ABC28.unk0);
     }
     for (i = 0; i < 3; i++) {
         b = &D_800756D0[i];
-        func_8000C620(b, (void *)D_800ABC28.unk0);
+        func_8000C620(b, D_800ABC28.unk0);
         func_8001C564();
         func_8001C72C(b->unkC, b->unkE - 8, D_80077874[i]);
     }
@@ -308,7 +500,7 @@ void func_80028090(void) {
     for (i = 0; i < 3; i++, bits >>= 1) {
         if (bits & 1) {
             b = &D_800756D0[i + 3];
-            func_8000C620(b, (void *)D_800ABC28.unk0);
+            func_8000C620(b, D_800ABC28.unk0);
             func_8001C564();
             func_8001C72C(b->unkC, b->unkE - 0x10, D_80077874[i + 3]);
         } else {

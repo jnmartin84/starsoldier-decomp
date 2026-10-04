@@ -59,8 +59,6 @@ extern s32 D_8007FFD0;
 extern OSViMode D_80080980[];
 extern u8 D_800A9C88;
 extern u8 D_800A9C90[5];
-void *func_8003ECB4(s32);
-void func_80053B44(s32);
 void *memcpy(void *, const void *, size_t);
 void func_8005DCE0(OSPri);
 void func_80052EAC(void *arg0);

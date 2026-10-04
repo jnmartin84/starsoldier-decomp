@@ -33,11 +33,11 @@ struct S_3B280_5 {
 struct S_3B280_1 {
     /* 0x00 */ struct S_23060_0 *unk0;
     /* 0x04 */ char pad4[0x10];
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
+    /* 0x14 */ void *unk14;
+    /* 0x18 */ void *unk18;
+    /* 0x1C */ void *unk1C;
+    /* 0x20 */ void *unk20;
+    /* 0x24 */ void *unk24;
     /* 0x28 */ char pad28[0x80];
     /* 0xA8 */ u8 unkA8;
 };
@@ -53,9 +53,9 @@ struct S_3B280_6 {
 };
 /* The course state. An object is embedded at 0x8C (its script state at 0x39C). */
 struct S_D_800A0C30 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ s32 unk4;
-    /* 0x008 */ s32 unk8;
+    /* 0x000 */ void *unk0;
+    /* 0x004 */ u8 *unk4;
+    /* 0x008 */ void *unk8;
     /* 0x00C */ struct S_3B280_5 *unkC;
     /* 0x010 */ struct S_3B280_4 *unk10;
     /* 0x014 */ struct S_3B280_3 *unk14;
@@ -72,8 +72,8 @@ struct S_D_800A0C30 {
     /* 0x086 */ s16 unk86;
     /* 0x088 */ u8 unk88[3];
     /* 0x08B */ char pad8B[1];
-    /* 0x08C */ s32 unk8C;
-    /* 0x090 */ s32 unk90;
+    /* 0x08C */ void *unk8C;
+    /* 0x090 */ u8 *unk90;
     /* 0x094 */ char pad94[0x5C];
     /* 0x0F0 */ Vec3 unkF0;
     /* 0x0FC */ char padFC[0xC];
@@ -100,13 +100,8 @@ extern f32 D_80083434; /* 0.2 */
 extern f32 D_80083438;
 void *memcpy(void *, const void *, size_t);
 f32 func_80056250(f32);
-s32 func_800535FC(s32, s32);
 s32 func_80053904(s32, s32);
-void func_800536D8(s32);
-void func_80053B44(s32);
 void func_800240B0(struct S_3B280_4 *);
-void func_80055FE0(f32 (*)[4]);
-void func_80056030(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 void func_8003AB60(void);
 void func_8003AD08(void);
 void func_8003AFEC(void);

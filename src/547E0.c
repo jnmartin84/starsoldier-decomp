@@ -42,7 +42,6 @@ struct S_D_800ABC00 {
     /* 0x01D */ s8 unk1D;
     /* 0x01E */ char pad1E[0x2];
 };                                                  /* size = 0x800 */
-s32 func_800536D8(s32);
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
@@ -105,15 +104,11 @@ struct S_D_800A9A20 {
     /* 0x268 */ u8 unk268;
 };
 extern struct S_D_800A9A20 D_800A9A20;
-void func_80053568(void);
-void func_80053A8C(void);
-s32 func_80040480(s32, s32);
 void func_800011A0(void);
 void func_80001790(void);
 s32 func_80021B08(s32);
 void func_8000DFF0(void);
 void func_80054E5C(void);
-void func_80053AC4(void);
 void func_80021DEC(void);
 void func_80020808(u8, u8);
 void func_8001CBEC(s16, s16, char *, s32);
@@ -171,7 +166,7 @@ struct S_D_800899D0 {
 extern struct S_D_800899D0 D_800899D0;
 extern u8 D_800A364C;
 void func_8004F3E0(void);
-extern s32 D_8009F800;
+extern void *D_8009F800;
 extern s8 D_800A365C;
 extern struct S_D_800A94B0 D_800A94B0;
 extern struct S_D_800AB920 D_800AB920;
@@ -590,7 +585,64 @@ void func_80054E20(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/547E0/func_80054E5C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/547E0/func_80055368.s")
+void func_80055368(void *arg0) {
+    s16 i;
+    OSMesg msg;
+
+    func_80053BA8();
+    func_800533D0();
+    func_80054D20();
+    func_8000E298(2);
+    D_800ABC00.unk0 = 0;
+    D_800ABC00.unk17 = 0;
+    D_800ABC00.unk1D = 1;
+    func_8003EC80();
+    func_80053568();
+    func_80053A8C();
+    func_80040480(0, 0x1105);
+    if (osResetType != 0) {
+        D_800ABC20 = (u8 *)osAppNMIBuffer;
+        (*D_800ABC20)++;
+        for (i = 0; i < *D_800ABC20; i++) {
+            func_800406E8(0, 1);
+        }
+    }
+    D_800ABC00.unk10 = 0;
+    func_800531A4(&D_800ABAE0, 1, 0);
+    while (1) {
+        osRecvMesg(&D_800ABBE4, &msg, OS_MESG_BLOCK);
+        if (D_800A9A20.unk267) {
+            func_800524E0(1.0f);
+            continue;
+        }
+        if (D_800A9A20.unk268) {
+            continue;
+        }
+        func_800406E8(0, 1);
+        switch ((s32)msg) {
+            case 0:
+                func_80000CBC();
+                func_800011A0();
+                func_80001548();
+                func_80001790();
+                func_80001B34();
+                if (func_80021B08(D_800ABC00.unk0) != 0) {
+                    if (D_80089A4B) {
+                        func_8000DFF0();
+                    }
+                    func_8001F0F8(0, 0xF801F801);
+                    func_80054E5C();
+                    func_8001F0F8(0, 0x10001);
+                    D_800ABC00.unk0++;
+                    func_80053AC4();
+                    func_80021DEC();
+                }
+                break;
+            case 3:
+                break;
+        }
+    }
+}
 
 
 void func_80055594(void) {
@@ -598,7 +650,11 @@ void func_80055594(void) {
     osStartThread(&D_800AB930);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/547E0/func_800555E8.s")
+void func_800555E8(s32 arg0) {
+    while (1) {
+        osViBlack(0);
+    }
+}
 
 void func_80055630(u32 arg0, char *arg1, struct S_547E0_5630 *arg2, s16 arg3) {
     s32 first = 1;

@@ -18,7 +18,6 @@ struct S_D_800899D0 {
     /* 0x07F */ char pad7F[0x781];
 };                                                  /* size = 0x800 */
 void func_8000DAC0(void *);
-s32 func_8003EF48(s32 *, s32, s32);
 extern OSThread D_80089700;
 extern void *D_800899E8;
 extern OSContStatus D_800899EC;
@@ -26,7 +25,6 @@ extern s32 D_80089A14;
 extern u8 D_80089A4B;
 extern s32 D_800C07B0;
 extern struct S_D_800899D0 D_800899D0;
-s32 func_800536D8(s32);
 extern s32 D_8009F800;
 void func_8000DD68(void);
 void func_8000E298(s32 arg0);

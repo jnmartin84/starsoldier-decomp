@@ -151,7 +151,6 @@ extern struct S_D_8009F670 D_8009F670;
 extern u8 D_8007DB70[][0x14];
 extern u8 D_8007E508[][3];
 extern void (*D_8007E850[])(struct S_483C0_0 *);
-void func_80056670(f32 (*)[4], Mtx *);
 void func_8000B88C(void *, void *, s32, s32, s32);
 void func_80020808(u8, u8);
 extern struct S_D_800A94B0 D_800A94B0;
@@ -162,10 +161,7 @@ extern struct S_D_80090BF0 D_80090BF0;
 extern struct S_D_800A9470 D_8007C5A8;
 extern s16 D_800A9500;
 extern void (*D_8007E6F8[])(struct S_483C0_0 *);
-Vec3 *func_80042788(void);
-void *func_8003ECB4(s32);
 extern Vtx D_8007E498[4];
-void func_80055FE0(f32 (*)[4]);
 extern s16 D_800A3642;
 extern f32 D_800A0D40;
 extern f32 D_80084EB4; /* 0.7f */
@@ -181,8 +177,6 @@ struct S_483C0_0 *func_80044D88(struct S_18EC0_0 *arg0, Vec3 *arg1, s32 arg2, st
 void func_80045060(struct S_483C0_0 *arg0, u8 arg1);
 void func_80046628(struct S_483C0_0 *arg0);
 void *func_80053904(void *, void *);
-void func_80053B44(void *);
-void func_800536D8(void *);
 extern u8 D_7BDDE0[];
 extern u8 D_7C6F10[];
 extern u8 D_7CBA50[];

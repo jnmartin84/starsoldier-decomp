@@ -137,11 +137,6 @@ extern Vp D_80075540;
 extern struct S_D_800ABC28 D_800ABC28;
 void func_800221C8(void);
 void func_800218C4(u8 arg0);
-void func_80056DD0(Mtx *, u16 *, void *);
-void func_80056E00(f32 (*)[4], Vec3 *);
-void func_80056E20(f32 (*)[4], Mtx *);
-void func_80056030(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
-void func_80056B60(f32 (*)[4], LookAt *, Vec3 *);
 extern Gfx D_80075670[];
 extern Gfx D_80075608[];
 /* The hilite camera: eye, look-at point and up vector. */
@@ -151,7 +146,6 @@ struct S_D_800754FC {
     /* 0x18 */ Vec3 unk18;
 };
 extern struct S_D_800754FC D_800754FC;
-void func_800567B0(f32 (*)[4], LookAt *, Hilite *, struct S_D_800754FC *);
 extern Gfx D_80075568[];
 extern Gfx D_80075590[];
 void func_80021D04(u8 arg0);
@@ -160,7 +154,6 @@ extern u8 D_DA800[];
 void func_8001F0F8(s32 arg0, s32 arg1);
 extern s16 D_8009F7E6;
 extern s32 D_8009F7D8;
-s32 func_800536D8(s32);
 extern s32 D_8009F800;
 void func_8001FFBC(s16 arg0, s16 arg1, s16 arg2, u8 arg3);
 void func_8002053C(s16 arg0);
