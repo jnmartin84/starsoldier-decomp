@@ -1,45 +1,13 @@
 #include "common.h"
 
-struct S_D_8007D750 {
-    /* 0x0 */ char pad0[0x2];
-    /* 0x2 */ u8 unk2;
-};
 /* An entry of the table at gSpeedLevels (0xC bytes): a name first. */
 struct S_4FFE0_8 {
     /* 0x0 */ char *unk0;
     /* 0x4 */ char pad4[0x8];
 };
-/* A score table entry (12 bytes; gScoreTable holds rows of five): score, a count, a flag byte, a name. */
-struct S_4FFE0_5 {
-    /* 0x0 */ s32 unk0;
-    /* 0x4 */ u16 unk4;
-    /* 0x6 */ u8 unk6;
-    /* 0x7 */ char unk7[5];
-};                                                  /* size = 0xC */
-/* An image drawn by Gfx_DrawImageCI4 (0x18 bytes, the table gHudImages; struct S_B6B0_8 in src/B6B0.c). */
-struct S_4FFE0_4 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ u16 unkC;
-    /* 0x0E */ u16 unkE;
-    /* 0x10 */ u16 unk10;
-    /* 0x12 */ u16 unk12;
-    /* 0x14 */ u8 unk14;
-};                                                  /* size = 0x18 */
-/* The text metrics (src/1D060.c). */
-struct S_D_8009E4B0 {
-    /* 0x0 */ f32 unk0;
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ s16 unk6;
-    /* 0x8 */ s16 unk8;
-    /* 0xA */ s16 unkA;
-    /* 0xC */ s16 unkC;
-    /* 0xE */ s16 unkE;
-};
-extern struct S_D_8009E4B0 gTextMetrics;
-extern struct S_4FFE0_5 gScoreTable[];
-extern struct S_4FFE0_4 gHudImages[];
+extern TextMetrics gTextMetrics;
+extern ScoreEntry gScoreTable[];
+extern StripImage gHudImages[];
 extern char *gModeNames[];
 extern char *gRankSuffixes[];
 extern u16 D_800A94FC;
@@ -61,7 +29,7 @@ extern char gTextBuffer[];
 extern u8 D_8007F638[];
 s32 strlen(const char *);
 extern GameState gGame;
-extern struct S_D_8007D750 gOptionsDifficulty;
+extern OptionItem gOptionsDifficulty[];
 extern StageInfo gStageTable[];
 extern u8 D_8007D752;
 extern SchedClient gGameSchedClient;
@@ -131,7 +99,7 @@ void Stage_DrawPause(void) {
         Text_SetupLargeFont();
         Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
         sprintf(gTextBuffer, "PAUSE");
-        Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1), 0x3E,
+        Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 0x3E,
                       gTextBuffer, 0);
         if (gStage.pauseCursor == 0) {
             Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
@@ -140,7 +108,7 @@ void Stage_DrawPause(void) {
         }
         if ((gStage.pauseCursor == 0 && gStage.pauseBlink < 30) || gStage.pauseCursor != 0) {
             sprintf(gTextBuffer, "CANCEL");
-            Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1), 0x5E,
+            Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 0x5E,
                           gTextBuffer, 0);
         }
         if (gStage.pauseCursor == 1) {
@@ -150,7 +118,7 @@ void Stage_DrawPause(void) {
         }
         if ((gStage.pauseCursor == 1 && gStage.pauseBlink < 30) || gStage.pauseCursor != 1) {
             sprintf(gTextBuffer, "EXIT");
-            Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1), 0x6E,
+            Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 0x6E,
                           gTextBuffer, 0);
         }
         if (D_800A9500 < 3) {
@@ -161,22 +129,22 @@ void Stage_DrawPause(void) {
             }
             if ((gStage.pauseCursor == 2 && gStage.pauseBlink < 30) || gStage.pauseCursor != 2) {
                 sprintf(gTextBuffer, "RESTART");
-                Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1),
+                Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                               0x7E, gTextBuffer, 0);
             }
         }
         Text_SetupSmallFont();
         y = 0x96;
         sprintf(gTextBuffer, "MAXHIT              %5d", gPlayer.maxHits);
-        Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
+        Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.smallW) >> 1), y,
                       gTextBuffer);
         y += 8;
         sprintf(gTextBuffer, "ENEMY MAXHIT        %5d", gPlayer.enemyMaxHits);
-        Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
+        Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.smallW) >> 1), y,
                       gTextBuffer);
         y += 8;
         sprintf(gTextBuffer, "BOSS  MAXHIT        %5d", gPlayer.bossMaxHits);
-        Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
+        Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.smallW) >> 1), y,
                       gTextBuffer);
         y += 8;
         if (gPlayer.rankPlace == -1) {
@@ -184,7 +152,7 @@ void Stage_DrawPause(void) {
         } else {
             sprintf(gTextBuffer, "RANKING               %d%s", gPlayer.rankPlace + 1, gRankSuffixes[gPlayer.rankPlace]);
         }
-        Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
+        Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.smallW) >> 1), y,
                       gTextBuffer);
         y += 8;
         if (gPlayer.rank == -1) {
@@ -192,7 +160,7 @@ void Stage_DrawPause(void) {
         } else {
             sprintf(gTextBuffer, "NEXT RANK SCORE %9d", gPlayer.nextRankScore);
         }
-        Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
+        Text_DrawSmall((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.smallW) >> 1), y,
                       gTextBuffer);
     }
 }
@@ -382,43 +350,43 @@ void Stage_BuildResults(void) {
         i = 12;
     }
     sprintf(line->text, "%s RESULT", gStageNames[i]);
-    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.unk4) >> 1), &y, 0x10, 0xFF,
+    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 0x10, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = gPlayer.lives * 500000;
     gStage.bonusTotal += bonus;
     sprintf(line->text, "PLAYER REMAINING       %d %+9d", gPlayer.lives, bonus);
-    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
+    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = gPlayer.exArmsStock * 1000000;
     gStage.bonusTotal += bonus;
     sprintf(line->text, "ExARMS REMAINING       %d %+9d", gPlayer.exArmsStock, bonus);
-    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
+    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = gPlayer.rollingBonusCount * 10000;
     gStage.bonusTotal += bonus;
     sprintf(line->text, "ROLLING BONUS    %7d %+9d", gPlayer.rollingBonusCount, bonus);
-    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
+    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = gPlayer.attackBonusCount * 1000;
     gStage.bonusTotal += bonus;
     sprintf(line->text, "ATTACK  BONUS    %7d %+9d", gPlayer.attackBonusCount, bonus);
-    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
+    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = gPlayer.enemyMaxHits * 1000;
     gStage.bonusTotal += bonus;
     sprintf(line->text, "ENEMY MAXHIT BONUS %5d %+9d", gPlayer.enemyMaxHits, bonus);
-    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
+    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = gPlayer.bossMaxHits * 1000;
     gStage.bonusTotal += bonus;
     sprintf(line->text, "BOSS  MAXHIT BONUS %5d %+9d", gPlayer.bossMaxHits, bonus);
-    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
+    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     if (gStage.stage < 3 || gStage.endState == 4) {
@@ -426,25 +394,25 @@ void Stage_BuildResults(void) {
         bonus = time * 100000;
         gStage.bonusTotal += bonus;
         sprintf(line->text, "TIME   REMAINING    %1d'%02d %+9d", time / 60, time % 60, bonus);
-        Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.unk4) >> 1), &y, 8,
+        Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8,
                       0xFF, 0xFF, 0xFF);
         line++;
     } else if (gStage.flags2 & 1) {
         gStage.bonusTotal += 10000000;
         sprintf(line->text, "ROUTE CHANGE BONUS       %+9d", 10000000);
-        Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.unk4) >> 1), &y, 8,
+        Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 8,
                       0xFF, 0xFF, 0xFF);
         line++;
     }
     gStage.bonusLine = line;
     y += 0x10;
     sprintf(line->text, "CLEAR BONUS TOTAL        %+9d", gStage.bonusTotal);
-    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.unk4) >> 1), &y, 0x10, 0xFF,
+    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 0x10, 0xFF,
                   0xFF, 0xFF);
     line++;
     gStage.scoreLine = line;
     sprintf(line->text, "YOUR SCORE               %9d", gPlayer.score);
-    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.unk4) >> 1), &y, 0x10, 0xFF,
+    Stage_SetResultLine(line, (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1), &y, 0x10, 0xFF,
                   0xFF, 0xFF);
     gStage.resultBottom = y;
 }
@@ -510,8 +478,8 @@ s32 Stage_Clear(void) {
             PadMgr_Request(1);
         }
         if (gStage.endState == 4) {
-            if (gOptionsDifficulty.unk2 < 2) {
-                gOptionsDifficulty.unk2++;
+            if (gOptionsDifficulty[0].value < 2) {
+                gOptionsDifficulty[0].value++;
             }
             Game_RecordClear((gStage.difficulty == 2) ? 2 : 1);
         }
@@ -707,10 +675,10 @@ void Stage_DrawResults(void) {
 void Stage_DrawDemoRanking(void) {
     s16 rows;
     s16 i;
-    struct S_4FFE0_5 *entry;
-    struct S_4FFE0_4 *img;
+    ScoreEntry *entry;
+    StripImage *img;
     s16 j;
-    struct S_4FFE0_5 *q;
+    ScoreEntry *q;
 
     if (gStage.rankingTimer >= 10000) {
         return;
@@ -736,21 +704,21 @@ void Stage_DrawDemoRanking(void) {
     }
     Text_SetupLargeFont();
     sprintf(gTextBuffer, "%s MODE RANKING", gModeNames[gStage.rankingMode]);
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1), 0x10,
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 0x10,
                   gTextBuffer, 0);
     entry = &gScoreTable[gStage.rankingMode * 5];
     for (i = 0; i < rows; i++, entry++) {
-        sprintf(gTextBuffer, "%d%s %s %9d  ", i + 1, gRankSuffixes[i], entry->unk7, entry->unk0, entry->unk4);
-        Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1),
+        sprintf(gTextBuffer, "%d%s %s %9d  ", i + 1, gRankSuffixes[i], entry->name, entry->score, entry->hits);
+        Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                       (i << 5) + 0x24, gTextBuffer, 0);
-        sprintf(gTextBuffer, "            %5d  ", entry->unk4);
-        Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1),
+        sprintf(gTextBuffer, "            %5d  ", entry->hits);
+        Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1),
                       (i << 5) + 0x34, gTextBuffer, 0);
     }
     entry = &gScoreTable[gStage.rankingMode * 5];
     for (i = 0; i < rows; i++, entry++) {
-        img = &gHudImages[(entry->unk6 & 3) + 3];
-        img->unkE = (i << 5) + 0x34;
+        img = &gHudImages[(entry->flags & 3) + 3];
+        img->y = (i << 5) + 0x34;
         Gfx_DrawImageCI4(img, gStage.hudBlock);
     }
 }

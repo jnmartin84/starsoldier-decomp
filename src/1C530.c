@@ -21,26 +21,7 @@ void SpawnList_UpdatePending(void);
 s32 SpawnList_CanAdvance(u8 list);
 void SpawnList_Free(void);
 
-/* An object kind (0x2C bytes): its model and two asset ROM addresses, score and hit points, a
- * sound, sizes, flags and a short name (read by src/18EC0.c, 29030, 29F40 and 41380). */
-struct S_D_80070380 {
-    /* 0x00 */ u32 unk0;
-    /* 0x04 */ u32 unk4;
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ s16 unk16;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ u8 unk24;
-    /* 0x25 */ u8 unk25;
-    /* 0x26 */ s8 unk26;
-    /* 0x27 */ u8 unk27;
-    /* 0x28 */ char *unk28;
-};
-struct S_D_80070380 gObjKinds[297] = {
+ObjKind gObjKinds[297] = {
     { 0x01051B90, 0x0081A2D0, 0x00854310, 10000, 10, -1, -4, 6.0f, 5.0f, 0.5f, 1, 0, -1, 0, "12 " },
     { 0x01052410, 0x0081A2D0, 0x00854310, 10000, 10, -1, -4, 6.0f, 5.0f, 0.5f, 1, 0, -1, 0, "14 " },
     { 0x01052A70, 0x0081A2D0, 0x00854310, 10000, 10, -1, -4, 6.0f, 5.0f, 0.5f, 1, 0, -1, 0, "16 " },

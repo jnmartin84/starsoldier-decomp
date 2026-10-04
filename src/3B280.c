@@ -32,7 +32,7 @@ void Course_BuildPath(s32 offset, Vec3 *pos) {
     dist = 0.0f;
     for (; node->point != -1; node++) {
         point = &gCourse.points[node->point];
-        total = Math_Sqrtf(Math_Vec3DistSq((struct S_56E60_0 *) &prev, (struct S_56E60_0 *) pos)) + node->length + dist;
+        total = Math_Sqrtf(Math_Vec3DistSq((Vec3 *) &prev, (Vec3 *) pos)) + node->length + dist;
         node->distance = total;
         dist = total;
         prev = *pos;

@@ -38,23 +38,9 @@ struct S_547E0_0230 sTitleBackgrounds[2] = {
     { (void *)0x722FF0, (void *)0x750210, (u64 *)0x01000008, (u64 *)0x0104B010 },
     { (void *)0x750210, (void *)0x7736D0, (u64 *)0x01000008, (u64 *)0x0104B010 },
 };
-/* The font (gTextMetrics): character width and line height at 8. */
-struct S_D_8009E4B0 {
-    /* 0x0 */ char pad0[0x8];
-    /* 0x8 */ s16 unk8;
-    /* 0xA */ s16 unkA;
-    /* 0xC */ char padC[0x2];
-    /* 0xE */ s16 unkE;
-};
-extern struct S_D_8009E4B0 gTextMetrics;
+extern TextMetrics gTextMetrics;
 extern char gNoControllerText[];
-/* The controller state (gController): buttons pressed at 0x78, a ready flag at 0x7A. */
-struct S_D_800899D0 {
-    /* 0x00 */ char pad0[0x78];
-    /* 0x78 */ u16 unk78;
-    /* 0x7A */ u8 unk7A;
-};
-extern struct S_D_800899D0 gController;
+extern Controller gController;
 extern u8 D_800A364C;
 extern void *D_8009F800;
 extern StageState gStage;
@@ -157,7 +143,7 @@ void Title_Draw(void) {
             Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, gMenuState.alpha);
         }
         item = &sTitleMenuItems[i];
-        Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(item->unk0) * gTextMetrics.unk8) >> 1), y++ * gTextMetrics.unkA, item->unk0, 0);
+        Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(item->unk0) * gTextMetrics.largeW) >> 1), y++ * gTextMetrics.largeH, item->unk0, 0);
     }
 }
 
@@ -171,20 +157,20 @@ void Title_Exit(void) {
 s32 Title_Update(void) {
     s16 i;
 
-    if (gController.unk7A && gMenuState.phase == 0 && !(gController.unk78 & 0x9C00)) {
+    if (gController.presentAtBoot && gMenuState.phase == 0 && !(gController.pressedAll & 0x9C00)) {
         gMenuState.idleTimer -= 2;
         if (gMenuState.idleTimer < 0) {
             gMenuState.phase = 2;
         }
     }
     if (gMenuState.phase == 0) {
-        if (gController.unk78 & 0x800) {
+        if (gController.pressedAll & 0x800) {
             gMenuState.cursor--;
         }
-        if (gController.unk78 & 0x400) {
+        if (gController.pressedAll & 0x400) {
             gMenuState.cursor++;
         }
-        if (gController.unk78 & 0xC00) {
+        if (gController.pressedAll & 0xC00) {
             Sound_Play(0xD4);
         }
         if (gMenuState.cursor < gMenuState.itemStart) {
@@ -196,7 +182,7 @@ s32 Title_Update(void) {
     }
     switch (gMenuState.phase) {
         case 0:
-            if (gController.unk7A && (gController.unk78 & 0x9000)) {
+            if (gController.presentAtBoot && (gController.pressedAll & 0x9000)) {
                 gMenuState.phase++;
                 Sound_Play(0xD5);
             }
@@ -308,7 +294,7 @@ s32 NoController_Update(void) {
     gDPPipeSync(gGfx.disp->gfxHead++);
     Kanji_SetupDraw();
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-    Kanji_DrawString((gGfx.screenWidth >> 1) - ((Text_GetWidth(gNoControllerText) * gTextMetrics.unkE) >> 1), 0xBA, gNoControllerText);
+    Kanji_DrawString((gGfx.screenWidth >> 1) - ((Text_GetWidth(gNoControllerText) * gTextMetrics.kanjiHalf) >> 1), 0xBA, gNoControllerText);
     return 8;
 }
 
@@ -366,7 +352,7 @@ void MissionSelect_Draw(void) {
     gDPPipeSync(gGfx.disp->gfxHead++);
     Text_SetupLargeFont();
     sprintf(gTextBuffer, "MISSION SELECT");
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1), 0x14, gTextBuffer, 0);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 0x14, gTextBuffer, 0);
     for (i = 0; i < 6; i++) {
         if (i == gMenuState.missionCursor) {
             Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
@@ -374,7 +360,7 @@ void MissionSelect_Draw(void) {
             Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
         }
         sprintf(gTextBuffer, "MISSION %d", i + 1);
-        Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1), i * 20 + 0x3C, gTextBuffer, 0);
+        Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), i * 20 + 0x3C, gTextBuffer, 0);
     }
 }
 

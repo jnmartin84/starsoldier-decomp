@@ -1,9 +1,5 @@
 #include "common.h"
 
-union U_29F40_140 {
-    f32 f;
-    s8 s;
-};
 struct S_29F40_15 {
     /* 0x00 */ EntityTemplate *unk0;
     /* 0x04 */ f32 unk4;
@@ -26,18 +22,6 @@ struct S_29F40_14 {
     /* 0x2C */ u8 unk2C;
     /* 0x2D */ u8 unk2D;
 };                                                  /* size = 0x30 */
-struct S_D_80070380 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ s16 unk16;
-    /* 0x18 */ char pad18[0xC];
-    /* 0x24 */ u8 unk24;
-    /* 0x25 */ char pad25[0x7];
-};                                                  /* size = 0x2C */
 struct S_D_800702BC {
     /* 0x0 */ s16 unk0;
     /* 0x2 */ s16 unk2;
@@ -56,13 +40,6 @@ struct S_D_80076410 {
     /* 0x24 */ u8 unk24;
     /* 0x25 */ char pad25[0x3];
 };                                                  /* size = 0x28 */
-struct S_D_80087FD8 {
-    /* 0x000 */ char pad0[0x6E8];
-    /* 0x6E8 */ s32 unk6E8;
-    /* 0x6EC */ Vec3 unk6EC;
-    /* 0x6F8 */ char pad6F8[0x2];
-    /* 0x6FA */ s16 unk6FA;
-};
 extern s32 D_800A94C4;
 extern s16 D_800A9500;
 void Script_Start(ScriptState *script, s32 addr, s32 base);
@@ -78,7 +55,7 @@ extern Vec3 D_800A35C4;
 extern f32 D_800A3614;
 extern f32 D_800A1484;
 extern ObjPool gObjPool;
-extern struct S_D_80070380 gObjKinds[];
+extern ObjKind gObjKinds[];
 extern struct S_D_800702BC D_800702BC[];
 extern u64 D_800A9C70;
 extern s32 gChainBonusScores[];
@@ -87,7 +64,7 @@ extern u8 D_8009E125;
 extern Vec3 D_800A13A4;
 extern s16 D_800A9510;
 extern s8 D_800A3649;
-extern struct S_D_80087FD8 sCutsceneShip;
+extern CutsceneShip sCutsceneShip;
 extern CourseTween D_800A100C[];
 void *File_LoadCompressed(s32, s32);
 extern void *D_800A94B8;
@@ -1614,20 +1591,20 @@ void ScriptCmd_SetHeading(Obj *obj) {
 
 void ScriptCmd_SetKind(Obj *obj) {
     u32 kind;
-    struct S_D_80070380 *kindInfo;
+    ObjKind *kindInfo;
 
     kind = *sCurScript->pc++;
     kindInfo = &gObjKinds[kind];
-    if (kindInfo->unk24 != 0) {
-        obj->anim.model = Model_LoadCompressed(kindInfo->unk0, kindInfo->unk4, kindInfo->unk8);
+    if (kindInfo->compressed != 0) {
+        obj->anim.model = Model_LoadCompressed(kindInfo->modelOffset, kindInfo->romStart, kindInfo->romEnd);
     } else {
-        obj->anim.model = Model_LoadRaw(kindInfo->unk0, kindInfo->unk4, kindInfo->unk8);
+        obj->anim.model = Model_LoadRaw(kindInfo->modelOffset, kindInfo->romStart, kindInfo->romEnd);
     }
     obj->kind = kind;
-    obj->anim.rootPart = kindInfo->unk14;
+    obj->anim.rootPart = kindInfo->anim;
     obj->anim.anim = -1;
-    obj->score = kindInfo->unkC;
-    obj->hp = kindInfo->unk10;
+    obj->score = kindInfo->score;
+    obj->hp = kindInfo->hp;
     obj->flags |= 0x40000000;
     if (obj->kind == 0x8F && obj->subtype == 10) {
         obj->hp = 1500;
@@ -1638,20 +1615,20 @@ void ScriptCmd_SetKind(Obj *obj) {
 
 void ScriptCmd_ChangeModel(Obj *obj) {
     u32 kind;
-    struct S_D_80070380 *kindInfo;
+    ObjKind *kindInfo;
 
     kind = *sCurScript->pc++;
     kindInfo = &gObjKinds[kind];
     if (obj->anim.model != NULL) {
         Model_Free(obj->anim.model);
     }
-    if (kindInfo->unk24 != 0) {
-        obj->anim.model = Model_LoadCompressed(kindInfo->unk0, kindInfo->unk4, kindInfo->unk8);
+    if (kindInfo->compressed != 0) {
+        obj->anim.model = Model_LoadCompressed(kindInfo->modelOffset, kindInfo->romStart, kindInfo->romEnd);
     } else {
-        obj->anim.model = Model_LoadRaw(kindInfo->unk0, kindInfo->unk4, kindInfo->unk8);
+        obj->anim.model = Model_LoadRaw(kindInfo->modelOffset, kindInfo->romStart, kindInfo->romEnd);
     }
     obj->kind = kind;
-    obj->anim.rootPart = kindInfo->unk14;
+    obj->anim.rootPart = kindInfo->anim;
     obj->anim.anim = -1;
     obj->flags |= 0x40000000;
     sCurScript->cmd = -1;
@@ -1864,7 +1841,7 @@ void ScriptCmd_SetMirrorAxes(Obj *obj) {
     keepX = *sCurScript->pc++;
     keepY = *sCurScript->pc++;
     keepZ = *sCurScript->pc++;
-    Obj_SetMirror(&obj->rotOrder[3], keepX, keepY, keepZ);
+    Obj_SetMirror(obj->mirror, keepX, keepY, keepZ);
     sCurScript->cmd = -1;
 }
 
@@ -2574,7 +2551,7 @@ void ScriptCmd_SpawnEntitiesIfFar(Obj *obj) {
 
     count = (u16) *sCurScript->pc++;
     tmpl = (EntityTemplate *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
-    if (Math_Sqrtf(Math_Vec3DistSq((struct S_56E60_0 *) &obj->worldPos, (struct S_56E60_0 *) &D_800A35C4)) > 80.0f) {
+    if (Math_Sqrtf(Math_Vec3DistSq((Vec3 *) &obj->worldPos, (Vec3 *) &D_800A35C4)) > 80.0f) {
         for (i = 0; i < count; i++, tmpl++) {
             memcpy(&gSpawnTemplate, tmpl, sizeof(EntityTemplate));
             Entity_QueueSpawn(obj, &obj->worldPos, 0, 0, 0);
@@ -2623,11 +2600,11 @@ void ScriptCmd_SetAnimPose(Obj *obj) {
     frame = *sCurScript->pc;
     sCurScript->pc++;
     if (selector != 0) {
-        sCutsceneShip.unk6EC.x = frame;
-        sCutsceneShip.unk6FA = anim;
-        sCutsceneShip.unk6EC.z = 0.0f;
-        AnimPlayer_Update(&sCutsceneShip.unk6E8);
-        sCutsceneShip.unk6FA = -1;
+        sCutsceneShip.anims[0].frame = frame;
+        sCutsceneShip.anims[0].anim = anim;
+        sCutsceneShip.anims[0].speed = 0.0f;
+        AnimPlayer_Update(&sCutsceneShip.anims[0].model);
+        sCutsceneShip.anims[0].anim = -1;
     } else {
         obj->anim.frame = frame;
         obj->anim.anim = anim;
@@ -2654,10 +2631,10 @@ void ScriptCmd_PlayAnim(Obj *obj) {
     speed = *sCurScript->pc;
     sCurScript->pc++;
     if (selector != 0) {
-        sCutsceneShip.unk6EC.x = frame;
-        sCutsceneShip.unk6EC.y = b;
-        sCutsceneShip.unk6EC.z = speed;
-        sCutsceneShip.unk6FA = anim;
+        sCutsceneShip.anims[0].frame = frame;
+        sCutsceneShip.anims[0].endFrame = b;
+        sCutsceneShip.anims[0].speed = speed;
+        sCutsceneShip.anims[0].anim = anim;
     } else {
         obj->anim.frame = frame;
         obj->anim.endFrame = b;
@@ -3444,7 +3421,7 @@ void ScriptCmd_SpawnSprite(Obj *obj) {
     angles.z += rot;
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, angles.z);
-    Math_MtxFTransformPoint((struct S_571D0_0 *) mtx, (struct S_571D0_0 *) &pos, (struct S_571D0_0 *) &pos);
+    Math_MtxFTransformPoint((MtxFScalars *) mtx, (Vec3 *) &pos, (Vec3 *) &pos);
     pos.x += obj->worldPos.x;
     pos.y += obj->worldPos.y;
     pos.z += obj->worldPos.z;
@@ -3513,7 +3490,7 @@ void ScriptCmd_SpawnParticle(Obj *obj) {
     }
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, angles.z);
-    Math_MtxFTransformPoint((struct S_571D0_0 *) mtx, (struct S_571D0_0 *) &pos, (struct S_571D0_0 *) &pos);
+    Math_MtxFTransformPoint((MtxFScalars *) mtx, (Vec3 *) &pos, (Vec3 *) &pos);
     pos.x += obj->worldPos.x;
     pos.y += obj->worldPos.y;
     pos.z += obj->worldPos.z;
@@ -3523,7 +3500,7 @@ void ScriptCmd_SpawnParticle(Obj *obj) {
     offs.z = 0.0f;
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, angles.z);
-    Math_MtxFTransformPoint((struct S_571D0_0 *) mtx, (struct S_571D0_0 *) &offs, (struct S_571D0_0 *) &offs);
+    Math_MtxFTransformPoint((MtxFScalars *) mtx, (Vec3 *) &offs, (Vec3 *) &offs);
     pos.x += offs.x;
     pos.y += offs.y;
     pos.z += offs.z;
@@ -3963,11 +3940,11 @@ void ScriptCmd_FadeOutPickedSound(Obj *obj) {
 }
 
 void ScriptCmd_PlayKindSound0(Obj *obj) {
-    struct S_D_80070380 *kindInfo;
+    ObjKind *kindInfo;
     s16 sound;
 
     kindInfo = &gObjKinds[obj->kind];
-    sound = kindInfo->unk16;
+    sound = kindInfo->deathSound;
     if (sound < -1) {
         sound = D_800702BC[sound].unk0;
     } else {
@@ -3978,11 +3955,11 @@ void ScriptCmd_PlayKindSound0(Obj *obj) {
 }
 
 void ScriptCmd_PlayKindSound1(Obj *obj) {
-    struct S_D_80070380 *kindInfo;
+    ObjKind *kindInfo;
     s16 sound;
 
     kindInfo = &gObjKinds[obj->kind];
-    sound = kindInfo->unk16;
+    sound = kindInfo->deathSound;
     if (sound < -1) {
         sound = D_800702BC[sound].unk2;
     } else {
@@ -3993,11 +3970,11 @@ void ScriptCmd_PlayKindSound1(Obj *obj) {
 }
 
 void ScriptCmd_PlayKindSound2(Obj *obj) {
-    struct S_D_80070380 *kindInfo;
+    ObjKind *kindInfo;
     s16 sound;
 
     kindInfo = &gObjKinds[obj->kind];
-    sound = kindInfo->unk16;
+    sound = kindInfo->deathSound;
     if (sound < -1) {
         sound = D_800702BC[sound].unk4;
     } else {
@@ -4093,7 +4070,7 @@ void ScriptCmd_AllocChildren(Obj *obj) {
 
 void ScriptCmd_SpawnPart(Obj *obj) {
     s16 kind;
-    struct S_D_80070380 *kindInfo;
+    ObjKind *kindInfo;
     Obj *child;
 
     kind = (u16) *sCurScript->pc++;
@@ -4101,13 +4078,13 @@ void ScriptCmd_SpawnPart(Obj *obj) {
     child = (Obj *) Obj_Spawn((ObjDef *) child);
     kindInfo = &gObjKinds[kind];
     child->kind = kind;
-    child->anim.rootPart = kindInfo->unk14;
+    child->anim.rootPart = kindInfo->anim;
     child->anim.anim = -1;
-    child->score = kindInfo->unkC;
-    child->hp = kindInfo->unk10;
+    child->score = kindInfo->score;
+    child->hp = kindInfo->hp;
     child->hp = Obj_ScaleHitPoints(child->kind, child->hp);
     Obj_AddChild(obj, child);
-    obj->anim.model->parts[kindInfo->unk14].flags |= 0x4000;
+    obj->anim.model->parts[kindInfo->anim].flags |= 0x4000;
     sCurScript->cmd = -1;
 }
 
@@ -4574,10 +4551,10 @@ void ScriptCmd_PlayAnimByDifficulty(Obj *obj) {
         speed = speedHard;
     }
     if (selector) {
-        sCutsceneShip.unk6EC.x = frame;
-        sCutsceneShip.unk6EC.y = y;
-        sCutsceneShip.unk6EC.z = speed;
-        sCutsceneShip.unk6FA = anim;
+        sCutsceneShip.anims[0].frame = frame;
+        sCutsceneShip.anims[0].endFrame = y;
+        sCutsceneShip.anims[0].speed = speed;
+        sCutsceneShip.anims[0].anim = anim;
     } else {
         obj->anim.frame = frame;
         obj->anim.endFrame = y;

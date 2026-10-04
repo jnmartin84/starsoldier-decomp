@@ -6,22 +6,6 @@ struct S_41890_C3E0 {
     /* 0x04 */ s16 unk4;
     /* 0x06 */ char pad6[0x2];
 };                                                  /* size = 0x8 */
-/* A score table entry (12 bytes; gScoreTable holds rows of five). */
-struct S_41890_9CA0 {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ char pad4[0x8];
-};                                                  /* size = 0xC */
-/* The player's controller input (0x2A bytes, copied from D_80089A14 by Player_Update): stick at
- * 1, buttons pressed at 0x1A, buttons held at 0x1C. */
-struct S_41890_9A14 {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ s8 unk1;
-    /* 0x02 */ s8 unk2;
-    /* 0x03 */ char pad3[0x17];
-    /* 0x1A */ u16 unk1A;
-    /* 0x1C */ u16 unk1C;
-    /* 0x1E */ char pad1E[0xC];
-};                                                  /* size = 0x2A */
 extern Model *D_800A367C;
 void Player_UpdateCombo(void);
 extern u16 D_800A94FE;
@@ -42,7 +26,7 @@ extern StageState gStage;
 extern GfxGlobals gGfx;
 extern DisplayState *D_8009F674;
 extern f32 gMatrixStack[4][4];
-extern struct S_41890_9CA0 gScoreTable[];
+extern ScoreEntry gScoreTable[];
 extern char gTextBuffer[];
 extern Course gCourse;
 f32 __sinf(f32);
@@ -56,9 +40,9 @@ struct S_41890_C4BC {
 extern struct S_41890_C4BC D_8007C4BC[];
 f32 __cosf(f32);
 void Player_SetExArms(s16 phase);
-void Player_Move(struct S_41890_9A14 *input);
+void Player_Move(PadInput *input);
 void Player_IgniteThruster(u8 flags, s16 sound);
-void Player_Autopilot(struct S_41890_9A14 *input);
+void Player_Autopilot(PadInput *input);
 extern u8 D_8007D88A;
 extern u8 D_8007D8F2;
 extern u8 D_800ABC18;
@@ -68,7 +52,7 @@ extern u16 D_80089A48;
 extern ObjPool gObjPool;
 extern s8 D_800A9519;
 void *memcpy(void *, void *, s32);
-void Player_UpdateControl(struct S_41890_9A14 *input);
+void Player_UpdateControl(PadInput *input);
 void Player_ResetAnimation(void);
 void Player_FinishRun(void);
 void Player_StopRoll(void);
@@ -397,7 +381,7 @@ void Player_UpdateRoll(f32 stickX, u16 buttons) {
     }
 }
 
-void Player_Move(struct S_41890_9A14 *input) {
+void Player_Move(PadInput *input) {
     Vec3 v;
     f32 mag;
     f32 ang;
@@ -405,11 +389,11 @@ void Player_Move(struct S_41890_9A14 *input) {
     s32 flag;
 
     speed = D_8007C4BC[gPlayer.speedLevel].unk0 * gPlayer.stats->moveSpeed;
-    v.x = input->unk1;
-    v.y = input->unk2;
+    v.x = input->stickX;
+    v.y = input->stickY;
     v.z = 0.0f;
     mag = Math_Vec3Length(&v);
-    ang = Math_Atan2Deg(input->unk2, input->unk1);
+    ang = Math_Atan2Deg(input->stickY, input->stickX);
     if (mag > 61.0f) {
         mag = 61.0f;
     }
@@ -448,7 +432,7 @@ void Player_Move(struct S_41890_9A14 *input) {
             gPlayer.pos.x += flag ? ((v.x < 0) ? -1 : 1) * speed : v.x;
         }
     }
-    Player_UpdateRoll(input->unk1, input->unk1C);
+    Player_UpdateRoll(input->stickX, input->pressed);
 }
 
 void Player_Push(f32 *from, f32 strength) {
@@ -506,7 +490,7 @@ void Player_SetExArms(s16 phase) {
     }
 }
 
-void Player_UpdateControl(struct S_41890_9A14 *input) {
+void Player_UpdateControl(PadInput *input) {
     u16 mask;
     s16 stickX;
     u32 n;
@@ -581,45 +565,45 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
         Player_Autopilot(input);
     }
     if (D_8007D88A) {
-        input->unk1 = 0;
-        input->unk2 = 0;
-        if (input->unk1A & 0x200) {
-            input->unk1 = -61;
+        input->stickX = 0;
+        input->stickY = 0;
+        if (input->held & 0x200) {
+            input->stickX = -61;
         }
-        if (input->unk1A & 0x100) {
-            input->unk1 = 61;
+        if (input->held & 0x100) {
+            input->stickX = 61;
         }
-        if (input->unk1A & 0x800) {
-            input->unk2 = 63;
+        if (input->held & 0x800) {
+            input->stickY = 63;
         }
-        if (input->unk1A & 0x400) {
-            input->unk2 = -63;
+        if (input->held & 0x400) {
+            input->stickY = -63;
         }
     }
-    stickX = input->unk1;
+    stickX = input->stickX;
     if (!(gStage.flags & 0x36) && gStage.endState == 0) {
         Player_Move(input);
         Camera_ClipPoint(&gPlayer.pos, 0.8f, 1);
         if (!(gPlayer.flags & 0x80)) {
             mask = D_8007D88A ? 0x20 : 0x2000;
-            if (gPlayer.exArmsStock > 0 && ((mask | 0x4000) & input->unk1C)) {
-                if (input->unk1C & 0x4000) {
+            if (gPlayer.exArmsStock > 0 && ((mask | 0x4000) & input->pressed)) {
+                if (input->pressed & 0x4000) {
                     gPlayer.exArmsVariant = 1;
                 } else {
                     gPlayer.exArmsVariant = 0;
                 }
                 Player_SetExArms(0);
             }
-            if (D_8007D8F2 && (input->unk1A & 0x8000)) {
+            if (D_8007D8F2 && (input->held & 0x8000)) {
                 n = 2;
                 if (D_800ABC18 == 2 || (D_800A9500 > 0 && D_800A9500 < 3)) {
                     n = 10;
                 }
                 if (D_8009F674->frameCount % n != 0) {
-                    input->unk1C |= 0x8000;
+                    input->pressed |= 0x8000;
                 }
             }
-            if (input->unk1C & 0x8000) {
+            if (input->pressed & 0x8000) {
                 gPlayer.flags |= 0x40;
                 Player_FireShots();
             }
@@ -629,7 +613,7 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
         Player_UpdateRoll(0.0f, 0);
     }
     if (D_800A9517 == 0) {
-        if (gPlayer.speedCooldown == 0 && (input->unk1A & 4)) {
+        if (gPlayer.speedCooldown == 0 && (input->held & 4)) {
             gPlayer.speedLevel = (gPlayer.speedLevel + 1) & 3;
             gPlayer.speedCooldown = 20;
             if (!(D_800A94FC & 0x1018)) {
@@ -649,7 +633,7 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
         gPlayer.rot.y += d;
     }
     AnimPlayer_Update(&D_800A367C);
-    if (input->unk1C & 0x8000) {
+    if (input->pressed & 0x8000) {
         gStage.hitCount++;
     }
 }
@@ -836,7 +820,7 @@ void Player_FindRank(void) {
     s8 row;
     s8 rank;
     s16 i;
-    struct S_41890_9CA0 *entry;
+    ScoreEntry *entry;
 
     if (D_800A9500 < 3) {
         row = D_800A9500;
@@ -847,7 +831,7 @@ void Player_FindRank(void) {
     rank = -1;
     entry = &gScoreTable[row * 5];
     for (i = 0; i < 5; i++, entry++) {
-        if (entry->unk0 < gPlayer.score) {
+        if (entry->score < gPlayer.score) {
             rank = i;
             break;
         }
@@ -859,7 +843,7 @@ void Player_FindRank(void) {
     rank--;
     gPlayer.rank = rank;
     if (rank != -1) {
-        gPlayer.nextRankScore = gScoreTable[row * 5 + rank].unk0;
+        gPlayer.nextRankScore = gScoreTable[row * 5 + rank].score;
     } else {
         gPlayer.nextRankScore = 0;
     }
@@ -938,7 +922,7 @@ void Player_Draw(void) {
 
 void Player_Update(void) {
     s16 n;
-    struct S_41890_9A14 buf;
+    PadInput buf;
 
     memcpy(&buf, &D_80089A14, 0x2A);
     Player_CheckController();
@@ -985,7 +969,7 @@ void Player_Update(void) {
     }
 }
 
-void Player_Autopilot(struct S_41890_9A14 *input) {
+void Player_Autopilot(PadInput *input) {
     s16 i;
     s32 found;
     f32 lim;
@@ -993,14 +977,14 @@ void Player_Autopilot(struct S_41890_9A14 *input) {
     Obj *obj;
     s32 best;
 
-    input->unk1C = 0;
-    input->unk1A = 0;
-    input->unk1 = 0;
-    input->unk2 = 0;
+    input->pressed = 0;
+    input->held = 0;
+    input->stickX = 0;
+    input->stickY = 0;
     if (D_800A94FC & 0x3E) {
         return;
     }
-    input->unk1C |= 0x8000;
+    input->pressed |= 0x8000;
     obj = gObjPool.objects;
     for (i = 0; i < 0x40; i++, obj++) {
         if (!(obj->flags & 0x80000000)) {
@@ -1022,8 +1006,8 @@ void Player_Autopilot(struct S_41890_9A14 *input) {
         v.x -= gPlayer.pos.x; v.y -= gPlayer.pos.y;
         v.z = 0.0f;
         Math_Vec3Normalize(&v);
-        input->unk1 = v.x * 61.0f;
-        input->unk2 = v.y * 63.0f;
+        input->stickX = v.x * 61.0f;
+        input->stickY = v.y * 63.0f;
         break;
     }
     found = 0;
@@ -1050,7 +1034,7 @@ void Player_Autopilot(struct S_41890_9A14 *input) {
         v.y += obj->worldPos.y;
         v.z += obj->worldPos.z;
     }
-    if (input->unk1 == 0 && input->unk2 == 0 && found) {
+    if (input->stickX == 0 && input->stickY == 0 && found) {
         v.y -= 100.0f;
         v.x -= gPlayer.pos.x; v.y -= gPlayer.pos.y;
         v.z = 0.0f;
@@ -1062,8 +1046,8 @@ void Player_Autopilot(struct S_41890_9A14 *input) {
         }
         if (v.x != 0.0f || v.y != 0.0f) {
             Math_Vec3Normalize(&v);
-            input->unk1 = v.x * 61.0f;
-            input->unk2 = v.y * 63.0f;
+            input->stickX = v.x * 61.0f;
+            input->stickY = v.y * 63.0f;
         }
     }
     if ((gPlayer.flags & 0x40000) || gPlayer.speedLevel != 1) {
@@ -1071,19 +1055,19 @@ void Player_Autopilot(struct S_41890_9A14 *input) {
             switch (D_8009F674->frameCount % 40) {
                 case 0:
                 case 1:
-                    input->unk1C |= 0x2020;
+                    input->pressed |= 0x2020;
                     break;
                 case 2:
                 case 3:
-                    input->unk1C |= 0x4000;
+                    input->pressed |= 0x4000;
                     break;
             }
         }
-        input->unk1A |= 4;
+        input->held |= 4;
     }
     if (gPlayer.flags & 0xC0000) {
         gPlayer.flags &= ~0xC0000;
-        input->unk1C |= 0x10;
+        input->pressed |= 0x10;
     }
-    input->unk1A |= PadMgr_StickToDirection(input->unk1, input->unk2);
+    input->held |= PadMgr_StickToDirection(input->stickX, input->stickY);
 }

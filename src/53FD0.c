@@ -28,21 +28,12 @@ void File_DmaRead(void *romAddr, void *dest, u32 size, s32 pri, OSIoMesg *ioMesg
 void Sys_DisableFpuExceptions(void);
 
 
-/* A score entry (0xC bytes, src/23060.c's S_D_800A0554): score, hits, ship, name, rank, cursor. */
-struct S_53FD0_3 {
-    /* 0x0 */ s32 unk0;
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ u8 unk6;
-    /* 0x7 */ char unk7[3];
-    /* 0xA */ u8 unkA;
-    /* 0xB */ u8 unkB;
-};
 /* The mode names and rank suffixes (read by src/23060.c, 445B0 and 4FFE0). */
 char *gModeNames[5] = { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" };
 char *gRankSuffixes[5] = { "ST", "ND", "RD", "TH", "TH" };
 /* The default score tables Scores_SetDefaults copies into gScoreTable and gPasswordTable, and the
  * default name. */
-struct S_53FD0_3 sDefaultScoreTable[25] = {
+ScoreEntry sDefaultScoreTable[25] = {
     { 1000000, 100, 0, "STA", 0, 0 },
     { 900000, 90, 1, "RSO", 0, 0 },
     { 800000, 80, 2, "LDI", 0, 0 },
@@ -69,7 +60,7 @@ struct S_53FD0_3 sDefaultScoreTable[25] = {
     { 17000000, 200, 2, "IFI", 0, 0 },
     { 16000000, 100, 0, "C..", 0, 0 },
 };
-struct S_53FD0_3 sDefaultPasswordTable[15] = {
+ScoreEntry sDefaultPasswordTable[15] = {
     { 1000000, 100, 0, "STA", 0, 0 },
     { 1000000, 100, 5, "RSO", 0, 0 },
     { 1000000, 100, 10, "LDI", 0, 0 },
@@ -87,8 +78,8 @@ struct S_53FD0_3 sDefaultPasswordTable[15] = {
     { 5000000, 100, 10, "C..", 0, 0 },
 };
 u8 sDefaultLastName[3] = { 0, 0, 0 };
-struct S_53FD0_3 gScoreTable[25];
-struct S_53FD0_3 gPasswordTable[15];
+ScoreEntry gScoreTable[25];
+ScoreEntry gPasswordTable[15];
 u8 gLastName[3];
 u8 D_800A9E88[8]; /* no code names it */
 OSMesg sPiMsgs[0x80];

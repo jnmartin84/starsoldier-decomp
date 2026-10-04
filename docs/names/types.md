@@ -172,11 +172,36 @@ themselves now use gs2dex.h's (objects unchanged).
 | CreditEntry | 0xC | S_B230_1 | c-structs |
 | ScreenScratch (union) | 0x28 | S_D_800ABC28 in 12 files; src/55920.c's `u8 gScreenScratch[0x28]` | one member per screen: `opening`, `logos`, `continueMenu`, `staffRoll`, `hardEnd`, `hint`, `shipSelect`, `options`, `credits`, and `bytes[0x28]` (the size). Field names from a- and c-structs |
 
+### Step 4: the smaller shared records
+
+| type | header | size | replaces | notes |
+| --- | --- | --- | --- | --- |
+| TextMetrics | text.h | 0x10 | S_D_8009E4B0 in 14 files | c-structs |
+| TextBox | text.h | 0x20 | S_1D060_0, S_10B20_4, S_3FBA0_box | c-structs; colours as separate fields; 0x0E `done` u8 (src/10B20.c reads it unsigned; the s8 readers are unchanged) |
+| PadInput | input.h | 0x2A | S_41890_9A14 (41890: Player_Move, Player_UpdateControl, Player_Autopilot's copy) | the block at gController + 0x44; MEASURED: the controller code in src/E6C0.c keeps the current buttons at +0x1A (`held`) and (cur ^ prev) & cur at +0x1C (`pressed`); the old comment in src/41890.c had them the other way round |
+| Controller | input.h | 0x80 | S_D_800899D0 in 7 files | c-structs; 0x44 is the PadInput `input`; 0x7A `presentAtBoot` u8. src/10110.c's view ran past the end into sRumblePfs (gController + 0x80): those accesses now name `sRumblePfs`, defined as an OSPfs (the relocation names change, the bytes do not; trycc OK) |
+| ScoreEntry, NewScoreEntry, Results | score.h | 0xC, 0xC, 0x20 | S_53FD0_3, S_10110_1, S_23060_7, S_41890_9CA0, S_445B0_2, S_4FFE0_5; S_D_800A0554; S_D_800A0540 | b-, c-structs; a table row ends with the name's NUL at 0xA (`nameEnd`, Save_Unpack writes it); the results' new entry keeps signed letter indices, its rank at 0xA and the name cursor at 0xB, so it is its own type |
+| OptionItem, OptionMenu | gamestate.h | 0x34, 0x8 | S_445B0_1, S_3FBA0_2, S_10110_2, S_D_8007D750; S_445B0_6 | b-structs; src/10110.c and src/4FFE0.c now declare the tables as `OptionItem g...[]` and read `[i].value` (src/10110.c's view had seen three items as one struct with fields at 0x36 and 0x6A). The padding after `help` is left implicit: an explicit pad member would take the initialisers' label |
+| StripImage | gfx.h | 0x18 | S_800B0_0, S_4FFE0_4, S_445B0_3, S_B6B0_8, S_26A20_7, S_D_80070004 | c-structs; the initialisers of gHudImages, sHintBoxes, sShipIcons and sScreenImages rewritten for the fields (src/10B20.c had seen x and y as one s32, two files the strip height as a u32: `0x10000000` is the byte 0x10) |
+| SpriteTexture | gfx.h | 0x14 | S_B6B0_9 (B6B0, 45860), S_D_8006F7F0 (10B20) | c-structs ("Sprite" is libultra's sp.h type); sEffectSprites' initialisers split the first word into depth and format |
+| AudioMgrConfig, MusicChannelState | audio.h | 0x20, 0x8 | S_D_8006F3D8, S_A640_6, S_A640_1; S_2A70_1 (2A70, 1850) | b- and c-structs; 0x08 `numFields` (c: the frame size is numFields * outputRate / 60); `outputRate` s32 (Sfx_GetParams converts it signed) |
+| ALSynConfig, ALSeqpConfig | libultra | 0x24, 0x1C | S_D_8006F3B4, S_D_8006F3F8 | b-structs |
+| Vec3 | vec.h | 0xC | S_56E60_0, S_57AC0_0, S_57CA0_0, S_57D30_0, S_23060_1, S_D_800A0528, S_18EC0_1 | m2c's padded copies |
+| MtxFScalars | vec.h | 0x40 | S_571D0_0's matrix use | Math_MtxFTransformPoint reads its matrix as sixteen scalars; as `f32 mf[4][4]` 19 of its 40 words change (MEASURED), so the scalar struct stays, named |
+| ObjKind | obj.h | 0x2C | S_D_80070380 (18EC0, 1C530, 29F40, 41380), S_29030_2 | c-structs |
+| CutsceneShipScript, CutsceneShip | obj.h | 0x10, 0x710 | S_1050_2; S_D_80087FD8 (1050, 29F40) | c-structs |
+| HiliteLookAt, UcodeEntry, PerfRecord, PerfMeter | gfx.h | 0x44, 0x8, 0xC8, 0x30 | S_D_800754FC (1FCA0, 205C0, 573B0), S_1FCA0_3, S_1FCA0_1, S_D_8009ECE0 | names from src/573B0.c's view and c-structs |
+| CollisionBody, PartBox | collision.h | 0x34, 0x24 | S_26A20_8, S_26A20_box (26A20, 28A20) | c-structs |
+| CreditsLine, CreditsPage | gamestate.h | 0xC, 0x28 | S_483C0_3, S_483C0_1 (4EFD0) | b-structs; src/483C0.c's stale copies and seven unused extern declarations left from the split are removed |
+
+Obj_SetMirror and Math_SetAxisOrder take `u8 *` (the byte triples S_18EC0_7 and S_23060_3 are
+gone; their callers pass `obj->mirror`, `obj->rotOrder`, `gCourse.rotOrder`, `gGfx.axisOrder`).
+
 ## Tags left (to do)
 
-The smaller records listed in the brief (score entry, text box, option item, image, sprite,
-strip image, emitter done, thruster done, spline key done, audio-manager config, the Vec3
-stand-ins). The S_18EC0_7 / S_23060_3 byte triples (axis orders). src/29F40.c's S_29F40_14 (an
+File-local records (one file each; about 70 tags: the sound layer of src/2A70.c, the audio
+manager's buffers in src/A640.c, the effects of src/10B20.c, the heap, the random generator,
+the model viewer, the camera scenes, the menus' small tables), src/29F40.c's S_29F40_14 (an
 ObjDef copy with a timer) and S_29F40_15 (a volley's scratch). The interior-address aliases.
 
 ## Aliases

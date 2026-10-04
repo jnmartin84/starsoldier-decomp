@@ -6,33 +6,7 @@
 
 #include "common.h"
 
-/* A byte triple (src/23060.c's Math_SetAxisOrder sets one). */
-struct S_23060_3 {
-    /* 0x0 */ s8 unk0;
-    /* 0x1 */ s8 unk1;
-    /* 0x2 */ s8 unk2;
-};
 
-/* A timing meter's frame record (0xC8 bytes): the mark count, the state, a colour per mark
- * and the time of each mark. */
-struct S_1FCA0_1 {
-    /* 0x00 */ u32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8[16];
-    /* 0x48 */ u64 unk48[16];
-};
-/* The timing meters: per meter the current and the previous frame record index (the records
- * are sPerfMeterRecords, four frames of three meters). */
-struct S_D_8009ECE0 {
-    /* 0x000 */ s32 unk0[3];
-    /* 0x00C */ s32 unkC[3];
-    /* 0x018 */ u32 unk18;
-    /* 0x01C */ s32 unk1C;
-    /* 0x020 */ u32 unk20;
-    /* 0x024 */ s32 unk24;
-    /* 0x028 */ u32 unk28;
-    /* 0x02C */ s32 unk2C;
-};
 extern u64 D_800A9C70;
 extern DisplayState D_8010E800[];
 extern void *gFramebuffers[];
@@ -41,16 +15,6 @@ void *File_LoadCompressed(void *, void *);
 extern u8 D_78DD70[];
 extern u8 D_7910F0[];
 extern ScreenScratch gScreenScratch;
-/* The hilite camera: eye, look-at point and up vector. */
-struct S_D_800754FC {
-    /* 0x00 */ Vec3 unk0;
-    /* 0x0C */ Vec3 unkC;
-    /* 0x18 */ Vec3 unk18;
-    /* 0x24 */ Vec3 unk24;
-    /* 0x30 */ Vec3 unk30;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-};
 extern u16 D_800A9C84;
 extern u8 D_DA800[];
 void PerfMeter_Mark(s32 meter, s32 color);
@@ -65,11 +29,6 @@ extern Vec3 D_8009F6AC;
 extern f32 D_8009F6B8[4][4];
 extern f32 D_8009F778[4][4];
 extern u8 D_8009F7F9[];
-/* A microcode table entry (text, data). */
-struct S_1FCA0_3 {
-    /* 0x0 */ u64 *unk0;
-    /* 0x4 */ u64 *unk4;
-};
 extern s16 D_8009F7E0;
 extern u8 D_800A9C88;
 extern u16 D_800ABC10;
@@ -82,66 +41,66 @@ extern u8 D_8006B7D0[];
 extern u64 D_80101C00[];
 extern u64 D_8010DC00[];
 
-struct S_D_8009ECE0 sPerfMeter;
-struct S_1FCA0_1 sPerfMeterRecords[4][3];
+PerfMeter sPerfMeter;
+PerfRecord sPerfMeterRecords[4][3];
 extern GfxGlobals gGfx;
 
 void PerfMeter_Init(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        sPerfMeter.unkC[i] = -1;
-        sPerfMeter.unk0[i] = 0;
-        sPerfMeterRecords[0][i].unk4 = 2;
-        sPerfMeterRecords[1][i].unk4 = 2;
-        sPerfMeterRecords[2][i].unk4 = 2;
-        sPerfMeterRecords[3][i].unk4 = 2;
+        sPerfMeter.done[i] = -1;
+        sPerfMeter.cur[i] = 0;
+        sPerfMeterRecords[0][i].state = 2;
+        sPerfMeterRecords[1][i].state = 2;
+        sPerfMeterRecords[2][i].state = 2;
+        sPerfMeterRecords[3][i].state = 2;
     }
-    sPerfMeter.unk18 = 0;
-    sPerfMeter.unk1C = 2;
+    sPerfMeter.scaleHold = 0;
+    sPerfMeter.frames = 2;
 }
 
 void PerfMeter_Mark(s32 meter, s32 color) {
-    struct S_1FCA0_1 *rec = &sPerfMeterRecords[sPerfMeter.unk0[meter]][meter];
+    PerfRecord *rec = &sPerfMeterRecords[sPerfMeter.cur[meter]][meter];
 
-    if (rec->unk4 == 1) {
-        rec->unk8[rec->unk0] = color;
-        if (rec->unk0 != 0) {
-            rec->unk48[rec->unk0] = osGetTime();
+    if (rec->state == 1) {
+        rec->color[rec->markCount] = color;
+        if (rec->markCount != 0) {
+            rec->time[rec->markCount] = osGetTime();
         } else {
-            rec->unk48[rec->unk0] = D_800A9C70;
+            rec->time[rec->markCount] = D_800A9C70;
         }
-        if (rec->unk0 < 15) {
-            rec->unk0++;
+        if (rec->markCount < 15) {
+            rec->markCount++;
         }
     }
 }
 
 void PerfMeter_Begin(s32 meter, s32 color) {
-    struct S_1FCA0_1 *rec = &sPerfMeterRecords[sPerfMeter.unk0[meter]][meter];
+    PerfRecord *rec = &sPerfMeterRecords[sPerfMeter.cur[meter]][meter];
 
-    if (rec->unk4 == 2) {
-        rec->unk0 = 0;
-        rec->unk4 = 1;
+    if (rec->state == 2) {
+        rec->markCount = 0;
+        rec->state = 1;
         PerfMeter_Mark(meter, color);
     }
 }
 
 void PerfMeter_End(s32 meter) {
-    struct S_1FCA0_1 *rec = &sPerfMeterRecords[sPerfMeter.unk0[meter]][meter];
+    PerfRecord *rec = &sPerfMeterRecords[sPerfMeter.cur[meter]][meter];
 
     PerfMeter_Mark(meter, 0x10001);
-    rec->unk4 = 2;
-    if (rec->unk0 >= 2) {
-        sPerfMeter.unkC[meter] = sPerfMeter.unk0[meter];
-        sPerfMeter.unk0[meter] = (sPerfMeter.unk0[meter] + 1) & 3;
+    rec->state = 2;
+    if (rec->markCount >= 2) {
+        sPerfMeter.done[meter] = sPerfMeter.cur[meter];
+        sPerfMeter.cur[meter] = (sPerfMeter.cur[meter] + 1) & 3;
     }
 }
 
 void PerfMeter_Draw(void) {
     u32 i;
     s32 k;
-    struct S_1FCA0_1 *rec;
+    PerfRecord *rec;
     u32 scale;
     s32 h;
     s32 idx[3];
@@ -154,78 +113,78 @@ void PerfMeter_Draw(void) {
     u16 c;
 
     for (i = 0; i < 3; i++) {
-        if ((idx[i] = sPerfMeter.unkC[i]) == -1) {
+        if ((idx[i] = sPerfMeter.done[i]) == -1) {
             return;
         }
     }
     max = 0;
     for (i = 0; i < 3; i++) {
         rec = &sPerfMeterRecords[idx[i]][i];
-        if (rec->unk4 == 2 && rec->unk0 >= 2) {
-            elapsed = rec->unk48[rec->unk0 - 1] - rec->unk48[0];
+        if (rec->state == 2 && rec->markCount >= 2) {
+            elapsed = rec->time[rec->markCount - 1] - rec->time[0];
             if (elapsed > max) {
                 max = elapsed;
             }
         }
     }
-    if ((u32) sPerfMeter.unk1C >= 6 && max < 0x3A07F5) {
-        sPerfMeter.unk1C = 5;
+    if ((u32) sPerfMeter.frames >= 6 && max < 0x3A07F5) {
+        sPerfMeter.frames = 5;
     }
-    if ((f64) max * 1.1 < (u64) (u32) (sPerfMeter.unk1C - 1) * 0xB9B31) {
-        if (sPerfMeter.unk18 > 60.0f) {
-            sPerfMeter.unk18 = 0;
-            sPerfMeter.unk1C--;
+    if ((f64) max * 1.1 < (u64) (u32) (sPerfMeter.frames - 1) * 0xB9B31) {
+        if (sPerfMeter.scaleHold > 60.0f) {
+            sPerfMeter.scaleHold = 0;
+            sPerfMeter.frames--;
         } else {
-            sPerfMeter.unk18 += 2;
+            sPerfMeter.scaleHold += 2;
         }
     }
-    if (max > (u64) (u32) sPerfMeter.unk1C * 0xB9B31) {
-        sPerfMeter.unk1C = (u32) (max / 0xB9B31) + 1;
-        sPerfMeter.unk18 = 0;
+    if (max > (u64) (u32) sPerfMeter.frames * 0xB9B31) {
+        sPerfMeter.frames = (u32) (max / 0xB9B31) + 1;
+        sPerfMeter.scaleHold = 0;
     }
-    if ((u32) sPerfMeter.unk1C < 2) {
-        sPerfMeter.unk1C = 2;
+    if ((u32) sPerfMeter.frames < 2) {
+        sPerfMeter.frames = 2;
     }
-    if ((u32) sPerfMeter.unk1C < 6) {
+    if ((u32) sPerfMeter.frames < 6) {
         if (D_800A9C84 & 2) {
-            sPerfMeter.unk20 = 60;
-            sPerfMeter.unk28 = gGfx.screenWidth - 60;
-            sPerfMeter.unk24 = gGfx.screenHeight - 34;
-            sPerfMeter.unk2C = gGfx.screenHeight - 24;
+            sPerfMeter.x0 = 60;
+            sPerfMeter.x1 = gGfx.screenWidth - 60;
+            sPerfMeter.y0 = gGfx.screenHeight - 34;
+            sPerfMeter.y1 = gGfx.screenHeight - 24;
         } else {
-            sPerfMeter.unk20 = 30;
-            sPerfMeter.unk28 = gGfx.screenWidth - 30;
-            sPerfMeter.unk24 = gGfx.screenHeight - 17;
-            sPerfMeter.unk2C = gGfx.screenHeight - 12;
+            sPerfMeter.x0 = 30;
+            sPerfMeter.x1 = gGfx.screenWidth - 30;
+            sPerfMeter.y0 = gGfx.screenHeight - 17;
+            sPerfMeter.y1 = gGfx.screenHeight - 12;
         }
-        scale = (u64) (u32) sPerfMeter.unk1C * 0xB9B31 / (sPerfMeter.unk28 - sPerfMeter.unk20 + 1);
-        h = (sPerfMeter.unk2C - sPerfMeter.unk24 + 1) / 3;
+        scale = (u64) (u32) sPerfMeter.frames * 0xB9B31 / (sPerfMeter.x1 - sPerfMeter.x0 + 1);
+        h = (sPerfMeter.y1 - sPerfMeter.y0 + 1) / 3;
         gDPPipeSync(gGfx.disp->gfxHead++);
         Gfx_SetRenderMode(2, 2);
-        y = sPerfMeter.unk24;
-        x = sPerfMeter.unk20;
+        y = sPerfMeter.y0;
+        x = sPerfMeter.x0;
         for (i = 0; i < 3; i++) {
             rec = &sPerfMeterRecords[idx[i]][i];
-            if (rec->unk4 != 2 || rec->unk0 < 2) {
+            if (rec->state != 2 || rec->markCount < 2) {
                 continue;
             }
             y2 = y + h;
-            for (k = 1; k < rec->unk0; k++) {
-                elapsed = rec->unk48[k] - rec->unk48[k - 1U];
+            for (k = 1; k < rec->markCount; k++) {
+                elapsed = rec->time[k] - rec->time[k - 1U];
                 x1 = (u32) (elapsed / scale) + x;
-                c = rec->unk8[k - 1U];
+                c = rec->color[k - 1U];
                 Gfx_SetPrimColor((c & 0xF800) >> 8, (c & 0x7C0) >> 3, (c & 0x3E) << 2, 0xFF);
                 gDPFillRectangle(gGfx.disp->gfxHead++, x, y, x1 + 1, y2 * 1);
                 x = x1;
             }
-            x = sPerfMeter.unk20;
+            x = sPerfMeter.x0;
             y += h;
         }
-        scale = (sPerfMeter.unk28 - sPerfMeter.unk20 + 1) / (u32) sPerfMeter.unk1C;
-        y = sPerfMeter.unk24;
-        y2 = sPerfMeter.unk2C;
+        scale = (sPerfMeter.x1 - sPerfMeter.x0 + 1) / (u32) sPerfMeter.frames;
+        y = sPerfMeter.y0;
+        y2 = sPerfMeter.y1;
         Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-        for (i = 0; i <= sPerfMeter.unk1C; i++) {
+        for (i = 0; i <= sPerfMeter.frames; i++) {
             gDPFillRectangle(gGfx.disp->gfxHead++, x, y, x + 2, y2);
             x += scale;
         }

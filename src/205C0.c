@@ -2,33 +2,7 @@
 
 #include "common.h"
 
-/* A byte triple (src/23060.c's Math_SetAxisOrder sets one). */
-struct S_23060_3 {
-    /* 0x0 */ s8 unk0;
-    /* 0x1 */ s8 unk1;
-    /* 0x2 */ s8 unk2;
-};
 
-/* A timing meter's frame record (0xC8 bytes): the mark count, the state, a colour per mark
- * and the time of each mark. */
-struct S_1FCA0_1 {
-    /* 0x00 */ u32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8[16];
-    /* 0x48 */ u64 unk48[16];
-};
-/* The timing meters: per meter the current and the previous frame record index (the records
- * are sPerfMeterRecords, four frames of three meters). */
-struct S_D_8009ECE0 {
-    /* 0x000 */ s32 unk0[3];
-    /* 0x00C */ s32 unkC[3];
-    /* 0x018 */ u32 unk18;
-    /* 0x01C */ s32 unk1C;
-    /* 0x020 */ u32 unk20;
-    /* 0x024 */ s32 unk24;
-    /* 0x028 */ u32 unk28;
-    /* 0x02C */ s32 unk2C;
-};
 extern u64 D_800A9C70;
 void Camera_Update(void);
 extern DisplayState D_8010E800[];
@@ -40,16 +14,6 @@ extern u8 D_7910F0[];
 extern ScreenScratch gScreenScratch;
 void HardEndImage_Draw(void);
 void Gfx_InitTaskState(u8 ucode);
-/* The hilite camera: eye, look-at point and up vector. */
-struct S_D_800754FC {
-    /* 0x00 */ Vec3 unk0;
-    /* 0x0C */ Vec3 unkC;
-    /* 0x18 */ Vec3 unk18;
-    /* 0x24 */ Vec3 unk24;
-    /* 0x30 */ Vec3 unk30;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-};
 void Gfx_BeginTask(u8 ucode);
 extern u16 D_800A9C84;
 extern u8 D_DA800[];
@@ -74,11 +38,6 @@ extern Vec3 D_8009F6AC;
 extern f32 D_8009F6B8[4][4];
 extern f32 D_8009F778[4][4];
 extern u8 D_8009F7F9[];
-/* A microcode table entry (text, data). */
-struct S_1FCA0_3 {
-    /* 0x0 */ u64 *unk0;
-    /* 0x4 */ u64 *unk4;
-};
 void Gfx_DrawMotionBlur(void);
 void Fade_Draw(void);
 extern s16 D_8009F7E0;
@@ -131,10 +90,10 @@ u64 sHiliteTexture[0x80] = {
     0x0F0F0F0F0F0F0F0F, 0x0F0F0F0F0F0F0F0F, 0x0F0F0F0F0F0F0F0F, 0x0F0F0F0F0F0F0F0F,
 };
 /* The microcodes (text, data): F3DLX.NoN and S2DEX. */
-struct S_1FCA0_3 sGfxMicrocodes[2] = { { (u64 *) 0x8006C5F0, (u64 *) 0x80087410 }, { (u64 *) 0x8006DA20, (u64 *) 0x80087C10 } };
+UcodeEntry sGfxMicrocodes[2] = { { (u64 *) 0x8006C5F0, (u64 *) 0x80087410 }, { (u64 *) 0x8006DA20, (u64 *) 0x80087C10 } };
 /* The perspective (src/57D70.c's layout): field of view, aspect, near, far, scale. */
 f32 sPerspective[5] = { 40.0f, 1.3333334f, 10.0f, 5000.0f, 1.0f };
-struct S_D_800754FC sHiliteLookAt = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 100.0f }, { 0.0f, 0.0f, 100.0f }, 32, 32 };
+HiliteLookAt sHiliteLookAt = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 100.0f }, { 0.0f, 0.0f, 100.0f }, 32, 32 };
 Vp sViewportTemplate = { { { 640, 480, 511, 0 }, { 640, 480, 511, 0 } } };
 Lights1 sDefaultLights = { { { { 0, 0, 0 }, 0, { 0, 0, 0 }, 0 } }, { { { { 64, 64, 64 }, 0, { 64, 64, 64 }, 0, { 0, 89, 89 }, 0 } } } };
 Gfx sRspInitDisplayList[5] = {
@@ -421,12 +380,12 @@ void Gfx_SetHiliteColor(u8 r, u8 g, u8 b, u8 a) {
 void Gfx_SetupHilite(f32 (*mtx)[4]) {
     f32 m[4][4];
 
-    sHiliteLookAt.unk0 = gGfx.eye.v;
-    sHiliteLookAt.unkC.z = 0.0f;
-    sHiliteLookAt.unkC.y = 0.0f;
-    sHiliteLookAt.unkC.x = 0.0f;
-    sHiliteLookAt.unk18 = gGfx.up;
-    Math_MtxFTransformPoint(mtx, &sHiliteLookAt.unkC, &sHiliteLookAt.unkC);
+    sHiliteLookAt.eye = gGfx.eye.v;
+    sHiliteLookAt.at.z = 0.0f;
+    sHiliteLookAt.at.y = 0.0f;
+    sHiliteLookAt.at.x = 0.0f;
+    sHiliteLookAt.up = gGfx.up;
+    Math_MtxFTransformPoint(mtx, &sHiliteLookAt.at, &sHiliteLookAt.at);
     Math_LookAtHiliteF(m, &gGfx.disp->lookAt[gGfx.disp->lookAtCount],
                  &gGfx.disp->hilite[gGfx.disp->lookAtCount], &sHiliteLookAt);
     Gfx_SetPrimColor(gGfx.hiliteR, gGfx.hiliteG, gGfx.hiliteB, gGfx.hiliteA);
@@ -548,12 +507,12 @@ void Camera_Update(void) {
     gGfx.up.x = 0.0f;
     gGfx.up.z = 0.0f;
     gGfx.up.y = 1.0f;
-    Math_MtxFTransformPoint((struct S_571D0_0 *) m, (struct S_571D0_0 *) &D_8009F690, (struct S_571D0_0 *) &D_8009F690);
+    Math_MtxFTransformPoint((MtxFScalars *) m, (Vec3 *) &D_8009F690, (Vec3 *) &D_8009F690);
     D_8009F678 = v;
     gGfx.lookAt.v.y = 0.0f;
     gGfx.lookAt.v.x = 0.0f;
     gGfx.lookAt.v.z = -200.0f;
-    Math_MtxFTransformPoint((struct S_571D0_0 *) D_8009F6B8, (struct S_571D0_0 *) &D_8009F684, (struct S_571D0_0 *) &D_8009F684);
+    Math_MtxFTransformPoint((MtxFScalars *) D_8009F6B8, (Vec3 *) &D_8009F684, (Vec3 *) &D_8009F684);
     v.x = gGfx.lookAt.v.x - gGfx.eye.v.x;
     v.y = gGfx.lookAt.v.y - gGfx.eye.v.y;
     v.z = gGfx.lookAt.v.z - gGfx.eye.v.z;
@@ -701,7 +660,7 @@ void Gfx_EndFrame(void) {
     s16 i;
     GfxTask *task;
     GfxTask *rec;
-    struct S_1FCA0_3 *ucode;
+    UcodeEntry *ucode;
 
     if (D_800A9C88 == 0) {
         if (D_8009F7E0 != 0 && gGfx.prevFrameBuffer != 0) {
@@ -745,8 +704,8 @@ void Gfx_EndFrame(void) {
         task->sched.task.t.ucode_boot = (u64 *) D_8006B700;
         task->sched.task.t.ucode_boot_size = D_8006B7D0 - D_8006B700;
         task->sched.task.t.data_ptr = (u64 *) task->listStart;
-        task->sched.task.t.ucode = ucode->unk0;
-        task->sched.task.t.ucode_data = ucode->unk4;
+        task->sched.task.t.ucode = ucode->text;
+        task->sched.task.t.ucode_data = ucode->data;
         task->sched.task.t.ucode_data_size = SP_UCODE_DATA_SIZE;
         task->sched.task.t.dram_stack = NULL;
         task->sched.task.t.dram_stack_size = 0;

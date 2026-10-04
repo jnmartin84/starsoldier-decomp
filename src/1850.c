@@ -4,20 +4,9 @@ struct S_1850_0 {
     /* 0x0 */ s16 unk0;
     /* 0x2 */ s16 unk2;
 };
-struct S_2A70_1 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ u8 unk4;
-    /* 0x005 */ u8 unk5;
-    /* 0x006 */ u8 unk6;
-};
-struct S_56E60_0 {
-    /* 0x000 */ f32 unk0;
-    /* 0x004 */ f32 unk4;
-    /* 0x008 */ f32 unk8;
-};
 /* One of nine positional sound slots (sTrackedSounds). */
 struct S_1850_2 {
-    /* 0x0 */ struct S_56E60_0 *unk0;
+    /* 0x0 */ Vec3 *unk0;
     /* 0x4 */ f32 unk4;
     /* 0x8 */ f32 unk8;
     /* 0xC */ s16 unkC;
@@ -43,7 +32,7 @@ extern u8 D_9F130[];
 extern u8 D_205280[];
 extern u8 gScheduler[];
 extern u8 D_8039F300[];
-extern struct S_56E60_0 D_8009F6A0;
+extern Vec3 D_8009F6A0;
 f32 __cosf(f32);
 void Sound_StopTracked(s16 soundId);
 
@@ -61,11 +50,11 @@ struct S_1850_4 sPanningSounds[2];
 s16 sDuckingSounds[3];
 
 u8 Sound_GetMusicChannelVolume(u8 chan) {
-    struct S_2A70_1 info;
+    MusicChannelState info;
 
-    info.unk4 = 0;
+    info.volume = 0;
     Music_GetChannelState(chan, &info);
-    return info.unk4;
+    return info.volume;
 }
 
 void Sound_ClearCooldowns(void) {
@@ -126,7 +115,7 @@ void Sound_Play(s16 soundId) {
     }
 }
 
-void Sound_GetPanAndDistance(struct S_56E60_0 *pos, f32 *outPan, f32 *outDist, f32 *prevPan) {
+void Sound_GetPanAndDistance(Vec3 *pos, f32 *outPan, f32 *outDist, f32 *prevPan) {
     f32 pan;
     f32 x;
     f32 y;
@@ -135,9 +124,9 @@ void Sound_GetPanAndDistance(struct S_56E60_0 *pos, f32 *outPan, f32 *outDist, f
     f32 dist;
     s32 sign;
 
-    x = pos->unk0;
-    y = pos->unk4;
-    z = pos->unk8;
+    x = pos->x;
+    y = pos->y;
+    z = pos->z;
     w = gGfx.viewProjMtx[0][3] * x + gGfx.viewProjMtx[1][3] * y + gGfx.viewProjMtx[2][3] * z + gGfx.viewProjMtx[3][3];
     if (w == 0) {
         w = 0;
@@ -159,7 +148,7 @@ void Sound_GetPanAndDistance(struct S_56E60_0 *pos, f32 *outPan, f32 *outDist, f
     *outDist = dist;
 }
 
-void Sound_PlayAt(s16 soundId, struct S_56E60_0 *pos) {
+void Sound_PlayAt(s16 soundId, Vec3 *pos) {
     s16 handle;
     f32 pan;
     f32 dist;
@@ -176,7 +165,7 @@ void Sound_SetDistanceModel(f32 volNear, f32 volFar, f32 panNear, f32 panFar) {
     Sfx_SetDistanceModel(0x5A, volNear, volFar, panNear, panFar);
 }
 
-void Sound_PlayTracked(s16 soundId, struct S_56E60_0 *pos) {
+void Sound_PlayTracked(s16 soundId, Vec3 *pos) {
     s16 i;
     struct S_1850_2 *slot;
 
@@ -447,7 +436,7 @@ void Sound_UpdateDucking(void) {
     }
 }
 
-s16 Sound_PlayFromList(s16 *ids, u8 mode, struct S_56E60_0 *pos) {
+s16 Sound_PlayFromList(s16 *ids, u8 mode, Vec3 *pos) {
     s16 id;
 
     id = -1;

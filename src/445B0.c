@@ -1,56 +1,22 @@
 #include "common.h"
 
-/* A menu item (0x34 bytes): its selection and its labels. */
-struct S_445B0_1 {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ u8 unk3;
-    /* 0x04 */ s8 unk4;
-    /* 0x08 */ char *unk8;
-    /* 0x0C */ char *unkC[10];
-};
 extern GameState gGame;
 extern s8 D_800ABC1A;
 extern u8 D_8007D7BA;
 extern u8 D_8007D7EE;
 extern u8 D_8007D822;
-/* A high score (0xC bytes): score, stage, ship flags, name. */
-struct S_445B0_2 {
-    /* 0x0 */ s32 unk0;
-    /* 0x4 */ u16 unk4;
-    /* 0x6 */ u8 unk6;
-    /* 0x7 */ char unk7[5];
-};
-/* A sprite (0x18 bytes) with its position at 0xC. */
-struct S_445B0_3 {
-    /* 0x00 */ u32 unk0;
-    /* 0x04 */ u32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ s16 unkE;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ u32 unk14;
-};
-extern struct S_445B0_2 gScoreTable[];
+extern ScoreEntry gScoreTable[];
 extern char *gRankSuffixes[];
 int sprintf(char *, const char *, ...);
 extern s8 gTextBuffer;
 extern u8 D_800ABC2C;
 void Options_Apply(s8 which);
 extern s32 D_8009F800;
-struct S_D_8009E4B0 {
-    /* 0x0 */ char pad0[0x4];
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ char pad6[0x2];
-    /* 0x8 */ s16 unk8;
-};
 extern ScreenScratch gScreenScratch;
 extern GfxGlobals gGfx;
-extern struct S_445B0_2 gPasswordTable[];
+extern ScoreEntry gPasswordTable[];
 extern u16 D_80089A44;
-extern struct S_D_8009E4B0 gTextMetrics;
+extern TextMetrics gTextMetrics;
 extern char gPassword[];
 extern u8 D_7CBA50[];
 extern u8 D_7CE180[];
@@ -64,11 +30,6 @@ void Options_DrawBackupClear(s32 item, s32 x, s32 y);
 void Options_UpdateRollingLabel(void);
 void Options_Free(void);
 
-/* A submenu: its items and their count. */
-struct S_445B0_6 {
-    /* 0x0 */ struct S_445B0_1 *unk0;
-    /* 0x4 */ u8 unk4;
-};
 
 /* This unit's .data, 0x8007D5B0-0x8007DB70: the options menu, its submenus, the volume steps,
    three sprites and the value drawers. The strings open the unit's .rodata at 0x80084BF0, before
@@ -77,7 +38,7 @@ struct S_445B0_6 {
    are linker aliases inside these arrays. Both "CONTROL PAD" literals of the unit occupy 16 bytes
    in the ROM (5 NULs): written with two explicit NULs, the size of "CONTROL STICK", which
    Options_UpdateRollingLabel prints over gOptionsButtons[1].unkC[1]. */
-struct S_445B0_1 sOptionsItems[8] = {
+OptionItem sOptionsItems[8] = {
     { 0, 0, 0, 0, 0, "DIFFICULTY", { NULL } },
     { 0, 0, 0, 0, 1, "SOUND", { NULL } },
     { 0, 0, 0, 0, 2, "BUTTON CONFIG", { NULL } },
@@ -87,38 +48,38 @@ struct S_445B0_1 sOptionsItems[8] = {
     { 0, 0, 0, 0, 6, "BACKUP CLEAR", { NULL } },
     { 1, 0, 0, 0, 7, "EXIT", { NULL } },
 };
-struct S_445B0_1 gOptionsDifficulty[2] = {
+OptionItem gOptionsDifficulty[2] = {
     { 0, 0, 1, 3, 9, "DIFFICULTY", { "BEGINNER", "REGULAR", "MASTER" } },
     { 1, 0, 0, 0, 8, "EXIT", { NULL } },
 };
-struct S_445B0_1 gOptionsSound[4] = {
+OptionItem gOptionsSound[4] = {
     { 0, 0, 0, 2, 12, "SOUND", { "STEREO", "MONAURAL" } },
     { 0, 0, 9, 10, 13, "MUSIC VOL", { " 1", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " 9", "10" } },
     { 0, 0, 9, 10, 14, "SOUND VOL", { " 1", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " 9", "10" } },
     { 1, 0, 0, 0, 8, "EXIT", { NULL } },
 };
-struct S_445B0_1 gOptionsButtons[4] = {
+OptionItem gOptionsButtons[4] = {
     { 0, 0, 0, 2, 15, "MOVE", { "CONTROL STICK", "CONTROL PAD\0\0" } },
     { 0, 0, 0, 2, 16, "ROLLING", { "R BUTTON", "CONTROL STICK" } },
     { 0, 0, 1, 2, 17, "RAPID FIRE", { "OFF", "ON" } },
     { 1, 0, 0, 0, 8, "EXIT", { NULL } },
 };
-struct S_445B0_1 sOptionsScore[2] = {
+OptionItem sOptionsScore[2] = {
     { 0, 1, 0, 5, -1, "SCORE", { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" } },
     { 1, 0, 0, 0, 8, "EXIT", { NULL } },
 };
-struct S_445B0_1 sOptionsPassword[2] = {
+OptionItem sOptionsPassword[2] = {
     { 0, 2, 0, 5, -1, "PASSWORD", { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" } },
     { 1, 0, 0, 0, 8, "EXIT", { NULL } },
 };
-struct S_445B0_1 sOptionsWarCareer[1] = {
+OptionItem sOptionsWarCareer[1] = {
     { 1, 3, 0, 0, 8, "EXIT", { NULL } },
 };
-struct S_445B0_1 sOptionsBackupClear[2] = {
+OptionItem sOptionsBackupClear[2] = {
     { 2, 4, 0, 0, 18, "YES", { NULL } },
     { 1, 0, 0, 0, 8, "NO", { NULL } },
 };
-struct S_445B0_6 sOptionsSubmenus[7] = {
+OptionMenu sOptionsSubmenus[7] = {
     { gOptionsDifficulty, 2 },
     { gOptionsSound, 4 },
     { gOptionsButtons, 4 },
@@ -129,15 +90,15 @@ struct S_445B0_6 sOptionsSubmenus[7] = {
 };
 s8 sMusicVolumeSteps[12] = { 0x60, 0x62, 0x65, 0x68, 0x6B, 0x6E, 0x71, 0x75, 0x78, 0x7F, 0, 0 };
 u8 sSoundVolumeSteps[12] = { 0x60, 0x62, 0x65, 0x68, 0x6B, 0x6E, 0x71, 0x75, 0x78, 0x7F, 0, 0 };
-struct S_445B0_3 sShipIcons[3] = {
-    { 0x01000008, 0x01000090, 1.0f, 280, 0, 16, 16, 0x10000000 },
-    { 0x01000298, 0x01000320, 1.0f, 280, 0, 16, 16, 0x10000000 },
-    { 0x01000528, 0x010005B0, 1.0f, 280, 0, 16, 16, 0x10000000 },
+StripImage sShipIcons[3] = {
+    { 0x01000008, 0x01000090, 1.0f, 280, 0, 16, 16, 0x10 },
+    { 0x01000298, 0x01000320, 1.0f, 280, 0, 16, 16, 0x10 },
+    { 0x01000528, 0x010005B0, 1.0f, 280, 0, 16, 16, 0x10 },
 };
 /* The value drawers, by item type. */
-void (*sOptionsValueDrawers[5])(struct S_445B0_1 *, s16, s16) = {
+void (*sOptionsValueDrawers[5])(OptionItem *, s16, s16) = {
     Options_DrawValue, Options_DrawScores, Options_DrawPasswords, Options_DrawWarCareer,
-    (void (*)(struct S_445B0_1 *, s16, s16)) Options_DrawBackupClear,
+    (void (*)(OptionItem *, s16, s16)) Options_DrawBackupClear,
 };
 
 /* Sixteen 15-byte name records. */
@@ -157,73 +118,73 @@ void Options_Apply(s8 which) {
     }
 }
 
-void Options_DrawValue(struct S_445B0_1 *item, s16 x, s16 y) {
-    Text_DrawLarge(x, y, item->unkC[item->unk2], 0);
+void Options_DrawValue(OptionItem *item, s16 x, s16 y) {
+    Text_DrawLarge(x, y, item->values[item->value], 0);
 }
 
-void Options_DrawScores(struct S_445B0_1 *item, s16 x, s16 y) {
+void Options_DrawScores(OptionItem *item, s16 x, s16 y) {
     s16 i;
-    struct S_445B0_2 *entry;
-    struct S_445B0_3 *spr;
+    ScoreEntry *entry;
+    StripImage *spr;
 
     Options_DrawValue(item, x, y);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-    entry = &gScoreTable[item->unk2 * 5];
+    entry = &gScoreTable[item->value * 5];
     for (i = 0; i < 5; i++, entry++) {
-        sprintf((char *) &gTextBuffer, "%d%s\t%s\t%9d\t%5d", i + 1, gRankSuffixes[i], entry->unk7, entry->unk0, entry->unk4);
+        sprintf((char *) &gTextBuffer, "%d%s\t%s\t%9d\t%5d", i + 1, gRankSuffixes[i], entry->name, entry->score, entry->hits);
         Text_DrawLarge(20, i * 16 + 100, (char *) &gTextBuffer, 1);
     }
-    entry = &gScoreTable[item->unk2 * 5];
+    entry = &gScoreTable[item->value * 5];
     for (i = 0; i < 5; i++, entry++) {
-        spr = &sShipIcons[entry->unk6 & 3];
-        spr->unkC = 280;
-        spr->unkE = i * 16 + 100;
+        spr = &sShipIcons[entry->flags & 3];
+        spr->x = 280;
+        spr->y = i * 16 + 100;
         Gfx_DrawImageCI4(spr, gScreenScratch.options.iconBlock);
     }
     Text_SetupLargeFont();
 }
 
-void Options_DrawPasswords(struct S_445B0_1 *item, s16 x, s16 y) {
+void Options_DrawPasswords(OptionItem *item, s16 x, s16 y) {
     s16 i;
-    struct S_445B0_2 *entry;
-    struct S_445B0_3 *spr;
+    ScoreEntry *entry;
+    StripImage *spr;
 
     Options_DrawValue(item, x, y);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-    entry = &gPasswordTable[item->unk2 * 3];
+    entry = &gPasswordTable[item->value * 3];
     for (i = 0; i < 3; i++, entry++) {
-        sprintf((char *) &gTextBuffer, "  %9d %5d %s", entry->unk0, entry->unk4, entry->unk7);
+        sprintf((char *) &gTextBuffer, "  %9d %5d %s", entry->score, entry->hits, entry->name);
         Text_DrawLarge(20, (i << 5) + 100, (char *) &gTextBuffer, 1);
     }
     Kanji_SetupDraw();
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     for (i = 0; i < 3; i++) {
-        sprintf((char *) &gTextBuffer, "%s", &sPasswords[(item->unk2 * 3 + i) * 15]);
+        sprintf((char *) &gTextBuffer, "%s", &sPasswords[(item->value * 3 + i) * 15]);
         Text_ToShiftJis((char *) &gTextBuffer);
         Kanji_DrawString(0x68, (i << 5) + 0x74, (char *) &gTextBuffer);
     }
     for (i = 0; i < 3; i++) {
         spr = &sShipIcons[i];
-        spr->unkC = 20;
-        spr->unkE = (i << 5) + 100;
+        spr->x = 20;
+        spr->y = (i << 5) + 100;
         Gfx_DrawImageCI4(spr, gScreenScratch.options.iconBlock);
     }
     Text_SetupLargeFont();
 }
 
-void Options_DrawWarCareer(struct S_445B0_1 *item, s16 x, s16 y) {
+void Options_DrawWarCareer(OptionItem *item, s16 x, s16 y) {
     s16 i;
 
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     i = 0;
     sprintf((char *) &gTextBuffer, "NORMAL  MODE    %7d", gGame.normalPlays);
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), i * 16 + 100, (char *) &gTextBuffer, 0);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), i * 16 + 100, (char *) &gTextBuffer, 0);
     i++;
     sprintf((char *) &gTextBuffer, "CARAVAN MODE    %7d", gGame.caravanPlays);
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), i * 16 + 100, (char *) &gTextBuffer, 0);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), i * 16 + 100, (char *) &gTextBuffer, 0);
     i++;
     sprintf((char *) &gTextBuffer, "CARAVAN RESTART %7d", gGame.caravanRestarts);
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), i * 16 + 100, (char *) &gTextBuffer, 0);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), i * 16 + 100, (char *) &gTextBuffer, 0);
 }
 
 
@@ -240,16 +201,16 @@ void Options_DrawBackupClear(s32 item, s32 x, s32 y) {
 
 
 void Options_UpdateRollingLabel(void) {
-    if (gOptionsButtons[0].unk2 != 0) {
-        sprintf(gOptionsButtons[1].unkC[1], "%s", "CONTROL PAD\0\0");
+    if (gOptionsButtons[0].value != 0) {
+        sprintf(gOptionsButtons[1].values[1], "%s", "CONTROL PAD\0\0");
         return;
     }
-    sprintf(gOptionsButtons[1].unkC[1], "%s", "CONTROL STICK");
+    sprintf(gOptionsButtons[1].values[1], "%s", "CONTROL STICK");
 }
 
 void Options_Init(void) {
     s16 i;
-    struct S_445B0_2 *entry;
+    ScoreEntry *entry;
 
     Fade_Start(1, 0x10, 0, 0, 0);
     gScreenScratch.options.phase = 0;
@@ -283,7 +244,7 @@ void Options_Init(void) {
     Password_InitKeys();
     entry = gPasswordTable;
     for (i = 0; i < 15; i++, entry++) {
-        Password_Encode(entry->unk0, entry->unk4, entry->unk6 & 3, i / 3, (entry->unk6 >> 2) & 3);
+        Password_Encode(entry->score, entry->hits, entry->flags & 3, i / 3, (entry->flags >> 2) & 3);
         memcpy(&sPasswords[i * 15], gPassword, 15);
     }
     Kanji_LoadFont();
@@ -302,8 +263,8 @@ extern char *gOptionHelpTexts[];
 extern u8 D_8009F830[];
 
 void Options_Draw(void) {
-    struct S_445B0_1 *item;
-    struct S_445B0_6 *sub;
+    OptionItem *item;
+    OptionMenu *sub;
     s16 i;
     s16 y;
     char *help;
@@ -325,17 +286,17 @@ void Options_Draw(void) {
     Text_SetupLargeFont();
     if (gScreenScratch.options.subCursor != -1) {
         sub = &sOptionsSubmenus[gScreenScratch.options.mainCursor];
-        item = sub->unk0;
-        for (i = 0; i < sub->unk4; i++, item++) {
+        item = sub->items;
+        for (i = 0; i < sub->count; i++, item++) {
             if (i == gScreenScratch.options.subCursor) {
                 Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
             } else {
                 Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
             y = i * 16 + 52;
-            Text_DrawLarge(20, y, item->unk8, 0);
-            if (item->unk1 != 0 || item->unk3 != 0) {
-                sOptionsValueDrawers[item->unk1](item, 154, y);
+            Text_DrawLarge(20, y, item->label, 0);
+            if (item->drawer != 0 || item->valueCount != 0) {
+                sOptionsValueDrawers[item->drawer](item, 154, y);
             }
         }
     } else {
@@ -346,25 +307,25 @@ void Options_Draw(void) {
             } else {
                 Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
-            Text_DrawLarge(20, i * 16 + 52, item->unk8, 0);
+            Text_DrawLarge(20, i * 16 + 52, item->label, 0);
         }
     }
     Text_SetupSmallFont();
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-    help = gOptionHelpTexts[sOptionsItems[gScreenScratch.options.mainCursor].unk4];
-    Text_DrawSmall(gGfx.screenWidth - Text_GetWidth(help) * gTextMetrics.unk4 - 20, 196, help);
+    help = gOptionHelpTexts[sOptionsItems[gScreenScratch.options.mainCursor].help];
+    Text_DrawSmall(gGfx.screenWidth - Text_GetWidth(help) * gTextMetrics.smallW - 20, 196, help);
     if (gScreenScratch.options.subCursor != -1) {
-        item = &sOptionsSubmenus[gScreenScratch.options.mainCursor].unk0[gScreenScratch.options.subCursor];
-        if (item->unk4 != -1) {
-            i = item->unk4;
+        item = &sOptionsSubmenus[gScreenScratch.options.mainCursor].items[gScreenScratch.options.subCursor];
+        if (item->help != -1) {
+            i = item->help;
             if (i == 9) {
-                i += item->unk2;
+                i += item->value;
             }
             if (i == 18 && (D_80089A44 & 1)) {
                 i++;
             }
             help = gOptionHelpTexts[i];
-            Text_DrawSmall(gGfx.screenWidth - Text_GetWidth(help) * gTextMetrics.unk4 - 20, 208, help);
+            Text_DrawSmall(gGfx.screenWidth - Text_GetWidth(help) * gTextMetrics.smallW - 20, 208, help);
         }
     }
 }
@@ -372,8 +333,8 @@ void Options_Draw(void) {
 extern u16 D_80089A48;
 
 s32 Options_HandleInput(void) {
-    struct S_445B0_1 *item;
-    struct S_445B0_6 *sub;
+    OptionItem *item;
+    OptionMenu *sub;
 
     if (gScreenScratch.options.subCursor == -1) {
         if (D_80089A48 & 0x400) {
@@ -392,7 +353,7 @@ s32 Options_HandleInput(void) {
             gScreenScratch.options.mainCursor = 0;
         }
         if (D_80089A48 & 0x9300) {
-            if (sOptionsItems[gScreenScratch.options.mainCursor].unk0 == 1) {
+            if (sOptionsItems[gScreenScratch.options.mainCursor].action == 1) {
                 return 1;
             }
             if (gScreenScratch.options.mainCursor == 6) {
@@ -420,25 +381,25 @@ s32 Options_HandleInput(void) {
         Sound_Play(0xDC);
     }
     if (gScreenScratch.options.subCursor < 0) {
-        gScreenScratch.options.subCursor = sub->unk4 - 1;
+        gScreenScratch.options.subCursor = sub->count - 1;
     }
-    if (gScreenScratch.options.subCursor >= sub->unk4) {
+    if (gScreenScratch.options.subCursor >= sub->count) {
         gScreenScratch.options.subCursor = 0;
     }
-    item = &sub->unk0[gScreenScratch.options.subCursor];
-    switch (item->unk0) {
+    item = &sub->items[gScreenScratch.options.subCursor];
+    switch (item->action) {
     case 0:
         if (D_80089A48 & 0x9300) {
             Sound_Play(0xDC);
             if (D_80089A48 & 0x200) {
-                item->unk2--;
-                if (item->unk2 >= item->unk3) {
-                    item->unk2 = item->unk3 - 1;
+                item->value--;
+                if (item->value >= item->valueCount) {
+                    item->value = item->valueCount - 1;
                 }
             } else {
-                item->unk2++;
-                if (item->unk2 >= item->unk3) {
-                    item->unk2 = 0;
+                item->value++;
+                if (item->value >= item->valueCount) {
+                    item->value = 0;
                 }
             }
             if (gScreenScratch.options.mainCursor == 1) {

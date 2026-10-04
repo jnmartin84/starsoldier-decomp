@@ -1,47 +1,16 @@
 #include "common.h"
 
-/* A text page (the callbacks in the table at sCreditsPageDrawers take one): two text lines from 0x10. */
-/* A text line of a page: the string, its position and colour. */
-struct S_483C0_3 {
-    /* 0x0 */ char *unk0;
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ u8 unk6;
-    /* 0x7 */ u8 unk7;
-    /* 0x8 */ u8 unk8;
-    /* 0x9 */ u8 unk9;
-    /* 0xA */ u8 unkA;
-    /* 0xB */ char padB[0x1];
-};
-struct S_483C0_1 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ char padD[0x3];
-    /* 0x10 */ struct S_483C0_3 unk10[2];
-};
-struct S_D_8009E4B0 {
-    /* 0x0 */ char pad0[0xE];
-    /* 0xE */ s16 unkE;
-};
 void Entity_MoveStraight(Entity *entity);
 void Entity_UpdateTrail(Entity *entity);
 extern s32 D_7C6F10;
 extern s32 D_7CBA50;
 void Entity_DrawLaserMesh(Entity *entity, u8 tilt);
-extern ScreenScratch gScreenScratch;
 extern EntityTemplate gSpawnTemplate;
 extern EntityTemplate gLightningTemplate;
 extern Vec3 gEntityQuadCorners[];
 extern f32 D_8009F778[4][4];
 f32 __sinf(f32);
-extern struct S_483C0_1 sCreditsPages[];
-extern u32 D_8007F458[];
-extern void (*sCreditsPageDrawers[])(struct S_483C0_1 *, s32);
-extern s16 D_8009F7EA;
 extern GfxGlobals gGfx;
-extern struct S_D_8009E4B0 gTextMetrics;
-extern MenuState gMenuState;
 extern s32 D_7159B0;
 extern s32 D_71A790;
 extern s32 D_714610;
@@ -820,7 +789,7 @@ void Entity_UpdateKind16(Entity *entity) {
             }
             break;
         case 1:
-            if (Math_Sqrtf(Math_Vec3DistSq((struct S_56E60_0 *) &entity->pos, (struct S_56E60_0 *) &entity->work)) <
+            if (Math_Sqrtf(Math_Vec3DistSq((Vec3 *) &entity->pos, (Vec3 *) &entity->work)) <
                 10.0f) {
                 Entity_SpawnChild(entity, &sKind29Template, 1);
                 return;

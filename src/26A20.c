@@ -7,65 +7,37 @@ extern MenuState gMenuState;
 extern u16 D_800ABC10;
 extern ScreenScratch gScreenScratch;
 extern s8 D_800ABC2E;
-/* A joint's bounding box in the model file: centre, positive and negative extents. */
-struct S_26A20_box {
-    /* 0x00 */ Vec3 unk0;
-    /* 0x0C */ Vec3 unkC;
-    /* 0x18 */ Vec3 unk18;
-};
 void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
 void Collision_AddPartCapsule(Model *model, s16 part);
 extern ObjPool gObjPool;
 void Collision_TestObject(Obj *obj);
 extern GfxGlobals gGfx;
 extern u16 D_80089A48;
-/* A collision body (Collision_TestTrail): a radius, two vectors, and its bounding box at 0x1C. */
-struct S_26A20_8 {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ Vec3 unk4;
-    /* 0x10 */ Vec3 unk10;
-    /* 0x1C */ Vec3 unk1C;
-    /* 0x28 */ Vec3 unk28;
-};
 u8 Collision_CapsuleCapsule(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1);
-u8 Collision_TestTrail(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
-u8 Collision_TestPointPairs(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
+u8 Collision_TestTrail(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds);
+u8 Collision_TestPointPairs(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds);
 extern Entity D_800A38F0[];
 extern u16 D_800A94FC;
 extern Player gPlayer;
-u8 Collision_TestEntity(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
+u8 Collision_TestEntity(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds);
 extern u8 D_800ABC19;
 extern char *gMissionNames[];
-extern struct S_26A20_7 sHintBoxes[];
+extern StripImage sHintBoxes[];
 extern char D_80083170[];
-/* The font (gTextMetrics): character width at 8. */
-struct S_D_8009E4B0 {
-    /* 0x0 */ char pad0[0x8];
-    /* 0x8 */ s16 unk8;
-};
-extern struct S_D_8009E4B0 gTextMetrics;
+extern TextMetrics gTextMetrics;
 extern s16 gMatrixStackTop;
 extern f32 gMatrixStack[][4][4];
 void *memcpy(void *, void *, s32);
-/* A screen box (drawn by HintScreen_DrawFrame): position and size at 0xC. */
-struct S_26A20_7 {
-    /* 0x00 */ char pad0[0xC];
-    /* 0x0C */ u16 unkC;
-    /* 0x0E */ u16 unkE;
-    /* 0x10 */ u16 unk10;
-    /* 0x12 */ u16 unk12;
-    /* 0x14 */ char pad14[0x4];
-};                                                  /* size = 0x18 */
 
 /* (read by Collision_CapsuleCapsule) */
 f64 sCollisionParallelEpsilon = 0.05;
 /* The collision bodies: the count (sCollisionBodyCount, through sCollisionCountPtr), the table sCollisionBodies and the
  * next free one (sCollisionBodyBase). */
 s16 *sCollisionCountPtr;
-struct S_26A20_8 *sCollisionBodyBase;
+CollisionBody *sCollisionBodyBase;
 Vec3 *sCollisionOffset;
 s16 sCollisionBodyCount;
-struct S_26A20_8 sCollisionBodies[30];
+CollisionBody sCollisionBodies[30];
 f32 sCollisionMatrix[4][4];
 
 u8 Collision_PointNearSegment(Vec3 *segStart, Vec3 *segEnd, f32 radius, Vec3 *point) {
@@ -312,8 +284,8 @@ u8 Collision_PickLongAxis(f32 hx, f32 hy, f32 hz) {
 }
 
 void Collision_AddPartCapsule(Model *model, s16 part) {
-    struct S_26A20_box *box;
-    struct S_26A20_8 *body;
+    PartBox *box;
+    CollisionBody *body;
     f32 hx;
     f32 hy;
     f32 hz;
@@ -321,80 +293,80 @@ void Collision_AddPartCapsule(Model *model, s16 part) {
     f32 nx;
 
     body = &sCollisionBodyBase[(*sCollisionCountPtr)++];
-    box = (struct S_26A20_box *)((model->parts[part].data & 0xFFFFFF) + model->file);
+    box = (PartBox *)((model->parts[part].data & 0xFFFFFF) + model->file);
     memcpy(sCollisionMatrix, gMatrixStack[gMatrixStackTop], 0x40);
-    Collision_ExtendBounds(1, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y + box->unkC.y, box->unk0.z + box->unkC.z);
-    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y - box->unk18.y, box->unk0.z + box->unkC.z);
-    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x - box->unk18.x, box->unk0.y + box->unkC.y, box->unk0.z + box->unkC.z);
-    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x - box->unk18.x, box->unk0.y - box->unk18.y, box->unk0.z + box->unkC.z);
-    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y + box->unkC.y, box->unk0.z - box->unk18.z);
-    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y - box->unk18.y, box->unk0.z - box->unk18.z);
-    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x - box->unk18.x, box->unk0.y + box->unkC.y, box->unk0.z - box->unk18.z);
-    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x - box->unk18.x, box->unk0.y - box->unk18.y, box->unk0.z - box->unk18.z);
-    hx = (box->unkC.x + box->unk18.x) * 0.5f;
-    hy = (box->unkC.y + box->unk18.y) * 0.5f;
-    hz = (box->unkC.z + box->unk18.z) * 0.5f;
+    Collision_ExtendBounds(1, &body->boundsMax, &body->boundsMin, box->centre.x + box->extentPos.x, box->centre.y + box->extentPos.y, box->centre.z + box->extentPos.z);
+    Collision_ExtendBounds(0, &body->boundsMax, &body->boundsMin, box->centre.x + box->extentPos.x, box->centre.y - box->extentNeg.y, box->centre.z + box->extentPos.z);
+    Collision_ExtendBounds(0, &body->boundsMax, &body->boundsMin, box->centre.x - box->extentNeg.x, box->centre.y + box->extentPos.y, box->centre.z + box->extentPos.z);
+    Collision_ExtendBounds(0, &body->boundsMax, &body->boundsMin, box->centre.x - box->extentNeg.x, box->centre.y - box->extentNeg.y, box->centre.z + box->extentPos.z);
+    Collision_ExtendBounds(0, &body->boundsMax, &body->boundsMin, box->centre.x + box->extentPos.x, box->centre.y + box->extentPos.y, box->centre.z - box->extentNeg.z);
+    Collision_ExtendBounds(0, &body->boundsMax, &body->boundsMin, box->centre.x + box->extentPos.x, box->centre.y - box->extentNeg.y, box->centre.z - box->extentNeg.z);
+    Collision_ExtendBounds(0, &body->boundsMax, &body->boundsMin, box->centre.x - box->extentNeg.x, box->centre.y + box->extentPos.y, box->centre.z - box->extentNeg.z);
+    Collision_ExtendBounds(0, &body->boundsMax, &body->boundsMin, box->centre.x - box->extentNeg.x, box->centre.y - box->extentNeg.y, box->centre.z - box->extentNeg.z);
+    hx = (box->extentPos.x + box->extentNeg.x) * 0.5f;
+    hy = (box->extentPos.y + box->extentNeg.y) * 0.5f;
+    hz = (box->extentPos.z + box->extentNeg.z) * 0.5f;
     switch (Collision_PickLongAxis(hx, hy, hz)) {
         case 0:
-            px = box->unkC.x;
+            px = box->extentPos.x;
             if (px == 0.0f) {
                 px = 1.0f;
             }
-            nx = box->unk18.x;
+            nx = box->extentNeg.x;
             if (nx == 0.0f) {
                 nx = 1.0f;
             }
-            body->unk4.x = box->unk0.x + px;
-            body->unk4.y = box->unk0.y;
-            body->unk4.z = box->unk0.z;
-            body->unk10.x = box->unk0.x - nx;
-            body->unk10.y = box->unk0.y;
-            body->unk10.z = box->unk0.z;
-            body->unk0 = (hy + hz) * 0.5f;
+            body->segStart.x = box->centre.x + px;
+            body->segStart.y = box->centre.y;
+            body->segStart.z = box->centre.z;
+            body->segEnd.x = box->centre.x - nx;
+            body->segEnd.y = box->centre.y;
+            body->segEnd.z = box->centre.z;
+            body->radius = (hy + hz) * 0.5f;
             break;
         case 1:
-            px = box->unkC.y;
+            px = box->extentPos.y;
             if (px == 0.0f) {
                 px = 1.0f;
             }
-            nx = box->unk18.y;
+            nx = box->extentNeg.y;
             if (nx == 0.0f) {
                 nx = 1.0f;
             }
-            body->unk4.x = box->unk0.x;
-            body->unk4.y = box->unk0.y + px;
-            body->unk4.z = box->unk0.z;
-            body->unk10.x = box->unk0.x;
-            body->unk10.y = box->unk0.y - nx;
-            body->unk10.z = box->unk0.z;
-            body->unk0 = (hx + hz) * 0.5f;
+            body->segStart.x = box->centre.x;
+            body->segStart.y = box->centre.y + px;
+            body->segStart.z = box->centre.z;
+            body->segEnd.x = box->centre.x;
+            body->segEnd.y = box->centre.y - nx;
+            body->segEnd.z = box->centre.z;
+            body->radius = (hx + hz) * 0.5f;
             break;
         case 2:
-            px = box->unkC.z;
+            px = box->extentPos.z;
             if (px == 0.0f) {
                 px = 1.0f;
             }
-            nx = box->unk18.z;
+            nx = box->extentNeg.z;
             if (nx == 0.0f) {
                 nx = 1.0f;
             }
-            body->unk4.x = box->unk0.x;
-            body->unk4.y = box->unk0.y;
-            body->unk4.z = box->unk0.z + px;
-            body->unk10.x = box->unk0.x;
-            body->unk10.y = box->unk0.y;
-            body->unk10.z = box->unk0.z - nx;
-            body->unk0 = (hx + hy) * 0.5f;
+            body->segStart.x = box->centre.x;
+            body->segStart.y = box->centre.y;
+            body->segStart.z = box->centre.z + px;
+            body->segEnd.x = box->centre.x;
+            body->segEnd.y = box->centre.y;
+            body->segEnd.z = box->centre.z - nx;
+            body->radius = (hx + hy) * 0.5f;
             break;
     }
-    body->unk4.x += sCollisionOffset->x;
-    body->unk4.y += sCollisionOffset->y;
-    body->unk4.z += sCollisionOffset->z;
-    body->unk10.x += sCollisionOffset->x;
-    body->unk10.y += sCollisionOffset->y;
-    body->unk10.z += sCollisionOffset->z;
-    Math_MtxFTransformPoint(gMatrixStack[gMatrixStackTop], &body->unk4, &body->unk4);
-    Math_MtxFTransformPoint(gMatrixStack[gMatrixStackTop], &body->unk10, &body->unk10);
+    body->segStart.x += sCollisionOffset->x;
+    body->segStart.y += sCollisionOffset->y;
+    body->segStart.z += sCollisionOffset->z;
+    body->segEnd.x += sCollisionOffset->x;
+    body->segEnd.y += sCollisionOffset->y;
+    body->segEnd.z += sCollisionOffset->z;
+    Math_MtxFTransformPoint(gMatrixStack[gMatrixStackTop], &body->segStart, &body->segStart);
+    Math_MtxFTransformPoint(gMatrixStack[gMatrixStackTop], &body->segEnd, &body->segEnd);
 }
 
 void Collision_AddPartCapsuleIfShown(Model *model, s16 part) {
@@ -409,7 +381,7 @@ void Collision_BuildModelBodies(AnimPlayer *player, Vec3 *offset) {
     AnimPlayer_ForEachPart(player, Collision_AddPartCapsuleIfShown);
 }
 
-u8 Collision_TestTrail(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
+u8 Collision_TestTrail(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds) {
     s16 i;
     s16 j;
     s16 k;
@@ -431,17 +403,17 @@ u8 Collision_TestTrail(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 che
             a.z = depth;
             b.z = depth;
         }
-        if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, entity->size)) {
+        if (checkBounds && !Collision_BoundsOverlapSegment(&body->boundsMax, &body->boundsMin, &a, &b, entity->size)) {
             continue;
         }
-        if (Collision_CapsuleCapsule(&a, &b, entity->size, &body->unk4, &body->unk10, body->unk0) == 1) {
+        if (Collision_CapsuleCapsule(&a, &b, entity->size, &body->segStart, &body->segEnd, body->radius) == 1) {
             return 1;
         }
     }
     return 0;
 }
 
-u8 Collision_TestPointPairs(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
+u8 Collision_TestPointPairs(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds) {
     s16 i;
     s16 j;
     Vec3 a;
@@ -458,17 +430,17 @@ u8 Collision_TestPointPairs(Entity *entity, struct S_26A20_8 *body, f32 depth, u
             a.z = depth;
             b.z = depth;
         }
-        if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, entity->size)) {
+        if (checkBounds && !Collision_BoundsOverlapSegment(&body->boundsMax, &body->boundsMin, &a, &b, entity->size)) {
             continue;
         }
-        if (1 == Collision_CapsuleCapsule(&a, &b, entity->size, &body->unk4, &body->unk10, body->unk0)) {
+        if (1 == Collision_CapsuleCapsule(&a, &b, entity->size, &body->segStart, &body->segEnd, body->radius)) {
             return 1;
         }
     }
     return 0;
 }
 
-u8 Collision_TestEntity(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
+u8 Collision_TestEntity(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds) {
     Vec3 a;
     Vec3 b;
     f32 r;
@@ -516,10 +488,10 @@ u8 Collision_TestEntity(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 ch
             } else {
                 b.z = depth;
             }
-            if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, entity->size)) {
+            if (checkBounds && !Collision_BoundsOverlapSegment(&body->boundsMax, &body->boundsMin, &a, &b, entity->size)) {
                 return 0;
             }
-            return Collision_CapsuleCapsule(&a, &b, entity->size, &body->unk4, &body->unk10, body->unk0);
+            return Collision_CapsuleCapsule(&a, &b, entity->size, &body->segStart, &body->segEnd, body->radius);
         case 5:
         case 6:
         case 7:
@@ -559,16 +531,16 @@ u8 Collision_TestEntity(Entity *entity, struct S_26A20_8 *body, f32 depth, u8 ch
                 b.z = depth;
             }
             r = entity->work.x;
-            if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, r)) {
+            if (checkBounds && !Collision_BoundsOverlapSegment(&body->boundsMax, &body->boundsMin, &a, &b, r)) {
                 return 0;
             }
-            return Collision_CapsuleCapsule(&a, &b, r, &body->unk4, &body->unk10, body->unk0);
+            return Collision_CapsuleCapsule(&a, &b, r, &body->segStart, &body->segEnd, body->radius);
     }
     return 0;
 }
 
 void Collision_TestObject(Obj *obj) {
-    struct S_26A20_8 *body;
+    CollisionBody *body;
     Entity *entity;
     s16 i;
     s16 j;
@@ -593,14 +565,14 @@ void Collision_TestObject(Obj *obj) {
     }
     body = sCollisionBodies;
     for (i = 0; i < *sCollisionCountPtr; i++, body++) {
-        body->unk0 *= scale;
+        body->radius *= scale;
     }
     if (!(obj->flags & 8)) {
         for (entity = D_800A38F0, j = 0; j < 0x60; j++, entity++) {
             if ((entity->flags & 1) && !(entity->flags & 0xC)) {
                 body = sCollisionBodies;
                 for (i = 0; i < *sCollisionCountPtr; i++, body++) {
-                    if ((obj->flags & 4) && ((entity->pos.z < obj->worldPos.z) ? -(entity->pos.z - obj->worldPos.z) : (entity->pos.z - obj->worldPos.z)) < body->unk0 * 2.0f) {
+                    if ((obj->flags & 4) && ((entity->pos.z < obj->worldPos.z) ? -(entity->pos.z - obj->worldPos.z) : (entity->pos.z - obj->worldPos.z)) < body->radius * 2.0f) {
                         r = obj->worldPos.z;
                     } else {
                         r = 0.0f;
@@ -632,7 +604,7 @@ void Collision_TestObject(Obj *obj) {
             pos.x = gPlayer.pos.x + gPlayer.thruster.offset.x;
             pos.y = gPlayer.pos.y + gPlayer.thruster.offset.y;
             pos.z = gPlayer.pos.z + gPlayer.thruster.offset.z;
-            if (Collision_PointNearSegment(&body->unk4, &body->unk10, body->unk0 + 10.0f, &pos) == 1) {
+            if (Collision_PointNearSegment(&body->segStart, &body->segEnd, body->radius + 10.0f, &pos) == 1) {
                 Obj_TakeDamage((Obj *) obj, 2, NULL);
                 return;
             }
@@ -643,7 +615,7 @@ void Collision_TestObject(Obj *obj) {
         if (obj->flags & 0x100000) {
             continue;
         }
-        if ((obj->flags & 4) && ((200.0f < obj->worldPos.z) ? -(200.0f - obj->worldPos.z) : (200.0f - obj->worldPos.z)) < body->unk0 * 2.0f) {
+        if ((obj->flags & 4) && ((200.0f < obj->worldPos.z) ? -(200.0f - obj->worldPos.z) : (200.0f - obj->worldPos.z)) < body->radius * 2.0f) {
             pos.x = gPlayer.pos.x;
             pos.y = gPlayer.pos.y;
             pos.z = obj->worldPos.z;
@@ -655,7 +627,7 @@ void Collision_TestObject(Obj *obj) {
         if (obj->flags & 8) {
             r = 25.0f;
         }
-        if (Collision_PointNearSegment(&body->unk4, &body->unk10, body->unk0 + r, &pos) == 1) {
+        if (Collision_PointNearSegment(&body->segStart, &body->segEnd, body->radius + r, &pos) == 1) {
             if (obj->flags & 8) {
                 Player_CollectItem(obj->subtype);
                 Obj_DestroyCallback((Obj *) obj);
@@ -698,20 +670,20 @@ void Collision_UpdateObjects(void) {
 void Collision_TestPlayer(void) {
     s16 i;
     Entity *entity;
-    struct S_26A20_8 *body;
+    CollisionBody *body;
 
     body = &sCollisionBodies;
     if (gPlayer.flags & 8) {
-        body->unk0 = 20.0f;
+        body->radius = 20.0f;
     } else {
-        body->unk0 = 5.0f;
+        body->radius = 5.0f;
     }
     if (D_800A94FC & 0x800) {
-        body->unk0 = 20.0f;
+        body->radius = 20.0f;
     }
-    body->unk4 = gPlayer.pos;
-    body->unk10 = gPlayer.pos;
-    body->unk10.y -= 1.0f;
+    body->segStart = gPlayer.pos;
+    body->segEnd = gPlayer.pos;
+    body->segEnd.y -= 1.0f;
     entity = D_800A38F0;
     for (i = 0; i < 0x60; i++, entity++) {
         if (!(entity->flags & 1) || (entity->flags & 0x20000) || (entity->flags & 0xA)) {

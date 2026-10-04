@@ -256,4 +256,43 @@ typedef struct ObjPool {
     /* 0xD537 */ char padD537[0x1];
 } ObjPool; /* size = 0xD538 */
 
+/* An object kind (0x2C bytes, gObjKinds[297]; Obj.kind indexes it): the model and its ROM file,
+ * the score and hit points, the destruction effects and the name the model viewer shows. */
+typedef struct ObjKind {
+    /* 0x00 */ u32 modelOffset;
+    /* 0x04 */ void *romStart;
+    /* 0x08 */ void *romEnd;
+    /* 0x0C */ s32 score;         /* the model viewer's "POWER" */
+    /* 0x10 */ s32 hp;            /* scaled by the difficulty; "DEFENSE" */
+    /* 0x14 */ s16 anim;
+    /* 0x16 */ s16 deathSound;    /* below -1: a random set */
+    /* 0x18 */ f32 blastScale;
+    /* 0x1C */ f32 blastSpread;
+    /* 0x20 */ f32 debrisSize;
+    /* 0x24 */ u8 compressed;     /* ScriptCmd_SetKind loads with Model_LoadCompressed */
+    /* 0x25 */ u8 lateDraw;
+    /* 0x26 */ s8 drawMode;       /* sObjDrawModes; -1 plain */
+    /* 0x27 */ u8 unk27;
+    /* 0x28 */ char *name;
+} ObjKind; /* size = 0x2C */
+
+/* A script of the title and opening ship (0x10 bytes, sCutsceneShipScripts[26]): its ROM file
+ * and the scripts of its two objects. */
+typedef struct CutsceneShipScript {
+    /* 0x0 */ s32 romStart;
+    /* 0x4 */ s32 romEnd;
+    /* 0x8 */ s32 script[2];
+} CutsceneShipScript; /* size = 0x10 */
+
+/* The cut-scene ships (0x710 bytes, sCutsceneShip): the course file, a matrix, the script
+ * number, two script objects and their animation players (each ship is a course script that
+ * drives the player's position, started by the camera scenes). */
+typedef struct CutsceneShip {
+    /* 0x000 */ void *file;
+    /* 0x004 */ f32 mtx[4][4];
+    /* 0x044 */ s16 index;
+    /* 0x048 */ Obj objects[2];
+    /* 0x6E8 */ AnimPlayer anims[2];
+} CutsceneShip; /* size = 0x710 */
+
 #endif

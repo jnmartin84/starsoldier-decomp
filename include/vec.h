@@ -18,6 +18,16 @@ typedef union Vec3Array {
     f32 a[3];
 } Vec3Array;
 
+/* A 4x4 float matrix as sixteen scalars (rows x, y, z, w; the fourth column is the w of each
+ * row). Math_MtxFTransformPoint reads its matrix this way: element accesses of an f32[4][4]
+ * compile differently (MEASURED: 19 of its 40 words). */
+typedef struct MtxFScalars {
+    f32 xx, xy, xz, xw;
+    f32 yx, yy, yz, yw;
+    f32 zx, zy, zz, zw;
+    f32 wx, wy, wz, ww;
+} MtxFScalars;
+
 /* A key of a spline path (0x10 bytes; Spline_EvalVec3Keys, the camera scenes, Obj.splineKeys):
  * a value and its time (-1 the leading key, negative holds, -2 ends a path). Obj.rotVel and
  * Obj.headingVel use the same layout for a rate and its duration. */

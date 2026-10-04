@@ -12,5 +12,10 @@
 #include "sched.h"
 #include "gfx.h"
 #include "gamestate.h"
+#include "input.h"
+#include "text.h"
+#include "score.h"
+#include "audio.h"
+#include "collision.h"
 
 #endif

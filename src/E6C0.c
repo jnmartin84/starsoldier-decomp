@@ -1,42 +1,5 @@
 #include "common.h"
 
-/* The controller state: the serial message queue, the pad, the stick and button state with
- * the repeat counters, the Controller Pak and Rumble Pak flags. */
-struct S_D_800899D0 {
-    /* 0x000 */ OSMesgQueue unk0;
-    /* 0x018 */ char pad18[0x7];
-    /* 0x01F */ u8 unk1F;
-    /* 0x020 */ char pad20[0xC];
-    /* 0x02C */ u16 unk2C;
-    /* 0x02E */ char pad2E[0x16];
-    /* 0x044 */ u8 unk44;
-    /* 0x045 */ s8 unk45;
-    /* 0x046 */ s8 unk46;
-    /* 0x047 */ u8 unk47[0xF];
-    /* 0x056 */ u16 unk56;
-    /* 0x058 */ u16 unk58;
-    /* 0x05A */ u16 unk5A;
-    /* 0x05C */ u16 unk5C;
-    /* 0x05E */ u16 unk5E;
-    /* 0x060 */ u16 unk60;
-    /* 0x062 */ u16 unk62;
-    /* 0x064 */ u16 unk64;
-    /* 0x066 */ u16 unk66;
-    /* 0x068 */ u16 unk68;
-    /* 0x06A */ u16 unk6A;
-    /* 0x06C */ u16 unk6C;
-    /* 0x06E */ char pad6E[0x2];
-    /* 0x070 */ u32 unk70;
-    /* 0x074 */ u16 unk74;
-    /* 0x076 */ u16 unk76;
-    /* 0x078 */ u16 unk78;
-    /* 0x07A */ s8 unk7A;
-    /* 0x07B */ u8 unk7B;
-    /* 0x07C */ u8 unk7C;
-    /* 0x07D */ s8 unk7D;
-    /* 0x07E */ s8 unk7E;
-    /* 0x07F */ char pad7F[0x1];
-};
 extern GfxGlobals gGfx;
 extern ScreenScratch gScreenScratch;
 extern u8 D_781D80[];
@@ -52,11 +15,7 @@ extern s8 D_80089A16;
 extern u16 D_80089A2E;
 /* The button for each repeat counter. */
 u16 PadMgr_StickToDirection(s8 x, s8 y);
-struct S_D_8009E4B0 {
-    /* 0x0 */ char pad0[0x8];
-    /* 0x8 */ s16 unk8;
-};
-extern struct S_D_8009E4B0 gTextMetrics;
+extern TextMetrics gTextMetrics;
 extern s8 gTextBuffer;
 extern s32 D_800A3624;
 extern s32 D_800A36CC;
@@ -89,7 +48,7 @@ void (*sPadRequestHandlers[3])(void) = { Save_Write, Save_Read, Rumble_Probe };
 u16 sStickDirections[4] = { 0x800, 0x100, 0x400, 0x200 };
 OSThread sPadThread;
 SchedClient sPadSchedClient;
-struct S_D_800899D0 gController;
+Controller gController;
 
 void PadMgr_ThreadEntry(void *arg) {
     s16 i;
@@ -107,50 +66,50 @@ void PadMgr_ThreadEntry(void *arg) {
         if (msg != NULL) {
             continue;
         }
-        gController.unk70++;
-        if (osContStartReadData(&gController.unk0) == 0) {
-            osRecvMesg(&gController.unk0, NULL, OS_MESG_BLOCK);
+        gController.tick++;
+        if (osContStartReadData(&gController.siQueue) == 0) {
+            osRecvMesg(&gController.siQueue, NULL, OS_MESG_BLOCK);
             osContGetReadData(&D_800899FC);
         } else {
             Lib_MemSet((u8 *) &D_800899FC, 0, 0x18);
         }
-        if (gController.unk70 % 10 == 0) {
-            if (osContStartQuery(&gController.unk0) == 0) {
-                osRecvMesg(&gController.unk0, NULL, OS_MESG_BLOCK);
+        if (gController.tick % 10 == 0) {
+            if (osContStartQuery(&gController.siQueue) == 0) {
+                osRecvMesg(&gController.siQueue, NULL, OS_MESG_BLOCK);
                 osContGetQuery(&D_800899EC);
             } else {
                 Lib_MemSet((u8 *) &D_800899EC, 0, 0x10);
             }
         }
-        gController.unk68 = gController.unk64;
-        gController.unk64 = gController.unk2C;
-        gController.unk66 = gController.unk64 ^ gController.unk68;
-        gController.unk66 &= gController.unk64;
-        gController.unk6A |= gController.unk64;
-        gController.unk6C |= gController.unk66;
-        oldPak = gController.unk7C;
-        if (gController.unk1F == 0 && D_80089A00 == 0) {
-            gController.unk7B |= 1;
-            gController.unk44 = 1;
+        gController.input.threadPrev = gController.input.threadHeld;
+        gController.input.threadHeld = gController.pad[0].button;
+        gController.input.threadPressed = gController.input.threadHeld ^ gController.input.threadPrev;
+        gController.input.threadPressed &= gController.input.threadHeld;
+        gController.input.heldAccum |= gController.input.threadHeld;
+        gController.input.pressedAccum |= gController.input.threadPressed;
+        oldPak = gController.pakPlugged;
+        if (gController.status[0].errno == 0 && D_80089A00 == 0) {
+            gController.presentBits |= 1;
+            gController.input.connected = 1;
         } else {
-            gController.unk44 = 0;
-            gController.unk7B &= ~1;
+            gController.input.connected = 0;
+            gController.presentBits &= ~1;
         }
         if (D_800899EE & 1) {
-            gController.unk7C |= 1;
+            gController.pakPlugged |= 1;
         } else {
-            gController.unk7C &= ~1;
+            gController.pakPlugged &= ~1;
         }
-        if (oldPak != gController.unk7C) {
+        if (oldPak != gController.pakPlugged) {
             PadMgr_Request(4);
         }
         for (i = 0, bit = 1; i < 3; i++, bit <<= 1) {
-            if (gController.unk74 & bit) {
+            if (gController.requests & bit) {
                 sPadRequestHandlers[i]();
-                gController.unk74 &= ~bit;
+                gController.requests &= ~bit;
             }
         }
-        if (gController.unk70 & 1) {
+        if (gController.tick & 1) {
             Rumble_Update();
         }
     }
@@ -159,20 +118,20 @@ void PadMgr_ThreadEntry(void *arg) {
 
 
 void PadMgr_Init(void) {
-    osCreateMesgQueue(&gController.unk0, &D_800899E8, 1);
-    osSetEventMesg(5U, &gController.unk0, NULL);
-    osContInit(&gController.unk0, &D_80089A4B, &D_800899EC);
-    gController.unk7A = gController.unk7B & 1;
+    osCreateMesgQueue(&gController.siQueue, &D_800899E8, 1);
+    osSetEventMesg(5U, &gController.siQueue, NULL);
+    osContInit(&gController.siQueue, &D_80089A4B, &D_800899EC);
+    gController.presentAtBoot = gController.presentBits & 1;
     osContSetCh(1U);
     Lib_MemSet(&D_80089A14, 0, 0x2A);
-    if ((gController.unk7B & 1) && !(gController.unk1F & 8)) {
-        gController.unk44 = 1;
+    if ((gController.presentBits & 1) && !(gController.status[0].errno & 8)) {
+        gController.input.connected = 1;
     }
-    gController.unk70 = 0;
-    gController.unk74 = 0;
-    gController.unk7C = 0;
-    gController.unk7D = 0;
-    gController.unk7E = osEepromProbe(&gController.unk0);
+    gController.tick = 0;
+    gController.requests = 0;
+    gController.pakPlugged = 0;
+    gController.rumblePresent = 0;
+    gController.eepromType = osEepromProbe(&gController.siQueue);
     osCreateThread(&sPadThread, 3, PadMgr_ThreadEntry, NULL, &gBootStack, 0xB);
     osStartThread(&sPadThread);
 }
@@ -203,50 +162,50 @@ void PadMgr_UpdateInput(void) {
     u16 held;
     s8 stickX;
 
-    gController.unk76 = 0;
-    gController.unk78 = 0;
-    if (gController.unk44 != 0) {
+    gController.heldAll = 0;
+    gController.pressedAll = 0;
+    if (gController.input.connected != 0) {
         stickX = D_800899FE;
-        gController.unk5C = gController.unk58;
-        gController.unk62 = gController.unk5E;
+        gController.input.stickPrev = gController.input.stickHeld;
+        gController.input.prev = gController.input.held;
         if (ABS(stickX) < 8) {
-            gController.unk45 = 0;
+            gController.input.stickX = 0;
         } else {
             D_80089A15 = stickX;
         }
         if (ABS(D_800899FF) < 8) {
-            gController.unk46 = 0;
+            gController.input.stickY = 0;
         } else {
             D_80089A16 = D_800899FF;
         }
-        if (ABS(gController.unk45) >= 62) {
-            gController.unk45 = (gController.unk45 < 0 ? -1 : 1) * 61;
+        if (ABS(gController.input.stickX) >= 62) {
+            gController.input.stickX = (gController.input.stickX < 0 ? -1 : 1) * 61;
         }
-        if (ABS(gController.unk46) >= 64) {
-            gController.unk46 = (gController.unk46 < 0 ? -1 : 1) * 63;
+        if (ABS(gController.input.stickY) >= 64) {
+            gController.input.stickY = (gController.input.stickY < 0 ? -1 : 1) * 63;
         }
-        gController.unk58 = PadMgr_StickToDirection(gController.unk45, gController.unk46);
+        gController.input.stickHeld = PadMgr_StickToDirection(gController.input.stickX, gController.input.stickY);
         D_80089A2E = D_800899FC.button;
-        gController.unk5A = gController.unk58 ^ gController.unk5C;
-        gController.unk5A &= gController.unk58;
-        gController.unk60 = gController.unk5E ^ gController.unk62;
-        gController.unk60 &= gController.unk5E;
-        gController.unk5E |= gController.unk6A;
-        gController.unk60 |= gController.unk6C;
+        gController.input.stickPressed = gController.input.stickHeld ^ gController.input.stickPrev;
+        gController.input.stickPressed &= gController.input.stickHeld;
+        gController.input.pressed = gController.input.held ^ gController.input.prev;
+        gController.input.pressed &= gController.input.held;
+        gController.input.held |= gController.input.heldAccum;
+        gController.input.pressed |= gController.input.pressedAccum;
     } else {
-        gController.unk45 = 0;
-        gController.unk46 = 0;
-        gController.unk58 = 0;
-        gController.unk5A = 0;
-        gController.unk5C = 0;
-        gController.unk5E = 0;
-        gController.unk60 = 0;
-        gController.unk62 = 0;
+        gController.input.stickX = 0;
+        gController.input.stickY = 0;
+        gController.input.stickHeld = 0;
+        gController.input.stickPressed = 0;
+        gController.input.stickPrev = 0;
+        gController.input.held = 0;
+        gController.input.pressed = 0;
+        gController.input.prev = 0;
     }
-    gController.unk6A = 0;
-    gController.unk6C = 0;
-    gController.unk56 = 0;
-    held = gController.unk5E | gController.unk58;
+    gController.input.heldAccum = 0;
+    gController.input.pressedAccum = 0;
+    gController.input.repeat = 0;
+    held = gController.input.held | gController.input.stickHeld;
     mask = sPadRepeatButtons;
     counter = (u8 *) &D_80089A16 + 1;
     for (i = 0; i < 14; i++) {
@@ -254,7 +213,7 @@ void PadMgr_UpdateInput(void) {
             *counter += 2;
             if (*counter > 30.0f) {
                 *counter = 30;
-                gController.unk56 |= *mask;
+                gController.input.repeat |= *mask;
             }
         } else {
             *counter = 0;
@@ -262,14 +221,14 @@ void PadMgr_UpdateInput(void) {
         mask++;
         counter++;
     }
-    gController.unk76 = gController.unk76 | gController.unk5E | gController.unk58;
-    gController.unk78 = gController.unk78 | gController.unk60 | gController.unk5A;
+    gController.heldAll = gController.heldAll | gController.input.held | gController.input.stickHeld;
+    gController.pressedAll = gController.pressedAll | gController.input.pressed | gController.input.stickPressed;
 }
 
 
 
 void PadMgr_Request(s32 request) {
-    gController.unk74 |= request;
+    gController.requests |= request;
 }
 
 void Continue_Init(void) {
@@ -329,11 +288,11 @@ void Continue_Draw(void) {
     Text_DrawLarge(40, 196, "NO ", 0);
     Text_DrawLarge(28, gScreenScratch.continueMenu.cursor * 16 + 180, ">", 0);
     sprintf((char *) &gTextBuffer, "LAST SCORE %9d", D_800A3624);
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), 88, (char *) &gTextBuffer, 0);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), 88, (char *) &gTextBuffer, 0);
     sprintf((char *) &gTextBuffer, "HIGH SCORE %9d", D_800A36CC);
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), 104, (char *) &gTextBuffer, 0);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), 104, (char *) &gTextBuffer, 0);
     sprintf((char *) &gTextBuffer, "MAX  HIT   %9d", D_800A36D0);
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), 120, (char *) &gTextBuffer, 0);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), 120, (char *) &gTextBuffer, 0);
 }
 
 s32 Continue_Update(void) {

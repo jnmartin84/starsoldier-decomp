@@ -117,4 +117,41 @@ typedef union ScreenScratch {
     u8 bytes[0x28];
 } ScreenScratch; /* size = 0x28 */
 
+/* An item of an options menu (0x34 bytes; gOptionsDifficulty, gOptionsSound, gOptionsButtons). */
+typedef struct OptionItem {
+    /* 0x00 */ u8 action;         /* 0 a value, 1 back, 2 confirm */
+    /* 0x01 */ u8 drawer;         /* index into sOptionsValueDrawers */
+    /* 0x02 */ u8 value;          /* the selection; saved */
+    /* 0x03 */ u8 valueCount;
+    /* 0x04 */ s8 help;           /* -1: none (0x05..0x07: alignment padding) */
+    /* 0x08 */ char *label;
+    /* 0x0C */ char *values[10];
+} OptionItem; /* size = 0x34 */
+
+/* A submenu of the options screen (8 bytes). */
+typedef struct OptionMenu {
+    /* 0x0 */ OptionItem *items;
+    /* 0x4 */ u8 count;
+} OptionMenu; /* size = 0x8 */
+
+/* A line of a credits page (0xC bytes): the text, its position (x < 0: centred) and colour. */
+typedef struct CreditsLine {
+    /* 0x0 */ char *text;
+    /* 0x4 */ s16 x;
+    /* 0x6 */ u8 y;
+    /* 0x7 */ u8 r;
+    /* 0x8 */ u8 g;
+    /* 0x9 */ u8 b;
+    /* 0xA */ u8 a;
+} CreditsLine; /* size = 0xC */
+
+/* A page of the staff credits (0x28 bytes, sCreditsPages; a height of -1 ends them). */
+typedef struct CreditsPage {
+    /* 0x00 */ s32 scrollPos;
+    /* 0x04 */ s32 height;
+    /* 0x08 */ s32 topMargin;
+    /* 0x0C */ u8 kind;           /* index into sCreditsPageDrawers */
+    /* 0x10 */ CreditsLine lines[2];
+} CreditsPage; /* size = 0x28 */
+
 #endif

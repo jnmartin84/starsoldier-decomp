@@ -1,16 +1,5 @@
 #include "common.h"
 
-/* A model description (0x2C bytes): the model, its two data blocks and the kind. */
-struct S_29030_2 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ void *unk4;
-    /* 0x08 */ void *unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ char pad14[0x10];
-    /* 0x24 */ u8 unk24;
-    /* 0x25 */ char pad25[0x7];
-};
 /* A viewer entry (0x18 bytes): the camera position, the model, the motion flag and the name. */
 struct S_29030_1 {
     /* 0x00 */ f32 unk0;
@@ -41,15 +30,9 @@ struct S_D_800A0BD0 {
     /* 0x2E */ s16 unk2E;
     /* 0x30 */ AnimPlayer unk30;
 };
-/* The controller state (src/10110.c): held buttons at 0x76, pressed buttons at 0x78. */
-struct S_D_800899D0 {
-    /* 0x00 */ char pad0[0x76];
-    /* 0x76 */ u16 unk76;
-    /* 0x78 */ u16 unk78;
-};
-extern struct S_D_800899D0 gController;
+extern Controller gController;
 extern u16 D_80089A48;
-extern struct S_29030_2 gObjKinds[];
+extern ObjKind gObjKinds[];
 
 
 void ModelViewer_Free(void);
@@ -96,7 +79,7 @@ struct S_D_800A0BD0 sModelViewer;
 
 void ModelViewer_LoadEntry(void) {
     struct S_29030_1 *entry;
-    struct S_29030_2 *kind;
+    ObjKind *kind;
 
     if (sModelViewer.unk2A < 0) {
         sModelViewer.unk2A = 34;
@@ -106,10 +89,10 @@ void ModelViewer_LoadEntry(void) {
     }
     entry = &sModelViewerEntries[sModelViewer.unk2A];
     kind = &gObjKinds[entry->unkC];
-    if (kind->unk24 != 0) {
-        sModelViewer.unk30.model = Model_LoadCompressed(kind->unk0, kind->unk4, kind->unk8);
+    if (kind->compressed != 0) {
+        sModelViewer.unk30.model = Model_LoadCompressed(kind->modelOffset, kind->romStart, kind->romEnd);
     } else {
-        sModelViewer.unk30.model = Model_LoadRaw(kind->unk0, kind->unk4, kind->unk8);
+        sModelViewer.unk30.model = Model_LoadRaw(kind->modelOffset, kind->romStart, kind->romEnd);
     }
     sModelViewer.unk30.rootPart = -1;
     sModelViewer.unk30.anim = -1;
@@ -173,7 +156,7 @@ void ModelViewer_DrawFrames(void) {
 }
 
 void ModelViewer_DrawStatBars(void) {
-    struct S_29030_2 *kind;
+    ObjKind *kind;
     f32 defense;
     f32 mobility;
     f32 power;
@@ -186,8 +169,8 @@ void ModelViewer_DrawStatBars(void) {
     Gfx_DrawRect(30, 172, 100, 48, 0, 0, 0, 0xFF);
     entry = &sModelViewerEntries[sModelViewer.unk2A];
     kind = &gObjKinds[entry->unkC];
-    a = kind->unkC;
-    d = kind->unk10;
+    a = kind->score;
+    d = kind->hp;
     power = (f32) a / sModelViewer.unk1C * 100.0f;
     defense = (f32) d / sModelViewer.unk20 * 100.0f;
     mobility = (f32) (a / d) / sModelViewer.unk24 * 100.0f;
@@ -199,7 +182,7 @@ void ModelViewer_DrawStatBars(void) {
 void ModelViewer_Init(void) {
     struct S_29030_1 *entry;
     s16 i;
-    struct S_29030_2 *kind;
+    ObjKind *kind;
 
     entry = sModelViewerEntries;
     sModelViewer.unk1C = 0.0f;
@@ -207,14 +190,14 @@ void ModelViewer_Init(void) {
     sModelViewer.unk24 = 0.0f;
     for (i = 0; i < 35; i++, entry++) {
         kind = &gObjKinds[entry->unkC];
-        if (sModelViewer.unk1C < (f32) kind->unkC) {
-            sModelViewer.unk1C = kind->unkC;
+        if (sModelViewer.unk1C < (f32) kind->score) {
+            sModelViewer.unk1C = kind->score;
         }
-        if (sModelViewer.unk20 < (f32) kind->unk10) {
-            sModelViewer.unk20 = kind->unk10;
+        if (sModelViewer.unk20 < (f32) kind->hp) {
+            sModelViewer.unk20 = kind->hp;
         }
-        if (sModelViewer.unk24 < (f32) (kind->unkC / kind->unk10)) {
-            sModelViewer.unk24 = kind->unkC / kind->unk10;
+        if (sModelViewer.unk24 < (f32) (kind->score / kind->hp)) {
+            sModelViewer.unk24 = kind->score / kind->hp;
         }
     }
     Fade_Start(1, 0x10, 0, 0, 0);
@@ -279,7 +262,7 @@ s32 ModelViewer_Update(void) {
     u16 held;
     s32 pressed;
 
-    held = gController.unk76;
+    held = gController.heldAll;
     if (held & 0x1000) {
         ModelViewer_Free();
         Game_ClearFrame();
@@ -298,7 +281,7 @@ s32 ModelViewer_Update(void) {
         sModelViewer.unk18 = sModelViewer.unk2E;
     }
     if (sModelViewerEntries[sModelViewer.unk2A].unkE > 0) {
-        pressed = gController.unk78;
+        pressed = gController.pressedAll;
         if (pressed & 0x8000) {
             sModelViewer.unk30.anim = 0;
             sModelViewer.unk30.speed = 2.0f;

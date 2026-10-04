@@ -1,31 +1,5 @@
 #include "common.h"
 
-/* (0x2C bytes) */
-struct S_D_80070380 {
-    /* 0x00 */ char pad0[0x10];
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ char pad14[0x2];
-    /* 0x16 */ s16 unk16;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ char pad24[0x1];
-    /* 0x25 */ u8 unk25;
-    /* 0x26 */ s8 unk26;
-    /* 0x27 */ char pad27[0x5];
-};
-/* A byte triple (Obj_SetMirror sets one; callers pass the address of one inside an object). */
-struct S_18EC0_7 {
-    /* 0x0 */ s8 unk0;
-    /* 0x1 */ s8 unk1;
-    /* 0x2 */ s8 unk2;
-};
-struct S_18EC0_1 {
-    /* 0x000 */ f32 unk0;
-    /* 0x004 */ f32 unk4;
-    /* 0x008 */ f32 unk8;
-    /* 0x00C */ char padC[0x7F4];
-};
 s32 Obj_Destroy();
 Obj *Obj_Spawn(ObjDef *def);
 extern s8 D_800A3649;
@@ -60,13 +34,13 @@ extern EntityTemplate gSpawnTemplate;
 void Obj_Reset(Obj *obj);
 s32 Obj_TakeDamage(Obj *obj, s32 damage, Entity *shot);
 u32 Obj_ScaleHitPoints(s16 kind, f32 hp);
-extern struct S_D_80070380 gObjKinds[];
+extern ObjKind gObjKinds[];
 int sprintf(char *, const char *, ...);
 extern char gTextBuffer[];
 extern s16 D_800A950A;
 extern s16 gMatrixStackTop;
-void Obj_SetMirror(Obj *obj, u8 x, u8 y, u8 z);
-void Obj_MirrorVector(Obj *obj, struct S_18EC0_1 *vec);
+void Obj_SetMirror(u8 *mirror, u8 x, u8 y, u8 z);
+void Obj_MirrorVector(Obj *obj, Vec3 *vec);
 s32 Obj_DestroyCallback(Obj *obj);
 void Obj_UpdateTimedSpawns(void);
 
@@ -164,24 +138,24 @@ void Obj_EmitSpiral(Obj *obj) {
 }
 
 
-void Obj_SetMirror(Obj *obj, u8 x, u8 y, u8 z) {
-    ((struct S_18EC0_7 *)obj)->unk0 = x;
-    ((struct S_18EC0_7 *)obj)->unk1 = y;
-    ((struct S_18EC0_7 *)obj)->unk2 = z;
+void Obj_SetMirror(u8 *mirror, u8 x, u8 y, u8 z) {
+    mirror[0] = x;
+    mirror[1] = y;
+    mirror[2] = z;
 }
 
 
 
-void Obj_MirrorVector(Obj *obj, struct S_18EC0_1 *vec) {
+void Obj_MirrorVector(Obj *obj, Vec3 *vec) {
     if (obj->flags & 0x40) {
         if (obj->mirror[0] == 0) {
-            vec->unk0 = -vec->unk0;
+            vec->x = -vec->x;
         }
         if (obj->mirror[1] == 0) {
-            vec->unk4 = -vec->unk4;
+            vec->y = -vec->y;
         }
         if (obj->mirror[2] == 0) {
-            vec->unk8 = -vec->unk8;
+            vec->z = -vec->z;
         }
     }
 }
@@ -246,7 +220,7 @@ void Obj_Reset(Obj *obj) {
     obj->headingVel.value.z = 0.0f;
     obj->headingVel.time = -2.0f;
     Math_SetAxisOrder(obj->rotOrder, 0, 1, 2);
-    Obj_SetMirror(&obj->mirror[0], 2, 2, 2);
+    Obj_SetMirror(obj->mirror, 2, 2, 2);
     ObjTask_ClearAll(obj);
 }
 
@@ -984,23 +958,23 @@ void Obj_DrawTinted(Obj *obj) {
 }
 
 void Obj_DrawDamageFrame(Obj *obj) {
-    struct S_D_80070380 *kindInfo;
+    ObjKind *kindInfo;
     f32 total;
 
     kindInfo = &gObjKinds[obj->kind];
-    total = Obj_ScaleHitPoints(obj->kind, kindInfo->unk10);
+    total = Obj_ScaleHitPoints(obj->kind, kindInfo->hp);
     obj->anim.frame = (1.0f - (obj->hp < 0 ? 0.0f : (f32)obj->hp) / total) * 60.0f;
     Obj_Draw(obj, 1);
 }
 
 void Obj_DrawDamageGlow(Obj *obj) {
-    struct S_D_80070380 *kindInfo;
+    ObjKind *kindInfo;
     f32 total;
     f32 t;
     f32 a;
 
     kindInfo = &gObjKinds[obj->kind];
-    total = Obj_ScaleHitPoints(obj->kind, kindInfo->unk10);
+    total = Obj_ScaleHitPoints(obj->kind, kindInfo->hp);
     t = 1.0f - (obj->hp < 0 ? 0.0f : (f32) obj->hp) / total;
     if (t < 0.2f) {
         a = 0.0f;
@@ -1037,7 +1011,7 @@ void Obj_AddLateDraw(Obj *obj) {
 void Obj_DrawLate(void) {
     Obj **pp;
     s16 i;
-    struct S_D_80070380 *kindInfo;
+    ObjKind *kindInfo;
 
     pp = gObjPool.lateDraw;
     for (i = 0; i < 64; i++, pp++) {
@@ -1046,8 +1020,8 @@ void Obj_DrawLate(void) {
                 Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, (u32) (*pp)->alpha);
             }
             kindInfo = &gObjKinds[(*pp)->kind];
-            if (kindInfo->unk26 != -1) {
-                sObjDrawModes[kindInfo->unk26](*pp);
+            if (kindInfo->drawMode != -1) {
+                sObjDrawModes[kindInfo->drawMode](*pp);
             } else {
                 Obj_Draw(*pp, 1);
             }
@@ -1132,10 +1106,10 @@ void Obj_DrawAll(void) {
     obj = gObjPool.objects;
     for (i = 0; i < 64; i++, obj++) {
         if ((obj->flags & 0x80000000) && (obj->flags & 0x42000000)) {
-            if (gObjKinds[obj->kind].unk25 != 0 || (obj->flags2 & 2)) {
+            if (gObjKinds[obj->kind].lateDraw != 0 || (obj->flags2 & 2)) {
                 Obj_AddLateDraw(obj);
-            } else if (gObjKinds[obj->kind].unk26 != -1) {
-                sObjDrawModes[gObjKinds[obj->kind].unk26](obj);
+            } else if (gObjKinds[obj->kind].drawMode != -1) {
+                sObjDrawModes[gObjKinds[obj->kind].drawMode](obj);
             } else {
                 Obj_Draw(obj, 1);
             }
@@ -1150,7 +1124,7 @@ void Obj_UpdateAll(void) {
     Vec3 pos;
     Vec3 rot;
     Emitter *emitter;
-    struct S_D_80070380 *kindInfo;
+    ObjKind *kindInfo;
     s16 snd;
     s16 j;
 
@@ -1233,13 +1207,13 @@ void Obj_UpdateAll(void) {
             if (obj->kind != -1 && (obj->flags & 0x8000) &&
                 (!(obj->flags & 0x800) || ((obj->flags & 0x800) && !(D_8009F674->frameCount & 3)))) {
                 kindInfo = &gObjKinds[obj->kind];
-                snd = kindInfo->unk16;
+                snd = kindInfo->deathSound;
                 if (snd < -1) {
                     snd = D_800702C0[gObjPool.deathSoundSet * 3 + snd];
                     snd += Rand_Int(0, 8);
                 }
-                Effect_SpawnExplosion(&obj->worldPos, &obj->worldVel, kindInfo->unk18, kindInfo->unk1C, (obj->flags & 0x800) ? -1 : snd);
-                Effect_SpawnDebris(&obj->worldPos, kindInfo->unk20, -1);
+                Effect_SpawnExplosion(&obj->worldPos, &obj->worldVel, kindInfo->blastScale, kindInfo->blastSpread, (obj->flags & 0x800) ? -1 : snd);
+                Effect_SpawnDebris(&obj->worldPos, kindInfo->debrisSize, -1);
                 obj->flags |= 0x800;
             }
             dist = Math_Sqrtf(obj->worldPos.x * obj->worldPos.x + obj->worldPos.y * obj->worldPos.y + obj->worldPos.z * obj->worldPos.z);

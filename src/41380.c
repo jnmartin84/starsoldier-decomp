@@ -1,12 +1,5 @@
 #include "common.h"
 
-struct S_D_800899D0 {
-    /* 0x000 */ char pad0[0x56];
-    /* 0x056 */ u16 unk56;                          /* inferred */
-    /* 0x058 */ char pad58[0x20];                   /* maybe part of unk56[0x11]s32 */
-    /* 0x078 */ u16 unk78;                          /* inferred */
-    /* 0x07A */ char pad7A[0x786];                  /* maybe part of unk78[0x3C4]s32 */
-};                                                  /* size = 0x800 */
 /* The debug menu state: the sound list position and the stage list position. */
 struct S_D_800A3570 {
     /* 0x0 */ s16 unk0;
@@ -24,22 +17,15 @@ struct S_41380_2 {
     /* 0x28 */ char *unk28;
     /* 0x2C */ s16 unk2C;
 };
-/* A sound table entry (0x2C bytes). */
-struct S_D_80070380 {
-    /* 0x00 */ char pad0[0xC];
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ char pad14[0x18];
-};
 void DebugObjectSelect_Exit(void);
 void DebugObjectSelect_Draw();
 extern StageState gStage;
-extern struct S_D_80070380 gObjKinds[];
+extern ObjKind gObjKinds[];
 extern char gTextBuffer[];
 int sprintf(char *, const char *, ...);
 void DebugStageSelect_Draw();
 extern s16 D_800A9500;
-extern struct S_D_800899D0 gController;
+extern Controller gController;
 extern Player gPlayer;
 void DebugStageSelect_Exit(void);
 s32 DebugObjectSelect_Update(void);
@@ -516,7 +502,7 @@ void DebugStageSelect_Draw() {
 s32 DebugStageSelect_Update(void) {
     s32 buttons;
 
-    if (gController.unk78 & 0x1000) {
+    if (gController.pressedAll & 0x1000) {
         gStage.stage = sDebugStageList[gDebugMenu.unk2].unk0;
         gStage.continueLevel = 1;
         gPlayer.routeFlags |= sDebugStageList[gDebugMenu.unk2].unk2;
@@ -524,7 +510,7 @@ s32 DebugStageSelect_Update(void) {
         Game_ClearFrame();
         return 0x19;
     }
-    buttons = gController.unk78 | gController.unk56;
+    buttons = gController.pressedAll | gController.input.repeat;
     if (buttons & 0x800) {
         gDebugMenu.unk2 -= 1;
     }
@@ -552,7 +538,7 @@ void DebugObjectSelect_Draw() {
     s16 i;
     s16 y;
     struct S_41380_2 *entry;
-    struct S_D_80070380 *kind;
+    ObjKind *kind;
 
     Gfx_BeginTask(0);
     Gfx_ClearDepth();
@@ -565,7 +551,7 @@ void DebugObjectSelect_Draw() {
     for (i = gDebugMenu.unk0; i < 0x189U; i++, y += 8, entry++) {
         if (entry->unk2C != -1) {
             kind = &gObjKinds[entry->unk2C];
-            sprintf(gTextBuffer, "%-6s %9d %3d", entry->unk28, kind->unkC, kind->unk10);
+            sprintf(gTextBuffer, "%-6s %9d %3d", entry->unk28, kind->score, kind->hp);
         } else {
             sprintf(gTextBuffer, "%s", entry->unk28);
         }
@@ -581,7 +567,7 @@ void DebugObjectSelect_Draw() {
 s32 DebugObjectSelect_Update(void) {
     s32 buttons;
 
-    if (gController.unk78 & 0x1000) {
+    if (gController.pressedAll & 0x1000) {
         D_800A9500 = 0xD;
         gPlayer.ship = gPlayer.shipCursor;
         Player_Init();
@@ -589,7 +575,7 @@ s32 DebugObjectSelect_Update(void) {
         Game_ClearFrame();
         return 0x19;
     }
-    buttons = gController.unk78 | gController.unk56;
+    buttons = gController.pressedAll | gController.input.repeat;
     if (buttons & 0x800) {
         gDebugMenu.unk0 -= 1;
     }

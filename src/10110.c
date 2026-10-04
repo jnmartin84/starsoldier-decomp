@@ -1,35 +1,6 @@
 #include "common.h"
 
-/* The controller state: the serial message queue, the pads, the Controller Pak plug pattern,
- * the rumble flags, the Rumble Pak file system, its status and the rumble request. */
-struct S_D_800899D0 {
-    /* 0x000 */ OSMesgQueue unk0;
-    /* 0x018 */ char pad18[0x58];
-    /* 0x070 */ u32 unk70;
-    /* 0x074 */ char pad74[0x8];
-    /* 0x07C */ u8 unk7C;
-    /* 0x07D */ u8 unk7D;
-    /* 0x07E */ u8 unk7E;
-    /* 0x07F */ char pad7F[0x1];
-    /* 0x080 */ OSPfs unk80;
-};
-/* A high score (0xC bytes): score, stage, ship flags, name. */
-struct S_10110_1 {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ u16 unk4;
-    /* 0x6 */ u8 unk6;
-    /* 0x7 */ u8 unk7[5];
-};
-/* Three consecutive option items (0x34 bytes each); only their selections are saved. */
-struct S_10110_2 {
-    /* 0x00 */ char pad0[0x2];
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ char pad3[0x33];
-    /* 0x36 */ u8 unk36;
-    /* 0x37 */ char pad37[0x33];
-    /* 0x6A */ u8 unk6A;
-};
-extern struct S_D_800899D0 gController;
+extern Controller gController;
 extern GameState gGame;
 /* The rumble state: the Rumble Pak status, a pulse request (active, on, countdown) and a
  * checksummed block. */
@@ -46,15 +17,15 @@ struct S_D_80089AB8 {
    object only assembly reads so far, then the rumble state with the EEPROM image at +8. The
    code also names the image D_80089AC0 and its second byte D_80089AC1: linker aliases in
    undefined_syms.txt. */
-u8 sRumblePfs[0x68];
+OSPfs sRumblePfs;
 struct S_D_80089AB8 sRumbleSave;
 extern u8 D_80089AC0[0x200];
 extern u8 D_80089AC1;
-extern struct S_10110_1 gScoreTable[25];
-extern struct S_10110_1 gPasswordTable[15];
+extern ScoreEntry gScoreTable[25];
+extern ScoreEntry gPasswordTable[15];
 extern u8 D_8007D752;
-extern struct S_10110_2 gOptionsSound;
-extern struct S_10110_2 gOptionsButtons;
+extern OptionItem gOptionsSound[];
+extern OptionItem gOptionsButtons[];
 extern s8 D_800A365C;
 extern u8 gLastName[3];
 void Save_Unpack(void);
@@ -65,9 +36,9 @@ void Rumble_Stop(OSPfs *pfs);
 
 
 void Rumble_Start(OSPfs *pfs) {
-    if (gController.unk7D & 1) {
+    if (gController.rumblePresent & 1) {
         if (__osMotorAccess(pfs, 1) != 0) {
-            gController.unk7D &= ~1;
+            gController.rumblePresent &= ~1;
             PadMgr_Request(4);
         }
     }
@@ -76,14 +47,14 @@ void Rumble_Start(OSPfs *pfs) {
 void Rumble_Stop(OSPfs *pfs) {
     s32 ret;
 
-    if (gController.unk7D & 1) {
-        if ((ret = osMotorInit(&gController.unk0, pfs, 0)) != 0) {
+    if (gController.rumblePresent & 1) {
+        if ((ret = osMotorInit(&gController.siQueue, pfs, 0)) != 0) {
             if (ret != 4) {
-                gController.unk7D &= ~1;
+                gController.rumblePresent &= ~1;
             }
         } else if ((ret = __osMotorAccess(pfs, 0)) != 0) {
             if (ret != 4) {
-                gController.unk7D &= ~1;
+                gController.rumblePresent &= ~1;
             }
         }
     }
@@ -104,18 +75,18 @@ void Rumble_Update(void) {
     s32 on;
     s32 old;
 
-    if (!(gController.unk7D & 1)) {
+    if (!(gController.rumblePresent & 1)) {
         return;
     }
     if (rumble->unk4 == 0) {
         if (rumble->unk6 != 0) {
             rumble->unk6--;
-            Rumble_Stop(&gController.unk80);
+            Rumble_Stop(&sRumblePfs);
         } else {
             rumble->unk6 = 0;
             rumble->unk5 = 0;
-            if (gController.unk70 % 10 < 2) {
-                Rumble_Stop(&gController.unk80);
+            if (gController.tick % 10 < 2) {
+                Rumble_Stop(&sRumblePfs);
             }
         }
         return;
@@ -130,9 +101,9 @@ void Rumble_Update(void) {
     if (old != on) {
         rumble->unk5 = on;
         if (rumble->unk5) {
-            Rumble_Start(&gController.unk80);
+            Rumble_Start(&sRumblePfs);
         } else {
-            Rumble_Stop(&gController.unk80);
+            Rumble_Stop(&sRumblePfs);
         }
     }
 }
@@ -140,15 +111,15 @@ void Rumble_Update(void) {
 void Rumble_Probe(void) {
     struct S_D_80089AB8 *rumble = &sRumbleSave;
 
-    osPfsIsPlug(&gController.unk0, &gController.unk7C);
-    gController.unk7D = 0;
-    if (!(gController.unk7C & 1)) {
+    osPfsIsPlug(&gController.siQueue, &gController.pakPlugged);
+    gController.rumblePresent = 0;
+    if (!(gController.pakPlugged & 1)) {
         rumble->unk0 = 1;
         return;
     }
-    if ((rumble->unk0 = osPfsInitPak(&gController.unk0, &gController.unk80, 0)) != 0) {
-        if (osMotorInit(&gController.unk0, &gController.unk80, 0) == 0) {
-            gController.unk7D |= 1;
+    if ((rumble->unk0 = osPfsInitPak(&gController.siQueue, &sRumblePfs, 0)) != 0) {
+        if (osMotorInit(&gController.siQueue, &sRumblePfs, 0) == 0) {
+            gController.rumblePresent |= 1;
             rumble->unk0 = 99;
             rumble->unk4 = 0;
             rumble->unk6 = 0;
@@ -171,7 +142,7 @@ u8 Save_Checksum(void) {
 }
 
 void Save_Pack(void) {
-    struct S_10110_1 *entry;
+    ScoreEntry *entry;
     u8 *ptr;
     s16 i;
     s16 j;
@@ -183,25 +154,25 @@ void Save_Pack(void) {
     ptr = &D_80089AC0[2];
     entry = gScoreTable;
     for (i = 0; i < 25; i++, entry++) {
-        v = entry->unk0;
-        w = entry->unk4;
+        v = entry->score;
+        w = entry->hits;
         for (j = 0; j < 4; j++, v <<= 8) { *ptr = (v >> 24) & 0xFF; ptr++; }
         for (j = 0; j < 2; j++, w <<= 8) { *ptr = (w >> 8) & 0xFF; ptr++; }
-        *ptr++ = entry->unk6;
+        *ptr++ = entry->flags;
         for (j = 0; j < 3; j++) {
-            *ptr++ = entry->unk7[j];
+            *ptr++ = entry->name[j];
         }
     }
     ptr = &D_80089AC0[0xFC];
     entry = gPasswordTable;
     for (i = 0; i < 15; i++, entry++) {
-        v = entry->unk0;
-        w = entry->unk4;
+        v = entry->score;
+        w = entry->hits;
         for (j = 0; j < 4; j++, v <<= 8) { *ptr = (v >> 24) & 0xFF; ptr++; }
         for (j = 0; j < 2; j++, w <<= 8) { *ptr = (w >> 8) & 0xFF; ptr++; }
-        *ptr++ = entry->unk6;
+        *ptr++ = entry->flags;
         for (j = 0; j < 3; j++) {
-            *ptr++ = entry->unk7[j];
+            *ptr++ = entry->name[j];
         }
     }
     D_80089AC0[0x192] = gGame.clearRank;
@@ -216,12 +187,12 @@ void Save_Pack(void) {
     D_80089AC0[0x19B] = (gGame.caravanRestarts >> 8) & 0xFF;
     D_80089AC0[0x19C] = gGame.caravanRestarts & 0xFF;
     D_80089AC0[0x19D] = D_8007D752 & 0xFF;
-    D_80089AC0[0x19E] = gOptionsSound.unk2 & 0xFF;
-    D_80089AC0[0x19F] = gOptionsSound.unk36 & 0xFF;
-    D_80089AC0[0x1A0] = gOptionsSound.unk6A & 0xFF;
-    D_80089AC0[0x1A1] = gOptionsButtons.unk2 & 0xFF;
-    D_80089AC0[0x1A2] = gOptionsButtons.unk36 & 0xFF;
-    D_80089AC0[0x1A3] = gOptionsButtons.unk6A & 0xFF;
+    D_80089AC0[0x19E] = gOptionsSound[0].value & 0xFF;
+    D_80089AC0[0x19F] = gOptionsSound[1].value & 0xFF;
+    D_80089AC0[0x1A0] = gOptionsSound[2].value & 0xFF;
+    D_80089AC0[0x1A1] = gOptionsButtons[0].value & 0xFF;
+    D_80089AC0[0x1A2] = gOptionsButtons[1].value & 0xFF;
+    D_80089AC0[0x1A3] = gOptionsButtons[2].value & 0xFF;
     D_80089AC0[0x1A4] = D_800A365C;
     D_80089AC0[0x1A5] = gLastName[0];
     D_80089AC0[0x1A6] = gLastName[1];
@@ -230,7 +201,7 @@ void Save_Pack(void) {
 }
 
 void Save_Unpack(void) {
-    struct S_10110_1 *entry;
+    ScoreEntry *entry;
     u8 *ptr;
     s16 i;
     s16 j;
@@ -247,15 +218,15 @@ void Save_Unpack(void) {
             ptr++;
         }
         for (j = 0; j < 2; j++) { w = (*ptr & 0xFF) | (w << 8); ptr++; }
-        entry->unk6 = *ptr;
+        entry->flags = *ptr;
         ptr++;
         for (j = 0; j < 3; j++) {
-            entry->unk7[j] = *ptr;
+            entry->name[j] = *ptr;
             ptr++;
         }
-        entry->unk0 = v;
-        entry->unk4 = w;
-        entry->unk7[3] = 0;
+        entry->score = v;
+        entry->hits = w;
+        entry->nameEnd = 0;
     }
     ptr = &D_80089AC0[0xFC];
     entry = gPasswordTable;
@@ -267,15 +238,15 @@ void Save_Unpack(void) {
             ptr++;
         }
         for (j = 0; j < 2; j++) { w = (*ptr & 0xFF) | (w << 8); ptr++; }
-        entry->unk6 = *ptr;
+        entry->flags = *ptr;
         ptr++;
         for (j = 0; j < 3; j++) {
-            entry->unk7[j] = *ptr;
+            entry->name[j] = *ptr;
             ptr++;
         }
-        entry->unk0 = v;
-        entry->unk4 = w;
-        entry->unk7[3] = 0;
+        entry->score = v;
+        entry->hits = w;
+        entry->nameEnd = 0;
     }
     gGame.clearRank = D_80089AC0[0x192];
     gGame.progress = D_80089AC0[0x193];
@@ -288,12 +259,12 @@ void Save_Unpack(void) {
     gGame.caravanRestarts = (D_80089AC0[0x19A] & 0xFF) << 16;
     gGame.caravanRestarts |= (D_80089AC0[0x19B] & 0xFF) << 8;
     gGame.caravanRestarts |= D_80089AC0[0x19C] & 0xFF;
-    gOptionsSound.unk2 = D_80089AC0[0x19E];
-    gOptionsSound.unk36 = D_80089AC0[0x19F];
-    gOptionsSound.unk6A = D_80089AC0[0x1A0];
-    gOptionsButtons.unk2 = D_80089AC0[0x1A1];
-    gOptionsButtons.unk36 = D_80089AC0[0x1A2];
-    gOptionsButtons.unk6A = D_80089AC0[0x1A3];
+    gOptionsSound[0].value = D_80089AC0[0x19E];
+    gOptionsSound[1].value = D_80089AC0[0x19F];
+    gOptionsSound[2].value = D_80089AC0[0x1A0];
+    gOptionsButtons[0].value = D_80089AC0[0x1A1];
+    gOptionsButtons[1].value = D_80089AC0[0x1A2];
+    gOptionsButtons[2].value = D_80089AC0[0x1A3];
     D_800A365C = D_80089AC0[0x1A4];
     gLastName[0] = D_80089AC0[0x1A5];
     gLastName[1] = D_80089AC0[0x1A6];
@@ -302,11 +273,11 @@ void Save_Unpack(void) {
 }
 
 void Save_Read(void) {
-    if ((gController.unk7E = osEepromProbe(&gController.unk0)) == 1) {
+    if ((gController.eepromType = osEepromProbe(&gController.siQueue)) == 1) {
         osWritebackDCacheAll();
         osInvalDCache(D_80089AC0, 0x200);
         osInvalICache(D_80089AC0, 0x200);
-        if (osEepromLongRead(&gController.unk0, 0, D_80089AC0, 0x200) != 0) {
+        if (osEepromLongRead(&gController.siQueue, 0, D_80089AC0, 0x200) != 0) {
             Lib_MemSet(D_80089AC0, 0, 0x200);
         }
         if (sRumbleSave.unk8 != Save_Checksum() || D_80089AC1 != 0x18) {
@@ -318,11 +289,11 @@ void Save_Read(void) {
 }
 
 void Save_Write(void) {
-    if ((gController.unk7E = osEepromProbe(&gController.unk0)) == 1) {
+    if ((gController.eepromType = osEepromProbe(&gController.siQueue)) == 1) {
         Save_Pack();
         osWritebackDCacheAll();
         osInvalDCache(D_80089AC0, 0x200);
         osInvalICache(D_80089AC0, 0x200);
-        osEepromLongWrite(&gController.unk0, 0, D_80089AC0, 0x200);
+        osEepromLongWrite(&gController.siQueue, 0, D_80089AC0, 0x200);
     }
 }

@@ -20,37 +20,6 @@ struct S_2A70_0 {
     /* 0x038 */ s32 unk38;
     /* 0x03C */ char pad3C[0x7C4];
 };
-struct S_D_8006F3B4 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ s32 unk4;
-    /* 0x008 */ s32 unk8;
-    /* 0x00C */ s32 unkC;
-    /* 0x010 */ void *unk10;
-    /* 0x014 */ ALHeap *unk14;
-    /* 0x018 */ s32 unk18;
-    /* 0x01C */ u8 unk1C;
-    /* 0x020 */ s32 unk20;
-};                                                  /* size = 0x24 */
-struct S_D_8006F3D8 {
-    /* 0x000 */ u16 unk0;
-    /* 0x004 */ s32 unk4;
-    /* 0x008 */ s32 unk8;
-    /* 0x00C */ s32 unkC;
-    /* 0x010 */ s32 unk10;                          /* D_8006F3E8 */
-    /* 0x014 */ s32 unk14;
-    /* 0x018 */ s32 unk18;
-    /* 0x01C */ s32 unk1C;
-};                                                  /* size = 0x20 */
-struct S_D_8006F3F8 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ s32 unk4;
-    /* 0x008 */ u8 unk8;
-    /* 0x009 */ u8 unk9;
-    /* 0x00C */ ALHeap *unkC;
-    /* 0x010 */ void *unk10;
-    /* 0x014 */ void *unk14;
-    /* 0x018 */ void *unk18;
-};                                                  /* size = 0x1C (an ALSeqpConfig) */
 /* A sequence entry of the table sSeqTable points to (ROM offset and size). */
 struct S_2A70_5 {
     /* 0x000 */ s32 unk0;
@@ -60,13 +29,6 @@ struct S_D_800888FC {
     /* 0x000 */ s16 unk0;
     /* 0x002 */ s16 unk2;
     /* 0x004 */ struct S_2A70_5 unk4[1];
-};
-struct S_2A70_1 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ u8 unk4;
-    /* 0x005 */ u8 unk5;
-    /* 0x006 */ u8 unk6;
-    /* 0x007 */ char pad7[0x7F9];
 };
 /* A sound entry of the table sSfxTable points to (8 bytes, from +4). */
 struct S_2A70_4 {
@@ -283,7 +245,7 @@ void Music_SetMasterVolume(s8 vol);
 s8 Music_GetVolume(void);
 s16 Music_GetTempo(void);
 void Music_Pause(void);
-void Music_GetChannelState(u8 chan, struct S_2A70_1 *info);
+void Music_GetChannelState(u8 chan, MusicChannelState *info);
 void Audio_StopOsc(s32 *oscState);
 void Sfx_Shutdown(void);
 void Sfx_SetRom(s32 tableRom, s32 bankRom, s32 bankRomEnd, s32 tblRom);
@@ -360,9 +322,9 @@ s8 sEchoCount;
 s8 sEchoNextSlot;
 /* The unit's .data (0x8006F3B0-0x8006F4A0, in this order; Sfx_AllocHandle's static sSfxAgeCounter = 1 closes it). */
 s32 sOutputRate = 0x7D00;
-struct S_D_8006F3B4 sSynConfig = { 0x1A, 0x1A, 0x200, 0, NULL, &sSoundHeap, 0, 0, 0 };
-struct S_D_8006F3D8 sAudioMgrConfig = { 0x28, 0xA00, 2, 0x1000, 0, 0, 0, 0 };
-struct S_D_8006F3F8 sSeqpConfig = { 0x12, 0x80, 0x10, 0, &sSoundHeap, Audio_InitOsc, Audio_UpdateOsc, Audio_StopOsc };
+ALSynConfig sSynConfig = { 0x1A, 0x1A, 0x200, 0, NULL, &sSoundHeap, 0, 0, 0 };
+AudioMgrConfig sAudioMgrConfig = { 0x28, 0xA00, 2, 0x1000, 0, 0, 0, 0 };
+ALSeqpConfig sSeqpConfig = { 0x12, 0x80, 0x10, 0, &sSoundHeap, Audio_InitOsc, Audio_UpdateOsc, Audio_StopOsc };
 s32 sSfxSharedHandleCount = 2;
 s32 sSfxFixedHandleCount = 0xB;
 s32 sSfxHandleCount = 0xD;
@@ -415,12 +377,12 @@ s32 Audio_Init(s32 threadPri, s32 threadId, s32 sched, u8 *heapBase, s32 heapSiz
     sSoundHeapBase = heapBase;
     sSoundHeapSize = heapSize;
     alHeapInit(&sSoundHeap, sSoundHeapBase, sSoundHeapSize);
-    sAudioMgrConfig.unk14 = sched;
-    sSynConfig.unk1C = 6;
-    sSynConfig.unk20 = (s32) sReverbParams;
-    sAudioMgrConfig.unk18 = threadPri;
-    sAudioMgrConfig.unk1C = threadId;
-    sAudioMgrConfig.unk10 = sOutputRate;
+    sAudioMgrConfig.sched = sched;
+    sSynConfig.fxType = 6;
+    sSynConfig.params = (s32) sReverbParams;
+    sAudioMgrConfig.threadPriority = threadPri;
+    sAudioMgrConfig.threadId = threadId;
+    sAudioMgrConfig.outputRate = sOutputRate;
     ret = AudioMgr_Init(&sSynConfig, &sAudioMgrConfig);
     if (ret != 0) {
         return ret;
@@ -457,8 +419,8 @@ s32 Audio_Reset(void) {
     AudioMgr_WaitFrames(2);
     AudioMgr_Stop();
     alHeapInit(&sSoundHeap, sSoundHeapBase, sSoundHeapSize);
-    sAudioMgrConfig.unk14 = 0;
-    sAudioMgrConfig.unk10 = sOutputRate;
+    sAudioMgrConfig.sched = 0;
+    sAudioMgrConfig.outputRate = sOutputRate;
     ret = AudioMgr_Init(&sSynConfig, &sAudioMgrConfig);
     if (ret != 0) {
         return ret;
@@ -488,40 +450,40 @@ s32 Audio_Reset(void) {
 
 
 void Audio_SetConfig(struct S_2A70_0 *config) {
-    sSynConfig.unk0 = config->unk0;
-    sSynConfig.unk4 = config->unk4;
-    sSynConfig.unk8 = config->unk8;
-    sSynConfig.unk1C = config->unk10;
-    sSynConfig.unk20 = config->unk14;
-    sSeqpConfig.unk0 = config->unk18;
-    sSeqpConfig.unk4 = config->unk1C;
+    sSynConfig.maxVVoices = config->unk0;
+    sSynConfig.maxPVoices = config->unk4;
+    sSynConfig.maxUpdates = config->unk8;
+    sSynConfig.fxType = config->unk10;
+    sSynConfig.params = config->unk14;
+    sSeqpConfig.maxVoices = config->unk18;
+    sSeqpConfig.maxEvents = config->unk1C;
     sSfxSharedHandleCount = config->unk20;
     sSfxFixedHandleCount = config->unk24;
     sSfxMaxEvents = config->unk28;
-    sAudioMgrConfig.unk0 = config->unk2C;
-    sAudioMgrConfig.unk4 = config->unk30;
-    sAudioMgrConfig.unk8 = config->unk34;
-    sAudioMgrConfig.unkC = config->unk38;
+    sAudioMgrConfig.dmaBufferCount = config->unk2C;
+    sAudioMgrConfig.dmaBufferSize = config->unk30;
+    sAudioMgrConfig.numFields = config->unk34;
+    sAudioMgrConfig.maxCmdListLen = config->unk38;
     sOutputRate = config->unkC;
 }
 
 
 
 void Audio_GetConfig(struct S_2A70_0 *config) {
-    config->unk0 = sSynConfig.unk0;
-    config->unk4 = sSynConfig.unk4;
-    config->unk8 = sSynConfig.unk8;
-    config->unk10 = sSynConfig.unk1C;
-    config->unk14 = sSynConfig.unk20;
-    config->unk18 = sSeqpConfig.unk0;
-    config->unk1C = sSeqpConfig.unk4;
+    config->unk0 = sSynConfig.maxVVoices;
+    config->unk4 = sSynConfig.maxPVoices;
+    config->unk8 = sSynConfig.maxUpdates;
+    config->unk10 = sSynConfig.fxType;
+    config->unk14 = sSynConfig.params;
+    config->unk18 = sSeqpConfig.maxVoices;
+    config->unk1C = sSeqpConfig.maxEvents;
     config->unk20 = sSfxSharedHandleCount;
     config->unk24 = sSfxFixedHandleCount;
     config->unk28 = sSfxMaxEvents;
-    config->unk2C = sAudioMgrConfig.unk0;
-    config->unk30 = sAudioMgrConfig.unk4;
-    config->unk34 = sAudioMgrConfig.unk8;
-    config->unk38 = sAudioMgrConfig.unkC;
+    config->unk2C = sAudioMgrConfig.dmaBufferCount;
+    config->unk30 = sAudioMgrConfig.dmaBufferSize;
+    config->unk34 = sAudioMgrConfig.numFields;
+    config->unk38 = sAudioMgrConfig.maxCmdListLen;
     config->unkC = sOutputRate;
 }
 
@@ -1051,12 +1013,12 @@ void Music_Resume(s16 fadeInFrames) {
 }
 
 
-void Music_GetChannelState(u8 chan, struct S_2A70_1 *info) {
+void Music_GetChannelState(u8 chan, MusicChannelState *info) {
     if (sSeqState == 1) {
-        info->unk0 = alCSPGetChlProgram(sSeqPlayer, chan);
-        info->unk4 = alCSPGetChlVol(sSeqPlayer, chan);
-        info->unk5 = alCSPGetChlPan(sSeqPlayer, chan);
-        info->unk6 = alCSPGetChlFXMix(sSeqPlayer, chan);
+        info->program = alCSPGetChlProgram(sSeqPlayer, chan);
+        info->volume = alCSPGetChlVol(sSeqPlayer, chan);
+        info->pan = alCSPGetChlPan(sSeqPlayer, chan);
+        info->fxMix = alCSPGetChlFXMix(sSeqPlayer, chan);
     }
 }
 /* Warning: struct ALParam_s is not defined (only forward-declared) */
@@ -1792,7 +1754,7 @@ struct S_2A70_4 *Sfx_GetParams(s16 soundId, struct S_2A70_2 *params) {
     case 0x5431:
         entry = entryT1 = &sSfxTable->unk4[soundId];
         params->unk0 = Audio_GetBankSound((ALBankFile *) sSfxSounds, entryT1->unk0, entryT1->unk1, entryT1->unk2);
-        params->unk4 = (f32) entryT1->unk6 / sAudioMgrConfig.unk10;
+        params->unk4 = (f32) entryT1->unk6 / sAudioMgrConfig.outputRate;
         params->unk13 = entryT1->unk3;
         break;
     case 0x5432:
@@ -1815,7 +1777,7 @@ struct S_2A70_4 *Sfx_GetParams(s16 soundId, struct S_2A70_2 *params) {
             params->unkE = ((entryT2->unk0 & 0x7F) << 8) + (u8) entryT2->unk1;
         }
         params->unk14 = entryT2->unk2;
-        params->unk4 = (f32) entryT2->unk6 / sAudioMgrConfig.unk10;
+        params->unk4 = (f32) entryT2->unk6 / sAudioMgrConfig.outputRate;
         params->unk13 = entryT2->unk3;
         if (sSfxTable->unk0 != 0x5432) {
             extra = sSfxExtraTable;

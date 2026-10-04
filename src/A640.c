@@ -24,13 +24,6 @@ extern u8 D_8006B7D0_end[];
 extern u8 D_80087150[];
 s32 AudioMgr_HandleFrame(struct S_A640_3 *frame, struct S_A640_3 *lastFrame);
 
-/* The audio manager configuration AudioMgr_StartThread takes. */
-struct S_A640_1 {
-    /* 0x00 */ char pad0[0x14];
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-};
 extern u8 gPadThreadStack[];
 void AudioMgr_ThreadEntry(void *arg);
 
@@ -60,14 +53,6 @@ void AudioMgr_Stop(void);
 s32 *AudioMgr_GetStats(void);
 void *AudioMgr_Alloc(s32 size);
 s32 *AudioMgr_DmaNew(s32 **state);
-/* The audio manager configuration AudioMgr_Init takes. */
-struct S_A640_6 {
-    /* 0x00 */ u16 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;
-    /* 0x10 */ u32 unk10;
-};
 
 struct S_D_80088DB0 sAudioStats;
 s32 sAudioSchedCmdQueue;
@@ -94,7 +79,7 @@ OSIoMesg sAudioDmaIoMesgs[50];
 OSMesgQueue sAudioDmaQueue;
 OSMesg sAudioDmaMsgs[50];
 
-s32 AudioMgr_Init(ALSynConfig *synConfig, struct S_A640_6 *amConfig) {
+s32 AudioMgr_Init(ALSynConfig *synConfig, AudioMgrConfig *amConfig) {
     s32 i;
     f32 fsize;
     struct S_A640_5 *dmaBuffs;
@@ -104,12 +89,12 @@ s32 AudioMgr_Init(ALSynConfig *synConfig, struct S_A640_6 *amConfig) {
     sAudioDmaCount = sAudioCmdListIndex = 0;
     err = 0;
     sAudioFrameCount = sAudioDmaCount;
-    sAudioDmaBufferCount = amConfig->unk0;
-    sAudioDmaBufferSize = amConfig->unk4;
+    sAudioDmaBufferCount = amConfig->dmaBufferCount;
+    sAudioDmaBufferSize = amConfig->dmaBufferSize;
     sAudioHeap = synConfig->heap;
     synConfig->dmaproc = (ALDMANew) AudioMgr_DmaNew;
-    synConfig->outputRate = osAiSetFrequency(amConfig->unk10);
-    fsize = (f32) amConfig->unk8 * synConfig->outputRate / 60.0f;
+    synConfig->outputRate = osAiSetFrequency(amConfig->outputRate);
+    fsize = (f32) amConfig->numFields * synConfig->outputRate / 60.0f;
     sAudioFrameSamples = (s32) fsize;
     if (sAudioFrameSamples < fsize) {
         sAudioFrameSamples++;
@@ -139,7 +124,7 @@ s32 AudioMgr_Init(ALSynConfig *synConfig, struct S_A640_6 *amConfig) {
     }
     sAudioDmaState.unk0 = NULL;
     sAudioDmaState.unk4 = dmaBuffs;
-    sAudioMaxCmdListLen = amConfig->unkC;
+    sAudioMaxCmdListLen = amConfig->maxCmdListLen;
     for (i = 0; i < 2; i++) {
         if ((sAudioBuffers.unk0[i] = AudioMgr_Alloc(sAudioMaxCmdListLen * sizeof(Acmd))) == NULL) {
             err = 1;
@@ -163,12 +148,12 @@ done:
     return err;
 }
 
-void AudioMgr_StartThread(struct S_A640_1 *config) {
-    if (config->unk14 != 0) {
-        sAudioSchedCmdQueue = Sched_GetTaskQueue(config->unk14);
+void AudioMgr_StartThread(AudioMgrConfig *config) {
+    if (config->sched != 0) {
+        sAudioSchedCmdQueue = Sched_GetTaskQueue(config->sched);
         Sched_AddClient(&sAudioSchedClient, 0, 0);
     }
-    osCreateThread(&sAudioThread, config->unk1C, AudioMgr_ThreadEntry, NULL, gPadThreadStack, config->unk18);
+    osCreateThread(&sAudioThread, config->threadId, AudioMgr_ThreadEntry, NULL, gPadThreadStack, config->threadPriority);
     osStartThread(&sAudioThread);
 }
 

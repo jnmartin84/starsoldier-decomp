@@ -2,7 +2,7 @@
 
 extern ScreenScratch gScreenScratch;
 extern MenuState gMenuState;
-extern struct S_1D060_0 D_800769C8;
+extern TextBox D_800769C8;
 extern u8 D_7159B0[];
 extern u8 D_71A790[];
 extern u8 D_714610[];
@@ -18,11 +18,7 @@ struct S_F440_1 {
     /* 0x6 */ u8 b;
     /* 0x8 */ char *text;
 };
-struct S_D_8009E4B0 {
-    /* 0x0 */ char pad0[0x4];
-    /* 0x4 */ s16 unk4;
-};
-extern struct S_D_8009E4B0 gTextMetrics;
+extern TextMetrics gTextMetrics;
 extern GfxGlobals gGfx;
 void StaffRoll_Free(void);
 
@@ -76,7 +72,7 @@ void StaffRoll_DrawPage(struct S_F440_1 *line, s16 y) {
     while (line->text != NULL) {
         x = line->x;
         if (x == -1) {
-            x = (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.unk4) >> 1);
+            x = (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.smallW) >> 1);
         }
         Gfx_SetPrimColor(line->r, line->g, line->b, gScreenScratch.staffRoll.textAlpha);
         Text_DrawSmall(x, y, line->text);

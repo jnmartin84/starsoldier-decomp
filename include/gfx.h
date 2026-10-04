@@ -94,4 +94,66 @@ typedef struct GfxGlobals {
     /* 0x1C0 */ uObjTxtr bgTlut;          /* gSPObjLoadTxtr */
 } GfxGlobals; /* size = 0x1D8 */
 
+/* An image drawn in horizontal strips (0x18 bytes; Gfx_DrawImageStripsCI4, Gfx_DrawImageCI8):
+ * the texture and palette segment addresses, a scale, the position, the size and the strip
+ * height. gHudImages, sHintBoxes, sScreenImages, sShipIcons. */
+typedef struct StripImage {
+    /* 0x00 */ u32 texture;
+    /* 0x04 */ u32 palette;
+    /* 0x08 */ f32 scale;
+    /* 0x0C */ u16 x;
+    /* 0x0E */ u16 y;
+    /* 0x10 */ u16 width;
+    /* 0x12 */ u16 height;
+    /* 0x14 */ u8 stripRows;
+} StripImage; /* size = 0x18 */
+
+/* A sprite texture (0x14 bytes; gEntityTextures, sEffectSprites; Gfx_LoadSprite). */
+typedef struct SpriteTexture {
+    /* 0x00 */ u16 depth;         /* 0 CI4, else CI8 */
+    /* 0x02 */ u16 format;        /* 2: colour indexed with a palette */
+    /* 0x04 */ u16 width;
+    /* 0x06 */ u16 height;
+    /* 0x08 */ u32 texture;       /* segment addresses */
+    /* 0x0C */ u32 palette;
+    /* 0x10 */ s32 segment;       /* the segment 1 base; 0: the caller's */
+} SpriteTexture; /* size = 0x14 */
+
+/* The look-at and hilite parameters (0x44 bytes, sHiliteLookAt; Math_LookAtHiliteF). */
+typedef struct HiliteLookAt {
+    /* 0x00 */ Vec3 eye;
+    /* 0x0C */ Vec3 at;
+    /* 0x18 */ Vec3 up;
+    /* 0x24 */ Vec3 l1;           /* the two light directions */
+    /* 0x30 */ Vec3 l2;
+    /* 0x3C */ s32 twidth;        /* the hilite texture size */
+    /* 0x40 */ s32 theight;
+} HiliteLookAt; /* size = 0x44 */
+
+/* A graphics microcode (8 bytes, sGfxMicrocodes[2]: F3DLX, S2DEX): text and data. */
+typedef struct UcodeEntry {
+    /* 0x0 */ u64 *text;
+    /* 0x4 */ u64 *data;
+} UcodeEntry; /* size = 0x8 */
+
+/* A timing record of the performance meter (0xC8 bytes, sPerfMeterRecords[4][3]). */
+typedef struct PerfRecord {
+    /* 0x00 */ u32 markCount;
+    /* 0x04 */ s32 state;         /* 1 recording, 2 finished */
+    /* 0x08 */ s32 color[16];
+    /* 0x48 */ u64 time[16];      /* osGetTime */
+} PerfRecord; /* size = 0xC8 */
+
+/* The performance meter (0x30 bytes, sPerfMeter): three meters and the bar rectangle. */
+typedef struct PerfMeter {
+    /* 0x00 */ s32 cur[3];        /* the record index per meter */
+    /* 0x0C */ s32 done[3];       /* -1: none */
+    /* 0x18 */ u32 scaleHold;     /* frames before the bar shrinks */
+    /* 0x1C */ s32 frames;        /* the bar length in frames (at least 2) */
+    /* 0x20 */ u32 x0;
+    /* 0x24 */ s32 y0;
+    /* 0x28 */ u32 x1;
+    /* 0x2C */ s32 y1;
+} PerfMeter; /* size = 0x30 */
+
 #endif

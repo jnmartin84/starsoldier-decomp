@@ -1,10 +1,6 @@
 #include "common.h"
 
-struct S_D_8009E4B0 {
-    /* 0x0 */ char pad0[0x8];
-    /* 0x8 */ s16 unk8;
-};
-extern struct S_D_8009E4B0 gTextMetrics;
+extern TextMetrics gTextMetrics;
 extern GfxGlobals gGfx;
 extern s8 D_8009F7F4;
 extern u16 D_800A94FC;
@@ -42,7 +38,7 @@ void Opening_DrawCredit(CreditEntry *entry) {
     line = entry->line;
     y = 0xBC;
     for (i = 0; i < 2; i++, y += 16, line++) {
-        Text_DrawLarge(gGfx.screenWidth - Text_GetWidth(*line) * gTextMetrics.unk8 - 20, y, *line, 0);
+        Text_DrawLarge(gGfx.screenWidth - Text_GetWidth(*line) * gTextMetrics.largeW - 20, y, *line, 0);
     }
 }
 

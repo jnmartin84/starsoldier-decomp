@@ -15,33 +15,13 @@ extern s16 D_800A9500;
 void ShipSelect_Draw(void);
 void ShipSelect_Free(void);
 
-/* A text box (src/1D060.c's S_1D060_0, 0x20 bytes): the string, scale, position, characters
- * shown, done flag, speed, fade length, colours. */
-struct S_3FBA0_box {
-    /* 0x00 */ char *unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ s8 unkE;
-    /* 0x0F */ u8 unkF;
-    /* 0x10 */ u8 unk10;
-    /* 0x11 */ char pad11[0x1];
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ s16 unk16;
-    /* 0x18 */ s16 unk18;
-    /* 0x1A */ u8 unk1A;
-    /* 0x1B */ u8 unk1B;
-    /* 0x1C */ u8 unk1C;
-};
 char *gOptionHelpTexts[20] = {
     "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "Are you sure ?\nA BUTTON : OK\nB BUTTON : CANCEL", "Deleting.....",
 };
 char gNowSavingText[12] = "NOW SAVING";
 char gNoControllerText[28] = "\202m\202\217\201@\202b\202\217\202\216\202\224\202\222\202\217\202\214\202\214\202\205\202\222";
 /* The text boxes (src/1D060.c's layout); src/F440.c draws D_800769C8. */
-struct S_3FBA0_box gTextBoxes[32] = {
+TextBox gTextBoxes[32] = {
     { "\\AD2098-10-JUL\n\\REALISTIC SIMULATION\n\\SPACE IN ABRAHAM-2", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
     { "\\AD2098-12-JUL\n\\MARINE PLANT\n\\IN THE PACIFIC OCEAN\n\\OF EARTH", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
     { "\\AD2098-14-JUL\n\\MARS OUTPOST BASE", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
@@ -132,26 +112,15 @@ void Password_InitKeys(void) {
     }
 }
 
-/* The option item for the controls (src/445B0.c's S_445B0_1, 0x34 bytes). */
-struct S_3FBA0_2 {
-    /* 0x00 */ char pad0[0x2];
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ char pad3[0x9];
-    /* 0x0C */ char *unkC[10];
-};
-struct S_D_8009E4B0 {
-    /* 0x0 */ char pad0[0x4];
-    /* 0x4 */ s16 unk4;
-};
 extern ShipStats gShipStats[];
-extern struct S_3FBA0_2 gOptionsButtons[];
-extern struct S_D_8009E4B0 gTextMetrics;
+extern OptionItem gOptionsButtons[];
+extern TextMetrics gTextMetrics;
 extern s8 D_800A365C;
 extern s8 gTextBuffer;
 extern u8 D_8009F830[];
 extern f32 gMatrixStack[4][4];
 int sprintf(char *, const char *, ...);
-#define RIGHT(s) (gGfx.screenWidth - Text_GetWidth(s) * gTextMetrics.unk4 - 24)
+#define RIGHT(s) (gGfx.screenWidth - Text_GetWidth(s) * gTextMetrics.smallW - 24)
 
 void Password_Encode(score, maxHits, ship, mode, key)
     u32 score;
@@ -308,19 +277,19 @@ void ShipSelect_Draw(void) {
         Text_DrawSmall(176, y += 8, sShipSpecLabels[0]);
         Text_DrawSmall(RIGHT(names[0]), y += 8, names[0]);
         Text_DrawSmall(176, y += 8, "MOVE");
-        sprintf((char *) &gTextBuffer, "%s", gOptionsButtons[0].unk2 != 0 ? "CONTROL PAD\0" : "CONTROL STICK");
+        sprintf((char *) &gTextBuffer, "%s", gOptionsButtons[0].value != 0 ? "CONTROL PAD\0" : "CONTROL STICK");
         Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
         Text_DrawSmall(176, y += 8, "NORMAL ATTACK");
         sprintf((char *) &gTextBuffer, "%s", "A BUTTON");
         Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
         Text_DrawSmall(176, y += 8, "ExARMS ATTACK 1");
-        sprintf((char *) &gTextBuffer, "%s BUTTON", gOptionsButtons[0].unk2 != 0 ? "L" : "Z");
+        sprintf((char *) &gTextBuffer, "%s BUTTON", gOptionsButtons[0].value != 0 ? "L" : "Z");
         Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
         Text_DrawSmall(176, y += 8, "ExARMS ATTACK 2");
         sprintf((char *) &gTextBuffer, "%s", "B BUTTON");
         Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
         Text_DrawSmall(176, y += 8, "ROLLING");
-        sprintf((char *) &gTextBuffer, "%s", gOptionsButtons[1].unk2 != 0 ? gOptionsButtons[1].unkC[1] : "R BUTTON");
+        sprintf((char *) &gTextBuffer, "%s", gOptionsButtons[1].value != 0 ? gOptionsButtons[1].values[1] : "R BUTTON");
         Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
         Text_DrawSmall(176, y += 8, "SPEED");
         sprintf((char *) &gTextBuffer, "%s", "C\177 BUTTON");

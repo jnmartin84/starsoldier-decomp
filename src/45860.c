@@ -21,19 +21,8 @@ extern u8 D_7BDDE0[];
 extern u8 D_7C6F10[];
 extern u8 D_7CBA50[];
 
-/* A texture descriptor (src/B6B0.c's layout): format, size, image and palette (segment
- * addresses). */
-struct S_B6B0_9 {
-    /* 0x00 */ u16 unk0;
-    /* 0x02 */ u16 unk2;
-    /* 0x04 */ u16 unk4;
-    /* 0x06 */ u16 unk6;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-};
 /* The entity textures (32 by 32, segment 1). */
-struct S_B6B0_9 gEntityTextures[115] = {
+SpriteTexture gEntityTextures[115] = {
     { 0, 2, 32, 32, 0x01000008, 0x01000210, 0 },
     { 0, 2, 32, 32, 0x01000238, 0x01000440, 0 },
     { 0, 2, 32, 32, 0x01000468, 0x01000670, 0 },
@@ -385,7 +374,7 @@ void Entity_BuildTrailQuad(Vtx *vtx, Vec3 *head, Vec3 *tail, f32 halfWidth, f32 
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, Math_Atan2Deg(dir.x, -dir.y));
     for (i = 0; i < 4; i++) {
-        Math_MtxFTransformPoint((struct S_571D0_0 *) mtx, (struct S_571D0_0 *) &corners[i], (struct S_571D0_0 *) &corners[i]);
+        Math_MtxFTransformPoint((MtxFScalars *) mtx, (Vec3 *) &corners[i], (Vec3 *) &corners[i]);
     }
     corners[0].x += head->x;
     corners[0].y += head->y;
@@ -452,7 +441,7 @@ void Entity_BuildRibbonQuad(Vtx *vtx, Vec3 *head, Vec3 *tail, f32 halfWidth, f32
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, Math_Atan2Deg(dir.x, -dir.y));
     for (i = 0; i < 4; i++) {
-        Math_MtxFTransformPoint((struct S_571D0_0 *) mtx, (struct S_571D0_0 *) &corners[i], (struct S_571D0_0 *) &corners[i]);
+        Math_MtxFTransformPoint((MtxFScalars *) mtx, (Vec3 *) &corners[i], (Vec3 *) &corners[i]);
     }
     corners[0].x += head[0].x;
     corners[0].y += head[0].y;
@@ -1006,7 +995,7 @@ void Entity_ProcessSpawnQueue(void) {
         if (req->flags & 4) {
             gSpawnTemplate.rot.z = Entity_GetOwnerAngle(owner);
         }
-        Obj_MirrorVector(owner, (struct S_18EC0_1 *)&gSpawnTemplate);
+        Obj_MirrorVector(owner, (Vec3 *)&gSpawnTemplate);
         if ((owner->flags & 0x40) && !(req->flags & 0x800)) {
             gSpawnTemplate.offset.x = -gSpawnTemplate.offset.x;
         }

@@ -1,68 +1,9 @@
 #include "common.h"
 
-struct S_D_800A0528 {
-    /* 0x000 */ f32 unk0;                           /* inferred */
-    /* 0x004 */ f32 unk4;                           /* inferred */
-    /* 0x008 */ f32 unk8;                           /* inferred */
-};
-/* A byte triple (Math_SetAxisOrder sets one; the callers pass the addresses of triples inside
- * global structs). */
-struct S_23060_3 {
-    /* 0x0 */ s8 unk0;
-    /* 0x1 */ s8 unk1;
-    /* 0x2 */ s8 unk2;
-};
-/* (12 bytes; gScoreTable holds rows of five) */
-struct S_23060_7 {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ u8 unk6;
-    /* 0x7 */ u8 unk7[5];
-};
-/* The controller state (src/10110.c, src/41380.c): button words at 0x56, 0x5A and 0x60. */
-struct S_D_800899D0 {
-    /* 0x00 */ char pad0[0x56];
-    /* 0x56 */ u16 unk56;
-    /* 0x58 */ char pad58[0x2];
-    /* 0x5A */ u16 unk5A;
-    /* 0x5C */ char pad5C[0x4];
-    /* 0x60 */ u16 unk60;
-};
-/* A score entry (12 bytes, the rows of gScoreTable have the same start): the score, the hits,
- * the ship, three name letters at 0x7; in the results state also the rank at 0xA and the
- * name cursor at 0xB. */
-struct S_D_800A0554 {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ s8 unk6;
-    /* 0x7 */ s8 unk7[3];
-    /* 0xA */ s8 unkA;
-    /* 0xB */ s8 unkB;
-};
-/* The results state, the unit's only .bss object (0x20 bytes at 0x800A0540): the completion
- * percentage, the camera angles (Results_Update advances the angle at 0x8), the mode, a step
- * counter at 0x11, the stage rating, then the new score entry at 0x14 (D_800A0554, a linker
- * alias). */
-struct S_D_800A0540 {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ u8 unk10;
-    /* 0x11 */ u8 unk11;
-    /* 0x12 */ u8 unk12;
-    /* 0x14 */ struct S_D_800A0554 unk14;
-};
-struct S_23060_1 {
-    /* 0x000 */ f32 unk0;
-    /* 0x004 */ f32 unk4;
-    /* 0x008 */ f32 unk8;
-    /* 0x00C */ char padC[0x7F4];
-};
-extern struct S_D_800A0540 sResults;
-extern struct S_D_800899D0 gController;
+extern Results sResults;
+extern Controller gController;
 extern u16 D_80089A30;
-extern struct S_D_800A0554 D_800A0554;
+extern NewScoreEntry D_800A0554;
 extern s8 D_800A055E;
 extern s8 D_800A055F;
 extern StageState gStage;
@@ -80,20 +21,11 @@ void Model_DrawPart(Model *model, s16 part);
 void AnimPlayer_ForEachPart(AnimPlayer *player, void (*cb)(Model *, s16));
 extern GfxGlobals gGfx;
 extern Vec3 D_8009F678; /* gGfx.unk8 */
-extern struct S_23060_7 gScoreTable[];
-extern struct S_23060_7 gPasswordTable[];
+extern ScoreEntry gScoreTable[];
+extern ScoreEntry gPasswordTable[];
 extern u8 sNameAlphabet[];
 extern u8 D_800A0550;
-/* The font metrics (src/1D060.c): character width at 0x8, line height at 0xA, the large
- * font's width at 0xE. */
-struct S_D_8009E4B0 {
-    /* 0x0 */ char pad0[0x8];
-    /* 0x8 */ s16 unk8;
-    /* 0xA */ s16 unkA;
-    /* 0xC */ char padC[0x2];
-    /* 0xE */ s16 unkE;
-};
-extern struct S_D_8009E4B0 gTextMetrics;
+extern TextMetrics gTextMetrics;
 extern char gTextBuffer[];
 extern char *gModeNames[];
 extern char *gRankSuffixes[];
@@ -135,9 +67,9 @@ extern s32 D_8009F800;
 void Math_MtxFRecordScale(f32 x, f32 y, f32 z);
 void Math_SetAxisOrder(u8 *order, u8 first, u8 second, u8 third);
 void Model_Free(Model *model);
-void Math_Vec3LerpAngles(struct S_23060_1 *out, struct S_23060_1 *a, struct S_23060_1 *b, f32 t);
+void Math_Vec3LerpAngles(Vec3 *out, Vec3 *a, Vec3 *b, f32 t);
 f32 Math_AngleDiffScaled(f32 a, f32 b, f32 t);
-void Math_Vec3AddScaledDiff(struct S_23060_1 *v, struct S_23060_1 *a, struct S_23060_1 *b, f32 t);
+void Math_Vec3AddScaledDiff(Vec3 *v, Vec3 *a, Vec3 *b, f32 t);
 
 /* Degrees to radians, per axis (Math_MtxFRotateX, Math_MtxFRotateY, Math_MtxFRotateZ). */
 f32 sDegToRadX = 0.017453292f;
@@ -147,12 +79,12 @@ f32 sDegToRadZ = 0.017453292f;
 s16 gMatrixStackTop;
 f32 gMatrixStack[50][4][4];
 f32 gPartMatrix[4][4];
-struct S_D_800A0528 sModelScale;
+Vec3 sModelScale;
 
 void Math_MtxFRecordScale(f32 x, f32 y, f32 z) {
-    sModelScale.unk0 = x;
-    sModelScale.unk4 = y;
-    sModelScale.unk8 = z;
+    sModelScale.x = x;
+    sModelScale.y = y;
+    sModelScale.z = z;
 }
 
 
@@ -384,7 +316,7 @@ void Model_DrawPart(Model *model, s16 part) {
         case 2:
             Math_MtxFIdentity(m);
             Math_MtxFInvert3x3(m, gMatrixStack[gMatrixStackTop]);
-            Math_MtxFScale(m, sModelScale.unk0, sModelScale.unk4, sModelScale.unk8);
+            Math_MtxFScale(m, sModelScale.x, sModelScale.y, sModelScale.z);
             gMatrixStackTop++;
             Math_MtxFMul(m, gMatrixStack[gMatrixStackTop - 1], gMatrixStack[gMatrixStackTop]);
             break;
@@ -552,10 +484,10 @@ f32 Math_LerpAngle(f32 a, f32 b, f32 t) {
 }
 
 
-void Math_Vec3LerpAngles(struct S_23060_1 *out, struct S_23060_1 *a, struct S_23060_1 *b, f32 t) {
-    out->unk0 = Math_LerpAngle(a->unk0, b->unk0, t);
-    out->unk4 = Math_LerpAngle(a->unk4, b->unk4, t);
-    out->unk8 = Math_LerpAngle(a->unk8, b->unk8, t);
+void Math_Vec3LerpAngles(Vec3 *out, Vec3 *a, Vec3 *b, f32 t) {
+    out->x = Math_LerpAngle(a->x, b->x, t);
+    out->y = Math_LerpAngle(a->y, b->y, t);
+    out->z = Math_LerpAngle(a->z, b->z, t);
 }
 
 void Math_Vec3LerpTo(Vec3 *v, Vec3 *target, f32 t) {
@@ -589,10 +521,10 @@ void Math_Vec3LerpToAlt(Vec3 *v, Vec3 *target, f32 t) {
 
 
 
-void Math_Vec3AddScaledDiff(struct S_23060_1 *v, struct S_23060_1 *a, struct S_23060_1 *b, f32 t) {
-    v->unk0 += (a->unk0 - b->unk0) * t;
-    v->unk4 += (a->unk4 - b->unk4) * t;
-    v->unk8 += (a->unk8 - b->unk8) * t;
+void Math_Vec3AddScaledDiff(Vec3 *v, Vec3 *a, Vec3 *b, f32 t) {
+    v->x += (a->x - b->x) * t;
+    v->y += (a->y - b->y) * t;
+    v->z += (a->z - b->z) * t;
 }
 
 void Model_AddPoseWeighted(Model *model, s16 pose, f32 weight) {
@@ -938,7 +870,7 @@ s16 Camera_ClipPoint(Vec3 *pos, f32 limit, u8 push) {
         }
     }
     if (push) {
-        x = Math_Vec3DistSq((struct S_56E60_0 *) pos, (struct S_56E60_0 *) &D_8009F678);
+        x = Math_Vec3DistSq((Vec3 *) pos, (Vec3 *) &D_8009F678);
         if (Math_Sqrtf(x) <= 30.0f) {
             d[0] = pos->x - gGfx.eye.a[0];
             d[1] = pos->y - gGfx.eye.a[1];

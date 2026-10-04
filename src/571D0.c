@@ -1,39 +1,21 @@
 #include "common.h"
 
-struct S_571D0_0 {
-    /* 0x000 */ f32 unk0;
-    /* 0x004 */ f32 unk4;
-    /* 0x008 */ f32 unk8;
-    /* 0x00C */ char padC[0x4];
-    /* 0x010 */ f32 unk10;
-    /* 0x014 */ f32 unk14;
-    /* 0x018 */ f32 unk18;
-    /* 0x01C */ char pad1C[0x4];
-    /* 0x020 */ f32 unk20;
-    /* 0x024 */ f32 unk24;
-    /* 0x028 */ f32 unk28;
-    /* 0x02C */ char pad2C[0x4];
-    /* 0x030 */ f32 unk30;
-    /* 0x034 */ f32 unk34;
-    /* 0x038 */ f32 unk38;
-    /* 0x03C */ char pad3C[0x7C4];
-};
-void Math_MtxFTransformPoint(struct S_571D0_0 *mf, struct S_571D0_0 *src, struct S_571D0_0 *dst);
+void Math_MtxFTransformPoint(MtxFScalars *mf, Vec3 *src, Vec3 *dst);
 
 
 
 
-void Math_MtxFTransformPoint(struct S_571D0_0 *mf, struct S_571D0_0 *src, struct S_571D0_0 *dst) {
+void Math_MtxFTransformPoint(MtxFScalars *mf, Vec3 *src, Vec3 *dst) {
     f32 z;
     f32 x;
     f32 y;
 
-    x = src->unk0;
-    y = src->unk4;
-    z = src->unk8;
-    dst->unk0 = mf->unk30 + ((mf->unk0 * x) + (mf->unk10 * y) + (mf->unk20 * z));
-    dst->unk4 = mf->unk34 + ((mf->unk4 * x) + (mf->unk14 * y) + (mf->unk24 * z));
-    dst->unk8 = mf->unk38 + ((mf->unk8 * x) + (mf->unk18 * y) + (mf->unk28 * z));
+    x = src->x;
+    y = src->y;
+    z = src->z;
+    dst->x = mf->wx + ((mf->xx * x) + (mf->yx * y) + (mf->zx * z));
+    dst->y = mf->wy + ((mf->xy * x) + (mf->yy * y) + (mf->zy * z));
+    dst->z = mf->wz + ((mf->xz * x) + (mf->yz * y) + (mf->zz * z));
 }
 
 void Math_MtxFToMtx(f32 mf[4][4], Mtx *m) {

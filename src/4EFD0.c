@@ -8,33 +8,9 @@
    src/483C0.c uses; src/483C0.c's own function tables (0x8007E6F8-0x8007E8FC) end with
    Entity_UpdateKind42. None of the five has .rodata, so the bytes fit either boundary. */
 
-/* A text line of a page: the string, its position and colour. */
-struct S_483C0_3 {
-    /* 0x0 */ char *unk0;
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ u8 unk6;
-    /* 0x7 */ u8 unk7;
-    /* 0x8 */ u8 unk8;
-    /* 0x9 */ u8 unk9;
-    /* 0xA */ u8 unkA;
-};
-/* A text page (the callbacks in the table at sCreditsPageDrawers take one): its scroll position, its
-   height, its top margin, its drawer, and two text lines. */
-struct S_483C0_1 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ u8 unkC;
-    /* 0x10 */ struct S_483C0_3 unk10[2];
-};
-/* The text metrics (src/1D060.c). */
-struct S_D_8009E4B0 {
-    /* 0x0 */ char pad0[0xE];
-    /* 0xE */ s16 unkE;
-};
 extern ScreenScratch gScreenScratch;
 extern GfxGlobals gGfx;
-extern struct S_D_8009E4B0 gTextMetrics;
+extern TextMetrics gTextMetrics;
 extern s16 D_8009F7EA;
 extern MenuState gMenuState;
 extern s8 D_800A9519;
@@ -50,7 +26,7 @@ void Credits_Draw(void);
 
 /* The credits pages (ended by a height of -1), the six background images (indexed from 4) and
    the page drawers: this unit's .data. The strings open the unit's .rodata. */
-struct S_483C0_1 sCreditsPages[73] = {
+CreditsPage sCreditsPages[73] = {
     { 0, 260, -300, 1, { { 0 }, { 0 } } },
     { 0, 64, -32, 0, { { "\202r\202s\202`\202q\201@\202r\202n\202k\202c\202h\202d\202q", -1, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { "\202u\202`\202m\202h\202r\202g\202h\202m\202f\201@\202d\202`\202q\202s\202g", -1, 0x20, 0xFF, 0xFF, 0xFF, 0xFF } } },
     { 0, 128, -32, 0, { { "\202o\202q\202n\202i\202d\202b\202s\201@\202r\202s\202`\202e\202e", -1, 0, 0xFF, 0xFF, 0xFF, 0xFF }, { 0 } } },
@@ -127,32 +103,32 @@ struct S_483C0_1 sCreditsPages[73] = {
 };
 u32 sCreditsBackdrops[6] = { 0x01000008, 0x01015190, 0x0102A318, 0x0103F4A0, 0x01054628, 0x010697B0 };
 /* The page drawers, by page kind. */
-void (*sCreditsPageDrawers[10])(struct S_483C0_1 *, s32) = {
+void (*sCreditsPageDrawers[10])(CreditsPage *, s32) = {
     Credits_DrawTextPage, Credits_DrawImageCI8, Credits_DrawImageCI4, Credits_FadeOutBackdrop, Credits_ShowBackdrop,
     Credits_ShowBackdrop, Credits_ShowBackdrop, Credits_ShowBackdrop, Credits_ShowBackdrop, Credits_ShowBackdrop,
 };
 
-void Credits_DrawTextPage(struct S_483C0_1 *page, s32 y) {
-    struct S_483C0_3 *line;
+void Credits_DrawTextPage(CreditsPage *page, s32 y) {
+    CreditsLine *line;
     s16 x;
     s16 i;
 
-    line = page->unk10;
+    line = page->lines;
     for (i = 0; i < 2; i++, line++) {
-        if (line->unk0 == NULL) {
+        if (line->text == NULL) {
             return;
         }
-        if (line->unk4 < 0) {
-            x = (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unkE) >> 1);
+        if (line->x < 0) {
+            x = (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.kanjiHalf) >> 1);
         } else {
-            x = line->unk4;
+            x = line->x;
         }
-        Gfx_SetPrimColor(line->unk7, line->unk8, line->unk9, line->unkA);
-        Kanji_DrawString(x, line->unk6 + y, line->unk0);
+        Gfx_SetPrimColor(line->r, line->g, line->b, line->a);
+        Kanji_DrawString(x, line->y + y, line->text);
     }
 }
 
-void Credits_DrawImageCI8(struct S_483C0_1 *page, s32 top) {
+void Credits_DrawImageCI8(CreditsPage *page, s32 top) {
     s16 i;
     s16 y;
     u32 img;
@@ -177,7 +153,7 @@ void Credits_DrawImageCI8(struct S_483C0_1 *page, s32 top) {
     Kanji_SetupDraw();
 }
 
-void Credits_DrawImageCI4(struct S_483C0_1 *page, s32 top) {
+void Credits_DrawImageCI4(CreditsPage *page, s32 top) {
     s16 i;
     s16 y;
     u32 img;
@@ -202,23 +178,23 @@ void Credits_DrawImageCI4(struct S_483C0_1 *page, s32 top) {
     Kanji_SetupDraw();
 }
 
-void Credits_FadeOutBackdrop(struct S_483C0_1 *page, s32 y) {
+void Credits_FadeOutBackdrop(CreditsPage *page, s32 y) {
     if (gScreenScratch.credits.backdropState == 2) {
         gScreenScratch.credits.backdropState = 3;
         gScreenScratch.credits.backdropAlpha = 255.0f;
     }
 }
 
-void Credits_ShowBackdrop(struct S_483C0_1 *page, s32 y) {
-    if (gScreenScratch.credits.backdropState == 2 && gScreenScratch.credits.backdropIndex < page->unkC) {
+void Credits_ShowBackdrop(CreditsPage *page, s32 y) {
+    if (gScreenScratch.credits.backdropState == 2 && gScreenScratch.credits.backdropIndex < page->kind) {
         gScreenScratch.credits.backdropState = 3;
         gScreenScratch.credits.backdropAlpha = 255.0f;
         return;
     }
-    if (gScreenScratch.credits.backdropState == 0 && gScreenScratch.credits.backdropIndex < page->unkC) {
+    if (gScreenScratch.credits.backdropState == 0 && gScreenScratch.credits.backdropIndex < page->kind) {
         gScreenScratch.credits.backdropState = 1;
         gScreenScratch.credits.backdropAlpha = 0.0f;
-        gScreenScratch.credits.backdropIndex = page->unkC;
+        gScreenScratch.credits.backdropIndex = page->kind;
     }
 }
 
@@ -262,7 +238,7 @@ void Credits_DrawBackdrop(void) {
 }
 
 void Credits_Init(void) {
-    struct S_483C0_1 *page;
+    CreditsPage *page;
     s32 pos;
 
     Game_ClearFrame();
@@ -273,9 +249,9 @@ void Credits_Init(void) {
     gScreenScratch.credits.backdropIndex = 0;
     gScreenScratch.credits.backdropState = 0;
     pos = 0;
-    for (page = sCreditsPages; page->unk4 != -1; page++) {
-        page->unk0 = pos;
-        pos += page->unk4;
+    for (page = sCreditsPages; page->height != -1; page++) {
+        page->scrollPos = pos;
+        pos += page->height;
     }
     gScreenScratch.credits.imageBlock0 = File_LoadCompressed(&D_7159B0, &D_71A790);
     gScreenScratch.credits.imageBlock1 = File_LoadCompressed(&D_714610, &D_7159B0);
@@ -296,7 +272,7 @@ void Credits_Free(void) {
 }
 
 void Credits_Draw(void) {
-    struct S_483C0_1 *page;
+    CreditsPage *page;
     s32 top;
     s32 bottom;
 
@@ -308,11 +284,11 @@ void Credits_Draw(void) {
     Kanji_SetupDraw();
     top = gScreenScratch.credits.scroll;
     bottom = D_8009F7EA + top;
-    for (page = sCreditsPages; page->unk4 != -1; page++) {
-        if (page->unk0 < top + page->unk8 || page->unk0 > bottom) {
+    for (page = sCreditsPages; page->height != -1; page++) {
+        if (page->scrollPos < top + page->topMargin || page->scrollPos > bottom) {
             continue;
         }
-        sCreditsPageDrawers[page->unkC](page, page->unk0 - top);
+        sCreditsPageDrawers[page->kind](page, page->scrollPos - top);
     }
 }
 
