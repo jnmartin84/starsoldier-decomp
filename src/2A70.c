@@ -505,7 +505,12 @@ s32 func_800022F4(void) {
     return 0x610023;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/2A70/func_80002300.s")
+s32 func_80002300(void) {
+    s32 r;
+
+    r = D_800887F0.len - (D_800887F0.cur - D_800887F0.base);
+    return r;
+}
 
 
 s32 func_80002320(void) {

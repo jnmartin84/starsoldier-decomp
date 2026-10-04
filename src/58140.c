@@ -1,5 +1,8 @@
 #include "common.h"
 
+extern f32 D_800807D0[];
+extern s32 D_800C17C0;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/58140/func_80057540.s")
 
 void func_80057700(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2) {

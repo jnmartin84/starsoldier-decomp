@@ -105,6 +105,7 @@ s32 func_80002030(void);
 void func_800021AC(struct S_2A70_0 *arg0);
 void func_80002250(struct S_2A70_0 *arg0);
 s32 func_800022F4(void);
+s32 func_80002300(void);
 s32 func_80002320(void);
 s32 func_80002344(void);
 s32 func_80002368(void);
