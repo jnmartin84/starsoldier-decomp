@@ -209,7 +209,6 @@ void func_80041D18(s16 arg0);
 void func_8004190C(struct S_41890_9A14 *arg0);
 void func_800427C4(u8 arg0, s16 arg1);
 void func_80043270(struct S_41890_9A14 *arg0);
-s32 func_8000CE14(void *, Vec3 *, f32);
 void func_800244D8(Vec3 *, f32, s32);
 extern u8 D_8007C3F8[];
 extern u8 D_8007C448[];

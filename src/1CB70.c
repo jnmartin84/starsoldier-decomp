@@ -36,7 +36,6 @@ extern Vec3 D_8009F6AC;
 extern Vec3 D_800A35C4;
 extern f32 D_80082D40; /* 10000.0f */
 s32 func_80000858(void);
-s32 func_8000CE14(s32, Vec3 *, f32);
 
 
 void func_8001C248(void);

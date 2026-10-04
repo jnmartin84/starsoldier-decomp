@@ -21,7 +21,6 @@ extern struct S_D_80088EE8 D_80088EE8;
 extern u32 D_80089148;
 extern u32 D_8008916C;
 extern ALGlobals D_800890E8;
-void func_80002D98(void);
 void func_800061B8(void);
 s32 func_8000A0BC(void *, void *);
 

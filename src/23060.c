@@ -49,7 +49,9 @@ struct S_23060_6 {
 };
 /* The graphics globals (src/1FCA0.c's D_8009F670): a 4x4 matrix at 0xC8. */
 struct S_D_8009F670 {
-    /* 0x000 */ char pad0[0xC8];
+    /* 0x000 */ char pad0[0x4];
+    /* 0x004 */ struct S_D_8009F674 *unk4;
+    /* 0x008 */ char pad8[0xC0];
     /* 0x0C8 */ f32 unkC8[4][4];
     /* 0x108 */ char pad108[0x7C];
     /* 0x184 */ s8 unk184;
@@ -126,8 +128,12 @@ struct S_23060_10 {
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
     /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xE054];
+    /* 0x000C */ char padC[0xA014];
+    /* 0xA020 */ Mtx unkA020[0x100];
+    /* 0xE020 */ char padE020[0x40];
     /* 0xE060 */ f32 unkE060[4][4];
+    /* 0xE0A0 */ char padE0A0[0x2BC];
+    /* 0xE35C */ u8 unkE35C;
 };
 /* A model (0x30 bytes, func_80022CA0 and func_80022CF0 allocate one). */
 struct S_23060_0 {
@@ -177,7 +183,7 @@ f32 func_800236E4(f32, f32, f32);
 void *func_80053904(void *, void *);
 void *memcpy(void *, void *, s32);
 void func_80022B50(struct S_23060_0 *, s32);
-void func_80022DEC(struct S_23060_0 *, s16);
+void func_80022DEC(struct S_23060_0 *arg0, s16 arg1);
 void func_800234C8(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
 extern s16 D_8009F860;
 extern struct S_D_8009F670 D_8009F670;
@@ -376,7 +382,46 @@ void func_80022D40(struct S_23060_0 *arg0) {
     func_80053B44(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80022DEC.s")
+void func_80022DEC(struct S_23060_0 *arg0, s16 arg1) {
+    f32 m[4][4];
+
+    if (arg0->unk4[arg1].unk0 & 0x8000) {
+        func_80020FA8();
+    } else {
+        func_80021170();
+    }
+    switch (arg0->unk4[arg1].unk0 & 0xFFFF3FFF) {
+        case 2:
+            func_80055FE0(m);
+            func_800229C0(m, D_8009F868[D_8009F860]);
+            func_80022630(m, D_800A0528.unk0, D_800A0528.unk4, D_800A0528.unk8);
+            D_8009F860++;
+            func_80056030(m, D_8009F868[D_8009F860 - 1], D_8009F868[D_8009F860]);
+            break;
+        case 3:
+            func_80020B70(D_8009F868[D_8009F860]);
+            break;
+        case 4:
+            func_80020DFC(D_8009F868[D_8009F860]);
+            break;
+    }
+    func_80056670(D_8009F868[D_8009F860], &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
+    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    D_8009F670.unk4->unkE35C++;
+    gSPDisplayList(D_8009F670.unk4->unk8++, ((Gfx **) &arg0->unk4[arg1])[1]);
+    switch (arg0->unk4[arg1].unk0 & 0xFFFF3FFF) {
+        case 2:
+            D_8009F860--;
+            break;
+        case 3:
+            func_800210F8();
+            break;
+        case 4:
+            func_80021120();
+            break;
+    }
+}
 
 void func_800230A0(struct S_23060_0 *arg0, s16 arg1) {
     if (!(arg0->unk4[arg1].unk0 & 0x4000)) {

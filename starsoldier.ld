@@ -316,6 +316,7 @@ SECTIONS
         build/src/F440.o(.data);
         build/src/10110.o(.data);
         build/src/10B20.o(.data);
+        build/asm/data/data_6FE10.data.o(.data);
         build/src/18EC0.o(.data);
         build/src/1C530.o(.data);
         build/src/1CB70.o(.data);
@@ -396,7 +397,7 @@ SECTIONS
         build/src/libultra/audio/sndpgetstate.o(.data);
         build/src/libultra/audio/sndpdeallocate.o(.data);
         build/src/libultra/audio/sndpstop.o(.data);
-        build/asm/data/data_6FE10.data.o(.data);
+        build/asm/data/data_70F80.data.o(.data);
         build/src/libultra/gu/random.o(.data);
         build/src/libultra/io/aisetfreq.o(.data);
         build/src/libultra/audio/sl.o(.data);
@@ -553,6 +554,11 @@ SECTIONS
         build/src/F440.o(.rodata);
         build/src/10110.o(.rodata);
         build/src/10B20.o(.rodata);
+        build/asm/data/rodata_2A70.rodata.o(.rodata);
+        build/asm/data/rodata_B6B0.rodata.o(.rodata);
+        build/asm/data/rodata_E6C0.rodata.o(.rodata);
+        build/asm/data/rodata_F440.rodata.o(.rodata);
+        build/asm/data/rodata_10B20.rodata.o(.rodata);
         build/src/18EC0.o(.rodata);
         build/src/1C530.o(.rodata);
         build/src/1CB70.o(.rodata);
@@ -562,12 +568,7 @@ SECTIONS
         build/src/26A20.o(.rodata);
         build/src/29030.o(.rodata);
         build/src/29F40.o(.rodata);
-        build/asm/data/rodata_2A70.rodata.o(.rodata);
-        build/asm/data/rodata_B6B0.rodata.o(.rodata);
-        build/asm/data/rodata_E6C0.rodata.o(.rodata);
-        build/asm/data/rodata_F440.rodata.o(.rodata);
-        build/asm/data/rodata_10B20.rodata.o(.rodata);
-        build/asm/data/rodata_18EC0.rodata.o(.rodata);
+        build/asm/data/rodata_83490.rodata.o(.rodata);
         build/asm/data/rodata_1CB70.rodata.o(.rodata);
         build/asm/data/rodata_1D060.rodata.o(.rodata);
         build/asm/data/rodata_1FCA0.rodata.o(.rodata);

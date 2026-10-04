@@ -97,8 +97,9 @@ for m in re.finditer(r"^extern (f64|f32|char|s8|u8|s32|u32) (D_([0-9A-F]{8}))(\[
 for decl, name, lit, typ in done:
     s = s.replace(decl, "", 1)
     if typ in ("char", "s8", "u8"):
-        s = re.sub(r"&%s\b" % name, lit, s)
-    s = re.sub(r"\b%s\b" % name, lit, s)
+        s = re.sub(r"&%s\b" % name, lambda _m: lit, s)
+    # a lambda: re.sub would turn the literal's own backslash escapes into characters
+    s = re.sub(r"\b%s\b" % name, lambda _m: lit, s)
 s = re.sub(r"\(f32\) \(\(f64\) ([\w.\->\[\]]+) \+ (\d[\d.e+-]*)\)", r"\1 + \2", s)
 s = re.sub(r"\(f64\) (func_[0-9A-F]{8}\(\)) < (\d[\d.e+-]*)", r"\1 < \2", s)
 open(path, "w").write(s)

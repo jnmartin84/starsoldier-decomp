@@ -181,7 +181,6 @@ void *func_80053904(void *, void *);
 void func_80045E70(struct S_483C0_0 *);
 void *memcpy(void *, void *, s32);
 extern f32 D_80084F3C; /* 0.6f */
-s32 func_8000D11C(f32 *, f32 *, f32);
 extern f32 D_8007E6D0[];
 extern f32 D_8007E6A0[];
 extern struct S_D_8009F674 *D_8009F674;
@@ -1523,7 +1522,28 @@ void func_8004EBE0(struct S_483C0_1 *arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/483C0/func_8004EC60.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/483C0/func_8004F04C.s")
+void func_8004F04C(void) {
+    struct S_483C0_1 *p;
+    s32 pos;
+
+    func_80054E20();
+    func_800532C4(0);
+    D_800AB920 = 0x11;
+    D_800ABC28.unkC = -D_8009F7EA * D_80085C8C;
+    D_800ABC28.unk18 = 0;
+    D_800ABC28.unk19 = 0;
+    D_800ABC28.unk1A = 0;
+    pos = 0;
+    for (p = D_8007E900; p->unk4 != -1; p++) {
+        p->unk0 = pos;
+        pos += p->unk4;
+    }
+    D_800ABC28.unk0 = func_80053904(&D_7159B0, &D_71A790);
+    D_800ABC28.unk4 = func_80053904(&D_714610, &D_7159B0);
+    D_800ABC28.unk8 = func_80053904(&D_797BC0, &D_7B5A30);
+    func_8001DE2C();
+    func_80003040(0xE);
+}
 
 
 void func_8004F150(void) {
