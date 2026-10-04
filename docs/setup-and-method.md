@@ -520,6 +520,23 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
   - An s16 register variable assigned from a float-to-int conversion and used in a later loop
     is built step by step in its own register, one temporary fewer, shifting the code
     generator's queue for the rest of the function.
+- Worker y (round 7):
+  - An empty `if (v) {}` (or `if (v) return;`) at a function's end keeps v live to the end and
+    stops its callee-saved register being reused; `v;` and `(void) v;` are dropped before uopt
+    (func_800275E0: the struct copy's address took the dead u8 `hit`'s $s7).
+  - Colouring priority = savings / N', with N' = 2 + (N - 2) / 4 for N of 3 blocks or more
+    (read from the recompiled uopt; Top Gear Rally's step function). A range is split when its
+    savings do not exceed the cheapest register cost; a fresh callee-saved register adds a fixed
+    cost (cost times a count times 0.25, clamped to 4..60).
+  - A plain copy `t = p;` in the same block removes the later reads of t from the 20-read block
+    cut count (func_80021DEC); dead stores before a statement shift the cut (func_8002608C).
+  - `pos = global.field;` copies through a separate address constant (global plus offset), not
+    the global's base register.
+  - With the code generator's output fixed, as1's schedule of independent moves changes with the
+    register numbers alone (func_8003F02C).
+  - The code generator's free temporaries can shrink to the four uopt left unused; reading their
+    first-in, first-out rotation off the ROM gives the statement order (func_8003F02C,
+    func_80021DEC).
 - Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
   limit no game function prints uopt's "procedure not optimized" warning; forcing
   `-Olimit 50` does, and changes the code completely (func_8000ABD8).
