@@ -71,11 +71,8 @@ not the compiler.
 17. **Landing loop is autonomous:** verify, full-ROM gate, commit, one line per commit.
 18. **Never blame the tools.** A residue is a spelling not yet found.
 19. **Public repositories:** no absolute paths, home paths or hostnames in anything published.
-20. **Report every fake idiom.** When a match needs an unnatural spelling that only steers IDO
-    (a `* 0` ghost, `do {} while (0)`, a redundant cast or copy, an unused local, a forced
-    line break...), tell the user in that turn and log it in `docs/fake-idioms.md`. Workers
-    list theirs in their report. Temporary scaffolding (alias externs, GLOBAL_ASM) is not a
-    fake idiom.
+20. **Fake idioms need no report on this project (user, 2026-10-03).** An unnatural spelling
+    that byte-matches ships under rule 4 like any other; no list is kept.
 
 libultra C comes from ultralib (`ref/ultralib`, the decompals checkout), as on Quake 64; the
 game code is derived from the ROM.
