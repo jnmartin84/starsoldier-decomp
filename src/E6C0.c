@@ -116,12 +116,6 @@ extern s32 D_800A3624;
 extern s32 D_800A36CC;
 extern s16 D_800A36D0;
 extern u8 D_8009F830[];
-extern char D_80082450[]; /* "YES" */
-extern char D_80082454[]; /* "NO " */
-extern char D_80082458[]; /* ">" */
-extern char D_8008245C[]; /* "LAST SCORE %9d" */
-extern char D_8008246C[]; /* "HIGH SCORE %9d" */
-extern char D_8008247C[]; /* "MAX  HIT   %9d" */
 void func_80020808(u8, u8);
 int sprintf(char *, const char *, ...);
 /* S2DEX commands (gs2dex.h is not in the include path). */
@@ -388,14 +382,14 @@ void func_8000E3F4(void) {
     gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
     gDPPipeSync(D_8009F670.unk4->unk8++);
     func_8001CA24();
-    func_8001CBEC(40, 180, D_80082450, 0);
-    func_8001CBEC(40, 196, D_80082454, 0);
-    func_8001CBEC(28, D_800ABC28.unk1 * 16 + 180, D_80082458, 0);
-    sprintf((char *) &D_8009E430, D_8008245C, D_800A3624);
+    func_8001CBEC(40, 180, "YES", 0);
+    func_8001CBEC(40, 196, "NO ", 0);
+    func_8001CBEC(28, D_800ABC28.unk1 * 16 + 180, ">", 0);
+    sprintf((char *) &D_8009E430, "LAST SCORE %9d", D_800A3624);
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), 88, (char *) &D_8009E430, 0);
-    sprintf((char *) &D_8009E430, D_8008246C, D_800A36CC);
+    sprintf((char *) &D_8009E430, "HIGH SCORE %9d", D_800A36CC);
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), 104, (char *) &D_8009E430, 0);
-    sprintf((char *) &D_8009E430, D_8008247C, D_800A36D0);
+    sprintf((char *) &D_8009E430, "MAX  HIT   %9d", D_800A36D0);
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), 120, (char *) &D_8009E430, 0);
 }
 
