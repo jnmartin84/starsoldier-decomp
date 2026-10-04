@@ -1,10 +1,5 @@
 #include "common.h"
 
-extern Course gCourse;
-extern StageState gStage;
-extern DebugObjectEntry gDebugObjectList[];
-extern DebugMenu gDebugMenu;
-extern ObjPool gObjPool;
 void *memcpy(void *, const void *, size_t);
 s32 SpawnList_SpawnOne(ObjDef *desc, s16 remaining);
 void SpawnList_SetLists(s32 list0, s32 list1, s32 list2);

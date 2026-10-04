@@ -320,4 +320,10 @@ typedef struct ExplosionSoundRow {
     /* 0x4 */ s16 sound2;
 } ExplosionSoundRow; /* size = 0x6 */
 
+/* Globals. */
+extern ObjPool gObjPool; /* src/18EC0.c */
+extern ObjKind gObjKinds[]; /* src/1C530.c */
+extern DebugObjectEntry gDebugObjectList[]; /* src/41380.c */
+extern SpawnList gSpawnList; /* src/1C530.c */
+
 #endif

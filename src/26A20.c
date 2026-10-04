@@ -1,28 +1,13 @@
 #include "common.h"
 
 void *File_LoadCompressed(void *, void *);
-extern s32 D_7CE180;
-extern s32 D_7D4480;
-extern MenuState gMenuState;
-extern ScreenScratch gScreenScratch;
 void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
 void Collision_AddPartCapsule(Model *model, s16 part);
-extern ObjPool gObjPool;
 void Collision_TestObject(Obj *obj);
-extern GfxGlobals gGfx;
 u8 Collision_CapsuleCapsule(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1);
 u8 Collision_TestTrail(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds);
 u8 Collision_TestPointPairs(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds);
-extern EntityPool gEntityPool;
-extern StageState gStage;
-extern Player gPlayer;
 u8 Collision_TestEntity(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds);
-extern char *gMissionNames[];
-extern StripImage sHintBoxes[];
-extern char D_80083170[];
-extern TextMetrics gTextMetrics;
-extern s16 gMatrixStackTop;
-extern f32 gMatrixStack[][4][4];
 void *memcpy(void *, void *, s32);
 
 /* (read by Collision_CapsuleCapsule) */

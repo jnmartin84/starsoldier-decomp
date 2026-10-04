@@ -5,24 +5,11 @@ void Entity_UpdateTrail(Entity *entity);
 extern s32 D_7C6F10;
 extern s32 D_7CBA50;
 void Entity_DrawLaserMesh(Entity *entity, u8 tilt);
-extern EntityTemplate gSpawnTemplate;
-extern EntityTemplate gLightningTemplate;
-extern Vec3 gEntityQuadCorners[];
 f32 __sinf(f32);
-extern GfxGlobals gGfx;
-extern s32 D_7159B0;
-extern s32 D_71A790;
-extern s32 D_714610;
-extern s32 D_797BC0;
-extern s32 D_7B5A30;
 void *File_LoadCompressed(void *, void *);
 void *memcpy(void *, void *, s32);
-extern EntityPool gEntityPool;
-extern u8 gEntityTextures[][0x14];
 void Entity_DrawTrail(Entity *entity);
-extern f32 gMatrixStack[4][4];
 void Entity_DrawTexturedTrail(Entity *entity);
-extern f32 gPartMatrix[4][4];
 void Entity_InitSprite(Entity *entity);
 void Entity_InitTrail(Entity *entity);
 void Entity_InitKind13(Entity *entity);
@@ -230,8 +217,8 @@ void Entity_DrawLaserMesh(Entity *entity, u8 tilt) {
                                5, G_TX_NOLOD, G_TX_NOLOD);
     } else {
         gSPSegment(gGfx.disp->gfxHead++, 1, OS_PHYSICAL_TO_K0(gEntityPool.textures0));
-        gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, ((u32 *) gEntityTextures[entity->texture])[3]);
-        gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, ((u32 *) gEntityTextures[entity->texture])[2], G_IM_FMT_CI, 32, 32, 0,
+        gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, gEntityTextures[entity->texture].palette);
+        gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, gEntityTextures[entity->texture].texture, G_IM_FMT_CI, 32, 32, 0,
                                G_TX_WRAP, G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
     }
     Math_MtxFIdentity(mtx);
@@ -241,8 +228,8 @@ void Entity_DrawLaserMesh(Entity *entity, u8 tilt) {
         Math_MtxFRotateX(mtx, entity->rot.x);
     }
     Math_MtxFScale(mtx, entity->work.x * 0.1f, entity->work.y * 0.1f, entity->work.z * 0.1f);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
-    Math_MtxFToMtx(gMatrixStack, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
+    Math_MtxFToMtx(gMatrixStack[0], &gGfx.disp->mtx[gGfx.disp->mtxCount]);
     gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gGfx.disp->mtxCount++;
@@ -269,8 +256,8 @@ void Entity_DrawLaserMesh(Entity *entity, u8 tilt) {
         Math_MtxFRotateX(mtx, entity->rot.x);
     }
     Math_MtxFScale(mtx, entity->work.x * 0.1f, 1.0f, entity->work.z * 0.1f);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
-    Math_MtxFToMtx(gMatrixStack, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
+    Math_MtxFToMtx(gMatrixStack[0], &gGfx.disp->mtx[gGfx.disp->mtxCount]);
     gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gGfx.disp->mtxCount++;
@@ -422,7 +409,7 @@ void Entity_InitBeam(Entity *entity) {
     s8 segs;
 
     if (entity->flags & 0x800) {
-        memcpy(gMatrixStack, entity->attach.partMtx, 0x40);
+        memcpy(gMatrixStack[0], entity->attach.partMtx, 0x40);
         AnimPlayer_GetPartMatrix(entity->attach.animPlayer, entity->attach.part);
         entity->pos.x = 0.0f;
         entity->pos.y = 0.0f;
@@ -457,7 +444,7 @@ void Entity_UpdateBeam(Entity *entity) {
             entity->prevPos.y = entity->pos.y + dir.y;
             entity->prevPos.z = entity->pos.z + dir.z;
         } else {
-            memcpy(gMatrixStack, entity->attach.partMtx, 0x40);
+            memcpy(gMatrixStack[0], entity->attach.partMtx, 0x40);
             AnimPlayer_GetPartMatrix(entity->attach.animPlayer, entity->attach.part);
             entity->pos.x = 0.0f;
             entity->pos.y = 0.0f;
@@ -647,7 +634,7 @@ void Entity_DrawModelTrail(Entity *entity) {
     }
     Math_MtxFRotateZ(mtx, entity->rot.z);
     Math_MtxFScale(mtx, entity->size * 0.2f, entity->size * 0.2f, entity->size * 0.2f);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
     Entity_DrawTexturedTrail(entity);
 }
@@ -829,7 +816,7 @@ void Entity_DrawKind16(Entity *entity) {
     Math_MtxFRotateZ(mtx, ((entity->phase == 0) ? entity->work.z : 0.0f) + entity->rot.z);
     scale = entity->size * 0.2f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
     Entity_DrawTexturedTrail(entity);
 }
@@ -876,7 +863,7 @@ void Entity_DrawKind18(Entity *entity) {
     Math_MtxFRotateX(mtx, entity->rot.x);
     Math_MtxFRotateZ(mtx, entity->rot.z);
     Math_MtxFScale(mtx, entity->size * 0.2f, entity->size * 0.2f, entity->size * 0.2f);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -915,7 +902,7 @@ void Entity_DrawKind19(Entity *entity) {
     Math_MtxFRotateZ(mtx, entity->rot.z);
     scale = entity->size * 0.2f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -970,7 +957,7 @@ void Entity_DrawKind20(Entity *entity) {
     Math_MtxFRotateX(mtx, entity->rot.x);
     Math_MtxFRotateZ(mtx, entity->rot.z);
     Math_MtxFScale(mtx, entity->size * 0.2f, entity->size * 0.2f, entity->size * 0.2f);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1000,7 +987,7 @@ void Entity_DrawKind21(Entity *entity) {
     Math_MtxFRotateZ(mtx, entity->rot.z);
     scale = entity->size * 0.2f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1030,7 +1017,7 @@ void Entity_DrawKind22(Entity *entity) {
     Math_MtxFRotateZ(mtx, entity->rot.z);
     scale = entity->size * 0.2f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1061,7 +1048,7 @@ void Entity_DrawKind23(Entity *entity) {
     Math_MtxFRotateZ(mtx, entity->rot.z);
     scale = entity->size * 0.2f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1102,7 +1089,7 @@ void Entity_DrawKind24(Entity *entity) {
     Math_MtxFRotateZ(mtx, entity->rot.z);
     scale = entity->size * 0.2f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1144,7 +1131,7 @@ void Entity_DrawTumblingModel(Entity *entity) {
     Math_MtxFRotateY(mtx, entity->work.y);
     Math_MtxFRotateX(mtx, entity->work.x);
     Math_MtxFScale(mtx, entity->size * 0.2f, entity->size * 0.2f, entity->size * 0.2f);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1237,7 +1224,7 @@ void Entity_InitKind28(Entity *entity) {
     entity->animPlayer.rootPart = -1;
     entity->alpha = 0;
     if (entity->flags & 0x800) {
-        memcpy(gMatrixStack, entity->attach.partMtx, 0x40);
+        memcpy(gMatrixStack[0], entity->attach.partMtx, 0x40);
         AnimPlayer_GetPartMatrix(entity->attach.animPlayer, entity->attach.part);
         entity->pos.x = 0.0f;
         entity->pos.y = 0.0f;
@@ -1252,7 +1239,7 @@ void Entity_UpdateKind28(Entity *entity) {
         if (entity->alpha >= 128.0f) {
             entity->alpha = 0x80;
         }
-        memcpy(gMatrixStack, entity->attach.partMtx, 0x40);
+        memcpy(gMatrixStack[0], entity->attach.partMtx, 0x40);
         AnimPlayer_GetPartMatrix(entity->attach.animPlayer, entity->attach.part);
         entity->pos.x = 0.0f;
         entity->pos.y = 0.0f;
@@ -1270,7 +1257,7 @@ void Entity_DrawKind28(Entity *entity) {
     Math_MtxFTranslate(mtx, entity->pos.x, entity->pos.y, entity->pos.z);
     scale = entity->size * 0.1f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1304,7 +1291,7 @@ void Entity_DrawPulsingModel(Entity *entity) {
     Math_MtxFTranslate(mtx, entity->pos.x, entity->pos.y, entity->pos.z);
     scale = entity->work.x * 0.1f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1441,7 +1428,7 @@ void Entity_DrawKind32(Entity *entity) {
     Math_MtxFRotateX(mtx, entity->rot.x);
     Math_MtxFRotateZ(mtx, entity->rot.z);
     Math_MtxFScale(mtx, entity->size * 0.2f, entity->size * 0.2f, entity->size * 0.2f);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
     Entity_DrawTexturedTrail(entity);
 }
@@ -1482,7 +1469,7 @@ void Entity_DrawKind33(Entity *entity) {
     Math_MtxFTranslate(mtx, entity->pos.x, entity->pos.y, entity->pos.z);
     scale = entity->work.x * 0.1f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1674,7 +1661,7 @@ void Entity_DrawTintedModel(Entity *entity) {
     Math_MtxFRotateZ(mtx, entity->rot.z);
     Math_MtxFRotateY(mtx, entity->rot.y);
     Math_MtxFScale(mtx, entity->size * 0.1f, entity->size * 0.1f, entity->size * 0.1f);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 

@@ -45,4 +45,7 @@ typedef struct PerspParams {
     /* 0x10 */ f32 scale;
 } PerspParams; /* size = 0x14 */
 
+/* Globals. */
+extern s32 gMathCosSign; /* src/58140.c */
+
 #endif

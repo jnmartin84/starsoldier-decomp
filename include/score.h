@@ -38,4 +38,12 @@ typedef struct Results {
     /* 0x14 */ NewScoreEntry newEntry;
 } Results; /* size = 0x20 */
 
+/* Globals. */
+extern ScoreEntry gScoreTable[]; /* src/53FD0.c */
+extern ScoreEntry gPasswordTable[]; /* src/53FD0.c */
+extern char *gModeNames[]; /* src/53FD0.c */
+extern char *gRankSuffixes[]; /* src/53FD0.c */
+extern u32 gRankScores[]; /* src/800B0.c */
+extern char gPassword[]; /* src/3FBA0.c */
+
 #endif

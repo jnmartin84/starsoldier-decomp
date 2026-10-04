@@ -2,16 +2,9 @@
 
 void Script_Start(ScriptState *script, s32 addr, s32 base);
 s32 Obj_Destroy();
-extern StageState gStage;
-extern Player gPlayer;
-extern ObjPool gObjPool;
-extern ObjKind gObjKinds[];
 extern ExplosionSoundRow D_800702BC[];
-extern Scheduler gScheduler;
-extern s32 gChainBonusScores[];
 extern CutsceneShip sCutsceneShip;
 void *File_LoadCompressed(s32, s32);
-extern EntityTemplate gSpawnTemplate;
 void *memcpy(void *, const void *, u32);
 void Effect_SpawnDelayedShot();
 extern f32 D_800A10FC;
@@ -26,9 +19,7 @@ extern f32 D_800A115C;
 extern f32 D_800A1174;
 extern f32 D_800A1178;
 extern f32 D_800A117C;
-extern Course gCourse;
 s32 ObjTask_ClearAll();
-extern GfxGlobals gGfx;
 u32 Script_ResolveAddress(u32 addr, s32 base);
 s32 Script_ReadWord(s32 *word);
 s32 Script_AllocScratch(s32 *scratch, s32 size);

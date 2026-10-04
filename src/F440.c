@@ -1,14 +1,9 @@
 #include "common.h"
 
-extern ScreenScratch gScreenScratch;
-extern MenuState gMenuState;
-extern TextBox gTextBoxes[];
 extern u8 D_7159B0[];
 extern u8 D_71A790[];
 extern u8 D_714610[];
 extern u8 D_7159B0_end[];
-extern TextMetrics gTextMetrics;
-extern GfxGlobals gGfx;
 void StaffRoll_Free(void);
 
 /* The two staff-roll pages: x (-1 centres), gap, colour, text; a NULL text ends a page. */

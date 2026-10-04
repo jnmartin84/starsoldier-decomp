@@ -1,7 +1,6 @@
 #include "common.h"
 
 
-extern s32 gMathCosSign;
 
 void Math_SinCosDeg(f32 angle, f32 *s, f32 *c) {
     f32 t;

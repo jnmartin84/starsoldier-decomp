@@ -1,13 +1,11 @@
 #include "common.h"
 
-extern Scheduler gScheduler;
 extern u8 D_8006B700[];
 extern u8 D_8006B7D0[];
 extern u8 D_8006B7D0_end[];
 extern u8 D_80087150[];
 s32 AudioMgr_HandleFrame(AudioFrame *frame, AudioFrame *lastFrame);
 
-extern u8 gPadThreadStack[];
 void AudioMgr_ThreadEntry(void *arg);
 
 s32 AudioMgr_DmaCallback(s32 addr, s32 len, void *state);

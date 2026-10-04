@@ -1,11 +1,9 @@
 #include "common.h"
 
-extern GfxGlobals gGfx;
 extern OSViMode D_80080980[];
 void *memcpy(void *, const void *, size_t);
 void Sched_ThreadMain(void *arg);
 extern OSThread *__osGetCurrFaultedThread(void);
-extern u8 gAudioThreadStack[];
 void Sched_SetYScale(f32 yScale);
 void Sched_ClearQueue(SchedTaskQueue *queue);
 void Sched_YieldGfxTask(void);

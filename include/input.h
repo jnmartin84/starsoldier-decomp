@@ -58,4 +58,7 @@ typedef struct RumbleSave {
                                            * score tables and settings (Save_Pack) */
 } RumbleSave; /* size = 0x208 */
 
+/* Globals. */
+extern Controller gController; /* src/E6C0.c */
+
 #endif

@@ -25,7 +25,6 @@ void Sfx_SetPitch(s16 handle, s16 pitch);
 void Sfx_SetFxMix(s16 handle, s8 fxMix);
 s16 Sfx_Play(s16 soundId);
 void Sfx_SetPosition(s16 handle, s16 angle, f32 dist);
-extern OSIoMesg gDmaIoMesg;
 s16 Audio_ExpandVolume(s8 vol);
 void Sfx_StopAll(void);
 void Sfx_MarkAllVolumeDirty(void);

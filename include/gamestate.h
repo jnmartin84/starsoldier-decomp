@@ -219,4 +219,14 @@ typedef struct StaffLine {
     /* 0x8 */ char *text;
 } StaffLine; /* size = 0xC */
 
+/* Globals. */
+extern GameState gGame; /* src/55920.c */
+extern MenuState gMenuState; /* src/547E0.c */
+extern ScreenScratch gScreenScratch; /* src/55920.c */
+extern OptionItem gOptionsButtons[]; /* src/445B0.c */
+extern OptionItem gOptionsDifficulty[]; /* src/445B0.c */
+extern DebugMenu gDebugMenu; /* src/41380.c */
+extern char *gOptionHelpTexts[]; /* src/3FBA0.c */
+extern OptionItem gOptionsSound[]; /* src/445B0.c */
+
 #endif

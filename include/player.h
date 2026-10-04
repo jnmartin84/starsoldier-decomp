@@ -101,4 +101,9 @@ typedef struct ShipModel {
     /* 0x6 */ char pad6[0x2];
 } ShipModel; /* size = 0x8 */
 
+/* Globals. */
+extern Player gPlayer; /* src/41890.c */
+extern ShipStats gShipStats[]; /* src/41890.c */
+extern SpeedLevel gSpeedLevels[]; /* src/41890.c */
+
 #endif

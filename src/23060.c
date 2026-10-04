@@ -1,39 +1,11 @@
 #include "common.h"
 
-extern Results sResults;
-extern Controller gController;
-extern StageState gStage;
-extern Player gPlayer;
-extern u32 gRankScores[];
-extern s8 gLastName[3];
-extern u8 D_7888B0[];
-extern u8 D_78DD70[];
-extern MenuState gMenuState;
 f32 Math_LerpAngle(f32 a, f32 b, f32 t);
 void *File_LoadCompressed(void *, void *);
 void *memcpy(void *, void *, u32);
 void Model_Init(Model *model, s32 header);
 void Model_DrawPart(Model *model, s16 part);
 void AnimPlayer_ForEachPart(AnimPlayer *player, void (*cb)(Model *, s16));
-extern GfxGlobals gGfx;
-extern ScoreEntry gScoreTable[];
-extern ScoreEntry gPasswordTable[];
-extern u8 sNameAlphabet[];
-extern TextMetrics gTextMetrics;
-extern char gTextBuffer[];
-extern char *gModeNames[];
-extern char *gRankSuffixes[];
-extern char gPassword[];
-extern char D_80082F90[]; /* "%s MODE RESULT" */
-extern char D_80082FA0[]; /* "SCORE %9d" */
-extern char D_80082FAC[]; /* "HIT   %9d" */
-extern char D_80082FB8[]; /* "ENTRY YOUR NAME %c%c%c" */
-extern char D_80082FD0[]; /* "RANK        %d%s" */
-extern char D_80082FE4[]; /* "SCORE %9d" */
-extern char D_80082FF0[]; /* "HIT   %9d" */
-extern char D_80082FFC[]; /* "PASSWORD %s" */
-extern char D_80083008[]; /* a Shift-JIS line */
-extern char D_80083034[]; /* "%.1f%%" */
 int sprintf(char *, const char *, ...);
 void Model_SetPose(Model *model, s16 pose, u8 second);
 void Model_BlendPoses(Model *model, f32 t);

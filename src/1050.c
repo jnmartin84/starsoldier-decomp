@@ -1,9 +1,5 @@
 #include "common.h"
 
-extern GfxGlobals gGfx;
-extern StageState gStage;
-extern Player gPlayer;
-extern f32 gMatrixStack[4][4];
 extern u8 D_7D4480[];
 extern u8 D_7DEDD0[];
 
@@ -126,7 +122,7 @@ void CutsceneShip_Draw(void) {
     if (gStage.flags & 0x8000) {
         return;
     }
-    Math_MtxFMul(sCutsceneShip.mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(sCutsceneShip.mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0xFFFFFF00);
     if (gPlayer.flags & 0x200) {
         AnimPlayer_Draw(&sCutsceneShip.anims[1]);

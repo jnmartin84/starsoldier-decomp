@@ -1,7 +1,5 @@
 #include "common.h"
 
-extern GfxGlobals gGfx;
-extern ScreenScratch gScreenScratch;
 extern u8 D_781D80[];
 extern u8 D_7888B0[];
 
@@ -15,19 +13,12 @@ extern s8 D_80089A16;
 extern u16 D_80089A2E;
 /* The button for each repeat counter. */
 u16 PadMgr_StickToDirection(s8 x, s8 y);
-extern TextMetrics gTextMetrics;
-extern s8 gTextBuffer;
-extern Player gPlayer;
 int sprintf(char *, const char *, ...);
 
-extern MenuState gMenuState;
-extern StageState gStage;
 void Continue_Draw(void);
 extern u8 D_800899EE;
 extern u8 D_80089A00;
-extern Scheduler gScheduler;
 void PadMgr_ThreadEntry(void *arg);
-extern s32 gBootStack;
 void PadMgr_Init(void);
 void PadMgr_Request(s32 request);
 void Continue_Free(void);
@@ -122,7 +113,7 @@ void PadMgr_Init(void) {
     gController.pakPlugged = 0;
     gController.rumblePresent = 0;
     gController.eepromType = osEepromProbe(&gController.siQueue);
-    osCreateThread(&sPadThread, 3, PadMgr_ThreadEntry, NULL, &gBootStack, 0xB);
+    osCreateThread(&sPadThread, 3, PadMgr_ThreadEntry, NULL, gBootStack, 0xB);
     osStartThread(&sPadThread);
 }
 
@@ -277,12 +268,12 @@ void Continue_Draw(void) {
     Text_DrawLarge(40, 180, "YES", 0);
     Text_DrawLarge(40, 196, "NO ", 0);
     Text_DrawLarge(28, gScreenScratch.continueMenu.cursor * 16 + 180, ">", 0);
-    sprintf((char *) &gTextBuffer, "LAST SCORE %9d", gPlayer.score);
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), 88, (char *) &gTextBuffer, 0);
-    sprintf((char *) &gTextBuffer, "HIGH SCORE %9d", gPlayer.bestScore);
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), 104, (char *) &gTextBuffer, 0);
-    sprintf((char *) &gTextBuffer, "MAX  HIT   %9d", gPlayer.maxHits);
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), 120, (char *) &gTextBuffer, 0);
+    sprintf(gTextBuffer, "LAST SCORE %9d", gPlayer.score);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 88, gTextBuffer, 0);
+    sprintf(gTextBuffer, "HIGH SCORE %9d", gPlayer.bestScore);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 104, gTextBuffer, 0);
+    sprintf(gTextBuffer, "MAX  HIT   %9d", gPlayer.maxHits);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), 120, gTextBuffer, 0);
 }
 
 s32 Continue_Update(void) {

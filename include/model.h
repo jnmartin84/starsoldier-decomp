@@ -122,4 +122,9 @@ typedef struct JointPose {
     /* 0x1C */ Vec3 scale;
 } JointPose; /* size = 0x28 */
 
+/* Globals. */
+extern s16 gMatrixStackTop; /* src/23060.c */
+extern f32 gPartMatrix[][4]; /* src/23060.c */
+extern f32 gMatrixStack[][4][4]; /* src/23060.c */
+
 #endif

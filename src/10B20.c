@@ -5,22 +5,16 @@ void Effect_LoadModel(Effect *effect, s32 modelOffset, s16 rootPart);
 void Effect_AllocVertices(Effect *effect, u16 count);
 void Effect_StepAnim(Effect *effect);
 void Effect_KillKind(s8 kind);
-extern ObjPool gObjPool;
 void Effect_SpawnFlashRing(Vec3 *pos, u8 rate, u8 r, u8 g, u8 b);
 void Particle_UpdateAll(void);
 void Particle_ClearAll(void);
 void Particle_DrawAll(void);
 void Effect_DrawSprites(void);
 void Effect_DrawThrusters(void);
-extern GfxGlobals gGfx;
 void Effect_LoadImage(Effect *effect, u8 *romStart, u8 *romEnd);
 void Effect_SpawnShockwave(Vec3 *pos, f32 scale);
-extern StageState gStage;
 f32 __sinf(f32);
 f32 __cosf(f32);
-extern Player gPlayer;
-extern u8 gSpawnTemplate[];
-extern f32 gMatrixStack[4][4];
 /* declared with a parenthesised name: tools/trycc.sh picks -mips1 for any column-0 line that
  * names a vector-math function followed by "(" */
 void (Math_MtxFMul)(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
@@ -386,7 +380,7 @@ void Effect_UpdateDelayedShot(Effect *effect) {
     Effect_StepAnim(effect);
     effect->rot.z -= 2;
     if (effect->rot.z < 0.0f) {
-        memcpy(gSpawnTemplate, sDelayedShotTemplate, 0x38);
+        memcpy(&gSpawnTemplate, sDelayedShotTemplate, 0x38);
         Entity_Spawn(effect->data.image, &effect->pos, 0, 0);
         Effect_Free(effect);
     }
@@ -872,7 +866,7 @@ void Effect_DrawCharge(Effect *effect) {
     Math_MtxFRotateZ(m, effect->vel.z);
     s = effect->scale.x;
     Math_MtxFScale(m, s, s, s);
-    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(effect->rot.x, effect->rot.y, effect->rot.z, effect->alpha);
     Gfx_SetRenderMode(4, 8);
     Gfx_LoadSprite(&sEffectSprites[effect->frame], sEffects.spriteBlock, 2, 0, 0);
@@ -995,7 +989,7 @@ void Effect_DrawRipple(Effect *effect) {
     Math_MtxFTranslate(m, effect->follow->x + effect->pos.x, effect->follow->y + effect->pos.y, effect->follow->z + effect->pos.z);
     Math_MtxFRotateZ(m, effect->rot.z);
     Math_MtxFScale(m, s, 1.0f, s);
-    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(effect->scale.x, effect->scale.y, effect->scale.z, effect->alpha);
     gSPClearGeometryMode(gGfx.disp->gfxHead++, G_CULL_BOTH);
     AnimPlayer_Draw(effect->data.image);
@@ -1056,7 +1050,7 @@ void Effect_DrawFlashRing(Effect *effect) {
     Math_MtxFTranslate(m, effect->pos.x, effect->pos.y, effect->pos.z);
     Math_MtxFRotateZ(m, effect->rot.z);
     Math_MtxFScale(m, effect->scale.x, effect->scale.y, effect->scale.z);
-    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(effect->vel.x, effect->vel.y, effect->vel.z, effect->alpha);
     Gfx_SetRenderMode(3, 2);
     AnimPlayer_Draw(effect->data.image);
@@ -1104,7 +1098,7 @@ void Effect_DrawPlayerAura(Effect *effect) {
     Math_MtxFTranslate(m, effect->pos.x, effect->pos.y, effect->pos.z);
     Math_MtxFRotateY(m, effect->rot.y);
     Math_MtxFScale(m, effect->scale.x, effect->scale.y, effect->scale.z);
-    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(0, 0, 0, effect->alpha);
     AnimPlayer_Draw(effect->data.image);
 }
@@ -1179,8 +1173,8 @@ void Effect_DrawVortex(Effect *effect) {
     Math_MtxFIdentity(m);
     Math_MtxFTranslate(m, effect->pos.x, effect->pos.y, effect->pos.z);
     Math_MtxFScale(m, effect->scale.x, effect->scale.y, effect->scale.z);
-    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack);
-    Math_MtxFToMtx(gMatrixStack, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
+    Math_MtxFToMtx(gMatrixStack[0], &gGfx.disp->mtx[gGfx.disp->mtxCount]);
     gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gGfx.disp->mtxCount++;
@@ -1308,8 +1302,8 @@ void Effect_DrawTube(Effect *effect) {
     Math_MtxFTranslate(m, effect->pos.x, effect->pos.y, effect->pos.z);
     Math_MtxFRotateY(m, effect->rot.y);
     Math_MtxFScale(m, effect->scale.x, effect->scale.y, effect->scale.z);
-    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack);
-    Math_MtxFToMtx(gMatrixStack, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
+    Math_MtxFToMtx(gMatrixStack[0], &gGfx.disp->mtx[gGfx.disp->mtxCount]);
     gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gGfx.disp->mtxCount++;
@@ -1602,7 +1596,7 @@ void Effect_DrawGlow(Effect *effect) {
     Math_MtxFTranslate(m, effect->pos.x, effect->pos.y, effect->pos.z);
     s = effect->scale.x;
     Math_MtxFScale(m, s, s, s);
-    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->alpha);
     Gfx_SetRenderMode(3, 8);
     Gfx_LoadSprite(&sEffectSprites[effect->frame], sEffects.spriteBlock, 2, 0, 0);
@@ -1655,7 +1649,7 @@ void Effect_DrawSlowRing(Effect *effect) {
     Math_MtxFTranslate(m, effect->pos.x, effect->pos.y, effect->pos.z);
     s = effect->scale.x;
     Math_MtxFScale(m, s, s, s);
-    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->alpha);
     Gfx_SetRenderMode(3, 2);
     AnimPlayer_Draw(effect->data.image);
@@ -1735,7 +1729,7 @@ void Effect_DrawRingStack(Effect *effect) {
         Math_MtxFIdentity(m);
         Math_MtxFTranslate(m, effect->pos.x, effect->pos.y, effect->pos.z);
         Math_MtxFScale(m, s, s, s);
-        Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack);
+        Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
         Gfx_SetPrimColor(r, g, b, a);
         Gfx_SetRenderMode(3, 2);
         AnimPlayer_Draw(effect->data.image);
@@ -1803,7 +1797,7 @@ void Effect_DrawDriftModel(Effect *effect) {
     Math_MtxFRotateZ(m, effect->rot.z);
     s = effect->scale.x;
     Math_MtxFScale(m, s, s, s);
-    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack[0]);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->alpha);
     AnimPlayer_Draw(effect->data.image);
 }

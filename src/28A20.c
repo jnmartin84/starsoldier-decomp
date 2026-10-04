@@ -3,26 +3,10 @@
 void *File_LoadCompressed(void *, void *);
 extern s32 D_7CE180;
 extern s32 D_7D4480;
-extern MenuState gMenuState;
-extern GameState gGame;
-extern ScreenScratch gScreenScratch;
 void HintScreen_Init(void);
 void HintScreen_Free(void);
-extern s16 *sCollisionCountPtr;
-extern Vec3 *sCollisionOffset;
-extern f32 sCollisionMatrix[4][4];
 void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
-extern ObjPool gObjPool;
-extern GfxGlobals gGfx;
-extern Controller gController;
 void HintScreen_Draw(void);
-extern CollisionBody sCollisionBodies;
-extern Player gPlayer;
-extern char *gMissionNames[];
-extern TextMetrics gTextMetrics;
-extern CollisionBody *sCollisionBodyBase;
-extern s16 gMatrixStackTop;
-extern f32 gMatrixStack[][4][4];
 void *memcpy(void *, void *, s32);
 
 /* The three choice boxes, their three locked states and four highlight frames. */

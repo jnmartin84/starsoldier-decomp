@@ -1,7 +1,5 @@
 #include "common.h"
 
-extern Course gCourse;
-extern GfxGlobals gGfx;
 void CourseTween_UpdateHeadingZ(CourseTween *tween);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 

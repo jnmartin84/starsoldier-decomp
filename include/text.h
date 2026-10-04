@@ -49,4 +49,11 @@ typedef struct Ticker {
     /* 0x009 */ u8 ring[0x800];
 } Ticker;
 
+/* Globals. */
+extern TextMetrics gTextMetrics; /* src/1D060.c */
+extern char gNowSavingText[]; /* src/3FBA0.c */
+extern char gTextBuffer[]; /* src/1D060.c */
+extern char gNoControllerText[]; /* src/3FBA0.c */
+extern TextBox gTextBoxes[]; /* src/3FBA0.c */
+
 #endif

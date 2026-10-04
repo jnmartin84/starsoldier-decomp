@@ -1,8 +1,5 @@
 #include "common.h"
 
-extern StageState gStage;
-extern GfxGlobals gGfx;
-extern Player gPlayer;
 
 
 void CameraScene_Free(void);

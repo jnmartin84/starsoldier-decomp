@@ -1,7 +1,6 @@
 #include "common.h"
 #include "libultra/audio/synthInternals.h"
 
-extern u8 gAudioMono;
 
 void alSynSetPan(ALSynth *synth, ALVoice *v, u8 pan) {
     ALParam *update;

@@ -66,4 +66,8 @@ typedef struct SchedMsg {
     /* 0x2 */ s16 type;           /* 0 retrace, 10 quit */
 } SchedMsg; /* size = 0x4 */
 
+/* Globals. */
+extern SchedClient gGameSchedClient; /* src/55920.c */
+extern Scheduler gScheduler; /* src/530E0.c */
+
 #endif

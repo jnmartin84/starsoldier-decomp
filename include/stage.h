@@ -137,4 +137,12 @@ typedef struct StageStart {
     /* 0x24 */ u8 rotOrder2;
 } StageStart; /* size = 0x28 */
 
+/* Globals. */
+extern StageState gStage; /* src/4FFE0.c */
+extern char *gMissionNames[]; /* src/3FBA0.c */
+extern char *gStageNames[]; /* src/800B0.c */
+extern StageRule gStageRules[]; /* src/800B0.c */
+extern StageInfo gStageTable[]; /* src/800B0.c */
+extern s32 gChainBonusScores[]; /* src/800B0.c */
+
 #endif

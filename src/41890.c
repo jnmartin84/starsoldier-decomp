@@ -1,29 +1,18 @@
 #include "common.h"
 
 void Player_UpdateCombo(void);
-extern Controller gController;
 void Player_LoadModel(void);
 void Player_ResetState(void);
 void Player_StartRoll(f32 dir);
 int sprintf(char *, const char *, ...);
 extern s32 D_7D4480;
 extern s32 D_7DEDD0;
-extern OptionItem gOptionsDifficulty[];
-extern OptionItem gOptionsButtons[];
-extern GameState gGame;
-extern StageState gStage;
-extern GfxGlobals gGfx;
-extern f32 gMatrixStack[4][4];
-extern ScoreEntry gScoreTable[];
-extern char gTextBuffer[];
-extern Course gCourse;
 f32 __sinf(f32);
 f32 __cosf(f32);
 void Player_SetExArms(s16 phase);
 void Player_Move(PadInput *input);
 void Player_IgniteThruster(u8 flags, s16 sound);
 void Player_Autopilot(PadInput *input);
-extern ObjPool gObjPool;
 void *memcpy(void *, void *, s32);
 void Player_UpdateControl(PadInput *input);
 void Player_ResetAnimation(void);
@@ -835,14 +824,14 @@ void Player_EmitSmoke(void) {
             pos.x += gPlayer.pos.x;
             pos.y += gPlayer.pos.y;
             pos.z += gPlayer.pos.z;
-            Math_MtxFIdentity(gMatrixStack);
-            Math_MtxFRotateX(gMatrixStack, point->rot.x);
-            Math_MtxFRotateY(gMatrixStack, point->rot.y);
-            Math_MtxFRotateZ(gMatrixStack, point->rot.z);
+            Math_MtxFIdentity(gMatrixStack[0]);
+            Math_MtxFRotateX(gMatrixStack[0], point->rot.x);
+            Math_MtxFRotateY(gMatrixStack[0], point->rot.y);
+            Math_MtxFRotateZ(gMatrixStack[0], point->rot.z);
             dir.x = 0.0f;
             dir.y = -point->speed;
             dir.z = 0.0f;
-            Math_MtxFTransformPoint(gMatrixStack, &dir, &dir);
+            Math_MtxFTransformPoint(gMatrixStack[0], &dir, &dir);
             Effect_SpawnBlast(&pos, &dir, point->scale, 2.0f, -1, 6);
         }
     }
@@ -881,7 +870,7 @@ void Player_Draw(void) {
         if (gStage.endState < 4 && (gPlayer.flags & 0x81) && (gGfx.disp->frameCount & 3) >= 2) {
             color = 0;
         }
-        Math_MtxFMul(gPlayer.mtx, gGfx.disp->viewMtxF, gMatrixStack);
+        Math_MtxFMul(gPlayer.mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
         gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, color);
         AnimPlayer_Draw(&gPlayer.model);
     }

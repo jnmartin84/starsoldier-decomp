@@ -1,9 +1,6 @@
 #include "common.h"
 
-extern Course gCourse;
-extern GfxGlobals gGfx;
 extern u8 D_1000000[];
-extern f32 gMatrixStack[4][4];
 void CourseBackdrop_Update(CourseLayer *layer);
 void CourseModel_Draw(s32 layer);
 void *File_LoadCompressed(void *, void *);
@@ -141,17 +138,17 @@ void CourseWave_Draw(CourseLayer *layer) {
         dst->v.ob[2] = __sinf((*a + layer->wavePhase) * 0.017453292519943295) * layer->amplitude;
         dst->v.ob[2] += layer->amplitude * __sinf((*b + layer->wavePhase * 0.4f) * 0.017453292519943295);
     }
-    memcpy(gMatrixStack, gCourse.mtx, 0x40);
+    memcpy(gMatrixStack[0], gCourse.mtx, 0x40);
     if (!(gCourse.flags & 0xC)) {
         e = &gCourse.path[gCourse.curNode];
-        Math_MtxFTranslate(gMatrixStack, gCourse.obj.pos.x, gCourse.obj.pos.y, e->pos.z);
+        Math_MtxFTranslate(gMatrixStack[0], gCourse.obj.pos.x, gCourse.obj.pos.y, e->pos.z);
     } else {
-        Math_MtxFTranslate(gMatrixStack, layer->pos.x, layer->pos.y, layer->pos.z);
+        Math_MtxFTranslate(gMatrixStack[0], layer->pos.x, layer->pos.y, layer->pos.z);
     }
-    Math_MtxFTranslate(gMatrixStack, layer->vec80.x, layer->vec80.y, layer->vec80.z);
-    Math_MtxFRotateZ(gMatrixStack, layer->vec74.z);
-    Math_MtxFMul(gMatrixStack, gGfx.disp->viewMtxF, gMatrixStack);
-    Math_MtxFToMtx(gMatrixStack, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    Math_MtxFTranslate(gMatrixStack[0], layer->vec80.x, layer->vec80.y, layer->vec80.z);
+    Math_MtxFRotateZ(gMatrixStack[0], layer->vec74.z);
+    Math_MtxFMul(gMatrixStack[0], gGfx.disp->viewMtxF, gMatrixStack[0]);
+    Math_MtxFToMtx(gMatrixStack[0], &gGfx.disp->mtx[gGfx.disp->mtxCount]);
     gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gGfx.disp->mtxCount++;
@@ -345,9 +342,9 @@ void CourseModel_Update(CourseLayer *layer) {
 
 
 void CourseModel_Draw(s32 layer) {
-    Math_MtxFIdentity(gMatrixStack);
-    Math_MtxFMul(gMatrixStack, ((CourseLayer *)layer)->mtx, gMatrixStack);
-    Math_MtxFMul(gMatrixStack, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFIdentity(gMatrixStack[0]);
+    Math_MtxFMul(gMatrixStack[0], ((CourseLayer *)layer)->mtx, gMatrixStack[0]);
+    Math_MtxFMul(gMatrixStack[0], gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&((CourseLayer *)layer)->anim);
 }
 

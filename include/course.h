@@ -122,4 +122,7 @@ typedef struct CourseModelDef {
     /* 0x8 */ void *romEnd;
 } CourseModelDef; /* size = 0xC */
 
+/* Globals. */
+extern Course gCourse; /* src/3B280.c */
+
 #endif

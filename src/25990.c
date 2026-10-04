@@ -1,39 +1,18 @@
 #include "common.h"
 
-extern Vec3 sModelScale;
 Results sResults;
-extern Controller gController;
-extern StageState gStage;
-extern Player gPlayer;
-extern u32 gRankScores[];
 extern s8 gLastName[3];
 extern u8 D_7888B0[];
 extern u8 D_78DD70[];
-extern f32 D_80082F60; /* 1.01f */
-extern MenuState gMenuState;
 s32 Results_UpdateNameEntry(void);
 void Results_SaveScore(void);
 void Results_Draw(void);
 void *File_LoadCompressed(void *, void *);
 void *memcpy(void *, void *, u32);
 void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
-extern s16 gMatrixStackTop;
-extern GfxGlobals gGfx;
-extern ScoreEntry gScoreTable[];
-extern ScoreEntry gPasswordTable[];
-extern TextMetrics gTextMetrics;
-extern char gTextBuffer[];
-extern char *gModeNames[];
-extern char *gRankSuffixes[];
-extern char gPassword[];
 int sprintf(char *, const char *, ...);
 f32 __sinf(f32);
 f32 __cosf(f32);
-extern f32 sDegToRadX;
-extern f32 sDegToRadY;
-extern f32 sDegToRadZ;
-extern f32 gPartMatrix[4][4];
-extern f32 gMatrixStack[][4][4];
 void Results_Free(void);
 
 /* The name entry alphabet. */

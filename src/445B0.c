@@ -1,17 +1,7 @@
 #include "common.h"
 
-extern GameState gGame;
-extern ScoreEntry gScoreTable[];
-extern char *gRankSuffixes[];
 int sprintf(char *, const char *, ...);
-extern s8 gTextBuffer;
 void Options_Apply(s8 which);
-extern ScreenScratch gScreenScratch;
-extern GfxGlobals gGfx;
-extern ScoreEntry gPasswordTable[];
-extern Controller gController;
-extern TextMetrics gTextMetrics;
-extern char gPassword[];
 extern u8 D_7CBA50[];
 extern u8 D_7CE180[];
 extern u8 D_7736D0[];
@@ -123,8 +113,8 @@ void Options_DrawScores(OptionItem *item, s16 x, s16 y) {
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     entry = &gScoreTable[item->value * 5];
     for (i = 0; i < 5; i++, entry++) {
-        sprintf((char *) &gTextBuffer, "%d%s\t%s\t%9d\t%5d", i + 1, gRankSuffixes[i], entry->name, entry->score, entry->hits);
-        Text_DrawLarge(20, i * 16 + 100, (char *) &gTextBuffer, 1);
+        sprintf(gTextBuffer, "%d%s\t%s\t%9d\t%5d", i + 1, gRankSuffixes[i], entry->name, entry->score, entry->hits);
+        Text_DrawLarge(20, i * 16 + 100, gTextBuffer, 1);
     }
     entry = &gScoreTable[item->value * 5];
     for (i = 0; i < 5; i++, entry++) {
@@ -145,15 +135,15 @@ void Options_DrawPasswords(OptionItem *item, s16 x, s16 y) {
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     entry = &gPasswordTable[item->value * 3];
     for (i = 0; i < 3; i++, entry++) {
-        sprintf((char *) &gTextBuffer, "  %9d %5d %s", entry->score, entry->hits, entry->name);
-        Text_DrawLarge(20, (i << 5) + 100, (char *) &gTextBuffer, 1);
+        sprintf(gTextBuffer, "  %9d %5d %s", entry->score, entry->hits, entry->name);
+        Text_DrawLarge(20, (i << 5) + 100, gTextBuffer, 1);
     }
     Kanji_SetupDraw();
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     for (i = 0; i < 3; i++) {
-        sprintf((char *) &gTextBuffer, "%s", &sPasswords[(item->value * 3 + i) * 15]);
-        Text_ToShiftJis((char *) &gTextBuffer);
-        Kanji_DrawString(0x68, (i << 5) + 0x74, (char *) &gTextBuffer);
+        sprintf(gTextBuffer, "%s", &sPasswords[(item->value * 3 + i) * 15]);
+        Text_ToShiftJis(gTextBuffer);
+        Kanji_DrawString(0x68, (i << 5) + 0x74, gTextBuffer);
     }
     for (i = 0; i < 3; i++) {
         spr = &sShipIcons[i];
@@ -169,14 +159,14 @@ void Options_DrawWarCareer(OptionItem *item, s16 x, s16 y) {
 
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     i = 0;
-    sprintf((char *) &gTextBuffer, "NORMAL  MODE    %7d", gGame.normalPlays);
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), i * 16 + 100, (char *) &gTextBuffer, 0);
+    sprintf(gTextBuffer, "NORMAL  MODE    %7d", gGame.normalPlays);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), i * 16 + 100, gTextBuffer, 0);
     i++;
-    sprintf((char *) &gTextBuffer, "CARAVAN MODE    %7d", gGame.caravanPlays);
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), i * 16 + 100, (char *) &gTextBuffer, 0);
+    sprintf(gTextBuffer, "CARAVAN MODE    %7d", gGame.caravanPlays);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), i * 16 + 100, gTextBuffer, 0);
     i++;
-    sprintf((char *) &gTextBuffer, "CARAVAN RESTART %7d", gGame.caravanRestarts);
-    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.largeW) >> 1), i * 16 + 100, (char *) &gTextBuffer, 0);
+    sprintf(gTextBuffer, "CARAVAN RESTART %7d", gGame.caravanRestarts);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.largeW) >> 1), i * 16 + 100, gTextBuffer, 0);
 }
 
 
@@ -251,7 +241,6 @@ void Options_Free(void) {
 }
 
 /* The help texts. */
-extern char *gOptionHelpTexts[];
 
 void Options_Draw(void) {
     OptionItem *item;

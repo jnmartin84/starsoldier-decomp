@@ -49,4 +49,13 @@ typedef struct CrashFlagName {
     /* 0x8 */ char *name;
 } CrashFlagName; /* size = 0xC */
 
+/* Globals. */
+extern OSIoMesg gDmaIoMesg; /* src/53FD0.c */
+extern OSMesgQueue gDmaQueue; /* src/53FD0.c */
+extern u32 gLoadSize; /* src/53FD0.c */
+extern u8 gAudioThreadStack[]; /* src/56810.c */
+extern u8 gPadThreadStack[]; /* src/56810.c */
+extern u8 gBootStack[]; /* src/56810.c */
+extern u8 gSchedThreadStack[]; /* src/56810.c */
+
 #endif

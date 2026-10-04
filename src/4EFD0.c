@@ -8,11 +8,6 @@
    src/483C0.c uses; src/483C0.c's own function tables (0x8007E6F8-0x8007E8FC) end with
    Entity_UpdateKind42. None of the five has .rodata, so the bytes fit either boundary. */
 
-extern ScreenScratch gScreenScratch;
-extern GfxGlobals gGfx;
-extern TextMetrics gTextMetrics;
-extern MenuState gMenuState;
-extern StageState gStage;
 extern s32 D_7159B0;
 extern s32 D_71A790;
 extern s32 D_714610;

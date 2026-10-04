@@ -1,9 +1,7 @@
 #include "common.h"
 
-extern char gTextBuffer[];
 int sprintf(char *, const char *, ...);
 u32 strlen(const char *);
-extern Scheduler gScheduler;
 void Game_UpdateMode(void);
 CrashFlagName sCrashCauseFlags[28] = {
     { 0x80000000, 0x80000000, "BD" },
@@ -93,12 +91,7 @@ CrashFlagName sCrashFpcsrFlags[23] = {
     { 0x00000003, 0x00000003, "RM" },
     { 0x00000000, 0x00000000, "" },
 };
-extern Player gPlayer;
-extern StageState gStage;
-extern MenuState gMenuState;
-extern Controller gController;
 void Game_ThreadMain(void *arg);
-extern s32 gSchedThreadStack;
 void Game_InitDefaults(void);
 void Game_Rumble(s8 duration);
 void Game_ClearFrame(void);
@@ -395,7 +388,7 @@ void Game_ThreadMain(void *arg) {
 
 
 void Game_StartThread(void) {
-    osCreateThread(&sGameThread, 2, Game_ThreadMain, NULL, &gSchedThreadStack, 0xA);
+    osCreateThread(&sGameThread, 2, Game_ThreadMain, NULL, gSchedThreadStack, 0xA);
     osStartThread(&sGameThread);
 }
 

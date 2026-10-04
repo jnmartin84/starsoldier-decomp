@@ -2,13 +2,11 @@
 
 f32 __sinf(f32);
 s32 memcpy(s32 *, s32, s32);
-extern s32 gSpawnTemplate;
 void ObjTask_Push(Obj *obj, ObjTask *task);
 void ObjTask_Oscillate(s32 obj, ObjTask *task);
 void ObjTask_SpawnBurst(s32 obj, ObjTaskSpawnBurst *task);
 void ObjTask_BlendAnimation(s32 obj, ObjTaskAnim *task);
 void ObjTask_SetAnimation(Obj *obj, ObjTaskAnim *task);
-extern GfxGlobals gGfx;
 void Gfx_DrawImageStripsCI4(StripImage *img, void *base);
 
 void ObjTask_TurnTo(Obj *obj, ObjTaskTurnTo *task);

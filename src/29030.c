@@ -1,8 +1,6 @@
 #include "common.h"
 
-extern Controller gController;
 extern u16 D_80089A48;
-extern ObjKind gObjKinds[];
 
 
 void ModelViewer_Free(void);
@@ -97,8 +95,6 @@ extern u8 D_9A8850[];
 extern u8 D_9D5FD0[];
 void ModelViewer_LoadEntry(void);
 
-extern GfxGlobals gGfx;
-extern f32 gMatrixStack[4][4];
 void ModelViewer_DrawFrames(void);
 void ModelViewer_DrawStatBars(void);
 void ModelViewer_DrawText(void);
@@ -220,7 +216,7 @@ void ModelViewer_Draw(void) {
     Math_MtxFRotateX(mtx, sModelViewer.angles.x);
     Math_MtxFRotateY(mtx, sModelViewer.angles.y);
     Math_MtxFRotateZ(mtx, sModelViewer.angles.z);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
     gSPLightColor(gGfx.disp->gfxHead++, LIGHT_1, 0xFFFFFF00);
     gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0x7F7F7F00);

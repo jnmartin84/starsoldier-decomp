@@ -1,16 +1,10 @@
 #include "common.h"
 
-extern GfxGlobals gGfx;
-extern ScreenScratch gScreenScratch;
 extern u8 D_77BC80[];
 extern u8 D_781D80[];
 
 void Password_InitKeys(void);
 void Password_Encode();
-extern Player gPlayer;
-extern GameState gGame;
-extern Controller gController;
-extern StageState gStage;
 void ShipSelect_Draw(void);
 void ShipSelect_Free(void);
 
@@ -111,11 +105,6 @@ void Password_InitKeys(void) {
     }
 }
 
-extern ShipStats gShipStats[];
-extern OptionItem gOptionsButtons[];
-extern TextMetrics gTextMetrics;
-extern s8 gTextBuffer;
-extern f32 gMatrixStack[4][4];
 int sprintf(char *, const char *, ...);
 #define RIGHT(s) (gGfx.screenWidth - Text_GetWidth(s) * gTextMetrics.smallW - 24)
 
@@ -274,23 +263,23 @@ void ShipSelect_Draw(void) {
         Text_DrawSmall(176, y += 8, sShipSpecLabels[0]);
         Text_DrawSmall(RIGHT(names[0]), y += 8, names[0]);
         Text_DrawSmall(176, y += 8, "MOVE");
-        sprintf((char *) &gTextBuffer, "%s", gOptionsButtons[0].value != 0 ? "CONTROL PAD\0" : "CONTROL STICK");
-        Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
+        sprintf(gTextBuffer, "%s", gOptionsButtons[0].value != 0 ? "CONTROL PAD\0" : "CONTROL STICK");
+        Text_DrawSmall(RIGHT(gTextBuffer), y += 8, gTextBuffer);
         Text_DrawSmall(176, y += 8, "NORMAL ATTACK");
-        sprintf((char *) &gTextBuffer, "%s", "A BUTTON");
-        Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
+        sprintf(gTextBuffer, "%s", "A BUTTON");
+        Text_DrawSmall(RIGHT(gTextBuffer), y += 8, gTextBuffer);
         Text_DrawSmall(176, y += 8, "ExARMS ATTACK 1");
-        sprintf((char *) &gTextBuffer, "%s BUTTON", gOptionsButtons[0].value != 0 ? "L" : "Z");
-        Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
+        sprintf(gTextBuffer, "%s BUTTON", gOptionsButtons[0].value != 0 ? "L" : "Z");
+        Text_DrawSmall(RIGHT(gTextBuffer), y += 8, gTextBuffer);
         Text_DrawSmall(176, y += 8, "ExARMS ATTACK 2");
-        sprintf((char *) &gTextBuffer, "%s", "B BUTTON");
-        Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
+        sprintf(gTextBuffer, "%s", "B BUTTON");
+        Text_DrawSmall(RIGHT(gTextBuffer), y += 8, gTextBuffer);
         Text_DrawSmall(176, y += 8, "ROLLING");
-        sprintf((char *) &gTextBuffer, "%s", gOptionsButtons[1].value != 0 ? gOptionsButtons[1].values[1] : "R BUTTON");
-        Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
+        sprintf(gTextBuffer, "%s", gOptionsButtons[1].value != 0 ? gOptionsButtons[1].values[1] : "R BUTTON");
+        Text_DrawSmall(RIGHT(gTextBuffer), y += 8, gTextBuffer);
         Text_DrawSmall(176, y += 8, "SPEED");
-        sprintf((char *) &gTextBuffer, "%s", "C\177 BUTTON");
-        Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
+        sprintf(gTextBuffer, "%s", "C\177 BUTTON");
+        Text_DrawSmall(RIGHT(gTextBuffer), y += 8, gTextBuffer);
     } else {
         names = sShipSpecTables[gPlayer.shipCursor];
         for (i = 0; i < 8; i++, names++) {
@@ -317,8 +306,8 @@ void ShipSelect_Draw(void) {
         Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     }
     if ((gScreenScratch.shipSelect.okCursor == 0 && gScreenScratch.shipSelect.blinkTimer < 30) || gScreenScratch.shipSelect.okCursor != 0) {
-        sprintf((char *) &gTextBuffer, "OK");
-        Text_DrawLarge(20, 172, (char *) &gTextBuffer, 0);
+        sprintf(gTextBuffer, "OK");
+        Text_DrawLarge(20, 172, gTextBuffer, 0);
     }
     if (gScreenScratch.shipSelect.okCursor != 0) {
         Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
@@ -326,8 +315,8 @@ void ShipSelect_Draw(void) {
         Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     }
     if ((gScreenScratch.shipSelect.okCursor != 0 && gScreenScratch.shipSelect.blinkTimer < 30) || gScreenScratch.shipSelect.okCursor == 0) {
-        sprintf((char *) &gTextBuffer, "EXIT");
-        Text_DrawLarge(20, 188, (char *) &gTextBuffer, 0);
+        sprintf(gTextBuffer, "EXIT");
+        Text_DrawLarge(20, 188, gTextBuffer, 0);
     }
     Gfx_BeginTask(0);
     Camera_ApplyProjection();
@@ -337,7 +326,7 @@ void ShipSelect_Draw(void) {
     Math_MtxFRotateY(mtx, gScreenScratch.shipSelect.rotY);
     Math_MtxFRotateZ(mtx, gScreenScratch.shipSelect.unk8);
     Math_MtxFScale(mtx, 1.0f, 1.0f, 1.0f);
-    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0xFFFFFF00);
     AnimPlayer_Draw(&gPlayer.shipModels[gPlayer.shipCursor]);
     switch (gScreenScratch.shipSelect.state) {
@@ -345,8 +334,8 @@ void ShipSelect_Draw(void) {
     case 3:
         if (gScreenScratch.shipSelect.okCursor == 0) {
             Text_SetupLargeFont();
-            sprintf((char *) &gTextBuffer, "GOOD LUCK");
-            Text_DrawLarge(32, 64, (char *) &gTextBuffer, 0);
+            sprintf(gTextBuffer, "GOOD LUCK");
+            Text_DrawLarge(32, 64, gTextBuffer, 0);
         }
         break;
     }

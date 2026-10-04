@@ -7,26 +7,13 @@
 #include "common.h"
 
 
-extern Scheduler gScheduler;
-extern DisplayState D_8010E800[];
-extern void *gFramebuffers[];
 void *memcpy(void *, const void *, s32);
 void *File_LoadCompressed(void *, void *);
-extern u8 D_78DD70[];
-extern u8 D_7910F0[];
-extern ScreenScratch gScreenScratch;
-extern u8 D_DA800[];
 void PerfMeter_Mark(s32 meter, s32 color);
 f32 __sinf(f32);
-extern char gNowSavingText[];
-extern u8 D_8006B700[];
-extern u8 D_8006B7D0[];
-extern u64 D_80101C00[];
-extern u64 D_8010DC00[];
 
 PerfMeter sPerfMeter;
 PerfRecord sPerfMeterRecords[4][3];
-extern GfxGlobals gGfx;
 
 void PerfMeter_Init(void) {
     s32 i;

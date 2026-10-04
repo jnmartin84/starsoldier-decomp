@@ -1,8 +1,5 @@
 #include "common.h"
 
-extern Player gPlayer;
-extern EntityTemplate gSpawnTemplate;
-extern StageState gStage;
 void *memcpy(void *, const void *, size_t);
 
 

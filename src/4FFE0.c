@@ -1,34 +1,17 @@
 #include "common.h"
 
-extern TextMetrics gTextMetrics;
-extern ScoreEntry gScoreTable[];
-extern StripImage gHudImages[];
-extern char *gModeNames[];
-extern char *gRankSuffixes[];
-extern char *gStageNames[];
-extern Controller gController;
-extern Scheduler gScheduler;
 s16 Stage_UpdateResults(void);
-extern SpeedLevel gSpeedLevels[];
-extern StageRule gStageRules[];
-extern Player gPlayer;
 void Stage_DrawHud(void);
 void Stage_DrawResults(void);
 void Stage_DrawDemoRanking(void);
 int sprintf(char *, const char *, ...);
-extern char gTextBuffer[];
 s32 strlen(const char *);
-extern GameState gGame;
-extern OptionItem gOptionsDifficulty[];
-extern StageInfo gStageTable[];
-extern SchedClient gGameSchedClient;
 extern u8 D_7D4480[];
 extern u8 D_7DEDD0[];
 extern u8 D_7CBA50[];
 extern u8 D_7CE180[];
 void *File_LoadCompressed(void *, void *);
 void Stage_BuildResults(void);
-extern GfxGlobals gGfx;
 void Stage_UpdateAmbient(void);
 void Stage_PlayMusic(s16 seq);
 void Stage_PlaySound(s16 soundId);

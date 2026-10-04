@@ -2,10 +2,6 @@
 
 s32 Obj_Destroy();
 Obj *Obj_Spawn(ObjDef *def);
-extern Player gPlayer;
-extern StageState gStage;
-extern Course gCourse;
-extern f32 gPartMatrix[4][4];
 void Obj_UpdateMatrix(Obj *obj);
 void Obj_UpdateMotion(Obj *obj);
 extern u8 D_9A8850[];
@@ -13,19 +9,13 @@ extern u8 D_9D5FD0[];
 extern u8 D_9DA470[];
 extern u8 D_A06900[];
 void *File_LoadCompressed(void *, void *);
-extern GfxGlobals gGfx;
-extern f32 gMatrixStack[4][4];
 void Obj_SetHitLight(Obj *obj);
 s32 ObjTask_ClearAll(Obj *);
 void *memcpy(void *, void *, s32);
-extern EntityTemplate gSpawnTemplate;
 void Obj_Reset(Obj *obj);
 s32 Obj_TakeDamage(Obj *obj, s32 damage, Entity *shot);
 u32 Obj_ScaleHitPoints(s16 kind, f32 hp);
-extern ObjKind gObjKinds[];
 int sprintf(char *, const char *, ...);
-extern char gTextBuffer[];
-extern s16 gMatrixStackTop;
 void Obj_SetMirror(u8 *mirror, u8 x, u8 y, u8 z);
 void Obj_MirrorVector(Obj *obj, Vec3 *vec);
 s32 Obj_DestroyCallback(Obj *obj);
@@ -53,7 +43,6 @@ void Obj_DrawDamageGlow(Obj *obj);
 void (*sObjDrawModes[4])(Obj *) = { Obj_DrawParentPart, Obj_DrawTinted, Obj_DrawDamageFrame, Obj_DrawDamageGlow };
 
 /* src/1C530.c's sixteen pending spawns (its gSpawnList + 0x1C). */
-extern SpawnList gSpawnList;
 ObjPool gObjPool;
 
 void Obj_CountGroupKill(Obj *obj, u8 byPlayer) {
@@ -460,7 +449,7 @@ void Obj_UpdateMatrix(Obj *obj) {
         for (i = 0; i < obj->childCapacity; i++) {
             child = obj->children[i];
             if (child != NULL && (child->flags & 0x02000000)) {
-                memcpy(gMatrixStack, obj->mtx, 0x40);
+                memcpy(gMatrixStack[0], obj->mtx, 0x40);
                 AnimPlayer_GetPartMatrix(&obj->anim, child->anim.rootPart);
                 memcpy(child->mtx, gPartMatrix, 0x40);
                 Math_MtxFIdentity(m);
@@ -926,14 +915,14 @@ void Obj_Draw(Obj *obj, u8 setLight) {
     if (setLight) {
         Obj_SetHitLight(obj);
     }
-    Math_MtxFMul(obj->mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(obj->mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     AnimPlayer_Draw(&obj->anim);
 }
 
 void Obj_DrawParentPart(Obj *obj) {
     Obj_SetHitLight(obj);
     gMatrixStackTop = 0;
-    Math_MtxFMul(obj->mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFMul(obj->mtx, gGfx.disp->viewMtxF, gMatrixStack[0]);
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32)obj->parent->anim.model->file + 0x80000000);
     Model_DrawPart(obj->parent->anim.model, obj->anim.rootPart);
 }
@@ -1161,7 +1150,7 @@ void Obj_UpdateAll(void) {
                 for (emitter = obj->emitters; emitter->kind != -1; emitter++) {
                     if (emitter->kind == 1) {
                         if (emitter->part != -1) {
-                            memcpy(gMatrixStack, obj->mtx, 0x40);
+                            memcpy(gMatrixStack[0], obj->mtx, 0x40);
                             AnimPlayer_GetPartMatrix(&obj->anim, emitter->part);
                             pos.x = 0.0f;
                             pos.y = 0.0f;
@@ -1171,9 +1160,9 @@ void Obj_UpdateAll(void) {
                             pos.y += emitter->offset.y;
                             pos.z += emitter->offset.z;
                         } else {
-                            Math_MtxFIdentity(gMatrixStack);
-                            Math_MtxFRotateOrdered(gMatrixStack, &obj->rot, obj->rotOrder);
-                            Math_MtxFTransformPoint(gMatrixStack, &emitter->offset, &pos);
+                            Math_MtxFIdentity(gMatrixStack[0]);
+                            Math_MtxFRotateOrdered(gMatrixStack[0], &obj->rot, obj->rotOrder);
+                            Math_MtxFTransformPoint(gMatrixStack[0], &emitter->offset, &pos);
                             pos.x += obj->worldPos.x;
                             pos.y += obj->worldPos.y;
                             pos.z += obj->worldPos.z;
@@ -1182,12 +1171,12 @@ void Obj_UpdateAll(void) {
                         rot.x += emitter->rot.x;
                         rot.y += emitter->rot.y;
                         rot.z += emitter->rot.z;
-                        Math_MtxFIdentity(gMatrixStack);
-                        Math_MtxFRotateOrdered(gMatrixStack, &rot, obj->rotOrder);
+                        Math_MtxFIdentity(gMatrixStack[0]);
+                        Math_MtxFRotateOrdered(gMatrixStack[0], &rot, obj->rotOrder);
                         rot.x = 0.0f;
                         rot.y = -emitter->speed;
                         rot.z = 0.0f;
-                        Math_MtxFTransformPoint(gMatrixStack, &rot, &rot);
+                        Math_MtxFTransformPoint(gMatrixStack[0], &rot, &rot);
                         Effect_SpawnBlast(&pos, &rot, emitter->scale, 2.0f, -1, 6);
                     }
                 }

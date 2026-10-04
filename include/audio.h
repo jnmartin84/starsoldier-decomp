@@ -296,4 +296,7 @@ typedef struct AudioBuffers {
     /* 0x08 */ AudioFrame *frames[3];
 } AudioBuffers; /* size = 0x14 */
 
+/* Globals. */
+extern u8 gAudioMono; /* src/2A70.c */
+
 #endif

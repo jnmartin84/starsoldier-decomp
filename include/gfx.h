@@ -156,4 +156,10 @@ typedef struct PerfMeter {
     /* 0x2C */ s32 y1;
 } PerfMeter; /* size = 0x30 */
 
+/* Globals. */
+extern GfxGlobals gGfx; /* src/205C0.c */
+extern void *gFramebuffers[]; /* src/530E0.c */
+extern StripImage gHudImages[]; /* src/800B0.c */
+extern SpriteTexture gEntityTextures[]; /* src/45860.c */
+
 #endif

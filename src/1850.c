@@ -1,10 +1,7 @@
 #include "common.h"
 
-extern GfxGlobals gGfx;
-extern GameState gGame;
 extern u8 D_9F130[];
 extern u8 D_205280[];
-extern u8 gScheduler[];
 extern u8 D_8039F300[];
 f32 __cosf(f32);
 void Sound_StopTracked(s16 soundId);
@@ -454,7 +451,7 @@ void Sound_Init(void) {
     Sound_ClearCooldowns();
     Music_SetRom((s32) D_9F130, 0, 0, 0, 0);
     Sfx_SetRom((s32) D_205280, 0, 0, 0);
-    Audio_Init(0xC, 4, (s32) gScheduler, D_8039F300, 0x60D00);
+    Audio_Init(0xC, 4, (s32) &gScheduler, D_8039F300, 0x60D00);
     gGame.sfxVolume = 0x7F;
     Music_SetMasterVolume(0x7F);
     Sfx_SetMasterVolume(0x7F);

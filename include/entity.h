@@ -135,4 +135,11 @@ typedef struct EntityVolley {
     /* 0x16 */ s8 count;
 } EntityVolley; /* size = 0x18 */
 
+/* Globals. */
+extern EntityPool gEntityPool; /* src/45860.c */
+extern EntityTemplate gSpawnTemplate; /* src/45860.c */
+extern Vec3 gEntityQuadCorners[]; /* src/45860.c */
+extern EntityTemplate gLightningTemplate; /* src/44310.c */
+extern EntityTemplate gShotBurstTemplate; /* src/44310.c */
+
 #endif

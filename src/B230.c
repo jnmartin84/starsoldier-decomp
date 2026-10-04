@@ -1,13 +1,7 @@
 #include "common.h"
 
-extern TextMetrics gTextMetrics;
-extern GfxGlobals gGfx;
-extern Controller gController;
 void Opening_DrawCredit(CreditEntry *entry);
 void Opening_UpdateCredits(void);
-extern Player gPlayer;
-extern StageState gStage;
-extern ScreenScratch gScreenScratch;
 void Opening_Init(void);
 void Opening_Destroy(void);
 

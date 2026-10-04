@@ -1,11 +1,8 @@
 #include "common.h"
 
-extern StageState gStage;
 extern void (*gCourseTweenHandlers[])(CourseTween *);
 extern void (*gCourseLayerUpdateHandlers[])(CourseLayer *);
 extern void (*gCourseLayerDrawHandlers[])(CourseLayer *);
-extern f32 gMatrixStack[4][4];
-extern GfxGlobals gGfx;
 void *memcpy(void *, const void *, size_t);
 s32 File_LoadCompressed(s32, s32);
 void Course_DrawLayers(void);
@@ -196,7 +193,7 @@ void Course_DrawModelQueue(void) {
     slot = &gCourse.modelQueue[2];
     for (i = 3; i > 0; i--, slot--) {
         if (slot->anim != NULL) {
-            memcpy(gMatrixStack, slot->mtx, 0x40);
+            memcpy(gMatrixStack[0], slot->mtx, 0x40);
             AnimPlayer_Draw(slot->anim);
         }
     }
@@ -294,16 +291,16 @@ void Course_DrawPath(void) {
         if (point->anim.model == NULL) {
             continue;
         }
-        memcpy(gMatrixStack, gCourse.mtx, 0x40);
-        Math_MtxFTranslate(gMatrixStack, node->pos.x, node->pos.y, node->pos.z);
-        Math_MtxFTranslate(gMatrixStack, off[0], off[1], off[2]);
+        memcpy(gMatrixStack[0], gCourse.mtx, 0x40);
+        Math_MtxFTranslate(gMatrixStack[0], node->pos.x, node->pos.y, node->pos.z);
+        Math_MtxFTranslate(gMatrixStack[0], off[0], off[1], off[2]);
         if (point->flags & 0x40) {
-            Math_MtxFRotateOrdered(gMatrixStack, &gCourse.spin, gCourse.rotOrder);
+            Math_MtxFRotateOrdered(gMatrixStack[0], &gCourse.spin, gCourse.rotOrder);
         }
-        Math_MtxFMul(gMatrixStack, gGfx.disp->viewMtxF, gMatrixStack);
+        Math_MtxFMul(gMatrixStack[0], gGfx.disp->viewMtxF, gMatrixStack[0]);
         switch (point->flags & ~0xC0) {
         case 1:
-            Course_QueueModel(gMatrixStack, (AnimPlayer *) point);
+            Course_QueueModel(gMatrixStack[0], (AnimPlayer *) point);
             break;
         case 0:
             AnimPlayer_Draw((AnimPlayer *) point);

@@ -1,7 +1,6 @@
 #include "common.h"
 
 s32 memcpy(s32 *, s32 *, s32);
-extern GameState gGame;
 void File_Decompress(u8 *src, u8 *dst, s32 size);
 void *File_FindLoaded(u32 romStart, u32 romEnd);
 void Mem_FreeDeferred(void *ptr);

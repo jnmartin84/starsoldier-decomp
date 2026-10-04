@@ -5,17 +5,13 @@
 
 void Camera_Update(void);
 extern DisplayState D_8010E800[];
-extern void *gFramebuffers[];
 void *memcpy(void *, const void *, s32);
 void *File_LoadCompressed(void *, void *);
 extern u8 D_78DD70[];
 extern u8 D_7910F0[];
-extern ScreenScratch gScreenScratch;
 void HardEndImage_Draw(void);
 void Gfx_InitTaskState(u8 ucode);
 void Gfx_BeginTask(u8 ucode);
-extern Scheduler gScheduler;
-extern SchedClient gGameSchedClient;
 extern u8 D_DA800[];
 f32 __sinf(f32);
 void Gfx_SetMotionBlur(s16 alpha, s16 target, s16 step, u8 wave);
@@ -30,9 +26,6 @@ void Gfx_Init(void);
 void HardEndImage_Free(void);
 void Gfx_DrawMotionBlur(void);
 void Fade_Draw(void);
-extern GameState gGame;
-extern Controller gController;
-extern char gNowSavingText[];
 extern u8 D_8006B700[];
 extern u8 D_8006B7D0[];
 extern u64 D_80101C00[];

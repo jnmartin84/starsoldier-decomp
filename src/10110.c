@@ -1,7 +1,5 @@
 #include "common.h"
 
-extern Controller gController;
-extern GameState gGame;
 /* This unit's .bss, 0x80089A50-0x80089CC0 (MEASURED 2026-10-04 with tools/unitchk.py): an
    object only assembly reads so far, then the rumble state with the EEPROM image at +8. The
    code also names the image D_80089AC0 and its second byte D_80089AC1: linker aliases in
@@ -10,12 +8,6 @@ OSPfs sRumblePfs;
 RumbleSave sRumbleSave;
 extern u8 D_80089AC0[0x200];
 extern u8 D_80089AC1;
-extern ScoreEntry gScoreTable[25];
-extern ScoreEntry gPasswordTable[15];
-extern OptionItem gOptionsDifficulty[];
-extern OptionItem gOptionsSound[];
-extern OptionItem gOptionsButtons[];
-extern Player gPlayer;
 extern u8 gLastName[3];
 void Save_Unpack(void);
 void Save_Pack(void);

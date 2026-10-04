@@ -2,13 +2,8 @@
 
 void DebugObjectSelect_Exit(void);
 void DebugObjectSelect_Draw();
-extern StageState gStage;
-extern ObjKind gObjKinds[];
-extern char gTextBuffer[];
 int sprintf(char *, const char *, ...);
 void DebugStageSelect_Draw();
-extern Controller gController;
-extern Player gPlayer;
 void DebugStageSelect_Exit(void);
 s32 DebugObjectSelect_Update(void);
 

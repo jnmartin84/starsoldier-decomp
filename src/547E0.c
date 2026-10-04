@@ -1,13 +1,10 @@
 #include "common.h"
 
-extern GfxGlobals gGfx;
 void *File_LoadCompressed(void *, void *);
-extern SchedClient gGameSchedClient;
 extern u8 D_7888B0[];
 extern u8 D_78DD70[];
 extern u8 D_71A790[];
 extern u8 D_722FF0[];
-extern char gTextBuffer[];
 int sprintf(char *, const char *, ...);
 void MissionSelect_Draw(void);
 TitleMenuItem sTitleMenuItems[8] = {
@@ -24,12 +21,6 @@ TitleBackground sTitleBackgrounds[2] = {
     { (void *)0x722FF0, (void *)0x750210, (u64 *)0x01000008, (u64 *)0x0104B010 },
     { (void *)0x750210, (void *)0x7736D0, (u64 *)0x01000008, (u64 *)0x0104B010 },
 };
-extern TextMetrics gTextMetrics;
-extern char gNoControllerText[];
-extern Controller gController;
-extern Player gPlayer;
-extern StageState gStage;
-extern GameState gGame;
 void Title_Free(void);
 void Title_Exit(void);
 void NoController_Free(void);

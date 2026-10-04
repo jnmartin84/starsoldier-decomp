@@ -1,13 +1,7 @@
 #include "common.h"
 
-extern GfxGlobals gGfx;
 extern void (*gEntityDrawFuncs[])(Entity *);
-extern StageState gStage;
-extern Player gPlayer;
-extern ObjPool gObjPool;
-extern EntityTemplate gShotBurstTemplate;
 extern void (*gEntityInitFuncs[])(Entity *);
-extern Course gCourse;
 extern void (*gEntityUpdateFuncs[])(Entity *);
 void *memcpy(void *, const void *, s32);
 void Entity_ResetTemplate(void);

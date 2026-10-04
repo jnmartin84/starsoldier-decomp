@@ -1,7 +1,6 @@
 #include "common.h"
 #include "libultra/audio/synthInternals.h"
 
-extern u8 gAudioMono;
 
 void alSynStartVoiceParams(ALSynth *s, ALVoice *v, ALWaveTable *w, f32 pitch, s16 vol, ALPan pan, u8 fxmix,
                            ALMicroTime t) {

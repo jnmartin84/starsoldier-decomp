@@ -226,6 +226,29 @@ Redundant casts: 52 casts whose target type is the operand's own type (clang's N
 CStyleCastExpr, mostly `(Vec3 *)` and `(Obj *)` left from the per-file views) are removed
 (work/agent_types_d/noopcasts.py); every file still matches.
 
+### Step 7: shared globals declared once
+
+Every game global that another file uses is declared once, in the header of its subsystem,
+with the definition's type (a `/* Globals. */` block at the end of each header names the
+defining file): 57 globals (gGfx, gStage, gPlayer, gCourse, gObjPool, gController, gGame,
+gScheduler, the score, stage and option tables, the thread stacks and the rest), and 257 local
+extern declarations of them are gone (work/agent_types_d/hoistext.py). Where a file had
+declared one with another type, the declaration was made to agree and the file still matches: src/1850.c
+(`u8 gScheduler[]`, now `(s32) &gScheduler`), src/10B20.c and src/B6B0.c (gSpawnTemplate as
+`u8[]` and `s32`), nine files that declared gMatrixStack as its first matrix
+(`f32 gMatrixStack[4][4]`, now `gMatrixStack[0]`), gTextBuffer (defined `u8[0x80]`, now
+`char[0x80]`; three files had declared it `s8` and used `(char *) &gTextBuffer`), gBootStack and
+gSchedThreadStack (`s32`, passed as `&x`), src/483C0.c's gEntityTextures (`u8 [][0x14]` read as
+words 2 and 3, now `.texture` and `.palette`). 42 extern declarations nothing used (left from
+the file splits: src/1FCA0.c/205C0.c, 23060/25990, 26A20/28A20, 483C0/4EFD0) are removed.
+
+Kept local on purpose: gLastName is `u8 [3]` in src/10110.c (Save_Pack and Save_Unpack copy it
+bytewise) and `s8 [3]` in src/25990.c (the name entry compares its letter indices with 0),
+and the two loads differ (lbu, lb). Not hoisted: sCutsceneShip (src/1050.c, also read by
+src/29F40.c) and the `s`-named objects src/25990.c and src/28A20.c read from their split
+partners (their names say file-local; a naming matter for phase A), and D_80087FD0 (a
+placeholder name, src/56810.c).
+
 ## Aliases (step 5)
 
 150 of the 175 interior-address aliases in undefined_syms.txt became field accesses

@@ -1,10 +1,5 @@
 #include "common.h"
 
-extern GfxGlobals gGfx;
-extern GameState gGame;
-extern ScreenScratch gScreenScratch;
-extern MenuState gMenuState;
-extern Controller gController;
 void Logos_Draw(void);
 extern u8 D_70D570[];
 extern u8 D_714610[];
