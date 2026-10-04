@@ -426,6 +426,7 @@ void func_8001C72C(s16 x, s16 y, char *str);
 void func_8001CA24(void);
 void func_8001CFE0(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
 void func_8001D174(struct S_1D060_0 *arg0);
+void func_8001D180(struct S_1D060_0 *t);
 void func_8001DE2C(void);
 void func_8001DE5C(void);
 void func_8001DE80(void);

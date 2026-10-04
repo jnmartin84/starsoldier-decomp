@@ -144,7 +144,6 @@ struct S_10B20_2 *func_80017B98(void);
 void func_80017D64(struct S_10B20_2 *arg0, s32 arg1, s16 arg2);
 void func_80017DD8(struct S_10B20_2 *arg0, u16 arg1);
 void func_80017E60(struct S_10B20_2 *arg0);
-void func_8001D180(struct S_10B20_4 *);
 void func_8001D67C(struct S_10B20_4 *);
 void func_80017CF0(s8 arg0);
 extern f32 D_8009F69C;

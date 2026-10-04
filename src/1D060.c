@@ -196,7 +196,64 @@ void func_8001D174(struct S_1D060_0 *arg0) {
     arg0->unkE = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001D180.s")
+void func_8001D180(struct S_1D060_0 *t) {
+    f32 a;
+    u8 *p;
+    s16 x;
+    s16 y;
+    s16 rem;
+    u8 c;
+
+    func_8001C564();
+    func_8001C4C4(t->unk4);
+    func_8001CFE0(t->unk12, t->unk14, t->unk16, t->unk18);
+    if (t->unkC < 30000) {
+        t->unkC += t->unkF;
+    }
+    p = t->unk0;
+    x = t->unk8;
+    y = t->unkA;
+    rem = t->unkC;
+    while (rem > 0) {
+        if (*p == 0) {
+            t->unkE = 1;
+            return;
+        }
+        c = *p;
+        p++;
+        switch (c) {
+        case 10:
+            x = t->unk8;
+            y += D_8009E4B0.unk6;
+            continue;
+        case '\\':
+            x = (D_8009F670.unk178 >> 1) - ((func_8001EFB0(p) * D_8009E4B0.unk4) >> 1);
+            continue;
+        case 9:
+            x += D_8009E4B0.unk4;
+            continue;
+        default:
+            c -= 0x20;
+            break;
+        }
+        gSPTextureRectangle(D_8009F670.unk4->unk8++, x << 2, y << 2,
+                            (x + (rem >= D_8009E4B0.unk4 ? D_8009E4B0.unk4 : rem) - 1) << 2,
+                            (y + D_8009E4B0.unk6 - 1) << 2, G_TX_RENDERTILE, ((c % 9) * 7) << 5,
+                            ((c / 9) * 8) << 5, 1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
+        if (rem < t->unk10) {
+            a = 1.0f - (f32)rem / t->unk10;
+            a *= 255.0f;
+            gDPSetCombineMode(D_8009F670.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+            func_800207A8(t->unk1A, t->unk1B, t->unk1C, a);
+            gDPFillRectangle(D_8009F670.unk4->unk8++, x, y,
+                             x + (rem >= D_8009E4B0.unk4 ? D_8009E4B0.unk4 : rem), y + D_8009E4B0.unk6 - 1);
+            gDPSetCombine(D_8009F670.unk4->unk8++, 0x119623, 0xFF2FFFFF);
+            func_8001CFE0(t->unk12, t->unk14, t->unk16, t->unk18);
+        }
+        x += D_8009E4B0.unk4;
+        rem -= D_8009E4B0.unk4;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001D67C.s")
 
