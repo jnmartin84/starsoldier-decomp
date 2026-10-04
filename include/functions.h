@@ -1173,6 +1173,7 @@ void func_80053568(void);
 void *func_8005359C(u32 arg0, u32 arg1);
 void *func_800535FC(u32 arg0, u32 arg1);
 void func_800536D8(void *arg0);
+void func_80053748(u8 *src, u8 *dst, s32 arg2);
 void func_80053A8C(void);
 void func_80053AC4(void);
 void func_80053B44(void *arg0);

@@ -41,7 +41,7 @@ extern struct S_53FD0_1 D_800AA120[0x80];
 extern struct S_53FD0_2 D_800AA920[0x200];
 extern u32 D_800AA118;
 extern OSIoMesg D_800AA0C8;
-void func_80053748(u8 *arg0, u8 *arg1, s32 arg2);
+void func_80053748(u8 *src, u8 *dst, s32 arg2);
 void *func_8005359C(u32 arg0, u32 arg1);
 void func_80053B44(void *arg0);
 extern void *D_800AA0E4;
@@ -155,9 +155,96 @@ void func_800536D8(void *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/53FD0/func_80053748.s")
+void func_80053748(u8 *src, u8 *dst, s32 arg2) {
+    u32 total;
+    u32 count;
+    s16 tblC[0x100];
+    s16 tblB[0x100];
+    s16 tblA[0x100];
+    s16 stack[0x100];
+    s16 i;
+    s16 n;
+    s16 c;
+    u8 k;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/53FD0/func_80053904.s")
+    total = (src[0] & 0xFF) << 24;
+    total |= (src[1] & 0xFF) << 16;
+    total |= (src[2] & 0xFF) << 8;
+    total |= src[3] & 0xFF;
+    src += 4;
+    count = 0;
+    while (total != count) {
+        for (i = 0; i < 0x100; i++) {
+            tblC[i] = -1;
+        }
+        n = *src++;
+        for (i = 0; i < n; i++) {
+            k = src[0];
+            tblC[k] = k;
+            tblB[k] = src[1];
+            tblA[k] = src[2];
+            src += 3;
+        }
+        n = (src[0] & 0xFF) << 8;
+        n |= src[1] & 0xFF;
+        src += 2;
+        i = 0;
+        for (;;) {
+            if (i != 0) {
+                c = stack[--i];
+            } else {
+                if (n-- == 0) {
+                    break;
+                }
+                c = *src++;
+            }
+            if (tblC[c] != c) {
+                *dst++ = c;
+                count++;
+            } else {
+                stack[i++] = tblA[c];
+                stack[i++] = tblB[c];
+            }
+        }
+    }
+}
+
+void *func_80053904(arg0, arg1) u32 arg0; u32 arg1; {
+    void *r;
+    struct S_53FD0_1 *p;
+    s16 i;
+    u8 *hdr;
+    s32 size;
+    u8 *buf;
+
+    if ((r = func_8005359C(arg0, arg1)) != NULL) {
+        return r;
+    }
+    p = D_800AA120;
+    for (i = 0; i < 0x80; i++, p++) {
+        if (p->unkC == 0) {
+            p->unk0 = arg0;
+            p->unk4 = arg1;
+            p->unkC++;
+            D_800AA118 = 4;
+            hdr = func_8003ECB4(D_800AA118);
+            func_800534D4((void *) arg0, hdr, D_800AA118, 0, &D_800AA0C8, &D_800AA0B0, 1);
+            size = (hdr[0] & 0xFF) << 24;
+            size |= (hdr[1] & 0xFF) << 16;
+            size |= (hdr[2] & 0xFF) << 8;
+            size |= hdr[3] & 0xFF;
+            func_8003EE20(hdr);
+            p->unk8 = func_8003ECB4(size);
+            D_800AA118 = arg1 - arg0;
+            buf = func_8003ECB4(D_800AA118);
+            func_800534D4((void *) arg0, buf, D_800AA118, 0, &D_800AA0C8, &D_800AA0B0, 1);
+            func_80053748(buf, p->unk8, size);
+            func_8003EE20(buf);
+            return p->unk8;
+        }
+    }
+    return NULL;
+}
 
 void func_80053A8C(void) {
     struct S_53FD0_2 *p;
