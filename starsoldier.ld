@@ -551,13 +551,12 @@ SECTIONS
         build/src/D750.o(.rodata);
         build/src/DF80.o(.rodata);
         build/src/E6C0.o(.rodata);
-        build/src/F440.o(.rodata);
-        build/src/10110.o(.rodata);
-        build/src/10B20.o(.rodata);
         build/asm/data/rodata_2A70.rodata.o(.rodata);
         build/asm/data/rodata_B6B0.rodata.o(.rodata);
         build/asm/data/rodata_E6C0.rodata.o(.rodata);
-        build/asm/data/rodata_F440.rodata.o(.rodata);
+        build/src/F440.o(.rodata);
+        build/src/10110.o(.rodata);
+        build/src/10B20.o(.rodata);
         build/asm/data/rodata_10B20.rodata.o(.rodata);
         build/src/18EC0.o(.rodata);
         build/src/1C530.o(.rodata);

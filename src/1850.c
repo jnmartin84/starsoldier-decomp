@@ -1,5 +1,4 @@
 #include "common.h"
-void func_80008CD8(s16, s16, f32);
 
 struct S_1850_0 {
     /* 0x0 */ s16 unk0;

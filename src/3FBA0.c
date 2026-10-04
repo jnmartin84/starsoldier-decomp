@@ -30,8 +30,16 @@ struct S_3FBA0_5 {
     /* 0x10 */ u32 flag;
     /* 0x14 */ u32 mask;
 };
+struct S_D_8009F674 {
+    /* 0x0000 */ char pad0[0x8];
+    /* 0x0008 */ Gfx *unk8;
+    /* 0x000C */ char padC[0xE054];
+    /* 0xE060 */ f32 unkE060[4][4];
+};
 struct S_D_8009F670 {
-    /* 0x000 */ char pad0[0x178];
+    /* 0x000 */ char pad0[0x4];
+    /* 0x004 */ struct S_D_8009F674 *unk4;
+    /* 0x008 */ char pad8[0x170];
     /* 0x178 */ s16 unk178;
     /* 0x17A */ s16 unk17A;
     /* 0x17C */ char pad17C[0x8];
@@ -63,11 +71,22 @@ void func_8004F3E0(void);
 
 void func_8003EFA0(void);
 void func_8003F02C(s32, u16, u8, u8, u8);
+/* An animation player (src/23060.c's S_23060_2). */
+struct S_23060_2 {
+    /* 0x00 */ struct S_23060_0 *unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ s16 unk10;
+    /* 0x12 */ s16 unk12;
+};
 struct S_D_800A3580 {
     /* 0x000 */ char pad0[0xCC];
     /* 0x0CC */ s8 unkCC;
     /* 0x0CD */ char padCD[0xF];
     /* 0x0DC */ s8 unkDC;
+    /* 0x0DD */ char padDD[0x33];
+    /* 0x110 */ struct S_23060_2 unk110[3];
 };
 struct S_D_800ABC00 {
     /* 0x0 */ char pad0[0x4];
@@ -97,6 +116,64 @@ void func_8003EFA0(void) {
         }
     }
 }
+
+/* A ship's speeds (D_8007C4A0, 8 bytes): move and roll. */
+struct S_3FBA0_1 {
+    /* 0x0 */ f32 unk0;
+    /* 0x4 */ f32 unk4;
+};
+/* The option item for the controls (src/445B0.c's S_445B0_1, 0x34 bytes). */
+struct S_3FBA0_2 {
+    /* 0x00 */ char pad0[0x2];
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ char pad3[0x9];
+    /* 0x0C */ char *unkC[10];
+};
+struct S_D_8009E4B0 {
+    /* 0x0 */ char pad0[0x4];
+    /* 0x4 */ s16 unk4;
+};
+extern struct S_3FBA0_1 D_8007C4A0[];
+extern char **D_80077930[];
+extern char *D_80077890[8];
+extern struct S_3FBA0_2 D_8007D888[];
+extern struct S_D_8009E4B0 D_8009E4B0;
+extern s8 D_800A365C;
+extern s8 D_8009E430;
+extern u8 D_8009F830[];
+extern f32 D_8009F868[4][4];
+extern char D_80083C10[]; /* "MOVE :" */
+extern char D_80083C18[]; /* "ROLL :" */
+extern char D_80083C20[]; /* "MOVE" */
+extern char D_80083C28[]; /* "%s" */
+extern char D_80083C2C[]; /* "CONTROL PAD" */
+extern char D_80083C3C[]; /* "CONTROL STICK" */
+extern char D_80083C4C[]; /* "NORMAL ATTACK" */
+extern char D_80083C5C[]; /* "%s" */
+extern char D_80083C60[]; /* "A BUTTON" */
+extern char D_80083C6C[]; /* "ExARMS ATTACK 1" */
+extern char D_80083C7C[]; /* "%s BUTTON" */
+extern char D_80083C88[]; /* "L" */
+extern char D_80083C8C[]; /* "Z" */
+extern char D_80083C90[]; /* "ExARMS ATTACK 2" */
+extern char D_80083CA0[]; /* "%s" */
+extern char D_80083CA4[]; /* "B BUTTON" */
+extern char D_80083CB0[]; /* "ROLLING" */
+extern char D_80083CB8[]; /* "%s" */
+extern char D_80083CBC[]; /* "R BUTTON" */
+extern char D_80083CC8[]; /* "SPEED" */
+extern char D_80083CD0[]; /* "%s" */
+extern char D_80083CD4[]; /* "C\x7F BUTTON" */
+extern char D_80083CE0[]; /* "OK" */
+extern char D_80083CE4[]; /* "EXIT" */
+extern char D_80083CEC[]; /* "GOOD LUCK" */
+int sprintf(char *, const char *, ...);
+void func_80020808(u8, u8);
+void func_8001C72C(s16, s16, char *);
+void func_8001CBEC(s16, s16, char *, s32);
+#define gSPObjLoadTxtr(pkt, tptr) gDma0p(pkt, 0xC1, tptr, 23)
+#define gSPBgRectCopy(pkt, m) gDma0p(pkt, 0x02, m, 0)
+#define RIGHT(s) (D_8009F670.unk178 - func_8001EF3C(s) * D_8009E4B0.unk4 - 24)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/3FBA0/func_8003F02C.s")
 
@@ -160,7 +237,116 @@ void func_8003F504(void) {
     func_80040D84();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3FBA0/func_8003F538.s")
+void func_8003F538(void) {
+    char **names;
+    f32 f;
+    f32 mtx[4][4];
+    s16 y;
+    s16 i;
+    struct S_3FBA0_1 *stats;
+
+    func_80021D04(1);
+    func_800211BC();
+    func_80021338(0);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_COPY);
+    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) D_8009F670.unk190 + 0x80000000);
+    func_80020808(1, 3);
+    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
+    gSPObjLoadTxtr(D_8009F670.unk4->unk8++, D_8009F830);
+    gSPBgRectCopy(D_8009F670.unk4->unk8++, &D_8009F670.unk198);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    func_8001C564();
+    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    stats = &D_8007C4A0[D_800A365C];
+    func_8001C72C(20, y = 140, D_80083C10);
+    func_8001C72C(20, y += 8, D_80083C18);
+    y = 68;
+    if (D_800ABC28.unk11 != 0) {
+        names = D_80077930[D_800A365C];
+        func_8001C72C(176, y += 8, D_80077890[0]);
+        func_8001C72C(RIGHT(names[0]), y += 8, names[0]);
+        func_8001C72C(176, y += 8, D_80083C20);
+        sprintf((char *) &D_8009E430, D_80083C28, D_8007D888[0].unk2 != 0 ? D_80083C2C : D_80083C3C);
+        func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
+        func_8001C72C(176, y += 8, D_80083C4C);
+        sprintf((char *) &D_8009E430, D_80083C5C, D_80083C60);
+        func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
+        func_8001C72C(176, y += 8, D_80083C6C);
+        sprintf((char *) &D_8009E430, D_80083C7C, D_8007D888[0].unk2 != 0 ? D_80083C88 : D_80083C8C);
+        func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
+        func_8001C72C(176, y += 8, D_80083C90);
+        sprintf((char *) &D_8009E430, D_80083CA0, D_80083CA4);
+        func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
+        func_8001C72C(176, y += 8, D_80083CB0);
+        sprintf((char *) &D_8009E430, D_80083CB8, D_8007D888[1].unk2 != 0 ? D_8007D888[1].unkC[1] : D_80083CBC);
+        func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
+        func_8001C72C(176, y += 8, D_80083CC8);
+        sprintf((char *) &D_8009E430, D_80083CD0, D_80083CD4);
+        func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
+    } else {
+        names = D_80077930[D_800A365C];
+        for (i = 0; i < 8; i++, names++) {
+            func_8001C72C(176, y += 8, D_80077890[i]);
+            func_8001C72C(RIGHT(*names), y += 8, *names);
+        }
+    }
+    f = stats->unk0 / 7.0f;
+    func_800207A8(0, 0xFF, 0, 0xFF);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    func_80020808(3, 2);
+    gDPFillRectangle(D_8009F670.unk4->unk8++, 62, 140, 84.0f * f + 62.0f, 147);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    f = stats->unk4 / 4.5f;
+    func_800207A8(0xFF, 0xFF, 0, 0xFF);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    func_80020808(3, 2);
+    gDPFillRectangle(D_8009F670.unk4->unk8++, 62, 148, 84.0f * f + 62.0f, 155);
+    gDPPipeSync(D_8009F670.unk4->unk8++);
+    func_8001CA24();
+    if (D_800ABC28.unk12 == 0) {
+        func_800207A8(0, 0xFF, 0xFF, 0xFF);
+    } else {
+        func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    }
+    if ((D_800ABC28.unk12 == 0 && D_800ABC28.unk13 < 30) || D_800ABC28.unk12 != 0) {
+        sprintf((char *) &D_8009E430, D_80083CE0);
+        func_8001CBEC(20, 172, (char *) &D_8009E430, 0);
+    }
+    if (D_800ABC28.unk12 != 0) {
+        func_800207A8(0, 0xFF, 0xFF, 0xFF);
+    } else {
+        func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    }
+    if ((D_800ABC28.unk12 != 0 && D_800ABC28.unk13 < 30) || D_800ABC28.unk12 == 0) {
+        sprintf((char *) &D_8009E430, D_80083CE4);
+        func_8001CBEC(20, 188, (char *) &D_8009E430, 0);
+    }
+    func_80021D04(0);
+    func_80021740();
+    func_80055FE0(mtx);
+    func_80022560(mtx, 0.0f, 0.0f, 0.0f);
+    func_800226D4(mtx, D_800ABC28.unk0);
+    func_800227D0(mtx, D_800ABC28.unk4);
+    func_800228C4(mtx, D_800ABC28.unk8);
+    func_80022630(mtx, 1.0f, 1.0f, 1.0f);
+    func_80056030(mtx, D_8009F670.unk4->unkE060, D_8009F868);
+    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
+    func_80023598(&D_800A3580.unk110[D_800A3580.unkDC]);
+    switch (D_800ABC28.unk10) {
+    case 2:
+    case 3:
+        if (D_800ABC28.unk12 == 0) {
+            func_8001CA24();
+            sprintf((char *) &D_8009E430, D_80083CEC);
+            func_8001CBEC(32, 64, (char *) &D_8009E430, 0);
+        }
+        break;
+    }
+}
 
 s32 func_80040120(void) {
     func_80042B70();

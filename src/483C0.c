@@ -1248,7 +1248,45 @@ void func_8004C258(struct S_483C0_0 *arg0) {
     func_80023598(&arg0->unk9C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/483C0/func_8004C2FC.s")
+void func_8004C2FC(struct S_483C0_0 *arg0) {
+    Vtx *src;
+    s32 pad;
+    f32 m[4][4];
+    Vec3 sp34;
+    Vec3 sp28;
+    Vtx *v;
+    s16 i;
+
+    arg0->unk38.y = arg0->unk68;
+    if (func_8000D11C(D_8007E6A0, &arg0->unk38.x, arg0->unk80) == 0) {
+        arg0->unk80 += 2.0f;
+    }
+    arg0->unk38.x *= arg0->unk70.x;
+    arg0->unk38.z = arg0->unk38.x;
+    func_80055FE0(m);
+    func_800228C4(m, arg0->unk44.z);
+    func_800226D4(m, arg0->unk44.x);
+    sp28.x = 0.0f;
+    sp28.y = -arg0->unk38.y;
+    sp28.z = 0.0f;
+    func_800565D0(m, &sp28, &sp28);
+    func_800565D0(m, &arg0->unk50, &sp34);
+    v = arg0->unk8;
+    src = v + 31;
+    i = 0;
+    arg0->unk14.x = arg0->unk10->x + sp34.x;
+    arg0->unk14.y = arg0->unk10->y + sp34.y;
+    arg0->unk14.z = arg0->unk10->z + sp34.z;
+    arg0->unk20.x = arg0->unk14.x + sp28.x;
+    arg0->unk20.y = arg0->unk14.y + sp28.y;
+    arg0->unk20.z = arg0->unk14.z + sp28.z;
+    arg0->unk8C = ((u16) arg0->unk8C + 0x80) & 0xFFF;
+    for (; i < 31; i++) {
+        v->v.tc[1] = src->v.tc[1] + (u16) arg0->unk8C;
+        v++;
+        src++;
+    }
+}
 
 void func_8004C474(struct S_483C0_0 *arg0) {
     func_8004794C(arg0, 1);
@@ -1556,7 +1594,26 @@ void func_8004F150(void) {
     func_80053358();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/483C0/func_8004F1AC.s")
+void func_8004F1AC(void) {
+    struct S_483C0_1 *p;
+    s32 top;
+    s32 bottom;
+
+    func_80020AB4(0x10001);
+    func_80021D04(1);
+    func_800211BC();
+    func_80021338(1);
+    func_8004EC60();
+    func_8001DE80();
+    top = D_800ABC28.unkC;
+    bottom = D_8009F7EA + top;
+    for (p = D_8007E900; p->unk4 != -1; p++) {
+        if (p->unk0 < top + p->unk8 || p->unk0 > bottom) {
+            continue;
+        }
+        D_8007F480[p->unkC](p, p->unk0 - top);
+    }
+}
 
 s32 func_8004F2A4(void) {
     switch (D_800ABC28.unk18) {

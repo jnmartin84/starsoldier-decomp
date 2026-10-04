@@ -9,6 +9,15 @@ struct S_D_800ABC28 {
     /* 0x10 */ u8 unk10;
 };
 extern struct S_D_800ABC28 D_800ABC28;
+extern s16 D_800AB920;
+extern struct S_1D060_0 D_800769C8;
+extern u8 D_7159B0[];
+extern u8 D_71A790[];
+extern u8 D_714610[];
+extern u8 D_7159B0_end[];
+extern struct S_F440_1 D_8006F590[];
+extern struct S_F440_1 D_8006F674[];
+extern u8 D_800769D6;
 /* A line of centred or placed text: x (-1 centres it), the gap to the next line, the colour
  * and the text. */
 struct S_F440_1 {
@@ -33,6 +42,8 @@ struct S_D_8009F670 {
     /* 0x008 */ char pad8[0x170];
     /* 0x178 */ s16 unk178;
     /* 0x17A */ s16 unk17A;
+    /* 0x17C */ char pad17C[0x8];
+    /* 0x184 */ s8 unk184;
 };
 extern struct S_D_8009E4B0 D_8009E4B0;
 extern struct S_D_8009F670 D_8009F670;
@@ -43,6 +54,9 @@ void func_8000F158(void);
 void func_8000E840(struct S_F440_1 *line, s16 y) {
     s16 x;
 
+    /* an empty string literal the original left in a discarded expression: IDO still emits it,
+       first in the unit's .rodata (MEASURED: the ROM's zero word at 0x800826B0) */
+    "";
     func_8001C564();
     while (line->text != NULL) {
         x = line->x;
@@ -94,7 +108,16 @@ void func_8000ED90(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/F440/func_8000F0C4.s")
+void func_8000F0C4(void) {
+    D_800AB920 = 0x12;
+    D_800ABC28.unk10 = 0;
+    D_800ABC28.unk8 = 180.0f;
+    D_800ABC28.unkC = 255.0f;
+    D_800ABC28.unk0 = func_80053904((u32) D_7159B0, (u32) D_71A790);
+    D_800ABC28.unk4 = func_80053904((u32) D_714610, (u32) D_7159B0_end);
+    func_80000D70(0x2E5);
+    func_8001D174(&D_800769C8);
+}
 
 
 void func_8000F158(void) {
@@ -102,6 +125,98 @@ void func_8000F158(void) {
     func_800536D8(D_800ABC28.unk4);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/F440/func_8000F188.s")
+void func_8000F188(void) {
+    func_80020AB4(0x10001);
+    func_80021D04(1);
+    func_800211BC();
+    func_80021338(1);
+    switch (D_800ABC28.unk10) {
+    case 0:
+    case 1:
+        func_8001D180(&D_800769C8);
+        break;
+    case 2:
+    case 3:
+        func_8000E9D8();
+        func_8000E840(D_8006F590, 20);
+        break;
+    case 4:
+    case 5:
+        func_8000E9D8();
+        func_8000E840(D_8006F674, 20);
+        break;
+    case 6:
+    case 7:
+        func_8000ED90();
+        break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/F440/func_8000F248.s")
+s32 func_8000F248(void) {
+    switch (D_800ABC28.unk10) {
+    case 0:
+        if (D_800769D6 != 0) {
+            D_800ABC28.unk8 -= 2.0f;
+            if (D_800ABC28.unk8 < 0.0f) {
+                D_800ABC28.unk10++;
+                func_8001F9C0(6, 8, 0, 0, 0);
+            }
+        }
+        break;
+    case 1:
+        if (!(D_8009F670.unk184 & 0xB)) {
+            D_800ABC28.unk10++;
+            D_800ABC28.unk8 = 300.0f;
+            func_8001F9C0(1, 8, 0, 0, 0);
+        }
+        break;
+    case 2:
+        D_800ABC28.unk8 -= 2.0f;
+        if (D_800ABC28.unk8 < 0.0f) {
+            D_800ABC28.unk10++;
+        }
+        break;
+    case 3:
+        D_800ABC28.unkC -= 16.0f;
+        if (D_800ABC28.unkC < 0.0f) {
+            D_800ABC28.unk10++;
+            D_800ABC28.unkC = 0.0f;
+            D_800ABC28.unk8 = 300.0f;
+        }
+        break;
+    case 4:
+        D_800ABC28.unkC += 16.0f;
+        if (D_800ABC28.unkC > 255.0f) {
+            D_800ABC28.unkC = 255.0f;
+        }
+        D_800ABC28.unk8 -= 2.0f;
+        if (D_800ABC28.unk8 < 0.0f) {
+            D_800ABC28.unk10++;
+            func_8001F9C0(6, 8, 0, 0, 0);
+        }
+        break;
+    case 5:
+        if (!(D_8009F670.unk184 & 0xB)) {
+            D_800ABC28.unk10++;
+            D_800ABC28.unk8 = 180.0f;
+            func_8001F9C0(1, 8, 0, 0, 0);
+        }
+        break;
+    case 6:
+        D_800ABC28.unk8 -= 2.0f;
+        if (D_800ABC28.unk8 < 0.0f) {
+            D_800ABC28.unk10++;
+            func_8001F9C0(2, 8, 0, 0, 0);
+        }
+        break;
+    case 7:
+        if (!(D_8009F670.unk184 & 0xB)) {
+            func_80054E20();
+            func_8000F158();
+            return 0x1F;
+        }
+        break;
+    }
+    func_8000F188();
+    return 0xE;
+}

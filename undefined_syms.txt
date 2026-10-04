@@ -7,3 +7,7 @@ D_7BC030_end = 0x7BC030;
 /* Symbols the code addresses inside src/18EC0.c's s16 table D_800702B8[40] */
 D_800702BC = D_800702B8 + 4;
 D_800702C0 = D_800702B8 + 8;
+/* rspboot's text ends where aspMain's begins (func_8000A0BC passes both), and the asset block at
+   0x714610 ends where the one at 0x7159B0 begins (func_8000F0C4): second names, as above. */
+D_8006B7D0_end = 0x8006B7D0;
+D_7159B0_end = 0x7159B0;

@@ -327,7 +327,7 @@ segments:
       - [0x82CD0, rodata, rodata_2A70]
       - [0x83020, rodata, rodata_B6B0]
       - [0x83050, rodata, rodata_E6C0]
-      - [0x832B0, rodata, rodata_F440]
+      - [0x832B0, .rodata, F440]
       - [0x83300, rodata, rodata_10B20]
       - [0x833C0, .rodata, 18EC0]
       - [0x83490, rodata, rodata_83490]
