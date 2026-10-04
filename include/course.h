@@ -10,6 +10,60 @@
 /* The course: the scrolling path, its points and decoration layers (src/3B280.c,
  * src/3C010.c the tweens, src/3D010.c the layers). */
 
+/* The tween slots (Course.tweens; gCourseTweenHandlers), started by the TweenCourse... and
+ * TweenCamera... script commands. Values only. */
+enum CourseTweenSlot {
+    /*  0 */ COURSE_TWEEN_SPEED,
+    /*  1 */ COURSE_TWEEN_SCROLL,
+    /*  2 */ COURSE_TWEEN_HEADING_X,
+    /*  3 */ COURSE_TWEEN_ROTATION_Y,
+    /*  4 */ COURSE_TWEEN_HEADING_Z,
+    /*  5 */ COURSE_TWEEN_POS_X,
+    /*  6 */ COURSE_TWEEN_POS_Y,
+    /*  7 */ COURSE_TWEEN_POS_Z,
+    /*  8 */ COURSE_TWEEN_CAMERA_POS_X,
+    /*  9 */ COURSE_TWEEN_CAMERA_POS_Y,
+    /* 10 */ COURSE_TWEEN_CAMERA_POS_Z,
+    /* 11 */ COURSE_TWEEN_CAMERA_ANGLE_X,
+    /* 12 */ COURSE_TWEEN_CAMERA_ANGLE_Y,
+    /* 13 */ COURSE_TWEEN_CAMERA_ANGLE_Z,
+    /* 14 */ COURSE_TWEEN_POS_X_BY_DISTANCE,
+    /* 15 */ COURSE_TWEEN_POS_Z_BY_DISTANCE,
+    /* 16 */ COURSE_TWEEN_TURN_AT_X,
+    /* 17 */ COURSE_TWEEN_COUNT
+};
+
+/* CourseTween.duration. */
+#define COURSE_TWEEN_FREE (-2.0f)
+#define COURSE_TWEEN_FOREVER (-1.0f)    /* the scroll slot */
+
+/* The layer slots (Course.layers; gCourseLayerUpdateHandlers, gCourseLayerDrawHandlers). */
+enum CourseLayerSlot {
+    /* 0 */ COURSE_LAYER_WAVE,
+    /* 1 */ COURSE_LAYER_BACKDROP,
+    /* 2 */ COURSE_LAYER_MODEL,
+    /* 3 */ COURSE_LAYER_IMAGE_0,
+    /* 4 */ COURSE_LAYER_IMAGE_1,
+    /* 5 */ COURSE_LAYER_COUNT
+};
+
+#define COURSE_MODEL_QUEUE_SIZE 3       /* Course.modelQueue */
+
+/* Course.flags. */
+#define COURSE_FLAG_HEADING_TURNS_ROTATION 0x1  /* tween 2 also turns rotation X and the tilt */
+#define COURSE_FLAG_BANK 0x2                    /* tween 4 banks rotations Y and Z */
+#define COURSE_FLAG_WAVE_ANCHORED_NODE 0x4
+#define COURSE_FLAG_WAVE_ANCHORED_HERE 0x8
+
+/* CoursePoint.flags: two flag bits and, in the low bits, how its model is drawn. */
+#define COURSE_POINT_FLAG_LAST 0x80     /* ends the point table */
+#define COURSE_POINT_FLAG_SPIN 0x40
+#define COURSE_POINT_DRAW_NOW 0
+#define COURSE_POINT_DRAW_LAST 1        /* queued with Course_QueueModel */
+
+/* A course path entry's flag that Obj_UpdateMatrix tests: rotate by the node's extra rotation. */
+#define COURSE_NODE_FLAG_ROTATE 0x40
+
 /* A node of the course path (0x18 bytes, gCourse.path; Course_BuildPath). */
 typedef struct CourseNode {
     /* 0x00 */ Vec3 pos;          /* objects placed on the node use it (Obj_UpdateMatrix) */
@@ -25,14 +79,14 @@ typedef struct CoursePoint {
     /* 0x00 */ AnimPlayer anim;   /* Course_Update advances it, Course_DrawPath draws it */
     /* 0x14 */ s32 modelOffset;   /* Course_Init loads the model when not zero */
     /* 0x18 */ Vec3 offset;       /* Course_BuildPath adds it per node */
-    /* 0x24 */ u8 flags;          /* 0x80 ends the table, 0x40 spins, low bits 0 draw, 1 queue */
+    /* 0x24 */ u8 flags;          /* COURSE_POINT_FLAG_*, COURSE_POINT_DRAW_* */
     /* 0x25 */ char pad25[0x3];
 } CoursePoint; /* size = 0x28 */
 
 /* A course tween (0x30 bytes, gCourse.tweens[17], run by gCourseTweenHandlers per slot):
  * slots 0-7 are keyed by time, 8-15 by the course distance. */
 typedef struct CourseTween {
-    /* 0x00 */ f32 duration;      /* -2 free, -1 forever (the scroll), else frames */
+    /* 0x00 */ f32 duration;      /* COURSE_TWEEN_FREE, COURSE_TWEEN_FOREVER, else frames */
     /* 0x04 */ f32 startDistance; /* distance-keyed slots (slot 16: a 1/0 state) */
     /* 0x08 */ f32 endDistance;
     /* 0x0C */ f32 from;          /* distance-keyed start value (slot 16: the target X) */
@@ -46,8 +100,9 @@ typedef struct CourseTween {
     /* 0x2C */ f32 startValue3;   /* slots 4 and 16: the rotation Z start */
 } CourseTween; /* size = 0x30 */
 
-/* A course layer (0xAC bytes, gCourse.layers[5]): slot 0 the wave, 1 the backdrop, 2 a model,
- * 3 and 4 screen images (gCourseLayerUpdateHandlers, gCourseLayerDrawHandlers). */
+/* A course layer (0xAC bytes, gCourse.layers[5], by COURSE_LAYER_ slot): slot 0 the wave, 1 the
+ * backdrop, 2 a model, 3 and 4 screen images (gCourseLayerUpdateHandlers,
+ * gCourseLayerDrawHandlers). */
 typedef struct CourseLayer {
     /* 0x00 */ AnimPlayer anim;   /* slot 2's model (CourseModel_Init, CourseModel_Draw) */
     /* 0x14 */ void *imageBank;   /* freed by Course_FreeLayer */
@@ -89,7 +144,7 @@ typedef struct Course {
     /* 0x074 */ f32 totalDistance;
     /* 0x078 */ f32 rotYBase;             /* the rotation Y the bank is computed from (tween slots 3, 4, 16) */
     /* 0x07C */ f32 tilt;                 /* CourseTween_UpdateHeadingX; the player and objects rotate by it */
-    /* 0x080 */ u16 flags;                /* 1 heading X turns rotation X, 2 bank on heading Z, 4/8 wave anchored */
+    /* 0x080 */ u16 flags;                /* COURSE_FLAG_* */
     /* 0x082 */ s16 curNode;              /* Course_FindSegment (-1 none) */
     /* 0x084 */ s16 nodesDrawn;           /* Course_DrawPath draws curNode .. curNode + this */
     /* 0x086 */ s16 nodeCount;

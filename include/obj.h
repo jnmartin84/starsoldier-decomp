@@ -8,6 +8,151 @@
 /* The script-driven objects (src/18EC0.c, the pool; src/29F40.c, the script commands;
  * src/B6B0.c, the task handlers). */
 
+/* The object flags (Obj.flags; ObjDef.objFlags gives the initial bits). The scripts set and
+ * clear any of them (script commands 58-61). Bit 31 makes these #defines. */
+#define OBJ_FLAG_APPEAR_CHECK 0x00000001        /* waiting to be seen (ScriptCmd_StartAppearCheck) */
+#define OBJ_FLAG_SEEN 0x00000002                /* freed after OBJ_LOST_TIMEOUT out of view */
+#define OBJ_FLAG_ON_COURSE 0x00000004           /* placed on a course node (Obj.pathNode) */
+#define OBJ_FLAG_ITEM 0x00000008                /* collected on contact (Player_CollectItem) */
+#define OBJ_FLAG_FACE_HEADING 0x00000010        /* the rotation turns towards the heading */
+#define OBJ_FLAG_AIM_PLAYER 0x00000020
+#define OBJ_FLAG_MIRRORED 0x00000040            /* Obj_MirrorVector applies Obj.mirror */
+#define OBJ_FLAG_SCROLL_SPEED 0x00000080        /* the speed follows the course's */
+#define OBJ_FLAG_THRUSTERS 0x00000100
+#define OBJ_FLAG_MOVE_FORWARD 0x00000200
+#define OBJ_FLAG_FULL_BRIGHT 0x00000400
+#define OBJ_FLAG_EXPLODED 0x00000800            /* the first death explosion is done */
+#define OBJ_FLAG_INVULNERABLE 0x00001000
+#define OBJ_FLAG_FREE 0x00002000                /* destroyed at the end of its update */
+#define OBJ_FLAG_SHIELDED 0x00004000            /* hit but not damaged */
+#define OBJ_FLAG_EXPLODING 0x00008000
+#define OBJ_FLAG_GROUP_MEMBER 0x00010000        /* counts in its parent's bonus group */
+#define OBJ_FLAG_STEER_HEADING 0x00020000       /* with FACE_HEADING: aim and spin act on the heading */
+#define OBJ_FLAG_KEEP_CHILD_SLOT 0x00040000
+#define OBJ_FLAG_DEAD 0x00080000
+#define OBJ_FLAG_NO_RAM 0x00100000              /* no player-ramming test */
+#define OBJ_FLAG_AWARDS_BONUS 0x00200000
+#define OBJ_FLAG_NOT_ENEMY 0x00400000           /* not counted by Obj_CountEnemies */
+#define OBJ_FLAG_FREE_WHEN_PASSED 0x01000000
+#define OBJ_FLAG_JOINT_PART 0x02000000          /* rides a joint of its parent's model */
+#define OBJ_FLAG_FOLLOW_PARENT 0x04000000
+#define OBJ_FLAG_CARRY_PARENT 0x08000000        /* moves its parent with it */
+#define OBJ_FLAG_DAMAGE_SCRIPT 0x10000000       /* Obj.deathScript runs on the next hit */
+#define OBJ_FLAG_SCALE_JOINTS 0x20000000
+#define OBJ_FLAG_HAS_MODEL 0x40000000
+#define OBJ_FLAG_LIVE 0x80000000
+
+/* Obj.flags2 (script commands 62 and 63). */
+#define OBJ_FLAG2_SPIRAL 0x0001                 /* the timeout spiral */
+#define OBJ_FLAG2_TRANSLUCENT 0x0002            /* drawn late with Obj.alpha */
+
+/* An axis byte of Obj.mirror: Obj_MirrorVector negates the axes that hold OBJ_MIRROR_NEGATE;
+ * any other value keeps the axis. */
+#define OBJ_MIRROR_NEGATE 0
+#define OBJ_MIRROR_DEFAULT 2
+
+/* The object kinds the C names (Obj.kind, the index of gObjKinds[OBJ_KIND_COUNT]; the course
+ * scripts choose the rest). The model viewer's 35 enemies are named by its own list
+ * (sModelViewerEntries); the others by their gObjKinds labels or their measured use. */
+#define OBJ_KIND_1C 0x1C                /* "9b ": its own hit sound */
+#define OBJ_KIND_BARLONG 70
+#define OBJ_KIND_PARANIRANG 71
+#define OBJ_KIND_KASUTANE 72
+#define OBJ_KIND_DIRK 73
+#define OBJ_KIND_JAMBIIYA 74
+#define OBJ_KIND_FUSET 76
+#define OBJ_KIND_4D 0x4D                /* "0c ": hit points not scaled by the difficulty */
+#define OBJ_KIND_WAMARA 78
+#define OBJ_KIND_ZAFARUTAKIE 79
+#define OBJ_KIND_KATORAS 80
+#define OBJ_KIND_BERDISHE 81
+#define OBJ_KIND_KUKRI 84
+#define OBJ_KIND_KATAR 86
+#define OBJ_KIND_FLAMBERGE 87
+#define OBJ_KIND_SPONTOON 88
+#define OBJ_KIND_CHAKRAM 89
+#define OBJ_KIND_BAGUNAK 90
+#define OBJ_KIND_KUREWANG 92
+#define OBJ_KIND_CORSEQUE 93
+#define OBJ_KIND_FRANCISCA 94
+#define OBJ_KIND_MONDRAGON 95
+#define OBJ_KIND_CLAYMORE 96
+#define OBJ_KIND_HALBERD 97
+#define OBJ_KIND_PATISUTANAYA 98
+#define OBJ_KIND_GARAND 103
+#define OBJ_KIND_KALTHOFF 104
+#define OBJ_KIND_MAKAHNA 105
+#define OBJ_KIND_SHUWARUTSUROHZE 106
+#define OBJ_KIND_JEDOBARAD 107
+#define OBJ_KIND_CODARA 108
+#define OBJ_KIND_HATCHET 109
+#define OBJ_KIND_TARUWAHRU 110
+#define OBJ_KIND_HOUSEVEIL 111
+#define OBJ_KIND_GEBEIRU 112
+#define OBJ_KIND_ESUTOK 113
+#define OBJ_KIND_AMENTAM 114
+#define OBJ_KIND_ITEM_POWER 0x8D        /* "ip " */
+#define OBJ_KIND_ITEM_EXARMS 0x8E       /* "ir " */
+#define OBJ_KIND_BC 0x8F                /* "bc ": the first boss kind (spun cores) */
+#define OBJ_KIND_BC2 0x90               /* "bc2" */
+#define OBJ_KIND_B13 0xA7               /* "b13" */
+#define OBJ_KIND_SHIELD_FC 0xFC         /* "sld" */
+#define OBJ_KIND_COUNT 297
+
+/* ObjKind.compressed: the model is loaded with Model_LoadCompressed. */
+#define OBJ_KIND_MODEL_COMPRESSED 1
+
+/* ObjKind.drawMode (sObjDrawModes). */
+#define OBJ_DRAW_MODE_MODEL (-1)        /* Obj_Draw */
+#define OBJ_DRAW_MODE_PARENT_PART 0
+#define OBJ_DRAW_MODE_TINTED 1
+#define OBJ_DRAW_MODE_DAMAGE_FRAME 2
+#define OBJ_DRAW_MODE_DAMAGE_GLOW 3
+
+/* The task slots of an object (Obj.tasks.slot; sObjTaskHandlers). Values only. */
+enum ObjTaskSlot {
+    /*  0 */ OBJ_TASK_WOBBLE,
+    /*  1 */ OBJ_TASK_TURN_TO,
+    /*  2 */ OBJ_TASK_PUSH,
+    /*  3 */ OBJ_TASK_SPLINE_SPEED,
+    /*  4 */ OBJ_TASK_OSCILLATE,
+    /*  5 */ OBJ_TASK_SPLINE_DEPTH,
+    /*  6 */ OBJ_TASK_SPAWN_BURST,
+    /*  7 */ OBJ_TASK_BLEND_ANIMATION,
+    /*  8 */ OBJ_TASK_MOVE,
+    /*  9 */ OBJ_TASK_RAMP_ALPHA,
+    /* 10 */ OBJ_TASK_SET_ANIMATION,
+    /* 11 */ OBJ_TASK_COUNT
+};
+
+/* The group bonuses (sGroupBonusNames; Obj_AwardGroupBonus, ScriptCmd_AwardBonus). */
+#define BONUS_ANNIHILATION 0
+#define BONUS_SIMULTANEOUS 1
+#define BONUS_LAZARO 2
+#define BONUS_ZEG 3
+
+/* BonusGroup.kind. */
+#define GROUP_KIND_ANNIHILATION 0       /* every member destroyed by the player */
+#define GROUP_KIND_SIMULTANEOUS 1       /* and within the time limit */
+
+/* The three spawn lists (SpawnList_CanAdvance's argument). */
+#define SPAWN_LIST_SEQUENTIAL 0
+#define SPAWN_LIST_DISTANCE 1           /* keyed by the course distance */
+#define SPAWN_LIST_NODE 2               /* keyed by the course node */
+
+/* SpawnList.holdFlags (ORed in from ObjDef.listFlags). */
+#define SPAWN_HOLD_RESTART_SEQUENTIAL 0x01
+#define SPAWN_HOLD_DISTANCE 0x02
+#define SPAWN_HOLD_NODE 0x04
+#define SPAWN_HOLD_UNTIL_CLEAR 0x08     /* list 0 waits until no enemy is left */
+#define SPAWN_HOLD_LOOP_COURSE 0x10
+
+#define SPAWN_PENDING_COUNT 16          /* SpawnList.pending */
+#define OBJ_POOL_SIZE 64                /* ObjPool.objects */
+#define LATE_DRAW_SIZE 64               /* ObjPool.lateDraw */
+#define OBJ_APPEAR_TIMEOUT 180          /* Obj_UpdateVisibility: never seen */
+#define OBJ_LOST_TIMEOUT 60             /* out of view after being seen */
+
 struct Obj;
 
 /* A bonus group (0xC bytes, ScriptCmd_CreateBonusGroup): members share it through Obj.group;
@@ -16,7 +161,7 @@ struct Obj;
 typedef struct BonusGroup {
     /* 0x0 */ f32 time;           /* counts once a member is gone (kind 1) */
     /* 0x4 */ u32 bonus;
-    /* 0x8 */ u8 kind;            /* index into sGroupBonusNames */
+    /* 0x8 */ u8 kind;            /* GROUP_KIND_* (and BONUS_*: sGroupBonusNames) */
     /* 0x9 */ u8 count;
     /* 0xA */ u8 killed;
     /* 0xB */ u8 killedByPlayer;
@@ -88,7 +233,7 @@ typedef struct ObjTaskAnim {
     /* 0x20 */ f32 duration;
 } ObjTaskAnim; /* size = 0x24 */
 
-/* The eleven task slots of an object, by index (sObjTaskHandlers) or by task. */
+/* The eleven task slots of an object, by index (OBJ_TASK_*, sObjTaskHandlers) or by task. */
 typedef union ObjTasks {
     ObjTask slot[11];
     struct {
@@ -115,8 +260,8 @@ typedef struct ScriptState {
     /* 0x18 */ f32 *loopStart[2];     /* ScriptCmd_LoopStart */
     /* 0x20 */ f32 timer;             /* the wait commands' countdown (2 per frame) */
     /* 0x24 */ f32 loopCount[2];      /* ScriptCmd_LoopEnd */
-    /* 0x2C */ s16 cmd;               /* the current command; -1: fetch the next */
-    /* 0x2E */ u8 cmdFlags;           /* bit 0: the command's first frame */
+    /* 0x2C */ s16 cmd;               /* SCRIPT_CMD_*; SCRIPT_CMD_NONE: fetch the next */
+    /* 0x2E */ u8 cmdFlags;           /* SCRIPT_CMD_FLAG_FIRST_FRAME */
     /* 0x2F */ s8 queuedBranch;
     /* 0x30 */ s8 curBranch;
     /* 0x31 */ s8 callDepth;
@@ -157,12 +302,12 @@ typedef struct Obj {
     /* 0x14C */ f32 turnRate;
     /* 0x150 */ f32 alpha;
     /* 0x154 */ f32 scale;
-    /* 0x158 */ s32 flags;                /* bits listed after the struct */
+    /* 0x158 */ s32 flags;                /* OBJ_FLAG_* */
     /* 0x15C */ s32 score;                /* ObjKind.score, awarded on destruction */
     /* 0x160 */ s32 hp;
-    /* 0x164 */ u16 flags2;               /* 1 timeout spiral, 2 translucent */
-    /* 0x166 */ s16 pathNode;             /* the gCourse path node it sits on (flag 4) */
-    /* 0x168 */ s16 kind;                 /* index into gObjKinds; -1 none */
+    /* 0x164 */ u16 flags2;               /* OBJ_FLAG2_* */
+    /* 0x166 */ s16 pathNode;             /* the gCourse path node it sits on (OBJ_FLAG_ON_COURSE) */
+    /* 0x168 */ s16 kind;                 /* OBJ_KIND_* (gObjKinds); -1 none */
     /* 0x16A */ s16 hitFlash;             /* 8 on damage, counted down */
     /* 0x16C */ s16 offscreenTimer;
     /* 0x16E */ s16 soundId;
@@ -170,29 +315,18 @@ typedef struct Obj {
     /* 0x184 */ ObjTasks tasks;
     /* 0x310 */ ScriptState script;
     /* 0x344 */ u8 rotOrder[3];
-    /* 0x347 */ u8 mirror[3];             /* Obj_SetMirror */
-    /* 0x34A */ u8 subtype;               /* ScriptCmd_SetSubtype; an item's kind (Player_CollectItem) */
+    /* 0x347 */ u8 mirror[3];             /* OBJ_MIRROR_* per axis (Obj_SetMirror) */
+    /* 0x34A */ u8 subtype;               /* ScriptCmd_SetSubtype; an item's ITEM_KIND_* */
     /* 0x34B */ s8 childCapacity;
     /* 0x34C */ s8 spawnIndex;            /* ScriptCmd_SpawnRepeated, ScriptCmd_CallBranchByIndex */
     /* 0x34D */ s8 thrusterCount;
     /* 0x34E */ char pad34E[0x2];
 } Obj; /* size = 0x350 */
 
-/* Obj.flags (MEASURED from the pool code and the script commands):
- * 0x80000000 active; 0x40000000 drawn from its kind's model; 0x20000000 scales joint
- * translations; 0x10000000 damage script armed; 0x08000000 drives the parent's position;
- * 0x04000000 follows the parent's transform; 0x02000000 rides a parent joint; 0x01000000 freed
- * once the course passes its node; 0x00080000 dead; 0x00010000 bonus group member;
- * 0x00008000 trails explosions; 0x00002000 freed at the end of the frame (also stops
- * Script_Run); 0x00000200 moves along its rotation's Z; 0x00000100 thrusters on; 0x80 speed
- * follows the course; 0x40 mirrored; 0x20 turns towards the player; 0x10 rotation follows the
- * heading; 0x08 an item; 0x04 placed on a course node; 0x02 freed after 60 frames off screen;
- * 0x01 waiting to appear. */
-
 /* A spawn description (0x28 bytes, in the course and stage files; Obj_Spawn). */
 typedef struct ObjDef {
     /* 0x00 */ f32 distance;      /* list 1: the course distance that triggers it */
-    /* 0x04 */ u16 listFlags;     /* ORed into the spawn list's hold flags */
+    /* 0x04 */ u16 listFlags;     /* SPAWN_HOLD_*, ORed into the spawn list's hold flags */
     /* 0x06 */ s16 count;
     /* 0x08 */ void *romStart;
     /* 0x0C */ void *romEnd;
@@ -200,7 +334,7 @@ typedef struct ObjDef {
     /* 0x14 */ Vec3 pos;
     /* 0x20 */ s16 interval;
     /* 0x22 */ s16 pathNode;      /* list 2: the course node that triggers it */
-    /* 0x24 */ s32 objFlags;
+    /* 0x24 */ s32 objFlags;      /* OBJ_FLAG_* */
 } ObjDef; /* size = 0x28 */
 
 /* A spawn waiting in the spawn list (0x2C bytes): a copy of the description, the frames to
@@ -221,7 +355,7 @@ typedef struct SpawnList {
     /* 0x00C */ ObjDef *list0;
     /* 0x010 */ ObjDef *list1;
     /* 0x014 */ ObjDef *list2;
-    /* 0x018 */ u16 holdFlags;        /* 1, 2, 4 the lists; 8 wait for no enemies; 0x10 wait for the path */
+    /* 0x018 */ u16 holdFlags;        /* SPAWN_HOLD_* */
     /* 0x01A */ char pad1A[0x2];
     /* 0x01C */ PendingSpawn pending[16];
 } SpawnList; /* size = 0x2DC */
@@ -269,9 +403,9 @@ typedef struct ObjKind {
     /* 0x18 */ f32 blastScale;
     /* 0x1C */ f32 blastSpread;
     /* 0x20 */ f32 debrisSize;
-    /* 0x24 */ u8 compressed;     /* ScriptCmd_SetKind loads with Model_LoadCompressed */
+    /* 0x24 */ u8 compressed;     /* OBJ_KIND_MODEL_COMPRESSED: ScriptCmd_SetKind loads with Model_LoadCompressed */
     /* 0x25 */ u8 lateDraw;
-    /* 0x26 */ s8 drawMode;       /* sObjDrawModes; -1 plain */
+    /* 0x26 */ s8 drawMode;       /* OBJ_DRAW_MODE_* (sObjDrawModes) */
     /* 0x27 */ u8 unk27;
     /* 0x28 */ char *name;
 } ObjKind; /* size = 0x2C */

@@ -7,19 +7,152 @@
 
 /* The game's mode state and the screens' shared scratch (src/55920.c, src/547E0.c). */
 
+/* The game mode (GameState.mode, prevMode, pendingMode, MenuState.returnMode,
+ * TitleMenuItem.mode; the cases of Game_UpdateMode). Each odd mode initialises a screen and
+ * moves to the next even mode, whose update function returns the next mode. Values only: the
+ * fields keep their integer types (docs/names/constants.md section 1). */
+enum GameMode {
+    /*  0 */ GAME_MODE_BOOT,                         /* waits for the save read */
+    /*  1 */ GAME_MODE_LOGOS_INIT,
+    /*  2 */ GAME_MODE_LOGOS,
+    /*  3 */ GAME_MODE_OPENING_INIT,
+    /*  4 */ GAME_MODE_OPENING,
+    /*  5 */ GAME_MODE_TITLE_INIT,
+    /*  6 */ GAME_MODE_TITLE,
+    /*  7 */ GAME_MODE_NO_CONTROLLER_INIT,
+    /*  8 */ GAME_MODE_NO_CONTROLLER,
+    /*  9 */ GAME_MODE_OPTIONS_INIT,
+    /* 10 */ GAME_MODE_OPTIONS,
+    /* 11 */ GAME_MODE_CREDITS_INIT,                 /* the good ending */
+    /* 12 */ GAME_MODE_CREDITS,
+    /* 13 */ GAME_MODE_STAFF_ROLL_INIT,
+    /* 14 */ GAME_MODE_STAFF_ROLL,
+    /* 15 */ GAME_MODE_HARD_END_IMAGE_INIT,
+    /* 16 */ GAME_MODE_HARD_END_IMAGE,
+    /* 17 */ GAME_MODE_HINTS_INIT_THEN_LOGOS,        /* the hint screen, then this mode's target */
+    /* 18 */ GAME_MODE_HINTS_INIT_THEN_TITLE,
+    /* 19 */ GAME_MODE_HINTS_INIT_THEN_SHIP_SELECT,
+    /* 20 */ GAME_MODE_HINTS,
+    /* 21 */ GAME_MODE_MISSION_SELECT_INIT,
+    /* 22 */ GAME_MODE_MISSION_SELECT,
+    /* 23 */ GAME_MODE_MODEL_VIEWER_INIT,            /* "ENEMY LIST" */
+    /* 24 */ GAME_MODE_MODEL_VIEWER,
+    /* 25 */ GAME_MODE_SHIP_SELECT_INIT,
+    /* 26 */ GAME_MODE_SHIP_SELECT,
+    /* 27 */ GAME_MODE_STAGE_INIT,
+    /* 28 */ GAME_MODE_STAGE,
+    /* 29 */ GAME_MODE_CONTINUE_INIT,
+    /* 30 */ GAME_MODE_CONTINUE,
+    /* 31 */ GAME_MODE_RESULTS_INIT,
+    /* 32 */ GAME_MODE_RESULTS,
+    /* 33 */ GAME_MODE_DEBUG_STAGE_SELECT_INIT,
+    /* 34 */ GAME_MODE_DEBUG_STAGE_SELECT,
+    /* 35 */ GAME_MODE_DEBUG_OBJECT_SELECT_INIT,     /* "ENEMY SELECT" */
+    /* 36 */ GAME_MODE_DEBUG_OBJECT_SELECT,
+    /* 37 */ GAME_MODE_TRANSITION                    /* counts down, then enters pendingMode */
+};
+
+/* Every game timer moves by TIME_STEP per game frame (the game thread runs at half the retrace
+ * rate); script waits, object and stage timers count in these units. */
+#define TIME_STEP 2
+
+/* The play counters' cap (GameState.normalPlays, caravanPlays, caravanRestarts). */
+#define PLAY_COUNT_MAX 9999999
+
+/* GameState.clearRank (Game_RecordClear; the title opens its last two items once it is set). */
+#define GAME_CLEAR_NONE 0
+#define GAME_CLEAR_NORMAL 1     /* the final mission cleared below MASTER, or the logos' secret */
+#define GAME_CLEAR_MASTER 2     /* the final mission cleared on MASTER */
+
+/* The title menu's items (MenuState.cursor; sTitleMenuItems[8]). Title_Init limits the cursor to
+ * 2..5, or 2..7 once GameState.clearRank is set. */
+#define TITLE_ITEM_ENEMY_SELECT 0
+#define TITLE_ITEM_STAGE_SELECT 1
+#define TITLE_ITEM_NORMAL_MODE 2
+#define TITLE_ITEM_2_MINUTES_MODE 3
+#define TITLE_ITEM_5_MINUTES_MODE 4
+#define TITLE_ITEM_OPTION 5
+#define TITLE_ITEM_ENEMY_LIST 6
+#define TITLE_ITEM_MISSION_SELECT 7
+#define TITLE_IDLE_TIME 900     /* MenuState.idleTimer before the demonstration */
+
+/* The options screen's main items (ScreenScratch.options.mainCursor; sOptionsItems[8]). */
+#define OPTIONS_ITEM_DIFFICULTY 0
+#define OPTIONS_ITEM_SOUND 1
+#define OPTIONS_ITEM_BUTTON_CONFIG 2
+#define OPTIONS_ITEM_SCORE 3
+#define OPTIONS_ITEM_PASSWORD 4
+#define OPTIONS_ITEM_WAR_CAREER 5
+#define OPTIONS_ITEM_BACKUP_CLEAR 6
+#define OPTIONS_ITEM_EXIT 7
+
+/* OptionItem.action. */
+#define OPTION_ACTION_OPEN 0
+#define OPTION_ACTION_BACK 1    /* every "EXIT" and "NO" */
+#define OPTION_ACTION_CONFIRM 2 /* BACKUP CLEAR "YES" */
+
+/* OptionItem.drawer (sOptionsValueDrawers). */
+#define OPTION_DRAW_VALUE 0
+#define OPTION_DRAW_SCORES 1
+#define OPTION_DRAW_PASSWORDS 2
+#define OPTION_DRAW_WAR_CAREER 3
+#define OPTION_DRAW_BACKUP_CLEAR 4
+
+/* Option values (OptionItem.value of the options that have them). */
+#define SOUND_MODE_STEREO 0
+#define SOUND_MODE_MONAURAL 1
+#define MOVE_CONTROL_STICK 0
+#define MOVE_CONTROL_PAD 1      /* Player_UpdateControl steers with the D-pad; ExArms attack 1 on L */
+#define ROLLING_R_BUTTON 0
+#define ROLLING_CONTROL_STICK 1 /* PLAYER_FLAG_STICK_ROLL */
+#define RAPID_FIRE_OFF 0
+#define RAPID_FIRE_ON 1
+#define VOLUME_STEP_COUNT 10
+
+/* Options_Apply's argument. */
+#define OPTIONS_APPLY_SOUND_MODE 0
+#define OPTIONS_APPLY_MUSIC_VOLUME 1
+#define OPTIONS_APPLY_SOUND_VOLUME 2
+#define OPTIONS_APPLY_ALL (-1)
+
+/* The continue screen's cursor (ScreenScratch.continueMenu.cursor). */
+#define CONTINUE_YES 0
+#define CONTINUE_NO 1
+
+/* CreditsPage.kind (sCreditsPageDrawers[10]); the backdrop pages show backdrop kind - 4. */
+#define CREDITS_PAGE_TEXT 0
+#define CREDITS_PAGE_IMAGE_CI8 1
+#define CREDITS_PAGE_IMAGE_CI4 2
+#define CREDITS_PAGE_BACKDROP_OFF 3
+#define CREDITS_PAGE_BACKDROP_0 4
+#define CREDITS_PAGE_BACKDROP_1 5
+#define CREDITS_PAGE_BACKDROP_2 6
+#define CREDITS_PAGE_BACKDROP_3 7
+#define CREDITS_PAGE_BACKDROP_4 8
+#define CREDITS_PAGE_BACKDROP_5 9
+
+/* Credits_Update. */
+#define CREDITS_SCROLL_SPEED 0.68136f
+#define CREDITS_SCROLL_END 3900.0f
+#define CREDITS_END_WAIT 300.0f
+
+/* Logos_Update: 10 to 14 START presses on the second image unlock GAME_CLEAR_NORMAL. */
+#define LOGOS_SECRET_MIN_PRESSES 10
+#define LOGOS_SECRET_MAX_PRESSES 15
+
 /* The game state (0x20 bytes, gGame). */
 typedef struct GameState {
     /* 0x00 */ s32 frameCount;        /* incremented per processed frame */
     /* 0x04 */ u32 normalPlays;       /* "NORMAL  MODE" in the WAR CAREER screen; saved */
     /* 0x08 */ u32 caravanPlays;      /* "CARAVAN MODE" */
     /* 0x0C */ u32 caravanRestarts;   /* "CARAVAN RESTART" (the pause menu's RESTART) */
-    /* 0x10 */ u16 mode;              /* Game_UpdateMode */
+    /* 0x10 */ u16 mode;              /* GAME_MODE_* (Game_UpdateMode) */
     /* 0x12 */ u16 prevMode;
     /* 0x14 */ u16 pendingMode;
     /* 0x16 */ s8 transitionTimer;
     /* 0x17 */ s8 unk17;
-    /* 0x18 */ u8 clearRank;          /* Game_RecordClear; unlocks the title's extra items */
-    /* 0x19 */ u8 progress;           /* gStage.progress; saved */
+    /* 0x18 */ u8 clearRank;          /* GAME_CLEAR_* (Game_RecordClear); unlocks the title's extra items */
+    /* 0x19 */ u8 progress;           /* SPECIAL_MISSION_UNLOCK_* (gStage.progress); saved */
     /* 0x1A */ u8 sfxVolume;          /* Options_Apply */
     /* 0x1B */ u8 sfxCurVolume;       /* the ducked volume (Sound_PlayDucking) */
     /* 0x1C */ u8 paused;             /* Stage_Update sets it while paused; Rumble_Start waits for 0 */
@@ -29,12 +162,12 @@ typedef struct GameState {
 
 /* The title and menu state (0x10 bytes, gMenuState). */
 typedef struct MenuState {
-    /* 0x0 */ s16 returnMode;
+    /* 0x0 */ s16 returnMode;          /* GAME_MODE_* */
     /* 0x2 */ s16 idleTimer;
     /* 0x4 */ s16 lastDemoStage;
     /* 0x6 */ s16 alpha;
     /* 0x8 */ s8 phase;
-    /* 0x9 */ s8 cursor;
+    /* 0x9 */ s8 cursor;               /* TITLE_ITEM_* */
     /* 0xA */ s8 missionCursor;
     /* 0xB */ u8 demoToggle;
     /* 0xC */ u8 itemEnd;
@@ -70,7 +203,7 @@ typedef union ScreenScratch {
     } logos;                          /* src/DF80.c */
     struct {
         /* 0x0 */ u8 state;
-        /* 0x1 */ u8 cursor;          /* 0 YES, 1 NO */
+        /* 0x1 */ u8 cursor;          /* CONTINUE_* */
     } continueMenu;                   /* src/E6C0.c */
     struct {
         /* 0x00 */ void *bgImage;
@@ -102,7 +235,7 @@ typedef union ScreenScratch {
     struct {
         /* 0x0 */ void *iconBlock;
         /* 0x4 */ u8 phase;
-        /* 0x5 */ s8 mainCursor;
+        /* 0x5 */ s8 mainCursor;      /* OPTIONS_ITEM_* */
         /* 0x6 */ s8 subCursor;
     } options;                        /* src/445B0.c */
     struct {
@@ -121,8 +254,8 @@ typedef union ScreenScratch {
 
 /* An item of an options menu (0x34 bytes; gOptionsDifficulty, gOptionsSound, gOptionsButtons). */
 typedef struct OptionItem {
-    /* 0x00 */ u8 action;         /* 0 a value, 1 back, 2 confirm */
-    /* 0x01 */ u8 drawer;         /* index into sOptionsValueDrawers */
+    /* 0x00 */ u8 action;         /* OPTION_ACTION_* */
+    /* 0x01 */ u8 drawer;         /* OPTION_DRAW_* (sOptionsValueDrawers) */
     /* 0x02 */ u8 value;          /* the selection; saved */
     /* 0x03 */ u8 valueCount;
     /* 0x04 */ s8 help;           /* -1: none (0x05..0x07: alignment padding) */
@@ -152,14 +285,14 @@ typedef struct CreditsPage {
     /* 0x00 */ s32 scrollPos;
     /* 0x04 */ s32 height;
     /* 0x08 */ s32 topMargin;
-    /* 0x0C */ u8 kind;           /* index into sCreditsPageDrawers */
+    /* 0x0C */ u8 kind;           /* CREDITS_PAGE_* (sCreditsPageDrawers) */
     /* 0x10 */ CreditsLine lines[2];
 } CreditsPage; /* size = 0x28 */
 
 /* An entry of the model viewer (0x18 bytes, sModelViewerEntries[35]). */
 typedef struct ModelViewerEntry {
     /* 0x00 */ Vec3 camera;
-    /* 0x0C */ s16 kind;              /* gObjKinds */
+    /* 0x0C */ s16 kind;              /* OBJ_KIND_* (gObjKinds) */
     /* 0x0E */ s16 motion;
     /* 0x10 */ s16 gridStep;
     /* 0x12 */ char pad12[0x2];
@@ -189,16 +322,16 @@ typedef struct DebugMenu {
 
 /* A stage of the debug stage select (8 bytes, sDebugStageList). */
 typedef struct DebugStage {
-    /* 0x0 */ s16 stage;
-    /* 0x2 */ s16 routeFlags;
+    /* 0x0 */ s16 stage;              /* STAGE_* */
+    /* 0x2 */ s16 routeFlags;         /* ORed into Player.routeFlags: ROUTE_* and ROUTE_COND_* bits */
     /* 0x4 */ char *name;
 } DebugStage; /* size = 0x8 */
 
 /* An item of the title menu (8 bytes; Title_Update). */
 typedef struct TitleMenuItem {
     /* 0x0 */ char *text;
-    /* 0x4 */ u16 mode;
-    /* 0x6 */ s16 stage;
+    /* 0x4 */ u16 mode;               /* GAME_MODE_* */
+    /* 0x6 */ s16 stage;              /* STAGE_* */
 } TitleMenuItem; /* size = 0x8 */
 
 /* A title background image (0x10 bytes; Title_Init). */

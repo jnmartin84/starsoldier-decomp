@@ -8,6 +8,77 @@
 
 /* The player (src/41890.c; src/44310.c fires its shots). */
 
+/* The ship (Player.ship, shipCursor, bestScoreShip; gShipStats, sShipModels, sShotPatterns,
+ * sShipSpecTables). */
+#define SHIP_VENIDIUM 0
+#define SHIP_LATHYRUS 1
+#define SHIP_WISTERIA 2
+#define SHIP_COUNT 3
+
+/* The ExArms attack fired (Player.exArmsVariant). */
+#define EXARMS_ATTACK_1 0       /* Z (or L with MOVE_CONTROL_PAD) */
+#define EXARMS_ATTACK_2 1       /* B */
+
+/* Player_SetExArms's argument. */
+#define EXARMS_PHASE_START 0
+#define EXARMS_PHASE_END 1
+#define EXARMS_MAX_STOCK 3
+
+/* The speed level (Player.speedLevel; gSpeedLevels): C-down steps it with (level + 1) & 3. */
+#define SPEED_LEVEL_MID_RISING 0
+#define SPEED_LEVEL_HIGH 1
+#define SPEED_LEVEL_MID_FALLING 2
+#define SPEED_LEVEL_LOW 3
+#define SPEED_LEVEL_COUNT 4
+
+/* The player flags (Player.flags). The course scripts set and clear any of them (script
+ * commands 193 and 194). */
+#define PLAYER_FLAG_INVINCIBLE 0x000001
+#define PLAYER_FLAG_RESPAWNING 0x000002
+#define PLAYER_FLAG_FALLING 0x000004            /* the game-over fall */
+#define PLAYER_FLAG_ROLLING 0x000008
+#define PLAYER_FLAG_PUSHED 0x000010
+#define PLAYER_FLAG_THRUSTER 0x000020           /* the flame damages objects */
+#define PLAYER_FLAG_FIRING 0x000040
+#define PLAYER_FLAG_EXARMS 0x000080
+#define PLAYER_FLAG_ROLL_COOLDOWN 0x000100
+#define PLAYER_FLAG_CUTSCENE_SHIP_ALT 0x000200  /* the cut-scene ship's second model */
+#define PLAYER_FLAG_CUTSCENE_SHIP_FOLLOWS 0x000400
+#define PLAYER_FLAG_SMOKING 0x000800
+#define PLAYER_FLAG_IGNORE_COURSE_YAW 0x001000
+#define PLAYER_FLAG_ENTERING 0x020000
+#define PLAYER_FLAG_DEMO_RAMMED 0x040000
+#define PLAYER_FLAG_DEMO_SHOT 0x080000
+#define PLAYER_FLAG_STICK_ROLL 0x100000         /* the ROLLING option is CONTROL STICK */
+#define PLAYER_FLAG_RETIRED 0x200000
+#define PLAYER_FLAG_PRESENT 0x400000            /* controller 1 answered */
+
+/* Player_ShowMessage's line (Player.messages). */
+#define PLAYER_MSG_LINE_COMBO 0
+#define PLAYER_MSG_LINE_HIT_BONUS 1
+#define PLAYER_MSG_LINE_BONUS 2
+#define PLAYER_MSG_LINE_EXTEND 3
+
+/* Player_CollectItem's argument: the item object's subtype. */
+#define ITEM_KIND_POWER 0
+#define ITEM_KIND_EXARMS 1
+
+#define MAX_LIVES 9
+#define START_LIVES 2
+#define START_EXARMS 3
+#define MAX_SHOT_LEVEL 3
+
+#define INVINCIBLE_TIME 120     /* Player.invincibleTimer */
+#define EXARMS_TIME 120         /* Player.exArmsTimer */
+#define MESSAGE_TIME 120        /* PlayerMessage.timer */
+#define COMBO_TIME 0x30         /* Player.hitsTimer */
+#define COMBO_MIN_HITS 100      /* "%dHITS\n COMBO" */
+#define COMBO_MAX_HITS 20000
+#define ITEM_BONUS 10000        /* "ITEM BONUS" */
+
+/* The depth (Z) of the play plane. */
+#define PLAY_DEPTH 200.0f
+
 /* A ship's handling (8 bytes, gShipStats): Player_Move and Player_StartRoll; the ship select
  * draws them as bars. */
 typedef struct ShipStats {
@@ -43,7 +114,7 @@ typedef struct Player {
     /* 0x0A0 */ f32 exArmsTimer;          /* Player_SetExArms (120) */
     /* 0x0A4 */ s32 score;                /* Player_AddScore */
     /* 0x0A8 */ s32 nextExtend;           /* sExtendScores */
-    /* 0x0AC */ s32 flags;                /* bits listed after the struct */
+    /* 0x0AC */ s32 flags;                /* PLAYER_FLAG_* */
     /* 0x0B0 */ u32 rollingBonusCount;    /* Player_AddRollingBonus */
     /* 0x0B4 */ s32 attackBonusCount;     /* Player_AddAttackBonus */
     /* 0x0B8 */ u32 enemyMaxHits;         /* Player_UpdateMaxHits */
@@ -55,16 +126,16 @@ typedef struct Player {
     /* 0x0C7 */ s8 hitsTimer;             /* 0x30 per hit */
     /* 0x0C8 */ s8 lives;
     /* 0x0C9 */ s8 exArmsStock;           /* at most 3 */
-    /* 0x0CA */ u8 speedLevel;            /* C-down; gSpeedLevels */
+    /* 0x0CA */ u8 speedLevel;            /* SPEED_LEVEL_* (C-down; gSpeedLevels) */
     /* 0x0CB */ s8 speedCooldown;
-    /* 0x0CC */ u8 ship;                  /* sShipModels, gShipStats */
-    /* 0x0CD */ u8 exArmsVariant;         /* 0 attack 1 (Z/L), 1 attack 2 (B) */
+    /* 0x0CC */ u8 ship;                  /* SHIP_* (sShipModels, gShipStats) */
+    /* 0x0CD */ u8 exArmsVariant;         /* EXARMS_ATTACK_* */
     /* 0x0CE */ u8 shotCounters[10];      /* live shots per pattern line (Player_FireShots) */
     /* 0x0D8 */ s8 power;                 /* Player_CollectItem, Player_LoseLife */
     /* 0x0D9 */ s8 powerStep;             /* three steps per level */
     /* 0x0DA */ s8 fireCooldown;
     /* 0x0DB */ s8 exArmsShots;
-    /* 0x0DC */ s8 shipCursor;            /* ShipSelect_Update */
+    /* 0x0DC */ s8 shipCursor;            /* SHIP_* (ShipSelect_Update) */
     /* 0x0DD */ u8 rumble;                /* ScriptCmd_SetPlayerRumble */
     /* 0x0DE */ char padDE[0x2];
     /* 0x0E0 */ Thruster thruster;        /* Player_IgniteThruster */
@@ -72,20 +143,15 @@ typedef struct Player {
     /* 0x110 */ AnimPlayer shipModels[3]; /* Player_LoadShipModels */
     /* 0x14C */ s32 bestScore;            /* Player_FinishRun; Password_Generate */
     /* 0x150 */ s16 maxHits;              /* "MAXHIT" (Player_UpdateCombo) */
-    /* 0x152 */ u16 routeFlags;           /* Player_TryFinishStage */
+    /* 0x152 */ u16 routeFlags;           /* ROUTE_* (Player_TryFinishStage) */
     /* 0x154 */ s8 bestScoreShip;
     /* 0x155 */ char pad155[0x3];
     /* 0x158 */ u32 nextRankScore;        /* Player_FindRank */
     /* 0x15C */ s8 rank;
     /* 0x15D */ s8 rankPlace;
     /* 0x15E */ char pad15E[0x2];
-    /* 0x160 */ PlayerMessage messages[4]; /* 0 combo, 1 hit bonus, 2 bonus or item, 3 extend */
+    /* 0x160 */ PlayerMessage messages[4]; /* PLAYER_MSG_LINE_* */
 } Player; /* size = 0x268 */
-
-/* Player.flags (MEASURED, docs/names/a-structs.md): 1 invincible, 2 respawning, 4 game-over
- * fall, 8 rolling, 0x10 pushed, 0x20 thruster flame, 0x40 firing, 0x80 ExArms, 0x100 roll
- * cool-down, 0x800 smoking, 0x20000 entry, 0x100000 stick roll option, 0x200000 retired,
- * 0x400000 no controller. */
 
 /* A speed level of the ship (0xC bytes, gSpeedLevels[4]; C-down cycles Player.speedLevel). */
 typedef struct SpeedLevel {

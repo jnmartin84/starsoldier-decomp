@@ -8,14 +8,67 @@
 
 /* The graphics state (src/1FCA0.c, src/205C0.c). */
 
+/* The screen fade (GfxGlobals.fadeMode; Fade_Start, Fade_StartToAlpha, Fade_Draw). */
+#define FADE_IN 0x1                     /* the alpha falls from 255 to 0 */
+#define FADE_OUT 0x2                    /* the alpha rises from 0 to 255 */
+#define FADE_HOLD 0x4                   /* alone: keep drawing the overlay unchanged */
+#define FADE_TO_ALPHA 0x8               /* towards GfxGlobals.fadeTarget */
+#define FADE_BUSY_MASK 0xB              /* FADE_IN | FADE_OUT | FADE_TO_ALPHA: the screens wait for 0 */
+
+/* Gfx_SetRenderMode's first argument: the render mode (G_RM_ pairs). */
+#define GFX_RENDER_MODE_KEEP 0          /* no command */
+#define GFX_RENDER_MODE_NOOP 1          /* G_RM_NOOP, G_RM_NOOP2 */
+#define GFX_RENDER_MODE_OPA 2           /* G_RM_OPA_SURF, G_RM_OPA_SURF2 */
+#define GFX_RENDER_MODE_XLU 3           /* G_RM_XLU_SURF, G_RM_XLU_SURF2 */
+#define GFX_RENDER_MODE_ZB_XLU 4        /* G_RM_ZB_XLU_SURF, G_RM_ZB_XLU_SURF2 */
+#define GFX_RENDER_MODE_COUNT 5
+
+/* Gfx_SetRenderMode's second argument: the colour combiner (both cycles). */
+#define GFX_COMBINER_KEEP 0             /* no command */
+#define GFX_COMBINER_SHADE 1            /* G_CC_SHADE */
+#define GFX_COMBINER_PRIMITIVE 2        /* G_CC_PRIMITIVE */
+#define GFX_COMBINER_DECALRGB 3         /* G_CC_DECALRGB */
+#define GFX_COMBINER_DECALRGBA 4        /* G_CC_DECALRGBA */
+#define GFX_COMBINER_MODULATEI 5        /* G_CC_MODULATEI */
+#define GFX_COMBINER_MODULATEIA 6       /* G_CC_MODULATEIA */
+#define GFX_COMBINER_MODULATEIA_PRIM 7  /* G_CC_MODULATEIA_PRIM: the fonts */
+#define GFX_COMBINER_MODULATEI_ALPHA_PRIM 8     /* TEXEL0 * SHADE, TEXEL0 * PRIMITIVE alpha */
+#define GFX_COMBINER_PRIM_TIMES_TEXEL 9 /* PRIMITIVE * TEXEL0, both colour and alpha */
+#define GFX_COMBINER_COUNT 10
+
+/* The graphics microcodes (GfxTask.ucode, Gfx_BeginTask's argument; sGfxMicrocodes). */
+#define GFX_UCODE_F3DLX 0               /* F3DLX.NoN 1.23: the 3D tasks */
+#define GFX_UCODE_S2DEX 1               /* S2DEX 1.07: the backgrounds */
+#define GFX_TASKS_PER_FRAME 3           /* DisplayState.tasks */
+
+/* The index of gHudImages[16]. The ship icons add the ship (SHIP_*). */
+#define HUD_IMAGE_SHIP_ICON 0
+#define HUD_IMAGE_RANKING_SHIP_ICON 3
+#define HUD_IMAGE_SHIP_ICON_GREY 6      /* blinks during PLAYER_FLAG_ROLL_COOLDOWN */
+#define HUD_IMAGE_EXARMS 9
+#define HUD_IMAGE_LEVEL 10
+#define HUD_IMAGE_GAUGE_FRAME 11
+#define HUD_IMAGE_GAME_OVER 12
+#define HUD_IMAGE_STAGE_CLEAR 13
+#define HUD_IMAGE_TIME_UP 14
+#define HUD_IMAGE_DEMO 15
+
+/* The screen sizes (GfxGlobals.screenWidth, screenHeight). */
+#define SCREEN_WIDTH 320
+#define SCREEN_HEIGHT 240
+#define HIRES_WIDTH 640
+#define HIRES_HEIGHT 480
+
+#define CLEAR_COLOR_BLACK 0x10001       /* two RGBA5551 black pixels with alpha */
+
 /* A graphics task (0x68 bytes, DisplayState.tasks[3]): a display list and the scheduler task
  * that runs it. */
 typedef struct GfxTask {
     /* 0x00 */ Gfx *listStart;
     /* 0x04 */ Gfx *listEnd;
     /* 0x08 */ SchedTask sched;   /* Gfx_EndTask sends its address to the scheduler */
-    /* 0x60 */ s32 endFlags;      /* 0, or 0xC0 for the frame's last task */
-    /* 0x64 */ s8 ucode;          /* -1 free, 0 F3DLX, 1 S2DEX */
+    /* 0x60 */ s32 endFlags;      /* SCHED_TASK_*: RELEASE_FRAMEBUFFER | SWAP for the frame's last task */
+    /* 0x64 */ s8 ucode;          /* GFX_UCODE_*; -1 free */
     /* 0x65 */ char pad65[0x3];
 } GfxTask; /* size = 0x68 */
 
@@ -71,8 +124,8 @@ typedef struct GfxGlobals {
     /* 0x172 */ s16 blurTarget;
     /* 0x174 */ s16 blurStep;
     /* 0x176 */ s16 flashAlpha;
-    /* 0x178 */ s16 screenWidth;          /* 320 or 640 */
-    /* 0x17A */ s16 screenHeight;         /* 240 or 480 */
+    /* 0x178 */ s16 screenWidth;          /* SCREEN_WIDTH or HIRES_WIDTH */
+    /* 0x17A */ s16 screenHeight;         /* SCREEN_HEIGHT or HIRES_HEIGHT */
     /* 0x17C */ u8 fogR;
     /* 0x17D */ u8 fogG;
     /* 0x17E */ u8 fogB;
@@ -81,7 +134,7 @@ typedef struct GfxGlobals {
     /* 0x181 */ u8 hiliteG;
     /* 0x182 */ u8 hiliteB;
     /* 0x183 */ u8 hiliteA;
-    /* 0x184 */ s8 fadeMode;              /* screens wait for (fadeMode & 0xB) == 0 */
+    /* 0x184 */ s8 fadeMode;              /* FADE_*; screens wait for !(fadeMode & FADE_BUSY_MASK) */
     /* 0x185 */ s8 fadeSpeed;
     /* 0x186 */ u8 fadeTarget;
     /* 0x187 */ u8 blurWave;

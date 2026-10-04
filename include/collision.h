@@ -6,6 +6,8 @@
 
 /* Collision tests (src/26A20.c). */
 
+#define COLLISION_BODY_COUNT 30         /* sCollisionBodies */
+
 /* A collision body (0x34 bytes, sCollisionBodies[30]): a radius, a segment and its bounds. */
 typedef struct CollisionBody {
     /* 0x00 */ f32 radius;

@@ -9,6 +9,103 @@
 /* The entities: shots, bullets, beams and their effects (src/45860.c, the pool and the spawn
  * queue; src/483C0.c, the per-kind init, update and draw functions). */
 
+/* The entity kind (Entity.kind, EntityTemplate.kind; gEntityInitFuncs, gEntityUpdateFuncs,
+ * gEntityDrawFuncs). Names read from the handlers' behaviour (docs/names/constants.md
+ * section 16). Values only: the fields stay s8. */
+enum EntityKind {
+    /*  0 */ ENTITY_KIND_FLASH,
+    /*  1 */ ENTITY_KIND_SLOWING,
+    /*  2 */ ENTITY_KIND_SPINNING,
+    /*  3 */ ENTITY_KIND_U_TURN,
+    /*  4 */ ENTITY_KIND_BULLET,                /* Venidium and Wisteria shots */
+    /*  5 */ ENTITY_KIND_SPLIT_TRAIL,
+    /*  6 */ ENTITY_KIND_BURST_TRAIL,
+    /*  7 */ ENTITY_KIND_FORK_TRAIL,
+    /*  8 */ ENTITY_KIND_REVERSE_TRAIL,
+    /*  9 */ ENTITY_KIND_U_TURN_TRAIL,
+    /* 10 */ ENTITY_KIND_SPINNING_TRAIL,
+    /* 11 */ ENTITY_KIND_TRAIL,                 /* Lathyrus shots */
+    /* 12 */ ENTITY_KIND_BEAM,
+    /* 13 */ ENTITY_KIND_AIMED_BEAM,
+    /* 14 */ ENTITY_KIND_MISSILE,
+    /* 15 */ ENTITY_KIND_TIMED_MISSILE,
+    /* 16 */ ENTITY_KIND_DASH_MISSILE,
+    /* 17 */ ENTITY_KIND_MISSILE_2,
+    /* 18 */ ENTITY_KIND_BOBBING_MINE,
+    /* 19 */ ENTITY_KIND_DIVING_BOMB,
+    /* 20 */ ENTITY_KIND_SPLITTING_BOMB,
+    /* 21 */ ENTITY_KIND_TIMED_BOMB,
+    /* 22 */ ENTITY_KIND_ANIMATED_MODEL,
+    /* 23 */ ENTITY_KIND_ANIMATED_MODEL_2,
+    /* 24 */ ENTITY_KIND_RING_SPAWNER,
+    /* 25 */ ENTITY_KIND_TUMBLING_MODEL,
+    /* 26 */ ENTITY_KIND_OBJECT_SPAWNER,
+    /* 27 */ ENTITY_KIND_OBJECT_SPAWNER_RING,
+    /* 28 */ ENTITY_KIND_ATTACHED_GLOW,
+    /* 29 */ ENTITY_KIND_BURST,
+    /* 30 */ ENTITY_KIND_CHAIN_BURST,
+    /* 31 */ ENTITY_KIND_CURVING_BURST,
+    /* 32 */ ENTITY_KIND_EXARMS_MISSILE,        /* Venidium ExArms attack 1 */
+    /* 33 */ ENTITY_KIND_EXARMS_BURST,          /* Venidium ExArms attack 2 */
+    /* 34 */ ENTITY_KIND_LASER,
+    /* 35 */ ENTITY_KIND_MEGA_LASER,            /* Lathyrus ExArms attack 1 */
+    /* 36 */ ENTITY_KIND_SPARK_TRAIL,           /* Lathyrus ExArms attack 2 */
+    /* 37 */ ENTITY_KIND_TINTED_MODEL,          /* Wisteria ExArms attack 1 */
+    /* 38 */ ENTITY_KIND_LIGHTNING_CORE,        /* Wisteria ExArms attack 2 */
+    /* 39 */ ENTITY_KIND_SPINNING_MODEL,
+    /* 40 */ ENTITY_KIND_LIGHTNING,
+    /* 41 */ ENTITY_KIND_LIGHTNING_TO_TARGET,
+    /* 42 */ ENTITY_KIND_FLICKERING_LIGHTNING,
+    /* 43 */ ENTITY_KIND_COUNT
+};
+
+/* The entity flags (Entity.flags; EntityTemplate.flags is ORed in by Entity_Spawn). */
+#define ENTITY_FLAG_LIVE 0x00000001
+#define ENTITY_FLAG_PLAYER_SIDE 0x00000002
+#define ENTITY_FLAG_ENEMY_SIDE 0x00000004
+#define ENTITY_FLAG_FADING 0x00000008
+#define ENTITY_FLAG_HOMING 0x00000010
+#define ENTITY_FLAG_DELAYED_HOMING 0x00000020
+#define ENTITY_FLAG_AIM_AT_PLAYER 0x00000040            /* once, at the spawn */
+#define ENTITY_FLAG_PLAYER_SHOT 0x00000080
+#define ENTITY_FLAG_OWNER_BOUND 0x00000100              /* pierces; dies with its owner */
+#define ENTITY_FLAG_APPROACH_DEPTH 0x00000200
+#define ENTITY_FLAG_APPROACH_DEPTH_ARC 0x00000400
+#define ENTITY_FLAG_ATTACHED 0x00000800                 /* Entity.attach is set */
+#define ENTITY_FLAG_HEADING_FROM_OWNER_ANGLE 0x00001000
+#define ENTITY_FLAG_BILLBOARD 0x00002000
+#define ENTITY_FLAG_HEADING_FROM_OWNER 0x00004000
+#define ENTITY_FLAG_HEADING_FROM_OWNER_PARENT 0x00008000
+#define ENTITY_FLAG_DIE_AFTER_HOMING 0x00010000
+#define ENTITY_FLAG_DEFLECTED 0x00020000                /* a bullet a rolling player deflected */
+#define ENTITY_FLAG_NO_RANGE_CULL 0x00040000
+#define ENTITY_FLAG_STAGE_TINT 0x00100000
+#define ENTITY_FLAG_HEADING_FROM_OWNER_PLUS 0x00200000
+#define ENTITY_FLAG_NOT_BEGINNER 0x00400000
+#define ENTITY_FLAG_SLOW_ON_BEGINNER 0x00800000
+#define ENTITY_FLAG_FAST_ON_MASTER 0x01000000
+#define ENTITY_FLAG_MASTER_ONLY 0x02000000
+#define ENTITY_FLAG_PROTECTED 0x04000000                /* spared by Entity_ClearEnemyShots */
+#define ENTITY_FLAG_GENERATION_MASK 0xF0000000          /* the forking kinds' remaining generations */
+
+/* A queued spawn request's flags (EntitySpawnRequest.flags; the scripts pass them). */
+#define ENTITY_SPAWN_ATTACHED 0x002
+#define ENTITY_SPAWN_AIM_FROM_OWNER 0x004
+#define ENTITY_SPAWN_AIM_ALONG_OFFSET 0x008
+#define ENTITY_SPAWN_ADD_OWNER_ROT_X 0x010
+#define ENTITY_SPAWN_ADD_OWNER_ROT_Y 0x020
+#define ENTITY_SPAWN_ADD_OWNER_ROT_Z 0x040
+#define ENTITY_SPAWN_ADD_PARENT_ROT_Z 0x080
+#define ENTITY_SPAWN_PROTECTED 0x100
+#define ENTITY_SPAWN_NOT_BEGINNER 0x200
+#define ENTITY_SPAWN_MASTER_ONLY 0x400
+#define ENTITY_SPAWN_NO_MIRROR 0x800
+
+#define ENTITY_POOL_SIZE 0x60           /* EntityPool.entities */
+#define ENTITY_PLAYER_SLOTS 0x40        /* the player's side: entities 0x00-0x3F */
+#define SPAWN_QUEUE_SIZE 64             /* sSpawnQueue */
+#define ENTITY_CULL_DISTANCE 1000.0f    /* from Entity.spawnPos */
+
 /* An entity's attachment to a model part (0xC bytes): the part's matrix follows the model. */
 typedef struct EntityAttach {
     /* 0x0 */ AnimPlayer *animPlayer;
@@ -23,11 +120,11 @@ typedef struct EntityTemplate {
     /* 0x0C */ Vec3 offset;
     /* 0x18 */ f32 speed;
     /* 0x1C */ f32 size;
-    /* 0x20 */ s32 flags;             /* Entity.flags; 0x400000 not on easy, 0x2000000 hard only */
+    /* 0x20 */ s32 flags;             /* ENTITY_FLAG_* */
     /* 0x24 */ s16 param;             /* Entity.param */
     /* 0x26 */ s16 alpha;
     /* 0x28 */ s16 soundId;           /* played by Entity_Spawn */
-    /* 0x2A */ s8 kind;
+    /* 0x2A */ s8 kind;               /* ENTITY_KIND_* */
     /* 0x2B */ s8 side;               /* negative: enemy */
     /* 0x2C */ s8 texture;
     /* 0x2D */ s8 anim;
@@ -62,11 +159,11 @@ typedef struct Entity {
     /* 0x78 */ f32 targetDepth;       /* Entity_ApproachDepth, Entity_MoveStraight */
     /* 0x7C */ f32 depthFrames;
     /* 0x80 */ f32 timer;
-    /* 0x84 */ s32 flags;             /* bits listed after the struct */
+    /* 0x84 */ s32 flags;             /* ENTITY_FLAG_* */
     /* 0x88 */ s16 param;             /* EntityTemplate.param */
     /* 0x8A */ s16 alpha;
     /* 0x8C */ s16 phase;             /* per kind: a phase or a timer */
-    /* 0x8E */ s8 kind;               /* gEntityInitFuncs, gEntityUpdateFuncs, gEntityDrawFuncs */
+    /* 0x8E */ s8 kind;               /* ENTITY_KIND_* */
     /* 0x8F */ s8 side;
     /* 0x90 */ s8 trailHead;
     /* 0x91 */ s8 texture;            /* gEntityTextures; -1: a model */
@@ -83,11 +180,6 @@ typedef struct Entity {
     /* 0x9C */ AnimPlayer animPlayer;
     /* 0xB0 */ EntityAttach attach;
 } Entity; /* size = 0xBC */
-
-/* Entity.flags (MEASURED, docs/names/b-structs.md): 1 active, 2 player side, 4 enemy side,
- * 8 fading, 0x10 homing, 0x20 delayed homing, 0x40 aim at the player, 0x100 owner-bound,
- * 0x200/0x400 depth approach, 0x800 attached, 0x10000 dies when homing ends, 0x20000 no
- * target, 0x40000 no distance cull, 0x100000 stage tint, 0x4000000 protected. */
 
 /* The entity pool (0x4690 bytes, gEntityPool). */
 typedef struct EntityPool {
@@ -107,9 +199,7 @@ typedef struct EntitySpawnRequest {
     /* 0x08 */ s32 counter;
     /* 0x0C */ EntityTemplate tmpl;
     /* 0x44 */ EntityAttach attach;
-    /* 0x50 */ u16 flags;     /* 1 used, 2 attached, 4 owner angle, 8 offset angle, 0x10-0x40 owner
-                               * rotation axes, 0x80 parent rotation, 0x100 protected, 0x200/0x400
-                               * difficulty, 0x800 no mirror */
+    /* 0x50 */ u16 flags;     /* ENTITY_SPAWN_* (bit 0: the slot is used) */
     /* 0x52 */ char pad52[0x2];
 } EntitySpawnRequest; /* size = 0x54 */
 

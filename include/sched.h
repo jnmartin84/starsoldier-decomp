@@ -5,6 +5,30 @@
 
 /* The task scheduler (src/530E0.c). */
 
+/* The scheduler thread's event messages (Scheduler.eventQueue; Sched_ThreadMain). */
+#define SCHED_MSG_RETRACE 0
+#define SCHED_MSG_SP_DONE 1
+#define SCHED_MSG_DP_DONE 2
+#define SCHED_MSG_PRENMI 4
+#define SCHED_MSG_FAULT 5
+
+/* SchedTask.flags. A graphics task is done at SCHED_TASK_RSP_DONE | SCHED_TASK_RDP_DONE. */
+#define SCHED_TASK_GFX 0x004
+#define SCHED_TASK_AUDIO 0x008
+#define SCHED_TASK_YIELD 0x010
+#define SCHED_TASK_YIELDED 0x020
+#define SCHED_TASK_RELEASE_FRAMEBUFFER 0x040
+#define SCHED_TASK_SWAP 0x080
+#define SCHED_TASK_RSP_DONE 0x100
+#define SCHED_TASK_RDP_DONE 0x200
+
+/* Scheduler.flags. */
+#define SCHED_FLAG_BLANKING 1
+#define SCHED_FLAG_HIRES 2
+#define SCHED_FLAG_RESOLUTION_CHANGE 4  /* clients that pause on a mode change wait */
+
+#define FRAMEBUFFER_COUNT 5             /* gFramebuffers: 0-2 low resolution, 3-4 high */
+
 /* A scheduler task (0x58 bytes; OSTask aligns it to 8): the graphics tasks (GfxTask.sched) and the audio frames send
  * one to the scheduler's task queue. */
 typedef struct SchedTask {
@@ -13,9 +37,7 @@ typedef struct SchedTask {
     /* 0x08 */ OSMesg doneMsg;
     /* 0x0C */ OSMesgQueue *doneQueue;
     /* 0x10 */ OSTask task;
-    /* 0x50 */ s32 flags;     /* 4 graphics, 8 audio, 0x10 yield requested, 0x20 yielded,
-                               * 0x40 frees the frame buffer, 0x80 swaps, 0x100 RSP done,
-                               * 0x200 RDP done */
+    /* 0x50 */ s32 flags;     /* SCHED_TASK_* */
     /* 0x54 */ char pad54[0x4];
 } SchedTask; /* size = 0x58 */
 
@@ -40,7 +62,7 @@ typedef struct SchedClient {
 /* The scheduler (0x270 bytes, gScheduler). */
 typedef struct Scheduler {
     /* 0x000 */ OSMesg eventMsgs[0x40];
-    /* 0x100 */ OSMesgQueue eventQueue;   /* retrace (0), SP (1), DP (2), pre-NMI (4), fault (5) */
+    /* 0x100 */ OSMesgQueue eventQueue;   /* SCHED_MSG_* */
     /* 0x118 */ OSMesg taskMsgs[0x40];
     /* 0x218 */ OSMesgQueue taskQueue;    /* Sched_GetTaskQueue: tasks are sent here */
     /* 0x230 */ SchedTaskQueue gfxTasks;
@@ -53,7 +75,7 @@ typedef struct Scheduler {
     /* 0x258 */ f32 yScale;
     /* 0x25C */ s32 retraceCount;
     /* 0x260 */ s32 meterRetrace;
-    /* 0x264 */ u16 flags;                /* 1 blanking, 2 high resolution, 4 waiting for the frame buffers */
+    /* 0x264 */ u16 flags;                /* SCHED_FLAG_* */
     /* 0x266 */ s8 blankFrames;
     /* 0x267 */ u8 preNmi;                /* the reset button: the audio and game threads quit */
     /* 0x268 */ u8 faulted;
@@ -63,7 +85,7 @@ typedef struct Scheduler {
 /* A message the scheduler sends its clients (4 bytes). */
 typedef struct SchedMsg {
     /* 0x0 */ s16 unk0;
-    /* 0x2 */ s16 type;           /* 0 retrace, 10 quit */
+    /* 0x2 */ s16 type;           /* AUDIO_MSG_* (0 retrace, 10 quit) */
 } SchedMsg; /* size = 0x4 */
 
 /* Globals. */

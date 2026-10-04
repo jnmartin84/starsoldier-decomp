@@ -7,6 +7,24 @@
 /* Models and their animation (src/23060.c, src/25990.c). A loaded model file starts with a
  * ModelHeader; its offsets are 24-bit offsets from the file base (segment 1). */
 
+/* ModelPart.flags: the part kind in the low bits and two flag bits. */
+#define MODEL_PART_NORMAL 0
+#define MODEL_PART_SKELETON_ROOT 1      /* Model_FindRootPart */
+#define MODEL_PART_BILLBOARD 2
+#define MODEL_PART_HILITE 3
+#define MODEL_PART_ENV_MAP 4
+#define MODEL_PART_FLAG_HIDDEN 0x4000
+#define MODEL_PART_FLAG_FOG 0x8000
+#define MODEL_PART_KIND_MASK 0xFFFF3FFF
+
+/* AnimTrack.kind (AnimPlayer_Update). */
+#define ANIM_TRACK_POSE 0
+#define ANIM_TRACK_WEIGHT 1
+
+#define ANIM_NONE (-1)                  /* AnimPlayer.anim: no animation */
+
+#define MATRIX_STACK_SIZE 50            /* gMatrixStack */
+
 /* The header of a loaded model file. */
 typedef struct ModelHeader {
     /* 0x00 */ u32 partsOffset;
@@ -25,8 +43,7 @@ typedef struct ModelHeader {
 
 /* A part of a model (0xC bytes, Model.parts). */
 typedef struct ModelPart {
-    /* 0x0 */ u16 flags;  /* kind in the low bits (0 mesh, 1 skeleton root, 2 billboard, 3 hilite,
-                           * 4 environment map); 0x4000 hidden, 0x8000 fog */
+    /* 0x0 */ u16 flags;  /* MODEL_PART_* kind in the low bits; MODEL_PART_FLAG_* */
     /* 0x2 */ char pad2[0x2];
     /* 0x4 */ s16 joint;  /* a skeleton root: its first joint (a mesh keeps its display list in
                            * the word at 0x4, Model_DrawPart) */
@@ -73,7 +90,7 @@ typedef struct AnimPlayer {
     /* 0x08 */ f32 endFrame;
     /* 0x0C */ f32 speed;
     /* 0x10 */ s16 rootPart;
-    /* 0x12 */ s16 anim;
+    /* 0x12 */ s16 anim;          /* ANIM_NONE: none */
 } AnimPlayer; /* size = 0x14 */
 
 /* An animation (0xC bytes): its length, the offset of its tracks and their count. */
@@ -86,7 +103,7 @@ typedef struct Anim {
 /* An animation track (0x14 bytes, Anim_EvalPoseTrack): its kind (0 key poses, 1 weight keys),
  * start frame, length, pose, key count and the offset of its keys. */
 typedef struct AnimTrack {
-    /* 0x00 */ u8 kind;
+    /* 0x00 */ u8 kind;           /* ANIM_TRACK_* */
     /* 0x01 */ char pad1[0x3];
     /* 0x04 */ f32 start;
     /* 0x08 */ f32 length;

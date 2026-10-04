@@ -3,7 +3,24 @@
 
 #include <ultra64.h>
 
-/* The controllers (src/E6C0.c: the controller thread and its state). */
+/* The controllers (src/E6C0.c: the controller thread and its state). The buttons are libultra's
+ * CONT_* bits (os_cont.h). */
+
+/* Controller.requests: the controller thread runs sPadRequestHandlers[bit] (PadMgr_Request). */
+#define PAD_REQUEST_SAVE_WRITE 0x1
+#define PAD_REQUEST_SAVE_READ 0x2
+#define PAD_REQUEST_RUMBLE_PROBE 0x4
+
+#define PAD_STICK_DEADZONE 8
+#define PAD_STICK_MAX_X 61
+#define PAD_STICK_MAX_Y 63
+#define PAD_REPEAT_DELAY 30             /* the repeat counters add 2 per frame up to it */
+#define PAD_REPEAT_BUTTON_COUNT 14      /* sPadRepeatButtons */
+#define STICK_ROLL_THRESHOLD 42.7f      /* Player_UpdateRoll */
+
+/* The EEPROM save (Save_Read, Save_Write). */
+#define SAVE_SIZE 0x200
+#define SAVE_MAGIC 0x18                 /* byte 1, and the checksum's start */
 
 /* The game's view of one controller (0x2A bytes, gController.input): Player_UpdateControl reads
  * it, and the autopilot (Player_Autopilot) fills its own copy. Button words hold CONT_* bits;
@@ -36,7 +53,7 @@ typedef struct Controller {
     /* 0x44 */ PadInput input;
     /* 0x6E */ char pad6E[0x2];
     /* 0x70 */ u32 tick;                  /* every 10th tick queries, every other runs the rumble */
-    /* 0x74 */ u16 requests;              /* 1 save write, 2 save read, 4 pak probe */
+    /* 0x74 */ u16 requests;              /* PAD_REQUEST_* */
     /* 0x76 */ u16 heldAll;               /* held buttons and stick directions */
     /* 0x78 */ u16 pressedAll;
     /* 0x7A */ u8 presentAtBoot;

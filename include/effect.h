@@ -8,7 +8,45 @@
 
 /* The effects: explosions, debris, sprites, lens flares, particles (src/10B20.c). */
 
-/* An effect slot (0x44 bytes, sEffects.slots[0x60]; kind -1: free). */
+/* The effect kind (Effect.kind; sEffectUpdateFuncs, sEffectDrawFuncs; Effect_KillKind). Each
+ * name is its spawner's (Effect_Spawn...). Values only: the field stays s8. */
+enum EffectKind {
+    /*  0 */ EFFECT_KIND_SPRITE,
+    /*  1 */ EFFECT_KIND_DELAYED_SHOT,
+    /*  2 */ EFFECT_KIND_DEBRIS,
+    /*  3 */ EFFECT_KIND_BLAST,                 /* Effect_SpawnBlast, Effect_SpawnExplosion */
+    /*  4 */ EFFECT_KIND_SHOCKWAVE,
+    /*  5 */ EFFECT_KIND_THRUSTER,              /* Effect_AddThruster: freed every frame */
+    /*  6 */ EFFECT_KIND_CHARGE,
+    /*  7 */ EFFECT_KIND_TIMED_CHARGE,
+    /*  8 */ EFFECT_KIND_RIPPLE,
+    /*  9 */ EFFECT_KIND_FLASH_RING,
+    /* 10 */ EFFECT_KIND_PLAYER_AURA,
+    /* 11 */ EFFECT_KIND_VORTEX,
+    /* 12 */ EFFECT_KIND_TUBE,
+    /* 13 */ EFFECT_KIND_BIG_VORTEX,
+    /* 14 */ EFFECT_KIND_VORTEX_2,
+    /* 15 */ EFFECT_KIND_VORTEX_3,
+    /* 16 */ EFFECT_KIND_VORTEX_4,
+    /* 17 */ EFFECT_KIND_GLOW,
+    /* 18 */ EFFECT_KIND_SLOW_RING,
+    /* 19 */ EFFECT_KIND_RING_STACK,
+    /* 20 */ EFFECT_KIND_DRIFT_MODEL,
+    /* 21 */ EFFECT_KIND_BEAM,
+    /* 22 */ EFFECT_KIND_LENS_FLARE,
+    /* 23 */ EFFECT_KIND_TEXT_SMALL,
+    /* 24 */ EFFECT_KIND_TEXT_LARGE,
+    /* 25 */ EFFECT_KIND_SCREEN_NOISE,
+    /* 26 */ EFFECT_KIND_SHAKE_RAMP,
+    /* 27 */ EFFECT_KIND_SCREEN_IMAGE,
+    /* 28 */ EFFECT_KIND_COUNT
+};
+#define EFFECT_KIND_NONE (-1)           /* a free slot */
+
+#define EFFECT_POOL_SIZE 0x60           /* EffectState.slots */
+#define PARTICLE_POOL_SIZE 0x60         /* EffectState.particles */
+
+/* An effect slot (0x44 bytes, sEffects.slots[0x60]; kind EFFECT_KIND_NONE: free). */
 typedef struct Effect {
     /* 0x00 */ union {
         f32 life;
@@ -24,7 +62,7 @@ typedef struct Effect {
     /* 0x20 */ Vec3 scale;
     /* 0x2C */ Vec3 rot;              /* or a colour */
     /* 0x38 */ f32 alpha;
-    /* 0x3C */ s8 kind;               /* -1: free */
+    /* 0x3C */ s8 kind;               /* EFFECT_KIND_*; EFFECT_KIND_NONE: free */
     /* 0x3D */ u8 state;
     /* 0x3E */ u8 anim;               /* sEffectAnims */
     /* 0x3F */ u8 frame;              /* sEffectSprites */

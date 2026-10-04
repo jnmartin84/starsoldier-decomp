@@ -5,7 +5,94 @@
 #include "vec.h"
 #include "sched.h"
 
-/* The audio manager (src/A640.c) and the sound layer (src/2A70.c). */
+/* The audio manager (src/A640.c) and the sound layer (src/2A70.c). Sound and music ids are in
+ * sfx.h. */
+
+/* SfxHandle.flags. */
+#define SFX_HANDLE_PITCH_DIRTY 0x0001
+#define SFX_HANDLE_VOLUME_DIRTY 0x0002
+#define SFX_HANDLE_PAN_DIRTY 0x0004
+#define SFX_HANDLE_FXMIX_DIRTY 0x0008
+#define SFX_HANDLE_FXMIX_LOCKED 0x0010          /* Sfx_SetFxMix leaves the handle alone */
+#define SFX_HANDLE_IS_ECHO 0x0020               /* an echo does not echo */
+#define SFX_HANDLE_STOP_ON_PAUSE 0x0040
+#define SFX_HANDLE_RETRIGGER_DELAY 0x0080
+#define SFX_HANDLE_START_PENDING 0x1000         /* Sfx_Update starts the sound */
+#define SFX_HANDLE_KILL 0x2000
+
+/* SfxParams.flags (from the sound table entry's bits 0x8000, 0x4000, 0x2000), ORed into the
+ * handle by Sfx_Play. */
+#define SFX_PARAM_FXMIX_LOCKED 0x10
+#define SFX_PARAM_STOP_ON_PAUSE 0x40
+#define SFX_PARAM_RETRIGGER_DELAY 0x80
+
+/* sSeqFlags. */
+#define SEQ_FLAG_START_PENDING 1
+#define SEQ_FLAG_PAUSED 2
+#define SEQ_FLAG_BANK_LOADING 0x100
+
+/* Music_GetState's own values (otherwise alCSPGetState's AL_STOPPED or AL_PLAYING). */
+#define MUSIC_STATE_PAUSED 0x100
+#define MUSIC_STATE_PENDING 0x200
+
+/* The table and bank file magics. */
+#define SEQ_TABLE_S1 0x5331             /* 'S1' */
+#define SEQ_TABLE_S2 0x5332             /* 'S2' */
+#define SFX_TABLE_T1 0x5431             /* 'T1' */
+#define SFX_TABLE_T2 0x5432             /* 'T2' */
+#define SFX_TABLE_T3 0x5433             /* 'T3' */
+#define BANK_FILE_REVISION_B1 0x4231    /* 'B1' */
+
+/* The sound script opcodes (Sfx_RunScript; each is followed by a 16-bit delay, then its own
+ * operands). */
+#define SFX_SCRIPT_OP_END_ALL 0x80      /* also stops the script's child sounds */
+#define SFX_SCRIPT_OP_END 0x81
+#define SFX_SCRIPT_OP_WAIT 0x82
+#define SFX_SCRIPT_OP_PLAY_CHILD 0x83   /* 16-bit sound id */
+#define SFX_SCRIPT_OP_LOOP 0x84         /* count, 16-bit relative offset */
+#define SFX_SCRIPT_OP_JUMP 0x85         /* 16-bit relative offset */
+#define SFX_SCRIPT_OP_SET_VIBRATO 0x88  /* shape, rate, depth */
+#define SFX_SCRIPT_OP_SET_VIBRATO_SCALE 0x89
+#define SFX_SCRIPT_OP_SET_VOLUME 0x90
+#define SFX_SCRIPT_OP_ADD_VOLUME 0x91
+#define SFX_SCRIPT_OP_SET_PAN 0x98
+#define SFX_SCRIPT_OP_ADD_PAN 0x99
+#define SFX_SCRIPT_OP_PAN_SWEEP 0x9A
+#define SFX_SCRIPT_OP_SET_PITCH 0xA0
+#define SFX_SCRIPT_OP_ADD_PITCH 0xA1
+#define SFX_SCRIPT_OP_VIBRATO 0xA2
+#define SFX_SCRIPT_OP_PITCH_SWEEP 0xA3
+#define SFX_SCRIPT_OP_PITCH_ENVELOPE 0xA4
+#define SFX_SCRIPT_OP_PITCH_ENVELOPE_SCALE 0xA5
+#define SFX_SCRIPT_OP_PITCH_ENVELOPE_OFF 0xA6
+#define SFX_SCRIPT_OP_SET_FXMIX 0xA8
+
+/* SfxScript.vibratoShape. */
+#define VIBRATO_SINE 1
+#define VIBRATO_TRIANGLE 2
+#define VIBRATO_SAW 3
+#define VIBRATO_SQUARE 4
+#define VIBRATO_RANDOM 5
+
+/* AudioStats.errorFlags (Audio_GetErrorFlags). */
+#define AUDIO_ERROR_HEAP 1
+#define AUDIO_ERROR_DMA_MESSAGE 2
+#define AUDIO_ERROR_CMD_LIST_LONG 8
+#define AUDIO_ERROR_NO_DMA_BUFFER 0x10
+
+/* The audio thread's messages (SchedMsg.type; AudioMgr_ThreadEntry). */
+#define AUDIO_MSG_FRAME 0
+#define AUDIO_MSG_QUIT 10
+
+#define SFX_HANDLE_COUNT 13             /* sSfxHandles: 2 shared + 11 fixed */
+#define ECHO_SLOT_COUNT 13
+#define TRACKED_SOUND_COUNT 9
+#define FADING_SOUND_COUNT 4
+#define PANNING_SOUND_COUNT 2
+#define DUCKING_SOUND_COUNT 3
+#define OUTPUT_RATE 32000
+#define AUDIO_HEAP_BASE 0x8039F300      /* Sound_Init's Audio_Init call */
+#define AUDIO_HEAP_SIZE 0x60D00
 
 /* The audio manager's configuration (0x20 bytes, sAudioMgrConfig; AudioMgr_Init reads 0x00-0x13,
  * AudioMgr_StartThread 0x14-0x1F). */
@@ -121,9 +208,7 @@ typedef struct SfxPosition {
 typedef struct SfxHandle {
     /* 0x00 */ ALSound *sound;
     /* 0x04 */ f32 basePitch;     /* the sample rate over the output rate */
-    /* 0x08 */ s32 flags;         /* 1 pitch, 2 volume, 4 pan, 8 fx mix dirty; 0x10 fx mix locked;
-                                   * 0x20 echo copy; 0x40 stop on pause; 0x80 retrigger delay;
-                                   * 0x1000 start pending; 0x2000 stopping */
+    /* 0x08 */ s32 flags;         /* SFX_HANDLE_* */
     /* 0x0C */ s32 state;         /* 0 free, 1 playing, 2 stopping */
     /* 0x10 */ s32 playerState;   /* alSndpGetState */
     /* 0x14 */ s16 soundId;
@@ -155,7 +240,7 @@ typedef struct SfxScript {
     /* 0x14 */ s16 children[3];   /* handles started by opcode 0x83 */
     /* 0x1A */ s16 childCount;
     /* 0x1C */ u8 loopCount;      /* opcode 0x84 */
-    /* 0x1D */ u8 vibratoShape;   /* opcode 0x88: 1 sine, 2 triangle, 3 saw, 4 square, 5 random */
+    /* 0x1D */ u8 vibratoShape;   /* VIBRATO_* (opcode 0x88) */
     /* 0x1E */ u8 vibratoDepth;
     /* 0x1F */ u8 vibratoRate;
     /* 0x20 */ s16 vibratoTime;
@@ -284,7 +369,7 @@ typedef struct AudioDmaState {
 
 /* The audio manager's statistics (0x10 bytes, sAudioStats). */
 typedef struct AudioStats {
-    /* 0x0 */ u32 errorFlags;
+    /* 0x0 */ u32 errorFlags;     /* AUDIO_ERROR_* */
     /* 0x4 */ u32 maxDma;
     /* 0x8 */ u32 maxBuffersUsed;
     /* 0xC */ u32 maxCmdLen;
