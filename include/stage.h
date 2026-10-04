@@ -125,4 +125,16 @@ typedef struct StageState {
     /* 0x090 */ ResultLine resultLines[11];
 } StageState; /* size = 0x3C0 */
 
+/* Where a stage starts (0x28 bytes, sStageStartTable; ScriptCmd_ResetStageStart). */
+typedef struct StageStart {
+    /* 0x00 */ f32 courseSpeed;
+    /* 0x04 */ f32 distance;
+    /* 0x08 */ Vec3 coursePos;
+    /* 0x14 */ Vec3 playerPos;
+    /* 0x20 */ s16 node;
+    /* 0x22 */ u8 rotOrder0;
+    /* 0x23 */ u8 rotOrder1;
+    /* 0x24 */ u8 rotOrder2;
+} StageStart; /* size = 0x28 */
+
 #endif

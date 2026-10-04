@@ -2,6 +2,8 @@
 #define GAMESTATE_H
 
 #include <ultra64.h>
+#include "vec.h"
+#include "model.h"
 
 /* The game's mode state and the screens' shared scratch (src/55920.c, src/547E0.c). */
 
@@ -153,5 +155,68 @@ typedef struct CreditsPage {
     /* 0x0C */ u8 kind;           /* index into sCreditsPageDrawers */
     /* 0x10 */ CreditsLine lines[2];
 } CreditsPage; /* size = 0x28 */
+
+/* An entry of the model viewer (0x18 bytes, sModelViewerEntries[35]). */
+typedef struct ModelViewerEntry {
+    /* 0x00 */ Vec3 camera;
+    /* 0x0C */ s16 kind;              /* gObjKinds */
+    /* 0x0E */ s16 motion;
+    /* 0x10 */ s16 gridStep;
+    /* 0x12 */ char pad12[0x2];
+    /* 0x14 */ char *name;
+} ModelViewerEntry; /* size = 0x18 */
+
+/* The model viewer (0x44 bytes, sModelViewer). */
+typedef struct ModelViewer {
+    /* 0x00 */ void *block;
+    /* 0x04 */ Vec3 angles;
+    /* 0x10 */ Vec3 camera;
+    /* 0x1C */ f32 maxPower;
+    /* 0x20 */ f32 maxDefense;
+    /* 0x24 */ f32 maxMobility;
+    /* 0x28 */ s16 manual;
+    /* 0x2A */ s16 entry;
+    /* 0x2C */ s16 zoomMin;
+    /* 0x2E */ s16 zoomMax;
+    /* 0x30 */ AnimPlayer anim;
+} ModelViewer; /* size = 0x44 */
+
+/* The debug menus' cursors (gDebugMenu). */
+typedef struct DebugMenu {
+    /* 0x0 */ s16 objectCursor;       /* index into gDebugObjectList */
+    /* 0x2 */ s8 stageCursor;
+} DebugMenu; /* size = 0x4 */
+
+/* A stage of the debug stage select (8 bytes, sDebugStageList). */
+typedef struct DebugStage {
+    /* 0x0 */ s16 stage;
+    /* 0x2 */ s16 routeFlags;
+    /* 0x4 */ char *name;
+} DebugStage; /* size = 0x8 */
+
+/* An item of the title menu (8 bytes; Title_Update). */
+typedef struct TitleMenuItem {
+    /* 0x0 */ char *text;
+    /* 0x4 */ u16 mode;
+    /* 0x6 */ s16 stage;
+} TitleMenuItem; /* size = 0x8 */
+
+/* A title background image (0x10 bytes; Title_Init). */
+typedef struct TitleBackground {
+    /* 0x0 */ void *romStart;
+    /* 0x4 */ void *romEnd;
+    /* 0x8 */ u64 *image;
+    /* 0xC */ u64 *palette;
+} TitleBackground; /* size = 0x10 */
+
+/* A line of the staff roll (0xC bytes, sStaffPage1, sStaffPage2; text NULL ends). */
+typedef struct StaffLine {
+    /* 0x0 */ s16 x;                  /* -1: centred */
+    /* 0x2 */ s16 dy;                 /* the gap above the line */
+    /* 0x4 */ u8 r;
+    /* 0x5 */ u8 g;
+    /* 0x6 */ u8 b;
+    /* 0x8 */ char *text;
+} StaffLine; /* size = 0xC */
 
 #endif

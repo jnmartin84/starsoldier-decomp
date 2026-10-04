@@ -493,12 +493,12 @@ void Camera_Update(void) {
     gGfx.up.x = 0.0f;
     gGfx.up.z = 0.0f;
     gGfx.up.y = 1.0f;
-    Math_MtxFTransformPoint((MtxFScalars *) m, (Vec3 *) &gGfx.up, (Vec3 *) &gGfx.up);
+    Math_MtxFTransformPoint((MtxFScalars *) m, &gGfx.up, &gGfx.up);
     gGfx.eye.v = v;
     gGfx.lookAt.v.y = 0.0f;
     gGfx.lookAt.v.x = 0.0f;
     gGfx.lookAt.v.z = -200.0f;
-    Math_MtxFTransformPoint((MtxFScalars *) gGfx.cameraMtx[0], (Vec3 *) &gGfx.lookAt.v, (Vec3 *) &gGfx.lookAt.v);
+    Math_MtxFTransformPoint((MtxFScalars *) gGfx.cameraMtx[0], &gGfx.lookAt.v, &gGfx.lookAt.v);
     v.x = gGfx.lookAt.v.x - gGfx.eye.v.x;
     v.y = gGfx.lookAt.v.y - gGfx.eye.v.y;
     v.z = gGfx.lookAt.v.z - gGfx.eye.v.z;

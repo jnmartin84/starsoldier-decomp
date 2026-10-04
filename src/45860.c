@@ -372,7 +372,7 @@ void Entity_BuildTrailQuad(Vtx *vtx, Vec3 *head, Vec3 *tail, f32 halfWidth, f32 
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, Math_Atan2Deg(dir.x, -dir.y));
     for (i = 0; i < 4; i++) {
-        Math_MtxFTransformPoint((MtxFScalars *) mtx, (Vec3 *) &corners[i], (Vec3 *) &corners[i]);
+        Math_MtxFTransformPoint((MtxFScalars *) mtx, &corners[i], &corners[i]);
     }
     corners[0].x += head->x;
     corners[0].y += head->y;
@@ -439,7 +439,7 @@ void Entity_BuildRibbonQuad(Vtx *vtx, Vec3 *head, Vec3 *tail, f32 halfWidth, f32
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, Math_Atan2Deg(dir.x, -dir.y));
     for (i = 0; i < 4; i++) {
-        Math_MtxFTransformPoint((MtxFScalars *) mtx, (Vec3 *) &corners[i], (Vec3 *) &corners[i]);
+        Math_MtxFTransformPoint((MtxFScalars *) mtx, &corners[i], &corners[i]);
     }
     corners[0].x += head[0].x;
     corners[0].y += head[0].y;

@@ -1,19 +1,5 @@
 #include "common.h"
 
-/* A loaded ROM file (0x10 bytes, 0x80 of them at sLoadedFiles): its ROM range, the buffer and
- * a reference count. */
-struct S_53FD0_1 {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ u32 unk4;
-    /* 0x8 */ void *unk8;
-    /* 0xC */ u8 unkC;
-};
-/* A deferred free (8 bytes, 0x200 of them at sDeferredFrees): the buffer and a frame count, -1
- * when the slot is free. */
-struct S_53FD0_2 {
-    /* 0x0 */ void *unk0;
-    /* 0x4 */ s8 unk4;
-};
 s32 memcpy(s32 *, s32 *, s32);
 extern GameState gGame;
 void File_Decompress(u8 *src, u8 *dst, s32 size);
@@ -92,8 +78,8 @@ void *sDma2Msg;
 OSMesgQueue sDma2Queue;
 OSIoMesg sDma2IoMesg; /* no code names it */
 u32 gLoadSize;
-struct S_53FD0_1 sLoadedFiles[0x80];
-struct S_53FD0_2 sDeferredFrees[0x200];
+LoadedFile sLoadedFiles[0x80];
+DeferredFree sDeferredFrees[0x200];
 
 void Scores_SetDefaults(void) {
     memcpy(&gScoreTable, &sDefaultScoreTable, 0x12C);
@@ -135,19 +121,19 @@ void File_ClearCache(void) {
     s16 i;
 
     for (i = 0; i < 0x80; i++) {
-        sLoadedFiles[i].unkC = 0;
+        sLoadedFiles[i].refCount = 0;
     }
 }
 
 void *File_FindLoaded(u32 romStart, u32 romEnd) {
-    struct S_53FD0_1 *file;
+    LoadedFile *file;
     s16 i;
 
     file = sLoadedFiles;
     for (i = 0; i < 0x80; i++, file++) {
-        if (file->unkC != 0 && file->unk0 == romStart && file->unk4 == romEnd) {
-            file->unkC++;
-            return file->unk8;
+        if (file->refCount != 0 && file->romStart == romStart && file->romEnd == romEnd) {
+            file->refCount++;
+            return file->buf;
         }
     }
     return NULL;
@@ -156,7 +142,7 @@ void *File_FindLoaded(u32 romStart, u32 romEnd) {
 void *File_Load(u32 romStart, u32 romEnd) {
     void *buf;
     u32 size;
-    struct S_53FD0_1 *file;
+    LoadedFile *file;
     s16 i;
 
     if ((buf = File_FindLoaded(romStart, romEnd)) != NULL) {
@@ -164,29 +150,29 @@ void *File_Load(u32 romStart, u32 romEnd) {
     }
     file = sLoadedFiles;
     for (i = 0; i < 0x80; i++, file++) {
-        if (file->unkC == 0) {
-            file->unk4 = romEnd;
-            file->unkC++;
-            file->unk0 = romStart;
+        if (file->refCount == 0) {
+            file->romEnd = romEnd;
+            file->refCount++;
+            file->romStart = romStart;
             size = romEnd - romStart;
             gLoadSize = size;
-            file->unk8 = Heap_Alloc(gLoadSize);
-            File_DmaRead((void *) romStart, file->unk8, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
-            return file->unk8;
+            file->buf = Heap_Alloc(gLoadSize);
+            File_DmaRead((void *) romStart, file->buf, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
+            return file->buf;
         }
     }
     return NULL;
 }
 
 void File_Release(void *buf) {
-    struct S_53FD0_1 *file;
+    LoadedFile *file;
     s16 i;
 
     file = sLoadedFiles;
     for (i = 0; i < 0x80; i++, file++) {
-        if (file->unkC != 0 && file->unk8 == buf) {
-            if (--file->unkC == 0) {
-                Mem_FreeDeferred(file->unk8);
+        if (file->refCount != 0 && file->buf == buf) {
+            if (--file->refCount == 0) {
+                Mem_FreeDeferred(file->buf);
             }
             return;
         }
@@ -249,7 +235,7 @@ void File_Decompress(u8 *src, u8 *dst, s32 size) {
 
 void *File_LoadCompressed(romStart, romEnd) u32 romStart; u32 romEnd; {
     void *cached;
-    struct S_53FD0_1 *file;
+    LoadedFile *file;
     s16 i;
     u8 *hdr;
     s32 size;
@@ -260,10 +246,10 @@ void *File_LoadCompressed(romStart, romEnd) u32 romStart; u32 romEnd; {
     }
     file = sLoadedFiles;
     for (i = 0; i < 0x80; i++, file++) {
-        if (file->unkC == 0) {
-            file->unk0 = romStart;
-            file->unk4 = romEnd;
-            file->unkC++;
+        if (file->refCount == 0) {
+            file->romStart = romStart;
+            file->romEnd = romEnd;
+            file->refCount++;
             gLoadSize = 4;
             hdr = Heap_Alloc(gLoadSize);
             File_DmaRead((void *) romStart, hdr, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
@@ -272,55 +258,55 @@ void *File_LoadCompressed(romStart, romEnd) u32 romStart; u32 romEnd; {
             size |= (hdr[2] & 0xFF) << 8;
             size |= hdr[3] & 0xFF;
             Heap_Free(hdr);
-            file->unk8 = Heap_Alloc(size);
+            file->buf = Heap_Alloc(size);
             gLoadSize = romEnd - romStart;
             packed = Heap_Alloc(gLoadSize);
             File_DmaRead((void *) romStart, packed, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
-            File_Decompress(packed, file->unk8, size);
+            File_Decompress(packed, file->buf, size);
             Heap_Free(packed);
-            return file->unk8;
+            return file->buf;
         }
     }
     return NULL;
 }
 
 void Mem_ClearDeferredFrees(void) {
-    struct S_53FD0_2 *entry;
+    DeferredFree *entry;
     s16 i;
 
     entry = sDeferredFrees;
     for (i = 0; i < 0x200; i++, entry++) {
-        entry->unk0 = NULL;
-        entry->unk4 = -1;
+        entry->buf = NULL;
+        entry->frames = -1;
     }
 }
 
 void Mem_UpdateDeferredFrees(void) {
-    struct S_53FD0_2 *entry;
+    DeferredFree *entry;
     s16 i;
 
     entry = sDeferredFrees;
     for (i = 0; i < 0x200; i++, entry++) {
-        if (entry->unk4 != -1) {
-            entry->unk4--;
-            if (entry->unk4 < 0) {
-                Heap_Free(entry->unk0);
-                entry->unk4 = -1;
-                entry->unk0 = NULL;
+        if (entry->frames != -1) {
+            entry->frames--;
+            if (entry->frames < 0) {
+                Heap_Free(entry->buf);
+                entry->frames = -1;
+                entry->buf = NULL;
             }
         }
     }
 }
 
 void Mem_FreeDeferred(void *ptr) {
-    struct S_53FD0_2 *entry;
+    DeferredFree *entry;
     s16 i;
 
     entry = sDeferredFrees;
     for (i = 0; i < 0x200; i++, entry++) {
-        if (entry->unk4 == -1) {
-            entry->unk0 = ptr;
-            entry->unk4 = 3;
+        if (entry->frames == -1) {
+            entry->buf = ptr;
+            entry->frames = 3;
             return;
         }
     }

@@ -1,31 +1,5 @@
 #include "common.h"
 
-struct S_1850_0 {
-    /* 0x0 */ s16 unk0;
-    /* 0x2 */ s16 unk2;
-};
-/* One of nine positional sound slots (sTrackedSounds). */
-struct S_1850_2 {
-    /* 0x0 */ Vec3 *unk0;
-    /* 0x4 */ f32 unk4;
-    /* 0x8 */ f32 unk8;
-    /* 0xC */ s16 unkC;
-    /* 0xE */ s16 unkE;
-};
-/* Four fading sounds (sFadingSounds). */
-struct S_1850_3 {
-    /* 0x0 */ s16 unk0;
-    /* 0x2 */ s16 unk2;
-    /* 0x4 */ s8 unk4;
-    /* 0x5 */ s8 unk5;
-};
-/* Two swinging (panned) sounds (sPanningSounds). */
-struct S_1850_4 {
-    /* 0x0 */ f32 unk0;
-    /* 0x4 */ f32 unk4;
-    /* 0x8 */ s16 unk8;
-    /* 0xA */ s16 unkA;
-};
 extern GfxGlobals gGfx;
 extern GameState gGame;
 extern u8 D_9F130[];
@@ -41,10 +15,10 @@ void Sound_ClearPanning(void);
 void Sound_ClearDucking(void);
 void Sound_StopAll(void);
 
-struct S_1850_0 sSoundCooldowns[13];
-struct S_1850_2 sTrackedSounds[9];
-struct S_1850_3 sFadingSounds[4];
-struct S_1850_4 sPanningSounds[2];
+SoundCooldown sSoundCooldowns[13];
+TrackedSound sTrackedSounds[9];
+FadingSound sFadingSounds[4];
+PanningSound sPanningSounds[2];
 s16 sDuckingSounds[3];
 
 u8 Sound_GetMusicChannelVolume(u8 chan) {
@@ -56,24 +30,24 @@ u8 Sound_GetMusicChannelVolume(u8 chan) {
 }
 
 void Sound_ClearCooldowns(void) {
-    struct S_1850_0 *entry;
+    SoundCooldown *entry;
     s16 i;
 
     entry = sSoundCooldowns;
     for (i = 0; i < 13; i++, entry++) {
-        entry->unk0 = -1;
-        entry->unk2 = 0;
+        entry->soundId = -1;
+        entry->frames = 0;
     }
 }
 
 void Sound_UpdateCooldowns(void) {
-    struct S_1850_0 *entry;
+    SoundCooldown *entry;
     s16 i;
 
     entry = sSoundCooldowns;
     for (i = 0; i < 13; i++) {
-        if (entry->unk2 > 0) {
-            entry->unk2 -= 2;
+        if (entry->frames > 0) {
+            entry->frames -= 2;
         }
         entry++;
     }
@@ -81,16 +55,16 @@ void Sound_UpdateCooldowns(void) {
 
 void Sound_StartCooldown(s16 soundId) {
     s16 handle;
-    struct S_1850_0 *entry;
+    SoundCooldown *entry;
 
     handle = Sfx_FindHandle(soundId);
     if (handle >= 0 && handle < 13) {
         entry = &sSoundCooldowns[handle];
-        entry->unk0 = soundId;
+        entry->soundId = soundId;
         if (Sfx_HasRetriggerDelay(soundId) != 0) {
-            entry->unk2 = 6;
+            entry->frames = 6;
         } else {
-            entry->unk2 = 0;
+            entry->frames = 0;
         }
     }
 }
@@ -101,10 +75,10 @@ void Sound_Play(s16 soundId) {
 
 
     handle = Sfx_FindHandle(soundId);
-    if (handle == -1 || sSoundCooldowns[handle].unk2 <= 0) {
+    if (handle == -1 || sSoundCooldowns[handle].frames <= 0) {
         if (soundId == 0x1D8 || soundId == 0x1D9 || soundId == 0x246) {
             handle = Sfx_FindHandle(soundId);
-            if (handle >= 0 && handle < 13 && soundId == sSoundCooldowns[handle].unk0) {
+            if (handle >= 0 && handle < 13 && soundId == sSoundCooldowns[handle].soundId) {
                 return;
             }
         }
@@ -152,7 +126,7 @@ void Sound_PlayAt(s16 soundId, Vec3 *pos) {
     f32 dist;
 
     handle = Sfx_FindHandle(soundId);
-    if (handle == -1 || sSoundCooldowns[handle].unk2 <= 0) {
+    if (handle == -1 || sSoundCooldowns[handle].frames <= 0) {
         Sound_GetPanAndDistance(pos, &pan, &dist, NULL);
         Sfx_PlayAt(soundId, pan, dist);
         Sound_StartCooldown(soundId);
@@ -165,41 +139,41 @@ void Sound_SetDistanceModel(f32 volNear, f32 volFar, f32 panNear, f32 panFar) {
 
 void Sound_PlayTracked(s16 soundId, Vec3 *pos) {
     s16 i;
-    struct S_1850_2 *slot;
+    TrackedSound *slot;
 
     Sound_StopTracked(soundId);
     slot = sTrackedSounds;
     for (i = 0; i < 9; i++, slot++) {
-        if (slot->unkC == -1) {
-            slot->unkC = soundId;
-            slot->unkE = -1;
-            slot->unk0 = pos;
-            slot->unk4 = Math_Sqrtf(Math_Vec3DistSq(&gGfx.position, pos));
-            slot->unk8 = 360.0f;
+        if (slot->soundId == -1) {
+            slot->soundId = soundId;
+            slot->handle = -1;
+            slot->pos = pos;
+            slot->lastDist = Math_Sqrtf(Math_Vec3DistSq(&gGfx.position, pos));
+            slot->pan = 360.0f;
             return;
         }
     }
 }
 
 void Sound_StopTracked(s16 soundId) {
-    struct S_1850_2 *slot;
+    TrackedSound *slot;
     s16 i;
     s16 handle;
 
     slot = sTrackedSounds;
     for (i = 0; i < 9; i++, slot++) {
-        if (soundId == slot->unkC) {
+        if (soundId == slot->soundId) {
             handle = Sfx_FindHandle(soundId);
             if (handle != -1) {
                 Sfx_Stop(handle);
             }
-            slot->unkC = -1;
+            slot->soundId = -1;
         }
     }
 }
 
 void Sound_UpdateTracked(void) {
-    struct S_1850_2 *slot;
+    TrackedSound *slot;
     s16 i;
     f32 pan;
     f32 dist;
@@ -208,31 +182,31 @@ void Sound_UpdateTracked(void) {
 
     slot = sTrackedSounds;
     for (i = 0; i < 9; i++, slot++) {
-        if (slot->unkC == -1) {
+        if (slot->soundId == -1) {
             continue;
         }
-        if (slot->unk8 == 360.0f) {
-            Sound_Play(slot->unkC);
-            slot->unk4 = Math_Sqrtf(Math_Vec3DistSq(&gGfx.position, slot->unk0));
+        if (slot->pan == 360.0f) {
+            Sound_Play(slot->soundId);
+            slot->lastDist = Math_Sqrtf(Math_Vec3DistSq(&gGfx.position, slot->pos));
         }
-        if ((slot->unkE = Sfx_FindHandle(slot->unkC)) == -1) {
-            Sound_StopTracked(slot->unkC);
+        if ((slot->handle = Sfx_FindHandle(slot->soundId)) == -1) {
+            Sound_StopTracked(slot->soundId);
             continue;
         }
-        curDist = Math_Sqrtf(Math_Vec3DistSq(&gGfx.position, slot->unk0));
-        Sfx_SetDopplerSpeeds(slot->unkE, 0, curDist - slot->unk4);
-        slot->unk4 = curDist;
-        Sound_GetPanAndDistance(slot->unk0, &pan, &dist, (slot->unk8 == 360.0f) ? NULL : &slot->unk8);
-        if (slot->unk8 == 360.0f) {
-            slot->unk8 = pan;
+        curDist = Math_Sqrtf(Math_Vec3DistSq(&gGfx.position, slot->pos));
+        Sfx_SetDopplerSpeeds(slot->handle, 0, curDist - slot->lastDist);
+        slot->lastDist = curDist;
+        Sound_GetPanAndDistance(slot->pos, &pan, &dist, (slot->pan == 360.0f) ? NULL : &slot->pan);
+        if (slot->pan == 360.0f) {
+            slot->pan = pan;
         } else {
-            diff = (slot->unk8 < pan) ? -(slot->unk8 - pan) : slot->unk8 - pan;
+            diff = (slot->pan < pan) ? -(slot->pan - pan) : slot->pan - pan;
             if (diff > 90.0f) {
-                slot->unk8 += -((slot->unk8 < 0.0f) ? -1 : 1) * 10.0f;
-                pan = slot->unk8;
+                slot->pan += -((slot->pan < 0.0f) ? -1 : 1) * 10.0f;
+                pan = slot->pan;
             }
         }
-        Sfx_SetPosition(slot->unkE, pan * 0.8f, dist);
+        Sfx_SetPosition(slot->handle, pan * 0.8f, dist);
     }
 }
 
@@ -241,39 +215,39 @@ void Sound_SetDoppler(f32 scale, s16 rampFrames) {
 }
 
 void Sound_ClearTracked(void) {
-    struct S_1850_2 *slot;
+    TrackedSound *slot;
     s16 i;
 
     slot = sTrackedSounds;
     for (i = 0; i < 9; i++, slot++) {
-        slot->unkC = -1;
-        slot->unkE = -1;
+        slot->soundId = -1;
+        slot->handle = -1;
     }
     Sound_SetDoppler(3.0f, 5);
 }
 
 void Sound_ClearFading(void) {
-    struct S_1850_3 *slot;
+    FadingSound *slot;
     s16 i;
 
     slot = sFadingSounds;
     for (i = 0; i < 4; i++, slot++) {
-        slot->unk0 = -1;
-        slot->unk2 = -1;
+        slot->soundId = -1;
+        slot->handle = -1;
     }
 }
 
 void Sound_FadeOut(s16 soundId, s8 step) {
     s16 i;
-    struct S_1850_3 *slot;
+    FadingSound *slot;
 
     slot = sFadingSounds;
     for (i = 0; i < 4; i++, slot++) {
-        if (slot->unk0 == -1) {
-            if ((slot->unk2 = Sfx_FindHandle(soundId)) != -1) {
-                slot->unk0 = soundId;
-                slot->unk4 = 0x7F;
-                slot->unk5 = step;
+        if (slot->soundId == -1) {
+            if ((slot->handle = Sfx_FindHandle(soundId)) != -1) {
+                slot->soundId = soundId;
+                slot->volume = 0x7F;
+                slot->step = step;
             }
             return;
         }
@@ -281,21 +255,21 @@ void Sound_FadeOut(s16 soundId, s8 step) {
 }
 
 void Sound_UpdateFading(void) {
-    struct S_1850_3 *slot;
+    FadingSound *slot;
     s16 i;
 
     slot = sFadingSounds;
     for (i = 0; i < 4; i++, slot++) {
-        if (slot->unk0 != -1) {
-            if ((slot->unk2 = Sfx_FindHandle(slot->unk0)) == -1) {
-                slot->unk0 = -1;
+        if (slot->soundId != -1) {
+            if ((slot->handle = Sfx_FindHandle(slot->soundId)) == -1) {
+                slot->soundId = -1;
             } else {
-                slot->unk4 -= slot->unk5;
-                if (slot->unk4 < 0) {
-                    Sfx_Stop(slot->unk2);
-                    slot->unk0 = -1;
+                slot->volume -= slot->step;
+                if (slot->volume < 0) {
+                    Sfx_Stop(slot->handle);
+                    slot->soundId = -1;
                 } else {
-                    Sfx_SetVolume(slot->unk2, slot->unk4);
+                    Sfx_SetVolume(slot->handle, slot->volume);
                 }
             }
         }
@@ -303,29 +277,29 @@ void Sound_UpdateFading(void) {
 }
 
 void Sound_ClearPanning(void) {
-    struct S_1850_4 *slot;
+    PanningSound *slot;
     s16 i;
 
     slot = sPanningSounds;
     for (i = 0; i < 2; i++, slot++) {
-        slot->unk8 = -1;
-        slot->unkA = -1;
+        slot->soundId = -1;
+        slot->handle = -1;
     }
 }
 
 void Sound_PlayPanning(s16 soundId, f32 angle, f32 step) {
     s16 i;
-    struct S_1850_4 *slot;
+    PanningSound *slot;
 
     slot = sPanningSounds;
     for (i = 0; i < 2; i++, slot++) {
-        if (slot->unk8 == -1) {
+        if (slot->soundId == -1) {
             Sound_Play(soundId);
-            if ((slot->unkA = Sfx_FindHandle(soundId)) != -1) {
-                slot->unk8 = soundId;
-                slot->unk0 = angle;
-                slot->unk4 = step;
-                Sfx_SetPan(slot->unkA, __cosf(angle * 0.017453292519943295) * 63.0f + 64.0f);
+            if ((slot->handle = Sfx_FindHandle(soundId)) != -1) {
+                slot->soundId = soundId;
+                slot->angle = angle;
+                slot->step = step;
+                Sfx_SetPan(slot->handle, __cosf(angle * 0.017453292519943295) * 63.0f + 64.0f);
             }
             return;
         }
@@ -333,28 +307,28 @@ void Sound_PlayPanning(s16 soundId, f32 angle, f32 step) {
 }
 
 void Sound_UpdatePanning(void) {
-    struct S_1850_4 *slot;
+    PanningSound *slot;
     s16 i;
     f32 step;
 
     slot = sPanningSounds;
     for (i = 0; i < 2; i++, slot++) {
-        if (slot->unk8 != -1) {
-            if ((slot->unkA = Sfx_FindHandle(slot->unk8)) == -1) {
-                slot->unk8 = -1;
+        if (slot->soundId != -1) {
+            if ((slot->handle = Sfx_FindHandle(slot->soundId)) == -1) {
+                slot->soundId = -1;
             } else {
-                step = slot->unk4;
-                slot->unk0 += step;
+                step = slot->step;
+                slot->angle += step;
                 if (step < 0.0f) {
-                    if (slot->unk0 < 0.0f) {
-                        slot->unk0 = 0.0f;
-                        slot->unk4 = -step;
+                    if (slot->angle < 0.0f) {
+                        slot->angle = 0.0f;
+                        slot->step = -step;
                     }
-                } else if (slot->unk0 > 180.0f) {
-                    slot->unk0 = 180.0f;
-                    slot->unk4 = -step;
+                } else if (slot->angle > 180.0f) {
+                    slot->angle = 180.0f;
+                    slot->step = -step;
                 }
-                Sfx_SetPan(slot->unkA, __cosf(slot->unk0 * 0.017453292519943295) * 63.0f + 64.0f);
+                Sfx_SetPan(slot->handle, __cosf(slot->angle * 0.017453292519943295) * 63.0f + 64.0f);
             }
         }
     }

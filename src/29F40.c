@@ -1,52 +1,12 @@
 #include "common.h"
 
-struct S_29F40_15 {
-    /* 0x00 */ EntityTemplate *unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ s8 unk16;
-};                                                  /* size = 0x18 */
-struct S_29F40_14 {
-    /* 0x00 */ char pad0[0x6];
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ char pad8[0xC];
-    /* 0x14 */ Vec3 unk14;
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ s16 unk22;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s16 unk28;
-    /* 0x2A */ s16 unk2A;
-    /* 0x2C */ u8 unk2C;
-    /* 0x2D */ u8 unk2D;
-};                                                  /* size = 0x30 */
-struct S_D_800702BC {
-    /* 0x0 */ s16 unk0;
-    /* 0x2 */ s16 unk2;
-    /* 0x4 */ s16 unk4;
-};                                                  /* size = 0x6 */
-struct S_D_80076410 {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ Vec3 unk14;
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ u8 unk22;
-    /* 0x23 */ u8 unk23;
-    /* 0x24 */ u8 unk24;
-    /* 0x25 */ char pad25[0x3];
-};                                                  /* size = 0x28 */
 void Script_Start(ScriptState *script, s32 addr, s32 base);
 s32 Obj_Destroy();
 extern StageState gStage;
 extern Player gPlayer;
 extern ObjPool gObjPool;
 extern ObjKind gObjKinds[];
-extern struct S_D_800702BC D_800702BC[];
+extern ExplosionSoundRow D_800702BC[];
 extern Scheduler gScheduler;
 extern s32 gChainBonusScores[];
 extern CutsceneShip sCutsceneShip;
@@ -488,7 +448,7 @@ u32 sBuiltinScripts[284] = {
     0x421C0000, 0x436B0000, 0x442CC000, 0x41C00000,
     0x00000000, 0x00000000, 0x00000000, 0x00000000,
 };
-struct S_D_80076410 sStageStartTable[12] = {
+StageStart sStageStartTable[12] = {
     { 3.0f, 0.0f, 0.0f, 0.0f, 210.0f, { 0.0f, 0.0f, 200.0f }, -1, 0, 1, 2 },
     { 3.0f, 0.0f, 0.0f, 0.0f, 210.0f, { 0.0f, 0.0f, 200.0f }, -1, 0, 1, 2 },
     { 2.0f, 184.00002f, 0.0f, 1184.0001f, 0.0f, { 0.0f, -100.0f, 200.0f }, 1, 0, 1, 2 },
@@ -1781,23 +1741,23 @@ void ScriptCmd_AddHeading(Obj *obj) {
 void ScriptCmd_ResetStageStart(Obj *obj) {
     s16 i;
     CourseTween *tween;
-    struct S_D_80076410 *start;
+    StageStart *start;
 
     gCourse.totalDistance = 0.0f;
     Rand_Seed(1, 0x1105);
     Entity_DestroyAll();
     if (gStage.stage > 0 && gStage.stage < 13) {
         start = &sStageStartTable[gStage.stage - 1];
-        gCourse.obj.speed = start->unk0;
-        gCourse.distance = start->unk4;
-        gCourse.obj.pos.x = start->unk8;
-        gCourse.obj.pos.y = start->unkC;
-        gCourse.obj.pos.z = start->unk10;
-        gCourse.curNode = start->unk20;
-        Course_SetRotationOrder(start->unk22, start->unk23, start->unk24);
-        gPlayer.pos.x = start->unk14.x;
-        gPlayer.pos.y = start->unk14.y;
-        gPlayer.pos.z = start->unk14.z;
+        gCourse.obj.speed = start->courseSpeed;
+        gCourse.distance = start->distance;
+        gCourse.obj.pos.x = start->coursePos.x;
+        gCourse.obj.pos.y = start->coursePos.y;
+        gCourse.obj.pos.z = start->coursePos.z;
+        gCourse.curNode = start->node;
+        Course_SetRotationOrder(start->rotOrder0, start->rotOrder1, start->rotOrder2);
+        gPlayer.pos.x = start->playerPos.x;
+        gPlayer.pos.y = start->playerPos.y;
+        gPlayer.pos.z = start->playerPos.z;
         tween = gCourse.tweens;
         for (i = 0; i < 17; i++, tween++) {
             if (i != 1 && tween->duration != -2.0f) {
@@ -1902,45 +1862,45 @@ void ScriptCmd_CreateBonusGroup(Obj *obj) {
 }
 
 void ScriptCmd_SpawnRepeated(Obj *obj) {
-    struct S_29F40_14 *def;
-    struct S_29F40_14 *buf;
+    SpawnRepeat *def;
+    SpawnRepeat *buf;
     Obj *child;
 
     if (sCurScript->cmdFlags & 1) {
         sCurScript->cmdFlags &= ~1;
-        def = (struct S_29F40_14 *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
-        buf = (struct S_29F40_14 *) Script_AllocScratch(&obj->scratch, sizeof(struct S_29F40_14));
-        buf->unk2C = *sCurScript->pc++;
-        buf->unk2D = *sCurScript->pc;
+        def = (SpawnRepeat *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
+        buf = (SpawnRepeat *) Script_AllocScratch(&obj->scratch, sizeof(SpawnRepeat));
+        buf->atSelf = *sCurScript->pc++;
+        buf->asChild = *sCurScript->pc;
         sCurScript->pc++;
-        buf->unk2A = def->unk6;
-        buf->unk28 = 0;
+        buf->left = def->def.count;
+        buf->timer = 0;
         memcpy(buf, def, 0x28);
-        if (buf->unk2C) {
-            buf->unk14 = obj->spawnOffset;
+        if (buf->atSelf) {
+            buf->def.pos = obj->spawnOffset;
         }
-        if ((def->unk24 & 4) && obj != &gCourse.obj) {
-            buf->unk22 = obj->pathNode;
+        if ((def->def.objFlags & 4) && obj != &gCourse.obj) {
+            buf->def.pathNode = obj->pathNode;
         }
     }
-    buf = (struct S_29F40_14 *) obj->scratch;
+    buf = (SpawnRepeat *) obj->scratch;
     if ((gStage.flags2 & 0x200) && (gStage.flags2 & 0x10)) {
-        buf->unk28 = 100;
-        buf->unk2A = -1;
+        buf->timer = 100;
+        buf->left = -1;
     }
-    buf->unk28 -= 2;
-    while (buf->unk28 < 0) {
+    buf->timer -= 2;
+    while (buf->timer < 0) {
         if ((gStage.flags2 & 0x200) && (gStage.flags2 & 0x10)) {
-            buf->unk28 = 100;
-            buf->unk2A = -1;
+            buf->timer = 100;
+            buf->left = -1;
             break;
         }
-        child = (Obj *) Obj_Spawn(buf);
+        child = Obj_Spawn(buf);
         if (child == NULL) {
-            buf->unk28 = buf->unk20;
+            buf->timer = buf->def.interval;
             break;
         }
-        if (buf->unk2C) {
+        if (buf->atSelf) {
             if (obj->flags & 0x2000000) {
                 child->pos = obj->worldPos;
             } else {
@@ -1950,21 +1910,21 @@ void ScriptCmd_SpawnRepeated(Obj *obj) {
         if (obj->group != NULL) {
             child->parent = obj;
         }
-        if (buf->unk2D && obj->children != NULL) {
+        if (buf->asChild && obj->children != NULL) {
             Obj_AddChild(obj, child);
         }
         child->flags |= obj->flags & 0x40;
-        child->spawnIndex = buf->unk6 - buf->unk2A;
-        buf->unk2A--;
-        if (buf->unk2A > 0) {
-            buf->unk28 = buf->unk20;
+        child->spawnIndex = buf->def.count - buf->left;
+        buf->left--;
+        if (buf->left > 0) {
+            buf->timer = buf->def.interval;
         } else {
-            buf->unk2A = -1;
+            buf->left = -1;
             break;
         }
-        buf->unk28 -= 2;
+        buf->timer -= 2;
     }
-    if (buf->unk2A == -1) {
+    if (buf->left == -1) {
         Script_FreeScratch(&obj->scratch);
         sCurScript->cmd = -1;
     }
@@ -2481,38 +2441,38 @@ void ScriptCmd_SpawnEntitiesWithFlags(Obj *obj) {
 }
 
 void ScriptCmd_SpawnEntityVolley(Obj *obj) {
-    struct S_29F40_15 *volley;
+    EntityVolley *volley;
 
     if (sCurScript->cmdFlags & 1) {
         sCurScript->cmdFlags &= ~1;
         sCurScript->timer = 0.0f;
-        volley = (struct S_29F40_15 *) Script_AllocScratch(&obj->scratch, sizeof(struct S_29F40_15));
-        volley->unk16 = (u32) *sCurScript->pc;
+        volley = (EntityVolley *) Script_AllocScratch(&obj->scratch, sizeof(EntityVolley));
+        volley->count = (u32) *sCurScript->pc;
         sCurScript->pc++;
-        volley->unk0 = (EntityTemplate *) Script_ReadWord(sCurScript->pc++);
-        volley->unk0 = (EntityTemplate *) Script_ResolveAddress((u32) volley->unk0, obj->file);
-        volley->unk14 = *sCurScript->pc;
+        volley->tmpl = (EntityTemplate *) Script_ReadWord(sCurScript->pc++);
+        volley->tmpl = (EntityTemplate *) Script_ResolveAddress((u32) volley->tmpl, obj->file);
+        volley->angleRange = *sCurScript->pc;
         sCurScript->pc++;
-        volley->unk4 = *sCurScript->pc;
+        volley->angleBase = *sCurScript->pc;
         sCurScript->pc++;
-        volley->unk8 = *sCurScript->pc;
+        volley->speedFactor = *sCurScript->pc;
         sCurScript->pc++;
-        volley->unkC = *sCurScript->pc;
+        volley->speedStep = *sCurScript->pc;
         sCurScript->pc++;
-        volley->unk10 = *sCurScript->pc;
+        volley->interval = *sCurScript->pc;
         sCurScript->pc++;
     }
-    volley = (struct S_29F40_15 *) obj->scratch;
+    volley = (EntityVolley *) obj->scratch;
     sCurScript->timer -= 2.0f;
     if (sCurScript->timer < 0.0f) {
-        memcpy(&gSpawnTemplate, volley->unk0, sizeof(EntityTemplate));
-        gSpawnTemplate.speed *= volley->unk8;
-        gSpawnTemplate.rot.z = Rand_Int(1, volley->unk14) + volley->unk4;
+        memcpy(&gSpawnTemplate, volley->tmpl, sizeof(EntityTemplate));
+        gSpawnTemplate.speed *= volley->speedFactor;
+        gSpawnTemplate.rot.z = Rand_Int(1, volley->angleRange) + volley->angleBase;
         Entity_QueueSpawn(obj, &obj->worldPos, 0, 0, 0);
-        volley->unk8 += volley->unkC;
-        sCurScript->timer = volley->unk10;
-        volley->unk16--;
-        if (volley->unk16 <= 0) {
+        volley->speedFactor += volley->speedStep;
+        sCurScript->timer = volley->interval;
+        volley->count--;
+        if (volley->count <= 0) {
             Script_FreeScratch(&obj->scratch);
             sCurScript->cmd = -1;
         }
@@ -2526,7 +2486,7 @@ void ScriptCmd_SpawnEntitiesIfFar(Obj *obj) {
 
     count = (u16) *sCurScript->pc++;
     tmpl = (EntityTemplate *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
-    if (Math_Sqrtf(Math_Vec3DistSq((Vec3 *) &obj->worldPos, (Vec3 *) &gPlayer.pos)) > 80.0f) {
+    if (Math_Sqrtf(Math_Vec3DistSq(&obj->worldPos, &gPlayer.pos)) > 80.0f) {
         for (i = 0; i < count; i++, tmpl++) {
             memcpy(&gSpawnTemplate, tmpl, sizeof(EntityTemplate));
             Entity_QueueSpawn(obj, &obj->worldPos, 0, 0, 0);
@@ -3396,7 +3356,7 @@ void ScriptCmd_SpawnSprite(Obj *obj) {
     angles.z += rot;
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, angles.z);
-    Math_MtxFTransformPoint((MtxFScalars *) mtx, (Vec3 *) &pos, (Vec3 *) &pos);
+    Math_MtxFTransformPoint((MtxFScalars *) mtx, &pos, &pos);
     pos.x += obj->worldPos.x;
     pos.y += obj->worldPos.y;
     pos.z += obj->worldPos.z;
@@ -3465,7 +3425,7 @@ void ScriptCmd_SpawnParticle(Obj *obj) {
     }
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, angles.z);
-    Math_MtxFTransformPoint((MtxFScalars *) mtx, (Vec3 *) &pos, (Vec3 *) &pos);
+    Math_MtxFTransformPoint((MtxFScalars *) mtx, &pos, &pos);
     pos.x += obj->worldPos.x;
     pos.y += obj->worldPos.y;
     pos.z += obj->worldPos.z;
@@ -3475,7 +3435,7 @@ void ScriptCmd_SpawnParticle(Obj *obj) {
     offs.z = 0.0f;
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, angles.z);
-    Math_MtxFTransformPoint((MtxFScalars *) mtx, (Vec3 *) &offs, (Vec3 *) &offs);
+    Math_MtxFTransformPoint((MtxFScalars *) mtx, &offs, &offs);
     pos.x += offs.x;
     pos.y += offs.y;
     pos.z += offs.z;
@@ -3921,7 +3881,7 @@ void ScriptCmd_PlayKindSound0(Obj *obj) {
     kindInfo = &gObjKinds[obj->kind];
     sound = kindInfo->deathSound;
     if (sound < -1) {
-        sound = D_800702BC[sound].unk0;
+        sound = D_800702BC[sound].sound0;
     } else {
         sound = -1;
     }
@@ -3936,7 +3896,7 @@ void ScriptCmd_PlayKindSound1(Obj *obj) {
     kindInfo = &gObjKinds[obj->kind];
     sound = kindInfo->deathSound;
     if (sound < -1) {
-        sound = D_800702BC[sound].unk2;
+        sound = D_800702BC[sound].sound1;
     } else {
         sound = -1;
     }
@@ -3951,7 +3911,7 @@ void ScriptCmd_PlayKindSound2(Obj *obj) {
     kindInfo = &gObjKinds[obj->kind];
     sound = kindInfo->deathSound;
     if (sound < -1) {
-        sound = D_800702BC[sound].unk4;
+        sound = D_800702BC[sound].sound2;
     } else {
         sound = -1;
     }
@@ -4050,7 +4010,7 @@ void ScriptCmd_SpawnPart(Obj *obj) {
 
     kind = (u16) *sCurScript->pc++;
     child = (Obj *) Script_ResolveAddress(Script_ReadWord(sCurScript->pc++), obj->file);
-    child = (Obj *) Obj_Spawn((ObjDef *) child);
+    child = Obj_Spawn((ObjDef *) child);
     kindInfo = &gObjKinds[kind];
     child->kind = kind;
     child->anim.rootPart = kindInfo->anim;
@@ -4426,46 +4386,46 @@ void ScriptCmd_StartSpawnBurstByDifficulty(Obj *obj) {
 void ScriptCmd_SpawnEntityVolleyByDifficulty(Obj *obj) {
     s8 countNormal;
     s8 countHard;
-    struct S_29F40_15 *volley;
+    EntityVolley *volley;
 
     if (sCurScript->cmdFlags & 1) {
         sCurScript->cmdFlags &= ~1;
         sCurScript->timer = 0.0f;
-        volley = (struct S_29F40_15 *) Script_AllocScratch(&obj->scratch, sizeof(struct S_29F40_15));
-        volley->unk16 = (u32) *sCurScript->pc;
+        volley = (EntityVolley *) Script_AllocScratch(&obj->scratch, sizeof(EntityVolley));
+        volley->count = (u32) *sCurScript->pc;
         sCurScript->pc++;
         countNormal = (u32) *sCurScript->pc++;
         countHard = (u32) *sCurScript->pc++;
-        volley->unk0 = (EntityTemplate *) Script_ReadWord(sCurScript->pc++);
-        volley->unk0 = (EntityTemplate *) Script_ResolveAddress((u32) volley->unk0, obj->file);
-        volley->unk14 = *sCurScript->pc;
+        volley->tmpl = (EntityTemplate *) Script_ReadWord(sCurScript->pc++);
+        volley->tmpl = (EntityTemplate *) Script_ResolveAddress((u32) volley->tmpl, obj->file);
+        volley->angleRange = *sCurScript->pc;
         sCurScript->pc++;
-        volley->unk4 = *sCurScript->pc;
+        volley->angleBase = *sCurScript->pc;
         sCurScript->pc++;
-        volley->unk8 = *sCurScript->pc;
+        volley->speedFactor = *sCurScript->pc;
         sCurScript->pc++;
-        volley->unkC = *sCurScript->pc;
+        volley->speedStep = *sCurScript->pc;
         sCurScript->pc++;
-        volley->unk10 = *sCurScript->pc;
+        volley->interval = *sCurScript->pc;
         sCurScript->pc++;
         if (gStage.difficulty == 1) {
-            volley->unk16 = countNormal;
+            volley->count = countNormal;
         }
         if (gStage.difficulty == 2) {
-            volley->unk16 = countHard;
+            volley->count = countHard;
         }
     }
-    volley = (struct S_29F40_15 *) obj->scratch;
+    volley = (EntityVolley *) obj->scratch;
     sCurScript->timer -= 2.0f;
     if (sCurScript->timer < 0.0f) {
-        memcpy(&gSpawnTemplate, volley->unk0, sizeof(EntityTemplate));
-        gSpawnTemplate.speed *= volley->unk8;
-        gSpawnTemplate.rot.z = Rand_Int(1, volley->unk14) + volley->unk4;
+        memcpy(&gSpawnTemplate, volley->tmpl, sizeof(EntityTemplate));
+        gSpawnTemplate.speed *= volley->speedFactor;
+        gSpawnTemplate.rot.z = Rand_Int(1, volley->angleRange) + volley->angleBase;
         Entity_QueueSpawn(obj, &obj->worldPos, 0, 0, 0);
-        volley->unk8 += volley->unkC;
-        sCurScript->timer = volley->unk10;
-        volley->unk16--;
-        if (volley->unk16 <= 0) {
+        volley->speedFactor += volley->speedStep;
+        sCurScript->timer = volley->interval;
+        volley->count--;
+        if (volley->count <= 0) {
             Script_FreeScratch(&obj->scratch);
             sCurScript->cmd = -1;
         }

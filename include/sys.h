@@ -1,0 +1,52 @@
+#ifndef SYS_H
+#define SYS_H
+
+#include <ultra64.h>
+
+/* The heap (src/3F880.c), the random generators (src/41080.c), the file cache (src/53FD0.c)
+ * and the crash screen (src/55920.c). */
+
+/* A heap block header (0x20 bytes; Heap_Alloc, Heap_Free). */
+typedef struct HeapBlock {
+    /* 0x00 */ u8 *data;              /* the header + 0x20, returned to the caller */
+    /* 0x04 */ u32 size;              /* bytes taken, header included */
+    /* 0x08 */ u32 free;              /* free bytes after the block */
+    /* 0x0C */ struct HeapBlock *prev;
+    /* 0x10 */ struct HeapBlock *next;
+    /* 0x14 */ char pad14[0xC];
+} HeapBlock; /* size = 0x20 */
+
+/* A Mersenne Twister generator (0x9C8 bytes, sRandGenerators[3]; Rand_Seed, Rand_Next). */
+typedef struct RandState {
+    /* 0x000 */ u32 seed;
+    /* 0x004 */ u32 mt[624];
+    /* 0x9C4 */ s16 index;
+} RandState; /* size = 0x9C8 */
+
+/* The twister's constant pair {0, 0x9908B0DF}: Rand_Next copies it into a local of this type. */
+typedef struct RandMag01 {
+    /* 0x0 */ u32 v[2];
+} RandMag01; /* size = 0x8 */
+
+/* A loaded file of the cache (0x10 bytes; File_Load, File_Release). */
+typedef struct LoadedFile {
+    /* 0x0 */ u32 romStart;
+    /* 0x4 */ u32 romEnd;
+    /* 0x8 */ void *buf;
+    /* 0xC */ u8 refCount;
+} LoadedFile; /* size = 0x10 */
+
+/* A deferred free (8 bytes; Mem_FreeDeferred): the buffer and the frames left (-1: free). */
+typedef struct DeferredFree {
+    /* 0x0 */ void *buf;
+    /* 0x4 */ s8 frames;
+} DeferredFree; /* size = 0x8 */
+
+/* A flag name of the crash screen (0xC bytes; Crash_PrintFlags). */
+typedef struct CrashFlagName {
+    /* 0x0 */ u32 mask;
+    /* 0x4 */ u32 value;
+    /* 0x8 */ char *name;
+} CrashFlagName; /* size = 0xC */
+
+#endif

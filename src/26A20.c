@@ -573,9 +573,9 @@ void Collision_TestObject(Obj *obj) {
                     } else {
                         r = 0.0f;
                     }
-                    if (Collision_TestEntity((Entity *) entity, body, r, 1) == 1) {
-                        hit = Obj_TakeDamage((Obj *) obj, (entity->flags & 0x20000) ? 2 : entity->param, (Entity *) entity);
-                        Entity_Destroy((Entity *) entity, 1);
+                    if (Collision_TestEntity(entity, body, r, 1) == 1) {
+                        hit = Obj_TakeDamage(obj, (entity->flags & 0x20000) ? 2 : entity->param, entity);
+                        Entity_Destroy(entity, 1);
                         break;
                     }
                 }
@@ -601,7 +601,7 @@ void Collision_TestObject(Obj *obj) {
             pos.y = gPlayer.pos.y + gPlayer.thruster.offset.y;
             pos.z = gPlayer.pos.z + gPlayer.thruster.offset.z;
             if (Collision_PointNearSegment(&body->segStart, &body->segEnd, body->radius + 10.0f, &pos) == 1) {
-                Obj_TakeDamage((Obj *) obj, 2, NULL);
+                Obj_TakeDamage(obj, 2, NULL);
                 return;
             }
         }
@@ -626,10 +626,10 @@ void Collision_TestObject(Obj *obj) {
         if (Collision_PointNearSegment(&body->segStart, &body->segEnd, body->radius + r, &pos) == 1) {
             if (obj->flags & 8) {
                 Player_CollectItem(obj->subtype);
-                Obj_DestroyCallback((Obj *) obj);
+                Obj_DestroyCallback(obj);
                 return;
             }
-            Obj_TakeDamage((Obj *) obj, 1, NULL);
+            Obj_TakeDamage(obj, 1, NULL);
             Player_Hit(0);
             if (obj->flags & 4) {
                 Player_Push(&obj->worldPos.x, 10.0f);
@@ -688,7 +688,7 @@ void Collision_TestPlayer(void) {
         if (entity->kind == 0x1A || entity->kind == 0x1C) {
             continue;
         }
-        if (Collision_TestEntity((Entity *)entity, body, 0.0f, 0) != 1) {
+        if (Collision_TestEntity(entity, body, 0.0f, 0) != 1) {
             continue;
         }
         if (gPlayer.flags & 8) {
@@ -717,7 +717,7 @@ void Collision_TestPlayer(void) {
         } else {
             Player_Hit(1);
             if (!(gStage.flags & 0x800)) {
-                Entity_Destroy((Entity *)entity, 1);
+                Entity_Destroy(entity, 1);
             }
         }
     }

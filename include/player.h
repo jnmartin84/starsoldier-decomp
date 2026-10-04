@@ -94,4 +94,11 @@ typedef struct SpeedLevel {
     /* 0x8 */ s16 sound;          /* the thruster's sound (Player_IgniteThruster) */
 } SpeedLevel; /* size = 0xC */
 
+/* A ship's model (8 bytes, sShipModels[3]). */
+typedef struct ShipModel {
+    /* 0x0 */ s32 modelOffset;
+    /* 0x4 */ s16 rootPart;
+    /* 0x6 */ char pad6[0x2];
+} ShipModel; /* size = 0x8 */
+
 #endif

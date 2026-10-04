@@ -1,17 +1,11 @@
 #include "common.h"
 
-/* A flag description (12 bytes; a list ends with unk0 == 0): mask, value, name. */
-struct S_547E0_5630 {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ u32 unk4;
-    /* 0x8 */ char *unk8;
-};                                                  /* size = 0xC */
 extern char gTextBuffer[];
 int sprintf(char *, const char *, ...);
 u32 strlen(const char *);
 extern Scheduler gScheduler;
 void Game_UpdateMode(void);
-struct S_547E0_5630 sCrashCauseFlags[28] = {
+CrashFlagName sCrashCauseFlags[28] = {
     { 0x80000000, 0x80000000, "BD" },
     { 0x00008000, 0x00008000, "IP8" },
     { 0x00004000, 0x00004000, "IP7" },
@@ -41,7 +35,7 @@ struct S_547E0_5630 sCrashCauseFlags[28] = {
     { 0x0000007C, 0x0000007C, "Virtual coherency exception on data reference" },
     { 0x00000000, 0x00000000, "" },
 };
-struct S_547E0_5630 sCrashSrFlags[31] = {
+CrashFlagName sCrashSrFlags[31] = {
     { 0x80000000, 0x80000000, "U3" },
     { 0x40000000, 0x40000000, "U2" },
     { 0x20000000, 0x20000000, "U1" },
@@ -74,7 +68,7 @@ struct S_547E0_5630 sCrashSrFlags[31] = {
     { 0x00000001, 0x00000001, "IE" },
     { 0x00000000, 0x00000000, "" },
 };
-struct S_547E0_5630 sCrashFpcsrFlags[23] = {
+CrashFlagName sCrashFpcsrFlags[23] = {
     { 0x01000000, 0x01000000, "FS" },
     { 0x00800000, 0x00800000, "C" },
     { 0x00020000, 0x00020000, "Unimplemented operation" },
@@ -411,7 +405,7 @@ void Game_FatalError(s32 code) {
     }
 }
 
-void Crash_PrintFlags(u32 value, char *label, struct S_547E0_5630 *descs, s16 y) {
+void Crash_PrintFlags(u32 value, char *label, CrashFlagName *descs, s16 y) {
     s32 first = 1;
     s16 x;
 
@@ -419,9 +413,9 @@ void Crash_PrintFlags(u32 value, char *label, struct S_547E0_5630 *descs, s16 y)
     Text_DrawSmall(0x10, y, gTextBuffer);
     x = 0x10;
     y += 8;
-    while (descs->unk0 != 0) {
-        if ((descs->unk0 & value) == descs->unk4) {
-            sprintf(gTextBuffer, "%c%s", first ? ' ' : ',', descs->unk8);
+    while (descs->mask != 0) {
+        if ((descs->mask & value) == descs->value) {
+            sprintf(gTextBuffer, "%c%s", first ? ' ' : ',', descs->name);
             Text_DrawSmall(x, y, gTextBuffer);
             x += strlen(gTextBuffer) * 7;
             if (first) {

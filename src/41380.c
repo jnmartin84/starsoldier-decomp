@@ -1,22 +1,5 @@
 #include "common.h"
 
-/* The debug menu state: the sound list position and the stage list position. */
-struct S_D_800A3570 {
-    /* 0x0 */ s16 unk0;
-    /* 0x2 */ s8 unk2;
-};
-/* A stage list entry (8 bytes, 28 of them). */
-struct S_41380_1 {
-    /* 0x0 */ s16 unk0;
-    /* 0x2 */ s16 unk2;
-    /* 0x4 */ char *unk4;
-};
-/* A sound list entry (0x30 bytes): an object definition, its name and its sound index. */
-struct S_41380_2 {
-    /* 0x00 */ ObjDef unk0;
-    /* 0x28 */ char *unk28;
-    /* 0x2C */ s16 unk2C;
-};
 void DebugObjectSelect_Exit(void);
 void DebugObjectSelect_Draw();
 extern StageState gStage;
@@ -34,7 +17,7 @@ extern u8 D_A06900[];
 
 /* This unit's .data, 0x80077950-0x8007C3E0: the debug stage list and the debug sound list. Their
    strings open the unit's .rodata at 0x80083D00, before the functions' own. */
-struct S_41380_1 sDebugStageList[28] = {
+DebugStage sDebugStageList[28] = {
     { 1, 0, "D B caravan 2" },
     { 2, 0, "D B caravan 5" },
     { 3, 0, "DSB stage 1" },
@@ -64,7 +47,7 @@ struct S_41380_1 sDebugStageList[28] = {
     { 0x19, 0, "M DUOSSCORE COMPLETE" },
     { 0x1A, 0, "M DUOSSCORE HALF DEST" },
 };
-struct S_41380_2 gDebugObjectList[0x189] = {
+DebugObjectEntry gDebugObjectList[0x189] = {
     { { 0, 8, 1, D_9DA470, D_A06900, 0x01002BB0, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 }, "04_1c", 4 },
     { { 0, 8, 1, D_9DA470, D_A06900, 0x01002BE0, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 }, "04_2c", -1 },
     { { 0, 8, 1, D_9DA470, D_A06900, 0x01002E08, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 }, "04_3c", -1 },
@@ -460,7 +443,7 @@ struct S_41380_2 gDebugObjectList[0x189] = {
     { { 0, 8, 1, D_9DA470, D_A06900, 0x0102B1B8, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 }, "81_4", -1 },
 };
 
-struct S_D_800A3570 gDebugMenu;
+DebugMenu gDebugMenu;
 
 void DebugStageSelect_Init(void) {
     Stage_ResetRun();
@@ -473,7 +456,7 @@ void DebugStageSelect_Draw() {
     s16 i;
     s16 y;
     s16 x;
-    struct S_41380_1 *entry;
+    DebugStage *entry;
 
     Gfx_BeginTask(0);
     Gfx_ClearDepth();
@@ -488,12 +471,12 @@ void DebugStageSelect_Draw() {
             x += 100;
             y = 12;
         }
-        if (i == gDebugMenu.unk2) {
+        if (i == gDebugMenu.stageCursor) {
             Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
         } else {
             Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
         }
-        sprintf(gTextBuffer, "%s", entry->unk4);
+        sprintf(gTextBuffer, "%s", entry->name);
         Text_DrawSmall(x, y, gTextBuffer);
     }
 }
@@ -502,25 +485,25 @@ s32 DebugStageSelect_Update(void) {
     s32 buttons;
 
     if (gController.pressedAll & 0x1000) {
-        gStage.stage = sDebugStageList[gDebugMenu.unk2].unk0;
+        gStage.stage = sDebugStageList[gDebugMenu.stageCursor].stage;
         gStage.continueLevel = 1;
-        gPlayer.routeFlags |= sDebugStageList[gDebugMenu.unk2].unk2;
+        gPlayer.routeFlags |= sDebugStageList[gDebugMenu.stageCursor].routeFlags;
         DebugStageSelect_Exit();
         Game_ClearFrame();
         return 0x19;
     }
     buttons = gController.pressedAll | gController.input.repeat;
     if (buttons & 0x800) {
-        gDebugMenu.unk2 -= 1;
+        gDebugMenu.stageCursor -= 1;
     }
     if (buttons & 0x400) {
-        gDebugMenu.unk2 += 1;
+        gDebugMenu.stageCursor += 1;
     }
-    if (gDebugMenu.unk2 < 0) {
-        gDebugMenu.unk2 = 27;
+    if (gDebugMenu.stageCursor < 0) {
+        gDebugMenu.stageCursor = 27;
     }
-    if (gDebugMenu.unk2 >= 28) {
-        gDebugMenu.unk2 = 0;
+    if (gDebugMenu.stageCursor >= 28) {
+        gDebugMenu.stageCursor = 0;
     }
     DebugStageSelect_Draw(buttons);
     return 0x22;
@@ -536,7 +519,7 @@ void DebugObjectSelect_Exit(void) {
 void DebugObjectSelect_Draw() {
     s16 i;
     s16 y;
-    struct S_41380_2 *entry;
+    DebugObjectEntry *entry;
     ObjKind *kind;
 
     Gfx_BeginTask(0);
@@ -546,13 +529,13 @@ void DebugObjectSelect_Draw() {
     Text_SetupSmallFont();
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     y = 20;
-    entry = &gDebugObjectList[gDebugMenu.unk0];
-    for (i = gDebugMenu.unk0; i < 0x189U; i++, y += 8, entry++) {
-        if (entry->unk2C != -1) {
-            kind = &gObjKinds[entry->unk2C];
-            sprintf(gTextBuffer, "%-6s %9d %3d", entry->unk28, kind->score, kind->hp);
+    entry = &gDebugObjectList[gDebugMenu.objectCursor];
+    for (i = gDebugMenu.objectCursor; i < 0x189U; i++, y += 8, entry++) {
+        if (entry->kind != -1) {
+            kind = &gObjKinds[entry->kind];
+            sprintf(gTextBuffer, "%-6s %9d %3d", entry->label, kind->score, kind->hp);
         } else {
-            sprintf(gTextBuffer, "%s", entry->unk28);
+            sprintf(gTextBuffer, "%s", entry->label);
         }
         Text_DrawSmall(20, y, gTextBuffer);
         if (y > 180) {
@@ -576,16 +559,16 @@ s32 DebugObjectSelect_Update(void) {
     }
     buttons = gController.pressedAll | gController.input.repeat;
     if (buttons & 0x800) {
-        gDebugMenu.unk0 -= 1;
+        gDebugMenu.objectCursor -= 1;
     }
     if (buttons & 0x400) {
-        gDebugMenu.unk0 += 1;
+        gDebugMenu.objectCursor += 1;
     }
-    if (gDebugMenu.unk0 < 0) {
-        gDebugMenu.unk0 = 0x188;
+    if (gDebugMenu.objectCursor < 0) {
+        gDebugMenu.objectCursor = 0x188;
     }
-    if ((u32) gDebugMenu.unk0 >= 0x189U) {
-        gDebugMenu.unk0 = 0;
+    if ((u32) gDebugMenu.objectCursor >= 0x189U) {
+        gDebugMenu.objectCursor = 0;
     }
     DebugObjectSelect_Draw(buttons);
     return 0x24;

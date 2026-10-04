@@ -36,4 +36,13 @@ typedef struct SplineKey {
     /* 0x0C */ f32 time;
 } SplineKey; /* size = 0x10 */
 
+/* Perspective parameters (0x14 bytes; Math_PerspectiveF). */
+typedef struct PerspParams {
+    /* 0x00 */ f32 fovy;
+    /* 0x04 */ f32 aspect;
+    /* 0x08 */ f32 near;
+    /* 0x0C */ f32 far;
+    /* 0x10 */ f32 scale;
+} PerspParams; /* size = 0x14 */
+
 #endif

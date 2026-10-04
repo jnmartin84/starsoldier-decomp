@@ -37,4 +37,16 @@ typedef struct TextBox {
     /* 0x1D */ char pad1D[0x3];
 } TextBox; /* size = 0x20 */
 
+/* The scrolling ticker (0x809 bytes, sTicker): a ring of characters. */
+typedef struct Ticker {
+    /* 0x000 */ s16 read;
+    /* 0x002 */ s16 write;
+    /* 0x004 */ u8 scroll;
+    /* 0x005 */ u8 speed;
+    /* 0x006 */ u8 r;
+    /* 0x007 */ u8 g;
+    /* 0x008 */ u8 b;
+    /* 0x009 */ u8 ring[0x800];
+} Ticker;
+
 #endif

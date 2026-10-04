@@ -851,7 +851,7 @@ s16 Camera_ClipPoint(Vec3 *pos, f32 limit, u8 push) {
         }
     }
     if (push) {
-        x = Math_Vec3DistSq((Vec3 *) pos, (Vec3 *) &gGfx.eye.v);
+        x = Math_Vec3DistSq(pos, &gGfx.eye.v);
         if (Math_Sqrtf(x) <= 30.0f) {
             d[0] = pos->x - gGfx.eye.a[0];
             d[1] = pos->y - gGfx.eye.a[1];

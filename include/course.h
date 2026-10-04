@@ -102,4 +102,24 @@ typedef struct Course {
     /* 0xA68 */ CourseQueuedModel modelQueue[3];
 } Course; /* size = 0xB34 */
 
+/* A course image (0x14 bytes, sCourseImageTable): its ROM file, the image and palette offsets,
+ * a colour and the format (0 CI4, 1 CI8). */
+typedef struct CourseImage {
+    /* 0x00 */ void *romStart;
+    /* 0x04 */ void *romEnd;
+    /* 0x08 */ u32 imageOffset;
+    /* 0x0C */ u32 paletteOffset;
+    /* 0x10 */ u8 r;
+    /* 0x11 */ u8 g;
+    /* 0x12 */ u8 b;
+    /* 0x13 */ u8 format;
+} CourseImage; /* size = 0x14 */
+
+/* A course model (0xC bytes, sCourseModelTable). */
+typedef struct CourseModelDef {
+    /* 0x0 */ s32 modelOffset;
+    /* 0x4 */ void *romStart;
+    /* 0x8 */ void *romEnd;
+} CourseModelDef; /* size = 0xC */
+
 #endif

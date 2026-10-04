@@ -57,7 +57,7 @@ include/functions.h after each step (its prototypes carry the parameter types).
 Math_SetAxisOrder now takes `u8 *order` (m2c had typed the triple as a model pointer and cast
 inside); the object, the course and gGfx pass their byte triples.
 
-### include/game.h
+### include/game.h (SplineKey; moved to include/vec.h in step 2)
 
 | type | size | replaces | notes |
 | --- | --- | --- | --- |
@@ -197,12 +197,34 @@ themselves now use gs2dex.h's (objects unchanged).
 Obj_SetMirror and Math_SetAxisOrder take `u8 *` (the byte triples S_18EC0_7 and S_23060_3 are
 gone; their callers pass `obj->mirror`, `obj->rotOrder`, `gCourse.rotOrder`, `gGfx.axisOrder`).
 
-## Tags left (to do)
+### Step 6: the file-local records
 
-File-local records (one file each; about 70 tags: the sound layer of src/2A70.c, the audio
-manager's buffers in src/A640.c, the effects of src/10B20.c, the heap, the random generator,
-the model viewer, the camera scenes, the menus' small tables), src/29F40.c's S_29F40_14 (an
-ObjDef copy with a timer) and S_29F40_15 (a volley's scratch). The interior-address aliases.
+Every m2c placeholder struct tag is gone from src/ (none left). The records one file used got
+names too, from the struct maps (MEASURED there unless noted):
+
+| header | types |
+| --- | --- |
+| audio.h | AudioConfig, MusicBankEntry, AudioOsc, SfxTableEntry, SfxTable, SfxExtra, SfxPosition, SfxHandle, SfxScript, SfxParams, SfxBankHeader, SfxScriptBank, SfxEcho (src/2A70.c); SoundCooldown, TrackedSound, FadingSound, PanningSound (src/1850.c); AudioFrame, AudioDmaBuffer, AudioDmaState, AudioStats, AudioBuffers (src/A640.c); the sequence table is libultra's ALSeqFile / ALSeqData |
+| sched.h | SchedMsg |
+| effect.h (new) | Effect (its first word is the union `data`: life, image, verts, model, box), Particle, EffectState, LensFlareDesc (pos, offset, scale, state, frame: MEASURED from Effect_SpawnLensFlare's copies), AnimRange (first, end: MEASURED, the frame wraps to first at end) |
+| camera.h (new) | CameraScene, SceneChannel; a channel's path is read as `((SplineKey *) chan->path)[0..1]` (the old S_1CB70_3 view of two keys) |
+| sys.h (new) | HeapBlock, RandState, RandMag01 (Rand_Next's local constant pair; kept a struct: it is copied as one), LoadedFile, DeferredFree, CrashFlagName |
+| text.h | Ticker |
+| gamestate.h | ModelViewerEntry, ModelViewer, DebugMenu (src/1C530.c's `s16 gDebugMenu` extern became `gDebugMenu.objectCursor`), DebugStage, TitleMenuItem, TitleBackground, StaffLine |
+| obj.h | SpawnRepeat (ScriptCmd_SpawnRepeated's scratch), DebugObjectEntry (gDebugObjectList), ExplosionSoundRow (the rows src/29F40.c reads through D_800702BC) |
+| entity.h | EntityVolley |
+| stage.h | StageStart (rotation order kept as three u8 fields) |
+| course.h | CourseImage, CourseModelDef |
+| player.h | ShipModel: 0x4 `rootPart` MEASURED (Player_LoadModel copies it to the animation player's root part; a-structs had anim) |
+| vec.h | PerspParams |
+
+Records with an initialiser keep an explicit pad member where the initialiser fills the pad
+(ModelViewerEntry, ShipModel); elsewhere padding before a pointer is left to alignment
+(OptionItem, OptionMenu) so the initialisers keep their shape.
+
+Redundant casts: 52 casts whose target type is the operand's own type (clang's NoOp
+CStyleCastExpr, mostly `(Vec3 *)` and `(Obj *)` left from the per-file views) are removed
+(work/agent_types_d/noopcasts.py); every file still matches.
 
 ## Aliases (step 5)
 
@@ -230,3 +252,12 @@ tools/trycc.sh; evidence that the original named a separate object there):
 | D_800C17B8 | gBootStack + 0x1008 | the entry code (asm/1000.s) |
 
 undefined_syms.txt keeps them in one block with this explanation.
+
+What the kept aliases suggest (INFERRED from the measurements above): IDO only produces these
+functions' code when the address is named through a symbol of its own, so the original
+program most likely had separate globals there: the controller thread's raw read buffers and
+input block inside what is now gController (0x1E..0x5E: the OSContStatus/OSContPad copies and
+the processed stick and buttons), course tweens 5 to 7 inside gCourse (the three position
+tweens ScriptCmd_TweenCoursePosX/Y/Z start), the EEPROM image inside sRumbleSave, and a table
+of sound rows starting 4 bytes into sExplosionSounds. Splitting those objects changes the .bss
+and .data layout definitions and is left to a later pass.

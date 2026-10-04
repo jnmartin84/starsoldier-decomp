@@ -786,7 +786,7 @@ void Entity_UpdateKind16(Entity *entity) {
             }
             break;
         case 1:
-            if (Math_Sqrtf(Math_Vec3DistSq((Vec3 *) &entity->pos, (Vec3 *) &entity->work)) <
+            if (Math_Sqrtf(Math_Vec3DistSq(&entity->pos, &entity->work)) <
                 10.0f) {
                 Entity_SpawnChild(entity, &sKind29Template, 1);
                 return;

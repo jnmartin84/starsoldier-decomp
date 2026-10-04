@@ -1,16 +1,5 @@
 #include "common.h"
 
-/* The text ring buffer: 0x800 bytes from 0x9. */
-struct S_D_8009E4C8 {
-    /* 0x000 */ s16 unk0;
-    /* 0x002 */ s16 unk2;
-    /* 0x004 */ u8 unk4;
-    /* 0x005 */ u8 unk5;
-    /* 0x006 */ u8 unk6;
-    /* 0x007 */ u8 unk7;
-    /* 0x008 */ u8 unk8;
-    /* 0x009 */ u8 unk9[0x800];
-};
 s32 File_LoadCompressed(s32 *, s32 *);
 extern s32 D_8A6E0;
 extern s32 D_9F130;
@@ -44,7 +33,7 @@ u8 sAsciiToShiftJis[192] = "\201@\201I\201h\201\224\201\220\201\223\201\225\201f
 u8 gTextBuffer[0x80];
 TextMetrics gTextMetrics;
 s32 sKanjiFont;
-struct S_D_8009E4C8 sTicker;
+Ticker sTicker;
 
 void Font_Load(void) {
     gLoadSize = (u32)&D_8A6E0 - (u32)D_88BD0;
@@ -484,17 +473,17 @@ void Ticker_Clear(void) {
     s16 i;
     s8 *p;
 
-    p = &sTicker.unk9[0];
+    p = &sTicker.ring[0];
     i = 0;
     do {
         i += 1;
         *p = 0;
         p += 1;
     } while (i < 0x800);
-    sTicker.unk0 = 0;
-    sTicker.unk2 = 0x14;
-    sTicker.unk4 = 0;
-    sTicker.unk5 = 0;
+    sTicker.read = 0;
+    sTicker.write = 0x14;
+    sTicker.scroll = 0;
+    sTicker.speed = 0;
 }
 
 
@@ -511,11 +500,11 @@ void Ticker_Free(void) {
 void Ticker_WrapPos(u8 **ptr, s16 *pos) {
     if (*pos < 0) {
         *pos += 0x800;
-        *ptr = &sTicker.unk9[*pos];
+        *ptr = &sTicker.ring[*pos];
     }
     if (*pos >= 0x800) {
         *pos -= 0x800;
-        *ptr = &sTicker.unk9[*pos];
+        *ptr = &sTicker.ring[*pos];
     }
 }
 
@@ -524,8 +513,8 @@ void Ticker_AddMessage(u8 *str, u8 speed, u8 r, u8 g, u8 b) {
     s16 pos;
     u8 *p;
 
-    pos = sTicker.unk2;
-    p = &sTicker.unk9[sTicker.unk2];
+    pos = sTicker.write;
+    p = &sTicker.ring[sTicker.write];
     for (i = 0; i < 0x15; i++) {
         pos--;
         p--;
@@ -534,36 +523,36 @@ void Ticker_AddMessage(u8 *str, u8 speed, u8 r, u8 g, u8 b) {
             *p = ' ';
         }
     }
-    p = &sTicker.unk9[sTicker.unk2];
+    p = &sTicker.ring[sTicker.write];
     *p = 9;
     p++;
-    sTicker.unk2++;
-    Ticker_WrapPos(&p, &sTicker.unk2);
+    sTicker.write++;
+    Ticker_WrapPos(&p, &sTicker.write);
     *p = speed;
     p++;
-    sTicker.unk2++;
-    Ticker_WrapPos(&p, &sTicker.unk2);
+    sTicker.write++;
+    Ticker_WrapPos(&p, &sTicker.write);
     *p = r;
     p++;
-    sTicker.unk2++;
-    Ticker_WrapPos(&p, &sTicker.unk2);
+    sTicker.write++;
+    Ticker_WrapPos(&p, &sTicker.write);
     *p = g;
     p++;
-    sTicker.unk2++;
-    Ticker_WrapPos(&p, &sTicker.unk2);
+    sTicker.write++;
+    Ticker_WrapPos(&p, &sTicker.write);
     *p = b;
     p++;
-    sTicker.unk2++;
-    Ticker_WrapPos(&p, &sTicker.unk2);
+    sTicker.write++;
+    Ticker_WrapPos(&p, &sTicker.write);
     while (*str != 0) {
         *p = *str;
         str++;
         p++;
-        sTicker.unk2++;
-        Ticker_WrapPos(&p, &sTicker.unk2);
+        sTicker.write++;
+        Ticker_WrapPos(&p, &sTicker.write);
     }
-    if (sTicker.unk5 < speed) {
-        sTicker.unk5 = speed;
+    if (sTicker.speed < speed) {
+        sTicker.speed = speed;
     }
 }
 
@@ -572,10 +561,10 @@ void Ticker_Update(void) {
     s16 n;
     u8 *p;
 
-    sTicker.unk4 += sTicker.unk5;
-    if (sTicker.unk4 >= 12) {
-        sTicker.unk4 -= 12;
-        p = &sTicker.unk9[sTicker.unk0];
+    sTicker.scroll += sTicker.speed;
+    if (sTicker.scroll >= 12) {
+        sTicker.scroll -= 12;
+        p = &sTicker.ring[sTicker.read];
         switch (*p) {
         case 0:
             n = 0;
@@ -594,49 +583,49 @@ void Ticker_Update(void) {
         for (i = 0; i < n; i++) {
             *p = 0;
             p++;
-            sTicker.unk0++;
-            Ticker_WrapPos(&p, &sTicker.unk0);
+            sTicker.read++;
+            Ticker_WrapPos(&p, &sTicker.read);
         }
-        p = &sTicker.unk9[sTicker.unk0];
+        p = &sTicker.ring[sTicker.read];
         if (*p == 9) {
             *p = 0;
             p++;
-            sTicker.unk0++;
-            Ticker_WrapPos(&p, &sTicker.unk0);
-            sTicker.unk5 = *p;
+            sTicker.read++;
+            Ticker_WrapPos(&p, &sTicker.read);
+            sTicker.speed = *p;
             *p = 0;
             p++;
-            sTicker.unk0++;
-            Ticker_WrapPos(&p, &sTicker.unk0);
-            sTicker.unk6 = *p;
+            sTicker.read++;
+            Ticker_WrapPos(&p, &sTicker.read);
+            sTicker.r = *p;
             *p = 0;
             p++;
-            sTicker.unk0++;
-            Ticker_WrapPos(&p, &sTicker.unk0);
-            sTicker.unk7 = *p;
+            sTicker.read++;
+            Ticker_WrapPos(&p, &sTicker.read);
+            sTicker.g = *p;
             *p = 0;
             p++;
-            sTicker.unk0++;
-            Ticker_WrapPos(&p, &sTicker.unk0);
-            sTicker.unk8 = *p;
+            sTicker.read++;
+            Ticker_WrapPos(&p, &sTicker.read);
+            sTicker.b = *p;
             *p = 0;
             p++;
-            sTicker.unk0++;
-            Ticker_WrapPos(&p, &sTicker.unk0);
+            sTicker.read++;
+            Ticker_WrapPos(&p, &sTicker.read);
         }
-        p = &sTicker.unk9[sTicker.unk0];
+        p = &sTicker.ring[sTicker.read];
         if (*p == 10) {
             *p = 0;
             p++;
-            sTicker.unk0++;
-            Ticker_WrapPos(&p, &sTicker.unk0);
+            sTicker.read++;
+            Ticker_WrapPos(&p, &sTicker.read);
         }
-        if (sTicker.unk9[sTicker.unk0] == 0) {
-            sTicker.unk5 = 0;
-            if (sTicker.unk0 == sTicker.unk2) {
-                sTicker.unk2 += 0x15;
-                if (sTicker.unk2 >= 0x800) {
-                    sTicker.unk2 -= 0x800;
+        if (sTicker.ring[sTicker.read] == 0) {
+            sTicker.speed = 0;
+            if (sTicker.read == sTicker.write) {
+                sTicker.write += 0x15;
+                if (sTicker.write >= 0x800) {
+                    sTicker.write -= 0x800;
                 }
             }
         }
@@ -655,16 +644,16 @@ void Ticker_Draw(s16 x, s16 y) {
     u8 *p;
     u8 color[3];
 
-    if (sTicker.unk9[sTicker.unk0] == 0) {
+    if (sTicker.ring[sTicker.read] == 0) {
         return;
     }
     Kanji_SetupDraw();
-    cx = x - sTicker.unk4;
-    p = &sTicker.unk9[sTicker.unk0];
-    pos = sTicker.unk0;
-    color[0] = sTicker.unk6;
-    color[1] = sTicker.unk7;
-    color[2] = sTicker.unk8;
+    cx = x - sTicker.scroll;
+    p = &sTicker.ring[sTicker.read];
+    pos = sTicker.read;
+    color[0] = sTicker.r;
+    color[1] = sTicker.g;
+    color[2] = sTicker.b;
     for (i = 0; i < 21; i++) {
         if (*p == 0) {
             return;

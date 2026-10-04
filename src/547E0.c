@@ -10,20 +10,7 @@ extern u8 D_722FF0[];
 extern char gTextBuffer[];
 int sprintf(char *, const char *, ...);
 void MissionSelect_Draw(void);
-/* A background entry (sTitleBackgrounds, 16 bytes): the ROM range of its data, its image and palette. */
-struct S_547E0_0230 {
-    /* 0x0 */ void *unk0;
-    /* 0x4 */ void *unk4;
-    /* 0x8 */ u64 *unk8;
-    /* 0xC */ u64 *unkC;
-};                                                  /* size = 0x10 */
-/* A menu line (sTitleMenuItems, 8 bytes): its text first. */
-struct S_547E0_01F0 {
-    /* 0x0 */ char *unk0;
-    /* 0x4 */ u16 unk4;
-    /* 0x6 */ s16 unk6;
-};                                                  /* size = 0x8 */
-struct S_547E0_01F0 sTitleMenuItems[8] = {
+TitleMenuItem sTitleMenuItems[8] = {
     { "ENEMY SELECT", 0x23, -1 },
     { "STAGE SELECT", 0x21, -1 },
     { "NORMAL MODE", 0x19, 3 },
@@ -33,7 +20,7 @@ struct S_547E0_01F0 sTitleMenuItems[8] = {
     { "ENEMY LIST", 0x17, -1 },
     { "MISSION SELECT", 0x15, -1 },
 };
-struct S_547E0_0230 sTitleBackgrounds[2] = {
+TitleBackground sTitleBackgrounds[2] = {
     { (void *)0x722FF0, (void *)0x750210, (u64 *)0x01000008, (u64 *)0x0104B010 },
     { (void *)0x750210, (void *)0x7736D0, (u64 *)0x01000008, (u64 *)0x0104B010 },
 };
@@ -51,7 +38,7 @@ void MissionSelect_Free(void);
 MenuState gMenuState;
 
 void Title_Init(void) {
-    struct S_547E0_0230 *bg;
+    TitleBackground *bg;
     u8 bgIndex;
 
     Sched_SetClientEnabled(&gGameSchedClient, 0);
@@ -75,7 +62,7 @@ void Title_Init(void) {
         bgIndex = 1;
     }
     bg = &sTitleBackgrounds[bgIndex];
-    gGfx.bgImage = File_LoadCompressed(bg->unk0, bg->unk4);
+    gGfx.bgImage = File_LoadCompressed(bg->romStart, bg->romEnd);
     gGfx.bg.b.imageW = 640 << 2;
     gGfx.bg.b.imageH = 480 << 2;
     gGfx.bg.b.frameW = gGfx.screenWidth << 2;
@@ -84,7 +71,7 @@ void Title_Init(void) {
     gGfx.bg.b.imageY = 0;
     gGfx.bg.b.frameX = 0;
     gGfx.bg.b.frameY = 0;
-    gGfx.bg.b.imagePtr = bg->unk8;
+    gGfx.bg.b.imagePtr = bg->image;
     gGfx.bg.b.imageLoad = G_BGLT_LOADTILE;
     gGfx.bg.b.imageFmt = G_IM_FMT_CI;
     gGfx.bg.b.imageSiz = G_IM_SIZ_8b;
@@ -92,12 +79,12 @@ void Title_Init(void) {
     gGfx.bg.b.imageFlip = 0;
     guS2DInitBg(&gGfx.bg);
     gGfx.bgTlut.tlut.type = G_OBJLT_TLUT;
-    gGfx.bgTlut.tlut.image = bg->unkC;
+    gGfx.bgTlut.tlut.image = bg->palette;
     gGfx.bgTlut.tlut.phead = 256;
     gGfx.bgTlut.tlut.pnum = 255;
     gGfx.bgTlut.tlut.zero = 0;
     gGfx.bgTlut.tlut.sid = 0;
-    gGfx.bgTlut.tlut.flag = (u32)bg->unkC;
+    gGfx.bgTlut.tlut.flag = (u32)bg->palette;
     gGfx.bgTlut.tlut.mask = -1;
     Kanji_LoadFont();
     Sched_SetClientEnabled(&gGameSchedClient, 1);
@@ -112,7 +99,7 @@ void Title_Free(void) {
 void Title_Draw(void) {
     s16 i;
     s16 y;
-    struct S_547E0_01F0 *item;
+    TitleMenuItem *item;
 
     Gfx_BeginTask(1);
     Gfx_ClearDepth();
@@ -141,7 +128,7 @@ void Title_Draw(void) {
             Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, gMenuState.alpha);
         }
         item = &sTitleMenuItems[i];
-        Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(item->unk0) * gTextMetrics.largeW) >> 1), y++ * gTextMetrics.largeH, item->unk0, 0);
+        Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(item->text) * gTextMetrics.largeW) >> 1), y++ * gTextMetrics.largeH, item->text, 0);
     }
 }
 
@@ -190,8 +177,8 @@ s32 Title_Update(void) {
             if (gMenuState.alpha < 0) {
                 gMenuState.alpha = 0;
                 Title_Exit();
-                gStage.stage = sTitleMenuItems[gMenuState.cursor].unk6;
-                return sTitleMenuItems[gMenuState.cursor].unk4;
+                gStage.stage = sTitleMenuItems[gMenuState.cursor].stage;
+                return sTitleMenuItems[gMenuState.cursor].mode;
             }
             break;
         case 2:

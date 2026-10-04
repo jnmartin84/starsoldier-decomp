@@ -295,4 +295,29 @@ typedef struct CutsceneShip {
     /* 0x6E8 */ AnimPlayer anims[2];
 } CutsceneShip; /* size = 0x710 */
 
+/* The scratch of ScriptCmd_SpawnRepeated (0x30 bytes): a copy of the definition, the frames to
+ * the next spawn, the spawns left, and whether to spawn at the object and as its child. */
+typedef struct SpawnRepeat {
+    /* 0x00 */ ObjDef def;
+    /* 0x28 */ s16 timer;
+    /* 0x2A */ s16 left;
+    /* 0x2C */ u8 atSelf;
+    /* 0x2D */ u8 asChild;
+} SpawnRepeat; /* size = 0x30 */
+
+/* An entry of the debug object select (0x30 bytes, gDebugObjectList[0x189]). */
+typedef struct DebugObjectEntry {
+    /* 0x00 */ ObjDef def;
+    /* 0x28 */ char *label;
+    /* 0x2C */ s16 kind;
+} DebugObjectEntry; /* size = 0x30 */
+
+/* A row of three sounds in sExplosionSounds (src/29F40.c reads the rows from +4 through the
+ * alias D_800702BC; ScriptCmd_PlayKindSound0, 1, 2). */
+typedef struct ExplosionSoundRow {
+    /* 0x0 */ s16 sound0;
+    /* 0x2 */ s16 sound1;
+    /* 0x4 */ s16 sound2;
+} ExplosionSoundRow; /* size = 0x6 */
+
 #endif

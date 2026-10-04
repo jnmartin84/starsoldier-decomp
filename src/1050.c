@@ -75,7 +75,7 @@ void CutsceneShip_Start(s16 index) {
     sCutsceneShip.index = index;
     sCutsceneShip.file = File_Load(desc->romStart, desc->romEnd);
     for (i = 0; i < 2; i++) {
-        Obj_Reset((Obj *) &sCutsceneShip.objects[i]);
+        Obj_Reset(&sCutsceneShip.objects[i]);
         sCutsceneShip.objects[i].file = sCutsceneShip.file;
         sCutsceneShip.objects[i].flags |= 0x80000000;
         Script_Start(&sCutsceneShip.objects[i].script, desc->script[i], (s32) sCutsceneShip.file);
@@ -86,7 +86,7 @@ void CutsceneShip_UpdateMatrix(void) {
     Vec3 pos;
 
     pos = sCutsceneShip.objects[0].pos;
-    Obj_AddOscillation(&pos, (Obj *) &sCutsceneShip.objects[0]);
+    Obj_AddOscillation(&pos, &sCutsceneShip.objects[0]);
     Math_MtxFIdentity(sCutsceneShip.mtx);
     Math_MtxFTranslate(sCutsceneShip.mtx, pos.x, pos.y, pos.z);
     Math_MtxFRotateOrdered(sCutsceneShip.mtx, &sCutsceneShip.objects[0].rot, sCutsceneShip.objects[0].rotOrder);
@@ -148,12 +148,12 @@ s32 CutsceneShip_Update(void) {
     done = 0;
     for (i = 0; i < 2; i++) {
         obj = &sCutsceneShip.objects[i];
-        Script_Run((Obj *) obj);
-        Obj_UpdateMotion((Obj *) obj);
+        Script_Run(obj);
+        Obj_UpdateMotion(obj);
         if (sCutsceneShip.objects[i].script.cmd == 0) {
             done++;
         } else if ((gStage.flags2 & 0x200) && (gStage.flags2 & 0x10)) {
-            Entity_FadeOwned((Obj *) obj, -1);
+            Entity_FadeOwned(obj, -1);
             done++;
         }
         sCutsceneShip.objects[i].worldPos = sCutsceneShip.objects[i].pos;

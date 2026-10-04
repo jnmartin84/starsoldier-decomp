@@ -55,7 +55,7 @@ void CourseTween_UpdateScroll(CourseTween *tween) {
     v.x = 0.0f;
     v.z = 0.0f;
     v.y = gCourse.obj.speed * 2;
-    Math_MtxFTransformPoint(m, (Vec3 *) &v, (Vec3 *) &v);
+    Math_MtxFTransformPoint(m, &v, &v);
     gCourse.obj.pos.x += v.x;
     gCourse.obj.pos.y += v.y;
     gCourse.obj.pos.z += v.z;

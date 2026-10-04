@@ -1,14 +1,9 @@
 #include "common.h"
 
-struct S_1C530_4 {
-    /* 0x00 */ char pad0[0x24];
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ char pad28[0x8];
-};
 extern Course gCourse;
 extern StageState gStage;
-extern struct S_1C530_4 gDebugObjectList[];
-extern s16 gDebugMenu;
+extern DebugObjectEntry gDebugObjectList[];
+extern DebugMenu gDebugMenu;
 extern ObjPool gObjPool;
 void *memcpy(void *, const void *, size_t);
 s32 SpawnList_SpawnOne(ObjDef *desc, s16 remaining);
@@ -389,7 +384,7 @@ void SpawnList_Queue(ObjDef *desc) {
     PendingSpawn *p;
     s16 i;
 
-    if (desc->count == 1 && SpawnList_SpawnOne((ObjDef *) desc, desc->count) == 1) {
+    if (desc->count == 1 && SpawnList_SpawnOne(desc, desc->count) == 1) {
         return;
     }
     p = gSpawnList.pending;
@@ -443,7 +438,7 @@ void SpawnList_SetLists(s32 list0, s32 list1, s32 list2) {
 
 void SpawnList_Init(void) {
     StageSpawnFile *file;
-    struct S_1C530_4 *entry;
+    DebugObjectEntry *entry;
 
     file = &gStage.info->spawnFile;
     gSpawnList.file = File_Load(file->romStart, file->romEnd);
@@ -451,8 +446,8 @@ void SpawnList_Init(void) {
     gSpawnList.holdFlags = 0;
     SpawnList_ClearPending();
     if (gStage.stage == 0xD) {
-        entry = &gDebugObjectList[gDebugMenu];
-        if (entry->unk24 & 4) {
+        entry = &gDebugObjectList[gDebugMenu.objectCursor];
+        if (entry->def.objFlags & 4) {
             memcpy(gSpawnList.list2Start, entry, 0x28);
         } else {
             memcpy(gSpawnList.list0Start, entry, 0x28);

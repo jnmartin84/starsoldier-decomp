@@ -32,7 +32,7 @@ void Course_BuildPath(s32 offset, Vec3 *pos) {
     dist = 0.0f;
     for (; node->point != -1; node++) {
         point = &gCourse.points[node->point];
-        total = Math_Sqrtf(Math_Vec3DistSq((Vec3 *) &prev, (Vec3 *) pos)) + node->length + dist;
+        total = Math_Sqrtf(Math_Vec3DistSq(&prev, pos)) + node->length + dist;
         node->distance = total;
         dist = total;
         prev = *pos;
@@ -226,7 +226,7 @@ void Course_Init(void) {
     point = gCourse.points;
     for (i = 0; !(point->flags & 0x80); i++, point++) {
         if (point->modelOffset != 0) {
-            point->anim.model = Model_LoadRaw(point->modelOffset, (void *) gCourse.stageInfo->modelRomStart, (void *) gCourse.stageInfo->modelRomEnd);
+            point->anim.model = Model_LoadRaw(point->modelOffset, gCourse.stageInfo->modelRomStart, gCourse.stageInfo->modelRomEnd);
         } else {
             point->anim.model = NULL;
         }

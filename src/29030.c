@@ -1,35 +1,5 @@
 #include "common.h"
 
-/* A viewer entry (0x18 bytes): the camera position, the model, the motion flag and the name. */
-struct S_29030_1 {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ s16 unkE;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ char pad12[0x2];
-    /* 0x14 */ char *unk14;
-};
-/* The viewer state: the data block, the model angles, the camera, the maxima of the three
- * bars, the entry, the clip range and the model's animation player. */
-struct S_D_800A0BD0 {
-    /* 0x00 */ void *unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ s16 unk28;
-    /* 0x2A */ s16 unk2A;
-    /* 0x2C */ s16 unk2C;
-    /* 0x2E */ s16 unk2E;
-    /* 0x30 */ AnimPlayer unk30;
-};
 extern Controller gController;
 extern u16 D_80089A48;
 extern ObjKind gObjKinds[];
@@ -38,7 +8,7 @@ extern ObjKind gObjKinds[];
 void ModelViewer_Free(void);
 
 /* The model viewer's list: camera position, model, motion flag, bar scale, name. */
-struct S_29030_1 sModelViewerEntries[35] = {
+ModelViewerEntry sModelViewerEntries[35] = {
     { 0.0f, 0.0f, 100.0f, 70, 1, 100, { 0 }, "VEF-164\nBARLONG" },
     { 0.0f, 0.0f, 70.0f, 71, 0, 150, { 0 }, "VEF-193\nPARAN.IRANG" },
     { 0.0f, 0.0f, 130.0f, 72, 1, 80, { 0 }, "VEF-238\nKASUTA.NE" },
@@ -75,49 +45,49 @@ struct S_29030_1 sModelViewerEntries[35] = {
     { 0.0f, 0.0f, 100.0f, 113, 0, 100, { 0 }, "VEF-216\nESUTOK" },
     { 0.0f, 0.0f, 100.0f, 114, 1, 100, { 0 }, "DSK-68\nAMENTAM" },
 };
-struct S_D_800A0BD0 sModelViewer;
+ModelViewer sModelViewer;
 
 void ModelViewer_LoadEntry(void) {
-    struct S_29030_1 *entry;
+    ModelViewerEntry *entry;
     ObjKind *kind;
 
-    if (sModelViewer.unk2A < 0) {
-        sModelViewer.unk2A = 34;
+    if (sModelViewer.entry < 0) {
+        sModelViewer.entry = 34;
     }
-    if (sModelViewer.unk2A >= 35) {
-        sModelViewer.unk2A = 0;
+    if (sModelViewer.entry >= 35) {
+        sModelViewer.entry = 0;
     }
-    entry = &sModelViewerEntries[sModelViewer.unk2A];
-    kind = &gObjKinds[entry->unkC];
+    entry = &sModelViewerEntries[sModelViewer.entry];
+    kind = &gObjKinds[entry->kind];
     if (kind->compressed != 0) {
-        sModelViewer.unk30.model = Model_LoadCompressed(kind->modelOffset, kind->romStart, kind->romEnd);
+        sModelViewer.anim.model = Model_LoadCompressed(kind->modelOffset, kind->romStart, kind->romEnd);
     } else {
-        sModelViewer.unk30.model = Model_LoadRaw(kind->modelOffset, kind->romStart, kind->romEnd);
+        sModelViewer.anim.model = Model_LoadRaw(kind->modelOffset, kind->romStart, kind->romEnd);
     }
-    sModelViewer.unk30.rootPart = -1;
-    sModelViewer.unk30.anim = -1;
-    sModelViewer.unk10 = entry->unk0;
-    sModelViewer.unk14 = entry->unk4;
-    sModelViewer.unk18 = entry->unk8;
-    sModelViewer.unk2C = sModelViewer.unk18 - 20.0f;
-    sModelViewer.unk2E = sModelViewer.unk18 + 20.0f;
+    sModelViewer.anim.rootPart = -1;
+    sModelViewer.anim.anim = -1;
+    sModelViewer.camera.x = entry->camera.x;
+    sModelViewer.camera.y = entry->camera.y;
+    sModelViewer.camera.z = entry->camera.z;
+    sModelViewer.zoomMin = sModelViewer.camera.z - 20.0f;
+    sModelViewer.zoomMax = sModelViewer.camera.z + 20.0f;
 }
 
 void ModelViewer_DrawText(void) {
-    struct S_29030_1 *entry;
+    ModelViewerEntry *entry;
 
-    entry = &sModelViewerEntries[sModelViewer.unk2A];
+    entry = &sModelViewerEntries[sModelViewer.entry];
     Text_SetupSmallFont();
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     Text_DrawSmall(194, 184, "R      NEXT");
     Text_DrawSmall(194, 192, "L or Z BACK");
-    if (entry->unkE != 0) {
+    if (entry->motion != 0) {
         Text_DrawSmall(194, 200, "A or B MOTION");
     }
     Text_DrawSmall(194, 212, "START  EXIT");
     Text_SetupLargeFont();
     Text_SetScale(0.75f);
-    Text_DrawLarge(48, 28, entry->unk14, 0);
+    Text_DrawLarge(48, 28, entry->name, 0);
     Text_DrawLarge(32, 175, "POWER", 0);
     Text_DrawLarge(32, 190, "DEFENSE", 0);
     Text_DrawLarge(32, 205, "MOBILITY", 0);
@@ -162,53 +132,53 @@ void ModelViewer_DrawStatBars(void) {
     f32 power;
     s32 a;
     s32 d;
-    struct S_29030_1 *entry;
+    ModelViewerEntry *entry;
 
     Gfx_DrawRect(42, 24, 150, 32, 0, 0, 0, 0xFF);
     Gfx_DrawRect(192, 182, 98, 38, 0, 0, 0, 0xFF);
     Gfx_DrawRect(30, 172, 100, 48, 0, 0, 0, 0xFF);
-    entry = &sModelViewerEntries[sModelViewer.unk2A];
-    kind = &gObjKinds[entry->unkC];
+    entry = &sModelViewerEntries[sModelViewer.entry];
+    kind = &gObjKinds[entry->kind];
     a = kind->score;
     d = kind->hp;
-    power = (f32) a / sModelViewer.unk1C * 100.0f;
-    defense = (f32) d / sModelViewer.unk20 * 100.0f;
-    mobility = (f32) (a / d) / sModelViewer.unk24 * 100.0f;
+    power = (f32) a / sModelViewer.maxPower * 100.0f;
+    defense = (f32) d / sModelViewer.maxDefense * 100.0f;
+    mobility = (f32) (a / d) / sModelViewer.maxMobility * 100.0f;
     Gfx_DrawRect(30, 179, power, 8, 0xC0, 0, 0, 0xFF);
     Gfx_DrawRect(30, 194, defense, 8, 0, 0xC0, 0, 0xFF);
     Gfx_DrawRect(30, 209, mobility, 8, 0, 0, 0xC0, 0xFF);
 }
 
 void ModelViewer_Init(void) {
-    struct S_29030_1 *entry;
+    ModelViewerEntry *entry;
     s16 i;
     ObjKind *kind;
 
     entry = sModelViewerEntries;
-    sModelViewer.unk1C = 0.0f;
-    sModelViewer.unk20 = 0.0f;
-    sModelViewer.unk24 = 0.0f;
+    sModelViewer.maxPower = 0.0f;
+    sModelViewer.maxDefense = 0.0f;
+    sModelViewer.maxMobility = 0.0f;
     for (i = 0; i < 35; i++, entry++) {
-        kind = &gObjKinds[entry->unkC];
-        if (sModelViewer.unk1C < (f32) kind->score) {
-            sModelViewer.unk1C = kind->score;
+        kind = &gObjKinds[entry->kind];
+        if (sModelViewer.maxPower < (f32) kind->score) {
+            sModelViewer.maxPower = kind->score;
         }
-        if (sModelViewer.unk20 < (f32) kind->hp) {
-            sModelViewer.unk20 = kind->hp;
+        if (sModelViewer.maxDefense < (f32) kind->hp) {
+            sModelViewer.maxDefense = kind->hp;
         }
-        if (sModelViewer.unk24 < (f32) (kind->score / kind->hp)) {
-            sModelViewer.unk24 = kind->score / kind->hp;
+        if (sModelViewer.maxMobility < (f32) (kind->score / kind->hp)) {
+            sModelViewer.maxMobility = kind->score / kind->hp;
         }
     }
     Fade_Start(1, 0x10, 0, 0, 0);
     Gfx_SetMotionBlur(0, 0, 0, 0);
     Gfx_SetFlash(0);
-    sModelViewer.unk2A = 0;
-    sModelViewer.unk28 = 0;
-    sModelViewer.unk4 = 126.0f;
-    sModelViewer.unk8 = 180.0f;
-    sModelViewer.unkC = 150.0f;
-    sModelViewer.unk0 = File_LoadCompressed((u32) D_9A8850, (u32) D_9D5FD0);
+    sModelViewer.entry = 0;
+    sModelViewer.manual = 0;
+    sModelViewer.angles.x = 126.0f;
+    sModelViewer.angles.y = 180.0f;
+    sModelViewer.angles.z = 150.0f;
+    sModelViewer.block = File_LoadCompressed((u32) D_9A8850, (u32) D_9D5FD0);
     Camera_SetPosition(0.0f, 0.0f, 100.0f);
     Camera_SetRotation(0.0f, 0.0f, 0.0f);
     Camera_ApplyProjection();
@@ -217,8 +187,8 @@ void ModelViewer_Init(void) {
 
 
 void ModelViewer_Free(void) {
-    File_Release(sModelViewer.unk0);
-    Model_Free(sModelViewer.unk30.model);
+    File_Release(sModelViewer.block);
+    Model_Free(sModelViewer.anim.model);
 }
 
 void ModelViewer_Draw(void) {
@@ -234,7 +204,7 @@ void ModelViewer_Draw(void) {
     Gfx_SetPrimColor(0, 0xFF, 0, 0x80);
     gDPSetRenderMode(gGfx.disp->gfxHead++, 0x504240, 0);
     gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-    step = sModelViewerEntries[sModelViewer.unk2A].unk10 / 5;
+    step = sModelViewerEntries[sModelViewer.entry].gridStep / 5;
     for (x = 0; x < gGfx.screenWidth - 1; x += step) {
         gDPFillRectangle(gGfx.disp->gfxHead++, x, 0, x + 1, gGfx.screenHeight - 1);
     }
@@ -244,18 +214,18 @@ void ModelViewer_Draw(void) {
     ModelViewer_DrawFrames();
     ModelViewer_DrawStatBars();
     ModelViewer_DrawText();
-    Camera_SetPosition(sModelViewer.unk10, sModelViewer.unk14, sModelViewer.unk18);
+    Camera_SetPosition(sModelViewer.camera.x, sModelViewer.camera.y, sModelViewer.camera.z);
     Camera_ApplyProjection();
     Math_MtxFIdentity(mtx);
-    Math_MtxFRotateX(mtx, sModelViewer.unk4);
-    Math_MtxFRotateY(mtx, sModelViewer.unk8);
-    Math_MtxFRotateZ(mtx, sModelViewer.unkC);
+    Math_MtxFRotateX(mtx, sModelViewer.angles.x);
+    Math_MtxFRotateY(mtx, sModelViewer.angles.y);
+    Math_MtxFRotateZ(mtx, sModelViewer.angles.z);
     Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
     gSPLightColor(gGfx.disp->gfxHead++, LIGHT_1, 0xFFFFFF00);
     gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0x7F7F7F00);
-    AnimPlayer_Update(&sModelViewer.unk30);
-    AnimPlayer_Draw(&sModelViewer.unk30);
+    AnimPlayer_Update(&sModelViewer.anim);
+    AnimPlayer_Draw(&sModelViewer.anim);
 }
 
 s32 ModelViewer_Update(void) {
@@ -269,78 +239,78 @@ s32 ModelViewer_Update(void) {
         return 5;
     }
     if (held & 8) {
-        sModelViewer.unk18 -= 2.0f;
+        sModelViewer.camera.z -= 2.0f;
     }
     if (held & 4) {
-        sModelViewer.unk18 += 2.0f;
+        sModelViewer.camera.z += 2.0f;
     }
-    if (sModelViewer.unk18 < sModelViewer.unk2C) {
-        sModelViewer.unk18 = sModelViewer.unk2C;
+    if (sModelViewer.camera.z < sModelViewer.zoomMin) {
+        sModelViewer.camera.z = sModelViewer.zoomMin;
     }
-    if (sModelViewer.unk18 >= sModelViewer.unk2E) {
-        sModelViewer.unk18 = sModelViewer.unk2E;
+    if (sModelViewer.camera.z >= sModelViewer.zoomMax) {
+        sModelViewer.camera.z = sModelViewer.zoomMax;
     }
-    if (sModelViewerEntries[sModelViewer.unk2A].unkE > 0) {
+    if (sModelViewerEntries[sModelViewer.entry].motion > 0) {
         pressed = gController.pressedAll;
         if (pressed & 0x8000) {
-            sModelViewer.unk30.anim = 0;
-            sModelViewer.unk30.speed = 2.0f;
-            sModelViewer.unk30.frame = 0.0f;
-            sModelViewer.unk30.endFrame = 60.0f;
+            sModelViewer.anim.anim = 0;
+            sModelViewer.anim.speed = 2.0f;
+            sModelViewer.anim.frame = 0.0f;
+            sModelViewer.anim.endFrame = 60.0f;
         }
         if (pressed & 0x4000) {
-            sModelViewer.unk30.anim = 0;
-            sModelViewer.unk30.endFrame = 0.0f;
-            sModelViewer.unk30.frame = 60.0f;
-            sModelViewer.unk30.speed = -2.0f;
+            sModelViewer.anim.anim = 0;
+            sModelViewer.anim.endFrame = 0.0f;
+            sModelViewer.anim.frame = 60.0f;
+            sModelViewer.anim.speed = -2.0f;
         }
     }
     pressed = D_80089A48;
     if (held & 0x800) {
-        sModelViewer.unk28 = 1;
-        sModelViewer.unk4 -= 2.0f;
+        sModelViewer.manual = 1;
+        sModelViewer.angles.x -= 2.0f;
     }
     if (held & 0x400) {
-        sModelViewer.unk28 = 1;
-        sModelViewer.unk4 += 2.0f;
+        sModelViewer.manual = 1;
+        sModelViewer.angles.x += 2.0f;
     }
     if (held & 0x200) {
-        sModelViewer.unk28 = 1;
-        sModelViewer.unkC -= 2.0f;
+        sModelViewer.manual = 1;
+        sModelViewer.angles.z -= 2.0f;
     }
     if (held & 0x100) {
-        sModelViewer.unk28 = 1;
-        sModelViewer.unkC += 2.0f;
+        sModelViewer.manual = 1;
+        sModelViewer.angles.z += 2.0f;
     }
-    if (sModelViewer.unk4 < 0.0f) {
-        sModelViewer.unk4 = 358.0f;
+    if (sModelViewer.angles.x < 0.0f) {
+        sModelViewer.angles.x = 358.0f;
     }
-    if (sModelViewer.unk4 >= 360.0f) {
-        sModelViewer.unk4 = 0.0f;
+    if (sModelViewer.angles.x >= 360.0f) {
+        sModelViewer.angles.x = 0.0f;
     }
-    if (sModelViewer.unkC < 0.0f) {
-        sModelViewer.unkC = 358.0f;
+    if (sModelViewer.angles.z < 0.0f) {
+        sModelViewer.angles.z = 358.0f;
     }
-    if (sModelViewer.unkC >= 360.0f) {
-        sModelViewer.unkC = 0.0f;
+    if (sModelViewer.angles.z >= 360.0f) {
+        sModelViewer.angles.z = 0.0f;
     }
     if (pressed & 0x2020) {
-        sModelViewer.unk28 = 0;
-        sModelViewer.unk4 = 126.0f;
-        sModelViewer.unkC = 150.0f;
-        Model_Free(sModelViewer.unk30.model);
-        sModelViewer.unk2A--;
+        sModelViewer.manual = 0;
+        sModelViewer.angles.x = 126.0f;
+        sModelViewer.angles.z = 150.0f;
+        Model_Free(sModelViewer.anim.model);
+        sModelViewer.entry--;
         ModelViewer_LoadEntry();
     } else if (pressed & 0x10) {
-        sModelViewer.unk28 = 0;
-        sModelViewer.unk4 = 126.0f;
-        sModelViewer.unkC = 150.0f;
-        Model_Free(sModelViewer.unk30.model);
-        sModelViewer.unk2A++;
+        sModelViewer.manual = 0;
+        sModelViewer.angles.x = 126.0f;
+        sModelViewer.angles.z = 150.0f;
+        Model_Free(sModelViewer.anim.model);
+        sModelViewer.entry++;
         ModelViewer_LoadEntry();
     }
-    if (sModelViewer.unk28 == 0) {
-        sModelViewer.unkC += 1.0f;
+    if (sModelViewer.manual == 0) {
+        sModelViewer.angles.z += 1.0f;
     }
     ModelViewer_Draw();
     return 0x18;

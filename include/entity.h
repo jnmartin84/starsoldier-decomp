@@ -124,4 +124,15 @@ typedef struct ShotPattern {
     /* 0x04 */ EntityTemplate tmpl;
 } ShotPattern; /* size = 0x3C */
 
+/* The scratch of ScriptCmd_SpawnEntityVolley (0x18 bytes). */
+typedef struct EntityVolley {
+    /* 0x00 */ EntityTemplate *tmpl;
+    /* 0x04 */ f32 angleBase;
+    /* 0x08 */ f32 speedFactor;
+    /* 0x0C */ f32 speedStep;
+    /* 0x10 */ f32 interval;
+    /* 0x14 */ s16 angleRange;
+    /* 0x16 */ s8 count;
+} EntityVolley; /* size = 0x18 */
+
 #endif

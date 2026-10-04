@@ -1,13 +1,5 @@
 #include "common.h"
 
-/* The perspective parameters Math_PerspectiveF reads. */
-struct S_57D70_0 {
-    /* 0x00 */ f32 fovy;
-    /* 0x04 */ f32 aspect;
-    /* 0x08 */ f32 near;
-    /* 0x0C */ f32 far;
-    /* 0x10 */ f32 scale;
-};
 
 extern s32 gMathCosSign;
 
@@ -19,7 +11,7 @@ void Math_SinCosDeg(f32 angle, f32 *s, f32 *c) {
     *c = Math_Sqrtf(1.0f - t * t) * gMathCosSign;
 }
 
-void Math_PerspectiveF(f32 mf[4][4], u16 *perspNorm, struct S_57D70_0 *p) {
+void Math_PerspectiveF(f32 mf[4][4], u16 *perspNorm, PerspParams *p) {
     f32 cot;
     f32 sum;
     f32 f;

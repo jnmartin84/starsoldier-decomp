@@ -1,16 +1,5 @@
 #include "common.h"
 
-/* A data entry (sCourseImageTable, 0x14 bytes): two ROM addresses for File_LoadCompressed. */
-struct S_3D010_6640 {
-    /* 0x00 */ void *unk0;
-    /* 0x04 */ void *unk4;
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;
-    /* 0x10 */ u8 unk10;
-    /* 0x11 */ u8 unk11;
-    /* 0x12 */ u8 unk12;
-    /* 0x13 */ u8 unk13;
-};                                                  /* size = 0x14 */
 extern Course gCourse;
 extern GfxGlobals gGfx;
 extern u8 D_1000000[];
@@ -18,12 +7,6 @@ extern f32 gMatrixStack[4][4];
 void CourseBackdrop_Update(CourseLayer *layer);
 void CourseModel_Draw(s32 layer);
 void *File_LoadCompressed(void *, void *);
-/* A model entry (sCourseModelTable, 12 bytes): the arguments of Model_LoadCompressed. */
-struct S_3D010_66B8 {
-    /* 0x0 */ s32 unk0;
-    /* 0x4 */ void *unk4;
-    /* 0x8 */ void *unk8;
-};                                                  /* size = 0xC */
 extern u8 D_972970[];
 extern u8 D_973A70[];
 extern u8 D_971BB0[];
@@ -33,7 +16,7 @@ f32 __sinf(f32);
 extern u8 D_1000008[];
 extern u8 D_1000410[];
 
-struct S_3D010_6640 sCourseImageTable[6] = {
+CourseImage sCourseImageTable[6] = {
     { (void *) 0x973A70, (void *) 0x97A950, 0x01000008, 0x01008010, 0, 82, 156, 1 },
     { (void *) 0x973A70, (void *) 0x97A950, 0x01008218, 0x01010220, 190, 157, 115, 1 },
     { (void *) 0x97A950, (void *) 0x9863D0, 0x01000008, 0x01009610, 0, 0, 0, 0 },
@@ -41,7 +24,7 @@ struct S_3D010_6640 sCourseImageTable[6] = {
     { (void *) 0x9863D0, (void *) 0x992CD0, 0x01000008, 0x01012C10, 0, 0, 0, 1 },
     { (void *) 0x9863D0, (void *) 0x992CD0, 0x01012E18, 0x01025A20, 0, 0, 0, 1 },
 };
-struct S_3D010_66B8 sCourseModelTable[3] = {
+CourseModelDef sCourseModelTable[3] = {
     { 0x0100188C, (void *) 0x992CD0, (void *) 0x9982E0 },
     { 0x01006334, (void *) 0x992CD0, (void *) 0x9982E0 },
     { 0x0100AD30, (void *) 0x992CD0, (void *) 0x9982E0 },
@@ -256,7 +239,7 @@ void CourseWave_Draw(CourseLayer *layer) {
 }
 
 void CourseLayer_PreloadImageBank(u8 index) {
-    gCourse.preloadedImages = File_LoadCompressed(sCourseImageTable[index].unk0, sCourseImageTable[index].unk4);
+    gCourse.preloadedImages = File_LoadCompressed(sCourseImageTable[index].romStart, sCourseImageTable[index].romEnd);
 }
 
 void CourseBackdrop_Init(u8 image, Vec3 *rotSpeed, Vec3 *scale) {
@@ -265,7 +248,7 @@ void CourseBackdrop_Init(u8 image, Vec3 *rotSpeed, Vec3 *scale) {
     if (layer->imageBank != NULL) {
         Course_FreeLayer(1);
     }
-    layer->imageBank = File_LoadCompressed(sCourseImageTable[image].unk0, sCourseImageTable[image].unk4);
+    layer->imageBank = File_LoadCompressed(sCourseImageTable[image].romStart, sCourseImageTable[image].romEnd);
     layer->vertexBank = File_Load((u32)D_972970, (u32)D_973A70);
     layer->phase = image;
     layer->amplitude = 0.0f;
@@ -291,7 +274,7 @@ void CourseBackdrop_Draw(CourseLayer *layer) {
     f32 m[4][4];
     u32 img;
     u32 vtx;
-    struct S_3D010_6640 *e;
+    CourseImage *e;
 
     e = &sCourseImageTable[(s8)layer->phase];
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32)layer->imageBank + 0x80000000);
@@ -299,7 +282,7 @@ void CourseBackdrop_Draw(CourseLayer *layer) {
     gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
-    gDPLoadTLUT_pal256(gGfx.disp->gfxHead++, e->unkC);
+    gDPLoadTLUT_pal256(gGfx.disp->gfxHead++, e->paletteOffset);
     Math_MtxFIdentity(m);
     Math_MtxFTranslate(m, 0.0f, 0.0f, layer->amplitude + gCourse.obj.pos.z);
     Math_MtxFRotateX(m, layer->pos.x);
@@ -313,7 +296,7 @@ void CourseBackdrop_Draw(CourseLayer *layer) {
     gGfx.disp->mtxCount++;
     vtx = (u32)layer->vertexBank + ((u32)D_1000000 & 0xFFFFFF);
     for (j = 0; j < 4; j++) {
-        img = (u32)layer->imageBank + (e->unk8 & 0xFFFFFF);
+        img = (u32)layer->imageBank + (e->imageOffset & 0xFFFFFF);
         gDPSetCombine(gGfx.disp->gfxHead++, 0xFFFFFF, 0xFFFCF87C);
         for (i = 0; i < 0x80; i += 8) {
             gDPLoadTextureBlock(gGfx.disp->gfxHead++, (i << 8) + img, G_IM_FMT_CI, G_IM_SIZ_8b, 256, 8, 0,
@@ -322,7 +305,7 @@ void CourseBackdrop_Draw(CourseLayer *layer) {
             gSP2Triangles(gGfx.disp->gfxHead++, 0, 1, 2, 0, 0, 2, 3, 0);
             vtx += 0x40;
         }
-        Gfx_SetPrimColor(e->unk10, e->unk11, e->unk12, 0xFF);
+        Gfx_SetPrimColor(e->r, e->g, e->b, 0xFF);
         gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
         gSPVertex(gGfx.disp->gfxHead++, vtx, 4, 0);
         vtx += 0x40;
@@ -336,7 +319,7 @@ void CourseModel_Init(s8 model, Vec3 *pos, Vec3 *rot, Vec3 *spin) {
     if (layer->anim.model != NULL) {
         Course_FreeLayer(2);
     }
-    layer->anim.model = Model_LoadCompressed(sCourseModelTable[model].unk0, sCourseModelTable[model].unk4, sCourseModelTable[model].unk8);
+    layer->anim.model = Model_LoadCompressed(sCourseModelTable[model].modelOffset, sCourseModelTable[model].romStart, sCourseModelTable[model].romEnd);
     layer->anim.rootPart = -1;
     layer->pos = *pos;
     layer->spin = *spin;
@@ -375,14 +358,14 @@ void CourseImage_SetScroll(u8 slot, f32 targetY, f32 step) {
 
 void CourseImage_Init(u8 slot, u8 image, Vec3 *pos) {
     CourseLayer *layer;
-    struct S_3D010_6640 *e;
+    CourseImage *e;
 
     if (gCourse.layers[slot].imageBank != NULL) {
         Course_FreeLayer(slot);
     }
     layer = &gCourse.layers[slot];
     e = &sCourseImageTable[image];
-    layer->imageBank = File_LoadCompressed(e->unk0, e->unk4);
+    layer->imageBank = File_LoadCompressed(e->romStart, e->romEnd);
     layer->phase = image;
     layer->amplitude = 0.0f;
     layer->pos = *pos;
@@ -417,16 +400,16 @@ void CourseImage_Update(CourseLayer *layer) {
 void CourseImage_Draw(CourseLayer *layer) {
     s16 y;
     s16 sy;
-    struct S_3D010_6640 *e;
+    CourseImage *e;
 
     e = &sCourseImageTable[(s8)layer->phase];
     gSPSegment(gGfx.disp->gfxHead++, 1, (u32)layer->imageBank + 0x80000000);
     Gfx_SetRenderMode(2, 3);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
-    switch (e->unk13) {
+    switch (e->format) {
     case 0:
-        gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, e->unkC);
+        gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, e->paletteOffset);
         for (y = 0; y < gGfx.screenHeight; y += 8) {
             sy = y + layer->pos.y;
             if (sy < 0) {
@@ -435,7 +418,7 @@ void CourseImage_Draw(CourseLayer *layer) {
             if (sy >= gGfx.screenHeight) {
                 break;
             }
-            gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, e->unk8 + y * 0xA0, G_IM_FMT_CI, gGfx.screenWidth, 8, 0,
+            gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, e->imageOffset + y * 0xA0, G_IM_FMT_CI, gGfx.screenWidth, 8, 0,
                                    G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK,
                                    G_TX_NOLOD, G_TX_NOLOD);
             gSPTextureRectangle(gGfx.disp->gfxHead++, 0, sy << 2, (gGfx.screenWidth - 1) << 2, (sy + 8) << 2,
@@ -443,7 +426,7 @@ void CourseImage_Draw(CourseLayer *layer) {
         }
         break;
     case 1:
-        gDPLoadTLUT_pal256(gGfx.disp->gfxHead++, e->unkC);
+        gDPLoadTLUT_pal256(gGfx.disp->gfxHead++, e->paletteOffset);
         for (y = 0; y < gGfx.screenHeight; y += 6) {
             sy = y + layer->pos.y;
             if (sy < 0) {
@@ -452,7 +435,7 @@ void CourseImage_Draw(CourseLayer *layer) {
             if (sy >= gGfx.screenHeight) {
                 break;
             }
-            gDPLoadTextureBlock(gGfx.disp->gfxHead++, e->unk8 + y * gGfx.screenWidth, G_IM_FMT_CI, G_IM_SIZ_8b,
+            gDPLoadTextureBlock(gGfx.disp->gfxHead++, e->imageOffset + y * gGfx.screenWidth, G_IM_FMT_CI, G_IM_SIZ_8b,
                                 gGfx.screenWidth, 6, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             gSPTextureRectangle(gGfx.disp->gfxHead++, 0, sy << 2, (gGfx.screenWidth - 1) << 2, (sy + 6) << 2,

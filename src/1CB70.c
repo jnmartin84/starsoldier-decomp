@@ -1,29 +1,5 @@
 #include "common.h"
 
-/* A camera-scene channel (8 bytes, four at sSceneChannels): the key path being played and its
- * age (camera scenes: key paths for the camera position, the camera rotation and the player's
- * position; worker c, names phase A). */
-struct S_1CB70_1 {
-    /* 0x0 */ s32 unk0;
-    /* 0x4 */ f32 unk4;
-};
-/* (the path object a channel points to) */
-struct S_1CB70_3 {
-    /* 0x00 */ Vec3 unk0;
-    /* 0x0C */ char padC[4];
-    /* 0x10 */ Vec3 unk10;
-};
-/* A stage's camera-scene description (0x14 bytes). */
-struct S_1CB70_2 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ u16 unkE;
-    /* 0x10 */ u8 unk10;
-    /* 0x11 */ u8 unk11;
-    /* 0x12 */ u8 unk12;
-};
 extern StageState gStage;
 extern GfxGlobals gGfx;
 extern Player gPlayer;
@@ -85,7 +61,7 @@ SplineKey sScene36CamRot[6] = { { { 35.0f, 0.0f, -180.0f }, -1.0f }, { { 35.0f, 
 SplineKey sScene36PlayerPos[6] = { { { 0.0f, -500.0f, 200.0f }, -1.0f }, { { 0.0f, -500.0f, 200.0f }, 0.0f }, { { 0.0f, -300.0f, 200.0f }, 180.0f }, { { 0.0f, -300.0f, 200.0f }, 360.0f }, { { 0.0f, -100.0f, 200.0f }, 540.0f }, { { 0.0f, -100.0f, 200.0f }, -2.0f } };
 SplineKey sScene37CamPos[8] = { { { 0.0f, -100.0f, 200.0f }, -1.0f }, { { 0.0f, -100.0f, 200.0f }, 0.0f }, { { 0.0f, -100.0f, 200.0f }, 300.0f }, { { 0.0f, -130.0f, 150.0f }, 420.0f }, { { 0.0f, -200.0f, 200.0f }, -540.0f }, { { 0.0f, -200.0f, 200.0f }, 660.0f }, { { 0.0f, -200.0f, 400.0f }, 780.0f }, { { 0.0f, -200.0f, 400.0f }, -2.0f } };
 SplineKey sScene37CamRot[8] = { { { 90.0f, 0.0f, -180.0f }, -1.0f }, { { 90.0f, 0.0f, -180.0f }, 0.0f }, { { 90.0f, 0.0f, -180.0f }, 300.0f }, { { 180.0f, 0.0f, -180.0f }, 420.0f }, { { 270.0f, 0.0f, -180.0f }, 540.0f }, { { 270.0f, -180.0f, -180.0f }, 660.0f }, { { 215.0f, -180.0f, -180.0f }, 780.0f }, { { 215.0f, -180.0f, -180.0f }, -2.0f } };
-struct S_1CB70_2 sCameraScenes[39] = {
+CameraScene sCameraScenes[39] = {
     { (s32) sScene0CamPos, (s32) sScene0CamRot, 0, -1, 0x3, 2, 1, 0 },
     { (s32) sScene1CamPos, (s32) sScene1CamRot, 0, 0, 0x3, 2, 1, 0 },
     { (s32) sScene2CamPos, (s32) sScene2CamRot, 0, 1, 0x3, 2, 1, 0 },
@@ -126,11 +102,11 @@ struct S_1CB70_2 sCameraScenes[39] = {
     { (s32) sScene37CamPos, (s32) sScene37CamRot, 0, 24, 0x0, 2, 1, 0 },
     { 0, 0, 0, 25, 0x0, 2, 1, 0 },
 };
-struct S_1CB70_1 sSceneChannels[4];
+SceneChannel sSceneChannels[4];
 
 void CameraScene_Start(s16 scene) {
-    struct S_1CB70_2 *desc;
-    struct S_1CB70_1 *chan;
+    CameraScene *desc;
+    SceneChannel *chan;
     s16 i;
 
     desc = &sCameraScenes[scene];
@@ -138,58 +114,58 @@ void CameraScene_Start(s16 scene) {
     for (i = 0; i < 4; i++, chan++) {
         switch (i) {
         case 0:
-            if ((chan->unk0 = desc->unk0) != 0) {
+            if ((chan->path = desc->camPos) != 0) {
                 gStage.flags |= 2;
-                chan->unk4 = 0.0f;
-                if (desc->unkE & 1) {
-                    ((struct S_1CB70_3 *) chan->unk0)->unk0 = gGfx.position;
-                    ((struct S_1CB70_3 *) chan->unk0)->unk10 = gGfx.position;
+                chan->time = 0.0f;
+                if (desc->fromCurrent & 1) {
+                    ((SplineKey *) chan->path)[0].value = gGfx.position;
+                    ((SplineKey *) chan->path)[1].value = gGfx.position;
                 }
             }
             break;
         case 1:
-            if ((chan->unk0 = desc->unk4) != 0) {
+            if ((chan->path = desc->camRot) != 0) {
                 gStage.flags |= 4;
-                chan->unk4 = 0.0f;
-                if (desc->unkE & 2) {
-                    ((struct S_1CB70_3 *) chan->unk0)->unk0 = gGfx.rotation;
-                    ((struct S_1CB70_3 *) chan->unk0)->unk10 = gGfx.rotation;
+                chan->time = 0.0f;
+                if (desc->fromCurrent & 2) {
+                    ((SplineKey *) chan->path)[0].value = gGfx.rotation;
+                    ((SplineKey *) chan->path)[1].value = gGfx.rotation;
                 }
             }
             break;
         case 2:
-            if ((chan->unk0 = desc->unk8) != 0) {
+            if ((chan->path = desc->playerPos) != 0) {
                 gStage.flags |= 0x10;
-                chan->unk4 = 0.0f;
-                if (desc->unkE & 4) {
-                    ((struct S_1CB70_3 *) chan->unk0)->unk0 = gPlayer.pos;
-                    ((struct S_1CB70_3 *) chan->unk0)->unk10 = gPlayer.pos;
+                chan->time = 0.0f;
+                if (desc->fromCurrent & 4) {
+                    ((SplineKey *) chan->path)[0].value = gPlayer.pos;
+                    ((SplineKey *) chan->path)[1].value = gPlayer.pos;
                 }
             }
             break;
         case 3:
-            if (desc->unkC != -1) {
+            if (desc->shipScript != -1) {
                 gStage.flags |= 8;
-                chan->unk0 = desc->unkC;
-                chan->unk4 = 0.0f;
-                CutsceneShip_Start(desc->unkC);
+                chan->path = desc->shipScript;
+                chan->time = 0.0f;
+                CutsceneShip_Start(desc->shipScript);
             }
             break;
         }
     }
-    Camera_SetRotationOrder(desc->unk10, desc->unk11, desc->unk12);
+    Camera_SetRotationOrder(desc->axisOrder[0], desc->axisOrder[1], desc->axisOrder[2]);
 }
 
 void CameraScene_Init(void) {
-    struct S_1CB70_1 *chan;
+    SceneChannel *chan;
     s16 i;
 
     chan = sSceneChannels;
     for (i = 0; i < 4; i++, chan++) {
         if (i == 3) {
-            chan->unk0 = -1;
+            chan->path = -1;
         } else {
-            chan->unk0 = 0;
+            chan->path = 0;
         }
     }
     CutsceneShip_Init();
@@ -201,41 +177,41 @@ void CameraScene_Free(void) {
 }
 
 void CameraScene_Update(void) {
-    struct S_1CB70_1 *chan;
+    SceneChannel *chan;
     s16 i;
 
     chan = sSceneChannels;
     for (i = 0; i < 4; i++, chan++) {
         if ((gStage.flags2 & 0x200) && (gStage.flags2 & 0x10)) {
-            chan->unk4 = 10000.0f;
+            chan->time = 10000.0f;
         }
         switch (i) {
         case 0:
-            if ((SplineKey *) chan->unk0 != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->unk0, &gGfx.position, chan->unk4)) {
-                chan->unk0 = 0;
+            if ((SplineKey *) chan->path != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->path, &gGfx.position, chan->time)) {
+                chan->path = 0;
                 gStage.flags &= ~2;
             }
             break;
         case 1:
-            if ((SplineKey *) chan->unk0 != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->unk0, &gGfx.rotation, chan->unk4)) {
-                chan->unk0 = 0;
+            if ((SplineKey *) chan->path != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->path, &gGfx.rotation, chan->time)) {
+                chan->path = 0;
                 gStage.flags &= ~4;
             }
             break;
         case 2:
-            if ((SplineKey *) chan->unk0 != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->unk0, &gPlayer.pos, chan->unk4)) {
-                chan->unk0 = 0;
+            if ((SplineKey *) chan->path != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->path, &gPlayer.pos, chan->time)) {
+                chan->path = 0;
                 gStage.flags &= ~0x10;
             }
             break;
         case 3:
-            if (chan->unk0 >= 0 && CutsceneShip_Update() == 0) {
-                chan->unk0 = -1;
+            if (chan->path >= 0 && CutsceneShip_Update() == 0) {
+                chan->path = -1;
                 gStage.flags &= ~8;
             }
             break;
         }
-        chan->unk4 += 2.0f;
+        chan->time += 2.0f;
     }
     Camera_ApplyProjection();
 }

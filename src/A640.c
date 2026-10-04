@@ -1,69 +1,32 @@
 #include "common.h"
 
-struct S_A640_2 {
-    /* 0x0 */ s16 unk0;
-    /* 0x2 */ s16 unk2;
-};
 extern Scheduler gScheduler;
-/* The audio manager's command lists and frame infos. */
-struct S_D_80088EE8 {
-    /* 0x0 */ Acmd *unk0[2];
-    /* 0x8 */ struct S_A640_3 *unk8[3];
-};
-/* An audio frame: the buffer, its length and its task. */
-struct S_A640_3 {
-    /* 0x00 */ s16 *unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ char pad6[0x2];
-    /* 0x08 */ SchedTask unk8;
-};
 extern u8 D_8006B700[];
 extern u8 D_8006B7D0[];
 extern u8 D_8006B7D0_end[];
 extern u8 D_80087150[];
-s32 AudioMgr_HandleFrame(struct S_A640_3 *frame, struct S_A640_3 *lastFrame);
+s32 AudioMgr_HandleFrame(AudioFrame *frame, AudioFrame *lastFrame);
 
 extern u8 gPadThreadStack[];
 void AudioMgr_ThreadEntry(void *arg);
 
-/* The audio statistics (flag bits at 0, maxima at 4, 8 and 0xC). Fields, not an array: a
- * chained zero assignment re-reads each field (AudioMgr_Init). */
-struct S_D_80088DB0 {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ u32 unk4;
-    /* 0x8 */ u32 unk8;
-    /* 0xC */ u32 unkC;
-};
-/* An audio DMA buffer (0x14 bytes): list links, the ROM address it holds, the frame it was
- * last used in, and the buffer. */
-struct S_A640_5 {
-    /* 0x00 */ ALLink unk0;
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;
-    /* 0x10 */ u8 *unk10;
-};
-/* The audio DMA state: the used and free buffer lists. */
-struct S_D_80089140 {
-    /* 0x0 */ struct S_A640_5 *unk0;
-    /* 0x4 */ struct S_A640_5 *unk4;
-};
 s32 AudioMgr_DmaCallback(s32 addr, s32 len, void *state);
 void AudioMgr_Stop(void);
 s32 *AudioMgr_GetStats(void);
 void *AudioMgr_Alloc(s32 size);
 s32 *AudioMgr_DmaNew(s32 **state);
 
-struct S_D_80088DB0 sAudioStats;
+AudioStats sAudioStats;
 s32 sAudioSchedCmdQueue;
 SchedClient sAudioSchedClient;
-struct S_D_80088EE8 sAudioBuffers;
+AudioBuffers sAudioBuffers;
 OSThread sAudioThread;
 OSMesgQueue sAudioReplyQueue;
 OSMesg sAudioReplyMsgs[8];
 ALGlobals sAudioGlobals;
 s32 D_80089134; /* no code names it */
 ALHeap *sAudioHeap;
-struct S_D_80089140 sAudioDmaState;
+AudioDmaState sAudioDmaState;
 u32 sAudioFrameCount;
 u32 sAudioDmaCount;
 u16 sAudioDmaBufferCount;
@@ -81,10 +44,10 @@ OSMesg sAudioDmaMsgs[50];
 s32 AudioMgr_Init(ALSynConfig *synConfig, AudioMgrConfig *amConfig) {
     s32 i;
     f32 fsize;
-    struct S_A640_5 *dmaBuffs;
+    AudioDmaBuffer *dmaBuffs;
     s16 err;
 
-    sAudioStats.unk0 = sAudioStats.unk4 = sAudioStats.unk8 = sAudioStats.unkC = 0;
+    sAudioStats.errorFlags = sAudioStats.maxDma = sAudioStats.maxBuffersUsed = sAudioStats.maxCmdLen = 0;
     sAudioDmaCount = sAudioCmdListIndex = 0;
     err = 0;
     sAudioFrameCount = sAudioDmaCount;
@@ -104,39 +67,39 @@ s32 AudioMgr_Init(ALSynConfig *synConfig, AudioMgrConfig *amConfig) {
     sAudioMinFrameSamples = sAudioFrameSamples - 0x10;
     sAudioMaxFrameSamples = sAudioFrameSamples + 0x100;
     alInit(&sAudioGlobals, synConfig);
-    dmaBuffs = AudioMgr_Alloc(sAudioDmaBufferCount * sizeof(struct S_A640_5));
+    dmaBuffs = AudioMgr_Alloc(sAudioDmaBufferCount * sizeof(AudioDmaBuffer));
     if (dmaBuffs == NULL) {
         err = 1;
         goto done;
     }
-    dmaBuffs[0].unk0.prev = dmaBuffs[0].unk0.next = dmaBuffs[sAudioDmaBufferCount - 1].unk0.next = NULL;
+    dmaBuffs[0].link.prev = dmaBuffs[0].link.next = dmaBuffs[sAudioDmaBufferCount - 1].link.next = NULL;
     for (i = 0; i < sAudioDmaBufferCount - 1; i++) {
-        alLink(&dmaBuffs[i + 1].unk0, &dmaBuffs[i].unk0);
-        if ((dmaBuffs[i].unk10 = AudioMgr_Alloc(sAudioDmaBufferSize)) == NULL) {
+        alLink(&dmaBuffs[i + 1].link, &dmaBuffs[i].link);
+        if ((dmaBuffs[i].buffer = AudioMgr_Alloc(sAudioDmaBufferSize)) == NULL) {
             err = 1;
             goto done;
         }
     }
-    if ((dmaBuffs[i].unk10 = AudioMgr_Alloc(sAudioDmaBufferSize)) == NULL) {
+    if ((dmaBuffs[i].buffer = AudioMgr_Alloc(sAudioDmaBufferSize)) == NULL) {
         err = 1;
         goto done;
     }
-    sAudioDmaState.unk0 = NULL;
-    sAudioDmaState.unk4 = dmaBuffs;
+    sAudioDmaState.used = NULL;
+    sAudioDmaState.free = dmaBuffs;
     sAudioMaxCmdListLen = amConfig->maxCmdListLen;
     for (i = 0; i < 2; i++) {
-        if ((sAudioBuffers.unk0[i] = AudioMgr_Alloc(sAudioMaxCmdListLen * sizeof(Acmd))) == NULL) {
+        if ((sAudioBuffers.cmdList[i] = AudioMgr_Alloc(sAudioMaxCmdListLen * sizeof(Acmd))) == NULL) {
             err = 1;
             goto done;
         }
     }
     for (i = 0; i < 3; i++) {
-        if ((sAudioBuffers.unk8[i] = AudioMgr_Alloc(0x60)) == NULL) {
+        if ((sAudioBuffers.frames[i] = AudioMgr_Alloc(0x60)) == NULL) {
             err = 1;
             goto done;
         }
-        sAudioBuffers.unk8[i]->unk0 = AudioMgr_Alloc(sAudioMaxFrameSamples * 4);
-        if (sAudioBuffers.unk8[i]->unk0 == NULL) {
+        sAudioBuffers.frames[i]->buffer = AudioMgr_Alloc(sAudioMaxFrameSamples * 4);
+        if (sAudioBuffers.frames[i]->buffer == NULL) {
             err = 1;
             goto done;
         }
@@ -180,7 +143,7 @@ s32 *AudioMgr_GetStats(void) {
 
 void *AudioMgr_Alloc(s32 size) {
     if ((sAudioHeap->len - (sAudioHeap->cur - sAudioHeap->base)) < size) {
-        sAudioStats.unk0 |= 1;
+        sAudioStats.errorFlags |= 1;
         return NULL;
     }
     return alHeapDBAlloc(NULL, 0, sAudioHeap, 1, size);
@@ -189,7 +152,7 @@ void *AudioMgr_Alloc(s32 size) {
 void AudioMgr_ThreadEntry(void *arg) {
     s32 done;
     s32 count;
-    struct S_A640_2 msg;
+    SchedMsg msg;
     void *lastInfo;
 
     done = 0;
@@ -202,10 +165,10 @@ void AudioMgr_ThreadEntry(void *arg) {
             done = 1;
             Sfx_Shutdown();
         } else {
-            switch (msg.unk2) {
+            switch (msg.type) {
             case 0:
-                if (AudioMgr_HandleFrame(sAudioBuffers.unk8[sAudioFrameCount % 3], lastInfo) != 0) {
-                    osRecvMesg(&sAudioReplyQueue, (OSMesg *) &lastInfo, OS_MESG_BLOCK);
+                if (AudioMgr_HandleFrame(sAudioBuffers.frames[sAudioFrameCount % 3], lastInfo) != 0) {
+                    osRecvMesg(&sAudioReplyQueue, &lastInfo, OS_MESG_BLOCK);
                     Music_Update();
                     Sfx_Update();
                 }
@@ -220,7 +183,7 @@ void AudioMgr_ThreadEntry(void *arg) {
     alClose(&sAudioGlobals);
 }
 
-s32 AudioMgr_HandleFrame(struct S_A640_3 *frame, struct S_A640_3 *lastFrame) {
+s32 AudioMgr_HandleFrame(AudioFrame *frame, AudioFrame *lastFrame) {
     s16 *outBuf;
     Acmd *cmdp;
     s32 cmdLen;
@@ -228,21 +191,21 @@ s32 AudioMgr_HandleFrame(struct S_A640_3 *frame, struct S_A640_3 *lastFrame) {
     SchedTask *task;
 
     AudioMgr_ClearDma();
-    outBuf = (s16 *) osVirtualToPhysical(frame->unk0);
+    outBuf = (s16 *) osVirtualToPhysical(frame->buffer);
     if (lastFrame != NULL) {
-        osAiSetNextBuffer(lastFrame->unk0, lastFrame->unk4 << 2);
+        osAiSetNextBuffer(lastFrame->buffer, lastFrame->samples << 2);
     }
     left = osAiGetLength() >> 2;
-    frame->unk4 = ((sAudioFrameSamples - left + 0xF0) & ~0xF) + 16;
-    if (frame->unk4 < sAudioMinFrameSamples) {
-        frame->unk4 = sAudioMinFrameSamples;
+    frame->samples = ((sAudioFrameSamples - left + 0xF0) & ~0xF) + 16;
+    if (frame->samples < sAudioMinFrameSamples) {
+        frame->samples = sAudioMinFrameSamples;
     }
-    cmdp = alAudioFrame(sAudioBuffers.unk0[sAudioCmdListIndex], &cmdLen, outBuf, frame->unk4);
-    if (sAudioStats.unkC < cmdLen) {
-        sAudioStats.unkC = cmdLen;
+    cmdp = alAudioFrame(sAudioBuffers.cmdList[sAudioCmdListIndex], &cmdLen, outBuf, frame->samples);
+    if (sAudioStats.maxCmdLen < cmdLen) {
+        sAudioStats.maxCmdLen = cmdLen;
     }
     if (sAudioMaxCmdListLen < cmdLen) {
-        sAudioStats.unk0 |= 8;
+        sAudioStats.errorFlags |= 8;
         return 0;
     }
     if (cmdLen == 0) {
@@ -251,12 +214,12 @@ s32 AudioMgr_HandleFrame(struct S_A640_3 *frame, struct S_A640_3 *lastFrame) {
     if (cmdLen == 0) {
         return 0;
     }
-    task = &frame->unk8;
+    task = &frame->task;
     task->flags = 8;
     task->doneQueue = &sAudioReplyQueue;
     task->doneMsg = frame;
-    task->task.t.data_ptr = (u64 *) sAudioBuffers.unk0[sAudioCmdListIndex];
-    task->task.t.data_size = (cmdp - sAudioBuffers.unk0[sAudioCmdListIndex]) * sizeof(Acmd);
+    task->task.t.data_ptr = (u64 *) sAudioBuffers.cmdList[sAudioCmdListIndex];
+    task->task.t.data_size = (cmdp - sAudioBuffers.cmdList[sAudioCmdListIndex]) * sizeof(Acmd);
     task->task.t.type = M_AUDTASK;
     task->task.t.ucode_boot = (u64 *) D_8006B700;
     task->task.t.ucode_boot_size = D_8006B7D0_end - D_8006B700;
@@ -280,48 +243,48 @@ s32 AudioMgr_DmaCallback(s32 addr, s32 len, void *state) {
     s32 delta;
     s32 addrEnd;
     s32 buffEnd;
-    struct S_A640_5 *dmaPtr;
-    struct S_A640_5 *lastDmaPtr;
+    AudioDmaBuffer *dmaPtr;
+    AudioDmaBuffer *lastDmaPtr;
 
     lastDmaPtr = NULL;
-    dmaPtr = sAudioDmaState.unk0;
+    dmaPtr = sAudioDmaState.used;
     while (dmaPtr != NULL) {
         addrEnd = addr + len;
-        buffEnd = dmaPtr->unk8 + sAudioDmaBufferSize;
-        if (addr < dmaPtr->unk8) {
+        buffEnd = dmaPtr->romAddr + sAudioDmaBufferSize;
+        if (addr < dmaPtr->romAddr) {
             break;
         } else if (addrEnd <= buffEnd) {
-            dmaPtr->unkC = sAudioFrameCount;
-            foundBuffer = dmaPtr->unk10 + addr - dmaPtr->unk8;
+            dmaPtr->lastFrame = sAudioFrameCount;
+            foundBuffer = dmaPtr->buffer + addr - dmaPtr->romAddr;
             return osVirtualToPhysical(foundBuffer);
         }
         lastDmaPtr = dmaPtr;
-        dmaPtr = (struct S_A640_5 *) dmaPtr->unk0.next;
+        dmaPtr = (AudioDmaBuffer *) dmaPtr->link.next;
     }
-    dmaPtr = sAudioDmaState.unk4;
+    dmaPtr = sAudioDmaState.free;
     if (dmaPtr == NULL) {
-        return osVirtualToPhysical(sAudioDmaState.unk0);
+        return osVirtualToPhysical(sAudioDmaState.used);
     }
-    sAudioDmaState.unk4 = (struct S_A640_5 *) dmaPtr->unk0.next;
-    alUnlink(&dmaPtr->unk0);
+    sAudioDmaState.free = (AudioDmaBuffer *) dmaPtr->link.next;
+    alUnlink(&dmaPtr->link);
     if (lastDmaPtr != NULL) {
-        alLink(&dmaPtr->unk0, &lastDmaPtr->unk0);
-    } else if (sAudioDmaState.unk0 != NULL) {
-        lastDmaPtr = sAudioDmaState.unk0;
-        sAudioDmaState.unk0 = dmaPtr;
-        dmaPtr->unk0.next = &lastDmaPtr->unk0;
-        dmaPtr->unk0.prev = NULL;
-        lastDmaPtr->unk0.prev = &dmaPtr->unk0;
+        alLink(&dmaPtr->link, &lastDmaPtr->link);
+    } else if (sAudioDmaState.used != NULL) {
+        lastDmaPtr = sAudioDmaState.used;
+        sAudioDmaState.used = dmaPtr;
+        dmaPtr->link.next = &lastDmaPtr->link;
+        dmaPtr->link.prev = NULL;
+        lastDmaPtr->link.prev = &dmaPtr->link;
     } else {
-        sAudioDmaState.unk0 = dmaPtr;
-        dmaPtr->unk0.next = NULL;
-        dmaPtr->unk0.prev = NULL;
+        sAudioDmaState.used = dmaPtr;
+        dmaPtr->link.next = NULL;
+        dmaPtr->link.prev = NULL;
     }
-    foundBuffer = dmaPtr->unk10;
+    foundBuffer = dmaPtr->buffer;
     delta = addr & 1;
     addr -= delta;
-    dmaPtr->unk8 = addr;
-    dmaPtr->unkC = sAudioFrameCount;
+    dmaPtr->romAddr = addr;
+    dmaPtr->lastFrame = sAudioFrameCount;
     File_DmaRead((void *) addr, foundBuffer, sAudioDmaBufferSize, 0, &sAudioDmaIoMesgs[sAudioDmaCount++], &sAudioDmaQueue, 0);
     return osVirtualToPhysical(foundBuffer) + delta;
 }
@@ -335,41 +298,41 @@ s32 *AudioMgr_DmaNew(s32 **state) {
 void AudioMgr_ClearDma(void) {
     u32 i;
     OSIoMesg *iomsg;
-    struct S_A640_5 *dmaPtr;
-    struct S_A640_5 *nextPtr;
+    AudioDmaBuffer *dmaPtr;
+    AudioDmaBuffer *nextPtr;
 
-    if (sAudioStats.unk4 < sAudioDmaCount) {
-        sAudioStats.unk4 = sAudioDmaCount;
+    if (sAudioStats.maxDma < sAudioDmaCount) {
+        sAudioStats.maxDma = sAudioDmaCount;
     }
     i = 0;
-    for (dmaPtr = sAudioDmaState.unk0; dmaPtr != NULL; dmaPtr = (struct S_A640_5 *) dmaPtr->unk0.next) {
+    for (dmaPtr = sAudioDmaState.used; dmaPtr != NULL; dmaPtr = (AudioDmaBuffer *) dmaPtr->link.next) {
         i++;
     }
-    if (sAudioStats.unk8 < i) {
-        sAudioStats.unk8 = i;
+    if (sAudioStats.maxBuffersUsed < i) {
+        sAudioStats.maxBuffersUsed = i;
     }
     if (!(i < sAudioDmaBufferCount)) {
-        sAudioStats.unk0 |= 0x10;
+        sAudioStats.errorFlags |= 0x10;
     }
     for (i = 0; i < sAudioDmaCount; i++) {
         if (osRecvMesg(&sAudioDmaQueue, (OSMesg *) &iomsg, OS_MESG_NOBLOCK) == -1) {
-            sAudioStats.unk0 |= 2;
+            sAudioStats.errorFlags |= 2;
         }
     }
-    dmaPtr = sAudioDmaState.unk0;
+    dmaPtr = sAudioDmaState.used;
     while (dmaPtr != NULL) {
-        nextPtr = (struct S_A640_5 *) dmaPtr->unk0.next;
-        if (dmaPtr->unkC + 1 < sAudioFrameCount) {
-            if (sAudioDmaState.unk0 == dmaPtr) {
-                sAudioDmaState.unk0 = (struct S_A640_5 *) dmaPtr->unk0.next;
+        nextPtr = (AudioDmaBuffer *) dmaPtr->link.next;
+        if (dmaPtr->lastFrame + 1 < sAudioFrameCount) {
+            if (sAudioDmaState.used == dmaPtr) {
+                sAudioDmaState.used = (AudioDmaBuffer *) dmaPtr->link.next;
             }
-            alUnlink(&dmaPtr->unk0);
-            if (sAudioDmaState.unk4 != NULL) {
-                alLink(&dmaPtr->unk0, &sAudioDmaState.unk4->unk0);
+            alUnlink(&dmaPtr->link);
+            if (sAudioDmaState.free != NULL) {
+                alLink(&dmaPtr->link, &sAudioDmaState.free->link);
             } else {
-                sAudioDmaState.unk4 = dmaPtr;
-                dmaPtr->unk0.next = NULL;
-                dmaPtr->unk0.prev = NULL;
+                sAudioDmaState.free = dmaPtr;
+                dmaPtr->link.next = NULL;
+                dmaPtr->link.prev = NULL;
             }
         }
         dmaPtr = nextPtr;

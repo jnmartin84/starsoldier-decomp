@@ -60,4 +60,10 @@ typedef struct Scheduler {
     /* 0x269 */ char pad269[0x7];
 } Scheduler; /* size = 0x270 */
 
+/* A message the scheduler sends its clients (4 bytes). */
+typedef struct SchedMsg {
+    /* 0x0 */ s16 unk0;
+    /* 0x2 */ s16 type;           /* 0 retrace, 10 quit */
+} SchedMsg; /* size = 0x4 */
+
 #endif

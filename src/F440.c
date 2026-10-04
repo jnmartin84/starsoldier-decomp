@@ -7,22 +7,12 @@ extern u8 D_7159B0[];
 extern u8 D_71A790[];
 extern u8 D_714610[];
 extern u8 D_7159B0_end[];
-/* A line of centred or placed text: x (-1 centres it), the gap to the next line, the colour
- * and the text. */
-struct S_F440_1 {
-    /* 0x0 */ s16 x;
-    /* 0x2 */ s16 dy;
-    /* 0x4 */ u8 r;
-    /* 0x5 */ u8 g;
-    /* 0x6 */ u8 b;
-    /* 0x8 */ char *text;
-};
 extern TextMetrics gTextMetrics;
 extern GfxGlobals gGfx;
 void StaffRoll_Free(void);
 
 /* The two staff-roll pages: x (-1 centres), gap, colour, text; a NULL text ends a page. */
-struct S_F440_1 sStaffPage1[19] = {
+StaffLine sStaffPage1[19] = {
     { -1, 8, 255, 255, 255, "STAR SOLDIER" },
     { -1, 8, 255, 255, 255, "VANISHING EARTH" },
     { -1, 16, 255, 255, 255, "PROJECT STAFF" },
@@ -43,7 +33,7 @@ struct S_F440_1 sStaffPage1[19] = {
     { 160, 12, 255, 255, 255, "OSAMU NARITA" },
     { 0, 0, 0, 0, 0, NULL },
 };
-struct S_F440_1 sStaffPage2[18] = {
+StaffLine sStaffPage2[18] = {
     { -1, 8, 255, 255, 255, "STAR SOLDIER" },
     { -1, 8, 255, 255, 255, "VANISHING EARTH" },
     { -1, 16, 255, 255, 255, "PROJECT STAFF" },
@@ -64,7 +54,7 @@ struct S_F440_1 sStaffPage2[18] = {
     { 0, 0, 0, 0, 0, NULL },
 };
 
-void StaffRoll_DrawPage(struct S_F440_1 *line, s16 y) {
+void StaffRoll_DrawPage(StaffLine *line, s16 y) {
     s16 x;
 
     Text_SetupSmallFont();

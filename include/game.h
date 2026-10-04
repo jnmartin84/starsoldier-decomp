@@ -17,5 +17,8 @@
 #include "score.h"
 #include "audio.h"
 #include "collision.h"
+#include "effect.h"
+#include "camera.h"
+#include "sys.h"
 
 #endif

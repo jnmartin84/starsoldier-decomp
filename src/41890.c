@@ -1,11 +1,5 @@
 #include "common.h"
 
-/* A model table entry (sShipModels, 8 bytes): the model's argument and its +0x10 value. */
-struct S_41890_C3E0 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ char pad6[0x2];
-};                                                  /* size = 0x8 */
 void Player_UpdateCombo(void);
 extern Controller gController;
 void Player_LoadModel(void);
@@ -43,7 +37,7 @@ void Player_StartEntry(void);
 void Player_StartStage(void);
 void Player_FreeModel(void);
 
-struct S_41890_C3E0 sShipModels[3] = { { 0x010039A0, -1, { 0 } }, { 0x01007540, -1, { 0 } }, { 0x0100BA6C, -1, { 0 } } };
+ShipModel sShipModels[3] = { { 0x010039A0, -1, { 0 } }, { 0x01007540, -1, { 0 } }, { 0x0100BA6C, -1, { 0 } } };
 /* Two camera paths (position, time; -1 starts, -2 ends) for Spline_EvalVec3Keys, and a point. */
 f32 sPlayerRespawnPath[5][4] = { { 30.0f, -200.0f, 300.0f, -1.0f }, { 30.0f, -200.0f, 300.0f, 0.0f }, { -50.0f, -100.0f, 300.0f, 30.0f }, { 0.0f, -100.0f, 200.0f, 60.0f }, { 0.0f, -100.0f, 200.0f, -2.0f } };
 f32 sPlayerEntryPath[4][4] = { { 0.0f, -150.0f, 250.0f, -1.0f }, { 0.0f, -150.0f, 250.0f, 0.0f }, { 0.0f, -100.0f, 200.0f, 16.0f }, { 0.0f, -100.0f, 200.0f, -2.0f } };
@@ -64,12 +58,12 @@ void Player_LoadShipModels(void) {
     s16 i;
 
     for (i = 0; i < 3; i++) {
-        gPlayer.shipModels[i].model = Model_LoadCompressed(sShipModels[i].unk0, &D_7D4480, &D_7DEDD0);
+        gPlayer.shipModels[i].model = Model_LoadCompressed(sShipModels[i].modelOffset, &D_7D4480, &D_7DEDD0);
         gPlayer.shipModels[i].anim = 0;
         gPlayer.shipModels[i].frame = 0.0f;
         gPlayer.shipModels[i].endFrame = 0.0f;
         gPlayer.shipModels[i].speed = 0.0f;
-        gPlayer.shipModels[i].rootPart = sShipModels[i].unk4;
+        gPlayer.shipModels[i].rootPart = sShipModels[i].rootPart;
         AnimPlayer_Update(&gPlayer.shipModels[i].model);
         gPlayer.shipModels[i].anim = -1;
     }
@@ -95,14 +89,14 @@ void Player_ResetAnimation(void) {
 }
 
 void Player_LoadModel(void) {
-    struct S_41890_C3E0 *entry;
+    ShipModel *entry;
 
     if (gPlayer.model.model != NULL) {
         Model_Free(gPlayer.model.model);
     }
     entry = &sShipModels[gPlayer.ship];
-    gPlayer.model.model = Model_LoadCompressed(entry->unk0, &D_7D4480, &D_7DEDD0);
-    gPlayer.model.rootPart = entry->unk4;
+    gPlayer.model.model = Model_LoadCompressed(entry->modelOffset, &D_7D4480, &D_7DEDD0);
+    gPlayer.model.rootPart = entry->rootPart;
     Player_ResetAnimation();
 }
 
@@ -624,10 +618,10 @@ void Player_AddScore(s32 points) {
 
 void Player_UpdateMaxHits(void) {
     if (gStage.flags2 & 0x40) {
-        if ((u32) gPlayer.bossMaxHits < (u32) gPlayer.hits) {
+        if (gPlayer.bossMaxHits < (u32) gPlayer.hits) {
             gPlayer.bossMaxHits = (u32) gPlayer.hits;
         }
-    } else if ((u32) gPlayer.enemyMaxHits < (u32) gPlayer.hits) {
+    } else if (gPlayer.enemyMaxHits < (u32) gPlayer.hits) {
         gPlayer.enemyMaxHits = (u32) gPlayer.hits;
     }
 }
