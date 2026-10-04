@@ -157,13 +157,13 @@ extern s32 D_8009F800;
 void func_8001FFBC(s16 arg0, s16 arg1, s16 arg2, u8 arg3);
 void func_8002053C(s16 arg0);
 void func_8002076C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80020808(u8 arg0, u8 arg1);
 void func_80020AB4(s32 arg0);
 void func_80020B44(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 void func_80021848(f32 arg0, f32 arg1, f32 arg2);
 void func_80021868(f32 arg0, f32 arg1, f32 arg2);
 void func_80021AAC(void);
 void func_800221A4(void);
-extern f32 D_80082F54; /* 0.9 */
 extern Vec3 D_8009F678;
 extern Vec3 D_8009F684;
 extern Vec3 D_8009F690;
@@ -176,7 +176,6 @@ struct S_1FCA0_3 {
     /* 0x0 */ u64 *unk0;
     /* 0x4 */ u64 *unk4;
 };
-void func_8001CBEC(s16, s16, char *, s32);
 void func_8001FFE8(void);
 void func_8001FB5C(void);
 extern s16 D_8009F7E0;
@@ -428,7 +427,44 @@ void func_8001FFBC(s16 arg0, s16 arg1, s16 arg2, u8 arg3) {
     D_8009F670.unk187 = arg3;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_8001FFE8.s")
+void func_8001FFE8(void) {
+    f32 phase;
+    f32 dsdx;
+    s16 y;
+
+    if (D_8009F670.unk174 != 0) {
+        D_8009F670.unk170 += D_8009F670.unk174;
+        if (D_8009F670.unk174 < 0) {
+            if (D_8009F670.unk170 <= D_8009F670.unk172) {
+                D_8009F670.unk170 = D_8009F670.unk172;
+            }
+        } else if (D_8009F670.unk170 >= D_8009F670.unk172) {
+            D_8009F670.unk170 = D_8009F670.unk172;
+        }
+        if (D_8009F670.unk172 == D_8009F670.unk170) {
+            D_8009F670.unk174 = 0;
+        }
+    }
+    func_800207A8(0, 0, 0, D_8009F670.unk170);
+    gDPSetRenderMode(D_8009F670.unk4->unk8++, G_RM_CLD_SURF, G_RM_CLD_SURF2);
+    gDPSetCombine(D_8009F670.unk4->unk8++, 0xFFFFFF, 0xFFFCF67B);
+    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
+    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_NONE);
+    gDPSetColorDither(D_8009F670.unk4->unk8++, G_CD_NOISE);
+    phase = (D_8009F670.unk4->unkE358 * 4) % 360;
+    for (y = 0; y < D_8009F670.unk17A - 1; y += 2) {
+        if (D_8009F670.unk187 != 0) {
+            dsdx = __sinf((y * 4 + phase) * 0.017453292519943295) * 32.0f + 1024.0f;
+        } else {
+            dsdx = 1024.0f;
+        }
+        gDPLoadTextureBlock(D_8009F670.unk4->unk8++, (u16 *) (D_8009F670.unk0 + 0x80000000) + y * D_8009F670.unk178,
+                            G_IM_FMT_RGBA, G_IM_SIZ_16b, D_8009F670.unk178, 2, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+        gSPTextureRectangle(D_8009F670.unk4->unk8++, 0, y << 2, (D_8009F670.unk178 - 1) << 2, (y + 2) << 2,
+                            G_TX_RENDERTILE, 0, 0, dsdx, 1 << 10);
+    }
+}
 
 
 void func_8002053C(s16 arg0) {
@@ -467,7 +503,55 @@ void func_800207A8(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
     gDPSetPrimColor(D_8009F670.unk4->unk8++, 0, 0, arg0, arg1, arg2, arg3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_80020808.s")
+void func_80020808(u8 arg0, u8 arg1) {
+    switch (arg0) {
+    case 0:
+        break;
+    case 1:
+        gDPSetRenderMode(D_8009F670.unk4->unk8++, 0, 0);
+        break;
+    case 2:
+        gDPSetRenderMode(D_8009F670.unk4->unk8++, 0x0F0A4000, 0);
+        break;
+    case 3:
+        gDPSetRenderMode(D_8009F670.unk4->unk8++, 0x504240, 0);
+        break;
+    case 4:
+        gDPSetRenderMode(D_8009F670.unk4->unk8++, 0x504A50, 0);
+        break;
+    }
+    switch (arg1) {
+    case 0:
+        break;
+    case 1:
+        gDPSetCombine(D_8009F670.unk4->unk8++, 0xFFFFFF, 0xFFFE793C);
+        break;
+    case 2:
+        gDPSetCombine(D_8009F670.unk4->unk8++, 0xFFFFFF, 0xFFFDF6FB);
+        break;
+    case 3:
+        gDPSetCombine(D_8009F670.unk4->unk8++, 0xFFFFFF, 0xFFFCF87C);
+        break;
+    case 4:
+        gDPSetCombine(D_8009F670.unk4->unk8++, 0xFFFFFF, 0xFFFCF279);
+        break;
+    case 5:
+        gDPSetCombine(D_8009F670.unk4->unk8++, 0x127E24, 0xFFFFF9FC);
+        break;
+    case 6:
+        gDPSetCombine(D_8009F670.unk4->unk8++, 0x121824, 0xFF33FFFF);
+        break;
+    case 7:
+        gDPSetCombine(D_8009F670.unk4->unk8++, 0x119623, 0xFF2FFFFF);
+        break;
+    case 8:
+        gDPSetCombine(D_8009F670.unk4->unk8++, 0x121624, 0xFF2FFFFF);
+        break;
+    case 9:
+        gDPSetCombine(D_8009F670.unk4->unk8++, 0x30B261, 0xFF67FFFF);
+        break;
+    }
+}
 
 
 void func_80020AB4(s32 arg0) {
@@ -589,7 +673,45 @@ void func_80021338(u8 arg0) {
     gDPPipeSync(D_8009F670.unk4->unk8++);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1FCA0/func_800214C4.s")
+void func_800214C4(void) {
+    Vec3 v;
+    f32 m[4][4];
+
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    if (0.0f != D_8009F670.unk2C) {
+        func_80054DD4(2);
+        v.x = func_800406E8(0, -100) / 1000.0f;
+        v.y = func_800406E8(0, -100) / 1000.0f;
+        v.x += 0.9f * (v.x < 0 ? -1 : 1);
+        v.y += 0.9f * (v.y < 0 ? -1 : 1);
+        v.x *= D_8009F670.unk2C;
+        v.y *= D_8009F670.unk2C;
+    }
+    v.x += D_8009F670.unk30;
+    v.y += D_8009F670.unk34;
+    v.z += D_8009F670.unk38;
+    D_8009F848 = D_8009F684;
+    func_80055FE0(m);
+    func_8002249C(m, &D_8009F6AC, D_8009F7F9);
+    func_80055FE0(D_8009F6B8);
+    func_80022560(D_8009F6B8, v.x, v.y, v.z);
+    func_80056030(m, D_8009F6B8, D_8009F6B8);
+    D_8009F670.unk20.x = 0.0f;
+    D_8009F670.unk20.z = 0.0f;
+    D_8009F670.unk20.y = 1.0f;
+    func_800565D0((struct S_571D0_0 *) m, (struct S_571D0_0 *) &D_8009F690, (struct S_571D0_0 *) &D_8009F690);
+    D_8009F678 = v;
+    D_8009F670.unk14.y = 0.0f;
+    D_8009F670.unk14.x = 0.0f;
+    D_8009F670.unk14.z = -200.0f;
+    func_800565D0((struct S_571D0_0 *) D_8009F6B8, (struct S_571D0_0 *) &D_8009F684, (struct S_571D0_0 *) &D_8009F684);
+    v.x = D_8009F670.unk14.x - D_8009F670.unk8.x;
+    v.y = D_8009F670.unk14.y - D_8009F670.unk8.y;
+    v.z = D_8009F670.unk14.z - D_8009F670.unk8.z;
+    func_80056B80(D_8009F778, 0.0f, &v);
+}
 
 void func_80021740(void) {
     u16 perspNorm;

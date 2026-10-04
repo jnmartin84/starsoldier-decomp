@@ -1,6 +1,5 @@
 #include "common.h"
 
-void func_8001CBEC(s16, s16, char *, s32);
 /* A menu item (0x34 bytes): its selection and its labels. */
 struct S_445B0_1 {
     /* 0x00 */ u8 unk0;
@@ -363,7 +362,6 @@ void func_80044310(void) {
 /* The help texts. */
 extern char *D_80076710[];
 extern u8 D_8009F830[];
-void func_80020808(u8, u8);
 #define gSPObjLoadTxtr(pkt, tptr) gDma0p(pkt, 0xC1, tptr, 23)
 #define gSPBgRectCopy(pkt, m) gDma0p(pkt, 0x02, m, 0)
 

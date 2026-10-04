@@ -163,7 +163,6 @@ extern s16 D_800A9500;
 extern u8 D_800A9517;
 extern u16 D_800A94FC;
 extern u16 D_800A9502;
-extern char D_80084B78[];
 int sprintf(char *, const char *, ...);
 extern s32 D_7D4480;
 extern s32 D_7DEDD0;
@@ -176,19 +175,8 @@ extern struct S_D_8009F674 *D_8009F674;
 extern f32 D_8009F868[4][4];
 extern struct S_41890_9CA0 D_800A9CA0[];
 extern char D_8009E430[];
-extern char D_80084B54[];
-extern char D_80084B64[];
-extern f32 D_80084BE8; /* 0.8f */
-extern char D_80084B7C[];
-extern char D_80084B8C[];
-extern f64 D_80084BB0; /* 0.0174532925199432955 */
-extern f64 D_80084BB8; /* 0.0174532925199432955 */
 extern struct S_D_800A0C30 D_800A0C30;
 f32 __sinf(f32);
-extern f32 D_80084BEC; /* 0.075f */
-extern f32 D_80084BC0; /* 42.7f */
-extern f32 D_80084BC4; /* 42.7f */
-extern f64 D_80084BC8; /* 0.0174532925199432955 */
 extern f32 D_800A94DC;
 /* A speed table entry (D_8007C4BC, 12 bytes). */
 struct S_41890_C4BC {
@@ -224,7 +212,6 @@ struct S_D_80090BF0 {
     /* 0x0018 */ struct S_41890_obj unk18[64];
 };
 extern struct S_D_80090BF0 D_80090BF0;
-extern char D_80084B9C[];
 extern s8 D_800A9519;
 void *memcpy(void *, void *, s32);
 void func_80041E84(struct S_41890_9A14 *arg0);
@@ -239,10 +226,6 @@ void func_80042E90(void);
 void func_80042EB4(void);
 void func_80042F04(void);
 
-extern char D_80084B40[]; /* "MID" */
-extern char D_80084B44[]; /* "HIGH" */
-extern char D_80084B4C[]; /* "MID" */
-extern char D_80084B50[]; /* "LOW" */
 /* A sound level entry (0xC bytes; the code reads it from +4 as D_8007C4BC): name, volume, sound. */
 struct S_41890_C4B8 {
     /* 0x0 */ char *unk0;
@@ -256,7 +239,7 @@ f32 D_8007C448[4][4] = { { 0.0f, -150.0f, 250.0f, -1.0f }, { 0.0f, -150.0f, 250.
 Vec3 D_8007C488 = { 0.0f, -100.0f, 200.0f };
 s32 D_8007C494[3] = { 3000000, 6000000, 9000000 };
 struct S_41890_C4A0 D_8007C4A0[3] = { { 5.5f, 4.0f }, { 7.0f, 4.5f }, { 4.0f, 3.0f } };
-struct S_41890_C4B8 D_8007C4B8[4] = { { D_80084B40, 1.0f, 427 }, { D_80084B44, 1.2f, 427 }, { D_80084B4C, 1.0f, 428 }, { D_80084B50, 0.8f, 428 } };
+struct S_41890_C4B8 D_8007C4B8[4] = { { "MID", 1.0f, 427 }, { "HIGH", 1.2f, 427 }, { "MID", 1.0f, 428 }, { "LOW", 0.8f, 428 } };
 struct S_41890_C4E8 D_8007C4E8[5] = {
     { { 20.0f, 20.0f, -10.0f }, -40.0f, 0.0f, 0.0f, 4.0f, 10.0f, -1, 0 },
     { { 20.0f, -20.0f, -10.0f }, -40.0f, 0.0f, 0.0f, 4.0f, 10.0f, -1, 0 },
@@ -498,8 +481,8 @@ void func_800413FC(void) {
     }
     if ((D_800A3580.unkAC & 0x80) && D_800A3580.unkCD == 0) {
         D_800A3580.unk9C += 27.0f;
-        rot.x = __sinf(D_800A3580.unk9C * 1.5f * D_80084BB0) * 2.0f;
-        rot.y = __sinf(D_800A3580.unk9C * D_80084BB8) * 2.0f;
+        rot.x = __sinf(D_800A3580.unk9C * 1.5f * 0.017453292519943295) * 2.0f;
+        rot.y = __sinf(D_800A3580.unk9C * 0.017453292519943295) * 2.0f;
     } else {
         rot.x = 0.0f;
         rot.y = 0.0f;
@@ -525,7 +508,7 @@ void func_8004163C(f32 arg0, u16 arg1) {
     if ((D_800A3580.unkAC & 0x100000) && !(D_800A94FC & 0x800)) {
         if (!(D_800A3580.unkAC & 8)) {
             if (0.0f == D_800A3580.unk8C) {
-                if (((arg0 < 0) ? -arg0 : arg0) > D_80084BC0) {
+                if (((arg0 < 0) ? -arg0 : arg0) > 42.7f) {
                     D_800A3580.unk8C = arg0;
                     D_800A3580.unkC6 = 0x10;
                 }
@@ -533,7 +516,7 @@ void func_8004163C(f32 arg0, u16 arg1) {
                 D_800A3580.unkC6 -= 2;
                 if (D_800A3580.unkC6 < 0.0f) {
                     D_800A3580.unk8C = 0.0f;
-                } else if (((arg0 < 0) ? -arg0 : arg0) > D_80084BC4) {
+                } else if (((arg0 < 0) ? -arg0 : arg0) > 42.7f) {
                     if (((arg0 < 0) ? -1 : 1) != ((D_800A3580.unk8C < 0) ? -1 : 1)) {
                         func_80041588(D_800A3580.unk8C);
                     }
@@ -560,7 +543,59 @@ void func_8004163C(f32 arg0, u16 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/41890/func_8004190C.s")
+void func_8004190C(struct S_41890_9A14 *arg0) {
+    Vec3 v;
+    f32 mag;
+    f32 ang;
+    f32 speed;
+    s32 flag;
+
+    speed = D_8007C4BC[D_800A3580.unkCA].unk0 * D_800A3580.unk0->unk0;
+    v.x = arg0->unk1;
+    v.y = arg0->unk2;
+    v.z = 0.0f;
+    mag = func_800561A0(&v);
+    ang = func_800565A4(arg0->unk2, arg0->unk1);
+    if (mag > 61.0f) {
+        mag = 61.0f;
+    }
+    mag /= 61.0f;
+    D_800A3580.unk68.x = __cosf(ang * 0.017453292519943295) * (speed * mag);
+    D_800A3580.unk68.y = __sinf(ang * 0.017453292519943295) * (speed * mag);
+    D_800A3580.unk68.z = 0.0f;
+    if (D_800A3580.unkAC & 0x10) {
+        v.x = D_800A3580.unk44.x - D_800A3580.unk74;
+        v.y = D_800A3580.unk44.y - D_800A3580.unk78;
+        v.z = 0.0f;
+        if (v.x == 0.0f && v.y == 0.0f) {
+            v.y = -1.0f;
+        }
+        func_800561D0(&v);
+        D_800A3580.unkAC &= ~0x10;
+        D_800A3580.unk68.x += D_800A3580.unk7C * v.x;
+        D_800A3580.unk68.y += D_800A3580.unk7C * v.y;
+    }
+    flag = D_800A94B0.unk4C & 0x100;
+    if (flag) {
+        if (((D_800A3580.unk44.x < 0) ? -D_800A3580.unk44.x : D_800A3580.unk44.x) > D_800A94B0.unk2C) {
+            D_800A3580.unk68.x = 0.0f;
+        }
+    }
+    D_800A3580.unk44.x += D_800A3580.unk68.x;
+    D_800A3580.unk44.y += D_800A3580.unk68.y;
+    D_800A3580.unk5C.y += D_800A3580.unk68.x;
+    if (((D_800A3580.unk5C.y < 0) ? -D_800A3580.unk5C.y : D_800A3580.unk5C.y) > 45.0f) {
+        D_800A3580.unk5C.y = ((D_800A3580.unk5C.y < 0) ? -1 : 1) * 45.0f;
+    }
+    if (flag) {
+        if (((D_800A3580.unk44.x < 0) ? -D_800A3580.unk44.x : D_800A3580.unk44.x) > D_800A94B0.unk2C) {
+            v.x = ((D_800A3580.unk44.x < 0) ? -1 : 1) * D_800A94B0.unk2C - D_800A3580.unk44.x;
+            flag = ((v.x < 0) ? -v.x : v.x) > speed;
+            D_800A3580.unk44.x += flag ? ((v.x < 0) ? -1 : 1) * speed : v.x;
+        }
+    }
+    func_8004163C(arg0->unk1, arg0->unk1C);
+}
 
 void func_80041CCC(f32 *arg0, f32 arg1) {
     if (!(D_800A94FC & 8)) {
@@ -573,7 +608,49 @@ void func_80041CCC(f32 *arg0, f32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/41890/func_80041D18.s")
+void func_80041D18(s16 arg0) {
+    if (D_800A3580.unkFC.unk12 == -1) {
+        switch (arg0) {
+            case 0:
+                D_800A3580.unkAC |= 0x80;
+                D_800A3580.unkC9--;
+                D_800A3580.unkFC.unk12 = 0;
+                D_800A3580.unkA0 = 120.0f;
+                D_800A3580.unkFC.unk8 = 60.0f;
+                D_800A3580.unk9C = 0.0f;
+                D_800A3580.unkFC.unk4 = 0.0f;
+                D_800A3580.unkFC.unkC = 2.0f;
+                switch (D_800A3580.unkCC * 2 + D_800A3580.unkCD) {
+                    case 0:
+                        break;
+                    case 1:
+                        func_80051834(0x1CA);
+                        func_80012DF8(&D_800A3580.unk44, 0x10, 0xFF, 0, 0);
+                        break;
+                    case 2:
+                        func_80051834(0x1C5);
+                        break;
+                    case 3:
+                        func_80051834(0x1C7);
+                        break;
+                    case 4:
+                        func_80051834(0x1CE);
+                        break;
+                    case 5:
+                        func_80051834(0x1C8);
+                        break;
+                }
+                break;
+            case 1:
+                D_800A3580.unkAC &= ~0x80;
+                D_800A3580.unkFC.unk12 = 0;
+                D_800A3580.unkFC.unk8 = 0.0f;
+                D_800A3580.unkFC.unk4 = 60.0f;
+                D_800A3580.unkFC.unkC = -2.0f;
+                break;
+        }
+    }
+}
 
 void func_80041E84(struct S_41890_9A14 *arg0) {
     u16 mask;
@@ -757,10 +834,10 @@ void func_800425B8(void) {
             }
             if (D_800A3580.unkC4 >= 100) {
                 f = D_800A3580.unkC4;
-                bonus = func_80056250(f * D_80084BE8) * f * 20.0f;
-                sprintf(D_8009E430, D_80084B54, D_800A3580.unkC4);
+                bonus = func_80056250(f * 0.8f) * f * 20.0f;
+                sprintf(D_8009E430, "%dHITS\n COMBO", D_800A3580.unkC4);
                 func_800429A8(0, D_8009E430);
-                sprintf(D_8009E430, D_80084B64, bonus);
+                sprintf(D_8009E430, "+ %9d\n HIT BONUS", bonus);
                 func_800429A8(1, D_8009E430);
                 func_80042510(bonus);
                 if (!(D_800A94FC & 0x800)) {
@@ -804,7 +881,32 @@ Vec3 *func_80042788(void) {
     return &D_800A3580.unk80;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/41890/func_800427C4.s")
+void func_800427C4(u8 arg0, s16 arg1) {
+    s16 i;
+    Vec3 pos;
+    Vec3 vel;
+
+    if (!(D_800A94FC & 0x1000)) {
+        D_800A3580.unkAC |= 0x20;
+        func_80000D70(arg1);
+        D_800A3580.unkF8 = arg0 | 4;
+        D_800A3580.unkE4 = -20.0f;
+        D_800A3580.unkE0 = 0.0f;
+        D_800A3580.unkE8 = 0.0f;
+        D_800A3580.unkF0 = 0.0f;
+        D_800A3580.unkEC = 2.0f;
+        D_800A3580.unkF4 = 6.0f;
+        pos = D_800A3580.unk44;
+        vel.z = 0.0f;
+        vel.y = 0.0f;
+        vel.x = 0.0f;
+        for (i = 0; i < 5; i++) {
+            vel.x = func_800406E8(0, -10);
+            vel.z = func_800406E8(0, -30);
+            func_80010418(&pos, &vel, 3.0f, 0.075f, 10.0f, 0xFF, 0xFF, 0xFF);
+        }
+    }
+}
 
 
 
@@ -825,7 +927,7 @@ void func_8004296C(void) {
 
 void func_800429A8(u8 arg0, char *arg1) {
     D_800A3580.unk160[arg0].unk0 = 0x78;
-    sprintf(D_800A3580.unk160[arg0].unk2, D_80084B78, arg1);
+    sprintf(D_800A3580.unk160[arg0].unk2, "%s", arg1);
 }
 
 void func_800429FC(s8 arg0) {
@@ -845,7 +947,7 @@ void func_800429FC(s8 arg0) {
                 }
             } else {
                 func_80042510(10000);
-                sprintf(D_8009E430, D_80084B7C, 10000);
+                sprintf(D_8009E430, "ITEM BONUS\n %d", 10000);
                 func_800429A8(2, D_8009E430);
                 func_80000D70(0xE1);
             }
@@ -858,7 +960,7 @@ void func_800429FC(s8 arg0) {
                 D_800A3580.unkC9++;
             } else {
                 func_80042510(10000);
-                sprintf(D_8009E430, D_80084B8C, 10000);
+                sprintf(D_8009E430, "ITEM BONUS\n %d", 10000);
                 func_800429A8(2, D_8009E430);
                 func_80000D70(0xE1);
             }
@@ -1017,7 +1119,7 @@ void func_80043030(void) {
         if (n != 0) {
             D_800A3580.unkC8 += n;
             func_80000D70(0xDE);
-            sprintf(D_8009E430, D_80084B9C, n, D_800A3580.unkA8);
+            sprintf(D_8009E430, "%dUP\n NEXT %d", n, D_800A3580.unkA8);
             func_800429A8(3, D_8009E430);
         }
     }

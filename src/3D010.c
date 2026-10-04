@@ -106,7 +106,6 @@ extern u8 D_973A70[];
 extern u8 D_971BB0[];
 extern u8 D_1000430[];
 void *memcpy(void *, void *, s32);
-extern f32 D_80083440;
 
 struct S_3D010_6640 D_80076640[6] = {
     { (void *) 0x973A70, (void *) 0x97A950, 0x01000008, 0x01008010, 0, 82, 156, 1 },
@@ -183,7 +182,7 @@ void func_8003C6BC(struct S_3D010_0 *arg0) {
     f32 speed;
 
     if (!(D_800A0C30.unk80 & 0xC)) {
-        speed = D_800A0C30.unk1D0 * 2 * D_80083440;
+        speed = D_800A0C30.unk1D0 * 2 * 2.482425f;
     } else {
         speed = 1.0f;
         if (D_800A0C30.unk80 & 4) {

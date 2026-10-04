@@ -159,7 +159,6 @@ void func_800112B4(void);
 void func_80011CB8(void);
 extern struct S_D_8009F674 *D_8009F674;
 extern struct S_D_8009F670 D_8009F670;
-void func_80020808(u8, u8);
 void func_80017E1C(struct S_10B20_2 *arg0, u8 *arg1, u8 *arg2);
 void func_8001116C(Vec3 *arg0, f32 arg1);
 extern struct S_D_800A94B0 D_800A94B0;

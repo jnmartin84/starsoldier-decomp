@@ -109,11 +109,6 @@ struct S_B6B0_9 {
     /* 0x10 */ s32 unk10;
 };
 f32 __sinf(f32);
-extern f64 D_80082420;
-extern f64 D_80082428;
-extern f64 D_80082430;
-extern f64 D_80082438;
-extern f64 D_80082440;
 s32 memcpy(s32 *, s32, s32);
 extern s32 D_800A9470;
 void func_8000AEB8(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1);
@@ -134,7 +129,6 @@ struct S_D_8009F670 {
     /* 0x004 */ struct S_D_8009F674 *unk4;
 };
 extern struct S_D_8009F670 D_8009F670;
-void func_80020808(u8, u8);
 void func_8000BFF0(struct S_B6B0_8 *img, void *arg1);
 
 void func_8000ABD8();
@@ -169,7 +163,7 @@ void func_8000AAB0(struct S_B6B0_0 *arg0, struct S_B6B0_4 *arg1) {
         *v = arg1->unk0;
         return;
     }
-    f = __sinf(arg1->unk1C * D_80082420) * (1.0f - arg1->unk1C / 450.0f) * 2;
+    f = __sinf(arg1->unk1C * 0.017453292519943295) * (1.0f - arg1->unk1C / 450.0f) * 2;
     v->x = arg1->unk0.x + f * arg1->unk10.x;
     v->y = arg1->unk0.y + f * arg1->unk10.y;
     v->z = arg1->unk0.z + f * arg1->unk10.z;
@@ -188,7 +182,7 @@ void func_8000AEB8(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1) {
         arg1->unk1C = -1.0f;
         return;
     }
-    temp_fv1 = 1.0f - __sinf((f32) ((f64) temp_fv0 * D_80082428));
+    temp_fv1 = 1.0f - __sinf((f32) ((f64) temp_fv0 * 0.017453292519943295));
     arg0->unk64 += temp_fv1 * arg1->unk0;
     arg0->unk68 += temp_fv1 * arg1->unk4;
     arg0->unk6C += temp_fv1 * arg1->unk8;
@@ -222,13 +216,13 @@ void func_8000B03C(s32 arg0, struct S_B6B0_0 *arg1) {
         arg1->unk1C = temp_fv0 - 360.0f;
     }
     if (arg1->unk10 != 0.0f) {
-        arg1->unk0 = __sinf((f32) ((f64) arg1->unk1C * D_80082430)) * arg1->unk10;
+        arg1->unk0 = __sinf((f32) ((f64) arg1->unk1C * 0.017453292519943295)) * arg1->unk10;
     }
     if (arg1->unk14 != 0.0f) {
-        arg1->unk4 = __sinf((f32) ((f64) arg1->unk1C * D_80082438)) * arg1->unk14;
+        arg1->unk4 = __sinf((f32) ((f64) arg1->unk1C * 0.017453292519943295)) * arg1->unk14;
     }
     if (arg1->unk18 != 0.0f) {
-        arg1->unk8 = __sinf((f32) ((f64) arg1->unk1C * D_80082440)) * arg1->unk18;
+        arg1->unk8 = __sinf((f32) ((f64) arg1->unk1C * 0.017453292519943295)) * arg1->unk18;
     }
 }
 

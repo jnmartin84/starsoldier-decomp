@@ -45,7 +45,6 @@ struct S_D_8009F670 {
 };
 extern struct S_D_8009E4B0 D_8009E4B0;
 extern struct S_D_8009F670 D_8009F670;
-void func_80020808(u8, u8);
 void func_8000F158(void);
 
 /* The two staff-roll pages: x (-1 centres), gap, colour, text; a NULL text ends a page. */

@@ -118,136 +118,45 @@ struct S_3FBA0_box {
     /* 0x1B */ u8 unk1B;
     /* 0x1C */ u8 unk1C;
 };
-extern char D_80083450[]; /* "" */
-extern char D_80083454[]; /* "" */
-extern char D_80083458[]; /* "" */
-extern char D_8008345C[]; /* "" */
-extern char D_80083460[]; /* "" */
-extern char D_80083464[]; /* "" */
-extern char D_80083468[]; /* "" */
-extern char D_8008346C[]; /* "" */
-extern char D_80083470[]; /* "" */
-extern char D_80083474[]; /* "" */
-extern char D_80083478[]; /* "" */
-extern char D_8008347C[]; /* "" */
-extern char D_80083480[]; /* "" */
-extern char D_80083484[]; /* "" */
-extern char D_80083488[]; /* "" */
-extern char D_8008348C[]; /* "" */
-extern char D_80083490[]; /* "" */
-extern char D_80083494[]; /* "" */
-extern char D_80083498[]; /* "Are you sure ?\nA BUTTON : OK\nB BUTTON : CANCEL" */
-extern char D_800834C8[]; /* "Deleting....." */
-extern char D_800834D8[]; /* "\\AD2098-10-JUL\n\\REALISTIC SIMULATION\n\\SPACE IN ABRAHAM-2" */
-extern char D_80083514[]; /* "\\AD2098-12-JUL\n\\MARINE PLANT\n\\IN THE PACIFIC OCEAN\n\\OF EARTH" */
-extern char D_80083554[]; /* "\\AD2098-14-JUL\n\\MARS OUTPOST BASE" */
-extern char D_80083578[]; /* "\\AD2098-16-JUL\n\\MINING RESOURCE SITE\n\\ON MARS" */
-extern char D_800835A8[]; /* "\\AD2098-18-JUL\n\\NEAR JUPITER" */
-extern char D_800835C8[]; /* "\\AD2098-20-JUL\n\\FORTRESS -CATHEDRALE-\n\\ORBITTING JUPITER" */
-extern char D_80083604[]; /* "\\AD2098-22-JUL\n\\ORBIT AROUND EARTH" */
-extern char D_80083628[]; /* "\\AD2098-13-JUL\n\\EARTH SPACEPORT" */
-extern char D_80083648[]; /* "\\AD2098-15-JUL\n\\REEF AREA" */
-extern char D_80083664[]; /* "\\AD2098-17-JUL\n\\ANOTHER DIMENSION" */
-extern char D_80083688[]; /* "\\CARAVAN\n\\2 MINUTES MODE" */
-extern char D_800836A4[]; /* "\\CARAVAN\n\\5 MINUTES MODE" */
-extern char D_800836C0[]; /* "MAIN CONTROL SYSTEM REBOOTED." */
-extern char D_800836E0[]; /* "AUTOMATIC SYSTEM RESTORATION ACTIVATED." */
-extern char D_80083708[]; /* "SIMULTANEOUSLY INSTALLING NEW SYSTEM." */
-extern char D_80083730[]; /* "ALL SYSTEMS REINITIALLIZATION COMPLETE." */
-extern char D_80083758[]; /* "\"I HAVE RETURNED\"" */
-extern char D_8008376C[]; /* "I send my tears\nof unfulfilled dreams\nto all the people who live.\n\nFor the sacrifice of living\nin the void between\nthe past and the future\nof this vast universe." */
-extern char D_80083810[]; /* "Though one star loses its light,\nothers will continue\nto shine in the universe.\n\nIf I could be reborn,\nI would live to bask\nin the blue light\nof a certain star......" */
-extern char D_800838B8[]; /* "\t\t\t\t\tWARNING\nENEMY APPROACHING" */
-extern char D_800838D8[]; /* "CODE NAME\nDEVAIN DEVICE" */
-extern char D_800838F0[]; /* "CODE NAME\nDEATH INTEGRATE" */
-extern char D_8008390C[]; /* "CODE NAME\nINTRUDER" */
-extern char D_80083920[]; /* "CODE NAME\nBANDED HELL" */
-extern char D_80083938[]; /* "CODE NAME\nFOLKEN" */
-extern char D_8008394C[]; /* "CODE NAME\nDOGUE.VEYHAVEN\nSERIAL NUMBER 9023" */
-extern char D_80083978[]; /* "CODE NAME\nDARK FORCE" */
-extern char D_80083990[]; /* "CODE NAME\nSTAR BRAIN MK3" */
-extern char D_800839AC[]; /* "CODE NAME\nBIG STAR BRAIN MAXIMA" */
-extern char D_800839CC[]; /* "CODE NAME\nDUOSS CORE VER-3.3C" */
-extern char D_800839EC[]; /* "CODE NAME\nDUOSS CORE VER-9.8" */
-extern char D_80083A0C[]; /* "CODE NAME\nDUOSS CORE COMPLETE" */
-extern char D_80083A2C[]; /* "MISSION 2" */
-extern char D_80083A38[]; /* "MISSION 3" */
-extern char D_80083A44[]; /* "MISSION 4" */
-extern char D_80083A50[]; /* "SPECIAL\nMISSION 1" */
-extern char D_80083A64[]; /* "SPECIAL\nMISSION 2" */
-extern char D_80083A78[]; /* "SPECIAL\nMISSION 3" */
-extern char D_80083A8C[]; /* "HIDDEN LEVEL HINTS" */
-extern char D_80083AA0[]; /* "MODEL NUMBER" */
-extern char D_80083AB0[]; /* "OVERALL LENGTH" */
-extern char D_80083AC0[]; /* "WING WIDTH" */
-extern char D_80083ACC[]; /* "FULL MASS" */
-extern char D_80083AD8[]; /* "MAIN THRUSTERS" */
-extern char D_80083AE8[]; /* "SYSTEM NAME" */
-extern char D_80083AF4[]; /* "EQUIPMENT" */
-extern char D_80083B00[]; /* "ExARMS" */
-extern char D_80083B08[]; /* "F98-VENIDIUM" */
-extern char D_80083B18[]; /* "11.7m" */
-extern char D_80083B20[]; /* "10.0m" */
-extern char D_80083B28[]; /* "12400kg" */
-extern char D_80083B30[]; /* "4200kg x 6" */
-extern char D_80083B3C[]; /* "ARBITLATOR" */
-extern char D_80083B48[]; /* "55mm VULCAN" */
-extern char D_80083B54[]; /* "FIRE BOMB" */
-extern char D_80083B60[]; /* "F98-LATHYRUS" */
-extern char D_80083B70[]; /* "12.1m" */
-extern char D_80083B78[]; /* " 9.0m" */
-extern char D_80083B80[]; /* "11400kg" */
-extern char D_80083B88[]; /* "7600kg x 3" */
-extern char D_80083B94[]; /* "VANGUARD" */
-extern char D_80083BA0[]; /* "LASER GUN" */
-extern char D_80083BAC[]; /* "MEGA LASER" */
-extern char D_80083BB8[]; /* "F98-WISTERIA" */
-extern char D_80083BC8[]; /* "11.1m" */
-extern char D_80083BD0[]; /* "12.0m" */
-extern char D_80083BD8[]; /* "13700kg" */
-extern char D_80083BE0[]; /* "4600kg x 6" */
-extern char D_80083BEC[]; /* "ANNIHILATIONNER" */
-extern char D_80083BFC[]; /* "WAVE GUN" */
-extern char D_80083C08[]; /* "GB BOMB" */
 char *D_80076710[20] = {
-    D_80083450, D_80083454, D_80083458, D_8008345C, D_80083460, D_80083464, D_80083468, D_8008346C, D_80083470, D_80083474, D_80083478, D_8008347C, D_80083480, D_80083484, D_80083488, D_8008348C, D_80083490, D_80083494, D_80083498, D_800834C8,
+    "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "Are you sure ?\nA BUTTON : OK\nB BUTTON : CANCEL", "Deleting.....",
 };
 char D_80076760[12] = "NOW SAVING";
 char D_8007676C[28] = "\202m\202\217\201@\202b\202\217\202\216\202\224\202\222\202\217\202\214\202\214\202\205\202\222";
 /* The text boxes (src/1D060.c's layout); src/F440.c draws D_800769C8. */
 struct S_3FBA0_box D_80076788[32] = {
-    { D_800834D8, 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
-    { D_80083514, 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
-    { D_80083554, 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
-    { D_80083578, 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
-    { D_800835A8, 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
-    { D_800835C8, 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
-    { D_80083604, 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
-    { D_80083628, 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
-    { D_80083648, 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
-    { D_80083664, 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
-    { D_80083688, 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
-    { D_800836A4, 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
-    { D_800836C0, 0.6f, 24, 32, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
-    { D_800836E0, 0.6f, 24, 48, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
-    { D_80083708, 0.6f, 24, 64, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
-    { D_80083730, 0.6f, 24, 32, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
-    { D_80083758, 1.0f, 24, 48, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
-    { D_8008376C, 1.25f, 20, 32, 0, 0, 3, 40, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
-    { D_80083810, 1.25f, 20, 32, 0, 0, 3, 40, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
-    { D_800838B8, 1.0f, 58, 60, 0, 0, 6, 80, { 0 }, 255, -1, -1, 255, 255, 0, 0 },
-    { D_800838D8, 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
-    { D_800838F0, 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
-    { D_8008390C, 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
-    { D_80083920, 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
-    { D_80083938, 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
-    { D_8008394C, 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
-    { D_80083978, 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
-    { D_80083990, 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
-    { D_800839AC, 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
-    { D_800839CC, 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
-    { D_800839EC, 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
-    { D_80083A0C, 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
+    { "\\AD2098-10-JUL\n\\REALISTIC SIMULATION\n\\SPACE IN ABRAHAM-2", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
+    { "\\AD2098-12-JUL\n\\MARINE PLANT\n\\IN THE PACIFIC OCEAN\n\\OF EARTH", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
+    { "\\AD2098-14-JUL\n\\MARS OUTPOST BASE", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
+    { "\\AD2098-16-JUL\n\\MINING RESOURCE SITE\n\\ON MARS", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
+    { "\\AD2098-18-JUL\n\\NEAR JUPITER", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
+    { "\\AD2098-20-JUL\n\\FORTRESS -CATHEDRALE-\n\\ORBITTING JUPITER", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
+    { "\\AD2098-22-JUL\n\\ORBIT AROUND EARTH", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
+    { "\\AD2098-13-JUL\n\\EARTH SPACEPORT", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
+    { "\\AD2098-15-JUL\n\\REEF AREA", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
+    { "\\AD2098-17-JUL\n\\ANOTHER DIMENSION", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
+    { "\\CARAVAN\n\\2 MINUTES MODE", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
+    { "\\CARAVAN\n\\5 MINUTES MODE", 1.0f, 0, 104, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 255, 0 },
+    { "MAIN CONTROL SYSTEM REBOOTED.", 0.6f, 24, 32, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
+    { "AUTOMATIC SYSTEM RESTORATION ACTIVATED.", 0.6f, 24, 48, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
+    { "SIMULTANEOUSLY INSTALLING NEW SYSTEM.", 0.6f, 24, 64, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
+    { "ALL SYSTEMS REINITIALLIZATION COMPLETE.", 0.6f, 24, 32, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
+    { "\"I HAVE RETURNED\"", 1.0f, 24, 48, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
+    { "I send my tears\nof unfulfilled dreams\nto all the people who live.\n\nFor the sacrifice of living\nin the void between\nthe past and the future\nof this vast universe.", 1.25f, 20, 32, 0, 0, 3, 40, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
+    { "Though one star loses its light,\nothers will continue\nto shine in the universe.\n\nIf I could be reborn,\nI would live to bask\nin the blue light\nof a certain star......", 1.25f, 20, 32, 0, 0, 3, 40, { 0 }, 255, 255, 255, 255, 0, 0, 0 },
+    { "\011\011\011\011\011WARNING\nENEMY APPROACHING", 1.0f, 58, 60, 0, 0, 6, 80, { 0 }, 255, -1, -1, 255, 255, 0, 0 },
+    { "CODE NAME\nDEVAIN DEVICE", 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
+    { "CODE NAME\nDEATH INTEGRATE", 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
+    { "CODE NAME\nINTRUDER", 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
+    { "CODE NAME\nBANDED HELL", 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
+    { "CODE NAME\nFOLKEN", 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
+    { "CODE NAME\nDOGUE.VEYHAVEN\nSERIAL NUMBER 9023", 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
+    { "CODE NAME\nDARK FORCE", 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
+    { "CODE NAME\nSTAR BRAIN MK3", 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
+    { "CODE NAME\nBIG STAR BRAIN MAXIMA", 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
+    { "CODE NAME\nDUOSS CORE VER-3.3C", 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
+    { "CODE NAME\nDUOSS CORE VER-9.8", 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
+    { "CODE NAME\nDUOSS CORE COMPLETE", 1.0f, 20, 120, 0, 0, 6, 80, { 0 }, 255, 255, 255, 255, 255, 0, 0 },
 };
 /* Messages no code names. */
 char D_80076B88[132] = "\202t\202\216\202\213\202\216\202\217\202\227\202\216\201@\202\225\202\216\202\204\202\205\202\222\202\207\202\222\202\217\202\225\202\216\202\204\201@\202\220\202\201\202\223\202\223\202\201\202\207\202\205\201@\202\211\202\216\201@\202\206\202\201\202\203\202\211\202\214\202\211\202\224\202\231\201@\202\204\202\205\202\224\202\205\202\203\202\224\202\205\202\204\201D\202b\202\210\202\201\202\216\202\207\202\211\202\216\202\207\201@\202\203\202\217\202\225\202\222\202\223\202\205\201D";
@@ -279,11 +188,11 @@ char D_8007772C[140] = "\202s\202\210\202\205\201@\202\223\202\210\202\225\202\2
 char D_800777B8[60] = "\201c\202\224\202\222\202\205\202\223\202\220\202\201\202\223\202\223\202\205\202\222\201@\202\204\202\205\202\224\202\205\202\203\202\224\202\205\202\204\201c\202\204\202\205\202\223\202\224\202\222\202\217\202\231\201c";
 char D_800777F4[72] = "\202h\202\224\201f\202\223\201@\202\224\202\210\202\205\201@\202\206\202\211\202\222\202\223\202\224\201@\202\207\202\201\202\215\202\205\201@\202\211\202\216\201@\202\201\201@\202\214\202\217\202\216\202\207\201@\202\224\202\211\202\215\202\205\201c";
 char D_8007783C[56] = "\202q\202\205\202\223\202\224\202\222\202\211\202\203\202\224\202\205\202\204\201D\201c\202\216\202\217\202\216\202\205\201@\202\215\202\201\202\231\201@\202\220\202\201\202\223\202\223\201D";
-char *D_80077874[7] = { D_80083A2C, D_80083A38, D_80083A44, D_80083A50, D_80083A64, D_80083A78, D_80083A8C };
-char *D_80077890[8] = { D_80083AA0, D_80083AB0, D_80083AC0, D_80083ACC, D_80083AD8, D_80083AE8, D_80083AF4, D_80083B00 };
-char *D_800778B0[8] = { D_80083B08, D_80083B18, D_80083B20, D_80083B28, D_80083B30, D_80083B3C, D_80083B48, D_80083B54 };
-char *D_800778D0[8] = { D_80083B60, D_80083B70, D_80083B78, D_80083B80, D_80083B88, D_80083B94, D_80083BA0, D_80083BAC };
-char *D_800778F0[8] = { D_80083BB8, D_80083BC8, D_80083BD0, D_80083BD8, D_80083BE0, D_80083BEC, D_80083BFC, D_80083C08 };
+char *D_80077874[7] = { "MISSION 2", "MISSION 3", "MISSION 4", "SPECIAL\nMISSION 1", "SPECIAL\nMISSION 2", "SPECIAL\nMISSION 3", "HIDDEN LEVEL HINTS" };
+char *D_80077890[8] = { "MODEL NUMBER", "OVERALL LENGTH", "WING WIDTH", "FULL MASS", "MAIN THRUSTERS", "SYSTEM NAME", "EQUIPMENT", "ExARMS" };
+char *D_800778B0[8] = { "F98-VENIDIUM", "11.7m", "10.0m", "12400kg", "4200kg x 6", "ARBITLATOR", "55mm VULCAN", "FIRE BOMB" };
+char *D_800778D0[8] = { "F98-LATHYRUS", "12.1m", " 9.0m", "11400kg", "7600kg x 3", "VANGUARD", "LASER GUN", "MEGA LASER" };
+char *D_800778F0[8] = { "F98-WISTERIA", "11.1m", "12.0m", "13700kg", "4600kg x 6", "ANNIHILATIONNER", "WAVE GUN", "GB BOMB" };
 char D_80077910[32] = "B0DFGJKLMRTV23456789";
 char **D_80077930[4] = { D_800778B0, D_800778D0, D_800778F0, NULL };
 u16 D_800A17A0[4][12];
@@ -329,34 +238,7 @@ extern s8 D_800A365C;
 extern s8 D_8009E430;
 extern u8 D_8009F830[];
 extern f32 D_8009F868[4][4];
-extern char D_80083C10[]; /* "MOVE :" */
-extern char D_80083C18[]; /* "ROLL :" */
-extern char D_80083C20[]; /* "MOVE" */
-extern char D_80083C28[]; /* "%s" */
-extern char D_80083C2C[]; /* "CONTROL PAD" */
-extern char D_80083C3C[]; /* "CONTROL STICK" */
-extern char D_80083C4C[]; /* "NORMAL ATTACK" */
-extern char D_80083C5C[]; /* "%s" */
-extern char D_80083C60[]; /* "A BUTTON" */
-extern char D_80083C6C[]; /* "ExARMS ATTACK 1" */
-extern char D_80083C7C[]; /* "%s BUTTON" */
-extern char D_80083C88[]; /* "L" */
-extern char D_80083C8C[]; /* "Z" */
-extern char D_80083C90[]; /* "ExARMS ATTACK 2" */
-extern char D_80083CA0[]; /* "%s" */
-extern char D_80083CA4[]; /* "B BUTTON" */
-extern char D_80083CB0[]; /* "ROLLING" */
-extern char D_80083CB8[]; /* "%s" */
-extern char D_80083CBC[]; /* "R BUTTON" */
-extern char D_80083CC8[]; /* "SPEED" */
-extern char D_80083CD0[]; /* "%s" */
-extern char D_80083CD4[]; /* "C\x7F BUTTON" */
-extern char D_80083CE0[]; /* "OK" */
-extern char D_80083CE4[]; /* "EXIT" */
-extern char D_80083CEC[]; /* "GOOD LUCK" */
 int sprintf(char *, const char *, ...);
-void func_80020808(u8, u8);
-void func_8001CBEC(s16, s16, char *, s32);
 #define gSPObjLoadTxtr(pkt, tptr) gDma0p(pkt, 0xC1, tptr, 23)
 #define gSPBgRectCopy(pkt, m) gDma0p(pkt, 0x02, m, 0)
 #define RIGHT(s) (D_8009F670.unk178 - func_8001EF3C(s) * D_8009E4B0.unk4 - 24)
@@ -448,30 +330,30 @@ void func_8003F538(void) {
     func_8001C564();
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
     stats = &D_8007C4A0[D_800A365C];
-    func_8001C72C(20, y = 140, D_80083C10);
-    func_8001C72C(20, y += 8, D_80083C18);
+    func_8001C72C(20, y = 140, "MOVE :");
+    func_8001C72C(20, y += 8, "ROLL :");
     y = 68;
     if (D_800ABC28.unk11 != 0) {
         names = D_80077930[D_800A365C];
         func_8001C72C(176, y += 8, D_80077890[0]);
         func_8001C72C(RIGHT(names[0]), y += 8, names[0]);
-        func_8001C72C(176, y += 8, D_80083C20);
-        sprintf((char *) &D_8009E430, D_80083C28, D_8007D888[0].unk2 != 0 ? D_80083C2C : D_80083C3C);
+        func_8001C72C(176, y += 8, "MOVE");
+        sprintf((char *) &D_8009E430, "%s", D_8007D888[0].unk2 != 0 ? "CONTROL PAD\0" : "CONTROL STICK");
         func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
-        func_8001C72C(176, y += 8, D_80083C4C);
-        sprintf((char *) &D_8009E430, D_80083C5C, D_80083C60);
+        func_8001C72C(176, y += 8, "NORMAL ATTACK");
+        sprintf((char *) &D_8009E430, "%s", "A BUTTON");
         func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
-        func_8001C72C(176, y += 8, D_80083C6C);
-        sprintf((char *) &D_8009E430, D_80083C7C, D_8007D888[0].unk2 != 0 ? D_80083C88 : D_80083C8C);
+        func_8001C72C(176, y += 8, "ExARMS ATTACK 1");
+        sprintf((char *) &D_8009E430, "%s BUTTON", D_8007D888[0].unk2 != 0 ? "L" : "Z");
         func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
-        func_8001C72C(176, y += 8, D_80083C90);
-        sprintf((char *) &D_8009E430, D_80083CA0, D_80083CA4);
+        func_8001C72C(176, y += 8, "ExARMS ATTACK 2");
+        sprintf((char *) &D_8009E430, "%s", "B BUTTON");
         func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
-        func_8001C72C(176, y += 8, D_80083CB0);
-        sprintf((char *) &D_8009E430, D_80083CB8, D_8007D888[1].unk2 != 0 ? D_8007D888[1].unkC[1] : D_80083CBC);
+        func_8001C72C(176, y += 8, "ROLLING");
+        sprintf((char *) &D_8009E430, "%s", D_8007D888[1].unk2 != 0 ? D_8007D888[1].unkC[1] : "R BUTTON");
         func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
-        func_8001C72C(176, y += 8, D_80083CC8);
-        sprintf((char *) &D_8009E430, D_80083CD0, D_80083CD4);
+        func_8001C72C(176, y += 8, "SPEED");
+        sprintf((char *) &D_8009E430, "%s", "C\177 BUTTON");
         func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
     } else {
         names = D_80077930[D_800A365C];
@@ -499,7 +381,7 @@ void func_8003F538(void) {
         func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
     }
     if ((D_800ABC28.unk12 == 0 && D_800ABC28.unk13 < 30) || D_800ABC28.unk12 != 0) {
-        sprintf((char *) &D_8009E430, D_80083CE0);
+        sprintf((char *) &D_8009E430, "OK");
         func_8001CBEC(20, 172, (char *) &D_8009E430, 0);
     }
     if (D_800ABC28.unk12 != 0) {
@@ -508,7 +390,7 @@ void func_8003F538(void) {
         func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
     }
     if ((D_800ABC28.unk12 != 0 && D_800ABC28.unk13 < 30) || D_800ABC28.unk12 == 0) {
-        sprintf((char *) &D_8009E430, D_80083CE4);
+        sprintf((char *) &D_8009E430, "EXIT");
         func_8001CBEC(20, 188, (char *) &D_8009E430, 0);
     }
     func_80021D04(0);
@@ -527,7 +409,7 @@ void func_8003F538(void) {
     case 3:
         if (D_800ABC28.unk12 == 0) {
             func_8001CA24();
-            sprintf((char *) &D_8009E430, D_80083CEC);
+            sprintf((char *) &D_8009E430, "GOOD LUCK");
             func_8001CBEC(32, 64, (char *) &D_8009E430, 0);
         }
         break;

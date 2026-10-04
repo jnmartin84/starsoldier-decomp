@@ -85,8 +85,6 @@ struct S_547E0_0230 {
     /* 0x8 */ u64 *unk8;
     /* 0xC */ u64 *unkC;
 };                                                  /* size = 0x10 */
-void func_80020808(u8, u8);
-void func_8001CBEC(s16, s16, char *, s32);
 /* A menu line (D_800801F0, 8 bytes): its text first. */
 struct S_547E0_01F0 {
     /* 0x0 */ char *unk0;

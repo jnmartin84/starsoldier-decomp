@@ -32,8 +32,10 @@ options:
   generate_asm_macros_files: False
   # jump-table targets are global so a GLOBAL_ASM function can be reached from a plain rodata file
   asm_jtbl_label_macro: jlabel
-  # rodata stays in plain asm files (one per translation unit) until a whole file is C
-  migrate_rodata_to_functions: False
+  # every game unit's .rodata is paired (`.rodata`); splat writes the constants and jump tables
+  # of a unit's remaining GLOBAL_ASM functions into their .s files (.late_rodata / .rodata
+  # blocks), which asm-processor places in the C object in function order (worker z, 2026-10-04)
+  migrate_rodata_to_functions: True
   asm_data_end_label: ""
 
   rodata_string_guesser_level: 2
@@ -372,25 +374,25 @@ segments:
       - [0x82CB0, .rodata, 1850]
       - [0x82CD0, .rodata, 2A70]
       - [0x82EC0, .rodata, B230]
-      - [0x83020, rodata, rodata_B6B0]
+      - [0x83020, .rodata, B6B0]
       - [0x83050, .rodata, E6C0]
       - [0x83090, .rodata, F440]
       - [0x83300, .rodata, 10B20]
       - [0x833C0, .rodata, 18EC0]
       - [0x83490, .rodata, 1C530]
       - [0x83940, .rodata, 1CB70]
-      - [0x83950, rodata, rodata_1D060]
-      - [0x83B00, rodata, rodata_1FCA0]
-      - [0x83B60, rodata, rodata_23060]
+      - [0x83950, .rodata, 1D060]
+      - [0x83B00, .rodata, 1FCA0]
+      - [0x83B60, .rodata, 23060]
       - [0x83B90, .rodata, 25990]
-      - [0x83C40, rodata, rodata_26A20]
+      - [0x83C40, .rodata, 26A20]
       - [0x83D70, .rodata, 28A20]
-      - [0x83D80, rodata, rodata_29030]
+      - [0x83D80, .rodata, 29030]
       - [0x84030, .rodata, 3B280]
-      - [0x84040, rodata, rodata_3D010]
-      - [0x84050, rodata, rodata_3FBA0]
+      - [0x84040, .rodata, 3D010]
+      - [0x84050, .rodata, 3FBA0]
       - [0x84900, .rodata, 41380]
-      - [0x85740, rodata, rodata_41890]
+      - [0x85740, .rodata, 41890]
       - [0x857F0, .rodata, 445B0]
       - [0x85AB0, .rodata, 45860]
       - [0x85AC0, .rodata, 483C0]

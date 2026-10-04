@@ -61,7 +61,6 @@ extern s32 D_9F130;
 extern s8 D_8009E4D1;
 extern struct S_D_8009F670 D_8009F670;
 void func_8001C4C4(f32 arg0);
-void func_80020808(u8, u8);
 extern u8 D_80100008[];
 extern u8 D_80100B10[];
 extern u8 D_88BD0[];
@@ -156,7 +155,66 @@ void func_8001CA24(void) {
                            G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001CBEC.s")
+void func_8001CBEC(s16 x, s16 y, char *str, u8 half) {
+    s16 xstart;
+    s16 cy;
+    s32 t;
+    s16 idx;
+
+    if (D_8009E4B0.unk0 < 1.0f) {
+        t = 0;
+    } else {
+        t = 1;
+    }
+    xstart = x;
+    cy = y;
+    while (*str != 0) {
+        idx = *str++;
+        switch (idx) {
+        case '\n':
+            x = xstart;
+            cy += D_8009E4B0.unkA;
+            y = cy;
+            break;
+        case '\t':
+            if (half) {
+                x += D_8009E4B0.unk8 >> 1;
+            } else {
+                x += D_8009E4B0.unk8;
+            }
+            break;
+        case ' ':
+            x += D_8009E4B0.unk8;
+            break;
+        case '-':
+            idx = 0x24;
+            goto draw;
+        case '.':
+            idx = 0x25;
+            goto draw;
+        case ',':
+            idx = 0x26;
+            goto draw;
+        case '>':
+            idx = 0x27;
+            goto draw;
+        default:
+            if ((idx >= '0' && idx <= '9') || (idx >= 'A' && idx <= 'Z')) {
+                if (idx >= 'A') {
+                    idx = idx - 0x37;
+                } else {
+                    idx = idx - 0x30;
+                }
+            draw:
+                gSPTextureRectangle(D_8009F670.unk4->unk8++, x << 2, y << 2, (x + D_8009E4B0.unk8 - 1) << 2,
+                                    (y + D_8009E4B0.unkA - t) << 2, G_TX_RENDERTILE, ((idx % 5) * 12) << 5,
+                                    ((idx / 5) * 16) << 5, 1024.0f / D_8009E4B0.unk0, 1024.0f / D_8009E4B0.unk0);
+                x += D_8009E4B0.unk8;
+            }
+            break;
+        }
+    }
+}
 
 void func_8001CFE0(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     s16 r;

@@ -67,7 +67,6 @@ extern u16 D_80089A44;
 extern u16 D_80089A48;
 extern u8 D_80089A4A;
 void func_8000D500(void);
-void func_80020808(u8, u8);
 extern u8 D_70D570[];
 extern u8 D_714610[];
 void func_8005BA80(struct S_DF80_1 *);

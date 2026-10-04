@@ -114,12 +114,10 @@ extern s32 D_800A3624;
 extern s32 D_800A36CC;
 extern s16 D_800A36D0;
 extern u8 D_8009F830[];
-void func_80020808(u8, u8);
 int sprintf(char *, const char *, ...);
 /* S2DEX commands (gs2dex.h is not in the include path). */
 #define gSPObjLoadTxtr(pkt, tptr) gDma0p(pkt, 0xC1, tptr, 23)
 #define gSPBgRectCopy(pkt, m) gDma0p(pkt, 0x02, m, 0)
-void func_8001CBEC(s16, s16, char *, s32);
 
 extern u16 D_80089A48;
 extern s16 D_800AB920;

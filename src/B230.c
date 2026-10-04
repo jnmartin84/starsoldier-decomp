@@ -36,7 +36,6 @@ extern struct S_D_8009F670 D_8009F670;
 extern s8 D_8009F7F4;
 extern u16 D_800A94FC;
 extern u16 D_80089A46;
-void func_8001CBEC(s16, s16, char *, s32);
 void func_8000A630(struct S_B230_1 *arg0);
 void func_8000A848(void);
 extern u8 D_800A364C;

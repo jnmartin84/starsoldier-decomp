@@ -152,7 +152,6 @@ struct S_D_800A3580 {
 };
 extern struct S_D_800A3580 D_800A3580;
 u8 func_80027388(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3);
-void func_8001CBEC(s16, s16, char *, s32);
 extern u8 D_800ABC19;
 extern char *D_80077874[];
 extern struct S_26A20_7 D_800756D0[];
@@ -480,7 +479,104 @@ u8 func_800271E0(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 ar
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_80027388.s")
+u8 func_80027388(struct S_26A20_9 *arg0, struct S_26A20_8 *arg1, f32 arg2, u8 arg3) {
+    Vec3 a;
+    Vec3 b;
+    f32 r;
+
+    switch (arg0->unk8E) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 14:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+        case 20:
+        case 21:
+        case 22:
+        case 23:
+        case 24:
+        case 25:
+        case 26:
+        case 27:
+        case 28:
+        case 29:
+        case 30:
+        case 31:
+        case 32:
+        case 33:
+        case 37:
+        case 38:
+        case 39:
+            a.x = arg0->unk14.x;
+            a.y = arg0->unk14.y;
+            if (arg2 == 0.0f) {
+                a.z = arg0->unk14.z;
+            } else {
+                a.z = arg2;
+            }
+            b.x = arg0->unk20.x;
+            b.y = arg0->unk20.y;
+            if (arg2 == 0.0f) {
+                b.z = arg0->unk20.z;
+            } else {
+                b.z = arg2;
+            }
+            if (arg3 && !func_80026578(&arg1->unk1C, &arg1->unk28, &a, &b, arg0->unk70)) {
+                return 0;
+            }
+            return func_8002608C(&a, &b, arg0->unk70, &arg1->unk4, &arg1->unk10, arg1->unk0);
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 36:
+        case 40:
+        case 41:
+            return func_80027010(arg0, arg1, arg2, arg3);
+        case 42:
+            if (arg0->unk8A != 0xFF) {
+                return 0;
+            }
+            return func_80027010(arg0, arg1, arg2, arg3);
+        case 12:
+        case 13:
+            return func_800271E0(arg0, arg1, arg2, arg3);
+        case 34:
+        case 35:
+            if (arg0->unk80 < 40.0f) {
+                return 0;
+            }
+            a.x = arg0->unk14.x;
+            a.y = arg0->unk14.y;
+            if (arg2 == 0.0f) {
+                a.z = arg0->unk14.z;
+            } else {
+                a.z = arg2;
+            }
+            b.x = arg0->unk20.x;
+            b.y = arg0->unk20.y;
+            if (arg2 == 0.0f) {
+                b.z = arg0->unk20.z;
+            } else {
+                b.z = arg2;
+            }
+            r = arg0->unk38;
+            if (arg3 && !func_80026578(&arg1->unk1C, &arg1->unk28, &a, &b, r)) {
+                return 0;
+            }
+            return func_8002608C(&a, &b, r, &arg1->unk4, &arg1->unk10, arg1->unk0);
+    }
+    return 0;
+}
 
 void func_800275E0(struct S_26A20_0 *arg0) {
     struct S_26A20_8 *b;
@@ -610,4 +706,62 @@ void func_80027AF8(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_80027C00.s")
+void func_80027C00(void) {
+    s16 i;
+    struct S_26A20_10 *e;
+    struct S_26A20_8 *b;
+
+    b = &D_800A0570;
+    if (D_800A3580.unkAC & 8) {
+        b->unk0 = 20.0f;
+    } else {
+        b->unk0 = 5.0f;
+    }
+    if (D_800A94FC & 0x800) {
+        b->unk0 = 20.0f;
+    }
+    b->unk4 = D_800A3580.unk44;
+    b->unk10 = D_800A3580.unk44;
+    b->unk10.y -= 1.0f;
+    e = D_800A38F0;
+    for (i = 0; i < 0x60; i++, e++) {
+        if (!(e->unk84 & 1) || (e->unk84 & 0x20000) || (e->unk84 & 0xA)) {
+            continue;
+        }
+        if (e->unk8E == 0x1A || e->unk8E == 0x1C) {
+            continue;
+        }
+        if (func_80027388((struct S_26A20_9 *)e, b, 0.0f, 0) != 1) {
+            continue;
+        }
+        if (D_800A3580.unkAC & 8) {
+            switch (e->unk8E) {
+                case 12:
+                case 13:
+                case 34:
+                case 35:
+                case 40:
+                case 41:
+                case 42:
+                    func_80042744();
+                    break;
+                case 26:
+                case 28:
+                    break;
+                default:
+                    e->unk84 |= 0x20002;
+                    e->unk8F = 0;
+                    e->unk0 = 0;
+                    e->unk84 &= ~4;
+                    e->unk4C += func_800406E8(1, -20) + 180;
+                    func_80042744();
+                    break;
+            }
+        } else {
+            func_800412E4(1);
+            if (!(D_800A94FC & 0x800)) {
+                func_80045060((struct S_483C0_0 *)e, 1);
+            }
+        }
+    }
+}

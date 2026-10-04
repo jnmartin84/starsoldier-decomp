@@ -218,14 +218,13 @@ extern s8 D_800A9E84[3];
 extern u8 D_7888B0[];
 extern u8 D_78DD70[];
 void func_8005BA80(uObjBg *);
-extern f32 D_80082F60; /* 1.01f */
 extern u16 D_800AB920;
-f32 func_800236E4(f32, f32, f32);
+f32 func_800236E4(f32 arg0, f32 arg1, f32 arg2);
 void *func_80053904(void *, void *);
 void *memcpy(void *, void *, u32);
 void func_80022B50(struct S_23060_0 *arg0, s32 arg1);
 void func_80022DEC(struct S_23060_0 *arg0, s16 arg1);
-void func_800234C8(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
+void func_800234C8(struct S_23060_2 *arg0, void (*cb)(struct S_23060_0 *, s16));
 extern struct S_D_8009F670 D_8009F670;
 extern struct S_23060_7 D_800A9CA0[];
 extern struct S_23060_7 D_800A9DD0[];
@@ -267,8 +266,6 @@ extern char D_80082FFC[]; /* "PASSWORD %s" */
 extern char D_80083008[]; /* a Shift-JIS line */
 extern char D_80083034[]; /* "%.1f%%" */
 int sprintf(char *, const char *, ...);
-void func_80020808(u8, u8);
-void func_8001CBEC(s16, s16, char *, s32);
 void func_8001F000(char *);
 void func_80023BB0(struct S_23060_0 *arg0, s16 arg1, u8 arg2);
 void func_80023DBC(struct S_23060_0 *arg0, f32 arg1);
@@ -451,7 +448,7 @@ void func_80022B50(struct S_23060_0 *arg0, s32 arg1) {
     arg0->unk14 = NULL;
     arg0->unk18 = NULL;
     arg0->unk1C = NULL;
-    arg0->unk28 = D_80082F60;
+    arg0->unk28 = 1.01f;
     if (arg1 != 0) {
         arg0->unk0 = (struct S_23060_4 *) (arg0->unk20 + ((u32) arg1 & 0xFFFFFF));
         arg0->unk4 = (struct S_23060_5 *) (arg0->unk20 + (arg0->unk0->unk0 & 0xFFFFFF));
@@ -641,7 +638,30 @@ s16 func_80023454(struct S_23060_2 *arg0) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_800234C8.s")
+void func_800234C8(struct S_23060_2 *arg0, void (*cb)(struct S_23060_0 *, s16)) {
+    struct S_23060_0 *model;
+    struct S_23060_5 *e;
+    s16 idx;
+
+    if (arg0->unk10 == -1) {
+        arg0->unk10 = func_80023454(arg0);
+    }
+    D_8009F860 = 0;
+    idx = arg0->unk10;
+    model = arg0->unk0;
+    e = &model->unk4[idx];
+    switch (e->unk0 & 0xFFFF3FFF) {
+        case 0:
+        case 2:
+        case 3:
+        case 4:
+            cb(model, idx);
+            break;
+        case 1:
+            func_8002331C(model, e->unk4 + model->unk8, cb);
+            break;
+    }
+}
 
 void func_80023598(struct S_23060_2 *arg0) {
     gSPSegment(D_8009F674->unk8++, 1, (u32)arg0->unk0->unk20 + 0x80000000);
@@ -668,7 +688,15 @@ void func_80023694(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2, f32 arg3) {
     arg0->z = arg1->z + (arg2->z - arg1->z) * arg3;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_800236E4.s")
+f32 func_800236E4(f32 arg0, f32 arg1, f32 arg2) {
+    if (arg0 > 180.0) {
+        arg0 -= 360.0;
+    }
+    if (arg1 > 180.0) {
+        arg1 -= 360.0;
+    }
+    return (arg1 - arg0) * arg2 + arg0;
+}
 
 
 void func_80023748(struct S_23060_1 *arg0, struct S_23060_1 *arg1, struct S_23060_1 *arg2, f32 arg3) {
