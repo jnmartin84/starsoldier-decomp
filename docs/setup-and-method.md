@@ -245,6 +245,22 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
     func_80030524's global fields, where the leftmost target is stored first.
   - `ABS(x += c)` (an argument with a side effect) reproduces the ROM's double add-and-store
     (func_8004163C).
+- Worker h (round 2: src/29F40.c, src/1FCA0.c, src/45860.c):
+  - An array access whose index is a local assigned in an earlier basic block keeps the
+    absolute `lui $at`/`%lo` form, and its store kills cached globals (func_800332E4,
+    func_800334AC); so does a pointer local set to a constant address in an earlier block
+    (func_80033674). `X -= y` on a global always puts the address in a register.
+  - `if (!c) continue; body; break;` and `if (c) { body; break; }` allocate differently
+    (func_8002B5BC); `a = b = call()` costs an 8-byte stack temporary (func_80030C74).
+  - With no local needing memory, register-only locals take no slots (func_800394BC);
+    otherwise small locals declared after arrays or structs grow the frame by 8 (declare
+    them first; func_8002FEA0, func_80030A48).
+  - Spills around a call follow where the pointer local was created (func_8002D850).
+  - A float stored into a byte or s16 field goes through the unsigned path only with a
+    `(u16)`/`(u32)` cast or an unsigned target; otherwise `trunc.w.s`.
+  - `else if (flag) a; else b;` gives the ROM's redundant branch to the join (func_8002DE98).
+  - A literal float and an alias extern for the same constant allocate float registers
+    differently (func_800214C4): such functions land with the file's pairing.
 - The display state (src/1FCA0.c): 0xE360 bytes (Gfx list, Vp, Mtx[0x100], LookAt[8],
   Hilite[8], three task records, counters at 0xE358); D_8009F670 is the camera/view block
   (uObjBg at 0x198, uObjTxtr at 0x1C0). The entity (S_483C0_0) is exactly 0xBC bytes; the
