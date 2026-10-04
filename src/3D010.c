@@ -91,9 +91,6 @@ extern u8 D_971BB0[];
 extern u8 D_1000430[];
 void *memcpy(void *, void *, s32);
 extern f32 D_80083440;
-void func_800226D4(f32 arg0[4][4], f32 arg1);
-void func_800227D0(f32 arg0[4][4], f32 arg1);
-void func_800228C4(f32 arg0[4][4], f32 arg1);
 
 void func_8003C410(f32 *arg0, struct S_3D010_C410 *arg1, s16 arg2) {
     s16 i;

@@ -1,35 +1,348 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003B410.s")
+/* A course event (0x30 bytes, seventeen at D_800A0C30 + 0x3DC; -2.0 at +0 marks a free
+ * one): two keys (times at 4 and 8, values at 0xC and 0x10) for a spline. */
+struct S_3C010_1 {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ char pad14[0x4];
+    /* 0x18 */ f32 unk18;
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ f32 unk20;
+    /* 0x24 */ f32 unk24;
+    /* 0x28 */ f32 unk28;
+    /* 0x2C */ f32 unk2C;
+};
+struct S_D_800A0C30 {
+    /* 0x000 */ char pad0[0x70];
+    /* 0x070 */ f32 unk70;
+    /* 0x074 */ f32 unk74;
+    /* 0x078 */ f32 unk78;
+    /* 0x07C */ f32 unk7C;
+    /* 0x080 */ u16 unk80;
+    /* 0x082 */ char pad82[0x6E];
+    /* 0x0F0 */ f32 unkF0;
+    /* 0x0F4 */ f32 unkF4;
+    /* 0x0F8 */ f32 unkF8;
+    /* 0x0FC */ char padFC[0xC];
+    /* 0x108 */ f32 unk108;
+    /* 0x10C */ f32 unk10C;
+    /* 0x110 */ f32 unk110;
+    /* 0x114 */ f32 unk114;
+    /* 0x118 */ f32 unk118;
+    /* 0x11C */ f32 unk11C;
+    /* 0x120 */ char pad120[0xB0];
+    /* 0x1D0 */ f32 unk1D0;
+    /* 0x1D4 */ char pad1D4[0x208];
+    /* 0x3DC */ struct S_3C010_1 unk3DC[17];
+};
+struct S_D_8009F670 {
+    /* 0x00 */ char pad0[0x30];
+    /* 0x30 */ f32 unk30;
+    /* 0x34 */ f32 unk34;
+    /* 0x38 */ f32 unk38;
+    /* 0x3C */ f32 unk3C;
+    /* 0x40 */ f32 unk40;
+    /* 0x44 */ f32 unk44;
+};
+extern struct S_D_800A0C30 D_800A0C30;
+extern struct S_D_8009F670 D_8009F670;
+f32 func_8000CB50(f32 *arg0, f32 *arg1, f32 arg2);
+void func_8003B8A4(struct S_3C010_1 *arg0);
+#define ABS(x) ((x) < 0 ? -(x) : (x))
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003B4D0.s")
+void func_8003B410(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003B61C.s")
+    vals[0] = vals[1] = arg0->unk18;
+    vals[2] = vals[3] = arg0->unk1C;
+    times[0] = -1.0f;
+    times[1] = 0.0f;
+    times[2] = arg0->unk0;
+    times[3] = arg0->unk0 + 1.0f;
+    D_800A0C30.unk1D0 = func_8000CB50(vals, times, arg0->unk20);
+    arg0->unk20 += 2.0f;
+    if (arg0->unk0 < arg0->unk20) {
+        arg0->unk0 = -2.0f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003B7D8.s")
+void func_8003B4D0(struct S_3C010_1 *arg0) {
+    f32 m[4][4];
+    Vec3 v;
+
+    func_80055FE0(m);
+    func_800226D4(m, D_800A0C30.unk114);
+    func_800227D0(m, D_800A0C30.unk118);
+    func_800228C4(m, D_800A0C30.unk11C);
+    v.x = 0.0f;
+    v.z = 0.0f;
+    v.y = D_800A0C30.unk1D0 * 2;
+    func_800565D0(m, (struct S_571D0_0 *) &v, (struct S_571D0_0 *) &v);
+    D_800A0C30.unkF0 += v.x;
+    D_800A0C30.unkF4 += v.y;
+    D_800A0C30.unkF8 += v.z;
+    D_800A0C30.unk70 += D_800A0C30.unk1D0 * 2;
+    D_800A0C30.unk74 += ABS(D_800A0C30.unk1D0) * 2;
+    if (arg0->unk0 != -1.0f) {
+        arg0->unk0 -= 2;
+        if (arg0->unk0 <= 0.0f) {
+            arg0->unk0 = -2.0f;
+        }
+    }
+}
+
+void func_8003B61C(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
+
+    vals[0] = vals[1] = arg0->unk18;
+    vals[2] = vals[3] = arg0->unk1C;
+    times[0] = -1.0f;
+    times[1] = 0.0f;
+    times[2] = arg0->unk0;
+    times[3] = arg0->unk0 + 1.0f;
+    D_800A0C30.unk114 = func_8000CB50(vals, times, arg0->unk20);
+    if (D_800A0C30.unk80 & 1) {
+        vals[0] = vals[1] = arg0->unk24;
+        vals[2] = vals[3] = arg0->unk1C;
+        times[0] = -1.0f;
+        times[1] = 0.0f;
+        times[2] = arg0->unk0;
+        times[3] = arg0->unk0 + 1.0f;
+        D_800A0C30.unk108 = func_8000CB50(vals, times, arg0->unk20);
+        D_800A0C30.unk7C = D_800A0C30.unk108 - arg0->unk24;
+        if (ABS(D_800A0C30.unk7C) > 45.0f) {
+            D_800A0C30.unk7C = ((D_800A0C30.unk7C < 0) ? -1 : 1) * 90.0f - D_800A0C30.unk7C;
+        }
+    }
+    arg0->unk20 += 2.0f;
+    if (arg0->unk0 < arg0->unk20) {
+        arg0->unk0 = -2.0f;
+    }
+}
+
+void func_8003B7D8(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
+
+    vals[0] = vals[1] = arg0->unk18;
+    vals[2] = vals[3] = arg0->unk1C;
+    times[0] = -1.0f;
+    times[1] = 0.0f;
+    times[2] = arg0->unk0;
+    times[3] = arg0->unk0 + 1.0f;
+    D_800A0C30.unk10C = func_8000CB50(vals, times, arg0->unk20);
+    D_800A0C30.unk78 = D_800A0C30.unk10C;
+    arg0->unk20 += 2.0f;
+    if (arg0->unk0 < arg0->unk20) {
+        arg0->unk0 = -2.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003B8A4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003BB08.s")
+void func_8003BB08(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003BBC8.s")
+    vals[0] = vals[1] = arg0->unk18;
+    vals[2] = vals[3] = arg0->unk1C;
+    times[0] = -1.0f;
+    times[1] = 0.0f;
+    times[2] = arg0->unk0;
+    times[3] = arg0->unk0 + 1.0f;
+    D_800A0C30.unkF0 = func_8000CB50(vals, times, arg0->unk20);
+    arg0->unk20 += 2.0f;
+    if (arg0->unk0 < arg0->unk20) {
+        arg0->unk0 = -2.0f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003BC88.s")
+void func_8003BBC8(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003BD48.s")
+    vals[0] = vals[1] = arg0->unk18;
+    vals[2] = vals[3] = arg0->unk1C;
+    times[0] = -1.0f;
+    times[1] = 0.0f;
+    times[2] = arg0->unk0;
+    times[3] = arg0->unk0 + 1.0f;
+    D_800A0C30.unkF4 = func_8000CB50(vals, times, arg0->unk20);
+    arg0->unk20 += 2.0f;
+    if (arg0->unk0 < arg0->unk20) {
+        arg0->unk0 = -2.0f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003BE04.s")
+void func_8003BC88(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003BEC0.s")
+    vals[0] = vals[1] = arg0->unk18;
+    vals[2] = vals[3] = arg0->unk1C;
+    times[0] = -1.0f;
+    times[1] = 0.0f;
+    times[2] = arg0->unk0;
+    times[3] = arg0->unk0 + 1.0f;
+    D_800A0C30.unkF8 = func_8000CB50(vals, times, arg0->unk20);
+    arg0->unk20 += 2.0f;
+    if (arg0->unk0 < arg0->unk20) {
+        arg0->unk0 = -2.0f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003BF7C.s")
+void func_8003BD48(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003C038.s")
+    vals[0] = vals[1] = arg0->unkC;
+    vals[2] = vals[3] = arg0->unk10;
+    times[0] = arg0->unk4 - 1.0f;
+    times[1] = arg0->unk4;
+    times[2] = arg0->unk8;
+    times[3] = arg0->unk8 + 1.0f;
+    D_8009F670.unk30 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    if (arg0->unk8 < D_800A0C30.unk70) {
+        D_8009F670.unk30 = arg0->unk10;
+        arg0->unk0 = -2.0f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003C0F4.s")
+void func_8003BE04(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003C1B0.s")
+    vals[0] = vals[1] = arg0->unkC;
+    vals[2] = vals[3] = arg0->unk10;
+    times[0] = arg0->unk4 - 1.0f;
+    times[1] = arg0->unk4;
+    times[2] = arg0->unk8;
+    times[3] = arg0->unk8 + 1.0f;
+    D_8009F670.unk34 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    if (arg0->unk8 < D_800A0C30.unk70) {
+        D_8009F670.unk34 = arg0->unk10;
+        arg0->unk0 = -2.0f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003C26C.s")
+void func_8003BEC0(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/3C010/func_8003C328.s")
+    vals[0] = vals[1] = arg0->unkC;
+    vals[2] = vals[3] = arg0->unk10;
+    times[0] = arg0->unk4 - 1.0f;
+    times[1] = arg0->unk4;
+    times[2] = arg0->unk8;
+    times[3] = arg0->unk8 + 1.0f;
+    D_8009F670.unk38 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    if (arg0->unk8 < D_800A0C30.unk70) {
+        D_8009F670.unk38 = arg0->unk10;
+        arg0->unk0 = -2.0f;
+    }
+}
+
+void func_8003BF7C(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
+
+    vals[0] = vals[1] = arg0->unkC;
+    vals[2] = vals[3] = arg0->unk10;
+    times[0] = arg0->unk4 - 1.0f;
+    times[1] = arg0->unk4;
+    times[2] = arg0->unk8;
+    times[3] = arg0->unk8 + 1.0f;
+    D_8009F670.unk3C = func_8000CB50(vals, times, D_800A0C30.unk70);
+    if (arg0->unk8 < D_800A0C30.unk70) {
+        D_8009F670.unk3C = arg0->unk10;
+        arg0->unk0 = -2.0f;
+    }
+}
+
+void func_8003C038(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
+
+    vals[0] = vals[1] = arg0->unkC;
+    vals[2] = vals[3] = arg0->unk10;
+    times[0] = arg0->unk4 - 1.0f;
+    times[1] = arg0->unk4;
+    times[2] = arg0->unk8;
+    times[3] = arg0->unk8 + 1.0f;
+    D_8009F670.unk40 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    if (arg0->unk8 < D_800A0C30.unk70) {
+        D_8009F670.unk40 = arg0->unk10;
+        arg0->unk0 = -2.0f;
+    }
+}
+
+void func_8003C0F4(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
+
+    vals[0] = vals[1] = arg0->unkC;
+    vals[2] = vals[3] = arg0->unk10;
+    times[0] = arg0->unk4 - 1.0f;
+    times[1] = arg0->unk4;
+    times[2] = arg0->unk8;
+    times[3] = arg0->unk8 + 1.0f;
+    D_8009F670.unk44 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    if (arg0->unk8 < D_800A0C30.unk70) {
+        D_8009F670.unk44 = arg0->unk10;
+        arg0->unk0 = -2.0f;
+    }
+}
+
+void func_8003C1B0(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
+
+    vals[0] = vals[1] = arg0->unkC;
+    vals[2] = vals[3] = arg0->unk10;
+    times[0] = arg0->unk4 - 1.0f;
+    times[1] = arg0->unk4;
+    times[2] = arg0->unk8;
+    times[3] = arg0->unk8 + 1.0f;
+    D_800A0C30.unkF0 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    if (arg0->unk8 < D_800A0C30.unk70) {
+        D_800A0C30.unkF0 = arg0->unk10;
+        arg0->unk0 = -2.0f;
+    }
+}
+
+void func_8003C26C(struct S_3C010_1 *arg0) {
+    f32 vals[4];
+    f32 times[4];
+
+    vals[0] = vals[1] = arg0->unkC;
+    vals[2] = vals[3] = arg0->unk10;
+    times[0] = arg0->unk4 - 1.0f;
+    times[1] = arg0->unk4;
+    times[2] = arg0->unk8;
+    times[3] = arg0->unk8 + 1.0f;
+    D_800A0C30.unkF8 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    if (arg0->unk8 < D_800A0C30.unk70) {
+        D_800A0C30.unkF8 = arg0->unk10;
+        arg0->unk0 = -2.0f;
+    }
+}
+
+void func_8003C328(struct S_3C010_1 *arg0) {
+    if (arg0->unk4 == 1.0f) {
+        if (ABS(D_800A0C30.unkF0 - arg0->unkC) < D_800A0C30.unk1D0 * arg0->unk0 * 0.5f) {
+            arg0->unk4 = 0.0f;
+        }
+    } else {
+        func_8003B8A4(arg0);
+        if (arg0->unk0 == -2.0f) {
+            D_800A0C30.unk3DC[5].unk18 = D_800A0C30.unkF0;
+            D_800A0C30.unk3DC[5].unk0 = arg0->unk8;
+        }
+    }
+}

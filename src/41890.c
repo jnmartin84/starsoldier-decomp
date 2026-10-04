@@ -235,7 +235,6 @@ struct S_D_80090BF0 {
     /* 0x0018 */ struct S_41890_obj unk18[64];
 };
 extern struct S_D_80090BF0 D_80090BF0;
-u16 func_8000DE74(s8, s8);
 extern struct S_41890_C4E8 D_8007C4E8[];
 extern char D_80084B9C[];
 extern s32 D_8007C494[];
@@ -243,9 +242,6 @@ extern s8 D_800A9519;
 void *memcpy(void *, void *, s32);
 void func_80041E84(struct S_41890_9A14 *arg0);
 void func_80011970(f32 *, f32 (*)[4]);
-void func_800226D4(f32 arg0[4][4], f32 arg1);
-void func_800227D0(f32 arg0[4][4], f32 arg1);
-void func_800228C4(f32 arg0[4][4], f32 arg1);
 void func_80040DEC(void);
 void func_80041084(void);
 void func_80041154(void);

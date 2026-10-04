@@ -20,7 +20,9 @@ struct S_23060_4 {
     /* 0x06 */ char pad6[0x2];
     /* 0x08 */ u32 unk8;
     /* 0x0C */ s16 unkC;
-    /* 0x0E */ char padE[0xA];
+    /* 0x0E */ char padE[0x2];
+    /* 0x10 */ u32 unk10;
+    /* 0x14 */ char pad14[0x4];
     /* 0x18 */ u32 unk18;
     /* 0x1C */ char pad1C[0x2];
     /* 0x1E */ u8 unk1E[3];
@@ -31,7 +33,8 @@ struct S_23060_5 {
     /* 0x0 */ u16 unk0;
     /* 0x2 */ char pad2[0x2];
     /* 0x4 */ s16 unk4;
-    /* 0x6 */ char pad6[0x6];
+    /* 0x6 */ char pad6[0x2];
+    /* 0x8 */ u32 unk8;
 };
 /* A joint (0x2C bytes): two indices, the sibling and child links, then translation,
  * rotation and scale. */
@@ -46,8 +49,10 @@ struct S_23060_6 {
 };
 /* The graphics globals (src/1FCA0.c's D_8009F670): a 4x4 matrix at 0xC8. */
 struct S_D_8009F670 {
-    /* 0x00 */ char pad0[0xC8];
-    /* 0xC8 */ f32 unkC8[4][4];
+    /* 0x000 */ char pad0[0xC8];
+    /* 0x0C8 */ f32 unkC8[4][4];
+    /* 0x108 */ char pad108[0x7C];
+    /* 0x184 */ s8 unk184;
 };
 /* (12 bytes; D_800A9CA0 holds rows of five) */
 struct S_23060_7 {
@@ -60,7 +65,7 @@ struct S_23060_8 {
     /* 0x00 */ char pad0[0x4];
     /* 0x04 */ f32 unk4;
     /* 0x08 */ f32 unk8;
-    /* 0x0C */ char padC[0x2];
+    /* 0x0C */ s16 unkC;
     /* 0x0E */ s16 unkE;
     /* 0x10 */ u32 unk10;
 };
@@ -68,6 +73,30 @@ struct S_23060_8 {
 struct S_23060_9 {
     /* 0x0 */ s16 unk0;
     /* 0x2 */ char pad2[0x2];
+    /* 0x4 */ f32 unk4;
+};
+/* A state block (func_80025D04 advances an angle at 0x8 and a step counter at 0x11). */
+struct S_D_800A0540 {
+    /* 0x00 */ char pad0[0x8];
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ char padC[0x5];
+    /* 0x11 */ u8 unk11;
+};
+/* A pose table entry (8 bytes): the offset of its keys and their count. */
+struct S_23060_11 {
+    /* 0x0 */ u32 unk0;
+    /* 0x4 */ s16 unk4;
+};
+/* A joint pose (0x28 bytes): the offset of the joint path, then three vectors. */
+struct S_23060_12 {
+    /* 0x00 */ u32 unk0;
+    /* 0x04 */ Vec3 unk4;
+    /* 0x10 */ Vec3 unk10;
+    /* 0x1C */ Vec3 unk1C;
+};
+/* A float key: a time and a value. */
+struct S_23060_10 {
+    /* 0x0 */ f32 unk0;
     /* 0x4 */ f32 unk4;
 };
 /* The display state D_8009F674 points to. */
@@ -110,6 +139,12 @@ struct S_23060_1 {
     /* 0x00C */ char padC[0x7F4];
 };
 extern struct S_D_800A0528 D_800A0528;
+extern struct S_D_800A0540 D_800A0540;
+extern f32 D_80082F60; /* 1.01f */
+extern u16 D_800AB920;
+s32 func_80024E00(void);
+void func_80024FD8(void);
+void func_80025530(void);
 f32 func_800236E4(f32, f32, f32);
 void *func_80053904(void *, void *);
 void *memcpy(void *, void *, s32);
@@ -122,6 +157,8 @@ extern struct S_23060_7 D_800A9CA0[];
 extern u8 D_800A0550;
 void func_80023BB0(struct S_23060_0 *, s16, s32);
 void func_80023DBC(struct S_23060_0 *arg0, f32 arg1);
+void func_800230F0(struct S_23060_0 *, struct S_23060_6 *, u8 *);
+void func_800239A4(struct S_23060_0 *arg0, s16 arg1, f32 arg2);
 f32 __sinf(f32);
 f32 __cosf(f32);
 extern f32 D_80075690;
@@ -194,11 +231,62 @@ void func_80022630(f32 arg0[4][4], f32 arg1, f32 arg2, f32 arg3) {
     func_80022460(arg1, arg2, arg3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_800226D4.s")
+void func_800226D4(f32 arg0[4][4], f32 arg1) {
+    f32 c;
+    f32 s;
+    s32 i;
+    s32 j;
+    f32 tmp[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_800227D0.s")
+    tmp[0] = arg1 * D_80075690;
+    s = __sinf(tmp[0]);
+    c = __cosf(tmp[0]);
+    for (j = 0; j < 3; j++) {
+        tmp[j] = arg0[1][j];
+    }
+    for (j = 0; j < 3; j++) {
+        arg0[1][j] = tmp[j] * c + arg0[2][j] * s;
+        arg0[2][j] = -tmp[j] * s + arg0[2][j] * c;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_800228C4.s")
+void func_800227D0(f32 arg0[4][4], f32 arg1) {
+    f32 c;
+    f32 s;
+    s32 i;
+    s32 j;
+    f32 tmp[3];
+
+    tmp[0] = arg1 * D_80075694;
+    s = __sinf(tmp[0]);
+    c = __cosf(tmp[0]);
+    for (j = 0; j < 3; j++) {
+        tmp[j] = arg0[0][j];
+    }
+    for (j = 0; j < 3; j++) {
+        arg0[0][j] = tmp[j] * c - arg0[2][j] * s;
+        arg0[2][j] = tmp[j] * s + arg0[2][j] * c;
+    }
+}
+
+void func_800228C4(f32 arg0[4][4], f32 arg1) {
+    f32 c;
+    f32 s;
+    s32 i;
+    s32 j;
+    f32 tmp[3];
+
+    tmp[0] = arg1 * D_80075698;
+    s = __sinf(tmp[0]);
+    c = __cosf(tmp[0]);
+    for (j = 0; j < 3; j++) {
+        tmp[j] = arg0[0][j];
+    }
+    for (j = 0; j < 3; j++) {
+        arg0[0][j] = tmp[j] * c + arg0[1][j] * s;
+        arg0[1][j] = -tmp[j] * s + arg0[1][j] * c;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/23060/func_800229C0.s")
 
@@ -267,9 +355,64 @@ void func_800230A0(struct S_23060_0 *arg0, s16 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_800230F0.s")
+void func_800230F0(struct S_23060_0 *arg0, struct S_23060_6 *arg1, u8 *arg2) {
+    s16 i;
+    f32 m[4][4];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_8002331C.s")
+    *arg2 = 0;
+    func_80055FE0(m);
+    for (i = 0; i < 3; i++) {
+        switch (arg0->unk0->unk1E[i]) {
+            case 0:
+                if (arg1->unk8.x != 0.0f || arg1->unk8.y != 0.0f || arg1->unk8.z != 0.0f) {
+                    *arg2 = 1;
+                    func_80022560(m, arg1->unk8.x, arg1->unk8.y, arg1->unk8.z);
+                }
+                break;
+            case 1:
+                if (arg1->unk14.x != 0.0f || arg1->unk14.y != 0.0f || arg1->unk14.z != 0.0f) {
+                    *arg2 = 1;
+                    func_8002249C(m, &arg1->unk14, arg0->unk0->unk21);
+                }
+                break;
+            case 2:
+                if (arg1->unk20.x != 1.0f || arg1->unk20.y != 1.0f || arg1->unk20.z != 1.0f) {
+                    *arg2 = 1;
+                    func_80022630(m, arg1->unk20.x, arg1->unk20.y, arg1->unk20.z);
+                }
+                break;
+        }
+    }
+    if (*arg2 != 0) {
+        D_8009F860++;
+        func_80056030(m, D_8009F868[D_8009F860 - 1], D_8009F868[D_8009F860]);
+    }
+}
+
+void func_8002331C(struct S_23060_0 *model, struct S_23060_6 *joint, void (*cb)(struct S_23060_0 *, s16)) {
+    u8 pushed;
+
+    func_800230F0(model, joint, &pushed);
+    if (joint->unk0 >= 0) {
+        switch (model->unk4[joint->unk0].unk0 & 0xFFFF3FFF) {
+            case 0:
+            case 2:
+            case 3:
+            case 4:
+                cb(model, joint->unk0);
+                break;
+        }
+    }
+    if (joint->unk6 != 0) {
+        func_8002331C(model, &model->unk8[joint->unk2 + joint->unk6], cb);
+    }
+    if (pushed) {
+        D_8009F860--;
+    }
+    if (joint->unk4 != 0) {
+        func_8002331C(model, &model->unk8[joint->unk2 + joint->unk4], cb);
+    }
+}
 
 s16 func_80023454(struct S_23060_2 *arg0) {
     struct S_23060_0 *model;
@@ -357,7 +500,42 @@ void func_80023948(struct S_23060_1 *arg0, struct S_23060_1 *arg1, struct S_2306
     arg0->unk8 += (arg1->unk8 - arg2->unk8) * arg3;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_800239A4.s")
+void func_800239A4(struct S_23060_0 *arg0, s16 arg1, f32 arg2) {
+    struct S_23060_11 *entry;
+    struct S_23060_12 *key;
+    struct S_23060_6 *base;
+    struct S_23060_6 *cur;
+    s16 i;
+    s16 j;
+    s16 k;
+    s16 m;
+    s16 n;
+    s16 cnt;
+    s16 *pp;
+
+    entry = &((struct S_23060_11 *) (arg0->unk20 + (arg0->unk0->unk10 & 0xFFFFFF)))[arg1];
+    key = (struct S_23060_12 *) (arg0->unk20 + (entry->unk0 & 0xFFFFFF));
+    for (i = 0; i < entry->unk4; i++) {
+        pp = (s16 *) (arg0->unk20 + (key->unk0 & 0xFFFFFF));
+        j = arg0->unk2C;
+        n = pp[0];
+        pp += 2;
+        for (k = 1; k < n; k++) {
+            cnt = *pp;
+            j += arg0->unk8[j].unk6;
+            for (m = 0; m != cnt; m++) {
+                j += arg0->unk8[j].unk4;
+            }
+            pp++;
+        }
+        base = &((struct S_23060_6 *) (arg0->unk20 + (arg0->unk0->unk8 & 0xFFFFFF)))[j];
+        cur = &arg0->unk8[j];
+        func_80023948(&cur->unk8, &key->unk4, &base->unk8, arg2);
+        func_80023948(&cur->unk14, &key->unk10, &base->unk14, arg2);
+        func_80023948(&cur->unk20, &key->unk1C, &base->unk20, arg2);
+        key++;
+    }
+}
 
 void func_80023B68(struct S_23060_0 *arg0) {
     s16 i;
@@ -428,7 +606,24 @@ void func_8002428C(struct S_23060_2 *arg0) {
     memcpy(arg0->unk0->unk14, arg0->unk0->unk8, arg0->unk0->unk0->unkC * 0x2C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80024324.s")
+void func_80024324(struct S_23060_2 *arg0, s16 arg1, f32 arg2) {
+    struct S_23060_6 *dst;
+    struct S_23060_6 *src;
+    s16 i;
+
+    arg0->unk12 = arg1;
+    func_800240B0(arg0);
+    arg0->unk12 = -1;
+    src = arg0->unk0->unk14;
+    dst = arg0->unk0->unk8;
+    for (i = 0; i < arg0->unk0->unk0->unkC; i++) {
+        func_80023694(&dst->unk8, &src->unk8, &dst->unk8, arg2);
+        func_80023748(&dst->unk14, &src->unk14, &dst->unk14, arg2);
+        func_80023694(&dst->unk20, &src->unk20, &dst->unk20, arg2);
+        src++;
+        dst++;
+    }
+}
 
 void func_80024400(struct S_23060_0 *arg0, s16 arg1) {
     memcpy(arg0->unk18[arg1], D_8009F868[D_8009F860], 0x40);
@@ -479,7 +674,40 @@ void func_80024B50(struct S_23060_2 *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80024BFC.s")
+void func_80024BFC(struct S_23060_2 *arg0, f32 arg1, f32 arg2) {
+    s32 pad;
+    Vec3 v;
+    struct S_23060_0 *model;
+    struct S_23060_6 *dst;
+    struct S_23060_6 *src;
+    Vec3 *off;
+    s16 i;
+    s16 n;
+
+    model = arg0->unk0;
+    n = model->unk0->unkC;
+    if (n != 0) {
+        dst = model->unk8;
+        src = (struct S_23060_6 *) (model->unk20 + (model->unk0->unk8 & 0xFFFFFF));
+        for (i = 0; i < n; i++) {
+            if (src->unk0 != -1) {
+                off = (Vec3 *) ((model->unk4[src->unk0].unk8 & 0xFFFFFF) + model->unk20);
+                v = src->unk8;
+                v.x += off->x;
+                v.y += off->y;
+                v.z = 0.0f;
+                func_800561D0(&v);
+                v.x *= arg1;
+                v.y *= arg2;
+                dst->unk8 = v;
+                model = arg0->unk0;
+                n = model->unk0->unkC;
+            }
+            src++;
+            dst++;
+        }
+    }
+}
 
 s8 func_80024D90(u32 arg0) {
     struct S_23060_7 *p;
@@ -510,4 +738,30 @@ void func_800254F4(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80025530.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/23060/func_80025D04.s")
+u16 func_80025D04(void) {
+    D_800A0540.unk8 += 1.0f;
+    if (D_800A0540.unk8 > 360.0f) {
+        D_800A0540.unk8 -= 360.0f;
+    }
+    switch (D_800A0540.unk11) {
+        case 0:
+            if (func_80024E00() != 0) {
+                func_80024FD8();
+                func_8000E298(1);
+                func_8001F9C0(6, 8, 0, 0, 0);
+                func_80003238(0x3C);
+                D_800A0540.unk11++;
+            }
+            break;
+        case 1:
+            if (!(D_8009F670.unk184 & 0xB)) {
+                D_8009F670.unk184 = 0;
+                func_800254F4();
+                func_80054E20();
+                return D_800AB920;
+            }
+            break;
+    }
+    func_80025530();
+    return 0x20;
+}

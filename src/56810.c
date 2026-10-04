@@ -17,7 +17,36 @@ loop_1:
     goto loop_1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/56810/func_80055C60.s")
+void func_80055C60(char *s) {
+    char *argv[32];
+    s32 argc = 1;
+    char **av = argv - 1;
+    char *p;
+
+    if (s == NULL || *s == '\0') {
+        return;
+    }
+    for (p = s; *p != '\0';) {
+        while (*p != '\0' && *p == ' ') {
+            *p++ = '\0';
+        }
+        if (*p != '\0') {
+            av[argc++] = p;
+        }
+        while (*p != '\0' && *p != ' ') {
+            p++;
+        }
+    }
+    while (argc >= 2 && av[1][0] == '-') {
+        switch (av[1][1]) {
+            case 'd':
+                D_80080630 = 1;
+                break;
+        }
+        argc--;
+        av++;
+    }
+}
 
 void func_80055D60(void *arg) {
     s32 i;

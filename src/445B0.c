@@ -7,7 +7,49 @@ struct S_D_8007D888 {
     /* 0x044 */ s8 *unk44;                          /* inferred */
     /* 0x048 */ char pad48[0x7B8];                  /* maybe part of unk44[0x1EF]s32 */
 };                                                  /* size = 0x800 */
-s32 func_8001CBEC(s32, s32, s8 *, s32);
+void func_8001CBEC(s16, s16, char *, s32);
+/* A menu item (0x34 bytes): its selection and its labels. */
+struct S_445B0_1 {
+    /* 0x00 */ char pad0[0x2];
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ char pad3[0x9];
+    /* 0x0C */ char *unkC[10];
+};
+struct S_D_800ABC00 {
+    /* 0x00 */ char pad0[0x4];
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ char pad10[0xA];
+    /* 0x1A */ s8 unk1A;
+};
+extern struct S_D_800ABC00 D_800ABC00;
+extern s8 D_800ABC1A;
+extern u8 D_8007D7BA;
+extern u8 D_8007D7EE;
+extern u8 D_8007D822;
+extern s8 D_8007DAFC[];
+extern u8 D_8007DB08[];
+void func_800023B0(u8);
+/* A high score (0xC bytes): score, stage, ship flags, name. */
+struct S_445B0_2 {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ u16 unk4;
+    /* 0x6 */ u8 unk6;
+    /* 0x7 */ char unk7[5];
+};
+/* A sprite (0x18 bytes) with its position at 0xC. */
+struct S_445B0_3 {
+    /* 0x00 */ char pad0[0xC];
+    /* 0x0C */ s16 unkC;
+    /* 0x0E */ s16 unkE;
+    /* 0x10 */ char pad10[0x8];
+};
+extern struct S_445B0_2 D_800A9CA0[];
+extern char *D_8007FFF4[];
+extern struct S_445B0_3 D_8007DB14[];
+extern char D_80084E0C[]; /* "%d%s\t%s\t%9d\t%5d" */
+int sprintf(char *, const char *, ...);
 extern s8 D_80084E6C;
 extern s8 D_80084E7C;
 extern s8 D_8009E430;
@@ -17,22 +59,167 @@ extern s32 D_80084E8C;
 extern s8 D_80084E9C;
 extern s32 D_80084EA0;
 extern struct S_D_8007D888 D_8007D888;
-s32 func_800439B0(s32);
+void func_800439B0(s8 arg0);
 extern s32 D_8009F800;
-extern s32 D_800ABC28;
+struct S_D_800ABC28 {
+    /* 0x0 */ void *unk0;
+    /* 0x4 */ u8 unk4;
+    /* 0x5 */ u8 unk5;
+    /* 0x6 */ s8 unk6;
+};
+/* The S2DEX background (uObjBg layout) and palette load (uObjTxtrTLUT layout). */
+struct S_445B0_4 {
+    /* 0x00 */ u16 imageX;
+    /* 0x02 */ u16 imageW;
+    /* 0x04 */ s16 frameX;
+    /* 0x06 */ u16 frameW;
+    /* 0x08 */ u16 imageY;
+    /* 0x0A */ u16 imageH;
+    /* 0x0C */ s16 frameY;
+    /* 0x0E */ u16 frameH;
+    /* 0x10 */ u32 imagePtr;
+    /* 0x14 */ u16 imageLoad;
+    /* 0x16 */ u8 imageFmt;
+    /* 0x17 */ u8 imageSiz;
+    /* 0x18 */ u16 imagePal;
+    /* 0x1A */ u16 imageFlip;
+    /* 0x1C */ char pad1C[0xC];
+};
+struct S_445B0_5 {
+    /* 0x00 */ u32 type;
+    /* 0x04 */ u64 *image;
+    /* 0x08 */ u16 phead;
+    /* 0x0A */ u16 pnum;
+    /* 0x0C */ u16 zero;
+    /* 0x0E */ u16 sid;
+    /* 0x10 */ u32 flag;
+    /* 0x14 */ u32 mask;
+};
+struct S_D_8009F670 {
+    /* 0x000 */ char pad0[0x178];
+    /* 0x178 */ s16 unk178;
+    /* 0x17A */ s16 unk17A;
+    /* 0x17C */ char pad17C[0x8];
+    /* 0x184 */ s8 unk184;
+    /* 0x185 */ char pad185[0xB];
+    /* 0x190 */ void *unk190;
+    /* 0x194 */ char pad194[0x4];
+    /* 0x198 */ struct S_445B0_4 unk198;
+    /* 0x1C0 */ struct S_445B0_5 unk1C0;
+};
+struct S_D_8009E4B0 {
+    /* 0x0 */ char pad0[0x8];
+    /* 0x8 */ s16 unk8;
+};
+extern struct S_D_800ABC28 D_800ABC28;
+extern struct S_D_8009F670 D_8009F670;
+extern struct S_445B0_2 D_800A9DD0[];
+extern char D_800A37F0[];
+extern char D_80084E1C[]; /* "  %9d %5d %s" */
+extern char D_80084E2C[];
+extern u16 D_80089A44;
+extern struct S_D_8009E4B0 D_8009E4B0;
+extern char D_800A1800[];
+extern u8 D_7CBA50[];
+extern u8 D_7CE180[];
+extern u8 D_7736D0[];
+extern u8 D_77BC80[];
+void *memcpy(void *, const void *, size_t);
+void func_8005BA80(struct S_445B0_4 *);
+void func_8003F02C(s32, u16, u8, u8, u8);
+extern char D_80084E30[]; /* "NORMAL  MODE    %7d" */
+extern char D_80084E44[]; /* "CARAVAN MODE    %7d" */
+extern char D_80084E58[]; /* "CARAVAN RESTART %7d" */
+void func_8001F000(char *);
+void func_8001DF74(s16, s16, char *);
+s32 func_800447D4(void);
+void func_80044350(void);
 void func_80044004(s32 arg0, s32 arg1, s32 arg2);
 void func_80044094(void);
 void func_80044310(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/445B0/func_800439B0.s")
+void func_800439B0(s8 arg0) {
+    if (arg0 == 0 || arg0 < 0) {
+        func_800023B0(D_8007D7BA);
+    }
+    if (arg0 == 1 || arg0 < 0) {
+        func_80003310(D_8007DAFC[D_8007D7EE]);
+    }
+    if (arg0 == 2 || arg0 < 0) {
+        D_800ABC00.unk1A = D_8007DB08[D_8007D822];
+        func_800095A0(D_800ABC00.unk1A);
+        func_800095EC(D_800ABC1A);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/445B0/func_80043A68.s")
+void func_80043A68(struct S_445B0_1 *arg0, s16 arg1, s16 arg2) {
+    func_8001CBEC(arg1, arg2, arg0->unkC[arg0->unk2], 0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/445B0/func_80043AB0.s")
+void func_80043AB0(struct S_445B0_1 *arg0, s16 arg1, s16 arg2) {
+    s16 i;
+    struct S_445B0_2 *e;
+    struct S_445B0_3 *spr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/445B0/func_80043C6C.s")
+    func_80043A68(arg0, arg1, arg2);
+    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    e = &D_800A9CA0[arg0->unk2 * 5];
+    for (i = 0; i < 5; i++, e++) {
+        sprintf((char *) &D_8009E430, D_80084E0C, i + 1, D_8007FFF4[i], e->unk7, e->unk0, e->unk4);
+        func_8001CBEC(20, i * 16 + 100, (char *) &D_8009E430, 1);
+    }
+    e = &D_800A9CA0[arg0->unk2 * 5];
+    for (i = 0; i < 5; i++, e++) {
+        spr = &D_8007DB14[e->unk6 & 3];
+        spr->unkC = 280;
+        spr->unkE = i * 16 + 100;
+        func_8000C4B8(spr, D_800ABC28.unk0);
+    }
+    func_8001CA24();
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/445B0/func_80043E7C.s")
+void func_80043C6C(struct S_445B0_1 *arg0, s16 arg1, s16 arg2) {
+    s16 i;
+    struct S_445B0_2 *e;
+    struct S_445B0_3 *spr;
+
+    func_80043A68(arg0, arg1, arg2);
+    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    e = &D_800A9DD0[arg0->unk2 * 3];
+    for (i = 0; i < 3; i++, e++) {
+        sprintf((char *) &D_8009E430, D_80084E1C, e->unk0, e->unk4, e->unk7);
+        func_8001CBEC(20, (i << 5) + 100, (char *) &D_8009E430, 1);
+    }
+    func_8001DE80();
+    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    for (i = 0; i < 3; i++) {
+        sprintf((char *) &D_8009E430, D_80084E2C, &D_800A37F0[(arg0->unk2 * 3 + i) * 15]);
+        func_8001F000((char *) &D_8009E430);
+        func_8001DF74(0x68, (i << 5) + 0x74, (char *) &D_8009E430);
+    }
+    for (i = 0; i < 3; i++) {
+        spr = &D_8007DB14[i];
+        spr->unkC = 20;
+        spr->unkE = (i << 5) + 100;
+        func_8000C4B8(spr, D_800ABC28.unk0);
+    }
+    func_8001CA24();
+}
+
+void func_80043E7C(struct S_445B0_1 *arg0, s16 arg1, s16 arg2) {
+    s16 i;
+
+    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    i = 0;
+    sprintf((char *) &D_8009E430, D_80084E30, D_800ABC00.unk4);
+    func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), i * 16 + 100, (char *) &D_8009E430, 0);
+    i++;
+    sprintf((char *) &D_8009E430, D_80084E44, D_800ABC00.unk8);
+    func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), i * 16 + 100, (char *) &D_8009E430, 0);
+    i++;
+    sprintf((char *) &D_8009E430, D_80084E58, D_800ABC00.unkC);
+    func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), i * 16 + 100, (char *) &D_8009E430, 0);
+}
 
 
 void func_80044004(s32 arg0, s32 arg1, s32 arg2) {
@@ -55,12 +242,52 @@ void func_80044094(void) {
     sprintf(D_8007D888.unk44, &D_80084E9C, &D_80084EA0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/445B0/func_800440F4.s")
+void func_800440F4(void) {
+    s16 i;
+    struct S_445B0_2 *e;
+
+    func_8001F9C0(1, 0x10, 0, 0, 0);
+    D_800ABC28.unk4 = 0;
+    D_800ABC28.unk5 = 0;
+    D_800ABC28.unk6 = -1;
+    D_800ABC28.unk0 = func_80053904((u32) D_7CBA50, (u32) D_7CE180);
+    D_8009F670.unk190 = func_80053904((u32) D_7736D0, (u32) D_77BC80);
+    D_8009F670.unk198.imageW = 320 << 2;
+    D_8009F670.unk198.imageH = 240 << 2;
+    D_8009F670.unk198.frameW = D_8009F670.unk178 << 2;
+    D_8009F670.unk198.frameH = D_8009F670.unk17A << 2;
+    D_8009F670.unk198.imageX = 0;
+    D_8009F670.unk198.imageY = 0;
+    D_8009F670.unk198.frameX = 0;
+    D_8009F670.unk198.frameY = 0;
+    D_8009F670.unk198.imagePtr = 0x1000008;
+    D_8009F670.unk198.imageLoad = 0xFFF4;
+    D_8009F670.unk198.imageFmt = 2;
+    D_8009F670.unk198.imageSiz = 1;
+    D_8009F670.unk198.imagePal = 0;
+    D_8009F670.unk198.imageFlip = 0;
+    func_8005BA80(&D_8009F670.unk198);
+    D_8009F670.unk1C0.type = 0x30;
+    D_8009F670.unk1C0.image = (u64 *) 0x1012C10;
+    D_8009F670.unk1C0.phead = 0x100;
+    D_8009F670.unk1C0.pnum = 0xFF;
+    D_8009F670.unk1C0.zero = 0;
+    D_8009F670.unk1C0.sid = 0;
+    D_8009F670.unk1C0.flag = 0x1012C10;
+    D_8009F670.unk1C0.mask = -1;
+    func_8003EFA0();
+    e = D_800A9DD0;
+    for (i = 0; i < 15; i++, e++) {
+        func_8003F02C(e->unk0, e->unk4, e->unk6 & 3, i / 3, (e->unk6 >> 2) & 3);
+        memcpy(&D_800A37F0[i * 15], D_800A1800, 15);
+    }
+    func_8001DE2C();
+}
 
 
 void func_80044310(void) {
     func_800439B0(-1);
-    func_800536D8(D_800ABC28);
+    func_800536D8(D_800ABC28.unk0);
     func_8001DE5C();
     func_800536D8(D_8009F800);
 }
@@ -69,4 +296,35 @@ void func_80044310(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/445B0/func_800447D4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/445B0/func_80044B40.s")
+s32 func_80044B40(void) {
+    switch (D_800ABC28.unk4) {
+    case 0:
+        if (!(D_8009F670.unk184 & 0xB)) {
+            D_800ABC28.unk4++;
+        }
+        break;
+    case 1:
+        if (func_800447D4() != 0) {
+            D_800ABC28.unk4++;
+            func_8001F9C0(6, 0x10, 0, 0, 0);
+            func_8000E298(1);
+        }
+        func_80044094();
+        break;
+    case 2:
+        if (!(D_8009F670.unk184 & 0xB)) {
+            D_8009F670.unk184 = 0;
+            func_80044310();
+            func_80054E20();
+            return 5;
+        }
+        break;
+    case 3:
+        if (!(D_80089A44 & 1)) {
+            D_800ABC28.unk4 = 1;
+        }
+        break;
+    }
+    func_80044350();
+    return 10;
+}

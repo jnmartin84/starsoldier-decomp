@@ -95,7 +95,6 @@ extern f64 D_80082438;
 extern f64 D_80082440;
 s32 memcpy(s32 *, s32, s32);
 extern s32 D_800A9470;
-s32 func_80024324(s32, s8, f32, struct S_B6B0_2 *);
 void func_8000AEB8(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1);
 void func_8000B03C(s32 arg0, struct S_B6B0_0 *arg1);
 void func_8000B214(s32 arg0, struct S_B6B0_1 *arg1);
@@ -245,7 +244,7 @@ void func_8000B300(s32 arg0, struct S_B6B0_2 *arg1) {
         arg1->unk1C = -1.0f;
         return;
     }
-    func_80024324(arg0 + 0x170, arg1->unk0, 1.0f - (temp_fv0 / arg1->unk20), arg1);
+    func_80024324(arg0 + 0x170, arg1->unk0, 1.0f - (temp_fv0 / arg1->unk20));
 }
 
 void func_8000B388(struct S_B6B0_0 *arg0, struct S_B6B0_0 *arg1) {

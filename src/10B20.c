@@ -174,9 +174,6 @@ void func_80017E1C(struct S_10B20_2 *arg0, u8 *arg1, u8 *arg2);
 void func_8001116C(Vec3 *arg0, f32 arg1);
 extern struct S_D_800A94B0 D_800A94B0;
 extern struct S_D_80070004 D_80070004[];
-void func_800226D4(f32 (*)[4], f32);
-void func_800227D0(f32 (*)[4], f32);
-void func_800228C4(f32 (*)[4], f32);
 f32 __sinf(f32);
 f32 __cosf(f32);
 extern f64 D_80082708; /* pi / 180 */
