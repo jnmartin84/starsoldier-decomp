@@ -14,7 +14,7 @@ Quake-specific reference-source rule).
   `tools/ido5.3/` (`tools/setup_ido.py`), mips binutils from Homebrew, splat venv `.venv`
   pinned in `tools/requirements.txt`. `gmake` builds and runs `tools/rom.py verify`
   (`FULL ROM MATCH`).
-- **Gate = clean rebuild:** `gmake clean && gmake -j8` before every commit.
+- **Gate = clean rebuild:** `tools/gate.sh` (genproto, dedupe_decls, `gmake clean && gmake -j8`; exits non-zero unless the ROM matches) before every commit, chained: `tools/gate.sh && git commit ...`.
 - **RAM disk (user, 2026-10-03):** `build/` and `work/` are symlinks to `/Volumes/StarRAM`
   (`tools/ramdisk.sh`; run it again after a reboot, it restores from the checkpoint), and
   compiler temp files go there (`TMPDIR`). Regular checkpoints go back to the real disk:
