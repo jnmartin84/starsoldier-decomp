@@ -205,49 +205,15 @@ extern struct S_4FFE0_5 D_800A9CA0[];
 extern struct S_4FFE0_4 D_8007F4D0[];
 extern char *D_8007FFE0[];
 extern char *D_8007FFF4[];
-extern char D_80085FE8[]; /* "%s MODE RANKING" */
-extern char D_80085FF8[]; /* "%d%s %s %9d  " */
-extern char D_80086008[]; /* "            %5d  " */
 void func_8001CBEC(s16, s16, char *, s32);
 extern u16 D_800A94FC;
 extern u16 D_800ABC10;
-extern char D_80085D60[]; /* "PAUSE" */
-extern char D_80085D68[]; /* "CANCEL" */
-extern char D_80085D70[]; /* "EXIT" */
-extern char D_80085D78[]; /* "RESTART" */
-extern char D_80085D80[]; /* "MAXHIT              %5d" */
-extern char D_80085D98[]; /* "ENEMY MAXHIT        %5d" */
-extern char D_80085DB0[]; /* "BOSS  MAXHIT        %5d" */
-extern char D_80085DC8[]; /* "OUT OF RANKING           " */
-extern char D_80085DE4[]; /* "RANKING               %d%s" */
-extern char D_80085E00[]; /* "YOUR TOP PLAYER          " */
-extern char D_80085E1C[]; /* "NEXT RANK SCORE %9d" */
-extern char D_80085E64[]; /* "" */
-extern char D_80085E68[]; /* "%s RESULT" */
-extern char D_80085E74[]; /* "PLAYER REMAINING       %d %+9d" */
-extern char D_80085E94[]; /* "ExARMS REMAINING       %d %+9d" */
-extern char D_80085EB4[]; /* "ROLLING BONUS    %7d %+9d" */
-extern char D_80085ED0[]; /* "ATTACK  BONUS    %7d %+9d" */
-extern char D_80085EEC[]; /* "ENEMY MAXHIT BONUS %5d %+9d" */
-extern char D_80085F08[]; /* "BOSS  MAXHIT BONUS %5d %+9d" */
-extern char D_80085F24[]; /* "TIME   REMAINING    %1d'%02d %+9d" */
-extern char D_80085F48[]; /* "ROUTE CHANGE BONUS       %+9d" */
-extern char D_80085F68[]; /* "CLEAR BONUS TOTAL        %+9d" */
-extern char D_80085F88[]; /* "YOUR SCORE               %9d" */
 extern char *D_8007FF48[];
-extern char D_80085FA8[]; /* "CLEAR BONUS TOTAL        %+9d" */
-extern char D_80085FC8[]; /* "YOUR SCORE               %9d" */
 extern u16 D_80089A48;
 extern u16 D_80089A46;
 extern u64 D_800A9C70;
 s16 func_80050ED4(void);
 extern struct S_4FFE0_8 D_8007C4B8[];
-extern char D_80085E30[]; /* "%01llu'%02llu\"%03llu" */
-extern char D_80085E48[]; /* "SC %9d" */
-extern char D_80085E50[]; /* "%d" */
-extern char D_80085E54[]; /* "%d" */
-extern char D_80085E58[]; /* "%d-%d" */
-extern char D_80085E60[]; /* "%5d" */
 extern struct S_4FFE0_1 D_8007F650[];
 extern struct S_D_800A3580 D_800A3580;
 extern s16 D_800A3644;
@@ -257,7 +223,6 @@ void func_8001C72C(s16, s16, char *);
 void func_80051494(void);
 int sprintf(char *, const char *, ...);
 extern char D_8009E430[];
-extern char D_8008601C[];
 extern u8 D_8007F638[];
 void func_80020808(u8, u8);
 s32 strlen(const char *);
@@ -333,7 +298,7 @@ void func_8004F4A0(void) {
         gDPPipeSync(D_8009F670.unk4->unk8++);
         func_8001CA24();
         func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-        sprintf(D_8009E430, D_80085D60);
+        sprintf(D_8009E430, "PAUSE");
         func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), 0x3E,
                       D_8009E430, 0);
         if (D_800A94B0.unk72 == 0) {
@@ -342,7 +307,7 @@ void func_8004F4A0(void) {
             func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
         }
         if ((D_800A94B0.unk72 == 0 && D_800A94B0.unk71 < 30) || D_800A94B0.unk72 != 0) {
-            sprintf(D_8009E430, D_80085D68);
+            sprintf(D_8009E430, "CANCEL");
             func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), 0x5E,
                           D_8009E430, 0);
         }
@@ -352,7 +317,7 @@ void func_8004F4A0(void) {
             func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
         }
         if ((D_800A94B0.unk72 == 1 && D_800A94B0.unk71 < 30) || D_800A94B0.unk72 != 1) {
-            sprintf(D_8009E430, D_80085D70);
+            sprintf(D_8009E430, "EXIT");
             func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), 0x6E,
                           D_8009E430, 0);
         }
@@ -363,37 +328,37 @@ void func_8004F4A0(void) {
                 func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
             }
             if ((D_800A94B0.unk72 == 2 && D_800A94B0.unk71 < 30) || D_800A94B0.unk72 != 2) {
-                sprintf(D_8009E430, D_80085D78);
+                sprintf(D_8009E430, "RESTART");
                 func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
                               0x7E, D_8009E430, 0);
             }
         }
         func_8001C564();
         y = 0x96;
-        sprintf(D_8009E430, D_80085D80, D_800A3580.unk150);
+        sprintf(D_8009E430, "MAXHIT              %5d", D_800A3580.unk150);
         func_8001C72C((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk4) >> 1), y,
                       D_8009E430);
         y += 8;
-        sprintf(D_8009E430, D_80085D98, D_800A3580.unkB8);
+        sprintf(D_8009E430, "ENEMY MAXHIT        %5d", D_800A3580.unkB8);
         func_8001C72C((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk4) >> 1), y,
                       D_8009E430);
         y += 8;
-        sprintf(D_8009E430, D_80085DB0, D_800A3580.unkBC);
+        sprintf(D_8009E430, "BOSS  MAXHIT        %5d", D_800A3580.unkBC);
         func_8001C72C((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk4) >> 1), y,
                       D_8009E430);
         y += 8;
         if (D_800A3580.unk15D == -1) {
-            sprintf(D_8009E430, D_80085DC8);
+            sprintf(D_8009E430, "OUT OF RANKING           ");
         } else {
-            sprintf(D_8009E430, D_80085DE4, D_800A3580.unk15D + 1, D_8007FFF4[D_800A3580.unk15D]);
+            sprintf(D_8009E430, "RANKING               %d%s", D_800A3580.unk15D + 1, D_8007FFF4[D_800A3580.unk15D]);
         }
         func_8001C72C((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk4) >> 1), y,
                       D_8009E430);
         y += 8;
         if (D_800A3580.unk15C == -1) {
-            sprintf(D_8009E430, D_80085E00);
+            sprintf(D_8009E430, "YOUR TOP PLAYER          ");
         } else {
-            sprintf(D_8009E430, D_80085E1C, D_800A3580.unk158);
+            sprintf(D_8009E430, "NEXT RANK SCORE %9d", D_800A3580.unk158);
         }
         func_8001C72C((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk4) >> 1), y,
                       D_8009E430);
@@ -421,7 +386,138 @@ void func_8004FA64(void) {
     func_800207A8(r, g, v, 0xFF);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/4FFE0/func_8004FAF8.s")
+void func_8004FAF8(void) {
+    u8 r;
+    u8 g;
+    u8 b;
+    s16 i;
+    f32 f;
+    struct S_4FFE0_7 *e;
+
+    if (D_800A94B0.unk67 > 0) {
+        switch (D_800A94B0.unk67) {
+        case 2:
+            func_8000C4B8(&D_8007F4D0[12], D_800A94B0.unk4);
+            break;
+        case 3:
+            func_8000C4B8(&D_8007F4D0[14], D_800A94B0.unk4);
+            break;
+        case 1:
+            if (D_800A94B0.unk66 > 0) {
+                func_800207A8(0xFF, 0xFF, 0xFF, D_800A94B0.unk64);
+                func_8000C56C(&D_8007F4D0[13], D_800A94B0.unk4);
+            }
+            break;
+        case 4:
+        case 5:
+            break;
+        }
+    } else {
+        func_8001C564();
+        if (D_800A94B0.unk68 == 0) {
+            return;
+        }
+        if (D_800A94B0.unk4C & 0x4000) {
+            func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+            sprintf(D_8009E430, "%01llu'%02llu\"%03llu", D_800A94B0.unk20 / 60000, (D_800A94B0.unk20 / 1000) % 60,
+                    D_800A94B0.unk20 % 1000);
+            func_8001C72C(0x84, 0x10, D_8009E430);
+        }
+        func_8001C564();
+        if (D_800A3580.unkAC & 0x400000) {
+            func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+            sprintf(D_8009E430, "SC %9d", D_800A3580.unkA4);
+            func_8001C72C(0xD8, 0x24, D_8009E430);
+            func_8001C72C(0x14, 0x18, D_8007C4B8[D_800A3580.unkCA].unk0);
+            func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+            for (e = D_800A3580.unk160, i = 0; i < 4; i++, e++) {
+                if (e->unk0 >= 0) {
+                    func_8001C72C(0x14, (i << 4) + 0x54, e->unk2);
+                }
+            }
+            if (D_800A3580.unkC8 > 0) {
+                func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+                sprintf(D_8009E430, "%d", D_800A3580.unkC8);
+                func_8001C72C(0xE4, 0x1C, D_8009E430);
+            }
+            if (D_800A3580.unkC9 > 0) {
+                func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+                sprintf(D_8009E430, "%d", D_800A3580.unkC9);
+                func_8001C72C(0xFC, 0x1C, D_8009E430);
+            }
+            func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+            sprintf(D_8009E430, "%d-%d", D_800A3580.unkD8, D_800A3580.unkD9);
+            func_8001C72C(0x116, 0x1C, D_8009E430);
+            if (D_800A3580.unkC7 > 0) {
+                func_8001CA24();
+                func_8004FA64();
+                sprintf(D_8009E430, "%5d", D_800A3644);
+                func_8001CBEC(0x38, 0x14, D_8009E430, 0);
+            }
+            r = 0;
+            if (D_800A3580.unkC8 > 0) {
+                i = 1;
+            } else {
+                i = 0;
+            }
+            if ((D_800A3580.unkAC & 0x100) && (D_8009F670.unk4->unkE358 & 1)) {
+                i = 1;
+                r = 6;
+            }
+            if (i) {
+                func_8000C4B8(&D_8007F4D0[r + D_800A3580.unkCC], D_800A94B0.unk4);
+            }
+            if (D_800A3580.unkC9 > 0) {
+                func_8000C4B8(&D_8007F4D0[9], D_800A94B0.unk4);
+            }
+            func_8000C4B8(&D_8007F4D0[10], D_800A94B0.unk4);
+            f = D_800A94B0.unk8E;
+            if (f > 30.0f) {
+                f = 30.0f;
+            }
+            f /= 30.0f;
+            if (f > 0.0f) {
+                r = 0xFF;
+                g = 0;
+                b = 0;
+                if (f >= 0.5f) {
+                    g = 0xFF;
+                }
+                if (f >= 0.8f) {
+                    r = 0;
+                    g = 0xFF;
+                    b = 0xFF;
+                }
+                func_800207A8(r, g, b, 0xFF);
+                gDPPipeSync(D_8009F670.unk4->unk8++);
+                func_80020808(3, 2);
+                gDPFillRectangle(D_8009F670.unk4->unk8++, 20, 33, 36.0f * f + 20.0f, 35);
+                gDPPipeSync(D_8009F670.unk4->unk8++);
+            }
+            f = D_800A3580.unkC7 / 48.0f;
+            if (f > 0.0f) {
+                r = 0xFF;
+                g = 0;
+                b = 0;
+                if (f > 0.5f) {
+                    g = 0xFF;
+                }
+                if (f > 0.8f) {
+                    r = 0;
+                    g = 0xFF;
+                    b = 0xFF;
+                }
+                func_800207A8(r, g, b, 0xFF);
+                gDPPipeSync(D_8009F670.unk4->unk8++);
+                func_80020808(2, 2);
+                gDPFillRectangle(D_8009F670.unk4->unk8++, 20, 37, 96.0f * f + 20.0f, 39);
+                gDPPipeSync(D_8009F670.unk4->unk8++);
+            }
+            func_8000C4B8(&D_8007F4D0[11], D_800A94B0.unk4);
+        }
+        func_8001E92C(0x28, 0xD0);
+    }
+}
 
 void func_80050324(struct S_4FFE0_2 *arg0, s16 arg1, s16 *arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6) {
     arg0->unk40 = arg1;
@@ -445,7 +541,7 @@ void func_80050364(void) {
     D_800A94B0.unk78 = 0x38;
     t = D_800A94B0.unk90;
     for (i = 0; i < 11; i++, t++) {
-        sprintf(t->unk0, D_80085E64);
+        sprintf(t->unk0, "");
     }
     t = D_800A94B0.unk90;
     y = D_800A94B0.unk78 + 8;
@@ -453,43 +549,43 @@ void func_80050364(void) {
     if (i >= 12) {
         i = 12;
     }
-    sprintf(t->unk0, D_80085E68, D_8007FF48[i]);
+    sprintf(t->unk0, "%s RESULT", D_8007FF48[i]);
     func_80050324(t, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(t->unk0) * D_8009E4B0.unk4) >> 1), &y, 0x10, 0xFF,
                   0xFF, 0xFF);
     t++;
     bonus = D_800A3580.unkC8 * 500000;
     D_800A94B0.unk80 += bonus;
-    sprintf(t->unk0, D_80085E74, D_800A3580.unkC8, bonus);
+    sprintf(t->unk0, "PLAYER REMAINING       %d %+9d", D_800A3580.unkC8, bonus);
     func_80050324(t, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(t->unk0) * D_8009E4B0.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     t++;
     bonus = D_800A3580.unkC9 * 1000000;
     D_800A94B0.unk80 += bonus;
-    sprintf(t->unk0, D_80085E94, D_800A3580.unkC9, bonus);
+    sprintf(t->unk0, "ExARMS REMAINING       %d %+9d", D_800A3580.unkC9, bonus);
     func_80050324(t, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(t->unk0) * D_8009E4B0.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     t++;
     bonus = D_800A3580.unkB0 * 10000;
     D_800A94B0.unk80 += bonus;
-    sprintf(t->unk0, D_80085EB4, D_800A3580.unkB0, bonus);
+    sprintf(t->unk0, "ROLLING BONUS    %7d %+9d", D_800A3580.unkB0, bonus);
     func_80050324(t, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(t->unk0) * D_8009E4B0.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     t++;
     bonus = D_800A3580.unkB4 * 1000;
     D_800A94B0.unk80 += bonus;
-    sprintf(t->unk0, D_80085ED0, D_800A3580.unkB4, bonus);
+    sprintf(t->unk0, "ATTACK  BONUS    %7d %+9d", D_800A3580.unkB4, bonus);
     func_80050324(t, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(t->unk0) * D_8009E4B0.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     t++;
     bonus = D_800A3580.unkB8 * 1000;
     D_800A94B0.unk80 += bonus;
-    sprintf(t->unk0, D_80085EEC, D_800A3580.unkB8, bonus);
+    sprintf(t->unk0, "ENEMY MAXHIT BONUS %5d %+9d", D_800A3580.unkB8, bonus);
     func_80050324(t, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(t->unk0) * D_8009E4B0.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     t++;
     bonus = D_800A3580.unkBC * 1000;
     D_800A94B0.unk80 += bonus;
-    sprintf(t->unk0, D_80085F08, D_800A3580.unkBC, bonus);
+    sprintf(t->unk0, "BOSS  MAXHIT BONUS %5d %+9d", D_800A3580.unkBC, bonus);
     func_80050324(t, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(t->unk0) * D_8009E4B0.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     t++;
@@ -497,25 +593,25 @@ void func_80050364(void) {
         time = D_800A94B0.unk20 / 1000;
         bonus = time * 100000;
         D_800A94B0.unk80 += bonus;
-        sprintf(t->unk0, D_80085F24, time / 60, time % 60, bonus);
+        sprintf(t->unk0, "TIME   REMAINING    %1d'%02d %+9d", time / 60, time % 60, bonus);
         func_80050324(t, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(t->unk0) * D_8009E4B0.unk4) >> 1), &y, 8,
                       0xFF, 0xFF, 0xFF);
         t++;
     } else if (D_800A94B0.unk4E & 1) {
         D_800A94B0.unk80 += 10000000;
-        sprintf(t->unk0, D_80085F48, 10000000);
+        sprintf(t->unk0, "ROUTE CHANGE BONUS       %+9d", 10000000);
         func_80050324(t, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(t->unk0) * D_8009E4B0.unk4) >> 1), &y, 8,
                       0xFF, 0xFF, 0xFF);
         t++;
     }
     D_800A94B0.unk84 = t;
     y += 0x10;
-    sprintf(t->unk0, D_80085F68, D_800A94B0.unk80);
+    sprintf(t->unk0, "CLEAR BONUS TOTAL        %+9d", D_800A94B0.unk80);
     func_80050324(t, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(t->unk0) * D_8009E4B0.unk4) >> 1), &y, 0x10, 0xFF,
                   0xFF, 0xFF);
     t++;
     D_800A94B0.unk88 = t;
-    sprintf(t->unk0, D_80085F88, D_800A3580.unkA4);
+    sprintf(t->unk0, "YOUR SCORE               %9d", D_800A3580.unkA4);
     func_80050324(t, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(t->unk0) * D_8009E4B0.unk4) >> 1), &y, 0x10, 0xFF,
                   0xFF, 0xFF);
     D_800A94B0.unk7A = y;
@@ -625,7 +721,136 @@ void func_80050E6C(void) {
     func_8001A478();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/4FFE0/func_80050ED4.s")
+s16 func_80050ED4(void) {
+    s16 i;
+    s32 amount;
+    u32 step;
+    struct S_4FFE0_2 *t;
+
+    switch (D_800A94B0.unk66) {
+    case 0:
+        D_800A94B0.unk56 -= 2;
+        if (D_800A94B0.unk56 <= 0 || D_800A94B0.unk67 == 4 || (D_800A94B0.unk4E & 1)) {
+            D_800A94B0.unk66++;
+            D_800A94B0.unk56 = 180;
+            if (D_800A94B0.unk50 != 9) {
+                func_80050DA4(0x12);
+                if (D_800A94B0.unk50 < 3) {
+                    func_80000D70(0x2CA);
+                } else {
+                    func_80000D70(0x2CD);
+                }
+            }
+        }
+        break;
+    case 1:
+        D_800A94B0.unk56 -= 2;
+        if (D_800A94B0.unk56 <= 0 || (D_800A94B0.unk4E & 1)) {
+            D_800A94B0.unk66++;
+        }
+        break;
+    case 2:
+        D_800A94B0.unk7C += 8;
+        if (D_800A94B0.unk7C >= 128) {
+            D_800A94B0.unk66++;
+            D_800A94B0.unk56 = 60;
+            D_800A94B0.unk7C = 128;
+        }
+        break;
+    case 3:
+        for (i = 0, t = D_800A94B0.unk90; i < 11; i++, t++) {
+            if (strlen(t->unk0) == 0) {
+                D_800A94B0.unk66++;
+                break;
+            }
+            if (t->unk44 < 255) {
+                t->unk44 += 8;
+                if (t->unk44 >= 255) {
+                    t->unk44 = 255;
+                }
+                break;
+            }
+        }
+        break;
+    case 4:
+        if (D_800A94B0.unk80 == 0) {
+            D_800A94B0.unk66++;
+            D_800A94B0.unk4C &= 0xDFFF;
+            D_800A94B0.unk4E |= 8;
+            if (D_800A94B0.unk50 == 8) {
+                func_80003238(0x3C);
+            }
+            break;
+        }
+        if (D_80089A48 & 0x9000) {
+            func_80042510(D_800A94B0.unk80);
+            D_800A94B0.unk80 = 0;
+        } else {
+            step = 100;
+            if (D_800A94B0.unk67 == 4) {
+                step = 100000;
+            } else {
+                if (D_800A94B0.unk80 > 10000) {
+                    step = 1000;
+                }
+                if (D_800A94B0.unk80 > 100000) {
+                    step = 10000;
+                }
+            }
+            if (D_800A94B0.unk80 > 1000000) {
+                step = 100000;
+            }
+            if (D_800A94B0.unk80 > 10000000) {
+                step = 1000000;
+            }
+            amount = D_800A94B0.unk80 < step ? D_800A94B0.unk80 : step;
+            if (D_800A94B0.unk67 != 4) {
+                func_80000D70(0xDF);
+            }
+            func_80042510(amount);
+            D_800A94B0.unk80 -= amount;
+        }
+        func_80041084();
+        sprintf(D_800A94B0.unk84->unk0, "CLEAR BONUS TOTAL        %+9d", D_800A94B0.unk80);
+        sprintf(D_800A94B0.unk88->unk0, "YOUR SCORE               %9d", D_800A3580.unkA4);
+        break;
+    case 5:
+        for (i = 0, t = D_800A94B0.unk90; i < 11; i++, t++) {
+            t->unk44 -= 8;
+            if (t->unk44 <= 0) {
+                t->unk44 = 0;
+            }
+        }
+        D_800A94B0.unk7C -= 4;
+        if (D_800A94B0.unk7C < 0) {
+            D_800A94B0.unk7C = 0;
+            D_800A94B0.unk66++;
+            if (D_800A94B0.unk67 == 4) {
+                D_800A94B0.unk66 = 30;
+            }
+        }
+        break;
+    case 6:
+        D_800A94B0.unk64 -= 16.0f;
+        if (D_800A94B0.unk64 < 0) {
+            D_800A94B0.unk64 = 0;
+        }
+        if (D_800A94B0.unk4C & 0x2000) {
+            D_800A94B0.unk66++;
+            func_80003238(0x3C);
+            func_8001F9C0(2, 8, 0, 0, 0);
+        }
+        break;
+    case 7:
+        if (!(D_8009F670.unk184 & 0xB)) {
+            func_80054E20();
+            func_80051AE0();
+            return func_80050DE0();
+        }
+        break;
+    }
+    return -1;
+}
 
 void func_8005135C(void) {
     s16 i;
@@ -678,15 +903,15 @@ void func_80051494(void) {
         n = 5;
     }
     func_8001CA24();
-    sprintf(D_8009E430, D_80085FE8, D_8007FFE0[D_800A94B0.unk6E]);
+    sprintf(D_8009E430, "%s MODE RANKING", D_8007FFE0[D_800A94B0.unk6E]);
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), 0x10,
                   D_8009E430, 0);
     p = &D_800A9CA0[D_800A94B0.unk6E * 5];
     for (i = 0; i < n; i++, p++) {
-        sprintf(D_8009E430, D_80085FF8, i + 1, D_8007FFF4[i], p->unk7, p->unk0, p->unk4);
+        sprintf(D_8009E430, "%d%s %s %9d  ", i + 1, D_8007FFF4[i], p->unk7, p->unk0, p->unk4);
         func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
                       (i << 5) + 0x24, D_8009E430, 0);
-        sprintf(D_8009E430, D_80086008, p->unk4);
+        sprintf(D_8009E430, "            %5d  ", p->unk4);
         func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
                       (i << 5) + 0x34, D_8009E430, 0);
     }
@@ -852,7 +1077,7 @@ void func_80051C80(void) {
     } else {
         func_8001C564();
         func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-        sprintf(D_8009E430, D_8008601C);
+        sprintf(D_8009E430, "DEMONSTRATION\n PRESS START");
         func_8001C4C4(1.0f);
         func_8001C72C(0x14, 0xCE, D_8009E430);
         func_8000C620(D_8007F638, D_800A94B0.unk4);

@@ -346,7 +346,7 @@ segments:
       - [0x85A00, rodata, rodata_445B0]
       - [0x85AB0, rodata, rodata_45860]
       - [0x85AC0, rodata, rodata_483C0]
-      - [0x86960, rodata, rodata_4FFE0]
+      - [0x86960, .rodata, 4FFE0]
       - [0x86C80, .rodata, 530E0]
       - [0x86CA0, rodata, rodata_86CA0]
       - [0x86D60, rodata, rodata_547E0]

@@ -586,7 +586,6 @@ SECTIONS
         build/src/445B0.o(.rodata);
         build/src/45860.o(.rodata);
         build/src/483C0.o(.rodata);
-        build/src/4FFE0.o(.rodata);
         build/asm/data/rodata_3D010.rodata.o(.rodata);
         build/asm/data/rodata_3FBA0.rodata.o(.rodata);
         build/asm/data/rodata_41380.rodata.o(.rodata);
@@ -594,7 +593,7 @@ SECTIONS
         build/asm/data/rodata_445B0.rodata.o(.rodata);
         build/asm/data/rodata_45860.rodata.o(.rodata);
         build/asm/data/rodata_483C0.rodata.o(.rodata);
-        build/asm/data/rodata_4FFE0.rodata.o(.rodata);
+        build/src/4FFE0.o(.rodata);
         build/src/530E0.o(.rodata);
         build/src/53FD0.o(.rodata);
         build/src/547E0.o(.rodata);
