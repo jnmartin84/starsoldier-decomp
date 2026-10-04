@@ -32,8 +32,10 @@ struct S_D_800ABC00 {
     /* 0x004 */ s32 unk4;
     /* 0x008 */ s32 unk8;                           /* inferred */
     /* 0x00C */ s32 unkC;                           /* inferred */
-    /* 0x010 */ s16 unk10;
-    /* 0x012 */ char pad12[0x5];
+    /* 0x010 */ u16 unk10;                          /* the game state (func_80054E5C) */
+    /* 0x012 */ u16 unk12;                          /* the state at the start of the frame */
+    /* 0x014 */ u16 unk14;                          /* the state to enter after the fade */
+    /* 0x016 */ s8 unk16;                           /* the fade countdown */
     /* 0x017 */ s8 unk17;
     /* 0x018 */ u8 unk18;
     /* 0x019 */ s8 unk19;                           /* inferred */
@@ -164,6 +166,8 @@ extern s8 D_800A365C;
 extern struct S_D_800A94B0 D_800A94B0;
 extern struct S_D_800AB920 D_800AB920;
 extern struct S_D_800ABC00 D_800ABC00;
+extern u16 D_80089A44;
+void func_80025248(void);
 void func_80055368(void *arg0);
 extern OSThread D_800AB930;
 extern s32 D_800B47B0;

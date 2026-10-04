@@ -115,7 +115,7 @@ struct S_D_8009F670 {
     /* 0x184 */ s8 unk184;
     /* 0x185 */ s8 unk185;
     /* 0x186 */ u8 unk186;
-    /* 0x187 */ s8 unk187;
+    /* 0x187 */ u8 unk187;
     /* 0x188 */ u8 unk188;
     /* 0x189 */ struct S_23060_3 unk189;
     /* 0x18C */ char pad18C[0x4];
@@ -158,6 +158,7 @@ void func_80021D04(u8 arg0);
 extern u16 D_800A9C84;
 extern u8 D_DA800[];
 void func_8001F0F8(s32 arg0, s32 arg1);
+f32 __sinf(f32);
 extern s16 D_8009F7E6;
 extern s32 D_8009F7D8;
 extern s32 D_8009F800;

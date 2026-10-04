@@ -514,6 +514,7 @@ void func_80024BFC(struct S_23060_2 *arg0, f32 arg1, f32 arg2);
 s8 func_80024D90(u32 arg0);
 s32 func_80024E00(void);
 void func_800254F4(void);
+void func_80025530(void);
 u16 func_80025D04(void);
 s32 func_800264F4(Vec3 *arg0, Vec3 *arg1, f32 arg2, f32 arg3);
 s32 func_80026578(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2, Vec3 *arg3, f32 arg4);

@@ -1,12 +1,5 @@
 #include "common.h"
 
-struct S_D_8007D888 {
-    /* 0x000 */ char pad0[2];
-    /* 0x002 */ u8 unk2;                            /* inferred */
-    /* 0x003 */ char pad3[0x41];                    /* maybe part of unk2[0x42]s32 */
-    /* 0x044 */ s8 *unk44;                          /* inferred */
-    /* 0x048 */ char pad48[0x7B8];                  /* maybe part of unk44[0x1EF]s32 */
-};                                                  /* size = 0x800 */
 void func_8001CBEC(s16, s16, char *, s32);
 /* A menu item (0x34 bytes): its selection and its labels. */
 struct S_445B0_1 {
@@ -15,7 +8,6 @@ struct S_445B0_1 {
     /* 0x02 */ u8 unk2;
     /* 0x03 */ u8 unk3;
     /* 0x04 */ s8 unk4;
-    /* 0x05 */ char pad5[0x3];
     /* 0x08 */ char *unk8;
     /* 0x0C */ char *unkC[10];
 };
@@ -32,8 +24,6 @@ extern s8 D_800ABC1A;
 extern u8 D_8007D7BA;
 extern u8 D_8007D7EE;
 extern u8 D_8007D822;
-extern s8 D_8007DAFC[];
-extern u8 D_8007DB08[];
 /* A high score (0xC bytes): score, stage, ship flags, name. */
 struct S_445B0_2 {
     /* 0x0 */ s32 unk0;
@@ -43,25 +33,20 @@ struct S_445B0_2 {
 };
 /* A sprite (0x18 bytes) with its position at 0xC. */
 struct S_445B0_3 {
-    /* 0x00 */ char pad0[0xC];
+    /* 0x00 */ u32 unk0;
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ f32 unk8;
     /* 0x0C */ s16 unkC;
     /* 0x0E */ s16 unkE;
-    /* 0x10 */ char pad10[0x8];
+    /* 0x10 */ s16 unk10;
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ u32 unk14;
 };
 extern struct S_445B0_2 D_800A9CA0[];
 extern char *D_8007FFF4[];
-extern struct S_445B0_3 D_8007DB14[];
-extern char D_80084E0C[]; /* "%d%s\t%s\t%9d\t%5d" */
 int sprintf(char *, const char *, ...);
-extern s8 D_80084E6C;
-extern s8 D_80084E7C;
 extern s8 D_8009E430;
 extern u8 D_800ABC2C;
-extern s8 D_80084E88;
-extern s32 D_80084E8C;
-extern s8 D_80084E9C;
-extern s32 D_80084EA0;
-extern struct S_D_8007D888 D_8007D888;
 void func_800439B0(s8 arg0);
 extern s32 D_8009F800;
 struct S_D_800ABC28 {
@@ -126,8 +111,6 @@ extern struct S_D_800ABC28 D_800ABC28;
 extern struct S_D_8009F670 D_8009F670;
 extern struct S_445B0_2 D_800A9DD0[];
 extern char D_800A37F0[];
-extern char D_80084E1C[]; /* "  %9d %5d %s" */
-extern char D_80084E2C[];
 extern u16 D_80089A44;
 extern struct S_D_8009E4B0 D_8009E4B0;
 extern char D_800A1800[];
@@ -138,15 +121,88 @@ extern u8 D_77BC80[];
 void *memcpy(void *, const void *, size_t);
 void func_8005BA80(struct S_445B0_4 *);
 void func_8003F02C(s32, u16, u8, u8, u8);
-extern char D_80084E30[]; /* "NORMAL  MODE    %7d" */
-extern char D_80084E44[]; /* "CARAVAN MODE    %7d" */
-extern char D_80084E58[]; /* "CARAVAN RESTART %7d" */
 void func_8001F000(char *);
 s32 func_800447D4(void);
 void func_80044350(void);
 void func_80044004(s32 arg0, s32 arg1, s32 arg2);
 void func_80044094(void);
 void func_80044310(void);
+
+/* A submenu: its items and their count. */
+struct S_445B0_6 {
+    /* 0x0 */ struct S_445B0_1 *unk0;
+    /* 0x4 */ u8 unk4;
+};
+
+/* This unit's .data, 0x8007D5B0-0x8007DB70: the options menu, its submenus, the volume steps,
+   three sprites and the value drawers. The strings open the unit's .rodata at 0x80084BF0, before
+   the functions' own (MEASURED 2026-10-04 with tools/unitchk.py). D_8007D7BA, D_8007D7EE and
+   D_8007D822 (func_800439B0) and D_8007D752, D_8007D88A, D_8007D8BE and D_8007D8F2 (other files)
+   are linker aliases inside these arrays. Both "CONTROL PAD" literals of the unit occupy 16 bytes
+   in the ROM (5 NULs): written with two explicit NULs, the size of "CONTROL STICK", which
+   func_80044094 prints over D_8007D888[1].unkC[1]. */
+struct S_445B0_1 D_8007D5B0[8] = {
+    { 0, 0, 0, 0, 0, "DIFFICULTY", { NULL } },
+    { 0, 0, 0, 0, 1, "SOUND", { NULL } },
+    { 0, 0, 0, 0, 2, "BUTTON CONFIG", { NULL } },
+    { 0, 0, 0, 0, 3, "SCORE", { NULL } },
+    { 0, 0, 0, 0, 4, "PASSWORD", { NULL } },
+    { 0, 0, 0, 0, 5, "WAR CAREER", { NULL } },
+    { 0, 0, 0, 0, 6, "BACKUP CLEAR", { NULL } },
+    { 1, 0, 0, 0, 7, "EXIT", { NULL } },
+};
+struct S_445B0_1 D_8007D750[2] = {
+    { 0, 0, 1, 3, 9, "DIFFICULTY", { "BEGINNER", "REGULAR", "MASTER" } },
+    { 1, 0, 0, 0, 8, "EXIT", { NULL } },
+};
+struct S_445B0_1 D_8007D7B8[4] = {
+    { 0, 0, 0, 2, 12, "SOUND", { "STEREO", "MONAURAL" } },
+    { 0, 0, 9, 10, 13, "MUSIC VOL", { " 1", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " 9", "10" } },
+    { 0, 0, 9, 10, 14, "SOUND VOL", { " 1", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " 9", "10" } },
+    { 1, 0, 0, 0, 8, "EXIT", { NULL } },
+};
+struct S_445B0_1 D_8007D888[4] = {
+    { 0, 0, 0, 2, 15, "MOVE", { "CONTROL STICK", "CONTROL PAD\0\0" } },
+    { 0, 0, 0, 2, 16, "ROLLING", { "R BUTTON", "CONTROL STICK" } },
+    { 0, 0, 1, 2, 17, "RAPID FIRE", { "OFF", "ON" } },
+    { 1, 0, 0, 0, 8, "EXIT", { NULL } },
+};
+struct S_445B0_1 D_8007D958[2] = {
+    { 0, 1, 0, 5, -1, "SCORE", { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" } },
+    { 1, 0, 0, 0, 8, "EXIT", { NULL } },
+};
+struct S_445B0_1 D_8007D9C0[2] = {
+    { 0, 2, 0, 5, -1, "PASSWORD", { "2 MINUTES", "5 MINUTES", "BEGINNER", "REGULAR", "MASTER" } },
+    { 1, 0, 0, 0, 8, "EXIT", { NULL } },
+};
+struct S_445B0_1 D_8007DA28[1] = {
+    { 1, 3, 0, 0, 8, "EXIT", { NULL } },
+};
+struct S_445B0_1 D_8007DA5C[2] = {
+    { 2, 4, 0, 0, 18, "YES", { NULL } },
+    { 1, 0, 0, 0, 8, "NO", { NULL } },
+};
+struct S_445B0_6 D_8007DAC4[7] = {
+    { D_8007D750, 2 },
+    { D_8007D7B8, 4 },
+    { D_8007D888, 4 },
+    { D_8007D958, 2 },
+    { D_8007D9C0, 2 },
+    { D_8007DA28, 1 },
+    { D_8007DA5C, 2 },
+};
+s8 D_8007DAFC[12] = { 0x60, 0x62, 0x65, 0x68, 0x6B, 0x6E, 0x71, 0x75, 0x78, 0x7F, 0, 0 };
+u8 D_8007DB08[12] = { 0x60, 0x62, 0x65, 0x68, 0x6B, 0x6E, 0x71, 0x75, 0x78, 0x7F, 0, 0 };
+struct S_445B0_3 D_8007DB14[3] = {
+    { 0x01000008, 0x01000090, 1.0f, 280, 0, 16, 16, 0x10000000 },
+    { 0x01000298, 0x01000320, 1.0f, 280, 0, 16, 16, 0x10000000 },
+    { 0x01000528, 0x010005B0, 1.0f, 280, 0, 16, 16, 0x10000000 },
+};
+/* The value drawers, by item type. */
+void (*D_8007DB5C[5])(struct S_445B0_1 *, s16, s16) = {
+    func_80043A68, func_80043AB0, func_80043C6C, func_80043E7C,
+    (void (*)(struct S_445B0_1 *, s16, s16)) func_80044004,
+};
 
 void func_800439B0(s8 arg0) {
     if (arg0 == 0 || arg0 < 0) {
@@ -175,7 +231,7 @@ void func_80043AB0(struct S_445B0_1 *arg0, s16 arg1, s16 arg2) {
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
     e = &D_800A9CA0[arg0->unk2 * 5];
     for (i = 0; i < 5; i++, e++) {
-        sprintf((char *) &D_8009E430, D_80084E0C, i + 1, D_8007FFF4[i], e->unk7, e->unk0, e->unk4);
+        sprintf((char *) &D_8009E430, "%d%s\t%s\t%9d\t%5d", i + 1, D_8007FFF4[i], e->unk7, e->unk0, e->unk4);
         func_8001CBEC(20, i * 16 + 100, (char *) &D_8009E430, 1);
     }
     e = &D_800A9CA0[arg0->unk2 * 5];
@@ -197,13 +253,13 @@ void func_80043C6C(struct S_445B0_1 *arg0, s16 arg1, s16 arg2) {
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
     e = &D_800A9DD0[arg0->unk2 * 3];
     for (i = 0; i < 3; i++, e++) {
-        sprintf((char *) &D_8009E430, D_80084E1C, e->unk0, e->unk4, e->unk7);
+        sprintf((char *) &D_8009E430, "  %9d %5d %s", e->unk0, e->unk4, e->unk7);
         func_8001CBEC(20, (i << 5) + 100, (char *) &D_8009E430, 1);
     }
     func_8001DE80();
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
     for (i = 0; i < 3; i++) {
-        sprintf((char *) &D_8009E430, D_80084E2C, &D_800A37F0[(arg0->unk2 * 3 + i) * 15]);
+        sprintf((char *) &D_8009E430, "%s", &D_800A37F0[(arg0->unk2 * 3 + i) * 15]);
         func_8001F000((char *) &D_8009E430);
         func_8001DF74(0x68, (i << 5) + 0x74, (char *) &D_8009E430);
     }
@@ -221,13 +277,13 @@ void func_80043E7C(struct S_445B0_1 *arg0, s16 arg1, s16 arg2) {
 
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
     i = 0;
-    sprintf((char *) &D_8009E430, D_80084E30, D_800ABC00.unk4);
+    sprintf((char *) &D_8009E430, "NORMAL  MODE    %7d", D_800ABC00.unk4);
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), i * 16 + 100, (char *) &D_8009E430, 0);
     i++;
-    sprintf((char *) &D_8009E430, D_80084E44, D_800ABC00.unk8);
+    sprintf((char *) &D_8009E430, "CARAVAN MODE    %7d", D_800ABC00.unk8);
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), i * 16 + 100, (char *) &D_8009E430, 0);
     i++;
-    sprintf((char *) &D_8009E430, D_80084E58, D_800ABC00.unkC);
+    sprintf((char *) &D_8009E430, "CARAVAN RESTART %7d", D_800ABC00.unkC);
     func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), i * 16 + 100, (char *) &D_8009E430, 0);
 }
 
@@ -235,9 +291,9 @@ void func_80043E7C(struct S_445B0_1 *arg0, s16 arg1, s16 arg2) {
 void func_80044004(s32 arg0, s32 arg1, s32 arg2) {
     func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
     if (D_800ABC2C == 1) {
-        sprintf(&D_8009E430, &D_80084E6C);
+        sprintf(&D_8009E430, "ALL DATA CLEAR");
     } else {
-        sprintf(&D_8009E430, &D_80084E7C);
+        sprintf(&D_8009E430, "PLEASE WAIT");
     }
     func_8001CBEC(0x14, 0xB4, &D_8009E430, 0);
 }
@@ -245,11 +301,11 @@ void func_80044004(s32 arg0, s32 arg1, s32 arg2) {
 
 
 void func_80044094(void) {
-    if (D_8007D888.unk2 != 0) {
-        sprintf(D_8007D888.unk44, &D_80084E88, &D_80084E8C);
+    if (D_8007D888[0].unk2 != 0) {
+        sprintf(D_8007D888[1].unkC[1], "%s", "CONTROL PAD\0\0");
         return;
     }
-    sprintf(D_8007D888.unk44, &D_80084E9C, &D_80084EA0);
+    sprintf(D_8007D888[1].unkC[1], "%s", "CONTROL STICK");
 }
 
 void func_800440F4(void) {
@@ -302,15 +358,6 @@ void func_80044310(void) {
     func_800536D8(D_8009F800);
 }
 
-/* A submenu: its items and their count. */
-struct S_445B0_6 {
-    /* 0x0 */ struct S_445B0_1 *unk0;
-    /* 0x4 */ u8 unk4;
-};
-extern struct S_445B0_1 D_8007D5B0[8];
-extern struct S_445B0_6 D_8007DAC4[];
-/* The value drawers, by item type. */
-extern void (*D_8007DB5C[])(struct S_445B0_1 *, s16, s16);
 /* The help texts. */
 extern char *D_80076710[];
 extern u8 D_8009F830[];
