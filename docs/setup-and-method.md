@@ -176,6 +176,17 @@ src/23060.c is two units (strings after doubles at 0x80082F90; the first unit's 
 0x8009F860-0x800A0540; text boundary one of 0x80024A60, 0x80024AD0, 0x80024B40, 0x80024B50,
 0x80024D90): not split yet.
 
+A function whose address is taken anywhere in its unit (a .data table of function pointers,
+a static table, a store in code; not a plain initialised scalar) is scheduled differently by
+as1's cross-block pass (MEASURED by worker s with a trace-printing build of as1, output
+byte-identical: block weights 1, 4, 7 with a 10-candidate limit become 1, 2, 5 with a limit of
+100). func_80003CB8's last 9 words came from it: it matched once src/2A70.c's .data, which
+holds its address, was defined in C. A blocked function that a .data table points to may match
+once that .data is in C; standalone, add `void *D_tbl[] = { func_X };` to test.
+fncmp masks jump-table relocations: a switch function can score EXACT with a case label on the
+wrong body (func_80006DA0 needed an empty `case 2: break;`); tools/unitchk.py compares the
+tables.
+
 `cc -S` prints the code generator's output before as1 schedules it, with the final register
 numbers, reload points and alias directives (worker n; helper work/agent_n/n_s.sh): the
 instrument for register-allocation residues. A unit's .rodata is its own constants after another unit's strings when
