@@ -13,17 +13,6 @@ struct S_D_800899D0 {
     /* 0x07F */ char pad7F[0x1];
     /* 0x080 */ OSPfs unk80;
 };
-struct S_D_800ABC00 {
-    /* 0x00 */ char pad0[0x4];
-    /* 0x04 */ u32 unk4;
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;
-    /* 0x10 */ char pad10[0x8];
-    /* 0x18 */ u8 unk18;
-    /* 0x19 */ u8 unk19;
-    /* 0x1A */ char pad1A[0x2];
-    /* 0x1C */ u8 unk1C;
-};
 /* A high score (0xC bytes): score, stage, ship flags, name. */
 struct S_10110_1 {
     /* 0x0 */ u32 unk0;
@@ -41,7 +30,7 @@ struct S_10110_2 {
     /* 0x6A */ u8 unk6A;
 };
 extern struct S_D_800899D0 gController;
-extern struct S_D_800ABC00 gGame;
+extern GameState gGame;
 /* The rumble state: the Rumble Pak status, a pulse request (active, on, countdown) and a
  * checksummed block. */
 struct S_D_80089AB8 {
@@ -103,7 +92,7 @@ void Rumble_Stop(OSPfs *pfs) {
 void Rumble_Request(s8 duration) {
     struct S_D_80089AB8 *rumble = &sRumbleSave;
 
-    if (gGame.unk1C == 0 && rumble->unk4 == 0) {
+    if (gGame.paused == 0 && rumble->unk4 == 0) {
         rumble->unk4 = 1;
         rumble->unk5 = 0;
         rumble->unk6 = duration;
@@ -215,17 +204,17 @@ void Save_Pack(void) {
             *ptr++ = entry->unk7[j];
         }
     }
-    D_80089AC0[0x192] = gGame.unk18;
-    D_80089AC0[0x193] = gGame.unk19;
-    D_80089AC0[0x194] = (gGame.unk4 >> 16) & 0xFF;
-    D_80089AC0[0x195] = (gGame.unk4 >> 8) & 0xFF;
-    D_80089AC0[0x196] = gGame.unk4 & 0xFF;
-    D_80089AC0[0x197] = (gGame.unk8 >> 16) & 0xFF;
-    D_80089AC0[0x198] = (gGame.unk8 >> 8) & 0xFF;
-    D_80089AC0[0x199] = gGame.unk8 & 0xFF;
-    D_80089AC0[0x19A] = (gGame.unkC >> 16) & 0xFF;
-    D_80089AC0[0x19B] = (gGame.unkC >> 8) & 0xFF;
-    D_80089AC0[0x19C] = gGame.unkC & 0xFF;
+    D_80089AC0[0x192] = gGame.clearRank;
+    D_80089AC0[0x193] = gGame.progress;
+    D_80089AC0[0x194] = (gGame.normalPlays >> 16) & 0xFF;
+    D_80089AC0[0x195] = (gGame.normalPlays >> 8) & 0xFF;
+    D_80089AC0[0x196] = gGame.normalPlays & 0xFF;
+    D_80089AC0[0x197] = (gGame.caravanPlays >> 16) & 0xFF;
+    D_80089AC0[0x198] = (gGame.caravanPlays >> 8) & 0xFF;
+    D_80089AC0[0x199] = gGame.caravanPlays & 0xFF;
+    D_80089AC0[0x19A] = (gGame.caravanRestarts >> 16) & 0xFF;
+    D_80089AC0[0x19B] = (gGame.caravanRestarts >> 8) & 0xFF;
+    D_80089AC0[0x19C] = gGame.caravanRestarts & 0xFF;
     D_80089AC0[0x19D] = D_8007D752 & 0xFF;
     D_80089AC0[0x19E] = gOptionsSound.unk2 & 0xFF;
     D_80089AC0[0x19F] = gOptionsSound.unk36 & 0xFF;
@@ -288,17 +277,17 @@ void Save_Unpack(void) {
         entry->unk4 = w;
         entry->unk7[3] = 0;
     }
-    gGame.unk18 = D_80089AC0[0x192];
-    gGame.unk19 = D_80089AC0[0x193];
-    gGame.unk4 = (D_80089AC0[0x194] & 0xFF) << 16;
-    gGame.unk4 |= (D_80089AC0[0x195] & 0xFF) << 8;
-    gGame.unk4 |= D_80089AC0[0x196] & 0xFF;
-    gGame.unk8 = (D_80089AC0[0x197] & 0xFF) << 16;
-    gGame.unk8 |= (D_80089AC0[0x198] & 0xFF) << 8;
-    gGame.unk8 |= D_80089AC0[0x199] & 0xFF;
-    gGame.unkC = (D_80089AC0[0x19A] & 0xFF) << 16;
-    gGame.unkC |= (D_80089AC0[0x19B] & 0xFF) << 8;
-    gGame.unkC |= D_80089AC0[0x19C] & 0xFF;
+    gGame.clearRank = D_80089AC0[0x192];
+    gGame.progress = D_80089AC0[0x193];
+    gGame.normalPlays = (D_80089AC0[0x194] & 0xFF) << 16;
+    gGame.normalPlays |= (D_80089AC0[0x195] & 0xFF) << 8;
+    gGame.normalPlays |= D_80089AC0[0x196] & 0xFF;
+    gGame.caravanPlays = (D_80089AC0[0x197] & 0xFF) << 16;
+    gGame.caravanPlays |= (D_80089AC0[0x198] & 0xFF) << 8;
+    gGame.caravanPlays |= D_80089AC0[0x199] & 0xFF;
+    gGame.caravanRestarts = (D_80089AC0[0x19A] & 0xFF) << 16;
+    gGame.caravanRestarts |= (D_80089AC0[0x19B] & 0xFF) << 8;
+    gGame.caravanRestarts |= D_80089AC0[0x19C] & 0xFF;
     gOptionsSound.unk2 = D_80089AC0[0x19E];
     gOptionsSound.unk36 = D_80089AC0[0x19F];
     gOptionsSound.unk6A = D_80089AC0[0x1A0];

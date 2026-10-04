@@ -1,16 +1,7 @@
 #include "common.h"
 
-struct S_D_8009F670 {
-    /* 0x00 */ char pad0[0x30];
-    /* 0x30 */ f32 unk30;
-    /* 0x34 */ f32 unk34;
-    /* 0x38 */ f32 unk38;
-    /* 0x3C */ f32 unk3C;
-    /* 0x40 */ f32 unk40;
-    /* 0x44 */ f32 unk44;
-};
 extern Course gCourse;
-extern struct S_D_8009F670 gGfx;
+extern GfxGlobals gGfx;
 void CourseTween_UpdateHeadingZ(CourseTween *tween);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
@@ -244,9 +235,9 @@ void CourseTween_UpdateCameraPosX(CourseTween *tween) {
     times[1] = tween->startDistance;
     times[2] = tween->endDistance;
     times[3] = tween->endDistance + 1.0f;
-    gGfx.unk30 = Spline_Interpolate(vals, times, gCourse.distance);
+    gGfx.position.x = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
-        gGfx.unk30 = tween->to;
+        gGfx.position.x = tween->to;
         tween->duration = -2.0f;
     }
 }
@@ -261,9 +252,9 @@ void CourseTween_UpdateCameraPosY(CourseTween *tween) {
     times[1] = tween->startDistance;
     times[2] = tween->endDistance;
     times[3] = tween->endDistance + 1.0f;
-    gGfx.unk34 = Spline_Interpolate(vals, times, gCourse.distance);
+    gGfx.position.y = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
-        gGfx.unk34 = tween->to;
+        gGfx.position.y = tween->to;
         tween->duration = -2.0f;
     }
 }
@@ -278,9 +269,9 @@ void CourseTween_UpdateCameraPosZ(CourseTween *tween) {
     times[1] = tween->startDistance;
     times[2] = tween->endDistance;
     times[3] = tween->endDistance + 1.0f;
-    gGfx.unk38 = Spline_Interpolate(vals, times, gCourse.distance);
+    gGfx.position.z = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
-        gGfx.unk38 = tween->to;
+        gGfx.position.z = tween->to;
         tween->duration = -2.0f;
     }
 }
@@ -295,9 +286,9 @@ void CourseTween_UpdateCameraAngleX(CourseTween *tween) {
     times[1] = tween->startDistance;
     times[2] = tween->endDistance;
     times[3] = tween->endDistance + 1.0f;
-    gGfx.unk3C = Spline_Interpolate(vals, times, gCourse.distance);
+    gGfx.rotation.x = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
-        gGfx.unk3C = tween->to;
+        gGfx.rotation.x = tween->to;
         tween->duration = -2.0f;
     }
 }
@@ -312,9 +303,9 @@ void CourseTween_UpdateCameraAngleY(CourseTween *tween) {
     times[1] = tween->startDistance;
     times[2] = tween->endDistance;
     times[3] = tween->endDistance + 1.0f;
-    gGfx.unk40 = Spline_Interpolate(vals, times, gCourse.distance);
+    gGfx.rotation.y = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
-        gGfx.unk40 = tween->to;
+        gGfx.rotation.y = tween->to;
         tween->duration = -2.0f;
     }
 }
@@ -329,9 +320,9 @@ void CourseTween_UpdateCameraAngleZ(CourseTween *tween) {
     times[1] = tween->startDistance;
     times[2] = tween->endDistance;
     times[3] = tween->endDistance + 1.0f;
-    gGfx.unk44 = Spline_Interpolate(vals, times, gCourse.distance);
+    gGfx.rotation.z = Spline_Interpolate(vals, times, gCourse.distance);
     if (tween->endDistance < gCourse.distance) {
-        gGfx.unk44 = tween->to;
+        gGfx.rotation.z = tween->to;
         tween->duration = -2.0f;
     }
 }

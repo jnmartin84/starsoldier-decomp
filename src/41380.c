@@ -12,12 +12,6 @@ struct S_D_800A3570 {
     /* 0x0 */ s16 unk0;
     /* 0x2 */ s8 unk2;
 };
-struct S_D_800A94B0 {
-    /* 0x00 */ char pad0[0x50];
-    /* 0x50 */ s16 unk50;
-    /* 0x52 */ char pad52[0x1B];
-    /* 0x6D */ u8 unk6D;
-};
 /* A stage list entry (8 bytes, 28 of them). */
 struct S_41380_1 {
     /* 0x0 */ s16 unk0;
@@ -39,7 +33,7 @@ struct S_D_80070380 {
 };
 void DebugObjectSelect_Exit(void);
 void DebugObjectSelect_Draw();
-extern struct S_D_800A94B0 gStage;
+extern StageState gStage;
 extern struct S_D_80070380 gObjKinds[];
 extern char gTextBuffer[];
 int sprintf(char *, const char *, ...);
@@ -523,8 +517,8 @@ s32 DebugStageSelect_Update(void) {
     s32 buttons;
 
     if (gController.unk78 & 0x1000) {
-        gStage.unk50 = sDebugStageList[gDebugMenu.unk2].unk0;
-        gStage.unk6D = 1;
+        gStage.stage = sDebugStageList[gDebugMenu.unk2].unk0;
+        gStage.continueLevel = 1;
         gPlayer.routeFlags |= sDebugStageList[gDebugMenu.unk2].unk2;
         DebugStageSelect_Exit();
         Game_ClearFrame();

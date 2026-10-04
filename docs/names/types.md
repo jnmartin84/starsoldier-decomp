@@ -134,11 +134,50 @@ request, 2026-10-04; work/agent_types_d/hdrchk.sh compiles each one alone with c
 | CourseQueuedModel | 0x44 | S_3B280_2 | a-structs |
 | Course | 0xB34 | S_D_800A0C30 in 3B280, 3C010, 3D010, 29F40, 41890, 18EC0, 1C530 | a-structs; 0x08C is the embedded Obj `obj` (its script at gCourse.obj.script) |
 
+### include/sched.h (src/530E0.c), include/gfx.h (src/1FCA0.c, src/205C0.c)
+
+| type | size | replaces | notes |
+| --- | --- | --- | --- |
+| SchedTask | 0x58 | S_D_800A9C60 (530E0), S_A640_4 (A640), the flat fields 0x08-0x5F of S_1FCA0_2 | b-structs names; 0x54 bytes of fields, OSTask aligns the struct to 8 |
+| SchedTaskQueue | 0x8 | S_530E0_1 (530E0) | Sched_ClearQueue's parameter is one (m2c had typed it as a client; the code is identical) |
+| SchedClient | 0x120 | S_530E0_0 (530E0, 55920, A640, E6C0) | b-structs |
+| Scheduler | 0x270 | S_D_800A9A20 (530E0, 55920, A640) | b-structs; 0x267 `preNmi` |
+| GfxTask | 0x68 | S_1FCA0_2 (1FCA0, 205C0) | c-structs; its 0x08 is a SchedTask |
+| DisplayState | 0xE360 | S_D_8009F674 in 25 files | c-structs; gGfx.disp points at one |
+| GfxGlobals | 0x1D8 | S_D_8009F670 in 29 files | c-structs; see below |
+| Vec3Array (vec.h) | 0xC | | union of a Vec3 and an f32[3] |
+
+GfxGlobals: 0x008 `eye` and 0x014 `lookAt` are Vec3Array unions. MEASURED: src/10B20.c and
+src/23060.c index them as f32[3] (an earlier worker measured that Camera_ClipPoint and
+func_80016E0C need the array), src/205C0.c copies and passes them as Vec3; each file keeps its
+spelling through `.a[i]` or `.v`, and every object is unchanged. 0x148..0x164 (viewport and
+fade colour) and the fog and hilite colours are separate scalar fields (every view had them
+separate; the array law above). 0x000 `prevFrameBuffer` is an s32 address (src/205C0.c adds
+0x80000000 to it). 0x189 `axisOrder[3]`. `bg` and `bgTlut` are the libultra uObjBg and
+uObjTxtr: the four screens' private views of them (S_3FBA0_4/5, S_445B0_4/5, S_DF80_1/2,
+S_E6C0_4/5) are gone, accessed as `bg.b.imageX` and `bgTlut.tlut.phead`. include/gfx.h
+includes <PR/gs2dex.h>; the three files that defined gSPObjLoadTxtr and gSPBgRectCopy
+themselves now use gs2dex.h's (objects unchanged).
+
+### include/stage.h (gStage), include/gamestate.h
+
+| type | size | replaces | notes |
+| --- | --- | --- | --- |
+| StageTimedCall | 0x10 | S_4FFE0_9, S_800B0_2 | b-structs |
+| StageRule | 0xC | S_4FFE0_1, S_800B0_1 | b-structs |
+| ResultLine | 0x4A | S_4FFE0_2 | b-structs |
+| StageState | 0x3C0 | S_D_800A94B0 in 15 files | b-structs names; 0x02C `playerXLimit` (a), 0x030/0x03C `ambientArea`, `ambientVel` (MEASURED: Effect_SpawnDriftModel(area, vel)), 0x058..0x05C `spawnTimer0..2` (a, c), 0x06A `demoShip` MEASURED (cycled 0-2 and copied to gPlayer.ship before a demonstration, src/547E0.c, src/B230.c), 0x070 `chainIndex` MEASURED (indexes gChainBonusScores, src/29F40.c) |
+| GameState | 0x20 | S_D_800ABC00 in 9 files | b-structs; 0x04..0x0C u32 (Save_Pack shifts them unsigned; the s32 readers are unchanged), 0x1A u8 `sfxVolume` (Sound_PlayDucking), 0x1C `paused` (Stage_Update sets it while the stage is paused; b), 0x1D u8 `firstBoot` MEASURED (Game_ThreadMain sets it, Logos_Init picks the first image by it and clears it) |
+| MenuState | 0x10 | S_D_800AB920 (547E0, 55920); the `s16`/`u16 gMenuState` externs of 8 files (now `gMenuState.returnMode`; HintScreen_Update returns it through `(u16)`, which keeps its lhu) | b-structs |
+| CreditEntry | 0xC | S_B230_1 | c-structs |
+| ScreenScratch (union) | 0x28 | S_D_800ABC28 in 12 files; src/55920.c's `u8 gScreenScratch[0x28]` | one member per screen: `opening`, `logos`, `continueMenu`, `staffRoll`, `hardEnd`, `hint`, `shipSelect`, `options`, `credits`, and `bytes[0x28]` (the size). Field names from a- and c-structs |
+
 ## Tags left (to do)
 
-gGfx and the display state, the stage state, the game state, the screen scratch union, and the
-smaller records listed in the brief. The S_18EC0_7 / S_23060_3 byte triples (axis orders).
-src/29F40.c's S_29F40_14 (an ObjDef copy with a timer) and S_29F40_15 (a volley's scratch).
+The smaller records listed in the brief (score entry, text box, option item, image, sprite,
+strip image, emitter done, thruster done, spline key done, audio-manager config, the Vec3
+stand-ins). The S_18EC0_7 / S_23060_3 byte triples (axis orders). src/29F40.c's S_29F40_14 (an
+ObjDef copy with a timer) and S_29F40_15 (a volley's scratch). The interior-address aliases.
 
 ## Aliases
 

@@ -17,23 +17,8 @@ struct S_1050_2 {
     /* 0x4 */ s32 unk4;
     /* 0x8 */ s32 unk8[2];
 };
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xE054];
-    /* 0xE060 */ f32 unkE060[4][4];
-};
-struct S_D_8009F670 {
-    /* 0x0 */ char pad0[0x4];
-    /* 0x4 */ struct S_D_8009F674 *unk4;
-};
-struct S_D_800A94B0 {
-    /* 0x00 */ char pad0[0x4C];
-    /* 0x4C */ u16 unk4C;
-    /* 0x4E */ u16 unk4E;
-};
-extern struct S_D_8009F670 gGfx;
-extern struct S_D_800A94B0 gStage;
+extern GfxGlobals gGfx;
+extern StageState gStage;
 extern Player gPlayer;
 extern u16 D_800A94FC;
 extern f32 gMatrixStack[4][4];
@@ -101,7 +86,7 @@ void CutsceneShip_Start(s16 index) {
     struct S_1050_2 *desc;
     s16 i;
 
-    gStage.unk4C |= 0x8000;
+    gStage.flags |= 0x8000;
     if (index < 0) {
         CutsceneShip_Stop();
         return;
@@ -161,8 +146,8 @@ void CutsceneShip_Draw(void) {
     if (D_800A94FC & 0x8000) {
         return;
     }
-    Math_MtxFMul(sCutsceneShip.unk4, gGfx.unk4->unkE060, gMatrixStack);
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
+    Math_MtxFMul(sCutsceneShip.unk4, gGfx.disp->viewMtxF, gMatrixStack);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0xFFFFFF00);
     if (gPlayer.flags & 0x200) {
         AnimPlayer_Draw(&sCutsceneShip.unk6E8[1]);
     } else {
@@ -187,13 +172,13 @@ s32 CutsceneShip_Update(void) {
         Obj_UpdateMotion((Obj *) obj);
         if (sCutsceneShip.unk48[i].script.cmd == 0) {
             done++;
-        } else if ((gStage.unk4E & 0x200) && (gStage.unk4E & 0x10)) {
+        } else if ((gStage.flags2 & 0x200) && (gStage.flags2 & 0x10)) {
             Entity_FadeOwned((Obj *) obj, -1);
             done++;
         }
         sCutsceneShip.unk48[i].worldPos = sCutsceneShip.unk48[i].pos;
         if (i == 1) {
-            if (gStage.unk4C & 0x20) {
+            if (gStage.flags & 0x20) {
                 target = sCutsceneShip.unk48[0].pos;
                 delta.x = target.x - obj->pos.x;
                 delta.y = target.y - obj->pos.y;

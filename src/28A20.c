@@ -3,15 +3,9 @@
 void *File_LoadCompressed(void *, void *);
 extern s32 D_7CE180;
 extern s32 D_7D4480;
-extern u16 gMenuState;
+extern MenuState gMenuState;
 extern u16 D_800ABC10;
-/* (gScreenScratch: the screen's data, a blink phase and a state) */
-struct S_D_800ABC28 {
-    /* 0x0 */ void *unk0;
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ u8 unk6;
-};
-extern struct S_D_800ABC28 gScreenScratch;
+extern ScreenScratch gScreenScratch;
 extern s8 D_800ABC2E;
 void HintScreen_Init(void);
 void HintScreen_Free(void);
@@ -26,23 +20,7 @@ extern Vec3 *sCollisionOffset;
 extern f32 sCollisionMatrix[4][4];
 void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
 extern ObjPool gObjPool;
-/* The display state D_8009F674 points to. */
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xE34C];
-    /* 0xE358 */ u32 unkE358;
-};
-/* The graphics globals (src/1FCA0.c). */
-struct S_D_8009F670 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ char pad8[0x170];
-    /* 0x178 */ s16 unk178;
-    /* 0x17A */ char pad17A[0xA];
-    /* 0x184 */ s8 unk184;
-};
-extern struct S_D_8009F670 gGfx;
+extern GfxGlobals gGfx;
 extern u16 D_80089A48;
 void HintScreen_Draw(void);
 /* A collision body (Collision_TestTrail): a radius, two vectors, and its bounding box at 0x1C. */
@@ -105,37 +83,37 @@ void HintScreen_DrawFrame(struct S_26A20_7 *box) {
     y0 = box->unkE;
     x1 = box->unkC + box->unk10;
     y1 = box->unkE + box->unk12;
-    Gfx_SetPrimColor(0xFF, gScreenScratch.unk4, gScreenScratch.unk4, 0xFF);
-    gDPPipeSync(gGfx.unk4->unk8++);
+    Gfx_SetPrimColor(0xFF, gScreenScratch.hint.blink, gScreenScratch.hint.blink, 0xFF);
+    gDPPipeSync(gGfx.disp->gfxHead++);
     Gfx_SetRenderMode(2, 2);
-    gDPFillRectangle(gGfx.unk4->unk8++, x0, y0, x1, y0 + 2);
-    gDPFillRectangle(gGfx.unk4->unk8++, x0, y1 - 2, x1, y1);
-    gDPFillRectangle(gGfx.unk4->unk8++, x0, y0, x0 + 2, y1);
-    gDPFillRectangle(gGfx.unk4->unk8++, x1 - 2, y0, x1, y1);
-    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPFillRectangle(gGfx.disp->gfxHead++, x0, y0, x1, y0 + 2);
+    gDPFillRectangle(gGfx.disp->gfxHead++, x0, y1 - 2, x1, y1);
+    gDPFillRectangle(gGfx.disp->gfxHead++, x0, y0, x0 + 2, y1);
+    gDPFillRectangle(gGfx.disp->gfxHead++, x1 - 2, y0, x1, y1);
+    gDPPipeSync(gGfx.disp->gfxHead++);
 }
 
 
 void HintScreen_Init(void) {
     D_800ABC2E = 0;
     Fade_Start(1, 0x10, 0, 0, 0);
-    gScreenScratch.unk0 = File_LoadCompressed(&D_7CE180, &D_7D4480);
+    gScreenScratch.hint.images = File_LoadCompressed(&D_7CE180, &D_7D4480);
     switch (D_800ABC10) {                           /* irregular */
     case 17:
-        gMenuState = 1;
+        gMenuState.returnMode = 1;
         return;
     case 18:
-        gMenuState = 5;
+        gMenuState.returnMode = 5;
         return;
     case 19:
-        gMenuState = 0x19;
+        gMenuState.returnMode = 0x19;
         return;
     }
 }
 
 
 void HintScreen_Free(void) {
-    File_Release(gScreenScratch.unk0);
+    File_Release(gScreenScratch.hint.images);
 }
 
 void HintScreen_Draw(void) {
@@ -148,16 +126,16 @@ void HintScreen_Draw(void) {
     Gfx_ClearDepth();
     Gfx_SetColorImage(1);
     Text_SetupLargeFont();
-    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gMissionNames[6]) * gTextMetrics.unk8) >> 1), 0x14, gMissionNames[6], 0);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth(gMissionNames[6]) * gTextMetrics.unk8) >> 1), 0x14, gMissionNames[6], 0);
     box = sHintBoxes;
-    anim = &sHintBoxes[((gGfx.unk4->unkE358 & 7) >> 1) + 6];
+    anim = &sHintBoxes[((gGfx.disp->frameCount & 7) >> 1) + 6];
     for (i = 0; i < 3; i++, box++) {
         anim->unkC = box->unkC + 0x18;
-        Gfx_DrawImageCI4(anim, gScreenScratch.unk0);
+        Gfx_DrawImageCI4(anim, gScreenScratch.hint.images);
     }
     for (i = 0; i < 3; i++) {
         box = &sHintBoxes[i];
-        Gfx_DrawImageCI8(box, gScreenScratch.unk0);
+        Gfx_DrawImageCI8(box, gScreenScratch.hint.images);
         Text_SetupSmallFont();
         Text_DrawSmall(box->unkC, box->unkE - 8, gMissionNames[i]);
     }
@@ -165,41 +143,41 @@ void HintScreen_Draw(void) {
     for (i = 0; i < 3; i++, bits >>= 1) {
         if (bits & 1) {
             box = &sHintBoxes[i + 3];
-            Gfx_DrawImageCI8(box, gScreenScratch.unk0);
+            Gfx_DrawImageCI8(box, gScreenScratch.hint.images);
             Text_SetupSmallFont();
             Text_DrawSmall(box->unkC, box->unkE - 0x10, gMissionNames[i + 3]);
         } else {
             box = &sHintBoxes[i + 3];
             HintScreen_DrawFrame(box);
             Text_SetupLargeFont();
-            Gfx_SetPrimColor(0xFF, gScreenScratch.unk4, gScreenScratch.unk4, 0xFF);
+            Gfx_SetPrimColor(0xFF, gScreenScratch.hint.blink, gScreenScratch.hint.blink, 0xFF);
             Text_DrawLarge(box->unkC + 4, box->unkE + 0x10, "SECRET\n PATH", 0);
         }
     }
 }
 
 s32 HintScreen_Update(void) {
-    gScreenScratch.unk4 = (gGfx.unk4->unkE358 << 4) & 0x1FF;
-    if (gScreenScratch.unk4 >= 0x100) {
-        gScreenScratch.unk4 = 0x1FF - gScreenScratch.unk4;
+    gScreenScratch.hint.blink = (gGfx.disp->frameCount << 4) & 0x1FF;
+    if (gScreenScratch.hint.blink >= 0x100) {
+        gScreenScratch.hint.blink = 0x1FF - gScreenScratch.hint.blink;
     }
-    switch (gScreenScratch.unk6) {
+    switch (gScreenScratch.hint.state) {
         case 0:
-            if (!(gGfx.unk184 & 0xB)) {
-                gScreenScratch.unk6++;
+            if (!(gGfx.fadeMode & 0xB)) {
+                gScreenScratch.hint.state++;
             }
             break;
         case 1:
             if (D_80089A48 & 0x1000) {
-                gScreenScratch.unk6++;
+                gScreenScratch.hint.state++;
                 Fade_Start(2, 0x10, 0, 0, 0);
             }
             break;
         case 2:
-            if (!(gGfx.unk184 & 0xB)) {
+            if (!(gGfx.fadeMode & 0xB)) {
                 HintScreen_Free();
                 Game_ClearFrame();
-                return gMenuState;
+                return (u16) gMenuState.returnMode;
             }
             break;
     }

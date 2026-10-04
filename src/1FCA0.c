@@ -5,7 +5,6 @@
  * unit continues in src/205C0.c. */
 
 #include "common.h"
-#include <PR/gs2dex.h>
 
 /* A byte triple (src/23060.c's Math_SetAxisOrder sets one). */
 struct S_23060_3 {
@@ -34,110 +33,14 @@ struct S_D_8009ECE0 {
     /* 0x028 */ u32 unk28;
     /* 0x02C */ s32 unk2C;
 };
-/* (src/483C0.c has another view of this object) */
-struct S_D_800ABC28 {
-    /* 0x0 */ s16 unk0;
-    /* 0x2 */ u8 unk2;
-};
-/* A graphics task record (0x68 bytes, three in the display state): the display list start
- * and end. */
-struct S_1FCA0_2 {
-    /* 0x00 */ Gfx *unk0;
-    /* 0x04 */ Gfx *unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ void *unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ OSMesgQueue *unk14;
-    /* 0x18 */ OSTask unk18;
-    /* 0x58 */ s32 unk58;
-    /* 0x5C */ char pad5C[0x4];
-    /* 0x60 */ s32 unk60;
-    /* 0x64 */ s8 unk64;
-    /* 0x65 */ char pad65[0x3];
-};
-/* The display state gGfx.unk4 points to. */
-struct S_D_8009F674 {
-    /* 0x0000 */ void *unk0;
-    /* 0x0004 */ struct S_1FCA0_2 *unk4;
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0x4];
-    /* 0x0010 */ Gfx unk10[0x1400];
-    /* 0xA010 */ Vp unkA010;
-    /* 0xA020 */ Mtx unkA020[0x100];
-    /* 0xE020 */ Mtx unkE020;
-    /* 0xE060 */ f32 unkE060[4][4];
-    /* 0xE0A0 */ LookAt unkE0A0[8];
-    /* 0xE1A0 */ Hilite unkE1A0[8];
-    /* 0xE220 */ struct S_1FCA0_2 unkE220[3];
-    /* 0xE358 */ u32 unkE358;
-    /* 0xE35C */ u8 unkE35C;
-    /* 0xE35D */ u8 unkE35D;
-    /* 0xE35E */ u8 unkE35E;
-    /* 0xE35F */ u8 unkE35F;
-};
-/* The graphics globals. */
-struct S_D_8009F670 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ Vec3 unk8;
-    /* 0x014 */ Vec3 unk14;
-    /* 0x020 */ Vec3 unk20;
-    /* 0x02C */ f32 unk2C;
-    /* 0x030 */ f32 unk30;
-    /* 0x034 */ f32 unk34;
-    /* 0x038 */ f32 unk38;
-    /* 0x03C */ f32 unk3C;
-    /* 0x040 */ f32 unk40;
-    /* 0x044 */ f32 unk44;
-    /* 0x048 */ char pad48[0x40];
-    /* 0x088 */ f32 unk88[4][4];
-    /* 0x0C8 */ f32 unkC8[4][4];
-    /* 0x108 */ char pad108[0x40];
-    /* 0x148 */ f32 unk148;
-    /* 0x14C */ f32 unk14C;
-    /* 0x150 */ f32 unk150;
-    /* 0x154 */ f32 unk154;
-    /* 0x158 */ f32 unk158;
-    /* 0x15C */ f32 unk15C;
-    /* 0x160 */ f32 unk160;
-    /* 0x164 */ f32 unk164;
-    /* 0x168 */ u32 unk168;
-    /* 0x16C */ s16 unk16C;
-    /* 0x16E */ s16 unk16E;
-    /* 0x170 */ s16 unk170;
-    /* 0x172 */ s16 unk172;
-    /* 0x174 */ s16 unk174;
-    /* 0x176 */ s16 unk176;
-    /* 0x178 */ s16 unk178;
-    /* 0x17A */ s16 unk17A;
-    /* 0x17C */ u8 unk17C;
-    /* 0x17D */ u8 unk17D;
-    /* 0x17E */ u8 unk17E;
-    /* 0x17F */ u8 unk17F;
-    /* 0x180 */ u8 unk180;
-    /* 0x181 */ u8 unk181;
-    /* 0x182 */ u8 unk182;
-    /* 0x183 */ u8 unk183;
-    /* 0x184 */ s8 unk184;
-    /* 0x185 */ s8 unk185;
-    /* 0x186 */ u8 unk186;
-    /* 0x187 */ u8 unk187;
-    /* 0x188 */ u8 unk188;
-    /* 0x189 */ struct S_23060_3 unk189;
-    /* 0x18C */ char pad18C[0x4];
-    /* 0x190 */ void *unk190;
-    /* 0x194 */ char pad194[0x4];
-    /* 0x198 */ uObjBg unk198;
-    /* 0x1C0 */ uObjTxtr unk1C0;
-};                                                  /* size = 0x1D8 */
 extern u64 D_800A9C70;
-extern struct S_D_8009F674 D_8010E800[];
+extern DisplayState D_8010E800[];
 extern void *gFramebuffers[];
 void *memcpy(void *, const void *, s32);
 void *File_LoadCompressed(void *, void *);
 extern u8 D_78DD70[];
 extern u8 D_7910F0[];
-extern struct S_D_800ABC28 gScreenScratch;
+extern ScreenScratch gScreenScratch;
 /* The hilite camera: eye, look-at point and up vector. */
 struct S_D_800754FC {
     /* 0x00 */ Vec3 unk0;
@@ -181,7 +84,7 @@ extern u64 D_8010DC00[];
 
 struct S_D_8009ECE0 sPerfMeter;
 struct S_1FCA0_1 sPerfMeterRecords[4][3];
-extern struct S_D_8009F670 gGfx;
+extern GfxGlobals gGfx;
 
 void PerfMeter_Init(void) {
     s32 i;
@@ -286,18 +189,18 @@ void PerfMeter_Draw(void) {
     if ((u32) sPerfMeter.unk1C < 6) {
         if (D_800A9C84 & 2) {
             sPerfMeter.unk20 = 60;
-            sPerfMeter.unk28 = gGfx.unk178 - 60;
-            sPerfMeter.unk24 = gGfx.unk17A - 34;
-            sPerfMeter.unk2C = gGfx.unk17A - 24;
+            sPerfMeter.unk28 = gGfx.screenWidth - 60;
+            sPerfMeter.unk24 = gGfx.screenHeight - 34;
+            sPerfMeter.unk2C = gGfx.screenHeight - 24;
         } else {
             sPerfMeter.unk20 = 30;
-            sPerfMeter.unk28 = gGfx.unk178 - 30;
-            sPerfMeter.unk24 = gGfx.unk17A - 17;
-            sPerfMeter.unk2C = gGfx.unk17A - 12;
+            sPerfMeter.unk28 = gGfx.screenWidth - 30;
+            sPerfMeter.unk24 = gGfx.screenHeight - 17;
+            sPerfMeter.unk2C = gGfx.screenHeight - 12;
         }
         scale = (u64) (u32) sPerfMeter.unk1C * 0xB9B31 / (sPerfMeter.unk28 - sPerfMeter.unk20 + 1);
         h = (sPerfMeter.unk2C - sPerfMeter.unk24 + 1) / 3;
-        gDPPipeSync(gGfx.unk4->unk8++);
+        gDPPipeSync(gGfx.disp->gfxHead++);
         Gfx_SetRenderMode(2, 2);
         y = sPerfMeter.unk24;
         x = sPerfMeter.unk20;
@@ -312,7 +215,7 @@ void PerfMeter_Draw(void) {
                 x1 = (u32) (elapsed / scale) + x;
                 c = rec->unk8[k - 1U];
                 Gfx_SetPrimColor((c & 0xF800) >> 8, (c & 0x7C0) >> 3, (c & 0x3E) << 2, 0xFF);
-                gDPFillRectangle(gGfx.unk4->unk8++, x, y, x1 + 1, y2 * 1);
+                gDPFillRectangle(gGfx.disp->gfxHead++, x, y, x1 + 1, y2 * 1);
                 x = x1;
             }
             x = sPerfMeter.unk20;
@@ -323,9 +226,9 @@ void PerfMeter_Draw(void) {
         y2 = sPerfMeter.unk2C;
         Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
         for (i = 0; i <= sPerfMeter.unk1C; i++) {
-            gDPFillRectangle(gGfx.unk4->unk8++, x, y, x + 2, y2);
+            gDPFillRectangle(gGfx.disp->gfxHead++, x, y, x + 2, y2);
             x += scale;
         }
-        gDPPipeSync(gGfx.unk4->unk8++);
+        gDPPipeSync(gGfx.disp->gfxHead++);
     }
 }

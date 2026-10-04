@@ -6,36 +6,6 @@ struct S_41890_C3E0 {
     /* 0x04 */ s16 unk4;
     /* 0x06 */ char pad6[0x2];
 };                                                  /* size = 0x8 */
-struct S_D_800A94B0 {
-    /* 0x000 */ char pad0[0x2C];
-    /* 0x02C */ f32 unk2C;
-    /* 0x030 */ char pad30[0x1C];
-    /* 0x04C */ u16 unk4C;
-    /* 0x04E */ u16 unk4E;
-    /* 0x050 */ char pad50[0x8];
-    /* 0x058 */ s16 unk58;
-    /* 0x05A */ s16 unk5A;
-    /* 0x05C */ char pad5C[0xB];
-    /* 0x067 */ u8 unk67;
-    /* 0x068 */ u8 unk68;
-    /* 0x069 */ char pad69[0x24];
-    /* 0x08D */ s8 unk8D;
-    /* 0x08E */ char pad8E[0x772];
-};                                                  /* size = 0x800 */
-/* The display state D_8009F674 points to. */
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xE054];
-    /* 0xE060 */ f32 unkE060[4][4];
-    /* 0xE0A0 */ char padE0A0[0x2B8];
-    /* 0xE358 */ u32 unkE358;
-};
-/* The graphics globals (src/1FCA0.c). */
-struct S_D_8009F670 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-};
 /* A score table entry (12 bytes; gScoreTable holds rows of five). */
 struct S_41890_9CA0 {
     /* 0x0 */ u32 unk0;
@@ -68,9 +38,9 @@ extern s32 D_7D4480;
 extern s32 D_7DEDD0;
 extern u8 D_8007D8BE;
 extern u8 D_8007D752;
-extern struct S_D_800A94B0 gStage;
-extern struct S_D_8009F670 gGfx;
-extern struct S_D_8009F674 *D_8009F674;
+extern StageState gStage;
+extern GfxGlobals gGfx;
+extern DisplayState *D_8009F674;
 extern f32 gMatrixStack[4][4];
 extern struct S_41890_9CA0 gScoreTable[];
 extern char gTextBuffer[];
@@ -306,8 +276,8 @@ void Player_LoseLife(void) {
     Player_ResetAnimation();
     Player_StartRoll(1.0f);
     Sound_Play(0x1AF);
-    gStage.unk5A = 0;
-    gStage.unk58 = 0xB4;
+    gStage.spawnTimer1 = 0;
+    gStage.spawnTimer0 = 0xB4;
     if (gPlayer.power > 0) {
         gPlayer.power--;
     }
@@ -328,16 +298,16 @@ void Player_StartGameOver(void) {
 }
 
 void Player_Hit(u8 byShot) {
-    if (gStage.unk4C & 0x800) {
+    if (gStage.flags & 0x800) {
         if (byShot) {
             gPlayer.flags |= 0x80000;
         } else {
             gPlayer.flags |= 0x40000;
         }
     }
-    if (!(gStage.unk4C & 0x836)) {
+    if (!(gStage.flags & 0x836)) {
         if (!(gPlayer.flags & 0x200087)) {
-            if (gStage.unk67 == 0) {
+            if (gStage.endState == 0) {
                 Effect_SpawnExplosion(&gPlayer.pos, &gPlayer.vel, 10.0f, 0.0f, -1);
                 Effect_SpawnFlashRing(&gPlayer.pos, 0xC, 0xE6, 0x91, 0x28);
                 gPlayer.lives--;
@@ -459,9 +429,9 @@ void Player_Move(struct S_41890_9A14 *input) {
         gPlayer.vel.x += gPlayer.pushStrength * v.x;
         gPlayer.vel.y += gPlayer.pushStrength * v.y;
     }
-    flag = gStage.unk4C & 0x100;
+    flag = gStage.flags & 0x100;
     if (flag) {
-        if (((gPlayer.pos.x < 0) ? -gPlayer.pos.x : gPlayer.pos.x) > gStage.unk2C) {
+        if (((gPlayer.pos.x < 0) ? -gPlayer.pos.x : gPlayer.pos.x) > gStage.playerXLimit) {
             gPlayer.vel.x = 0.0f;
         }
     }
@@ -472,8 +442,8 @@ void Player_Move(struct S_41890_9A14 *input) {
         gPlayer.rot.y = ((gPlayer.rot.y < 0) ? -1 : 1) * 45.0f;
     }
     if (flag) {
-        if (((gPlayer.pos.x < 0) ? -gPlayer.pos.x : gPlayer.pos.x) > gStage.unk2C) {
-            v.x = ((gPlayer.pos.x < 0) ? -1 : 1) * gStage.unk2C - gPlayer.pos.x;
+        if (((gPlayer.pos.x < 0) ? -gPlayer.pos.x : gPlayer.pos.x) > gStage.playerXLimit) {
+            v.x = ((gPlayer.pos.x < 0) ? -1 : 1) * gStage.playerXLimit - gPlayer.pos.x;
             flag = ((v.x < 0) ? -v.x : v.x) > speed;
             gPlayer.pos.x += flag ? ((v.x < 0) ? -1 : 1) * speed : v.x;
         }
@@ -569,7 +539,7 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
     }
     if (gPlayer.flags & 4) {
         Game_Rumble(1);
-        if (D_8009F674->unkE358 % 3 == 0) {
+        if (D_8009F674->frameCount % 3 == 0) {
             Effect_SpawnExplosion(&gPlayer.pos, &gPlayer.vel, 10.0f, 10.0f, -1);
         }
         gPlayer.pathTime += 2.0f;
@@ -607,7 +577,7 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
         }
     }
     gPlayer.flags &= ~0x40;
-    if (gStage.unk4C & 0x800) {
+    if (gStage.flags & 0x800) {
         Player_Autopilot(input);
     }
     if (D_8007D88A) {
@@ -627,7 +597,7 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
         }
     }
     stickX = input->unk1;
-    if (!(gStage.unk4C & 0x36) && gStage.unk67 == 0) {
+    if (!(gStage.flags & 0x36) && gStage.endState == 0) {
         Player_Move(input);
         Camera_ClipPoint(&gPlayer.pos, 0.8f, 1);
         if (!(gPlayer.flags & 0x80)) {
@@ -645,7 +615,7 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
                 if (D_800ABC18 == 2 || (D_800A9500 > 0 && D_800A9500 < 3)) {
                     n = 10;
                 }
-                if (D_8009F674->unkE358 % n != 0) {
+                if (D_8009F674->frameCount % n != 0) {
                     input->unk1C |= 0x8000;
                 }
             }
@@ -667,7 +637,7 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
             }
         }
         if (D_80089A48 & 8) {
-            gStage.unk68 = D_800A9518 ^ 1;
+            gStage.hudOn = D_800A9518 ^ 1;
             Sound_Play(0xE3);
         }
     }
@@ -680,7 +650,7 @@ void Player_UpdateControl(struct S_41890_9A14 *input) {
     }
     AnimPlayer_Update(&D_800A367C);
     if (input->unk1C & 0x8000) {
-        gStage.unk8D++;
+        gStage.hitCount++;
     }
 }
 
@@ -901,7 +871,7 @@ void Player_EmitSmoke(void) {
     Vec3 dir;
     f32 scale;
 
-    if (D_8009F674->unkE358 & 3) {
+    if (D_8009F674->frameCount & 3) {
         return;
     }
     for (point = sPlayerSmokePoints; point->kind != -1; point++) {
@@ -955,13 +925,13 @@ void Player_FreeModel(void) {
 void Player_Draw(void) {
     s32 color;
 
-    if (!(gStage.unk4C & 0x1000) && !(gPlayer.flags & 0x200000)) {
+    if (!(gStage.flags & 0x1000) && !(gPlayer.flags & 0x200000)) {
         color = -0x100;
-        if (gStage.unk67 < 4 && (gPlayer.flags & 0x81) && (D_8009F674->unkE358 & 3) >= 2) {
+        if (gStage.endState < 4 && (gPlayer.flags & 0x81) && (D_8009F674->frameCount & 3) >= 2) {
             color = 0;
         }
-        Math_MtxFMul(gPlayer.mtx, D_8009F674->unkE060, gMatrixStack);
-        gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, color);
+        Math_MtxFMul(gPlayer.mtx, D_8009F674->viewMtxF, gMatrixStack);
+        gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, color);
         AnimPlayer_Draw(&gPlayer.model);
     }
 }
@@ -1098,7 +1068,7 @@ void Player_Autopilot(struct S_41890_9A14 *input) {
     }
     if ((gPlayer.flags & 0x40000) || gPlayer.speedLevel != 1) {
         if (gPlayer.speedLevel == 1 && gPlayer.exArmsStock != 0) {
-            switch (D_8009F674->unkE358 % 40) {
+            switch (D_8009F674->frameCount % 40) {
                 case 0:
                 case 1:
                     input->unk1C |= 0x2020;

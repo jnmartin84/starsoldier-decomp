@@ -17,21 +17,6 @@ struct S_800B0_0 {
     /* 0x12 */ u16 unk12;
     /* 0x14 */ u8 unk14;
 };
-/* A rule (0xC bytes, ended by a key of -1; src/4FFE0.c's struct S_4FFE0_1). */
-struct S_800B0_1 {
-    /* 0x0 */ s16 unk0;
-    /* 0x2 */ u16 unk2;
-    /* 0x4 */ u16 unk4;
-    /* 0x6 */ s16 unk6;
-    /* 0x8 */ u16 unk8;
-    /* 0xA */ u16 unkA;
-};
-/* A timed event (0x10 bytes, ended by a zero time): a time and a sound (src/4FFE0.c's
-   struct S_4FFE0_9; a stage script hands its address to gStage.unk14). */
-struct S_800B0_2 {
-    /* 0x0 */ u64 unk0;
-    /* 0x8 */ s16 unk8;
-};
 
 u16 sHudGrayPalette[16] = { 0x0000, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF, 0x7BDF };
 struct S_800B0_0 gHudImages[16] = {
@@ -52,7 +37,7 @@ struct S_800B0_0 gHudImages[16] = {
     { 0x01002F48, (void *) 0x01003D10, 1.0f, 72, 100, 176, 40, 0x08 },
     { 0x01003F18, (void *) 0x01004BA0, 1.0f, 214, 194, 80, 40, 0x14 },
 };
-struct S_800B0_1 gStageRules[16] = {
+StageRule gStageRules[16] = {
     { 1, 0, 0, 1, 0, 0x1F },
     { 2, 0, 0, 2, 0, 0x1F },
     { 3, 0, 0, 4, 0, 0x1B },
@@ -70,7 +55,7 @@ struct S_800B0_1 gStageRules[16] = {
     { 12, 0, 0, 7, 0, 0x1B },
     { -1, 0, 0, 0, 0, 0x0 },
 };
-struct S_800B0_2 sTimeCallouts[10] = {
+StageTimedCall sTimeCallouts[10] = {
     { 240000, 703 },
     { 180000, 704 },
     { 120000, 705 },

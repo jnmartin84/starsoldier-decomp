@@ -20,52 +20,16 @@ struct S_483C0_1 {
     /* 0x0D */ char padD[0x3];
     /* 0x10 */ struct S_483C0_3 unk10[2];
 };
-/* (src/1FCA0.c's gGfx) */
-struct S_D_8009F670 {
-    /* 0x000 */ char pad0[0x4];
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ char pad8[0x170];
-    /* 0x178 */ s16 unk178;
-    /* 0x17A */ s16 unk17A;
-    /* 0x17C */ char pad17C[0x8];
-    /* 0x184 */ s8 unk184;
-};
 struct S_D_8009E4B0 {
     /* 0x0 */ char pad0[0xE];
     /* 0xE */ s16 unkE;
-};
-/* The display state D_8009F674 points to. */
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xA014];
-    /* 0xA020 */ Mtx unkA020[0x100];
-    /* 0xE020 */ char padE020[0x40];
-    /* 0xE060 */ f32 unkE060[4][4];
-    /* 0xE0A0 */ char padE0A0[0x2B8];
-    /* 0xE358 */ u32 unkE358;
-    /* 0xE35C */ u8 unkE35C;
-    /* 0xE35D */ u8 unkE35D;
-    /* 0xE35E */ u8 unkE35E;
-    /* 0xE35F */ u8 unkE35F;
-};
-struct S_D_800ABC28 {
-    /* 0x00 */ void *unk0;
-    /* 0x04 */ void *unk4;
-    /* 0x08 */ void *unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ u8 unk18;
-    /* 0x19 */ u8 unk19;
-    /* 0x1A */ u8 unk1A;
 };
 void Entity_MoveStraight(Entity *entity);
 void Entity_UpdateTrail(Entity *entity);
 extern s32 D_7C6F10;
 extern s32 D_7CBA50;
 void Entity_DrawLaserMesh(Entity *entity, u8 tilt);
-extern struct S_D_800ABC28 gScreenScratch;
+extern ScreenScratch gScreenScratch;
 extern EntityTemplate gSpawnTemplate;
 extern EntityTemplate gLightningTemplate;
 extern Vec3 gEntityQuadCorners[];
@@ -75,9 +39,9 @@ extern struct S_483C0_1 sCreditsPages[];
 extern u32 D_8007F458[];
 extern void (*sCreditsPageDrawers[])(struct S_483C0_1 *, s32);
 extern s16 D_8009F7EA;
-extern struct S_D_8009F670 gGfx;
+extern GfxGlobals gGfx;
 extern struct S_D_8009E4B0 gTextMetrics;
-extern s16 gMenuState;
+extern MenuState gMenuState;
 extern s32 D_7159B0;
 extern s32 D_71A790;
 extern s32 D_714610;
@@ -85,7 +49,7 @@ extern s32 D_797BC0;
 extern s32 D_7B5A30;
 void *File_LoadCompressed(void *, void *);
 void *memcpy(void *, void *, s32);
-extern struct S_D_8009F674 *D_8009F674;
+extern DisplayState *D_8009F674;
 extern EntityPool gEntityPool;
 extern u8 gEntityTextures[][0x14];
 void Entity_DrawTrail(Entity *entity);
@@ -272,15 +236,15 @@ void Entity_SpawnChild(Entity *entity, EntityTemplate *template, u8 destroySelf)
 }
 
 void Entity_DrawTexturedTrail(Entity *entity) {
-    gSPClearGeometryMode(gGfx.unk4->unk8++, G_CULL_BOTH);
-    Math_MtxFToMtx(gGfx.unk4->unkE060, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
-    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
+    gSPClearGeometryMode(gGfx.disp->gfxHead++, G_CULL_BOTH);
+    Math_MtxFToMtx(gGfx.disp->viewMtxF, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    gGfx.unk4->unkE35C++;
+    gGfx.disp->mtxCount++;
     Gfx_SetupSpriteMode(6);
     Gfx_LoadSprite(gEntityTextures, gEntityPool.textures0, 2, 0, 0);
     Entity_DrawTrail(entity);
-    gSPSetGeometryMode(gGfx.unk4->unk8++, G_CULL_BACK);
+    gSPSetGeometryMode(gGfx.disp->gfxHead++, G_CULL_BACK);
 }
 
 void Entity_DrawLaserMesh(Entity *entity, u8 tilt) {
@@ -289,19 +253,19 @@ void Entity_DrawLaserMesh(Entity *entity, u8 tilt) {
 
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, entity->alpha);
     Gfx_SetRenderMode(4, 8);
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_1, 0xFFFFFF00);
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
-    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_1, 0xFFFFFF00);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0xFFFFFF00);
+    gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     if (entity->texture == -1) {
-        gSPSegment(gGfx.unk4->unk8++, 1, OS_PHYSICAL_TO_K0(entity->animPlayer.model->file));
-        gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, 0x01005B28);
-        gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, 0x01005920, G_IM_FMT_CI, 32, 32, 0, G_TX_WRAP, G_TX_WRAP, 5,
+        gSPSegment(gGfx.disp->gfxHead++, 1, OS_PHYSICAL_TO_K0(entity->animPlayer.model->file));
+        gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, 0x01005B28);
+        gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, 0x01005920, G_IM_FMT_CI, 32, 32, 0, G_TX_WRAP, G_TX_WRAP, 5,
                                5, G_TX_NOLOD, G_TX_NOLOD);
     } else {
-        gSPSegment(gGfx.unk4->unk8++, 1, OS_PHYSICAL_TO_K0(gEntityPool.textures0));
-        gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, ((u32 *) gEntityTextures[entity->texture])[3]);
-        gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, ((u32 *) gEntityTextures[entity->texture])[2], G_IM_FMT_CI, 32, 32, 0,
+        gSPSegment(gGfx.disp->gfxHead++, 1, OS_PHYSICAL_TO_K0(gEntityPool.textures0));
+        gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, ((u32 *) gEntityTextures[entity->texture])[3]);
+        gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, ((u32 *) gEntityTextures[entity->texture])[2], G_IM_FMT_CI, 32, 32, 0,
                                G_TX_WRAP, G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
     }
     Math_MtxFIdentity(mtx);
@@ -311,18 +275,18 @@ void Entity_DrawLaserMesh(Entity *entity, u8 tilt) {
         Math_MtxFRotateX(mtx, entity->rot.x);
     }
     Math_MtxFScale(mtx, entity->work.x * 0.1f, entity->work.y * 0.1f, entity->work.z * 0.1f);
-    Math_MtxFMul(mtx, gGfx.unk4->unkE060, gMatrixStack);
-    Math_MtxFToMtx(gMatrixStack, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
-    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFToMtx(gMatrixStack, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    gGfx.unk4->unkE35C++;
-    gSPVertex(gGfx.unk4->unk8++, &entity->vtx[11], 20, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 4, 5, 6, 0, 4, 6, 7, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 8, 9, 10, 0, 8, 10, 11, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 9, 12, 13, 0, 9, 13, 10, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 14, 15, 16, 0, 14, 16, 17, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 18, 0, 3, 0, 18, 3, 19, 0);
+    gGfx.disp->mtxCount++;
+    gSPVertex(gGfx.disp->gfxHead++, &entity->vtx[11], 20, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 4, 5, 6, 0, 4, 6, 7, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 8, 9, 10, 0, 8, 10, 11, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 9, 12, 13, 0, 9, 13, 10, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 14, 15, 16, 0, 14, 16, 17, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 18, 0, 3, 0, 18, 3, 19, 0);
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, entity->rot.z);
     if (tilt) {
@@ -339,15 +303,15 @@ void Entity_DrawLaserMesh(Entity *entity, u8 tilt) {
         Math_MtxFRotateX(mtx, entity->rot.x);
     }
     Math_MtxFScale(mtx, entity->work.x * 0.1f, 1.0f, entity->work.z * 0.1f);
-    Math_MtxFMul(mtx, gGfx.unk4->unkE060, gMatrixStack);
-    Math_MtxFToMtx(gMatrixStack, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
-    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFToMtx(gMatrixStack, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    gGfx.unk4->unkE35C++;
-    gSPVertex(gGfx.unk4->unk8++, entity->vtx, 11, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 3, 2, 4, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 2, 5, 4, 0, 6, 7, 2, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 2, 8, 9, 0, 2, 9, 10, 0);
+    gGfx.disp->mtxCount++;
+    gSPVertex(gGfx.disp->gfxHead++, entity->vtx, 11, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 0, 1, 2, 0, 3, 2, 4, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 2, 5, 4, 0, 6, 7, 2, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 2, 8, 9, 0, 2, 9, 10, 0);
 }
 
 
@@ -403,7 +367,7 @@ void Entity_DrawSprite(Entity *entity) {
     Vtx *v;
     s16 i;
 
-    vtx = &entity->vtx[entity->quadVertices * D_8009F674->unkE35F];
+    vtx = &entity->vtx[entity->quadVertices * D_8009F674->slot];
     Math_MtxFIdentity(mtx);
     Math_MtxFTranslate(mtx, entity->pos.x, entity->pos.y, entity->pos.z);
     if (!(entity->flags & 0x2000)) {
@@ -423,8 +387,8 @@ void Entity_DrawSprite(Entity *entity) {
         v->v.cn[3] = (entity->alpha < 0) ? -entity->alpha : entity->alpha;
         v++;
     }
-    gSPVertex(gGfx.unk4->unk8++, vtx, 4, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gSPVertex(gGfx.disp->gfxHead++, vtx, 4, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 0, 1, 2, 0, 0, 2, 3, 0);
 }
 
 
@@ -460,7 +424,7 @@ void Entity_DrawTrail(Entity *entity) {
     s8 head;
     s8 tail;
 
-    vtx = &entity->vtx[entity->quadVertices * D_8009F674->unkE35F];
+    vtx = &entity->vtx[entity->quadVertices * D_8009F674->slot];
     v = vtx;
     for (i = 0; i < entity->segments; i++) {
         head = entity->trailHead - i * entity->segmentSpacing;
@@ -479,12 +443,12 @@ void Entity_DrawTrail(Entity *entity) {
     for (i = 0; i < entity->quadVertices; i += 4) {
         if (!(i & 0x1F)) {
             batch = (n > 32) ? 32 : n;
-            gSPVertex(D_8009F674->unk8++, OS_K0_TO_PHYSICAL(v), batch, 0);
+            gSPVertex(D_8009F674->gfxHead++, OS_K0_TO_PHYSICAL(v), batch, 0);
             n -= batch;
         }
         v += 4;
         j = i - i / 32 * 32;
-        gSP2Triangles(D_8009F674->unk8++, j, j + 1, j + 2, 0, j, j + 2, j + 3, 0);
+        gSP2Triangles(D_8009F674->gfxHead++, j, j + 1, j + 2, 0, j, j + 2, j + 3, 0);
     }
 }
 
@@ -564,7 +528,7 @@ void Entity_DrawBeam(Entity *entity) {
     Vtx *vtx;
     Vtx *v;
 
-    vtx = &entity->vtx[entity->quadVertices * gGfx.unk4->unkE35F];
+    vtx = &entity->vtx[entity->quadVertices * gGfx.disp->slot];
     v = vtx;
     step = entity->segmentSpacing * 2;
     for (i = 1; i < entity->segments; i++) {
@@ -586,23 +550,23 @@ void Entity_DrawBeam(Entity *entity) {
     Entity_BuildTrailQuad(v, &entity->trail[entity->trailHead], &entity->trail[entity->trailHead + 1], entity->size, 0.0f, entity->segments,
                   entity->alpha, 0);
     v = vtx;
-    gDPSetCombineMode(gGfx.unk4->unk8++, G_CC_SHADE, G_CC_SHADE);
-    gSPClearGeometryMode(gGfx.unk4->unk8++, G_LIGHTING);
+    gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_SHADE, G_CC_SHADE);
+    gSPClearGeometryMode(gGfx.disp->gfxHead++, G_LIGHTING);
     n = entity->quadVertices - 4;
     for (i = 0; i < entity->quadVertices - 4; i += 4) {
         if (!(i & 0x1F)) {
             batch = (n > 32) ? 32 : n;
-            gSPVertex(gGfx.unk4->unk8++, OS_PHYSICAL_TO_K0(v), batch, 0);
+            gSPVertex(gGfx.disp->gfxHead++, OS_PHYSICAL_TO_K0(v), batch, 0);
             n -= batch;
         }
         v += 4;
         j = i - i / 32 * 32;
-        gSP2Triangles(gGfx.unk4->unk8++, j + 1, j + 2, j, 0, j + 2, j + 3, j, 0);
+        gSP2Triangles(gGfx.disp->gfxHead++, j + 1, j + 2, j, 0, j + 2, j + 3, j, 0);
     }
-    gDPSetCombineMode(gGfx.unk4->unk8++, G_CC_MODULATERGBA, G_CC_MODULATERGBA);
-    gSPSetGeometryMode(gGfx.unk4->unk8++, G_LIGHTING);
-    gSPVertex(gGfx.unk4->unk8++, OS_PHYSICAL_TO_K0(v), 4, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_MODULATERGBA, G_CC_MODULATERGBA);
+    gSPSetGeometryMode(gGfx.disp->gfxHead++, G_LIGHTING);
+    gSPVertex(gGfx.disp->gfxHead++, OS_PHYSICAL_TO_K0(v), 4, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 0, 1, 2, 0, 0, 2, 3, 0);
 }
 
 
@@ -717,7 +681,7 @@ void Entity_DrawModelTrail(Entity *entity) {
     }
     Math_MtxFRotateZ(mtx, entity->rot.z);
     Math_MtxFScale(mtx, entity->size * 0.2f, entity->size * 0.2f, entity->size * 0.2f);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
     Entity_DrawTexturedTrail(entity);
 }
@@ -899,7 +863,7 @@ void Entity_DrawKind16(Entity *entity) {
     Math_MtxFRotateZ(mtx, ((entity->phase == 0) ? entity->work.z : 0.0f) + entity->rot.z);
     scale = entity->size * 0.2f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
     Entity_DrawTexturedTrail(entity);
 }
@@ -946,7 +910,7 @@ void Entity_DrawKind18(Entity *entity) {
     Math_MtxFRotateX(mtx, entity->rot.x);
     Math_MtxFRotateZ(mtx, entity->rot.z);
     Math_MtxFScale(mtx, entity->size * 0.2f, entity->size * 0.2f, entity->size * 0.2f);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -985,7 +949,7 @@ void Entity_DrawKind19(Entity *entity) {
     Math_MtxFRotateZ(mtx, entity->rot.z);
     scale = entity->size * 0.2f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1040,7 +1004,7 @@ void Entity_DrawKind20(Entity *entity) {
     Math_MtxFRotateX(mtx, entity->rot.x);
     Math_MtxFRotateZ(mtx, entity->rot.z);
     Math_MtxFScale(mtx, entity->size * 0.2f, entity->size * 0.2f, entity->size * 0.2f);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1070,7 +1034,7 @@ void Entity_DrawKind21(Entity *entity) {
     Math_MtxFRotateZ(mtx, entity->rot.z);
     scale = entity->size * 0.2f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1100,7 +1064,7 @@ void Entity_DrawKind22(Entity *entity) {
     Math_MtxFRotateZ(mtx, entity->rot.z);
     scale = entity->size * 0.2f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1131,7 +1095,7 @@ void Entity_DrawKind23(Entity *entity) {
     Math_MtxFRotateZ(mtx, entity->rot.z);
     scale = entity->size * 0.2f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1172,7 +1136,7 @@ void Entity_DrawKind24(Entity *entity) {
     Math_MtxFRotateZ(mtx, entity->rot.z);
     scale = entity->size * 0.2f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1214,7 +1178,7 @@ void Entity_DrawTumblingModel(Entity *entity) {
     Math_MtxFRotateY(mtx, entity->work.y);
     Math_MtxFRotateX(mtx, entity->work.x);
     Math_MtxFScale(mtx, entity->size * 0.2f, entity->size * 0.2f, entity->size * 0.2f);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1340,7 +1304,7 @@ void Entity_DrawKind28(Entity *entity) {
     Math_MtxFTranslate(mtx, entity->pos.x, entity->pos.y, entity->pos.z);
     scale = entity->size * 0.1f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1374,7 +1338,7 @@ void Entity_DrawPulsingModel(Entity *entity) {
     Math_MtxFTranslate(mtx, entity->pos.x, entity->pos.y, entity->pos.z);
     scale = entity->work.x * 0.1f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1511,7 +1475,7 @@ void Entity_DrawKind32(Entity *entity) {
     Math_MtxFRotateX(mtx, entity->rot.x);
     Math_MtxFRotateZ(mtx, entity->rot.z);
     Math_MtxFScale(mtx, entity->size * 0.2f, entity->size * 0.2f, entity->size * 0.2f);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
     Entity_DrawTexturedTrail(entity);
 }
@@ -1552,7 +1516,7 @@ void Entity_DrawKind33(Entity *entity) {
     Math_MtxFTranslate(mtx, entity->pos.x, entity->pos.y, entity->pos.z);
     scale = entity->work.x * 0.1f;
     Math_MtxFScale(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -1679,7 +1643,7 @@ void Entity_UpdateKind35(Entity *entity) {
         dir.y += entity->pos.y;
         dir.z += entity->pos.z;
         Particle_Spawn(&dir, &rot, -4.0f, 0.1f, 16.0f, entity->colorR, entity->colorG, entity->colorB);
-        if (D_8009F674->unkE358 % 7 == 0) {
+        if (D_8009F674->frameCount % 7 == 0) {
             Math_MtxFIdentity(mtx);
             Math_MtxFRotateZ(mtx, entity->rot.z);
             dir.x = 0.0f;
@@ -1724,7 +1688,7 @@ void Entity_InitKind37(Entity *entity) {
 void Entity_UpdateKind37(Entity *entity) {
     Vec3 rot;
 
-    if (D_8009F674->unkE358 % 7 == 0) {
+    if (D_8009F674->frameCount % 7 == 0) {
         rot = entity->rot;
         rot.z += 180.0f + Rand_Int(0, -30);
         Particle_Spawn(&entity->pos, &rot, 6.0f, 0.1f, 10.0f, entity->colorR, entity->colorG, entity->colorB);
@@ -1744,7 +1708,7 @@ void Entity_DrawTintedModel(Entity *entity) {
     Math_MtxFRotateZ(mtx, entity->rot.z);
     Math_MtxFRotateY(mtx, entity->rot.y);
     Math_MtxFScale(mtx, entity->size * 0.1f, entity->size * 0.1f, entity->size * 0.1f);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&entity->animPlayer);
 }
 
@@ -2022,7 +1986,7 @@ void Entity_UpdateKind40(Entity *entity) {
     Vec3 tmp;
     Vec3 step;
 
-    if (!(entity->flags & 0x80000) && !(D_8009F674->unkE358 & 3)) {
+    if (!(entity->flags & 0x80000) && !(D_8009F674->frameCount & 3)) {
         entity->rot.z += Rand_Int(1, -36);
     }
     entity->prevPos = entity->pos;
@@ -2061,7 +2025,7 @@ void Entity_DrawLightning(Entity *entity) {
     Vtx *vtx;
     Vtx *v;
 
-    vtx = &entity->vtx[entity->quadVertices * gGfx.unk4->unkE35F];
+    vtx = &entity->vtx[entity->quadVertices * gGfx.disp->slot];
     v = vtx;
     for (i = 0; i < entity->segments; i++) {
         Entity_BuildTrailQuad(v, &entity->trail[i], &entity->trail[i + 1], entity->size, 0.0f, entity->segments, entity->alpha, 0);
@@ -2069,20 +2033,20 @@ void Entity_DrawLightning(Entity *entity) {
     }
     v = vtx;
     Gfx_SetPrimColor(entity->colorR, entity->colorG, entity->colorB, (entity->alpha < 0) ? -entity->alpha : entity->alpha);
-    gDPSetCombineMode(gGfx.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-    gSPClearGeometryMode(gGfx.unk4->unk8++, G_LIGHTING);
+    gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+    gSPClearGeometryMode(gGfx.disp->gfxHead++, G_LIGHTING);
     n = entity->quadVertices;
     for (i = 0; i < entity->quadVertices; i += 4) {
         if (!(i & 0x1F)) {
             batch = (n > 32) ? 32 : n;
-            gSPVertex(gGfx.unk4->unk8++, OS_PHYSICAL_TO_K0(v), batch, 0);
+            gSPVertex(gGfx.disp->gfxHead++, OS_PHYSICAL_TO_K0(v), batch, 0);
             n -= batch;
         }
         v += 4;
         j = i - i / 32 * 32;
-        gSP2Triangles(gGfx.unk4->unk8++, j + 1, j + 2, j, 0, j + 2, j + 3, j, 0);
+        gSP2Triangles(gGfx.disp->gfxHead++, j + 1, j + 2, j, 0, j + 2, j + 3, j, 0);
     }
-    gSPSetGeometryMode(gGfx.unk4->unk8++, G_LIGHTING);
+    gSPSetGeometryMode(gGfx.disp->gfxHead++, G_LIGHTING);
 }
 
 void Entity_InitKind41(Entity *entity) {

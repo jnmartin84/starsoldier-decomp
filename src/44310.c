@@ -1,12 +1,8 @@
 #include "common.h"
 
-struct S_D_800A94B0 {
-    /* 0x00 */ char pad0[0x50];
-    /* 0x50 */ s16 unk50;
-};
 extern Player gPlayer;
 extern EntityTemplate gSpawnTemplate;
-extern struct S_D_800A94B0 gStage;
+extern StageState gStage;
 extern ShotPattern *D_8007D59C[];
 void *memcpy(void *, const void *, size_t);
 
@@ -149,7 +145,7 @@ void Player_FireSubShots(void) {
                 }
                 memcpy(&gSpawnTemplate, &entry->tmpl, 0x38);
                 gSpawnTemplate.side = 0;
-                if (gStage.unk50 == 0) {
+                if (gStage.stage == 0) {
                     gSpawnTemplate.soundId = -1;
                 }
                 if (Entity_Spawn(&gPlayer, &gPlayer.pos, &gPlayer.exArmsShots, 0) != NULL) {

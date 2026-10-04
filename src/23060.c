@@ -1,5 +1,4 @@
 #include "common.h"
-#include <PR/gs2dex.h>
 
 struct S_D_800A0528 {
     /* 0x000 */ f32 unk0;                           /* inferred */
@@ -13,40 +12,12 @@ struct S_23060_3 {
     /* 0x1 */ s8 unk1;
     /* 0x2 */ s8 unk2;
 };
-/* The graphics globals (src/1FCA0.c's gGfx): the camera position at 0x8 (declared
- * `f32[3]` here, as in src/10B20.c: Camera_ClipPoint's final adds need it), a 4x4 matrix at 0xC8. */
-struct S_D_8009F670 {
-    /* 0x000 */ char pad0[0x4];
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ f32 unk8[3];
-    /* 0x014 */ char pad14[0xB4];
-    /* 0x0C8 */ f32 unkC8[4][4];
-    /* 0x108 */ char pad108[0x70];
-    /* 0x178 */ s16 unk178;
-    /* 0x17A */ s16 unk17A;
-    /* 0x17C */ char pad17C[0x8];
-    /* 0x184 */ s8 unk184;
-    /* 0x185 */ char pad185[0xB];
-    /* 0x190 */ void *unk190;
-    /* 0x194 */ char pad194[0x4];
-    /* 0x198 */ uObjBg unk198;
-    /* 0x1C0 */ uObjTxtr unk1C0;
-};
 /* (12 bytes; gScoreTable holds rows of five) */
 struct S_23060_7 {
     /* 0x0 */ u32 unk0;
     /* 0x4 */ s16 unk4;
     /* 0x6 */ u8 unk6;
     /* 0x7 */ u8 unk7[5];
-};
-/* The stage state (src/4FFE0.c); only the fields used here. */
-struct S_D_800A94B0 {
-    /* 0x00 */ char pad0[0x4C];
-    /* 0x4C */ u16 unk4C;
-    /* 0x4E */ char pad4E[0x2];
-    /* 0x50 */ s16 unk50;
-    /* 0x52 */ char pad52[0x17];
-    /* 0x69 */ s8 unk69;
 };
 /* The controller state (src/10110.c, src/41380.c): button words at 0x56, 0x5A and 0x60. */
 struct S_D_800899D0 {
@@ -82,17 +53,6 @@ struct S_D_800A0540 {
     /* 0x12 */ u8 unk12;
     /* 0x14 */ struct S_D_800A0554 unk14;
 };
-/* The display state D_8009F674 points to. */
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xA014];
-    /* 0xA020 */ Mtx unkA020[0x100];
-    /* 0xE020 */ char padE020[0x40];
-    /* 0xE060 */ f32 unkE060[4][4];
-    /* 0xE0A0 */ char padE0A0[0x2BC];
-    /* 0xE35C */ u8 unkE35C;
-};
 struct S_23060_1 {
     /* 0x000 */ f32 unk0;
     /* 0x004 */ f32 unk4;
@@ -105,20 +65,20 @@ extern u16 D_80089A30;
 extern struct S_D_800A0554 D_800A0554;
 extern s8 D_800A055E;
 extern s8 D_800A055F;
-extern struct S_D_800A94B0 gStage;
+extern StageState gStage;
 extern Player gPlayer;
 extern u32 gRankScores[];
 extern s8 gLastName[3];
 extern u8 D_7888B0[];
 extern u8 D_78DD70[];
-extern u16 gMenuState;
+extern MenuState gMenuState;
 f32 Math_LerpAngle(f32 a, f32 b, f32 t);
 void *File_LoadCompressed(void *, void *);
 void *memcpy(void *, void *, u32);
 void Model_Init(Model *model, s32 header);
 void Model_DrawPart(Model *model, s16 part);
 void AnimPlayer_ForEachPart(AnimPlayer *player, void (*cb)(Model *, s16));
-extern struct S_D_8009F670 gGfx;
+extern GfxGlobals gGfx;
 extern Vec3 D_8009F678; /* gGfx.unk8 */
 extern struct S_23060_7 gScoreTable[];
 extern struct S_23060_7 gPasswordTable[];
@@ -170,7 +130,7 @@ f32 __cosf(f32);
 void Math_MtxFRotateX(f32 mtx[4][4], f32 angle);
 void Math_MtxFRotateY(f32 mtx[4][4], f32 angle);
 void Math_MtxFRotateZ(f32 mtx[4][4], f32 angle);
-extern struct S_D_8009F674 *D_8009F674;
+extern DisplayState *D_8009F674;
 extern s32 D_8009F800;
 void Math_MtxFRecordScale(f32 x, f32 y, f32 z);
 void Math_SetAxisOrder(u8 *order, u8 first, u8 second, u8 third);
@@ -435,11 +395,11 @@ void Model_DrawPart(Model *model, s16 part) {
             Gfx_SetupEnvMap(gMatrixStack[gMatrixStackTop]);
             break;
     }
-    Math_MtxFToMtx(gMatrixStack[gMatrixStackTop], &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
-    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
+    Math_MtxFToMtx(gMatrixStack[gMatrixStackTop], &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    gGfx.unk4->unkE35C++;
-    gSPDisplayList(gGfx.unk4->unk8++, ((Gfx **) &model->parts[part])[1]);
+    gGfx.disp->mtxCount++;
+    gSPDisplayList(gGfx.disp->gfxHead++, ((Gfx **) &model->parts[part])[1]);
     switch (model->parts[part].flags & 0xFFFF3FFF) {
         case 2:
             gMatrixStackTop--;
@@ -557,7 +517,7 @@ void AnimPlayer_ForEachPart(AnimPlayer *player, void (*cb)(Model *, s16)) {
 }
 
 void AnimPlayer_Draw(AnimPlayer *player) {
-    gSPSegment(D_8009F674->unk8++, 1, (u32)player->model->file + 0x80000000);
+    gSPSegment(D_8009F674->gfxHead++, 1, (u32)player->model->file + 0x80000000);
     AnimPlayer_ForEachPart(player, Model_DrawPartIfShown);
 }
 
@@ -911,21 +871,21 @@ s16 Camera_ClipPoint(Vec3 *pos, f32 limit, u8 push) {
     f32 l;
     s32 s;
 
-    if (gStage.unk4C & 6) {
+    if (gStage.flags & 6) {
         return 0;
     }
     z = pos->z;
     x = pos->x;
     y = pos->y;
     clipped = 0;
-    w = gGfx.unkC8[0][3] * x + gGfx.unkC8[1][3] * y + gGfx.unkC8[2][3] * z + gGfx.unkC8[3][3];
+    w = gGfx.viewProjMtx[0][3] * x + gGfx.viewProjMtx[1][3] * y + gGfx.viewProjMtx[2][3] * z + gGfx.viewProjMtx[3][3];
     if (w == 0.0f) {
         return 0;
     }
     inv = 1.0f / w;
-    sx = (gGfx.unkC8[0][0] * x + gGfx.unkC8[1][0] * y + gGfx.unkC8[2][0] * z + gGfx.unkC8[3][0]) * inv;
-    sy = (gGfx.unkC8[0][1] * x + gGfx.unkC8[1][1] * y + gGfx.unkC8[2][1] * z + gGfx.unkC8[3][1]) * inv;
-    sz = (gGfx.unkC8[0][2] * x + gGfx.unkC8[1][2] * y + gGfx.unkC8[2][2] * z + gGfx.unkC8[3][2]) * inv;
+    sx = (gGfx.viewProjMtx[0][0] * x + gGfx.viewProjMtx[1][0] * y + gGfx.viewProjMtx[2][0] * z + gGfx.viewProjMtx[3][0]) * inv;
+    sy = (gGfx.viewProjMtx[0][1] * x + gGfx.viewProjMtx[1][1] * y + gGfx.viewProjMtx[2][1] * z + gGfx.viewProjMtx[3][1]) * inv;
+    sz = (gGfx.viewProjMtx[0][2] * x + gGfx.viewProjMtx[1][2] * y + gGfx.viewProjMtx[2][2] * z + gGfx.viewProjMtx[3][2]) * inv;
     if (sx < 0.0f) {
         l = -sx;
     } else {
@@ -940,7 +900,7 @@ s16 Camera_ClipPoint(Vec3 *pos, f32 limit, u8 push) {
                 s = 1;
             }
             l = s * limit;
-            pos->x = (l * (gGfx.unkC8[1][3] * y + gGfx.unkC8[2][3] * z + gGfx.unkC8[3][3]) - (gGfx.unkC8[1][0] * y + gGfx.unkC8[2][0] * z + gGfx.unkC8[3][0])) / (gGfx.unkC8[0][0] - gGfx.unkC8[0][3] * l);
+            pos->x = (l * (gGfx.viewProjMtx[1][3] * y + gGfx.viewProjMtx[2][3] * z + gGfx.viewProjMtx[3][3]) - (gGfx.viewProjMtx[1][0] * y + gGfx.viewProjMtx[2][0] * z + gGfx.viewProjMtx[3][0])) / (gGfx.viewProjMtx[0][0] - gGfx.viewProjMtx[0][3] * l);
         }
     }
     if (sy < 0.0f) {
@@ -955,7 +915,7 @@ s16 Camera_ClipPoint(Vec3 *pos, f32 limit, u8 push) {
                 s = 1;
             }
             l = s * limit;
-            pos->y = (l * (gGfx.unkC8[0][3] * x + gGfx.unkC8[2][3] * z + gGfx.unkC8[3][3]) - (gGfx.unkC8[0][1] * x + gGfx.unkC8[2][1] * z + gGfx.unkC8[3][1])) / (gGfx.unkC8[1][1] - gGfx.unkC8[1][3] * l);
+            pos->y = (l * (gGfx.viewProjMtx[0][3] * x + gGfx.viewProjMtx[2][3] * z + gGfx.viewProjMtx[3][3]) - (gGfx.viewProjMtx[0][1] * x + gGfx.viewProjMtx[2][1] * z + gGfx.viewProjMtx[3][1])) / (gGfx.viewProjMtx[1][1] - gGfx.viewProjMtx[1][3] * l);
         }
     }
     if (clipped) {
@@ -974,15 +934,15 @@ s16 Camera_ClipPoint(Vec3 *pos, f32 limit, u8 push) {
                 s = 1;
             }
             l = s * limit;
-            pos->z = (l * (gGfx.unkC8[0][3] * x + gGfx.unkC8[1][3] * y + gGfx.unkC8[3][3]) - (gGfx.unkC8[0][2] * x + gGfx.unkC8[1][2] * y + gGfx.unkC8[3][2])) / (gGfx.unkC8[2][2] - gGfx.unkC8[2][3] * l);
+            pos->z = (l * (gGfx.viewProjMtx[0][3] * x + gGfx.viewProjMtx[1][3] * y + gGfx.viewProjMtx[3][3]) - (gGfx.viewProjMtx[0][2] * x + gGfx.viewProjMtx[1][2] * y + gGfx.viewProjMtx[3][2])) / (gGfx.viewProjMtx[2][2] - gGfx.viewProjMtx[2][3] * l);
         }
     }
     if (push) {
         x = Math_Vec3DistSq((struct S_56E60_0 *) pos, (struct S_56E60_0 *) &D_8009F678);
         if (Math_Sqrtf(x) <= 30.0f) {
-            d[0] = pos->x - gGfx.unk8[0];
-            d[1] = pos->y - gGfx.unk8[1];
-            d[2] = pos->z - gGfx.unk8[2];
+            d[0] = pos->x - gGfx.eye.a[0];
+            d[1] = pos->y - gGfx.eye.a[1];
+            d[2] = pos->z - gGfx.eye.a[2];
             x = d[0] * d[0];
             y = d[1] * d[1];
             z = d[2] * d[2];
@@ -999,24 +959,24 @@ s16 Camera_ClipPoint(Vec3 *pos, f32 limit, u8 push) {
                 s = 1;
             }
             d[1] = Math_Sqrtf(y * inv * (900.0f - z)) * s;
-            pos->x = d[0] + gGfx.unk8[0];
-            pos->y = d[1] + gGfx.unk8[1];
-            pos->z = d[2] + gGfx.unk8[2];
+            pos->x = d[0] + gGfx.eye.a[0];
+            pos->y = d[1] + gGfx.eye.a[1];
+            pos->z = d[2] + gGfx.eye.a[2];
         }
     }
     return clipped;
 }
 
 f32 Camera_SolveScreenX(Vec3 *pos, f32 screenX) {
-    return (screenX * (gGfx.unkC8[1][3] * pos->y + gGfx.unkC8[2][3] * pos->z + gGfx.unkC8[3][3]) -
-            (gGfx.unkC8[1][0] * pos->y + gGfx.unkC8[2][0] * pos->z + gGfx.unkC8[3][0])) /
-           (gGfx.unkC8[0][0] - gGfx.unkC8[0][3] * screenX);
+    return (screenX * (gGfx.viewProjMtx[1][3] * pos->y + gGfx.viewProjMtx[2][3] * pos->z + gGfx.viewProjMtx[3][3]) -
+            (gGfx.viewProjMtx[1][0] * pos->y + gGfx.viewProjMtx[2][0] * pos->z + gGfx.viewProjMtx[3][0])) /
+           (gGfx.viewProjMtx[0][0] - gGfx.viewProjMtx[0][3] * screenX);
 }
 
 f32 Camera_SolveScreenY(Vec3 *pos, f32 screenY) {
-    return (screenY * (gGfx.unkC8[0][3] * pos->x + gGfx.unkC8[2][3] * pos->z + gGfx.unkC8[3][3]) -
-            (gGfx.unkC8[0][1] * pos->x + gGfx.unkC8[2][1] * pos->z + gGfx.unkC8[3][1])) /
-           (gGfx.unkC8[1][1] - gGfx.unkC8[1][3] * screenY);
+    return (screenY * (gGfx.viewProjMtx[0][3] * pos->x + gGfx.viewProjMtx[2][3] * pos->z + gGfx.viewProjMtx[3][3]) -
+            (gGfx.viewProjMtx[0][1] * pos->x + gGfx.viewProjMtx[2][1] * pos->z + gGfx.viewProjMtx[3][1])) /
+           (gGfx.viewProjMtx[1][1] - gGfx.viewProjMtx[1][3] * screenY);
 }
 
 void AnimPlayer_SetTranslationScale(AnimPlayer *player, f32 scale) {

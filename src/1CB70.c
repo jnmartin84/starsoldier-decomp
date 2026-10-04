@@ -24,12 +24,7 @@ struct S_1CB70_2 {
     /* 0x11 */ u8 unk11;
     /* 0x12 */ u8 unk12;
 };
-struct S_D_800A94B0 {
-    /* 0x00 */ char pad0[0x4C];
-    /* 0x4C */ u16 unk4C;
-    /* 0x4E */ u16 unk4E;
-};
-extern struct S_D_800A94B0 gStage;
+extern StageState gStage;
 extern Vec3 D_8009F6A0;
 extern Vec3 D_8009F6AC;
 extern Vec3 D_800A35C4;
@@ -145,7 +140,7 @@ void CameraScene_Start(s16 scene) {
         switch (i) {
         case 0:
             if ((chan->unk0 = desc->unk0) != 0) {
-                gStage.unk4C |= 2;
+                gStage.flags |= 2;
                 chan->unk4 = 0.0f;
                 if (desc->unkE & 1) {
                     ((struct S_1CB70_3 *) chan->unk0)->unk0 = D_8009F6A0;
@@ -155,7 +150,7 @@ void CameraScene_Start(s16 scene) {
             break;
         case 1:
             if ((chan->unk0 = desc->unk4) != 0) {
-                gStage.unk4C |= 4;
+                gStage.flags |= 4;
                 chan->unk4 = 0.0f;
                 if (desc->unkE & 2) {
                     ((struct S_1CB70_3 *) chan->unk0)->unk0 = D_8009F6AC;
@@ -165,7 +160,7 @@ void CameraScene_Start(s16 scene) {
             break;
         case 2:
             if ((chan->unk0 = desc->unk8) != 0) {
-                gStage.unk4C |= 0x10;
+                gStage.flags |= 0x10;
                 chan->unk4 = 0.0f;
                 if (desc->unkE & 4) {
                     ((struct S_1CB70_3 *) chan->unk0)->unk0 = D_800A35C4;
@@ -175,7 +170,7 @@ void CameraScene_Start(s16 scene) {
             break;
         case 3:
             if (desc->unkC != -1) {
-                gStage.unk4C |= 8;
+                gStage.flags |= 8;
                 chan->unk0 = desc->unkC;
                 chan->unk4 = 0.0f;
                 CutsceneShip_Start(desc->unkC);
@@ -212,32 +207,32 @@ void CameraScene_Update(void) {
 
     chan = sSceneChannels;
     for (i = 0; i < 4; i++, chan++) {
-        if ((gStage.unk4E & 0x200) && (gStage.unk4E & 0x10)) {
+        if ((gStage.flags2 & 0x200) && (gStage.flags2 & 0x10)) {
             chan->unk4 = 10000.0f;
         }
         switch (i) {
         case 0:
             if ((SplineKey *) chan->unk0 != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->unk0, &D_8009F6A0, chan->unk4)) {
                 chan->unk0 = 0;
-                gStage.unk4C &= ~2;
+                gStage.flags &= ~2;
             }
             break;
         case 1:
             if ((SplineKey *) chan->unk0 != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->unk0, &D_8009F6AC, chan->unk4)) {
                 chan->unk0 = 0;
-                gStage.unk4C &= ~4;
+                gStage.flags &= ~4;
             }
             break;
         case 2:
             if ((SplineKey *) chan->unk0 != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->unk0, &D_800A35C4, chan->unk4)) {
                 chan->unk0 = 0;
-                gStage.unk4C &= ~0x10;
+                gStage.flags &= ~0x10;
             }
             break;
         case 3:
             if (chan->unk0 >= 0 && CutsceneShip_Update() == 0) {
                 chan->unk0 = -1;
-                gStage.unk4C &= ~8;
+                gStage.flags &= ~8;
             }
             break;
         }

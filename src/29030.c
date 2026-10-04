@@ -144,20 +144,7 @@ extern u8 D_9A8850[];
 extern u8 D_9D5FD0[];
 void ModelViewer_LoadEntry(void);
 
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xE054];
-    /* 0xE060 */ f32 unkE060[4][4];
-};
-struct S_D_8009F670 {
-    /* 0x000 */ char pad0[0x4];
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ char pad8[0x170];
-    /* 0x178 */ s16 unk178;
-    /* 0x17A */ s16 unk17A;
-};
-extern struct S_D_8009F670 gGfx;
+extern GfxGlobals gGfx;
 extern f32 gMatrixStack[4][4];
 void ModelViewer_DrawFrames(void);
 void ModelViewer_DrawStatBars(void);
@@ -169,20 +156,20 @@ void ModelViewer_DrawFrames(void) {
 
     t = 2;
     Gfx_SetPrimColor(0, 0xFF, 0, 0xFF);
-    gDPFillRectangle(gGfx.unk4->unk8++, 240, 0, 240 + t, gGfx.unk17A - 1);
-    gDPFillRectangle(gGfx.unk4->unk8++, 0, 40, gGfx.unk178 - 1, 40 + t);
-    gDPFillRectangle(gGfx.unk4->unk8++, 40, 22, 40 + t, 58);
-    gDPFillRectangle(gGfx.unk4->unk8++, 192, 22, 192 + t, 58);
-    gDPFillRectangle(gGfx.unk4->unk8++, 40, 22, 192, 22 + t);
-    gDPFillRectangle(gGfx.unk4->unk8++, 40, 56, 192, 56 + t);
-    gDPFillRectangle(gGfx.unk4->unk8++, 190, 180, 190 + t, 222);
-    gDPFillRectangle(gGfx.unk4->unk8++, 290, 180, 290 + t, 222);
-    gDPFillRectangle(gGfx.unk4->unk8++, 190, 180, 290, 180 + t);
-    gDPFillRectangle(gGfx.unk4->unk8++, 190, 220, 290, 220 + t);
-    gDPFillRectangle(gGfx.unk4->unk8++, 28, 170, 28 + t, 222);
-    gDPFillRectangle(gGfx.unk4->unk8++, 130, 170, 130 + t, 222);
-    gDPFillRectangle(gGfx.unk4->unk8++, 28, 170, 130, 170 + t);
-    gDPFillRectangle(gGfx.unk4->unk8++, 28, 220, 130, 220 + t);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 240, 0, 240 + t, gGfx.screenHeight - 1);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 0, 40, gGfx.screenWidth - 1, 40 + t);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 40, 22, 40 + t, 58);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 192, 22, 192 + t, 58);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 40, 22, 192, 22 + t);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 40, 56, 192, 56 + t);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 190, 180, 190 + t, 222);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 290, 180, 290 + t, 222);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 190, 180, 290, 180 + t);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 190, 220, 290, 220 + t);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 28, 170, 28 + t, 222);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 130, 170, 130 + t, 222);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 28, 170, 130, 170 + t);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 28, 220, 130, 220 + t);
 }
 
 void ModelViewer_DrawStatBars(void) {
@@ -262,14 +249,14 @@ void ModelViewer_Draw(void) {
     Gfx_SetClearColor(0x10001);
     Gfx_SetColorImage(1);
     Gfx_SetPrimColor(0, 0xFF, 0, 0x80);
-    gDPSetRenderMode(gGfx.unk4->unk8++, 0x504240, 0);
-    gDPSetCombineMode(gGfx.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+    gDPSetRenderMode(gGfx.disp->gfxHead++, 0x504240, 0);
+    gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
     step = sModelViewerEntries[sModelViewer.unk2A].unk10 / 5;
-    for (x = 0; x < gGfx.unk178 - 1; x += step) {
-        gDPFillRectangle(gGfx.unk4->unk8++, x, 0, x + 1, gGfx.unk17A - 1);
+    for (x = 0; x < gGfx.screenWidth - 1; x += step) {
+        gDPFillRectangle(gGfx.disp->gfxHead++, x, 0, x + 1, gGfx.screenHeight - 1);
     }
-    for (y = 0; y < gGfx.unk17A - 1; y += step) {
-        gDPFillRectangle(gGfx.unk4->unk8++, 0, y, gGfx.unk178 - 1, y + 1);
+    for (y = 0; y < gGfx.screenHeight - 1; y += step) {
+        gDPFillRectangle(gGfx.disp->gfxHead++, 0, y, gGfx.screenWidth - 1, y + 1);
     }
     ModelViewer_DrawFrames();
     ModelViewer_DrawStatBars();
@@ -280,10 +267,10 @@ void ModelViewer_Draw(void) {
     Math_MtxFRotateX(mtx, sModelViewer.unk4);
     Math_MtxFRotateY(mtx, sModelViewer.unk8);
     Math_MtxFRotateZ(mtx, sModelViewer.unkC);
-    Math_MtxFMul(mtx, gGfx.unk4->unkE060, gMatrixStack);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_1, 0xFFFFFF00);
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0x7F7F7F00);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_1, 0xFFFFFF00);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0x7F7F7F00);
     AnimPlayer_Update(&sModelViewer.unk30);
     AnimPlayer_Draw(&sModelViewer.unk30);
 }

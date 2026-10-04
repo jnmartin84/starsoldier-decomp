@@ -1,15 +1,5 @@
 #include "common.h"
 
-struct S_D_800ABC00 {
-    /* 0x000 */ char pad0[4];
-    /* 0x004 */ s32 unk4;                           /* inferred */
-    /* 0x008 */ s32 unk8;                           /* inferred */
-    /* 0x00C */ s32 unkC;                           /* inferred */
-    /* 0x010 */ char pad10[8];                      /* maybe part of unkC[3]s32 */
-    /* 0x018 */ s8 unk18;                           /* inferred */
-    /* 0x019 */ s8 unk19;                           /* inferred */
-    /* 0x01A */ char pad1A[0x7E6];                  /* maybe part of unk19[0x7E7]s32 */
-};                                                  /* size = 0x800 */
 /* A loaded ROM file (0x10 bytes, 0x80 of them at sLoadedFiles): its ROM range, the buffer and
  * a reference count. */
 struct S_53FD0_1 {
@@ -25,7 +15,7 @@ struct S_53FD0_2 {
     /* 0x4 */ s8 unk4;
 };
 s32 memcpy(s32 *, s32 *, s32);
-extern struct S_D_800ABC00 gGame;
+extern GameState gGame;
 void File_Decompress(u8 *src, u8 *dst, s32 size);
 void *File_FindLoaded(u32 romStart, u32 romEnd);
 void Mem_FreeDeferred(void *ptr);
@@ -123,11 +113,11 @@ void Scores_SetDefaults(void) {
 
 
 void Save_ResetProgress(void) {
-    gGame.unk18 = 0;
-    gGame.unk19 = 0;
-    gGame.unk4 = 0;
-    gGame.unk8 = 0;
-    gGame.unkC = 0;
+    gGame.clearRank = 0;
+    gGame.progress = 0;
+    gGame.normalPlays = 0;
+    gGame.caravanPlays = 0;
+    gGame.caravanRestarts = 0;
     Scores_SetDefaults();
     PadMgr_Request(1);
 }

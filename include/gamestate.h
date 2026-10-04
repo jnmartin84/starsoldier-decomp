@@ -1,0 +1,120 @@
+#ifndef GAMESTATE_H
+#define GAMESTATE_H
+
+#include <ultra64.h>
+
+/* The game's mode state and the screens' shared scratch (src/55920.c, src/547E0.c). */
+
+/* The game state (0x20 bytes, gGame). */
+typedef struct GameState {
+    /* 0x00 */ s32 frameCount;        /* incremented per processed frame */
+    /* 0x04 */ u32 normalPlays;       /* "NORMAL  MODE" in the WAR CAREER screen; saved */
+    /* 0x08 */ u32 caravanPlays;      /* "CARAVAN MODE" */
+    /* 0x0C */ u32 caravanRestarts;   /* "CARAVAN RESTART" (the pause menu's RESTART) */
+    /* 0x10 */ u16 mode;              /* Game_UpdateMode */
+    /* 0x12 */ u16 prevMode;
+    /* 0x14 */ u16 pendingMode;
+    /* 0x16 */ s8 transitionTimer;
+    /* 0x17 */ s8 unk17;
+    /* 0x18 */ u8 clearRank;          /* Game_RecordClear; unlocks the title's extra items */
+    /* 0x19 */ u8 progress;           /* gStage.progress; saved */
+    /* 0x1A */ u8 sfxVolume;          /* Options_Apply */
+    /* 0x1B */ u8 sfxCurVolume;       /* the ducked volume (Sound_PlayDucking) */
+    /* 0x1C */ u8 paused;             /* Stage_Update sets it while paused; Rumble_Start waits for 0 */
+    /* 0x1D */ u8 firstBoot;          /* set by Game_ThreadMain; Logos_Init picks the first image by it */
+    /* 0x1E */ char pad1E[0x2];
+} GameState; /* size = 0x20 */
+
+/* The title and menu state (0x10 bytes, gMenuState). */
+typedef struct MenuState {
+    /* 0x0 */ s16 returnMode;
+    /* 0x2 */ s16 idleTimer;
+    /* 0x4 */ s16 lastDemoStage;
+    /* 0x6 */ s16 alpha;
+    /* 0x8 */ s8 phase;
+    /* 0x9 */ s8 cursor;
+    /* 0xA */ s8 missionCursor;
+    /* 0xB */ u8 demoToggle;
+    /* 0xC */ u8 itemEnd;
+    /* 0xD */ u8 itemStart;
+    /* 0xE */ u8 firstRow;
+    /* 0xF */ char padF[0x1];
+} MenuState; /* size = 0x10 */
+
+/* A line pair of the opening credits (0xC bytes, sOpeningCredits; time -1 ends). */
+typedef struct CreditEntry {
+    /* 0x0 */ s32 time;
+    /* 0x4 */ char *line[2];
+} CreditEntry; /* size = 0xC */
+
+/* The scratch the current screen keeps its state in (0x28 bytes, gScreenScratch): one member
+ * per screen. */
+typedef union ScreenScratch {
+    struct {
+        /* 0x0 */ CreditEntry *entry;
+        /* 0x4 */ f32 alpha;
+        /* 0x8 */ s32 clock;
+        /* 0xC */ s16 hold;
+        /* 0xE */ u8 state;
+        /* 0xF */ s8 phase;
+    } opening;                        /* src/B230.c, the opening credits */
+    struct {
+        /* 0x0 */ s16 timer;
+        /* 0x2 */ s16 pressWindow;
+        /* 0x4 */ s8 pressGap;
+        /* 0x5 */ u8 startPresses;
+        /* 0x6 */ u8 state;
+        /* 0x7 */ u8 image;
+    } logos;                          /* src/DF80.c */
+    struct {
+        /* 0x0 */ u8 state;
+        /* 0x1 */ u8 cursor;          /* 0 YES, 1 NO */
+    } continueMenu;                   /* src/E6C0.c */
+    struct {
+        /* 0x00 */ void *bgImage;
+        /* 0x04 */ void *endImage;
+        /* 0x08 */ f32 timer;
+        /* 0x0C */ f32 textAlpha;
+        /* 0x10 */ u8 phase;
+    } staffRoll;                      /* src/F440.c */
+    struct {
+        /* 0x0 */ s16 timer;
+        /* 0x2 */ u8 state;
+    } hardEnd;                        /* src/1FCA0.c, src/205C0.c: the hard-mode end image */
+    struct {
+        /* 0x0 */ void *images;
+        /* 0x4 */ s16 blink;
+        /* 0x6 */ u8 state;
+    } hint;                           /* src/26A20.c, src/28A20.c: the hint screen */
+    struct {
+        /* 0x00 */ f32 rotX;
+        /* 0x04 */ f32 rotY;
+        /* 0x08 */ f32 unk8;
+        /* 0x0C */ char padC[0x2];
+        /* 0x0E */ s16 pageTimer;
+        /* 0x10 */ u8 state;
+        /* 0x11 */ u8 page;
+        /* 0x12 */ u8 okCursor;       /* OK / EXIT */
+        /* 0x13 */ u8 blinkTimer;
+    } shipSelect;                     /* src/3FBA0.c */
+    struct {
+        /* 0x0 */ void *iconBlock;
+        /* 0x4 */ u8 phase;
+        /* 0x5 */ s8 mainCursor;
+        /* 0x6 */ s8 subCursor;
+    } options;                        /* src/445B0.c */
+    struct {
+        /* 0x00 */ void *imageBlock0;
+        /* 0x04 */ void *imageBlock1;
+        /* 0x08 */ void *backdropBlock;
+        /* 0x0C */ f32 scroll;
+        /* 0x10 */ f32 endTimer;
+        /* 0x14 */ f32 backdropAlpha;
+        /* 0x18 */ u8 phase;
+        /* 0x19 */ u8 backdropIndex;
+        /* 0x1A */ u8 backdropState;
+    } credits;                        /* src/4EFD0.c, the staff credits */
+    u8 bytes[0x28];
+} ScreenScratch; /* size = 0x28 */
+
+#endif

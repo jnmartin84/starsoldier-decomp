@@ -37,59 +37,8 @@ struct S_D_800899D0 {
     /* 0x07E */ s8 unk7E;
     /* 0x07F */ char pad7F[0x1];
 };
-/* The S2DEX background (uObjBg layout) and palette load (uObjTxtrTLUT layout). */
-struct S_E6C0_4 {
-    /* 0x00 */ u16 imageX;
-    /* 0x02 */ u16 imageW;
-    /* 0x04 */ s16 frameX;
-    /* 0x06 */ u16 frameW;
-    /* 0x08 */ u16 imageY;
-    /* 0x0A */ u16 imageH;
-    /* 0x0C */ s16 frameY;
-    /* 0x0E */ u16 frameH;
-    /* 0x10 */ u32 imagePtr;
-    /* 0x14 */ u16 imageLoad;
-    /* 0x16 */ u8 imageFmt;
-    /* 0x17 */ u8 imageSiz;
-    /* 0x18 */ u16 imagePal;
-    /* 0x1A */ u16 imageFlip;
-    /* 0x1C */ char pad1C[0xC];
-};
-struct S_E6C0_5 {
-    /* 0x00 */ u32 type;
-    /* 0x04 */ u64 *image;
-    /* 0x08 */ u16 phead;
-    /* 0x0A */ u16 pnum;
-    /* 0x0C */ u16 zero;
-    /* 0x0E */ u16 sid;
-    /* 0x10 */ u32 flag;
-    /* 0x14 */ u32 mask;
-};
-struct S_D_8009F674 {
-    /* 0x0 */ char pad0[0x8];
-    /* 0x8 */ Gfx *unk8;
-};
-struct S_D_8009F670 {
-    /* 0x000 */ char pad0[0x4];
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ char pad8[0x170];
-    /* 0x178 */ s16 unk178;
-    /* 0x17A */ s16 unk17A;
-    /* 0x17C */ char pad17C[0x8];
-    /* 0x184 */ s8 unk184;
-    /* 0x185 */ char pad185[0xB];
-    /* 0x190 */ void *unk190;
-    /* 0x194 */ char pad194[0x4];
-    /* 0x198 */ struct S_E6C0_4 unk198;
-    /* 0x1C0 */ struct S_E6C0_5 unk1C0;
-};
-/* This screen's view of gScreenScratch. */
-struct S_D_800ABC28 {
-    /* 0x0 */ u8 unk0;
-    /* 0x1 */ u8 unk1;
-};
-extern struct S_D_8009F670 gGfx;
-extern struct S_D_800ABC28 gScreenScratch;
+extern GfxGlobals gGfx;
+extern ScreenScratch gScreenScratch;
 extern u8 D_781D80[];
 extern u8 D_7888B0[];
 
@@ -114,12 +63,9 @@ extern s32 D_800A36CC;
 extern s16 D_800A36D0;
 extern u8 D_8009F830[];
 int sprintf(char *, const char *, ...);
-/* S2DEX commands (gs2dex.h is not in the include path). */
-#define gSPObjLoadTxtr(pkt, tptr) gDma0p(pkt, 0xC1, tptr, 23)
-#define gSPBgRectCopy(pkt, m) gDma0p(pkt, 0x02, m, 0)
 
 extern u16 D_80089A48;
-extern s16 gMenuState;
+extern MenuState gMenuState;
 extern s8 D_800A951D;
 void Continue_Draw(void);
 extern u8 D_800899EE;
@@ -137,22 +83,12 @@ void PadMgr_Init(void);
 void PadMgr_Request(s32 request);
 void Continue_Free(void);
 
-/* The scheduler client of src/530E0.c (its message queue at 0x104 is D_800899B4). */
-struct S_530E0_0 {
-    /* 0x000 */ struct S_530E0_0 *unk0;
-    /* 0x004 */ OSMesg unk4;
-    /* 0x008 */ OSMesg unk8[0x3F];
-    /* 0x104 */ OSMesgQueue unk104;
-    /* 0x11C */ u8 unk11C;
-    /* 0x11D */ u8 unk11D;
-    /* 0x11E */ u8 unk11E;
-};
 u16 sPadRepeatButtons[14] = { 0x8000, 0x4000, 0x20, 0x10, 0x2000, 0x1000, 0x800, 0x200, 0x100, 0x400, 0x8, 0x2, 0x1, 0x4 };
 /* The handlers for the requests in gController.unk74. */
 void (*sPadRequestHandlers[3])(void) = { Save_Write, Save_Read, Rumble_Probe };
 u16 sStickDirections[4] = { 0x800, 0x100, 0x400, 0x200 };
 OSThread sPadThread;
-struct S_530E0_0 sPadSchedClient;
+SchedClient sPadSchedClient;
 struct S_D_800899D0 gController;
 
 void PadMgr_ThreadEntry(void *arg) {
@@ -338,32 +274,32 @@ void PadMgr_Request(s32 request) {
 
 void Continue_Init(void) {
     Fade_Start(1, 0x10, 0, 0, 0);
-    gScreenScratch.unk0 = 0;
-    gScreenScratch.unk1 = 0;
-    gGfx.unk190 = File_LoadCompressed((u32) D_781D80, (u32) D_7888B0);
-    gGfx.unk198.imageW = 320 << 2;
-    gGfx.unk198.imageH = 240 << 2;
-    gGfx.unk198.frameW = gGfx.unk178 << 2;
-    gGfx.unk198.frameH = gGfx.unk17A << 2;
-    gGfx.unk198.imageX = 0;
-    gGfx.unk198.imageY = 0;
-    gGfx.unk198.frameX = 0;
-    gGfx.unk198.frameY = 0;
-    gGfx.unk198.imagePtr = 0x1000008;
-    gGfx.unk198.imageLoad = 0xFFF4;
-    gGfx.unk198.imageFmt = 2;
-    gGfx.unk198.imageSiz = 1;
-    gGfx.unk198.imagePal = 0;
-    gGfx.unk198.imageFlip = 0;
-    guS2DInitBg(&gGfx.unk198);
-    gGfx.unk1C0.type = 0x30;
-    gGfx.unk1C0.image = (u64 *) 0x1012C10;
-    gGfx.unk1C0.phead = 0x100;
-    gGfx.unk1C0.pnum = 0xFF;
-    gGfx.unk1C0.zero = 0;
-    gGfx.unk1C0.sid = 0;
-    gGfx.unk1C0.flag = 0x1012C10;
-    gGfx.unk1C0.mask = -1;
+    gScreenScratch.continueMenu.state = 0;
+    gScreenScratch.continueMenu.cursor = 0;
+    gGfx.bgImage = File_LoadCompressed((u32) D_781D80, (u32) D_7888B0);
+    gGfx.bg.b.imageW = 320 << 2;
+    gGfx.bg.b.imageH = 240 << 2;
+    gGfx.bg.b.frameW = gGfx.screenWidth << 2;
+    gGfx.bg.b.frameH = gGfx.screenHeight << 2;
+    gGfx.bg.b.imageX = 0;
+    gGfx.bg.b.imageY = 0;
+    gGfx.bg.b.frameX = 0;
+    gGfx.bg.b.frameY = 0;
+    gGfx.bg.b.imagePtr = 0x1000008;
+    gGfx.bg.b.imageLoad = 0xFFF4;
+    gGfx.bg.b.imageFmt = 2;
+    gGfx.bg.b.imageSiz = 1;
+    gGfx.bg.b.imagePal = 0;
+    gGfx.bg.b.imageFlip = 0;
+    guS2DInitBg(&gGfx.bg);
+    gGfx.bgTlut.tlut.type = 0x30;
+    gGfx.bgTlut.tlut.image = (u64 *) 0x1012C10;
+    gGfx.bgTlut.tlut.phead = 0x100;
+    gGfx.bgTlut.tlut.pnum = 0xFF;
+    gGfx.bgTlut.tlut.zero = 0;
+    gGfx.bgTlut.tlut.sid = 0;
+    gGfx.bgTlut.tlut.flag = 0x1012C10;
+    gGfx.bgTlut.tlut.mask = -1;
     Music_Play(0x10);
 }
 
@@ -377,53 +313,53 @@ void Continue_Draw(void) {
     Gfx_BeginTask(1);
     Gfx_ClearDepth();
     Gfx_SetColorImage(0);
-    gDPPipeSync(gGfx.unk4->unk8++);
-    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_COPY);
-    gSPSegment(gGfx.unk4->unk8++, 1, (u32) gGfx.unk190 + 0x80000000);
+    gDPPipeSync(gGfx.disp->gfxHead++);
+    gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_COPY);
+    gSPSegment(gGfx.disp->gfxHead++, 1, (u32) gGfx.bgImage + 0x80000000);
     Gfx_SetRenderMode(1, 3);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
-    gSPObjLoadTxtr(gGfx.unk4->unk8++, D_8009F830);
-    gSPBgRectCopy(gGfx.unk4->unk8++, &gGfx.unk198);
-    gDPPipeSync(gGfx.unk4->unk8++);
-    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_1CYCLE);
-    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
+    gSPObjLoadTxtr(gGfx.disp->gfxHead++, D_8009F830);
+    gSPBgRectCopy(gGfx.disp->gfxHead++, &gGfx.bg);
+    gDPPipeSync(gGfx.disp->gfxHead++);
+    gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_1CYCLE);
+    gDPPipeSync(gGfx.disp->gfxHead++);
     Text_SetupLargeFont();
     Text_DrawLarge(40, 180, "YES", 0);
     Text_DrawLarge(40, 196, "NO ", 0);
-    Text_DrawLarge(28, gScreenScratch.unk1 * 16 + 180, ">", 0);
+    Text_DrawLarge(28, gScreenScratch.continueMenu.cursor * 16 + 180, ">", 0);
     sprintf((char *) &gTextBuffer, "LAST SCORE %9d", D_800A3624);
-    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), 88, (char *) &gTextBuffer, 0);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), 88, (char *) &gTextBuffer, 0);
     sprintf((char *) &gTextBuffer, "HIGH SCORE %9d", D_800A36CC);
-    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), 104, (char *) &gTextBuffer, 0);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), 104, (char *) &gTextBuffer, 0);
     sprintf((char *) &gTextBuffer, "MAX  HIT   %9d", D_800A36D0);
-    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), 120, (char *) &gTextBuffer, 0);
+    Text_DrawLarge((gGfx.screenWidth >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), 120, (char *) &gTextBuffer, 0);
 }
 
 s32 Continue_Update(void) {
-    switch (gScreenScratch.unk0) {
+    switch (gScreenScratch.continueMenu.state) {
     case 0:
-        if (!(gGfx.unk184 & 0xB)) {
-            gScreenScratch.unk0++;
+        if (!(gGfx.fadeMode & 0xB)) {
+            gScreenScratch.continueMenu.state++;
         }
         break;
     case 1:
         if (D_80089A48 & 0xC00) {
-            gScreenScratch.unk1 ^= 1;
+            gScreenScratch.continueMenu.cursor ^= 1;
             Sound_Play(0xDC);
         }
         if (D_80089A48 & 0x9000) {
             Music_FadeOut(0x1E);
             Fade_Start(2, 0xC, 0, 0, 0);
-            gScreenScratch.unk0++;
+            gScreenScratch.continueMenu.state++;
         }
         break;
     case 2:
-        if (!(gGfx.unk184 & 0xB)) {
+        if (!(gGfx.fadeMode & 0xB)) {
             Continue_Free();
             Game_ClearFrame();
-            if (gScreenScratch.unk1 != 0) {
-                gMenuState = 0x12;
+            if (gScreenScratch.continueMenu.cursor != 0) {
+                gMenuState.returnMode = 0x12;
                 return 0x1F;
             }
             D_800A951D = 1;

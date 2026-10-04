@@ -5,11 +5,7 @@ extern void (*gCourseTweenHandlers[])(CourseTween *);
 extern void (*gCourseLayerUpdateHandlers[])(CourseLayer *);
 extern void (*gCourseLayerDrawHandlers[])(CourseLayer *);
 extern f32 gMatrixStack[4][4];
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0xE060];
-    /* 0xE060 */ f32 unkE060[4][4];
-};
-extern struct S_D_8009F674 *D_8009F674;
+extern DisplayState *D_8009F674;
 void *memcpy(void *, const void *, size_t);
 s32 File_LoadCompressed(s32, s32);
 void Course_DrawLayers(void);
@@ -304,7 +300,7 @@ void Course_DrawPath(void) {
         if (point->flags & 0x40) {
             Math_MtxFRotateOrdered(gMatrixStack, &gCourse.spin, gCourse.rotOrder);
         }
-        Math_MtxFMul(gMatrixStack, D_8009F674->unkE060, gMatrixStack);
+        Math_MtxFMul(gMatrixStack, D_8009F674->viewMtxF, gMatrixStack);
         switch (point->flags & ~0xC0) {
         case 1:
             Course_QueueModel(gMatrixStack, (AnimPlayer *) point);

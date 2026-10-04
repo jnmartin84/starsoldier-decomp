@@ -9,5 +9,8 @@
 #include "player.h"
 #include "stage.h"
 #include "course.h"
+#include "sched.h"
+#include "gfx.h"
+#include "gamestate.h"
 
 #endif

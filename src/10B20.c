@@ -10,39 +10,6 @@ struct S_D_8006FF48 {
     /* 0x000 */ u8 unk0;
     /* 0x001 */ u8 unk1;
 };
-/* The display state D_8009F674 points to. */
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xA014];
-    /* 0xA020 */ Mtx unkA020[0x100];
-    /* 0xE020 */ char padE020[0x40];
-    /* 0xE060 */ f32 unkE060[4][4];
-    /* 0xE0A0 */ char padE0A0[0x2B8];
-    /* 0xE358 */ s32 unkE358;
-    /* 0xE35C */ u8 unkE35C;
-    /* 0xE35D */ char padE35D[0x2];
-    /* 0xE35F */ u8 unkE35F;
-};
-struct S_D_8009F670 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ f32 unk8[3];
-    /* 0x014 */ f32 unk14[3];
-    /* 0x020 */ char pad20[0xC];
-    /* 0x02C */ f32 unk2C;
-    /* 0x030 */ Vec3 unk30;
-    /* 0x03C */ char pad3C[0x13C];
-    /* 0x178 */ s16 unk178;
-    /* 0x17A */ s16 unk17A;
-};
-struct S_D_800A94B0 {
-    /* 0x000 */ char pad0[0x30];
-    /* 0x030 */ Vec3 unk30;
-    /* 0x03C */ Vec3 unk3C;
-    /* 0x048 */ char pad48[0x6];
-    /* 0x04E */ u16 unk4E;
-};
 /* The spawn description Effect_SpawnLensFlare copies into an object. */
 struct S_10B20_6 {
     /* 0x000 */ Vec3 unk0;
@@ -133,11 +100,11 @@ void Particle_ClearAll(void);
 void Particle_DrawAll(void);
 void Effect_DrawSprites(void);
 void Effect_DrawThrusters(void);
-extern struct S_D_8009F674 *D_8009F674;
-extern struct S_D_8009F670 gGfx;
+extern DisplayState *D_8009F674;
+extern GfxGlobals gGfx;
 void Effect_LoadImage(struct S_10B20_2 *effect, u8 *romStart, u8 *romEnd);
 void Effect_SpawnShockwave(Vec3 *pos, f32 scale);
-extern struct S_D_800A94B0 gStage;
+extern StageState gStage;
 f32 __sinf(f32);
 f32 __cosf(f32);
 extern Player gPlayer;
@@ -349,10 +316,10 @@ void Particle_DrawAll(void) {
     Vec3 tmp;
     s16 count;
     s16 n;
-    struct S_D_8009F674 *dispState;
+    DisplayState *dispState;
 
     angle = Rand_Int(0, 360);
-    v = base = &sEffects.unkC[gGfx.unk4->unkE35F * 0x180];
+    v = base = &sEffects.unkC[gGfx.disp->slot * 0x180];
     count = 0;
     p = D_8008B66C;
     for (i = 0; i < 0x60; i++, p++) {
@@ -377,14 +344,14 @@ void Particle_DrawAll(void) {
         }
     }
     if (count != 0) {
-        dispState = gGfx.unk4;
-        Math_MtxFToMtx(dispState->unkE060, &dispState->unkA020[dispState->unkE35C]);
-        dispState = gGfx.unk4;
-        gSPMatrix(dispState->unk8++, OS_K0_TO_PHYSICAL((dispState = gGfx.unk4, &dispState->unkA020[dispState->unkE35C])), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-        dispState = gGfx.unk4;
-        dispState->unkE35C++;
-        dispState = gGfx.unk4;
-        gSPClearGeometryMode(dispState->unk8++, G_LIGHTING | G_CULL_BOTH);
+        dispState = gGfx.disp;
+        Math_MtxFToMtx(dispState->viewMtxF, &dispState->mtx[dispState->mtxCount]);
+        dispState = gGfx.disp;
+        gSPMatrix(dispState->gfxHead++, OS_K0_TO_PHYSICAL((dispState = gGfx.disp, &dispState->mtx[dispState->mtxCount])), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        dispState = gGfx.disp;
+        dispState->mtxCount++;
+        dispState = gGfx.disp;
+        gSPClearGeometryMode(dispState->gfxHead++, G_LIGHTING | G_CULL_BOTH);
         Gfx_SetRenderMode(3, 1);
         n = count;
         for (i = 0; i < count; i += 4) {
@@ -394,18 +361,18 @@ void Particle_DrawAll(void) {
                 } else {
                     j = n;
                 }
-                dispState = gGfx.unk4;
-                gSPVertex(dispState->unk8++, OS_K0_TO_PHYSICAL(&base[i]), j, 0);
+                dispState = gGfx.disp;
+                gSPVertex(dispState->gfxHead++, OS_K0_TO_PHYSICAL(&base[i]), j, 0);
                 n -= j;
             }
             j = i - i / 32 * 32;
-            dispState = gGfx.unk4;
-            gSP2Triangles(dispState->unk8++, j, j + 1, j + 2, 0, j + 1, j, j + 3, 0);
-            dispState = gGfx.unk4;
-            gSP2Triangles(dispState->unk8++, j + 2, j + 3, j, 0, j + 2, j + 1, j + 3, 0);
+            dispState = gGfx.disp;
+            gSP2Triangles(dispState->gfxHead++, j, j + 1, j + 2, 0, j + 1, j, j + 3, 0);
+            dispState = gGfx.disp;
+            gSP2Triangles(dispState->gfxHead++, j + 2, j + 3, j, 0, j + 2, j + 1, j + 3, 0);
         }
-        dispState = gGfx.unk4;
-        gSPSetGeometryMode(dispState->unk8++, G_LIGHTING | G_CULL_BACK);
+        dispState = gGfx.disp;
+        gSPSetGeometryMode(dispState->gfxHead++, G_LIGHTING | G_CULL_BACK);
     }
 }
 
@@ -418,7 +385,7 @@ void Particle_Spawn(Vec3 *pos, Vec3 *rot, f32 speed, f32 scale, f32 fadeRate, u8
     p = D_8008B66C;
     for (i = 0; i < 0x60; i++, p++) {
         if (p->unk1C < 0) {
-            dist = Math_Sqrtf(Math_Vec3DistSq(&gGfx.unk30, pos));
+            dist = Math_Sqrtf(Math_Vec3DistSq(&gGfx.position, pos));
             if (dist < 400.0f) {
                 scale = (dist / 400.0f * 0.5f + 0.5f) * scale;
             }
@@ -664,7 +631,7 @@ void Effect_UpdateExplosion(struct S_10B20_2 *effect) {
             Effect_Free(effect);
             return;
         }
-    } else if (!(D_8009F674->unkE358 & 1)) {
+    } else if (!(D_8009F674->frameCount & 1)) {
         effect->unk3F++;
     }
     k = 1.05f;
@@ -730,13 +697,13 @@ void Effect_DrawSprites(void) {
             flags[p->unk3F] = 1;
         }
     }
-    gSPSegment(D_8009F674->unk8++, 1, OS_K0_TO_PHYSICAL(sEffects.unk0));
+    gSPSegment(D_8009F674->gfxHead++, 1, OS_K0_TO_PHYSICAL(sEffects.unk0));
     Gfx_SetupSpriteMode(6);
     Gfx_SetRenderMode(4, 0);
-    Math_MtxFToMtx(D_8009F674->unkE060, &D_8009F674->unkA020[D_8009F674->unkE35C]);
-    gSPMatrix(D_8009F674->unk8++, OS_K0_TO_PHYSICAL(&D_8009F674->unkA020[D_8009F674->unkE35C]),
+    Math_MtxFToMtx(D_8009F674->viewMtxF, &D_8009F674->mtx[D_8009F674->mtxCount]);
+    gSPMatrix(D_8009F674->gfxHead++, OS_K0_TO_PHYSICAL(&D_8009F674->mtx[D_8009F674->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    D_8009F674->unkE35C++;
+    D_8009F674->mtxCount++;
     total = 0;
     base = sEffects.unk8;
     tex = &sEffectSprites[1];
@@ -785,11 +752,11 @@ void Effect_DrawSprites(void) {
                 } else {
                     j = n;
                 }
-                gSPVertex(D_8009F674->unk8++, OS_K0_TO_PHYSICAL(&base[first + i]), j, 0);
+                gSPVertex(D_8009F674->gfxHead++, OS_K0_TO_PHYSICAL(&base[first + i]), j, 0);
                 n -= j;
             }
             c = i - i / 32 * 32;
-            gSP1Quadrangle(D_8009F674->unk8++, c, c + 1, c + 2, c + 3, 0);
+            gSP1Quadrangle(D_8009F674->gfxHead++, c, c + 1, c + 2, c + 3, 0);
         }
     }
 }
@@ -810,7 +777,7 @@ void Effect_ResetThrusters(void) {
         sEffects.unk24 = 0.0f;
     }
     sEffects.unk20 = __sinf(sEffects.unk24 * 0.017453292519943295) * 0.05f + 1.0f;
-    sEffects.unk1C = &sEffects.unk18[D_8009F674->unkE35F * 0x120];
+    sEffects.unk1C = &sEffects.unk18[D_8009F674->slot * 0x120];
     sEffects.unk28 = 0;
 }
 
@@ -888,14 +855,14 @@ void Effect_DrawThrusters(void) {
     if (sEffects.unk28 != 0) {
         Gfx_SetupSpriteMode(7);
         Gfx_LoadSprite(sEffectSprites, sEffects.unk0, 2, 0, 0);
-        Math_MtxFToMtx(gGfx.unk4->unkE060, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
-        gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
+        Math_MtxFToMtx(gGfx.disp->viewMtxF, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+        gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
                   G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-        gGfx.unk4->unkE35C++;
+        gGfx.disp->mtxCount++;
         Gfx_SetRenderMode(4, 0);
         for (layer = 2; layer >= 0; layer--) {
             alpha = layer * 4 + 0x80;
-            if (layer > 0 && (gGfx.unk4->unkE358 & layer)) {
+            if (layer > 0 && (gGfx.disp->frameCount & layer)) {
                 alpha /= 2U;
             }
             i = layer * 3;
@@ -910,12 +877,12 @@ void Effect_DrawThrusters(void) {
                     } else {
                         k = n;
                     }
-                    gSPVertex(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(v), k, 0);
+                    gSPVertex(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(v), k, 0);
                     n -= k;
                 }
                 v += 4;
                 j = i - i / 32 * 32;
-                gSP1Quadrangle(gGfx.unk4->unk8++, j, j + 1, j + 2, j + 3, 0);
+                gSP1Quadrangle(gGfx.disp->gfxHead++, j, j + 1, j + 2, j + 3, 0);
             }
         }
     }
@@ -961,16 +928,16 @@ void Effect_UpdateCharge(struct S_10B20_2 *effect) {
                 effect->unk38 = 255.0f;
             }
             effect->unk8 = *effect->unk4;
-            gGfx.unk2C += 0.1f;
-            if (gGfx.unk2C > 5.0f) {
-                gGfx.unk2C = 5.0f;
+            gGfx.shake += 0.1f;
+            if (gGfx.shake > 5.0f) {
+                gGfx.shake = 5.0f;
             }
         }
         break;
     case 1:
         effect->unk38 -= 4.0f;
         if (effect->unk38 < 0.0f) {
-            gGfx.unk2C = 0.0f;
+            gGfx.shake = 0.0f;
             Effect_Free(effect);
         } else {
             effect->unk20.x += 1.0f;
@@ -986,9 +953,9 @@ void Effect_UpdateCharge(struct S_10B20_2 *effect) {
             if (effect->unk2C.z > 255.0f) {
                 effect->unk2C.z = 255.0f;
             }
-            gGfx.unk2C -= 0.1f;
-            if (gGfx.unk2C < 0.0f) {
-                gGfx.unk2C = 0.0f;
+            gGfx.shake -= 0.1f;
+            if (gGfx.shake < 0.0f) {
+                gGfx.shake = 0.0f;
             }
         }
         break;
@@ -1004,7 +971,7 @@ void Effect_DrawCharge(struct S_10B20_2 *effect) {
     Math_MtxFRotateZ(m, effect->unk14.z);
     s = effect->unk20.x;
     Math_MtxFScale(m, s, s, s);
-    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(m, D_8009F674->viewMtxF, gMatrixStack);
     Gfx_SetPrimColor(effect->unk2C.x, effect->unk2C.y, effect->unk2C.z, effect->unk38);
     Gfx_SetRenderMode(4, 8);
     Gfx_LoadSprite(&sEffectSprites[effect->unk3F], sEffects.unk0, 2, 0, 0);
@@ -1038,9 +1005,9 @@ void Effect_UpdateTimedCharge(struct S_10B20_2 *effect) {
     switch (effect->unk3D) {
     case 0:
         effect->unk8 = *effect->unk4;
-        gGfx.unk2C += 0.1f;
-        if (gGfx.unk2C > 5.0f) {
-            gGfx.unk2C = 5.0f;
+        gGfx.shake += 0.1f;
+        if (gGfx.shake > 5.0f) {
+            gGfx.shake = 5.0f;
         }
         effect->unk20.x += 0.2f;
         if (effect->unk20.x > 10.0f) {
@@ -1056,7 +1023,7 @@ void Effect_UpdateTimedCharge(struct S_10B20_2 *effect) {
     case 1:
         effect->unk38 -= 4.0f;
         if (effect->unk38 < 0.0f) {
-            gGfx.unk2C = 0.0f;
+            gGfx.shake = 0.0f;
             Effect_Free(effect);
         } else {
             effect->unk20.x += 1.0f;
@@ -1072,9 +1039,9 @@ void Effect_UpdateTimedCharge(struct S_10B20_2 *effect) {
             if (effect->unk2C.z > 255.0f) {
                 effect->unk2C.z = 255.0f;
             }
-            gGfx.unk2C -= 0.1f;
-            if (gGfx.unk2C < 0.0f) {
-                gGfx.unk2C = 0.0f;
+            gGfx.shake -= 0.1f;
+            if (gGfx.shake < 0.0f) {
+                gGfx.shake = 0.0f;
             }
         }
         break;
@@ -1127,11 +1094,11 @@ void Effect_DrawRipple(struct S_10B20_2 *effect) {
     Math_MtxFTranslate(m, effect->unk4->x + effect->unk8.x, effect->unk4->y + effect->unk8.y, effect->unk4->z + effect->unk8.z);
     Math_MtxFRotateZ(m, effect->unk2C.z);
     Math_MtxFScale(m, s, 1.0f, s);
-    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(m, D_8009F674->viewMtxF, gMatrixStack);
     Gfx_SetPrimColor(effect->unk20.x, effect->unk20.y, effect->unk20.z, effect->unk38);
-    gSPClearGeometryMode(D_8009F674->unk8++, G_CULL_BOTH);
+    gSPClearGeometryMode(D_8009F674->gfxHead++, G_CULL_BOTH);
     AnimPlayer_Draw(effect->unk0.p);
-    gSPSetGeometryMode(D_8009F674->unk8++, G_CULL_BACK);
+    gSPSetGeometryMode(D_8009F674->gfxHead++, G_CULL_BACK);
 }
 
 void Effect_SpawnFlashRing(Vec3 *pos, u8 rate, u8 r, u8 g, u8 b) {
@@ -1188,7 +1155,7 @@ void Effect_DrawFlashRing(struct S_10B20_2 *effect) {
     Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
     Math_MtxFRotateZ(m, effect->unk2C.z);
     Math_MtxFScale(m, effect->unk20.x, effect->unk20.y, effect->unk20.z);
-    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(m, D_8009F674->viewMtxF, gMatrixStack);
     Gfx_SetPrimColor(effect->unk14.x, effect->unk14.y, effect->unk14.z, effect->unk38);
     Gfx_SetRenderMode(3, 2);
     AnimPlayer_Draw(effect->unk0.p);
@@ -1236,7 +1203,7 @@ void Effect_DrawPlayerAura(struct S_10B20_2 *effect) {
     Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
     Math_MtxFRotateY(m, effect->unk2C.y);
     Math_MtxFScale(m, effect->unk20.x, effect->unk20.y, effect->unk20.z);
-    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(m, D_8009F674->viewMtxF, gMatrixStack);
     Gfx_SetPrimColor(0, 0, 0, effect->unk38);
     AnimPlayer_Draw(effect->unk0.p);
 }
@@ -1311,68 +1278,68 @@ void Effect_DrawVortex(struct S_10B20_2 *effect) {
     Math_MtxFIdentity(m);
     Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
     Math_MtxFScale(m, effect->unk20.x, effect->unk20.y, effect->unk20.z);
-    Math_MtxFMul(m, gGfx.unk4->unkE060, gMatrixStack);
-    Math_MtxFToMtx(gMatrixStack, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
-    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFToMtx(gMatrixStack, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    gGfx.unk4->unkE35C++;
+    gGfx.disp->mtxCount++;
     Gfx_SetPrimColor(0, 0, 0, effect->unk38);
-    gSPSegment(gGfx.unk4->unk8++, 1, OS_K0_TO_PHYSICAL(sEffects.unk0));
+    gSPSegment(gGfx.disp->gfxHead++, 1, OS_K0_TO_PHYSICAL(sEffects.unk0));
     Gfx_SetRenderMode(4, 8);
-    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
-    gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, tex->unkC);
-    gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, tex->unk8, G_IM_FMT_CI, 32, 32, 0, G_TX_WRAP | G_TX_NOMIRROR,
+    gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
+    gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, tex->unkC);
+    gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, tex->unk8, G_IM_FMT_CI, 32, 32, 0, G_TX_WRAP | G_TX_NOMIRROR,
                            G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_1, 0xFFFFFF00);
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
-    gSPVertex(gGfx.unk4->unk8++, effect->unk0.v, 32, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 0, 1, 2, 3, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 4, 5, 1, 0, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 6, 7, 5, 4, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 8, 9, 7, 6, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 10, 11, 9, 8, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 12, 13, 11, 10, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 14, 15, 16, 17, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 18, 19, 15, 14, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 20, 21, 19, 18, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 22, 23, 21, 20, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 24, 25, 23, 22, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 26, 27, 25, 24, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 28, 29, 30, 0, 12, 31, 13, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 16, 29, 17, 0, 2, 29, 3, 0);
-    gSP1Triangle(gGfx.unk4->unk8++, 26, 31, 27, 0);
-    gSPVertex(gGfx.unk4->unk8++, effect->unk0.v + 32, 32, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 0, 1, 2, 3, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 4, 5, 1, 0, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 6, 7, 5, 4, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 8, 9, 7, 6, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 10, 11, 9, 8, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 12, 13, 11, 10, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 14, 15, 16, 17, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 18, 19, 15, 14, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 20, 21, 19, 18, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 22, 23, 21, 20, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 24, 25, 23, 22, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 26, 27, 25, 24, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 28, 29, 30, 0, 16, 29, 17, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 2, 29, 3, 0, 12, 31, 13, 0);
-    gSP1Triangle(gGfx.unk4->unk8++, 26, 31, 27, 0);
-    gSPVertex(gGfx.unk4->unk8++, effect->unk0.v + 64, 29, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 0, 1, 2, 3, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 4, 5, 1, 0, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 6, 7, 5, 4, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 8, 9, 7, 6, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 10, 11, 9, 8, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 12, 13, 11, 10, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 14, 15, 16, 17, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 18, 19, 15, 14, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 20, 21, 19, 18, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 22, 23, 21, 20, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 24, 25, 23, 22, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 26, 27, 25, 24, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 12, 28, 13, 0, 26, 28, 27, 0);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_1, 0xFFFFFF00);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0xFFFFFF00);
+    gSPVertex(gGfx.disp->gfxHead++, effect->unk0.v, 32, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 0, 1, 2, 3, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 4, 5, 1, 0, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 6, 7, 5, 4, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 8, 9, 7, 6, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 10, 11, 9, 8, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 12, 13, 11, 10, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 14, 15, 16, 17, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 18, 19, 15, 14, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 20, 21, 19, 18, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 22, 23, 21, 20, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 24, 25, 23, 22, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 26, 27, 25, 24, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 28, 29, 30, 0, 12, 31, 13, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 16, 29, 17, 0, 2, 29, 3, 0);
+    gSP1Triangle(gGfx.disp->gfxHead++, 26, 31, 27, 0);
+    gSPVertex(gGfx.disp->gfxHead++, effect->unk0.v + 32, 32, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 0, 1, 2, 3, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 4, 5, 1, 0, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 6, 7, 5, 4, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 8, 9, 7, 6, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 10, 11, 9, 8, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 12, 13, 11, 10, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 14, 15, 16, 17, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 18, 19, 15, 14, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 20, 21, 19, 18, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 22, 23, 21, 20, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 24, 25, 23, 22, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 26, 27, 25, 24, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 28, 29, 30, 0, 16, 29, 17, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 2, 29, 3, 0, 12, 31, 13, 0);
+    gSP1Triangle(gGfx.disp->gfxHead++, 26, 31, 27, 0);
+    gSPVertex(gGfx.disp->gfxHead++, effect->unk0.v + 64, 29, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 0, 1, 2, 3, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 4, 5, 1, 0, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 6, 7, 5, 4, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 8, 9, 7, 6, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 10, 11, 9, 8, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 12, 13, 11, 10, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 14, 15, 16, 17, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 18, 19, 15, 14, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 20, 21, 19, 18, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 22, 23, 21, 20, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 24, 25, 23, 22, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 26, 27, 25, 24, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 12, 28, 13, 0, 26, 28, 27, 0);
 }
 
 void Effect_SpawnTube(Vec3 *pos) {
@@ -1428,7 +1395,7 @@ void Effect_DrawTube(struct S_10B20_2 *effect) {
     Vtx *v;
     f32 m[4][4];
 
-    v = &effect->unk0.v[gGfx.unk4->unkE35F * 0x2B];
+    v = &effect->unk0.v[gGfx.disp->slot * 0x2B];
     src = (Vtx *) (sEffects.unk4 + 0x2140);
     dst = v;
     for (i = 0; i < 0x2B; i++) {
@@ -1440,41 +1407,41 @@ void Effect_DrawTube(struct S_10B20_2 *effect) {
     Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
     Math_MtxFRotateY(m, effect->unk2C.y);
     Math_MtxFScale(m, effect->unk20.x, effect->unk20.y, effect->unk20.z);
-    Math_MtxFMul(m, gGfx.unk4->unkE060, gMatrixStack);
-    Math_MtxFToMtx(gMatrixStack, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
-    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFToMtx(gMatrixStack, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    gGfx.unk4->unkE35C++;
+    gGfx.disp->mtxCount++;
     Gfx_SetPrimColor(0, 0, 0, effect->unk38);
-    gSPSegment(gGfx.unk4->unk8++, 1, OS_K0_TO_PHYSICAL(sEffects.unk4));
+    gSPSegment(gGfx.disp->gfxHead++, 1, OS_K0_TO_PHYSICAL(sEffects.unk4));
     Gfx_SetRenderMode(4, 8);
-    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
-    gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, 0x01002120);
-    gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, 0x01001F18, G_IM_FMT_CI, 32, 32, 0, G_TX_WRAP | G_TX_NOMIRROR,
+    gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
+    gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, 0x01002120);
+    gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, 0x01001F18, G_IM_FMT_CI, 32, 32, 0, G_TX_WRAP | G_TX_NOMIRROR,
                            G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_1, 0xFFFFFF00);
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
-    gSPVertex(gGfx.unk4->unk8++, v, 31, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 0, 1, 2, 3, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 4, 5, 6, 7, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 8, 9, 10, 11, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 12, 13, 14, 15, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 16, 17, 18, 19, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 20, 21, 22, 23, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 24, 25, 26, 27, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 0, 28, 1, 0, 29, 28, 30, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 24, 28, 25, 0, 20, 28, 21, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 16, 28, 17, 0, 12, 28, 13, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 8, 28, 9, 0, 4, 28, 5, 0);
-    gSPVertex(gGfx.unk4->unk8++, v + 31, 4, 0);
-    gSP1Quadrangle(gGfx.unk4->unk8++, 0, 1, 2, 3, 0);
-    gDPSetCombineMode(gGfx.unk4->unk8++, G_CC_SHADE, G_CC_SHADE);
-    gSPVertex(gGfx.unk4->unk8++, v + 35, 8, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 3, 4, 5, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 3, 5, 6, 0, 3, 6, 0, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 7, 3, 0, 0, 2, 7, 0, 0);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_1, 0xFFFFFF00);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0xFFFFFF00);
+    gSPVertex(gGfx.disp->gfxHead++, v, 31, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 0, 1, 2, 3, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 4, 5, 6, 7, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 8, 9, 10, 11, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 12, 13, 14, 15, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 16, 17, 18, 19, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 20, 21, 22, 23, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 24, 25, 26, 27, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 0, 28, 1, 0, 29, 28, 30, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 24, 28, 25, 0, 20, 28, 21, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 16, 28, 17, 0, 12, 28, 13, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 8, 28, 9, 0, 4, 28, 5, 0);
+    gSPVertex(gGfx.disp->gfxHead++, v + 31, 4, 0);
+    gSP1Quadrangle(gGfx.disp->gfxHead++, 0, 1, 2, 3, 0);
+    gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_SHADE, G_CC_SHADE);
+    gSPVertex(gGfx.disp->gfxHead++, v + 35, 8, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 0, 1, 2, 0, 3, 4, 5, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 3, 5, 6, 0, 3, 6, 0, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 7, 3, 0, 0, 2, 7, 0, 0);
 }
 
 void Effect_SpawnBigVortex(Vec3 *pos) {
@@ -1734,7 +1701,7 @@ void Effect_DrawGlow(struct S_10B20_2 *effect) {
     Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
     s = effect->unk20.x;
     Math_MtxFScale(m, s, s, s);
-    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(m, D_8009F674->viewMtxF, gMatrixStack);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->unk38);
     Gfx_SetRenderMode(3, 8);
     Gfx_LoadSprite(&sEffectSprites[effect->unk3F], sEffects.unk0, 2, 0, 0);
@@ -1787,7 +1754,7 @@ void Effect_DrawSlowRing(struct S_10B20_2 *effect) {
     Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
     s = effect->unk20.x;
     Math_MtxFScale(m, s, s, s);
-    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(m, D_8009F674->viewMtxF, gMatrixStack);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->unk38);
     Gfx_SetRenderMode(3, 2);
     AnimPlayer_Draw(effect->unk0.p);
@@ -1867,7 +1834,7 @@ void Effect_DrawRingStack(struct S_10B20_2 *effect) {
         Math_MtxFIdentity(m);
         Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
         Math_MtxFScale(m, s, s, s);
-        Math_MtxFMul(m, gGfx.unk4->unkE060, gMatrixStack);
+        Math_MtxFMul(m, gGfx.disp->viewMtxF, gMatrixStack);
         Gfx_SetPrimColor(r, g, b, a);
         Gfx_SetRenderMode(3, 2);
         AnimPlayer_Draw(effect->unk0.p);
@@ -1912,10 +1879,10 @@ void Effect_SpawnDriftModel(Vec3 *area, Vec3 *vel) {
 }
 
 void Effect_UpdateDriftModel(struct S_10B20_2 *effect) {
-    effect->unk14.z = gStage.unk3C.z;
+    effect->unk14.z = gStage.ambientVel.z;
     effect->unk8.x += effect->unk14.x; effect->unk8.y += effect->unk14.y; effect->unk8.z += effect->unk14.z;
     if (effect->unk3D == 0) {
-        if (effect->unk8.y < gGfx.unk30.y) {
+        if (effect->unk8.y < gGfx.position.y) {
             effect->unk3D = 1;
         }
     } else {
@@ -1935,7 +1902,7 @@ void Effect_DrawDriftModel(struct S_10B20_2 *effect) {
     Math_MtxFRotateZ(m, effect->unk2C.z);
     s = effect->unk20.x;
     Math_MtxFScale(m, s, s, s);
-    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(m, D_8009F674->viewMtxF, gMatrixStack);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->unk38);
     AnimPlayer_Draw(effect->unk0.p);
 }
@@ -1979,33 +1946,33 @@ void Effect_DrawBeam(struct S_10B20_2 *effect) {
     f32 m[4][4];
     f32 s;
 
-    gSPSegment(gGfx.unk4->unk8++, 1, OS_K0_TO_PHYSICAL(sEffects.unk4));
+    gSPSegment(gGfx.disp->gfxHead++, 1, OS_K0_TO_PHYSICAL(sEffects.unk4));
     Gfx_SetRenderMode(3, 2);
     Math_MtxFIdentity(m);
     Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
     Math_MtxFRotateZ(m, effect->unk2C.z);
     Math_MtxFRotateX(m, effect->unk2C.x);
     Math_MtxFScale(m, effect->unk20.x * effect->unk20.z * 2.0f, effect->unk20.y, effect->unk20.x * effect->unk20.z * 2.0f);
-    Math_MtxFMul(m, gGfx.unk4->unkE060, m);
-    Math_MtxFToMtx(m, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
-    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, m);
+    Math_MtxFToMtx(m, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    gGfx.unk4->unkE35C++;
+    gGfx.disp->mtxCount++;
     Gfx_SetPrimColor(effect->unk14.x, effect->unk14.y, effect->unk14.z, effect->unk38 * 0.4f);
-    gSPDisplayList(gGfx.unk4->unk8++, 0x010001B0);
+    gSPDisplayList(gGfx.disp->gfxHead++, 0x010001B0);
     Math_MtxFIdentity(m);
     Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
     Math_MtxFRotateZ(m, effect->unk2C.z);
     Math_MtxFRotateX(m, effect->unk2C.x);
     s = effect->unk20.x * effect->unk20.z * 0.5f;
     Math_MtxFScale(m, s, effect->unk20.y, s);
-    Math_MtxFMul(m, gGfx.unk4->unkE060, m);
-    Math_MtxFToMtx(m, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
-    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, m);
+    Math_MtxFToMtx(m, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    gGfx.unk4->unkE35C++;
+    gGfx.disp->mtxCount++;
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->unk38);
-    gSPDisplayList(gGfx.unk4->unk8++, 0x010001B0);
+    gSPDisplayList(gGfx.disp->gfxHead++, 0x010001B0);
 }
 
 void Effect_SpawnLensFlare(struct S_10B20_6 *desc) {
@@ -2029,9 +1996,9 @@ void Effect_UpdateLensFlare(struct S_10B20_2 *effect) {
     f32 c[3];
     f32 d;
 
-    a[0] = gGfx.unk14[0] + effect->unk14.x; a[1] = gGfx.unk14[1] + effect->unk14.y; a[2] = gGfx.unk14[2] + effect->unk14.z;
+    a[0] = gGfx.lookAt.a[0] + effect->unk14.x; a[1] = gGfx.lookAt.a[1] + effect->unk14.y; a[2] = gGfx.lookAt.a[2] + effect->unk14.z;
     c[0] = a[0] - effect->unk8.x; c[1] = a[1] - effect->unk8.y; c[2] = a[2] - effect->unk8.z;
-    b[0] = a[0] - gGfx.unk8[0]; b[1] = a[1] - gGfx.unk8[1]; b[2] = a[2] - gGfx.unk8[2];
+    b[0] = a[0] - gGfx.eye.a[0]; b[1] = a[1] - gGfx.eye.a[1]; b[2] = a[2] - gGfx.eye.a[2];
     Math_Vec3Normalize(c);
     Math_Vec3Normalize(b);
     d = c[2] * b[2] + (c[1] * b[1] + b[0] * c[0]);
@@ -2052,18 +2019,18 @@ void Effect_DrawLensFlare(struct S_10B20_2 *effect) {
 
     if (effect->unk38 != 0.0f) {
         Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->unk38);
-        gSPSegment(gGfx.unk4->unk8++, 1, OS_K0_TO_PHYSICAL(sEffects.unk4));
+        gSPSegment(gGfx.disp->gfxHead++, 1, OS_K0_TO_PHYSICAL(sEffects.unk4));
         Gfx_SetRenderMode(3, 2);
         if (effect->unk3F != 0) {
-            gDPFillRectangle(gGfx.unk4->unk8++, 0, 0, gGfx.unk178 - 1, gGfx.unk17A - 1);
-            gDPPipeSync(gGfx.unk4->unk8++);
+            gDPFillRectangle(gGfx.disp->gfxHead++, 0, 0, gGfx.screenWidth - 1, gGfx.screenHeight - 1);
+            gDPPipeSync(gGfx.disp->gfxHead++);
         }
         if (0) { step = pos; }
         pos = effect->unk8;
         scale = effect->unk20;
-        b[0] = gGfx.unk14[0] + effect->unk14.x;
-        b[1] = gGfx.unk14[1] + effect->unk14.y;
-        b[2] = gGfx.unk14[2] + effect->unk14.z;
+        b[0] = gGfx.lookAt.a[0] + effect->unk14.x;
+        b[1] = gGfx.lookAt.a[1] + effect->unk14.y;
+        b[2] = gGfx.lookAt.a[2] + effect->unk14.z;
         step.x = b[0] - effect->unk8.x;
         step.y = b[1] - effect->unk8.y;
         step.z = b[2] - effect->unk8.z;
@@ -2080,12 +2047,12 @@ void Effect_DrawLensFlare(struct S_10B20_2 *effect) {
             Math_MtxFIdentity(m);
             Math_MtxFTranslate(m, pos.x, pos.y, pos.z);
             Math_MtxFScale(m, scale.x, scale.y, scale.z);
-            Math_MtxFMul(m, gGfx.unk4->unkE060, m);
-            Math_MtxFToMtx(m, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
-            gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
+            Math_MtxFMul(m, gGfx.disp->viewMtxF, m);
+            Math_MtxFToMtx(m, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+            gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
                       G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-            gGfx.unk4->unkE35C++;
-            gSPDisplayList(gGfx.unk4->unk8++, 0x01000780);
+            gGfx.disp->mtxCount++;
+            gSPDisplayList(gGfx.disp->gfxHead++, 0x01000780);
             pos.x += step.x;
             pos.y += step.y;
             pos.z += step.z;
@@ -2186,18 +2153,18 @@ void Effect_DrawScreenNoise(struct S_10B20_2 *effect) {
     s16 x1;
     s16 y;
 
-    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPPipeSync(gGfx.disp->gfxHead++);
     Gfx_SetRenderMode(1, 0);
-    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_FILL);
-    gDPSetFillColor(gGfx.unk4->unk8++, 0xFFFFFFFF);
+    gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_FILL);
+    gDPSetFillColor(gGfx.disp->gfxHead++, 0xFFFFFFFF);
     for (i = 0; i < effect->unk3D; i++) {
         x0 = 0xA0 - Rand_Int(0, 0x96);
         x1 = Rand_Int(0, 0x96) + 0xA0;
         y = Rand_Int(0, 0xDC) + 0xA;
-        gDPFillRectangle(gGfx.unk4->unk8++, x0, y, x1, y);
+        gDPFillRectangle(gGfx.disp->gfxHead++, x0, y, x1, y);
     }
-    gDPPipeSync(gGfx.unk4->unk8++);
-    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_1CYCLE);
+    gDPPipeSync(gGfx.disp->gfxHead++);
+    gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_1CYCLE);
 }
 
 
@@ -2222,7 +2189,7 @@ void Effect_UpdateShakeRamp(struct S_10B20_2 *effect) {
 
     done = 0;
     effect->unk8.x += effect->unk8.z * 2;
-    gGfx.unk2C = effect->unk8.x;
+    gGfx.shake = effect->unk8.x;
     dir = (effect->unk8.z < 0) ? -1 : 1;
     if (dir < 0.0f) {
         if (effect->unk8.x <= effect->unk8.y) {
@@ -2234,7 +2201,7 @@ void Effect_UpdateShakeRamp(struct S_10B20_2 *effect) {
         }
     }
     if (done) {
-        gGfx.unk2C = effect->unk8.y;
+        gGfx.shake = effect->unk8.y;
         Effect_Free(effect);
     }
 }
@@ -2257,8 +2224,8 @@ void Effect_SpawnScreenImage(s16 image, s16 sfx) {
 }
 
 void Effect_UpdateScreenImage(struct S_10B20_2 *effect) {
-    if (gStage.unk4E & 0x10) {
-        gStage.unk4E |= 0x400;
+    if (gStage.flags2 & 0x10) {
+        gStage.flags2 |= 0x400;
         Effect_Free(effect);
         return;
     }
@@ -2268,7 +2235,7 @@ void Effect_UpdateScreenImage(struct S_10B20_2 *effect) {
         if (effect->unk8.x < 0.0f) {
             effect->unk3D++;
         } else if (effect->unk8.x < 6.0f) {
-            gStage.unk4E |= 0x400;
+            gStage.flags2 |= 0x400;
         }
         break;
     case 1:
@@ -2441,7 +2408,7 @@ void Effect_DrawAll(void) {
     s16 kind;
 
     Particle_DrawAll();
-    sEffects.unk8 = &sSpriteVtxBuffer[D_8009F674->unkE35F * 0x180];
+    sEffects.unk8 = &sSpriteVtxBuffer[D_8009F674->slot * 0x180];
     Effect_DrawSprites();
     Effect_DrawThrusters();
     for (kind = 0; kind < 0x1C; kind++) {

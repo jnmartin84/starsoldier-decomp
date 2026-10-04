@@ -63,44 +63,6 @@ struct S_D_80087FD8 {
     /* 0x6F8 */ char pad6F8[0x2];
     /* 0x6FA */ s16 unk6FA;
 };
-struct S_D_800A94B0 {
-    /* 0x000 */ char pad0[0x18];
-    /* 0x018 */ u64 unk18;
-    /* 0x020 */ char pad20[0xC];
-    /* 0x02C */ f32 unk2C;
-    /* 0x030 */ Vec3 unk30;
-    /* 0x03C */ Vec3 unk3C;
-    /* 0x048 */ s32 unk48;
-    /* 0x04C */ u16 unk4C;
-    /* 0x04E */ u16 unk4E;
-    /* 0x050 */ char pad50[0x2];
-    /* 0x052 */ u16 unk52;
-    /* 0x054 */ u16 unk54;
-    /* 0x056 */ char pad56[0x2];
-    /* 0x058 */ s16 unk58;
-    /* 0x05A */ s16 unk5A;
-    /* 0x05C */ s16 unk5C;
-    /* 0x05E */ char pad5E[0xB];
-    /* 0x069 */ s8 unk69;
-    /* 0x06A */ char pad6A[0x2];
-    /* 0x06C */ u8 unk6C;
-    /* 0x06D */ char pad6D[0x3];
-    /* 0x070 */ u8 unk70;
-    /* 0x071 */ char pad71[0x3];
-    /* 0x074 */ u8 unk74;
-    /* 0x075 */ char pad75[0x78B];
-};                                                  /* size = 0x800 */
-struct S_D_8009F670 {
-    /* 0x000 */ char pad0[0x2C];
-    /* 0x02C */ f32 unk2C;
-    /* 0x030 */ Vec3 unk30;
-    /* 0x03C */ Vec3 unk3C;
-    /* 0x048 */ char pad48[0x128];
-    /* 0x170 */ s16 unk170;
-    /* 0x172 */ char pad172[0x12];
-    /* 0x184 */ s8 unk184;
-    /* 0x185 */ char pad185[0x67B];
-};                                                  /* size = 0x800 */
 extern s32 D_800A94C4;
 extern s16 D_800A9500;
 void Script_Start(ScriptState *script, s32 addr, s32 base);
@@ -110,7 +72,7 @@ s32 Obj_Destroy();
 extern s32 D_8009E10C;
 extern s32 D_8009E110;
 extern u8 D_800A9517;
-extern struct S_D_800A94B0 gStage;
+extern StageState gStage;
 extern Player gPlayer;
 extern Vec3 D_800A35C4;
 extern f32 D_800A3614;
@@ -154,7 +116,7 @@ extern s8 D_8009F7F4;
 extern u16 D_800A94FE;
 extern s32 D_8009E108;
 extern u8 D_800A365D;
-extern struct S_D_8009F670 gGfx;
+extern GfxGlobals gGfx;
 u32 Script_ResolveAddress(u32 addr, s32 base);
 s32 Script_ReadWord(s32 *word);
 s32 Script_AllocScratch(s32 *scratch, s32 size);
@@ -707,21 +669,21 @@ void ScriptCmd_SetCameraRotationOrder(Obj *obj) {
 }
 
 void ScriptCmd_SetCameraPos(Obj *obj) {
-    gGfx.unk30.x = *sCurScript->pc;
+    gGfx.position.x = *sCurScript->pc;
     sCurScript->pc++;
-    gGfx.unk30.y = *sCurScript->pc;
+    gGfx.position.y = *sCurScript->pc;
     sCurScript->pc++;
-    gGfx.unk30.z = *sCurScript->pc;
+    gGfx.position.z = *sCurScript->pc;
     sCurScript->pc++;
     sCurScript->cmd = -1;
 }
 
 void ScriptCmd_SetCameraAngles(Obj *obj) {
-    gGfx.unk3C.x = *sCurScript->pc;
+    gGfx.rotation.x = *sCurScript->pc;
     sCurScript->pc++;
-    gGfx.unk3C.y = *sCurScript->pc;
+    gGfx.rotation.y = *sCurScript->pc;
     sCurScript->pc++;
-    gGfx.unk3C.z = *sCurScript->pc;
+    gGfx.rotation.z = *sCurScript->pc;
     sCurScript->pc++;
     sCurScript->cmd = -1;
 }
@@ -730,7 +692,7 @@ void ScriptCmd_SetStageEventFlags(Obj *obj) {
     u16 flags;
 
     flags = *sCurScript->pc++;
-    gStage.unk4E |= flags;
+    gStage.flags2 |= flags;
     sCurScript->cmd = -1;
 }
 
@@ -738,7 +700,7 @@ void ScriptCmd_ClearStageEventFlags(Obj *obj) {
     u16 flags;
 
     flags = *sCurScript->pc++;
-    gStage.unk4E &= ~flags;
+    gStage.flags2 &= ~flags;
     sCurScript->cmd = -1;
 }
 
@@ -793,10 +755,10 @@ void ScriptCmd_SpreadJoints(Obj *obj) {
 }
 
 void ScriptCmd_AwardZegBonus(Obj *obj) {
-    Obj_AwardGroupBonus(3, gChainBonusScores[gStage.unk70], 0, 0, 1.0f);
-    gStage.unk70++;
-    if (gStage.unk70 >= 10) {
-        gStage.unk70 = 9;
+    Obj_AwardGroupBonus(3, gChainBonusScores[gStage.chainIndex], 0, 0, 1.0f);
+    gStage.chainIndex++;
+    if (gStage.chainIndex >= 10) {
+        gStage.chainIndex = 9;
     }
     sCurScript->cmd = -1;
 }
@@ -1437,7 +1399,7 @@ void ScriptCmd_SetStageStateFlags(Obj *obj) {
     u32 flags;
 
     flags = *sCurScript->pc++;
-    gStage.unk4C |= flags;
+    gStage.flags |= flags;
     sCurScript->cmd = -1;
 }
 
@@ -1445,21 +1407,21 @@ void ScriptCmd_ClearStageStateFlags(Obj *obj) {
     u32 flags;
 
     flags = *sCurScript->pc++;
-    gStage.unk4C &= ~flags;
+    gStage.flags &= ~flags;
     sCurScript->cmd = -1;
 }
 
 void ScriptCmd_LimitPlayerX(Obj *obj) {
-    gStage.unk2C = *sCurScript->pc;
+    gStage.playerXLimit = *sCurScript->pc;
     sCurScript->pc++;
-    gStage.unk4C |= 0x100;
+    gStage.flags |= 0x100;
     sCurScript->cmd = -1;
 }
 
 
 
 void ScriptCmd_UnlimitPlayerX(s32 obj) {
-    gStage.unk4C &= 0xFEFF;
+    gStage.flags &= 0xFEFF;
     sCurScript->cmd = -1;
 }
 
@@ -1473,15 +1435,15 @@ void ScriptCmd_SetClearColor(Obj *obj) {
     g = *sCurScript->pc++;
     b = *sCurScript->pc++;
     color = GPACK_RGBA5551(r, g, b, 1);
-    gStage.unk48 = (color << 16) | color;
-    gStage.unk4C |= 0x200;
+    gStage.clearColor = (color << 16) | color;
+    gStage.flags |= 0x200;
     sCurScript->cmd = -1;
 }
 
 
 
 void ScriptCmd_DisableClear(s32 obj) {
-    gStage.unk4C &= 0xFDFF;
+    gStage.flags &= 0xFDFF;
     sCurScript->cmd = -1;
 }
 
@@ -1489,7 +1451,7 @@ void ScriptCmd_SetRouteFlags(Obj *obj) {
     u16 flags;
 
     flags = *sCurScript->pc++;
-    gStage.unk54 |= flags;
+    gStage.routeAccum |= flags;
     sCurScript->cmd = -1;
 }
 
@@ -1499,8 +1461,8 @@ void ScriptCmd_SetRouteFlagsIfAll(Obj *obj) {
 
     mask = *sCurScript->pc++;
     set = *sCurScript->pc++;
-    if (mask == (mask & gStage.unk54)) {
-        gStage.unk54 |= set;
+    if (mask == (mask & gStage.routeAccum)) {
+        gStage.routeAccum |= set;
     }
     sCurScript->cmd = -1;
 }
@@ -1511,8 +1473,8 @@ void ScriptCmd_SetRouteFlagsIfNone(Obj *obj) {
 
     mask = *sCurScript->pc++;
     set = *sCurScript->pc++;
-    if (!(mask & gStage.unk54)) {
-        gStage.unk54 |= set;
+    if (!(mask & gStage.routeAccum)) {
+        gStage.routeAccum |= set;
     }
     sCurScript->cmd = -1;
 }
@@ -1521,7 +1483,7 @@ void ScriptCmd_ClearRouteFlags(Obj *obj) {
     u16 flags;
 
     flags = *sCurScript->pc++;
-    gStage.unk54 &= ~flags;
+    gStage.routeAccum &= ~flags;
     sCurScript->cmd = -1;
 }
 
@@ -1530,9 +1492,9 @@ void ScriptCmd_StartTimeLimit(Obj *obj) {
         sCurScript->cmdFlags &= ~1;
         osSetTime(0);
     } else {
-        gStage.unk18 = D_800A9C70;
-        gStage.unk4C &= ~0x80;
-        gStage.unk4C |= 0x4000;
+        gStage.startTime = D_800A9C70;
+        gStage.flags &= ~0x80;
+        gStage.flags |= 0x4000;
         sCurScript->cmd = -1;
     }
 }
@@ -1540,42 +1502,42 @@ void ScriptCmd_StartTimeLimit(Obj *obj) {
 
 
 void ScriptCmd_FreezeTimeLimit(s32 obj) {
-    gStage.unk4C |= 0x80;
+    gStage.flags |= 0x80;
     sCurScript->cmd = -1;
 }
 
 void ScriptCmd_StartTimedSpawns(Obj *obj) {
-    gStage.unk58 = (u16) *sCurScript->pc;
+    gStage.spawnTimer0 = (u16) *sCurScript->pc;
     sCurScript->pc++;
-    gStage.unk5A = gStage.unk58;
-    gStage.unk5C = (gStage.unk69 * 15 + D_800A3649 * 10) * 60 + 900;
-    gStage.unk4E |= 0x80;
+    gStage.spawnTimer1 = gStage.spawnTimer0;
+    gStage.spawnTimer2 = (gStage.difficulty * 15 + D_800A3649 * 10) * 60 + 900;
+    gStage.flags2 |= 0x80;
     sCurScript->cmd = -1;
 }
 
 
 
 void ScriptCmd_StopTimedSpawns(s32 obj) {
-    gStage.unk4E &= 0xFF7F;
+    gStage.flags2 &= 0xFF7F;
     sCurScript->cmd = -1;
 }
 
 void ScriptCmd_StartDriftModels(Obj *obj) {
-    gStage.unk30.x = *sCurScript->pc;
+    gStage.ambientArea.x = *sCurScript->pc;
     sCurScript->pc++;
-    gStage.unk30.y = *sCurScript->pc;
+    gStage.ambientArea.y = *sCurScript->pc;
     sCurScript->pc++;
-    gStage.unk30.z = *sCurScript->pc;
+    gStage.ambientArea.z = *sCurScript->pc;
     sCurScript->pc++;
-    gStage.unk3C.x = *sCurScript->pc;
+    gStage.ambientVel.x = *sCurScript->pc;
     sCurScript->pc++;
-    gStage.unk3C.y = *sCurScript->pc;
+    gStage.ambientVel.y = *sCurScript->pc;
     sCurScript->pc++;
-    gStage.unk3C.z = *sCurScript->pc;
+    gStage.ambientVel.z = *sCurScript->pc;
     sCurScript->pc++;
-    gStage.unk6C = *sCurScript->pc;
+    gStage.ambientMask = *sCurScript->pc;
     sCurScript->pc++;
-    gStage.unk4E |= 0x100;
+    gStage.flags2 |= 0x100;
     sCurScript->cmd = -1;
 }
 
@@ -2010,13 +1972,13 @@ void ScriptCmd_SpawnRepeated(Obj *obj) {
         }
     }
     buf = (struct S_29F40_14 *) obj->scratch;
-    if ((gStage.unk4E & 0x200) && (gStage.unk4E & 0x10)) {
+    if ((gStage.flags2 & 0x200) && (gStage.flags2 & 0x10)) {
         buf->unk28 = 100;
         buf->unk2A = -1;
     }
     buf->unk28 -= 2;
     while (buf->unk28 < 0) {
-        if ((gStage.unk4E & 0x200) && (gStage.unk4E & 0x10)) {
+        if ((gStage.flags2 & 0x200) && (gStage.flags2 & 0x10)) {
             buf->unk28 = 100;
             buf->unk2A = -1;
             break;
@@ -2898,31 +2860,31 @@ void ScriptCmd_CheckSecretPath(Obj *obj) {
     flags = 0;
     switch (kind) {
     case 4:
-        if (!(gStage.unk54 & 8)) {
+        if (!(gStage.routeAccum & 8)) {
             flags = 1;
         } else {
-            gStage.unk74 |= 1;
-            gStage.unk4E |= 1;
+            gStage.progress |= 1;
+            gStage.flags2 |= 1;
         }
         break;
     case 5:
-        if (!(gStage.unk54 & 0x100)) {
+        if (!(gStage.routeAccum & 0x100)) {
             flags = 2;
         } else {
-            gStage.unk74 |= 2;
-            gStage.unk4E |= 1;
+            gStage.progress |= 2;
+            gStage.flags2 |= 1;
         }
         break;
     case 6:
-        if (!(gStage.unk54 & 0x8000) && (gStage.unk54 & 0x7C00) == 0x7C00) {
+        if (!(gStage.routeAccum & 0x8000) && (gStage.routeAccum & 0x7C00) == 0x7C00) {
             flags = 4;
-            gStage.unk74 |= 4;
-            gStage.unk4E |= 1;
+            gStage.progress |= 4;
+            gStage.flags2 |= 1;
         }
         break;
     }
     if (flags) {
-        gStage.unk52 |= flags;
+        gStage.route |= flags;
         Script_Start(sCurScript, addr, D_800A0C34);
         SpawnList_SetLists(listA, listB, listC);
     }
@@ -3007,7 +2969,7 @@ void ScriptCmd_TweenCameraPosX(Obj *obj) {
     nodeIndex = (u16) *sCurScript->pc++;
     gCourse.tweens[8].startDistance = gCourse.distance;
     gCourse.tweens[8].endDistance = gCourse.path[nodeIndex].distance;
-    gCourse.tweens[8].from = gGfx.unk30.x;
+    gCourse.tweens[8].from = gGfx.position.x;
     gCourse.tweens[8].to = *sCurScript->pc;
     sCurScript->pc++;
     gCourse.tweens[8].duration = 0.0f;
@@ -3020,7 +2982,7 @@ void ScriptCmd_TweenCameraPosY(Obj *obj) {
     nodeIndex = (u16) *sCurScript->pc++;
     gCourse.tweens[9].startDistance = gCourse.distance;
     gCourse.tweens[9].endDistance = gCourse.path[nodeIndex].distance;
-    gCourse.tweens[9].from = gGfx.unk30.y;
+    gCourse.tweens[9].from = gGfx.position.y;
     gCourse.tweens[9].to = *sCurScript->pc;
     sCurScript->pc++;
     gCourse.tweens[9].duration = 0.0f;
@@ -3033,7 +2995,7 @@ void ScriptCmd_TweenCameraPosZ(Obj *obj) {
     nodeIndex = (u16) *sCurScript->pc++;
     gCourse.tweens[10].startDistance = gCourse.distance;
     gCourse.tweens[10].endDistance = gCourse.path[nodeIndex].distance;
-    gCourse.tweens[10].from = gGfx.unk30.z;
+    gCourse.tweens[10].from = gGfx.position.z;
     gCourse.tweens[10].to = *sCurScript->pc;
     sCurScript->pc++;
     gCourse.tweens[10].duration = 0.0f;
@@ -3046,7 +3008,7 @@ void ScriptCmd_TweenCameraAngleX(Obj *obj) {
     nodeIndex = (u16) *sCurScript->pc++;
     gCourse.tweens[11].startDistance = gCourse.distance;
     gCourse.tweens[11].endDistance = gCourse.path[nodeIndex].distance;
-    gCourse.tweens[11].from = gGfx.unk3C.x;
+    gCourse.tweens[11].from = gGfx.rotation.x;
     gCourse.tweens[11].to = *sCurScript->pc;
     sCurScript->pc++;
     gCourse.tweens[11].duration = 0.0f;
@@ -3059,7 +3021,7 @@ void ScriptCmd_TweenCameraAngleY(Obj *obj) {
     nodeIndex = (u16) *sCurScript->pc++;
     gCourse.tweens[12].startDistance = gCourse.distance;
     gCourse.tweens[12].endDistance = gCourse.path[nodeIndex].distance;
-    gCourse.tweens[12].from = gGfx.unk3C.y;
+    gCourse.tweens[12].from = gGfx.rotation.y;
     gCourse.tweens[12].to = *sCurScript->pc;
     sCurScript->pc++;
     gCourse.tweens[12].duration = 0.0f;
@@ -3072,7 +3034,7 @@ void ScriptCmd_TweenCameraAngleZ(Obj *obj) {
     nodeIndex = (u16) *sCurScript->pc++;
     gCourse.tweens[13].startDistance = gCourse.distance;
     gCourse.tweens[13].endDistance = gCourse.path[nodeIndex].distance;
-    gCourse.tweens[13].from = gGfx.unk3C.z;
+    gCourse.tweens[13].from = gGfx.rotation.z;
     gCourse.tweens[13].to = *sCurScript->pc;
     sCurScript->pc++;
     gCourse.tweens[13].duration = 0.0f;
@@ -3441,10 +3403,10 @@ void ScriptCmd_SpawnScreenImage(Obj *obj) {
 
     kind = *sCurScript->pc++;
     sound = *sCurScript->pc++;
-    if (!(gStage.unk4C & 0x800)) {
+    if (!(gStage.flags & 0x800)) {
         Effect_SpawnScreenImage(kind, sound);
     } else {
-        gStage.unk4E |= 0x400;
+        gStage.flags2 |= 0x400;
     }
     sCurScript->cmd = -1;
 }
@@ -4745,9 +4707,9 @@ void ScriptCmd_CallIfSkipping(Obj *obj) {
 
 
 void ScriptCmd_ResetScreenEffects(s32 obj) {
-    gGfx.unk184 = 0;
-    gGfx.unk170 = 0;
-    gGfx.unk2C = 0.0f;
+    gGfx.fadeMode = 0;
+    gGfx.blurAlpha = 0;
+    gGfx.shake = 0.0f;
     Fade_Start(1, 8, 0xFF, 0xFF, 0xFF);
     D_800A365D = 0;
     sCurScript->cmd = -1;

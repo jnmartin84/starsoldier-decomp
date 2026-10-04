@@ -3,15 +3,9 @@
 void *File_LoadCompressed(void *, void *);
 extern s32 D_7CE180;
 extern s32 D_7D4480;
-extern u16 gMenuState;
+extern MenuState gMenuState;
 extern u16 D_800ABC10;
-/* (gScreenScratch: the screen's data, a blink phase and a state) */
-struct S_D_800ABC28 {
-    /* 0x0 */ void *unk0;
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ u8 unk6;
-};
-extern struct S_D_800ABC28 gScreenScratch;
+extern ScreenScratch gScreenScratch;
 extern s8 D_800ABC2E;
 /* A joint's bounding box in the model file: centre, positive and negative extents. */
 struct S_26A20_box {
@@ -23,23 +17,7 @@ void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
 void Collision_AddPartCapsule(Model *model, s16 part);
 extern ObjPool gObjPool;
 void Collision_TestObject(Obj *obj);
-/* The display state D_8009F674 points to. */
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xE34C];
-    /* 0xE358 */ u32 unkE358;
-};
-/* The graphics globals (src/1FCA0.c). */
-struct S_D_8009F670 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ char pad8[0x170];
-    /* 0x178 */ s16 unk178;
-    /* 0x17A */ char pad17A[0xA];
-    /* 0x184 */ s8 unk184;
-};
-extern struct S_D_8009F670 gGfx;
+extern GfxGlobals gGfx;
 extern u16 D_80089A48;
 /* A collision body (Collision_TestTrail): a radius, two vectors, and its bounding box at 0x1C. */
 struct S_26A20_8 {

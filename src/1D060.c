@@ -31,19 +31,6 @@ struct S_D_8009E4B0 {
     /* 0xC */ s16 unkC;
     /* 0xE */ s16 unkE;
 };
-/* The graphics globals (src/1FCA0.c). */
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xE34C];
-    /* 0xE358 */ u32 unkE358;
-};
-struct S_D_8009F670 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ char pad8[0x170];
-    /* 0x178 */ s16 unk178;
-};
 /* The text ring buffer: 0x800 bytes from 0x9. */
 struct S_D_8009E4C8 {
     /* 0x000 */ s16 unk0;
@@ -59,7 +46,7 @@ s32 File_LoadCompressed(s32 *, s32 *);
 extern s32 D_8A6E0;
 extern s32 D_9F130;
 extern s8 D_8009E4D1;
-extern struct S_D_8009F670 gGfx;
+extern GfxGlobals gGfx;
 void Text_SetScale(f32 scale);
 extern u8 D_80100008[];
 extern u8 D_80100B10[];
@@ -109,12 +96,12 @@ void Text_SetScale(f32 scale) {
 void Text_SetupSmallFont(void) {
     Text_SetScale(1.0f);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-    gDPPipeSync(gGfx.unk4->unk8++);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gDPPipeSync(gGfx.disp->gfxHead++);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     Gfx_SetRenderMode(3, 7);
-    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_NONE);
-    gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, D_80100008, G_IM_FMT_IA, 64, 88, 0, G_TX_CLAMP, G_TX_CLAMP,
+    gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_NONE);
+    gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, D_80100008, G_IM_FMT_IA, 64, 88, 0, G_TX_CLAMP, G_TX_CLAMP,
                            G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
 }
 
@@ -134,7 +121,7 @@ void Text_DrawSmall(s16 x, s16 y, char *str) {
             if (glyph >= 0x41 && glyph < 0x5B) {
                 y++;
             }
-            gSPTextureRectangle(gGfx.unk4->unk8++, x << 2, y << 2, (x + gTextMetrics.unk4 - 1) << 2,
+            gSPTextureRectangle(gGfx.disp->gfxHead++, x << 2, y << 2, (x + gTextMetrics.unk4 - 1) << 2,
                                 (y + gTextMetrics.unk6 - 1) << 2, G_TX_RENDERTILE, ((glyph % 9) * 7) << 5,
                                 ((glyph / 9) * 8) << 5, 1024.0f / gTextMetrics.unk0, 1024.0f / gTextMetrics.unk0);
             x += gTextMetrics.unk4;
@@ -146,12 +133,12 @@ void Text_DrawSmall(s16 x, s16 y, char *str) {
 void Text_SetupLargeFont(void) {
     Text_SetScale(1.0f);
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
-    gDPPipeSync(gGfx.unk4->unk8++);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gDPPipeSync(gGfx.disp->gfxHead++);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     Gfx_SetRenderMode(3, 7);
-    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_NONE);
-    gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, D_80100B10, G_IM_FMT_IA, 64, 128, 0, G_TX_CLAMP, G_TX_CLAMP,
+    gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_NONE);
+    gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, D_80100B10, G_IM_FMT_IA, 64, 128, 0, G_TX_CLAMP, G_TX_CLAMP,
                            G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
 }
 
@@ -206,7 +193,7 @@ void Text_DrawLarge(s16 x, s16 y, char *str, u8 half) {
                     glyph = glyph - 0x30;
                 }
             draw:
-                gSPTextureRectangle(gGfx.unk4->unk8++, x << 2, y << 2, (x + gTextMetrics.unk8 - 1) << 2,
+                gSPTextureRectangle(gGfx.disp->gfxHead++, x << 2, y << 2, (x + gTextMetrics.unk8 - 1) << 2,
                                     (y + gTextMetrics.unkA - trim) << 2, G_TX_RENDERTILE, ((glyph % 5) * 12) << 5,
                                     ((glyph / 5) * 16) << 5, 1024.0f / gTextMetrics.unk0, 1024.0f / gTextMetrics.unk0);
                 x += gTextMetrics.unk8;
@@ -225,7 +212,7 @@ void Text_SetColor(s16 red, s16 green, s16 blue, s16 alpha) {
     if (red >= 0) {
         r = red;
     } else {
-        r = (gGfx.unk4->unkE358 << 4) & 0x1FF;
+        r = (gGfx.disp->frameCount << 4) & 0x1FF;
         if (r >= 0x100) {
             r = 0x1FF - r;
         }
@@ -233,7 +220,7 @@ void Text_SetColor(s16 red, s16 green, s16 blue, s16 alpha) {
     if (green >= 0) {
         g = green;
     } else {
-        g = (gGfx.unk4->unkE358 << 4) & 0x1FF;
+        g = (gGfx.disp->frameCount << 4) & 0x1FF;
         if (g >= 0x100) {
             g = 0x1FF - g;
         }
@@ -241,7 +228,7 @@ void Text_SetColor(s16 red, s16 green, s16 blue, s16 alpha) {
     if (blue >= 0) {
         b = blue;
     } else {
-        b = (gGfx.unk4->unkE358 << 4) & 0x1FF;
+        b = (gGfx.disp->frameCount << 4) & 0x1FF;
         if (b >= 0x100) {
             b = 0x1FF - b;
         }
@@ -249,7 +236,7 @@ void Text_SetColor(s16 red, s16 green, s16 blue, s16 alpha) {
     if (alpha >= 0) {
         a = alpha;
     } else {
-        a = (gGfx.unk4->unkE358 << 4) & 0x1FF;
+        a = (gGfx.disp->frameCount << 4) & 0x1FF;
         if (a >= 0x100) {
             a = 0x1FF - a;
         }
@@ -294,7 +281,7 @@ void TextBox_DrawSmall(struct S_1D060_0 *box) {
             y += gTextMetrics.unk6;
             continue;
         case '\\':
-            x = (gGfx.unk178 >> 1) - ((Text_GetLineLength(str) * gTextMetrics.unk4) >> 1);
+            x = (gGfx.screenWidth >> 1) - ((Text_GetLineLength(str) * gTextMetrics.unk4) >> 1);
             continue;
         case 9:
             x += gTextMetrics.unk4;
@@ -303,18 +290,18 @@ void TextBox_DrawSmall(struct S_1D060_0 *box) {
             ch -= 0x20;
             break;
         }
-        gSPTextureRectangle(gGfx.unk4->unk8++, x << 2, y << 2,
+        gSPTextureRectangle(gGfx.disp->gfxHead++, x << 2, y << 2,
                             (x + (rem >= gTextMetrics.unk4 ? gTextMetrics.unk4 : rem) - 1) << 2,
                             (y + gTextMetrics.unk6 - 1) << 2, G_TX_RENDERTILE, ((ch % 9) * 7) << 5,
                             ((ch / 9) * 8) << 5, 1024.0f / gTextMetrics.unk0, 1024.0f / gTextMetrics.unk0);
         if (rem < box->unk10) {
             alpha = 1.0f - (f32)rem / box->unk10;
             alpha *= 255.0f;
-            gDPSetCombineMode(gGfx.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+            gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
             Gfx_SetPrimColor(box->unk1A, box->unk1B, box->unk1C, alpha);
-            gDPFillRectangle(gGfx.unk4->unk8++, x, y,
+            gDPFillRectangle(gGfx.disp->gfxHead++, x, y,
                              x + (rem >= gTextMetrics.unk4 ? gTextMetrics.unk4 : rem), y + gTextMetrics.unk6 - 1);
-            gDPSetCombine(gGfx.unk4->unk8++, 0x119623, 0xFF2FFFFF);
+            gDPSetCombine(gGfx.disp->gfxHead++, 0x119623, 0xFF2FFFFF);
             Text_SetColor(box->unk12, box->unk14, box->unk16, box->unk18);
         }
         x += gTextMetrics.unk4;
@@ -359,7 +346,7 @@ void TextBox_DrawLarge(struct S_1D060_0 *box) {
             y += gTextMetrics.unkA;
             continue;
         case '\\':
-            x = (gGfx.unk178 >> 1) - ((Text_GetLineLength(str) * gTextMetrics.unk8) >> 1);
+            x = (gGfx.screenWidth >> 1) - ((Text_GetLineLength(str) * gTextMetrics.unk8) >> 1);
             continue;
         case 9:
             x += gTextMetrics.unk8;
@@ -391,7 +378,7 @@ void TextBox_DrawLarge(struct S_1D060_0 *box) {
             continue;
         }
         if (ch != 0x28) {
-            gSPTextureRectangle(gGfx.unk4->unk8++, x << 2, y << 2,
+            gSPTextureRectangle(gGfx.disp->gfxHead++, x << 2, y << 2,
                                 (x + (rem >= gTextMetrics.unk8 ? gTextMetrics.unk8 : rem) - 1) << 2,
                                 (y + gTextMetrics.unkA - trim) << 2, G_TX_RENDERTILE, ((ch % 5) * 12) << 5,
                                 ((ch / 5) * 16) << 5, 1024.0f / gTextMetrics.unk0, 1024.0f / gTextMetrics.unk0);
@@ -399,11 +386,11 @@ void TextBox_DrawLarge(struct S_1D060_0 *box) {
         if (rem < box->unk10) {
             alpha = 1.0f - (f32)rem / box->unk10;
             alpha *= 255.0f;
-            gDPSetCombineMode(gGfx.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+            gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
             Gfx_SetPrimColor(box->unk1A, box->unk1B, box->unk1C, alpha);
-            gDPFillRectangle(gGfx.unk4->unk8++, x, y,
+            gDPFillRectangle(gGfx.disp->gfxHead++, x, y,
                              x + (rem >= gTextMetrics.unk8 ? gTextMetrics.unk8 : rem), y + gTextMetrics.unkA - trim);
-            gDPSetCombine(gGfx.unk4->unk8++, 0x119623, 0xFF2FFFFF);
+            gDPSetCombine(gGfx.disp->gfxHead++, 0x119623, 0xFF2FFFFF);
             Text_SetColor(box->unk12, box->unk14, box->unk16, box->unk18);
         }
         x += gTextMetrics.unk8;
@@ -481,12 +468,12 @@ void Kanji_FreeFont(void) {
 
 void Kanji_SetupDraw(void) {
     Text_SetScale(1.0f);
-    gDPPipeSync(gGfx.unk4->unk8++);
-    gSPSegment(gGfx.unk4->unk8++, 1, sKanjiFont + 0x80000000);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gDPPipeSync(gGfx.disp->gfxHead++);
+    gSPSegment(gGfx.disp->gfxHead++, 1, sKanjiFont + 0x80000000);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     Gfx_SetRenderMode(3, 7);
-    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_NONE);
+    gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_NONE);
 }
 
 void Kanji_DrawString(s16 x, s16 y, u8 *str) {
@@ -504,9 +491,9 @@ void Kanji_DrawString(s16 x, s16 y, u8 *str) {
                 continue;
             }
             glyph = Kanji_GetGlyph(code);
-            gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, (s16)(glyph / 16) * 0x480 + 0x1000008, G_IM_FMT_IA, 192, 12,
+            gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, (s16)(glyph / 16) * 0x480 + 0x1000008, G_IM_FMT_IA, 192, 12,
                                    0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-            gSPTextureRectangle(gGfx.unk4->unk8++, x << 2, y << 2, (x + gTextMetrics.unkC - 1) << 2,
+            gSPTextureRectangle(gGfx.disp->gfxHead++, x << 2, y << 2, (x + gTextMetrics.unkC - 1) << 2,
                                 (y + gTextMetrics.unkC) << 2, G_TX_RENDERTILE, (s16)((glyph % 16) * 12) << 5, 0,
                                 1024.0f / gTextMetrics.unk0, 1024.0f / gTextMetrics.unk0);
             x += gTextMetrics.unkC;
@@ -769,9 +756,9 @@ void Ticker_Draw(s16 x, s16 y) {
                     w = x + gTextMetrics.unkC * 20 - cx;
                 }
                 Gfx_SetPrimColor(color[0], color[1], color[2], 0xFF);
-                gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, row * 0x480 + 0x1000008, G_IM_FMT_IA, 192, 12, 0,
+                gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, row * 0x480 + 0x1000008, G_IM_FMT_IA, 192, 12, 0,
                                        G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-                gSPTextureRectangle(gGfx.unk4->unk8++, x0 << 2, y << 2, (cx + w) << 2,
+                gSPTextureRectangle(gGfx.disp->gfxHead++, x0 << 2, y << 2, (cx + w) << 2,
                                     (y + gTextMetrics.unkC) << 2, G_TX_RENDERTILE, u << 5, 0,
                                     1024.0f / gTextMetrics.unk0, 1024.0f / gTextMetrics.unk0);
                 cx += gTextMetrics.unkC;

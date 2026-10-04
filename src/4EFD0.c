@@ -27,42 +27,16 @@ struct S_483C0_1 {
     /* 0x0C */ u8 unkC;
     /* 0x10 */ struct S_483C0_3 unk10[2];
 };
-/* The display state D_8009F674 points to. */
-struct S_D_8009F674 {
-    /* 0x0 */ char pad0[0x8];
-    /* 0x8 */ Gfx *unk8;
-};
-/* (src/1FCA0.c's gGfx) */
-struct S_D_8009F670 {
-    /* 0x000 */ char pad0[0x4];
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ char pad8[0x170];
-    /* 0x178 */ s16 unk178;
-    /* 0x17A */ s16 unk17A;
-    /* 0x17C */ char pad17C[0x8];
-    /* 0x184 */ s8 unk184;
-};
 /* The text metrics (src/1D060.c). */
 struct S_D_8009E4B0 {
     /* 0x0 */ char pad0[0xE];
     /* 0xE */ s16 unkE;
 };
-struct S_D_800ABC28 {
-    /* 0x00 */ void *unk0;
-    /* 0x04 */ void *unk4;
-    /* 0x08 */ void *unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ u8 unk18;
-    /* 0x19 */ u8 unk19;
-    /* 0x1A */ u8 unk1A;
-};
-extern struct S_D_800ABC28 gScreenScratch;
-extern struct S_D_8009F670 gGfx;
+extern ScreenScratch gScreenScratch;
+extern GfxGlobals gGfx;
 extern struct S_D_8009E4B0 gTextMetrics;
 extern s16 D_8009F7EA;
-extern s16 gMenuState;
+extern MenuState gMenuState;
 extern s8 D_800A9519;
 extern s32 D_7159B0;
 extern s32 D_71A790;
@@ -169,7 +143,7 @@ void Credits_DrawTextPage(struct S_483C0_1 *page, s32 y) {
             return;
         }
         if (line->unk4 < 0) {
-            x = (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unkE) >> 1);
+            x = (gGfx.screenWidth >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unkE) >> 1);
         } else {
             x = line->unk4;
         }
@@ -184,20 +158,20 @@ void Credits_DrawImageCI8(struct S_483C0_1 *page, s32 top) {
     u32 img;
 
     Gfx_SetPrimColor(0, 0, 0, 0xFF);
-    gSPSegment(gGfx.unk4->unk8++, 1, OS_PHYSICAL_TO_K0(gScreenScratch.unk0));
+    gSPSegment(gGfx.disp->gfxHead++, 1, OS_PHYSICAL_TO_K0(gScreenScratch.credits.imageBlock0));
     Gfx_SetRenderMode(2, 3);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
-    gDPLoadTLUT_pal256(gGfx.unk4->unk8++, 0x01012C10);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
+    gDPLoadTLUT_pal256(gGfx.disp->gfxHead++, 0x01012C10);
     img = 0x01000008;
     for (i = 0; i < 236; i += 4, img += 320 * 4) {
         y = i + top;
-        if (y < 0 || y >= gGfx.unk17A) {
+        if (y < 0 || y >= gGfx.screenHeight) {
             continue;
         }
-        gDPLoadTextureTile(gGfx.unk4->unk8++, img, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, 0, 320, 4, 0, G_TX_WRAP,
+        gDPLoadTextureTile(gGfx.disp->gfxHead++, img, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, 0, 320, 4, 0, G_TX_WRAP,
                            G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-        gSPTextureRectangle(gGfx.unk4->unk8++, 160 << 2, y << 2, 480 << 2, (y + 4) << 2, G_TX_RENDERTILE, 0, 0,
+        gSPTextureRectangle(gGfx.disp->gfxHead++, 160 << 2, y << 2, 480 << 2, (y + 4) << 2, G_TX_RENDERTILE, 0, 0,
                             1 << 10, 1 << 10);
     }
     Kanji_SetupDraw();
@@ -209,42 +183,42 @@ void Credits_DrawImageCI4(struct S_483C0_1 *page, s32 top) {
     u32 img;
 
     Gfx_SetPrimColor(0, 0, 0, 0xFF);
-    gSPSegment(gGfx.unk4->unk8++, 1, OS_PHYSICAL_TO_K0(gScreenScratch.unk4));
+    gSPSegment(gGfx.disp->gfxHead++, 1, OS_PHYSICAL_TO_K0(gScreenScratch.credits.imageBlock1));
     Gfx_SetRenderMode(2, 3);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
-    gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, 0x01009610);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
+    gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, 0x01009610);
     img = 0x01000008;
     for (i = 0; i < 232; i += 8, img += 320 * 8 / 2) {
         y = i + top;
-        if (y < 0 || y >= gGfx.unk17A) {
+        if (y < 0 || y >= gGfx.screenHeight) {
             continue;
         }
-        gDPLoadTextureTile_4b(gGfx.unk4->unk8++, img, G_IM_FMT_CI, 320, 0, 0, 0, 320, 8, 0, G_TX_WRAP,
+        gDPLoadTextureTile_4b(gGfx.disp->gfxHead++, img, G_IM_FMT_CI, 320, 0, 0, 0, 320, 8, 0, G_TX_WRAP,
                               G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-        gSPTextureRectangle(gGfx.unk4->unk8++, 160 << 2, y << 2, 480 << 2, (y + 8) << 2, G_TX_RENDERTILE, 0, 0,
+        gSPTextureRectangle(gGfx.disp->gfxHead++, 160 << 2, y << 2, 480 << 2, (y + 8) << 2, G_TX_RENDERTILE, 0, 0,
                             1 << 10, 1 << 10);
     }
     Kanji_SetupDraw();
 }
 
 void Credits_FadeOutBackdrop(struct S_483C0_1 *page, s32 y) {
-    if (gScreenScratch.unk1A == 2) {
-        gScreenScratch.unk1A = 3;
-        gScreenScratch.unk14 = 255.0f;
+    if (gScreenScratch.credits.backdropState == 2) {
+        gScreenScratch.credits.backdropState = 3;
+        gScreenScratch.credits.backdropAlpha = 255.0f;
     }
 }
 
 void Credits_ShowBackdrop(struct S_483C0_1 *page, s32 y) {
-    if (gScreenScratch.unk1A == 2 && gScreenScratch.unk19 < page->unkC) {
-        gScreenScratch.unk1A = 3;
-        gScreenScratch.unk14 = 255.0f;
+    if (gScreenScratch.credits.backdropState == 2 && gScreenScratch.credits.backdropIndex < page->unkC) {
+        gScreenScratch.credits.backdropState = 3;
+        gScreenScratch.credits.backdropAlpha = 255.0f;
         return;
     }
-    if (gScreenScratch.unk1A == 0 && gScreenScratch.unk19 < page->unkC) {
-        gScreenScratch.unk1A = 1;
-        gScreenScratch.unk14 = 0.0f;
-        gScreenScratch.unk19 = page->unkC;
+    if (gScreenScratch.credits.backdropState == 0 && gScreenScratch.credits.backdropIndex < page->unkC) {
+        gScreenScratch.credits.backdropState = 1;
+        gScreenScratch.credits.backdropAlpha = 0.0f;
+        gScreenScratch.credits.backdropIndex = page->unkC;
     }
 }
 
@@ -252,37 +226,37 @@ void Credits_DrawBackdrop(void) {
     s16 i;
     u32 img;
 
-    if (gScreenScratch.unk19 < 4 || gScreenScratch.unk1A == 0) {
+    if (gScreenScratch.credits.backdropIndex < 4 || gScreenScratch.credits.backdropState == 0) {
         return;
     }
-    switch (gScreenScratch.unk1A) {
+    switch (gScreenScratch.credits.backdropState) {
         case 1:
-            gScreenScratch.unk14 += 8.0f;
-            if (gScreenScratch.unk14 > 255.0f) {
-                gScreenScratch.unk14 = 255.0f;
-                gScreenScratch.unk1A = 2;
+            gScreenScratch.credits.backdropAlpha += 8.0f;
+            if (gScreenScratch.credits.backdropAlpha > 255.0f) {
+                gScreenScratch.credits.backdropAlpha = 255.0f;
+                gScreenScratch.credits.backdropState = 2;
             }
             break;
         case 3:
-            gScreenScratch.unk14 -= 8.0f;
-            if (gScreenScratch.unk14 < 0.0f) {
-                gScreenScratch.unk14 = 0.0f;
-                gScreenScratch.unk1A = 0;
+            gScreenScratch.credits.backdropAlpha -= 8.0f;
+            if (gScreenScratch.credits.backdropAlpha < 0.0f) {
+                gScreenScratch.credits.backdropAlpha = 0.0f;
+                gScreenScratch.credits.backdropState = 0;
                 return;
             }
             break;
     }
-    Gfx_SetPrimColor(0x70, 0x70, 0x70, gScreenScratch.unk14);
-    gSPSegment(gGfx.unk4->unk8++, 1, OS_PHYSICAL_TO_K0(gScreenScratch.unk8));
+    Gfx_SetPrimColor(0x70, 0x70, 0x70, gScreenScratch.credits.backdropAlpha);
+    gSPSegment(gGfx.disp->gfxHead++, 1, OS_PHYSICAL_TO_K0(gScreenScratch.credits.backdropBlock));
     Gfx_SetRenderMode(3, 7);
-    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_NONE);
-    img = sCreditsBackdrops[gScreenScratch.unk19 - 4];
+    gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_NONE);
+    img = sCreditsBackdrops[gScreenScratch.credits.backdropIndex - 4];
     for (i = 0; i < 344; i += 16, img += 480 * 16 / 2) {
-        gDPLoadTextureTile_4b(gGfx.unk4->unk8++, img, G_IM_FMT_IA, 480, 0, 0, 0, 480, 16, 0, G_TX_WRAP,
+        gDPLoadTextureTile_4b(gGfx.disp->gfxHead++, img, G_IM_FMT_IA, 480, 0, 0, 0, 480, 16, 0, G_TX_WRAP,
                               G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-        gSPTextureRectangle(gGfx.unk4->unk8++, 80 << 2, (i + 60) << 2, 560 << 2, (i + 76) << 2,
+        gSPTextureRectangle(gGfx.disp->gfxHead++, 80 << 2, (i + 60) << 2, 560 << 2, (i + 76) << 2,
                             G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
     }
 }
@@ -293,19 +267,19 @@ void Credits_Init(void) {
 
     Game_ClearFrame();
     Sched_EnterHiRes(0);
-    gMenuState = 0x11;
-    gScreenScratch.unkC = -D_8009F7EA * 1.1f;
-    gScreenScratch.unk18 = 0;
-    gScreenScratch.unk19 = 0;
-    gScreenScratch.unk1A = 0;
+    gMenuState.returnMode = 0x11;
+    gScreenScratch.credits.scroll = -D_8009F7EA * 1.1f;
+    gScreenScratch.credits.phase = 0;
+    gScreenScratch.credits.backdropIndex = 0;
+    gScreenScratch.credits.backdropState = 0;
     pos = 0;
     for (page = sCreditsPages; page->unk4 != -1; page++) {
         page->unk0 = pos;
         pos += page->unk4;
     }
-    gScreenScratch.unk0 = File_LoadCompressed(&D_7159B0, &D_71A790);
-    gScreenScratch.unk4 = File_LoadCompressed(&D_714610, &D_7159B0);
-    gScreenScratch.unk8 = File_LoadCompressed(&D_797BC0, &D_7B5A30);
+    gScreenScratch.credits.imageBlock0 = File_LoadCompressed(&D_7159B0, &D_71A790);
+    gScreenScratch.credits.imageBlock1 = File_LoadCompressed(&D_714610, &D_7159B0);
+    gScreenScratch.credits.backdropBlock = File_LoadCompressed(&D_797BC0, &D_7B5A30);
     Kanji_LoadFont();
     Music_Play(0xE);
 }
@@ -314,9 +288,9 @@ void Credits_Init(void) {
 void Credits_Free(void) {
     Music_Stop();
     Kanji_FreeFont();
-    File_Release(gScreenScratch.unk0);
-    File_Release(gScreenScratch.unk4);
-    File_Release(gScreenScratch.unk8);
+    File_Release(gScreenScratch.credits.imageBlock0);
+    File_Release(gScreenScratch.credits.imageBlock1);
+    File_Release(gScreenScratch.credits.backdropBlock);
     Game_ClearFrame();
     Sched_ExitHiRes();
 }
@@ -332,7 +306,7 @@ void Credits_Draw(void) {
     Gfx_SetColorImage(1);
     Credits_DrawBackdrop();
     Kanji_SetupDraw();
-    top = gScreenScratch.unkC;
+    top = gScreenScratch.credits.scroll;
     bottom = D_8009F7EA + top;
     for (page = sCreditsPages; page->unk4 != -1; page++) {
         if (page->unk0 < top + page->unk8 || page->unk0 > bottom) {
@@ -343,24 +317,24 @@ void Credits_Draw(void) {
 }
 
 s32 Credits_Update(void) {
-    switch (gScreenScratch.unk18) {
+    switch (gScreenScratch.credits.phase) {
         case 0:
-            gScreenScratch.unkC += 0.68136f;
-            if (gScreenScratch.unkC >= 3900.0f) {
-                gScreenScratch.unk18++;
-                gScreenScratch.unk10 = 300.0f;
+            gScreenScratch.credits.scroll += 0.68136f;
+            if (gScreenScratch.credits.scroll >= 3900.0f) {
+                gScreenScratch.credits.phase++;
+                gScreenScratch.credits.endTimer = 300.0f;
             }
             break;
         case 1:
-            gScreenScratch.unk10 -= 2.0f;
-            if (gScreenScratch.unk10 < 0.0f) {
-                gScreenScratch.unk18++;
+            gScreenScratch.credits.endTimer -= 2.0f;
+            if (gScreenScratch.credits.endTimer < 0.0f) {
+                gScreenScratch.credits.phase++;
                 Fade_Start(6, 0x10, 0, 0, 0);
             }
             break;
         case 2:
-            if (!(gGfx.unk184 & 0xB)) {
-                gGfx.unk184 = 0;
+            if (!(gGfx.fadeMode & 0xB)) {
+                gGfx.fadeMode = 0;
                 Credits_Free();
                 if (D_800A9519 == 2) {
                     return 0xF;

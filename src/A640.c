@@ -1,35 +1,22 @@
 #include "common.h"
 
-struct S_D_800A9A20 {
-    /* 0x000 */ char pad0[0x267];
-    /* 0x267 */ u8 unk267;
-};
 struct S_A640_2 {
     /* 0x0 */ s16 unk0;
     /* 0x2 */ s16 unk2;
 };
-extern struct S_D_800A9A20 gScheduler;
+extern Scheduler gScheduler;
 extern OSMesgQueue D_80088ECC;
 /* The audio manager's command lists and frame infos. */
 struct S_D_80088EE8 {
     /* 0x0 */ Acmd *unk0[2];
     /* 0x8 */ struct S_A640_3 *unk8[3];
 };
-/* A scheduler task (src/530E0.c's S_D_800A9C60). */
-struct S_A640_4 {
-    /* 0x00 */ void *unk0;
-    /* 0x04 */ void *unk4;
-    /* 0x08 */ OSMesg unk8;
-    /* 0x0C */ OSMesgQueue *unkC;
-    /* 0x10 */ OSTask unk10;
-    /* 0x50 */ s32 unk50;
-};
 /* An audio frame: the buffer, its length and its task. */
 struct S_A640_3 {
     /* 0x00 */ s16 *unk0;
     /* 0x04 */ s16 unk4;
     /* 0x06 */ char pad6[0x2];
-    /* 0x08 */ struct S_A640_4 unk8;
+    /* 0x08 */ SchedTask unk8;
 };
 extern u8 D_8006B700[];
 extern u8 D_8006B7D0[];
@@ -82,19 +69,9 @@ struct S_A640_6 {
     /* 0x10 */ u32 unk10;
 };
 
-/* The scheduler client of src/530E0.c (its message queue at 0x104 is D_80088ECC). */
-struct S_530E0_0 {
-    /* 0x000 */ struct S_530E0_0 *unk0;
-    /* 0x004 */ OSMesg unk4;
-    /* 0x008 */ OSMesg unk8[0x3F];
-    /* 0x104 */ OSMesgQueue unk104;
-    /* 0x11C */ u8 unk11C;
-    /* 0x11D */ u8 unk11D;
-    /* 0x11E */ u8 unk11E;
-};
 struct S_D_80088DB0 sAudioStats;
 s32 sAudioSchedCmdQueue;
-struct S_530E0_0 sAudioSchedClient;
+SchedClient sAudioSchedClient;
 struct S_D_80088EE8 sAudioBuffers;
 OSThread sAudioThread;
 OSMesgQueue sAudioReplyQueue;
@@ -236,7 +213,7 @@ void AudioMgr_ThreadEntry(void *arg) {
     Sys_DisableFpuExceptions();
     while (!done) {
         osRecvMesg(&D_80088ECC, (OSMesg *) &msg, OS_MESG_BLOCK);
-        if (gScheduler.unk267 != 0) {
+        if (gScheduler.preNmi != 0) {
             Music_Shutdown();
             done = 1;
             Sfx_Shutdown();
@@ -264,7 +241,7 @@ s32 AudioMgr_HandleFrame(struct S_A640_3 *frame, struct S_A640_3 *lastFrame) {
     Acmd *cmdp;
     s32 cmdLen;
     s32 left;
-    struct S_A640_4 *task;
+    SchedTask *task;
 
     AudioMgr_ClearDma();
     outBuf = (s16 *) osVirtualToPhysical(frame->unk0);
@@ -291,24 +268,24 @@ s32 AudioMgr_HandleFrame(struct S_A640_3 *frame, struct S_A640_3 *lastFrame) {
         return 0;
     }
     task = &frame->unk8;
-    task->unk50 = 8;
-    task->unkC = &sAudioReplyQueue;
-    task->unk8 = frame;
-    task->unk10.t.data_ptr = (u64 *) sAudioBuffers.unk0[sAudioCmdListIndex];
-    task->unk10.t.data_size = (cmdp - sAudioBuffers.unk0[sAudioCmdListIndex]) * sizeof(Acmd);
-    task->unk10.t.type = M_AUDTASK;
-    task->unk10.t.ucode_boot = (u64 *) D_8006B700;
-    task->unk10.t.ucode_boot_size = D_8006B7D0_end - D_8006B700;
-    task->unk10.t.flags = 0;
-    task->unk10.t.ucode = (u64 *) D_8006B7D0;
-    task->unk10.t.ucode_data = (u64 *) D_80087150;
-    task->unk10.t.ucode_data_size = 0x800;
-    task->unk10.t.dram_stack = NULL;
-    task->unk10.t.dram_stack_size = 0;
-    task->unk10.t.output_buff = NULL;
-    task->unk10.t.output_buff_size = 0;
-    task->unk10.t.yield_data_ptr = NULL;
-    task->unk10.t.yield_data_size = 0;
+    task->flags = 8;
+    task->doneQueue = &sAudioReplyQueue;
+    task->doneMsg = frame;
+    task->task.t.data_ptr = (u64 *) sAudioBuffers.unk0[sAudioCmdListIndex];
+    task->task.t.data_size = (cmdp - sAudioBuffers.unk0[sAudioCmdListIndex]) * sizeof(Acmd);
+    task->task.t.type = M_AUDTASK;
+    task->task.t.ucode_boot = (u64 *) D_8006B700;
+    task->task.t.ucode_boot_size = D_8006B7D0_end - D_8006B700;
+    task->task.t.flags = 0;
+    task->task.t.ucode = (u64 *) D_8006B7D0;
+    task->task.t.ucode_data = (u64 *) D_80087150;
+    task->task.t.ucode_data_size = 0x800;
+    task->task.t.dram_stack = NULL;
+    task->task.t.dram_stack_size = 0;
+    task->task.t.output_buff = NULL;
+    task->task.t.output_buff_size = 0;
+    task->task.t.yield_data_ptr = NULL;
+    task->task.t.yield_data_size = 0;
     osSendMesg((OSMesgQueue *) sAudioSchedCmdQueue, task, OS_MESG_BLOCK);
     sAudioCmdListIndex ^= 1;
     return 1;

@@ -29,19 +29,7 @@ void ObjTask_Oscillate(s32 obj, ObjTask *task);
 void ObjTask_SpawnBurst(s32 obj, ObjTaskSpawnBurst *task);
 void ObjTask_BlendAnimation(s32 obj, ObjTaskAnim *task);
 void ObjTask_SetAnimation(Obj *obj, ObjTaskAnim *task);
-/* The display state D_8009F674 points to. */
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xE34C];
-    /* 0xE358 */ u32 unkE358;
-};
-/* The graphics globals (src/1FCA0.c). */
-struct S_D_8009F670 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-};
-extern struct S_D_8009F670 gGfx;
+extern GfxGlobals gGfx;
 void Gfx_DrawImageStripsCI4(struct S_B6B0_8 *img, void *base);
 
 void ObjTask_TurnTo(Obj *obj, ObjTaskTurnTo *task);
@@ -297,56 +285,56 @@ void ObjTask_ClearAll(obj) Obj *obj; {
 }
 
 void Gfx_DrawBlinkingRect(s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b, u8 a) {
-    if ((gGfx.unk4->unkE358 & 0xF) < 13) {
-    gDPPipeSync(gGfx.unk4->unk8++);
+    if ((gGfx.disp->frameCount & 0xF) < 13) {
+    gDPPipeSync(gGfx.disp->gfxHead++);
     Gfx_SetPrimColor(r, g, b, a);
     Gfx_SetRenderMode(3, 2);
-    gDPFillRectangle(gGfx.unk4->unk8++, x, y, x + w, y + h);
-    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPFillRectangle(gGfx.disp->gfxHead++, x, y, x + w, y + h);
+    gDPPipeSync(gGfx.disp->gfxHead++);
     }
 }
 
 void Gfx_DrawRect(s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b, u8 a) {
-    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPPipeSync(gGfx.disp->gfxHead++);
     Gfx_SetPrimColor(r, g, b, a);
     Gfx_SetRenderMode(3, 2);
-    gDPFillRectangle(gGfx.unk4->unk8++, x, y, x + w, y + h);
-    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPFillRectangle(gGfx.disp->gfxHead++, x, y, x + w, y + h);
+    gDPPipeSync(gGfx.disp->gfxHead++);
 }
 
 void Gfx_SetupSpriteMode(u8 combiner) {
     Gfx_SetRenderMode(4, combiner);
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_1, 0x7F7F7F00);
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_1, 0x7F7F7F00);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0xFFFFFF00);
 }
 
 void Gfx_LoadSprite(struct S_B6B0_9 *spr, s32 seg, u8 flags, u16 x, u16 y) {
-    gDPPipeSync(gGfx.unk4->unk8++);
-    gSPSegment(gGfx.unk4->unk8++, 1, (spr->unk10 == 0 ? seg : spr->unk10) + 0x80000000);
-    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPPipeSync(gGfx.disp->gfxHead++);
+    gSPSegment(gGfx.disp->gfxHead++, 1, (spr->unk10 == 0 ? seg : spr->unk10) + 0x80000000);
+    gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     if (flags & 2) {
-        gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
+        gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
     } else {
-        gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+        gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
     }
     if (spr->unk2 == 2) {
-        gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+        gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
         if (spr->unk0 == 0) {
-            gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, spr->unkC);
-            gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, spr->unk8, G_IM_FMT_CI, spr->unk4, spr->unk6, 0, 0, 0,
+            gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, spr->unkC);
+            gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, spr->unk8, G_IM_FMT_CI, spr->unk4, spr->unk6, 0, 0, 0,
                                    0, 0, 0, 0);
         } else {
-            gDPLoadTLUT_pal256(gGfx.unk4->unk8++, spr->unkC);
-            gDPLoadTextureBlock(gGfx.unk4->unk8++, spr->unk8, G_IM_FMT_CI, G_IM_SIZ_8b, spr->unk4, spr->unk6,
+            gDPLoadTLUT_pal256(gGfx.disp->gfxHead++, spr->unkC);
+            gDPLoadTextureBlock(gGfx.disp->gfxHead++, spr->unk8, G_IM_FMT_CI, G_IM_SIZ_8b, spr->unk4, spr->unk6,
                                 0, 0, 0, 0, 0, 0, 0);
         }
     }
     if (flags & 1) {
-        gSPTextureRectangle(gGfx.unk4->unk8++, x << 2, y << 2, (x + spr->unk4) << 2, (y + spr->unk6) << 2,
+        gSPTextureRectangle(gGfx.disp->gfxHead++, x << 2, y << 2, (x + spr->unk4) << 2, (y + spr->unk6) << 2,
                             G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
     }
     if (!(flags & 2)) {
-        gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
+        gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
     }
 }
 
@@ -357,33 +345,33 @@ void Gfx_DrawImageStripsCI4(struct S_B6B0_8 *img, void *base) {
     s16 y0;
     s16 y1;
 
-    gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 15, img->unk4);
+    gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 15, img->unk4);
     w = img->unk10 * img->unk8;
     addr = img->unk0;
     for (y = 0; y <= img->unk12 - img->unk14; y += img->unk14, addr += img->unk10 * img->unk14 / 2) {
         y0 = y * img->unk8 + img->unkE;
         y1 = (y + img->unk14) * img->unk8 + img->unkE;
-        gDPLoadTextureTile_4b(gGfx.unk4->unk8++, addr, G_IM_FMT_CI, img->unk10, 0, 0, 0, img->unk10,
+        gDPLoadTextureTile_4b(gGfx.disp->gfxHead++, addr, G_IM_FMT_CI, img->unk10, 0, 0, 0, img->unk10,
                               img->unk14, 15, 0, 0, 0, 0, 0, 0);
-        gSPTextureRectangle(gGfx.unk4->unk8++, img->unkC << 2, y0 << 2, (img->unkC + w) << 2, y1 << 2,
+        gSPTextureRectangle(gGfx.disp->gfxHead++, img->unkC << 2, y0 << 2, (img->unkC + w) << 2, y1 << 2,
                             G_TX_RENDERTILE, 0, 0, 1024.0f / img->unk8, 1024.0f / img->unk8);
     }
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
 }
 
 void Gfx_DrawImageCI4(void *img, void *base) {
-    gSPSegment(gGfx.unk4->unk8++, 1, (u32)base + 0x80000000);
+    gSPSegment(gGfx.disp->gfxHead++, 1, (u32)base + 0x80000000);
     Gfx_SetRenderMode(3, 4);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     Gfx_DrawImageStripsCI4(img, base);
 }
 
 void Gfx_DrawImageCI4Blend(void *img, void *base) {
-    gSPSegment(gGfx.unk4->unk8++, 1, (u32)base + 0x80000000);
+    gSPSegment(gGfx.disp->gfxHead++, 1, (u32)base + 0x80000000);
     Gfx_SetRenderMode(3, 9);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     Gfx_DrawImageStripsCI4(img, base);
 }
 
@@ -394,20 +382,20 @@ void Gfx_DrawImageCI8(struct S_B6B0_8 *img, void *base) {
     s16 y0;
     s16 y1;
 
-    gSPSegment(gGfx.unk4->unk8++, 1, (u32)base + 0x80000000);
+    gSPSegment(gGfx.disp->gfxHead++, 1, (u32)base + 0x80000000);
     Gfx_SetRenderMode(3, 4);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
-    gDPLoadTLUT_pal256(gGfx.unk4->unk8++, img->unk4);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
+    gDPLoadTLUT_pal256(gGfx.disp->gfxHead++, img->unk4);
     w = img->unk10 * img->unk8;
     addr = img->unk0;
     for (y = 0; y <= img->unk12 - img->unk14; y += img->unk14, addr += img->unk10 * img->unk14) {
         y0 = y * img->unk8 + img->unkE;
         y1 = (y + img->unk14) * img->unk8 + img->unkE;
-        gDPLoadTextureTile(gGfx.unk4->unk8++, addr, G_IM_FMT_CI, G_IM_SIZ_8b, img->unk10, 0, 0, 0,
+        gDPLoadTextureTile(gGfx.disp->gfxHead++, addr, G_IM_FMT_CI, G_IM_SIZ_8b, img->unk10, 0, 0, 0,
                            img->unk10, img->unk14, 0, 0, 0, 0, 0, 0, 0);
-        gSPTextureRectangle(gGfx.unk4->unk8++, img->unkC << 2, y0 << 2, (img->unkC + w) << 2, y1 << 2,
+        gSPTextureRectangle(gGfx.disp->gfxHead++, img->unkC << 2, y0 << 2, (img->unkC + w) << 2, y1 << 2,
                             G_TX_RENDERTILE, 0, 0, 1024.0f / img->unk8, 1024.0f / img->unk8);
     }
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
 }

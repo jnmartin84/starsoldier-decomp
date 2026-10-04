@@ -10,6 +10,14 @@ typedef struct Vec3 {
     f32 x, y, z;
 } Vec3;
 
+/* A vector that some functions index as an array: f32[3] element accesses and Vec3 member
+ * accesses compile differently (gGfx.eye: Camera_ClipPoint needs the array, the camera code the
+ * Vec3), so a field read both ways is this union. */
+typedef union Vec3Array {
+    Vec3 v;
+    f32 a[3];
+} Vec3Array;
+
 /* A key of a spline path (0x10 bytes; Spline_EvalVec3Keys, the camera scenes, Obj.splineKeys):
  * a value and its time (-1 the leading key, negative holds, -2 ends a path). Obj.rotVel and
  * Obj.headingVel use the same layout for a rate and its duration. */

@@ -12,29 +12,8 @@ struct S_3D010_6640 {
     /* 0x13 */ u8 unk13;
 };                                                  /* size = 0x14 */
 extern Course gCourse;
-/* The display state D_8009F674 points to. */
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xA014];
-    /* 0xA020 */ Mtx unkA020[0x100];
-    /* 0xE020 */ char padE020[0x40];
-    /* 0xE060 */ f32 unkE060[4][4];
-    /* 0xE0A0 */ char padE0A0[0x2BC];
-    /* 0xE35C */ u8 unkE35C;
-    /* 0xE35D */ char padE35D[0x2];
-    /* 0xE35F */ u8 unkE35F;
-};
-extern struct S_D_8009F674 *D_8009F674;
-/* The graphics globals (src/1FCA0.c). */
-struct S_D_8009F670 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ char pad8[0x170];
-    /* 0x178 */ s16 unk178;
-    /* 0x17A */ s16 unk17A;
-};
-extern struct S_D_8009F670 gGfx;
+extern DisplayState *D_8009F674;
+extern GfxGlobals gGfx;
 extern f32 D_800A0D28;
 extern u8 D_1000000[];
 extern f32 gMatrixStack[4][4];
@@ -170,7 +149,7 @@ void CourseWave_Draw(CourseLayer *layer) {
     s16 phase;
     CourseNode *e;
 
-    vtx = &layer->waveVerts[gGfx.unk4->unkE35F * 0x69];
+    vtx = &layer->waveVerts[gGfx.disp->slot * 0x69];
     src = (Vtx *) ((u8 *) layer->imageBank + ((u32) D_1000430 & 0xFFFFFF));
     a = layer->waveDist0;
     b = layer->waveDist1;
@@ -190,91 +169,91 @@ void CourseWave_Draw(CourseLayer *layer) {
     }
     Math_MtxFTranslate(gMatrixStack, layer->vec80.x, layer->vec80.y, layer->vec80.z);
     Math_MtxFRotateZ(gMatrixStack, layer->vec74.z);
-    Math_MtxFMul(gMatrixStack, gGfx.unk4->unkE060, gMatrixStack);
-    Math_MtxFToMtx(gMatrixStack, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
-    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
+    Math_MtxFMul(gMatrixStack, gGfx.disp->viewMtxF, gMatrixStack);
+    Math_MtxFToMtx(gMatrixStack, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    gGfx.unk4->unkE35C++;
-    gSPSegment(gGfx.unk4->unk8++, 1, (u32) layer->imageBank + 0x80000000);
-    gDPSetRenderMode(gGfx.unk4->unk8++, 0xFA006230, 0);
-    gDPSetCombine(gGfx.unk4->unk8++, 0x127E24, 0xFFFFF9FC);
+    gGfx.disp->mtxCount++;
+    gSPSegment(gGfx.disp->gfxHead++, 1, (u32) layer->imageBank + 0x80000000);
+    gDPSetRenderMode(gGfx.disp->gfxHead++, 0xFA006230, 0);
+    gDPSetCombine(gGfx.disp->gfxHead++, 0x127E24, 0xFFFFF9FC);
     Gfx_EnableFog();
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_1, 0x7F7F7F00);
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
-    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
-    gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, D_1000410);
-    gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, D_1000008, G_IM_FMT_CI, 128, 16, 0, G_TX_WRAP | G_TX_NOMIRROR,
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_1, 0x7F7F7F00);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0xFFFFFF00);
+    gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
+    gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, D_1000410);
+    gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, D_1000008, G_IM_FMT_CI, 128, 16, 0, G_TX_WRAP | G_TX_NOMIRROR,
                            G_TX_WRAP | G_TX_NOMIRROR, 7, 4, G_TX_NOLOD, G_TX_NOLOD);
-    gSPVertex(gGfx.unk4->unk8++, vtx, 31, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 1, 4, 5, 0, 1, 5, 2, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 2, 5, 6, 0, 2, 6, 7, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 3, 2, 7, 0, 3, 7, 8, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 4, 9, 10, 0, 4, 10, 5, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 9, 11, 12, 0, 9, 12, 10, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 10, 12, 13, 0, 10, 13, 14, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 5, 10, 14, 0, 5, 14, 6, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 6, 14, 15, 0, 6, 15, 16, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 14, 13, 17, 0, 14, 17, 15, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 15, 17, 18, 0, 15, 18, 19, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 16, 15, 19, 0, 16, 19, 20, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 8, 7, 21, 0, 8, 21, 22, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 7, 6, 16, 0, 7, 16, 21, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 21, 16, 20, 0, 21, 20, 23, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 22, 21, 23, 0, 22, 23, 24, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 11, 25, 26, 0, 11, 26, 12, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 25, 27, 28, 0, 25, 28, 26, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 26, 28, 29, 0, 26, 29, 30, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 12, 26, 30, 0, 12, 30, 13, 0);
-    gSPVertex(gGfx.unk4->unk8++, &vtx[31], 31, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 1, 4, 5, 0, 1, 5, 2, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 2, 5, 6, 0, 2, 6, 7, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 3, 2, 7, 0, 3, 7, 8, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 8, 7, 9, 0, 8, 9, 10, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 7, 6, 11, 0, 7, 11, 9, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 9, 11, 12, 0, 9, 12, 13, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 10, 9, 13, 0, 10, 13, 14, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 15, 16, 17, 0, 15, 17, 18, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 16, 8, 10, 0, 16, 10, 17, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 17, 10, 14, 0, 17, 14, 19, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 18, 17, 19, 0, 18, 19, 20, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 20, 19, 21, 0, 20, 21, 22, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 19, 14, 23, 0, 19, 23, 21, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 21, 23, 24, 0, 21, 24, 25, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 22, 21, 25, 0, 22, 25, 26, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 14, 13, 27, 0, 14, 27, 23, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 13, 12, 28, 0, 13, 28, 27, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 27, 28, 29, 0, 27, 29, 30, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 23, 27, 30, 0, 23, 30, 24, 0);
-    gSPVertex(gGfx.unk4->unk8++, &vtx[62], 32, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 1, 4, 5, 0, 1, 5, 2, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 2, 5, 6, 0, 2, 6, 7, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 3, 2, 7, 0, 3, 7, 8, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 9, 10, 11, 0, 9, 11, 12, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 10, 0, 3, 0, 10, 3, 11, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 11, 3, 8, 0, 11, 8, 13, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 12, 11, 13, 0, 12, 13, 14, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 15, 16, 17, 0, 15, 17, 18, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 16, 19, 20, 0, 16, 20, 17, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 17, 20, 21, 0, 17, 21, 22, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 18, 17, 22, 0, 18, 22, 23, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 19, 24, 25, 0, 19, 25, 20, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 24, 26, 27, 0, 24, 27, 25, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 25, 27, 9, 0, 25, 9, 28, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 20, 25, 28, 0, 20, 28, 21, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 21, 28, 29, 0, 21, 29, 30, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 28, 9, 12, 0, 28, 12, 29, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 29, 12, 14, 0, 29, 14, 31, 0);
-    gSPVertex(gGfx.unk4->unk8++, &vtx[94], 11, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 4, 5, 6, 0, 4, 6, 7, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 5, 8, 0, 0, 5, 0, 6, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 6, 0, 3, 0, 6, 3, 9, 0);
-    gSP2Triangles(gGfx.unk4->unk8++, 7, 6, 9, 0, 7, 9, 10, 0);
+    gSPVertex(gGfx.disp->gfxHead++, vtx, 31, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 1, 4, 5, 0, 1, 5, 2, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 2, 5, 6, 0, 2, 6, 7, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 3, 2, 7, 0, 3, 7, 8, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 4, 9, 10, 0, 4, 10, 5, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 9, 11, 12, 0, 9, 12, 10, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 10, 12, 13, 0, 10, 13, 14, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 5, 10, 14, 0, 5, 14, 6, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 6, 14, 15, 0, 6, 15, 16, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 14, 13, 17, 0, 14, 17, 15, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 15, 17, 18, 0, 15, 18, 19, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 16, 15, 19, 0, 16, 19, 20, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 8, 7, 21, 0, 8, 21, 22, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 7, 6, 16, 0, 7, 16, 21, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 21, 16, 20, 0, 21, 20, 23, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 22, 21, 23, 0, 22, 23, 24, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 11, 25, 26, 0, 11, 26, 12, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 25, 27, 28, 0, 25, 28, 26, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 26, 28, 29, 0, 26, 29, 30, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 12, 26, 30, 0, 12, 30, 13, 0);
+    gSPVertex(gGfx.disp->gfxHead++, &vtx[31], 31, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 1, 4, 5, 0, 1, 5, 2, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 2, 5, 6, 0, 2, 6, 7, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 3, 2, 7, 0, 3, 7, 8, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 8, 7, 9, 0, 8, 9, 10, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 7, 6, 11, 0, 7, 11, 9, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 9, 11, 12, 0, 9, 12, 13, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 10, 9, 13, 0, 10, 13, 14, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 15, 16, 17, 0, 15, 17, 18, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 16, 8, 10, 0, 16, 10, 17, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 17, 10, 14, 0, 17, 14, 19, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 18, 17, 19, 0, 18, 19, 20, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 20, 19, 21, 0, 20, 21, 22, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 19, 14, 23, 0, 19, 23, 21, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 21, 23, 24, 0, 21, 24, 25, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 22, 21, 25, 0, 22, 25, 26, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 14, 13, 27, 0, 14, 27, 23, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 13, 12, 28, 0, 13, 28, 27, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 27, 28, 29, 0, 27, 29, 30, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 23, 27, 30, 0, 23, 30, 24, 0);
+    gSPVertex(gGfx.disp->gfxHead++, &vtx[62], 32, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 1, 4, 5, 0, 1, 5, 2, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 2, 5, 6, 0, 2, 6, 7, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 3, 2, 7, 0, 3, 7, 8, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 9, 10, 11, 0, 9, 11, 12, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 10, 0, 3, 0, 10, 3, 11, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 11, 3, 8, 0, 11, 8, 13, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 12, 11, 13, 0, 12, 13, 14, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 15, 16, 17, 0, 15, 17, 18, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 16, 19, 20, 0, 16, 20, 17, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 17, 20, 21, 0, 17, 21, 22, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 18, 17, 22, 0, 18, 22, 23, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 19, 24, 25, 0, 19, 25, 20, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 24, 26, 27, 0, 24, 27, 25, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 25, 27, 9, 0, 25, 9, 28, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 20, 25, 28, 0, 20, 28, 21, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 21, 28, 29, 0, 21, 29, 30, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 28, 9, 12, 0, 28, 12, 29, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 29, 12, 14, 0, 29, 14, 31, 0);
+    gSPVertex(gGfx.disp->gfxHead++, &vtx[94], 11, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 4, 5, 6, 0, 4, 6, 7, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 5, 8, 0, 0, 5, 0, 6, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 6, 0, 3, 0, 6, 3, 9, 0);
+    gSP2Triangles(gGfx.disp->gfxHead++, 7, 6, 9, 0, 7, 9, 10, 0);
     Gfx_DisableFog();
 }
 
@@ -317,39 +296,39 @@ void CourseBackdrop_Draw(CourseLayer *layer) {
     struct S_3D010_6640 *e;
 
     e = &sCourseImageTable[(s8)layer->phase];
-    gSPSegment(gGfx.unk4->unk8++, 1, (u32)layer->imageBank + 0x80000000);
-    gDPSetRenderMode(gGfx.unk4->unk8++, 0x552230, 0);
-    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
-    gDPLoadTLUT_pal256(gGfx.unk4->unk8++, e->unkC);
+    gSPSegment(gGfx.disp->gfxHead++, 1, (u32)layer->imageBank + 0x80000000);
+    gDPSetRenderMode(gGfx.disp->gfxHead++, 0x552230, 0);
+    gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
+    gDPLoadTLUT_pal256(gGfx.disp->gfxHead++, e->unkC);
     Math_MtxFIdentity(m);
     Math_MtxFTranslate(m, 0.0f, 0.0f, layer->amplitude + D_800A0D28);
     Math_MtxFRotateX(m, layer->pos.x);
     Math_MtxFRotateY(m, layer->pos.y);
     Math_MtxFRotateZ(m, layer->pos.z);
     Math_MtxFScale(m, layer->vec80.x, layer->vec80.y, layer->vec80.z);
-    Math_MtxFMul(m, gGfx.unk4->unkE060, m);
-    Math_MtxFToMtx(m, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
-    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
+    Math_MtxFMul(m, gGfx.disp->viewMtxF, m);
+    Math_MtxFToMtx(m, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    gGfx.unk4->unkE35C++;
+    gGfx.disp->mtxCount++;
     vtx = (u32)layer->vertexBank + ((u32)D_1000000 & 0xFFFFFF);
     for (j = 0; j < 4; j++) {
         img = (u32)layer->imageBank + (e->unk8 & 0xFFFFFF);
-        gDPSetCombine(gGfx.unk4->unk8++, 0xFFFFFF, 0xFFFCF87C);
+        gDPSetCombine(gGfx.disp->gfxHead++, 0xFFFFFF, 0xFFFCF87C);
         for (i = 0; i < 0x80; i += 8) {
-            gDPLoadTextureBlock(gGfx.unk4->unk8++, (i << 8) + img, G_IM_FMT_CI, G_IM_SIZ_8b, 256, 8, 0,
+            gDPLoadTextureBlock(gGfx.disp->gfxHead++, (i << 8) + img, G_IM_FMT_CI, G_IM_SIZ_8b, 256, 8, 0,
                                 G_TX_CLAMP, G_TX_CLAMP, 8, 4, G_TX_NOLOD, G_TX_NOLOD);
-            gSPVertex(gGfx.unk4->unk8++, vtx, 4, 0);
-            gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
+            gSPVertex(gGfx.disp->gfxHead++, vtx, 4, 0);
+            gSP2Triangles(gGfx.disp->gfxHead++, 0, 1, 2, 0, 0, 2, 3, 0);
             vtx += 0x40;
         }
         Gfx_SetPrimColor(e->unk10, e->unk11, e->unk12, 0xFF);
-        gDPSetCombineMode(gGfx.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-        gSPVertex(gGfx.unk4->unk8++, vtx, 4, 0);
+        gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+        gSPVertex(gGfx.disp->gfxHead++, vtx, 4, 0);
         vtx += 0x40;
-        gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
+        gSP2Triangles(gGfx.disp->gfxHead++, 0, 1, 2, 0, 0, 2, 3, 0);
     }
 }
 
@@ -387,7 +366,7 @@ void CourseModel_Update(CourseLayer *layer) {
 void CourseModel_Draw(s32 layer) {
     Math_MtxFIdentity(gMatrixStack);
     Math_MtxFMul(gMatrixStack, ((CourseLayer *)layer)->mtx, gMatrixStack);
-    Math_MtxFMul(gMatrixStack, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(gMatrixStack, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&((CourseLayer *)layer)->anim);
 }
 
@@ -443,45 +422,45 @@ void CourseImage_Draw(CourseLayer *layer) {
     struct S_3D010_6640 *e;
 
     e = &sCourseImageTable[(s8)layer->phase];
-    gSPSegment(gGfx.unk4->unk8++, 1, (u32)layer->imageBank + 0x80000000);
+    gSPSegment(gGfx.disp->gfxHead++, 1, (u32)layer->imageBank + 0x80000000);
     Gfx_SetRenderMode(2, 3);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
     switch (e->unk13) {
     case 0:
-        gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, e->unkC);
-        for (y = 0; y < gGfx.unk17A; y += 8) {
+        gDPLoadTLUT_pal16(gGfx.disp->gfxHead++, 0, e->unkC);
+        for (y = 0; y < gGfx.screenHeight; y += 8) {
             sy = y + layer->pos.y;
             if (sy < 0) {
                 continue;
             }
-            if (sy >= gGfx.unk17A) {
+            if (sy >= gGfx.screenHeight) {
                 break;
             }
-            gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, e->unk8 + y * 0xA0, G_IM_FMT_CI, gGfx.unk178, 8, 0,
+            gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, e->unk8 + y * 0xA0, G_IM_FMT_CI, gGfx.screenWidth, 8, 0,
                                    G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK,
                                    G_TX_NOLOD, G_TX_NOLOD);
-            gSPTextureRectangle(gGfx.unk4->unk8++, 0, sy << 2, (gGfx.unk178 - 1) << 2, (sy + 8) << 2,
+            gSPTextureRectangle(gGfx.disp->gfxHead++, 0, sy << 2, (gGfx.screenWidth - 1) << 2, (sy + 8) << 2,
                                 G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
         }
         break;
     case 1:
-        gDPLoadTLUT_pal256(gGfx.unk4->unk8++, e->unkC);
-        for (y = 0; y < gGfx.unk17A; y += 6) {
+        gDPLoadTLUT_pal256(gGfx.disp->gfxHead++, e->unkC);
+        for (y = 0; y < gGfx.screenHeight; y += 6) {
             sy = y + layer->pos.y;
             if (sy < 0) {
                 continue;
             }
-            if (sy >= gGfx.unk17A) {
+            if (sy >= gGfx.screenHeight) {
                 break;
             }
-            gDPLoadTextureBlock(gGfx.unk4->unk8++, e->unk8 + y * gGfx.unk178, G_IM_FMT_CI, G_IM_SIZ_8b,
-                                gGfx.unk178, 6, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP,
+            gDPLoadTextureBlock(gGfx.disp->gfxHead++, e->unk8 + y * gGfx.screenWidth, G_IM_FMT_CI, G_IM_SIZ_8b,
+                                gGfx.screenWidth, 6, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-            gSPTextureRectangle(gGfx.unk4->unk8++, 0, sy << 2, (gGfx.unk178 - 1) << 2, (sy + 6) << 2,
+            gSPTextureRectangle(gGfx.disp->gfxHead++, 0, sy << 2, (gGfx.screenWidth - 1) << 2, (sy + 6) << 2,
                                 G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
         }
         break;
     }
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);
 }

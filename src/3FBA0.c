@@ -1,80 +1,15 @@
 #include "common.h"
 
 extern s32 D_8009F800;
-/* The S2DEX background (uObjBg layout) and palette load (uObjTxtrTLUT layout). */
-struct S_3FBA0_4 {
-    /* 0x00 */ u16 imageX;
-    /* 0x02 */ u16 imageW;
-    /* 0x04 */ s16 frameX;
-    /* 0x06 */ u16 frameW;
-    /* 0x08 */ u16 imageY;
-    /* 0x0A */ u16 imageH;
-    /* 0x0C */ s16 frameY;
-    /* 0x0E */ u16 frameH;
-    /* 0x10 */ u32 imagePtr;
-    /* 0x14 */ u16 imageLoad;
-    /* 0x16 */ u8 imageFmt;
-    /* 0x17 */ u8 imageSiz;
-    /* 0x18 */ u16 imagePal;
-    /* 0x1A */ u16 imageFlip;
-    /* 0x1C */ char pad1C[0xC];
-};
-struct S_3FBA0_5 {
-    /* 0x00 */ u32 type;
-    /* 0x04 */ u64 *image;
-    /* 0x08 */ u16 phead;
-    /* 0x0A */ u16 pnum;
-    /* 0x0C */ u16 zero;
-    /* 0x0E */ u16 sid;
-    /* 0x10 */ u32 flag;
-    /* 0x14 */ u32 mask;
-};
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xE054];
-    /* 0xE060 */ f32 unkE060[4][4];
-};
-struct S_D_8009F670 {
-    /* 0x000 */ char pad0[0x4];
-    /* 0x004 */ struct S_D_8009F674 *unk4;
-    /* 0x008 */ char pad8[0x170];
-    /* 0x178 */ s16 unk178;
-    /* 0x17A */ s16 unk17A;
-    /* 0x17C */ char pad17C[0x8];
-    /* 0x184 */ s8 unk184;
-    /* 0x185 */ char pad185[0xB];
-    /* 0x190 */ void *unk190;
-    /* 0x194 */ char pad194[0x4];
-    /* 0x198 */ struct S_3FBA0_4 unk198;
-    /* 0x1C0 */ struct S_3FBA0_5 unk1C0;
-};
-/* The ending screen state (this screen's view of gScreenScratch). */
-struct S_D_800ABC28 {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ char padC[0x2];
-    /* 0x0E */ s16 unkE;
-    /* 0x10 */ u8 unk10;
-    /* 0x11 */ u8 unk11;
-    /* 0x12 */ u8 unk12;
-    /* 0x13 */ u8 unk13;
-};
-extern struct S_D_8009F670 gGfx;
-extern struct S_D_800ABC28 gScreenScratch;
+extern GfxGlobals gGfx;
+extern ScreenScratch gScreenScratch;
 extern u8 D_77BC80[];
 extern u8 D_781D80[];
 
 void Password_InitKeys(void);
 void Password_Encode();
-struct S_D_800ABC00 {
-    /* 0x0 */ char pad0[0x4];
-    /* 0x4 */ u32 unk4;
-    /* 0x8 */ u32 unk8;
-};
 extern Player gPlayer;
-extern struct S_D_800ABC00 gGame;
+extern GameState gGame;
 extern u16 D_80089A48;
 extern s16 D_800A9500;
 void ShipSelect_Draw(void);
@@ -216,9 +151,7 @@ extern s8 gTextBuffer;
 extern u8 D_8009F830[];
 extern f32 gMatrixStack[4][4];
 int sprintf(char *, const char *, ...);
-#define gSPObjLoadTxtr(pkt, tptr) gDma0p(pkt, 0xC1, tptr, 23)
-#define gSPBgRectCopy(pkt, m) gDma0p(pkt, 0x02, m, 0)
-#define RIGHT(s) (gGfx.unk178 - Text_GetWidth(s) * gTextMetrics.unk4 - 24)
+#define RIGHT(s) (gGfx.screenWidth - Text_GetWidth(s) * gTextMetrics.unk4 - 24)
 
 void Password_Encode(score, maxHits, ship, mode, key)
     u32 score;
@@ -295,39 +228,39 @@ void ShipSelect_Init(void) {
     Fade_Start(1, 0x20, 0, 0, 0);
     Stage_ResetRun();
     Options_UpdateRollingLabel();
-    gScreenScratch.unk10 = 0;
-    gScreenScratch.unk11 = 1;
-    gScreenScratch.unkE = 300;
-    gScreenScratch.unk12 = 0;
-    gScreenScratch.unk13 = 0;
-    gGfx.unk190 = File_LoadCompressed((u32) D_77BC80, (u32) D_781D80);
-    gGfx.unk198.imageW = 320 << 2;
-    gGfx.unk198.imageH = 240 << 2;
-    gGfx.unk198.frameW = gGfx.unk178 << 2;
-    gGfx.unk198.frameH = gGfx.unk17A << 2;
-    gGfx.unk198.imageX = 0;
-    gGfx.unk198.imageY = 0;
-    gGfx.unk198.frameX = 0;
-    gGfx.unk198.frameY = 0;
-    gGfx.unk198.imagePtr = 0x1000008;
-    gGfx.unk198.imageLoad = 0xFFF4;
-    gGfx.unk198.imageFmt = 2;
-    gGfx.unk198.imageSiz = 1;
-    gGfx.unk198.imagePal = 0;
-    gGfx.unk198.imageFlip = 0;
-    guS2DInitBg(&gGfx.unk198);
-    gGfx.unk1C0.type = 0x30;
-    gGfx.unk1C0.image = (u64 *) 0x1012C10;
-    gGfx.unk1C0.phead = 0x100;
-    gGfx.unk1C0.pnum = 0xFF;
-    gGfx.unk1C0.zero = 0;
-    gGfx.unk1C0.sid = 0;
-    gGfx.unk1C0.flag = 0x1012C10;
-    gGfx.unk1C0.mask = -1;
+    gScreenScratch.shipSelect.state = 0;
+    gScreenScratch.shipSelect.page = 1;
+    gScreenScratch.shipSelect.pageTimer = 300;
+    gScreenScratch.shipSelect.okCursor = 0;
+    gScreenScratch.shipSelect.blinkTimer = 0;
+    gGfx.bgImage = File_LoadCompressed((u32) D_77BC80, (u32) D_781D80);
+    gGfx.bg.b.imageW = 320 << 2;
+    gGfx.bg.b.imageH = 240 << 2;
+    gGfx.bg.b.frameW = gGfx.screenWidth << 2;
+    gGfx.bg.b.frameH = gGfx.screenHeight << 2;
+    gGfx.bg.b.imageX = 0;
+    gGfx.bg.b.imageY = 0;
+    gGfx.bg.b.frameX = 0;
+    gGfx.bg.b.frameY = 0;
+    gGfx.bg.b.imagePtr = 0x1000008;
+    gGfx.bg.b.imageLoad = 0xFFF4;
+    gGfx.bg.b.imageFmt = 2;
+    gGfx.bg.b.imageSiz = 1;
+    gGfx.bg.b.imagePal = 0;
+    gGfx.bg.b.imageFlip = 0;
+    guS2DInitBg(&gGfx.bg);
+    gGfx.bgTlut.tlut.type = 0x30;
+    gGfx.bgTlut.tlut.image = (u64 *) 0x1012C10;
+    gGfx.bgTlut.tlut.phead = 0x100;
+    gGfx.bgTlut.tlut.pnum = 0xFF;
+    gGfx.bgTlut.tlut.zero = 0;
+    gGfx.bgTlut.tlut.sid = 0;
+    gGfx.bgTlut.tlut.flag = 0x1012C10;
+    gGfx.bgTlut.tlut.mask = -1;
     Player_LoadShipModels();
-    gScreenScratch.unk0 = 0.0f;
-    gScreenScratch.unk4 = 0.0f;
-    gScreenScratch.unk8 = 0.0f;
+    gScreenScratch.shipSelect.rotX = 0.0f;
+    gScreenScratch.shipSelect.rotY = 0.0f;
+    gScreenScratch.shipSelect.unk8 = 0.0f;
     Camera_SetPosition(0.0f, 0.0f, 80.0f);
     Camera_SetRotation(-9.0f, -13.0f, 0.0f);
     Camera_SetRotationOrder(2, 1, 0);
@@ -353,24 +286,24 @@ void ShipSelect_Draw(void) {
     Gfx_BeginTask(1);
     Gfx_ClearDepth();
     Gfx_SetColorImage(0);
-    gDPPipeSync(gGfx.unk4->unk8++);
-    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_COPY);
-    gSPSegment(gGfx.unk4->unk8++, 1, (u32) gGfx.unk190 + 0x80000000);
+    gDPPipeSync(gGfx.disp->gfxHead++);
+    gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_COPY);
+    gSPSegment(gGfx.disp->gfxHead++, 1, (u32) gGfx.bgImage + 0x80000000);
     Gfx_SetRenderMode(1, 3);
-    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
-    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
-    gSPObjLoadTxtr(gGfx.unk4->unk8++, D_8009F830);
-    gSPBgRectCopy(gGfx.unk4->unk8++, &gGfx.unk198);
-    gDPPipeSync(gGfx.unk4->unk8++);
-    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_1CYCLE);
-    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_RGBA16);
+    gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
+    gSPObjLoadTxtr(gGfx.disp->gfxHead++, D_8009F830);
+    gSPBgRectCopy(gGfx.disp->gfxHead++, &gGfx.bg);
+    gDPPipeSync(gGfx.disp->gfxHead++);
+    gDPSetCycleType(gGfx.disp->gfxHead++, G_CYC_1CYCLE);
+    gDPPipeSync(gGfx.disp->gfxHead++);
     Text_SetupSmallFont();
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     stats = &gShipStats[D_800A365C];
     Text_DrawSmall(20, y = 140, "MOVE :");
     Text_DrawSmall(20, y += 8, "ROLL :");
     y = 68;
-    if (gScreenScratch.unk11 != 0) {
+    if (gScreenScratch.shipSelect.page != 0) {
         names = sShipSpecTables[D_800A365C];
         Text_DrawSmall(176, y += 8, sShipSpecLabels[0]);
         Text_DrawSmall(RIGHT(names[0]), y += 8, names[0]);
@@ -401,32 +334,32 @@ void ShipSelect_Draw(void) {
     }
     f = stats->moveSpeed / 7.0f;
     Gfx_SetPrimColor(0, 0xFF, 0, 0xFF);
-    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPPipeSync(gGfx.disp->gfxHead++);
     Gfx_SetRenderMode(3, 2);
-    gDPFillRectangle(gGfx.unk4->unk8++, 62, 140, 84.0f * f + 62.0f, 147);
-    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 62, 140, 84.0f * f + 62.0f, 147);
+    gDPPipeSync(gGfx.disp->gfxHead++);
     f = stats->rollSpeed / 4.5f;
     Gfx_SetPrimColor(0xFF, 0xFF, 0, 0xFF);
-    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPPipeSync(gGfx.disp->gfxHead++);
     Gfx_SetRenderMode(3, 2);
-    gDPFillRectangle(gGfx.unk4->unk8++, 62, 148, 84.0f * f + 62.0f, 155);
-    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPFillRectangle(gGfx.disp->gfxHead++, 62, 148, 84.0f * f + 62.0f, 155);
+    gDPPipeSync(gGfx.disp->gfxHead++);
     Text_SetupLargeFont();
-    if (gScreenScratch.unk12 == 0) {
+    if (gScreenScratch.shipSelect.okCursor == 0) {
         Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
     } else {
         Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     }
-    if ((gScreenScratch.unk12 == 0 && gScreenScratch.unk13 < 30) || gScreenScratch.unk12 != 0) {
+    if ((gScreenScratch.shipSelect.okCursor == 0 && gScreenScratch.shipSelect.blinkTimer < 30) || gScreenScratch.shipSelect.okCursor != 0) {
         sprintf((char *) &gTextBuffer, "OK");
         Text_DrawLarge(20, 172, (char *) &gTextBuffer, 0);
     }
-    if (gScreenScratch.unk12 != 0) {
+    if (gScreenScratch.shipSelect.okCursor != 0) {
         Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
     } else {
         Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     }
-    if ((gScreenScratch.unk12 != 0 && gScreenScratch.unk13 < 30) || gScreenScratch.unk12 == 0) {
+    if ((gScreenScratch.shipSelect.okCursor != 0 && gScreenScratch.shipSelect.blinkTimer < 30) || gScreenScratch.shipSelect.okCursor == 0) {
         sprintf((char *) &gTextBuffer, "EXIT");
         Text_DrawLarge(20, 188, (char *) &gTextBuffer, 0);
     }
@@ -434,17 +367,17 @@ void ShipSelect_Draw(void) {
     Camera_ApplyProjection();
     Math_MtxFIdentity(mtx);
     Math_MtxFTranslate(mtx, 0.0f, 0.0f, 0.0f);
-    Math_MtxFRotateX(mtx, gScreenScratch.unk0);
-    Math_MtxFRotateY(mtx, gScreenScratch.unk4);
-    Math_MtxFRotateZ(mtx, gScreenScratch.unk8);
+    Math_MtxFRotateX(mtx, gScreenScratch.shipSelect.rotX);
+    Math_MtxFRotateY(mtx, gScreenScratch.shipSelect.rotY);
+    Math_MtxFRotateZ(mtx, gScreenScratch.shipSelect.unk8);
     Math_MtxFScale(mtx, 1.0f, 1.0f, 1.0f);
-    Math_MtxFMul(mtx, gGfx.unk4->unkE060, gMatrixStack);
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
+    Math_MtxFMul(mtx, gGfx.disp->viewMtxF, gMatrixStack);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0xFFFFFF00);
     AnimPlayer_Draw(&gPlayer.shipModels[gPlayer.shipCursor]);
-    switch (gScreenScratch.unk10) {
+    switch (gScreenScratch.shipSelect.state) {
     case 2:
     case 3:
-        if (gScreenScratch.unk12 == 0) {
+        if (gScreenScratch.shipSelect.okCursor == 0) {
             Text_SetupLargeFont();
             sprintf((char *) &gTextBuffer, "GOOD LUCK");
             Text_DrawLarge(32, 64, (char *) &gTextBuffer, 0);
@@ -455,35 +388,35 @@ void ShipSelect_Draw(void) {
 
 s32 ShipSelect_Update(void) {
     Player_CheckController();
-    gScreenScratch.unkE -= 2;
-    if (gScreenScratch.unkE < 0) {
-        gScreenScratch.unkE = 300;
-        gScreenScratch.unk11 ^= 1;
+    gScreenScratch.shipSelect.pageTimer -= 2;
+    if (gScreenScratch.shipSelect.pageTimer < 0) {
+        gScreenScratch.shipSelect.pageTimer = 300;
+        gScreenScratch.shipSelect.page ^= 1;
     }
-    gScreenScratch.unk0 += 0.5f;
-    if (gScreenScratch.unk0 > 360.0f) {
-        gScreenScratch.unk0 -= 360.0f;
+    gScreenScratch.shipSelect.rotX += 0.5f;
+    if (gScreenScratch.shipSelect.rotX > 360.0f) {
+        gScreenScratch.shipSelect.rotX -= 360.0f;
     }
-    gScreenScratch.unk4 += 2.0f;
-    if (gScreenScratch.unk4 > 360.0f) {
-        gScreenScratch.unk4 -= 360.0f;
+    gScreenScratch.shipSelect.rotY += 2.0f;
+    if (gScreenScratch.shipSelect.rotY > 360.0f) {
+        gScreenScratch.shipSelect.rotY -= 360.0f;
     }
-    gScreenScratch.unk13 += 2;
-    if (gScreenScratch.unk13 >= 40) {
-        gScreenScratch.unk13 = 0;
+    gScreenScratch.shipSelect.blinkTimer += 2;
+    if (gScreenScratch.shipSelect.blinkTimer >= 40) {
+        gScreenScratch.shipSelect.blinkTimer = 0;
     }
-    switch (gScreenScratch.unk10) {
+    switch (gScreenScratch.shipSelect.state) {
     case 0:
-        if (!(gGfx.unk184 & 0xB)) {
-            gScreenScratch.unk10++;
+        if (!(gGfx.fadeMode & 0xB)) {
+            gScreenScratch.shipSelect.state++;
         }
         break;
     case 1:
         if (D_80089A48 & 0xC00) {
-            gScreenScratch.unk12 ^= 1;
+            gScreenScratch.shipSelect.okCursor ^= 1;
             Sound_Play(0xDC);
         }
-        if (gScreenScratch.unk12 == 0) {
+        if (gScreenScratch.shipSelect.okCursor == 0) {
             if (D_80089A48 & 0x100) {
                 gPlayer.shipCursor++;
             }
@@ -501,23 +434,23 @@ s32 ShipSelect_Update(void) {
             }
         }
         if (D_80089A48 & 0x9000) {
-            gScreenScratch.unk10++;
-            if (gScreenScratch.unk12 == 0) {
+            gScreenScratch.shipSelect.state++;
+            if (gScreenScratch.shipSelect.okCursor == 0) {
                 gPlayer.ship = gPlayer.shipCursor;
                 Player_Init();
                 Sound_Play(0x2B7);
                 Sound_Play(0x12);
                 if (D_800A9500 > 0 && D_800A9500 < 3) {
-                    gGame.unk8++;
+                    gGame.caravanPlays++;
                 }
                 if (D_800A9500 >= 3 && D_800A9500 < 13) {
-                    gGame.unk4++;
+                    gGame.normalPlays++;
                 }
-                if (gGame.unk4 >= 9999999) {
-                    gGame.unk4 = 9999999;
+                if (gGame.normalPlays >= 9999999) {
+                    gGame.normalPlays = 9999999;
                 }
-                if (gGame.unk8 >= 9999999) {
-                    gGame.unk8 = 9999999;
+                if (gGame.caravanPlays >= 9999999) {
+                    gGame.caravanPlays = 9999999;
                 }
                 PadMgr_Request(1);
             } else {
@@ -526,16 +459,16 @@ s32 ShipSelect_Update(void) {
         }
         break;
     case 2:
-        gScreenScratch.unk10++;
+        gScreenScratch.shipSelect.state++;
         Music_FadeOut(0x10);
         Fade_Start(6, 0xE, 0, 0, 0);
         break;
     case 3:
-        if (!(gGfx.unk184 & 0xB)) {
-            gGfx.unk184 = 0;
+        if (!(gGfx.fadeMode & 0xB)) {
+            gGfx.fadeMode = 0;
             ShipSelect_Free();
             Game_ClearFrame();
-            if (gScreenScratch.unk12 == 0) {
+            if (gScreenScratch.shipSelect.okCursor == 0) {
                 return 0x1B;
             }
             return 5;

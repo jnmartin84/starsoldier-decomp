@@ -1,29 +1,8 @@
 #include "common.h"
 
-/* A model (src/23060.c); only a pointer here. */
-/* The display state gGfx.unk4 points to (src/483C0.c's D_8009F674). */
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xA014];
-    /* 0xA020 */ Mtx unkA020[0x100];
-    /* 0xE020 */ char padE020[0x40];
-    /* 0xE060 */ f32 unkE060[4][4];
-    /* 0xE0A0 */ char padE0A0[0x2BC];
-    /* 0xE35C */ u8 unkE35C;
-};
-struct S_D_8009F670 {
-    /* 0x0 */ s32 unk0;
-    /* 0x4 */ struct S_D_8009F674 *unk4;
-};
-/* (src/18EC0.c's layout) */
-struct S_D_800A94B0 {
-    /* 0x00 */ char pad0[0x69];
-    /* 0x69 */ s8 unk69;
-};
-extern struct S_D_8009F670 gGfx;
+extern GfxGlobals gGfx;
 extern void (*gEntityDrawFuncs[])(Entity *);
-extern struct S_D_800A94B0 gStage;
+extern StageState gStage;
 extern Player gPlayer;
 extern ObjPool gObjPool;
 extern EntityTemplate gShotBurstTemplate;
@@ -790,12 +769,12 @@ void Entity_DrawAll(void) {
     s32 first;
     s32 tint;
 
-    Math_MtxFToMtx(gGfx.unk4->unkE060, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
-    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
+    Math_MtxFToMtx(gGfx.disp->viewMtxF, &gGfx.disp->mtx[gGfx.disp->mtxCount]);
+    gSPMatrix(gGfx.disp->gfxHead++, OS_K0_TO_PHYSICAL(&gGfx.disp->mtx[gGfx.disp->mtxCount]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    gGfx.unk4->unkE35C++;
+    gGfx.disp->mtxCount++;
     Gfx_SetupSpriteMode(2);
-    gSPClearGeometryMode(gGfx.unk4->unk8++, G_CULL_BOTH);
+    gSPClearGeometryMode(gGfx.disp->gfxHead++, G_CULL_BOTH);
     for (tex = -1; tex < 0x73; tex++) {
         if (tex == 0) {
             Gfx_SetupSpriteMode(6);
@@ -831,7 +810,7 @@ void Entity_DrawAll(void) {
             }
         }
     }
-    gSPSetGeometryMode(gGfx.unk4->unk8++, G_CULL_BACK);
+    gSPSetGeometryMode(gGfx.disp->gfxHead++, G_CULL_BACK);
     for (tex = -1; tex < 0x73; tex++) {
         if (tex >= 0) {
             first = 1;
@@ -974,8 +953,8 @@ EntitySpawnRequest *Entity_GetFreeSpawnRequest(void) {
 void Entity_QueueSpawn(Obj *owner, Vec3 *pos, s32 counter, EntityAttach *attach, u16 flags) {
     EntitySpawnRequest *req;
 
-    if ((!(gSpawnTemplate.flags & 0x400000) || gStage.unk69 != 0) &&
-        (!(gSpawnTemplate.flags & 0x2000000) || gStage.unk69 == 2)) {
+    if ((!(gSpawnTemplate.flags & 0x400000) || gStage.difficulty != 0) &&
+        (!(gSpawnTemplate.flags & 0x2000000) || gStage.difficulty == 2)) {
         req = Entity_GetFreeSpawnRequest();
         if (req != NULL) {
             req->flags = flags | 1;
@@ -1016,10 +995,10 @@ void Entity_ProcessSpawnQueue(void) {
         if (D_800A3642 != 0 && !(req->flags & 0x100)) {
             continue;
         }
-        if ((req->flags & 0x200) && gStage.unk69 == 0) {
+        if ((req->flags & 0x200) && gStage.difficulty == 0) {
             continue;
         }
-        if ((req->flags & 0x400) && gStage.unk69 != 2) {
+        if ((req->flags & 0x400) && gStage.difficulty != 2) {
             continue;
         }
         memcpy(&gSpawnTemplate, &req->tmpl, 0x38);
@@ -1066,10 +1045,10 @@ void Entity_ProcessSpawnQueue(void) {
         if (req->flags & 8) {
             gSpawnTemplate.rot.z += Math_Atan2Deg(gSpawnTemplate.offset.x, -gSpawnTemplate.offset.y);
         }
-        if ((gSpawnTemplate.flags & 0x800000) && gStage.unk69 == 0) {
+        if ((gSpawnTemplate.flags & 0x800000) && gStage.difficulty == 0) {
             gSpawnTemplate.speed *= 0.7f;
         }
-        if ((gSpawnTemplate.flags & 0x1000000) && gStage.unk69 == 2) {
+        if ((gSpawnTemplate.flags & 0x1000000) && gStage.difficulty == 2) {
             gSpawnTemplate.speed *= 1.3f;
         }
         if (req->flags & 0x100) {

@@ -1,49 +1,5 @@
 #include "common.h"
-#include <PR/gs2dex.h>
 
-struct S_D_800A94B0 {
-    /* 0x000 */ char pad0[0x4C];
-    /* 0x04C */ u16 unk4C;
-    /* 0x04E */ char pad4E[0x2];
-    /* 0x050 */ s16 unk50;
-    /* 0x052 */ char pad52[0x18];
-    /* 0x06A */ u8 unk6A;
-    /* 0x06B */ u8 unk6B;
-    /* 0x06C */ char pad6C[0x1];
-    /* 0x06D */ s8 unk6D;
-    /* 0x06E */ char pad6E[0x792];
-};                                                  /* size = 0x800 */
-struct S_D_800AB920 {
-    /* 0x000 */ s16 unk0;
-    /* 0x002 */ s16 unk2;
-    /* 0x004 */ s16 unk4;
-    /* 0x006 */ s16 unk6;
-    /* 0x008 */ s8 unk8;
-    /* 0x009 */ s8 unk9;
-    /* 0x00A */ s8 unkA;
-    /* 0x00B */ u8 unkB;
-    /* 0x00C */ u8 unkC;
-    /* 0x00D */ u8 unkD;
-    /* 0x00E */ u8 unkE;
-    /* 0x00F */ char padF[0x7F1];
-};                                                  /* size = 0x800 */
-struct S_D_800ABC00 {
-    /* 0x000 */ s32 unk0;
-    /* 0x004 */ s32 unk4;
-    /* 0x008 */ s32 unk8;                           /* inferred */
-    /* 0x00C */ s32 unkC;                           /* inferred */
-    /* 0x010 */ u16 unk10;                          /* the game state (Game_UpdateMode) */
-    /* 0x012 */ u16 unk12;                          /* the state at the start of the frame */
-    /* 0x014 */ u16 unk14;                          /* the state to enter after the fade */
-    /* 0x016 */ s8 unk16;                           /* the fade countdown */
-    /* 0x017 */ s8 unk17;
-    /* 0x018 */ u8 unk18;
-    /* 0x019 */ s8 unk19;                           /* inferred */
-    /* 0x01A */ char pad1A[2];                      /* maybe part of unk19[3]s32 */
-    /* 0x01C */ s8 unk1C;
-    /* 0x01D */ s8 unk1D;
-    /* 0x01E */ char pad1E[0x2];
-};                                                  /* size = 0x800 */
 /* A flag description (12 bytes; a list ends with unk0 == 0): mask, value, name. */
 struct S_547E0_5630 {
     /* 0x0 */ u32 unk0;
@@ -55,13 +11,7 @@ int sprintf(char *, const char *, ...);
 u32 strlen(const char *);
 extern OSMesgQueue D_800ABBE4;
 extern u8 D_80089A4B;
-/* (gScheduler: two flags that hold the main loop) */
-struct S_D_800A9A20 {
-    /* 0x000 */ char pad0[0x267];
-    /* 0x267 */ u8 unk267;
-    /* 0x268 */ u8 unk268;
-};
-extern struct S_D_800A9A20 gScheduler;
+extern Scheduler gScheduler;
 void Game_UpdateMode(void);
 struct S_547E0_5630 sCrashCauseFlags[28] = {
     { 0x80000000, 0x80000000, "BD" },
@@ -152,8 +102,8 @@ struct S_547E0_5630 sCrashFpcsrFlags[23] = {
     { 0x00000000, 0x00000000, "" },
 };
 extern s8 D_800A365C;
-extern struct S_D_800A94B0 gStage;
-extern struct S_D_800AB920 gMenuState;
+extern StageState gStage;
+extern MenuState gMenuState;
 extern u16 D_80089A44;
 void Game_ThreadMain(void *arg);
 extern s32 gSchedThreadStack;
@@ -162,44 +112,33 @@ void Game_Rumble(s8 duration);
 void Game_ClearFrame(void);
 void Game_StartThread(void);
 
-/* The scheduler client of src/530E0.c (its message queue at 0x104 is D_800ABBE4). */
-struct S_530E0_0 {
-    /* 0x000 */ struct S_530E0_0 *unk0;
-    /* 0x004 */ OSMesg unk4;
-    /* 0x008 */ OSMesg unk8[0x3F];
-    /* 0x104 */ OSMesgQueue unk104;
-    /* 0x11C */ u8 unk11C;
-    /* 0x11D */ u8 unk11D;
-    /* 0x11E */ u8 unk11E;
-};
 OSThread sGameThread;
-struct S_530E0_0 gGameSchedClient;
-struct S_D_800ABC00 gGame;
+SchedClient gGameSchedClient;
+GameState gGame;
 u8 *sNmiBuffer;
-/* The per-screen scratch gScreenScratch (other units name its first 0x14 bytes; the block runs to
- * src/56810.c's first object). */
-u8 gScreenScratch[0x28];
+/* The per-screen scratch (one layout per screen; the block runs to src/56810.c's first object). */
+ScreenScratch gScreenScratch;
 
 void Game_InitDefaults(void) {
-    gGame.unk18 = 0;
-    gGame.unk19 = 0;
-    gGame.unk4 = 0;
-    gGame.unk8 = 0;
-    gGame.unkC = 0;
-    gGame.unk1C = 0;
-    gMenuState.unk0 = 5;
-    gMenuState.unk4 = -1;
-    gMenuState.unk9 = 2;
-    gMenuState.unkA = 0;
-    gMenuState.unkB = 1;
-    gStage.unk6A = 0;
-    gStage.unk6D = 0;
+    gGame.clearRank = 0;
+    gGame.progress = 0;
+    gGame.normalPlays = 0;
+    gGame.caravanPlays = 0;
+    gGame.caravanRestarts = 0;
+    gGame.paused = 0;
+    gMenuState.returnMode = 5;
+    gMenuState.lastDemoStage = -1;
+    gMenuState.cursor = 2;
+    gMenuState.missionCursor = 0;
+    gMenuState.demoToggle = 1;
+    gStage.demoShip = 0;
+    gStage.continueLevel = 0;
     D_800A365C = 0;
 }
 
 s32 Game_RecordClear(u8 level) {
-    if (gGame.unk18 < level) {
-        gGame.unk18 = level;
+    if (gGame.clearRank < level) {
+        gGame.clearRank = level;
         PadMgr_Request(1);
         return 1;
     }
@@ -209,7 +148,7 @@ s32 Game_RecordClear(u8 level) {
 
 
 void Game_Rumble(s8 duration) {
-    if ((gStage.unk50 != 0) && !(gStage.unk4C & 0x800)) {
+    if ((gStage.stage != 0) && !(gStage.flags & 0x800)) {
         Rumble_Request(duration);
     }
 }
@@ -223,161 +162,161 @@ void Game_ClearFrame(void) {
 }
 
 void Game_UpdateMode(void) {
-    gGame.unk12 = gGame.unk10;
-    switch (gGame.unk10) {
+    gGame.prevMode = gGame.mode;
+    switch (gGame.mode) {
         case 0:
             Game_ClearFrame();
             if (!(D_80089A44 & 3)) {
-                gGame.unk10 = 1;
+                gGame.mode = 1;
             }
             break;
         case 1:
             Game_ClearFrame();
             Logos_Init();
-            gGame.unk10 = 2;
+            gGame.mode = 2;
             break;
         case 2:
-            gGame.unk10 = Logos_Update();
+            gGame.mode = Logos_Update();
             break;
         case 3:
             Game_ClearFrame();
             Opening_Init();
-            gGame.unk10 = 4;
+            gGame.mode = 4;
             break;
         case 4:
-            gGame.unk10 = Opening_Update();
+            gGame.mode = Opening_Update();
             break;
         case 5:
             Title_Init();
-            gGame.unk10 = 6;
+            gGame.mode = 6;
             break;
         case 6:
-            gGame.unk10 = Title_Update();
+            gGame.mode = Title_Update();
             break;
         case 7:
             Game_ClearFrame();
             NoController_Init();
-            gGame.unk10 = 8;
+            gGame.mode = 8;
             break;
         case 8:
-            gGame.unk10 = NoController_Update();
+            gGame.mode = NoController_Update();
             break;
         case 9:
             Game_ClearFrame();
             Options_Init();
-            gGame.unk10 = 10;
+            gGame.mode = 10;
             break;
         case 10:
-            gGame.unk10 = Options_Update();
+            gGame.mode = Options_Update();
             break;
         case 11:
             Credits_Init();
-            gGame.unk10 = 12;
+            gGame.mode = 12;
             break;
         case 12:
-            gGame.unk10 = Credits_Update();
+            gGame.mode = Credits_Update();
             break;
         case 13:
             Game_ClearFrame();
             StaffRoll_Init();
-            gGame.unk10 = 14;
+            gGame.mode = 14;
             break;
         case 14:
-            gGame.unk10 = StaffRoll_Update();
+            gGame.mode = StaffRoll_Update();
             break;
         case 15:
             Game_ClearFrame();
             HardEndImage_Init();
-            gGame.unk10 = 16;
+            gGame.mode = 16;
             break;
         case 16:
-            gGame.unk10 = HardEndImage_Update();
+            gGame.mode = HardEndImage_Update();
             break;
         case 17:
         case 18:
         case 19:
             Game_ClearFrame();
             HintScreen_Init();
-            gGame.unk10 = 20;
+            gGame.mode = 20;
             break;
         case 20:
-            gGame.unk10 = HintScreen_Update();
+            gGame.mode = HintScreen_Update();
             break;
         case 21:
             Game_ClearFrame();
             MissionSelect_Init();
-            gGame.unk10 = 22;
+            gGame.mode = 22;
             break;
         case 22:
-            gGame.unk10 = MissionSelect_Update();
+            gGame.mode = MissionSelect_Update();
             break;
         case 23:
             Game_ClearFrame();
             ModelViewer_Init();
-            gGame.unk10 = 24;
+            gGame.mode = 24;
             break;
         case 24:
-            gGame.unk10 = ModelViewer_Update();
+            gGame.mode = ModelViewer_Update();
             break;
         case 25:
             Game_ClearFrame();
             ShipSelect_Init();
-            gGame.unk10 = 26;
+            gGame.mode = 26;
             break;
         case 26:
-            gGame.unk10 = ShipSelect_Update();
+            gGame.mode = ShipSelect_Update();
             break;
         case 27:
             Game_ClearFrame();
             Stage_Init();
-            gGame.unk10 = 28;
+            gGame.mode = 28;
             break;
         case 28:
-            gGame.unk10 = Stage_Update();
+            gGame.mode = Stage_Update();
             break;
         case 29:
             Game_ClearFrame();
             Continue_Init();
-            gGame.unk10 = 30;
+            gGame.mode = 30;
             break;
         case 30:
-            gGame.unk10 = Continue_Update();
+            gGame.mode = Continue_Update();
             break;
         case 31:
             Game_ClearFrame();
             Results_Init();
-            gGame.unk10 = 32;
+            gGame.mode = 32;
             break;
         case 32:
-            gGame.unk10 = Results_Update();
+            gGame.mode = Results_Update();
             break;
         case 33:
             Game_ClearFrame();
             DebugStageSelect_Init();
-            gGame.unk10 = 34;
+            gGame.mode = 34;
             break;
         case 34:
-            gGame.unk10 = DebugStageSelect_Update();
+            gGame.mode = DebugStageSelect_Update();
             break;
         case 35:
             Game_ClearFrame();
             DebugObjectSelect_Init();
-            gGame.unk10 = 36;
+            gGame.mode = 36;
             break;
         case 36:
-            gGame.unk10 = DebugObjectSelect_Update();
+            gGame.mode = DebugObjectSelect_Update();
             break;
         case 37:
             Game_ClearFrame();
-            gGame.unk16--;
-            if (gGame.unk16 < 0 && !(D_80089A44 & 1)) {
+            gGame.transitionTimer--;
+            if (gGame.transitionTimer < 0 && !(D_80089A44 & 1)) {
                 osSetTime(0);
-                gGame.unk12 = gGame.unk10 = gGame.unk14;
+                gGame.prevMode = gGame.mode = gGame.pendingMode;
             }
             break;
     }
-    if (gGame.unk12 != gGame.unk10) {
-        switch (gGame.unk10) {
+    if (gGame.prevMode != gGame.mode) {
+        switch (gGame.mode) {
             case 1:
             case 3:
             case 5:
@@ -394,9 +333,9 @@ void Game_UpdateMode(void) {
             case 27:
             case 29:
             case 31:
-                gGame.unk14 = gGame.unk10;
-                gGame.unk16 = 4;
-                gGame.unk10 = 37;
+                gGame.pendingMode = gGame.mode;
+                gGame.transitionTimer = 4;
+                gGame.mode = 37;
                 Sound_StopAll();
                 break;
         }
@@ -411,9 +350,9 @@ void Game_ThreadMain(void *arg) {
     Scores_SetDefaults();
     Game_InitDefaults();
     PadMgr_Request(2);
-    gGame.unk0 = 0;
+    gGame.frameCount = 0;
     gGame.unk17 = 0;
-    gGame.unk1D = 1;
+    gGame.firstBoot = 1;
     Heap_Init();
     File_ClearCache();
     Mem_ClearDeferredFrees();
@@ -425,15 +364,15 @@ void Game_ThreadMain(void *arg) {
             Rand_Int(0, 1);
         }
     }
-    gGame.unk10 = 0;
+    gGame.mode = 0;
     Sched_AddClient(&gGameSchedClient, 1, 0);
     while (1) {
         osRecvMesg(&D_800ABBE4, &msg, OS_MESG_BLOCK);
-        if (gScheduler.unk267) {
+        if (gScheduler.preNmi) {
             Sched_SetYScale(1.0f);
             continue;
         }
-        if (gScheduler.unk268) {
+        if (gScheduler.faulted) {
             continue;
         }
         Rand_Int(0, 1);
@@ -444,14 +383,14 @@ void Game_ThreadMain(void *arg) {
                 Sound_UpdateFading();
                 Sound_UpdatePanning();
                 Sound_UpdateDucking();
-                if (Gfx_BeginFrame(gGame.unk0) != 0) {
+                if (Gfx_BeginFrame(gGame.frameCount) != 0) {
                     if (D_80089A4B) {
                         PadMgr_UpdateInput();
                     }
                     PerfMeter_Mark(0, 0xF801F801);
                     Game_UpdateMode();
                     PerfMeter_Mark(0, 0x10001);
-                    gGame.unk0++;
+                    gGame.frameCount++;
                     Mem_UpdateDeferredFrees();
                     Gfx_EndFrame();
                 }
@@ -498,7 +437,7 @@ void Crash_PrintFlags(u32 value, char *label, struct S_547E0_5630 *descs, s16 y)
 void Crash_Draw(OSThread *thread) {
     __OSThreadContext *ctx = &thread->context;
 
-    if (Gfx_BeginFrame(gGame.unk0)) {
+    if (Gfx_BeginFrame(gGame.frameCount)) {
         Gfx_SetClearColor(0x10001);
         Gfx_BeginTask(0);
         Gfx_ClearDepth();
@@ -543,7 +482,7 @@ void Crash_Draw(OSThread *thread) {
         Text_DrawSmall(0x10, 0xC0, gTextBuffer);
         sprintf(gTextBuffer, "ra x%016llx", ctx->ra);
         Text_DrawSmall(0x10, 0xC8, gTextBuffer);
-        gGame.unk0++;
+        gGame.frameCount++;
         Gfx_EndFrame();
     }
 }

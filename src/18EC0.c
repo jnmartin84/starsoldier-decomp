@@ -20,44 +20,17 @@ struct S_18EC0_7 {
     /* 0x1 */ s8 unk1;
     /* 0x2 */ s8 unk2;
 };
-/* The display state D_8009F674 points to. */
-struct S_D_8009F674 {
-    /* 0x0000 */ char pad0[0x8];
-    /* 0x0008 */ Gfx *unk8;
-    /* 0x000C */ char padC[0xE054];
-    /* 0xE060 */ f32 unkE060[4][4];
-    /* 0xE0A0 */ char padE0A0[0x2B8];
-    /* 0xE358 */ u32 unkE358;
-};
-/* The graphics globals (src/1FCA0.c); only the display state pointer is used here. */
-struct S_D_8009F670 {
-    /* 0x0 */ char pad0[0x4];
-    /* 0x4 */ struct S_D_8009F674 *unk4;
-};
 struct S_18EC0_1 {
     /* 0x000 */ f32 unk0;
     /* 0x004 */ f32 unk4;
     /* 0x008 */ f32 unk8;
     /* 0x00C */ char padC[0x7F4];
 };
-struct S_D_800A94B0 {
-    /* 0x000 */ char pad0[0x4C];
-    /* 0x04C */ u16 unk4C;                          /* inferred */
-    /* 0x04E */ u16 unk4E;                          /* inferred */
-    /* 0x050 */ s16 unk50;                          /* inferred */
-    /* 0x052 */ char pad52[6];                      /* maybe part of unk50[4]s32 */
-    /* 0x058 */ s16 unk58;                          /* inferred */
-    /* 0x05A */ s16 unk5A;                          /* inferred */
-    /* 0x05C */ s16 unk5C;                          /* inferred */
-    /* 0x05E */ char pad5E[0xB];                    /* maybe part of unk5C[6]s32 */
-    /* 0x069 */ s8 unk69;                           /* inferred */
-    /* 0x06A */ char pad6A[0x796];                  /* maybe part of unk69[0x797]s32 */
-};                                                  /* size = 0x800 */
 s32 Obj_Destroy();
 Obj *Obj_Spawn(ObjDef *def);
 extern s8 D_800A3649;
 extern s8 D_800A3658;
-extern struct S_D_800A94B0 gStage;
+extern StageState gStage;
 extern s16 D_800A0CB2;
 extern s16 D_800A9500;
 extern s8 D_800A9519;
@@ -77,8 +50,8 @@ extern u8 D_9D5FD0[];
 extern u8 D_9DA470[];
 extern u8 D_A06900[];
 void *File_LoadCompressed(void *, void *);
-extern struct S_D_8009F674 *D_8009F674;
-extern struct S_D_8009F670 gGfx;
+extern DisplayState *D_8009F674;
+extern GfxGlobals gGfx;
 extern f32 gMatrixStack[4][4];
 void Obj_SetHitLight(Obj *obj);
 s32 ObjTask_ClearAll(Obj *);
@@ -882,30 +855,30 @@ s32 Obj_DestroyCallback(Obj *obj) {
 
 
 void Obj_UpdateTimedSpawns(void) {
-    if ((gStage.unk4E & 0x80) && !(gStage.unk4C & 0x1E)) {
-        gStage.unk5A -= 2;
-        if (gStage.unk5A < 0) {
-            gStage.unk58 *= 2;
-            if (gStage.unk58 >= 0x709) {
+    if ((gStage.flags2 & 0x80) && !(gStage.flags & 0x1E)) {
+        gStage.spawnTimer1 -= 2;
+        if (gStage.spawnTimer1 < 0) {
+            gStage.spawnTimer0 *= 2;
+            if (gStage.spawnTimer0 >= 0x709) {
                 if (D_800A3658 != 3) {
-                    gStage.unk58 = 0xB4;
+                    gStage.spawnTimer0 = 0xB4;
                 } else {
-                    gStage.unk58 = 0x708;
+                    gStage.spawnTimer0 = 0x708;
                 }
             }
-            gStage.unk5A = gStage.unk58;
-            if ((gStage.unk50 >= 3) && (gStage.unk69 == 1)) {
-                gStage.unk5A *= 2;
+            gStage.spawnTimer1 = gStage.spawnTimer0;
+            if ((gStage.stage >= 3) && (gStage.difficulty == 1)) {
+                gStage.spawnTimer1 *= 2;
             }
-            if ((gStage.unk50 >= 3) && (gStage.unk69 == 2)) {
-                gStage.unk5A *= 4;
+            if ((gStage.stage >= 3) && (gStage.difficulty == 2)) {
+                gStage.spawnTimer1 *= 4;
             }
             Obj_Spawn(&sTimedSpawnDef);
         }
-        if (gStage.unk50 >= 3) {
-            gStage.unk5C -= 2;
-            if (gStage.unk5C < 0) {
-                gStage.unk5C = (((gStage.unk69 * 0xF) + (D_800A3649 * 0xA)) * 0x3C) + 0x384;
+        if (gStage.stage >= 3) {
+            gStage.spawnTimer2 -= 2;
+            if (gStage.spawnTimer2 < 0) {
+                gStage.spawnTimer2 = (((gStage.difficulty * 0xF) + (D_800A3649 * 0xA)) * 0x3C) + 0x384;
                 Obj_Spawn(&sTimedSpawnDef2);
             }
         }
@@ -984,22 +957,22 @@ void Obj_SetHitLight(Obj *obj) {
             col &= ~0xFF;
         }
     }
-    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, col);
+    gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, col);
 }
 
 void Obj_Draw(Obj *obj, u8 setLight) {
     if (setLight) {
         Obj_SetHitLight(obj);
     }
-    Math_MtxFMul(obj->mtx, D_8009F674->unkE060, gMatrixStack);
+    Math_MtxFMul(obj->mtx, D_8009F674->viewMtxF, gMatrixStack);
     AnimPlayer_Draw(&obj->anim);
 }
 
 void Obj_DrawParentPart(Obj *obj) {
     Obj_SetHitLight(obj);
     gMatrixStackTop = 0;
-    Math_MtxFMul(obj->mtx, D_8009F674->unkE060, gMatrixStack);
-    gSPSegment(D_8009F674->unk8++, 1, (u32)obj->parent->anim.model->file + 0x80000000);
+    Math_MtxFMul(obj->mtx, D_8009F674->viewMtxF, gMatrixStack);
+    gSPSegment(D_8009F674->gfxHead++, 1, (u32)obj->parent->anim.model->file + 0x80000000);
     Model_DrawPart(obj->parent->anim.model, obj->anim.rootPart);
 }
 
@@ -1222,7 +1195,7 @@ void Obj_UpdateAll(void) {
             if (obj->flags2 & 1) {
                 Obj_EmitSpiral(obj);
             }
-            if (obj->emitters != NULL && !(D_8009F674->unkE358 & 3)) {
+            if (obj->emitters != NULL && !(D_8009F674->frameCount & 3)) {
                 for (emitter = obj->emitters; emitter->kind != -1; emitter++) {
                     if (emitter->kind == 1) {
                         if (emitter->part != -1) {
@@ -1258,7 +1231,7 @@ void Obj_UpdateAll(void) {
                 }
             }
             if (obj->kind != -1 && (obj->flags & 0x8000) &&
-                (!(obj->flags & 0x800) || ((obj->flags & 0x800) && !(D_8009F674->unkE358 & 3)))) {
+                (!(obj->flags & 0x800) || ((obj->flags & 0x800) && !(D_8009F674->frameCount & 3)))) {
                 kindInfo = &gObjKinds[obj->kind];
                 snd = kindInfo->unk16;
                 if (snd < -1) {
