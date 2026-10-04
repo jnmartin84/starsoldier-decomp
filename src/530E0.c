@@ -1,7 +1,6 @@
 #include "common.h"
 
 extern OSViMode D_80080980[];
-void *memcpy(void *, const void *, size_t);
 void Sched_ThreadMain(void *arg);
 extern OSThread *__osGetCurrFaultedThread(void);
 void Sched_SetYScale(f32 yScale);

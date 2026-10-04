@@ -1,8 +1,7 @@
 #include "common.h"
 
-s32 memcpy(s32 *, s32 *, s32);
 void File_Decompress(u8 *src, u8 *dst, s32 size);
-void *File_FindLoaded(u32 romStart, u32 romEnd);
+void *File_FindLoaded(void *romStart, void *romEnd);
 void Mem_FreeDeferred(void *ptr);
 u32 __osSetFpcCsr(u32);
 u32 __osGetFpcCsr(void);
@@ -124,7 +123,7 @@ void File_ClearCache(void) {
     }
 }
 
-void *File_FindLoaded(u32 romStart, u32 romEnd) {
+void *File_FindLoaded(void *romStart, void *romEnd) {
     LoadedFile *file;
     s16 i;
 
@@ -138,7 +137,7 @@ void *File_FindLoaded(u32 romStart, u32 romEnd) {
     return NULL;
 }
 
-void *File_Load(u32 romStart, u32 romEnd) {
+void *File_Load(void *romStart, void *romEnd) {
     void *buf;
     u32 size;
     LoadedFile *file;
@@ -153,10 +152,10 @@ void *File_Load(u32 romStart, u32 romEnd) {
             file->romEnd = romEnd;
             file->refCount++;
             file->romStart = romStart;
-            size = romEnd - romStart;
+            size = (u32) romEnd - (u32) romStart;
             gLoadSize = size;
             file->buf = Heap_Alloc(gLoadSize);
-            File_DmaRead((void *) romStart, file->buf, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
+            File_DmaRead(romStart, file->buf, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
             return file->buf;
         }
     }
@@ -232,7 +231,7 @@ void File_Decompress(u8 *src, u8 *dst, s32 size) {
     }
 }
 
-void *File_LoadCompressed(romStart, romEnd) u32 romStart; u32 romEnd; {
+void *File_LoadCompressed(void *romStart, void *romEnd) {
     void *cached;
     LoadedFile *file;
     s16 i;
@@ -251,16 +250,16 @@ void *File_LoadCompressed(romStart, romEnd) u32 romStart; u32 romEnd; {
             file->refCount++;
             gLoadSize = 4;
             hdr = Heap_Alloc(gLoadSize);
-            File_DmaRead((void *) romStart, hdr, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
+            File_DmaRead(romStart, hdr, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
             size = (hdr[0] & 0xFF) << 24;
             size |= (hdr[1] & 0xFF) << 16;
             size |= (hdr[2] & 0xFF) << 8;
             size |= hdr[3] & 0xFF;
             Heap_Free(hdr);
             file->buf = Heap_Alloc(size);
-            gLoadSize = romEnd - romStart;
+            gLoadSize = (u32) romEnd - (u32) romStart;
             packed = Heap_Alloc(gLoadSize);
-            File_DmaRead((void *) romStart, packed, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
+            File_DmaRead(romStart, packed, gLoadSize, 0, &gDmaIoMesg, &gDmaQueue, 1);
             File_Decompress(packed, file->buf, size);
             Heap_Free(packed);
             return file->buf;

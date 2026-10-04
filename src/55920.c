@@ -1,7 +1,5 @@
 #include "common.h"
 
-int sprintf(char *, const char *, ...);
-u32 strlen(const char *);
 void Game_UpdateMode(void);
 CrashFlagName sCrashCauseFlags[28] = {
     { 0x80000000, 0x80000000, "BD" },

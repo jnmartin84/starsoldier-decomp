@@ -7,10 +7,7 @@
 #include "common.h"
 
 
-void *memcpy(void *, const void *, s32);
-void *File_LoadCompressed(void *, void *);
 void PerfMeter_Mark(s32 meter, s32 color);
-f32 __sinf(f32);
 
 PerfMeter sPerfMeter;
 PerfRecord sPerfMeterRecords[4][3];

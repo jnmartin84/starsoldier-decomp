@@ -5,15 +5,12 @@
 
 void Camera_Update(void);
 extern DisplayState D_8010E800[];
-void *memcpy(void *, const void *, s32);
-void *File_LoadCompressed(void *, void *);
 extern u8 D_78DD70[];
 extern u8 D_7910F0[];
 void HardEndImage_Draw(void);
 void Gfx_InitTaskState(u8 ucode);
 void Gfx_BeginTask(u8 ucode);
 extern u8 D_DA800[];
-f32 __sinf(f32);
 void Gfx_SetMotionBlur(s16 alpha, s16 target, s16 step, u8 wave);
 void Gfx_SetFlash(s16 alpha);
 void Gfx_SetViewportRect(s32 scaleX, s32 scaleY, s32 transX, s32 transY);
@@ -358,7 +355,7 @@ void Gfx_SetHiliteColor(u8 r, u8 g, u8 b, u8 a) {
     gGfx.hiliteA = a;
 }
 
-void Gfx_SetupHilite(f32 (*mtx)[4]) {
+void Gfx_SetupHilite(f32 mtx[4][4]) {
     f32 m[4][4];
 
     sHiliteLookAt.eye = gGfx.eye.v;
@@ -379,7 +376,7 @@ void Gfx_SetupHilite(f32 (*mtx)[4]) {
     gGfx.disp->lookAtCount++;
 }
 
-void Gfx_SetupEnvMap(f32 (*mtx)[4]) {
+void Gfx_SetupEnvMap(f32 mtx[4][4]) {
     Vec3 up;
     Vec3 v;
     Vec3 eye;
@@ -488,12 +485,12 @@ void Camera_Update(void) {
     gGfx.up.x = 0.0f;
     gGfx.up.z = 0.0f;
     gGfx.up.y = 1.0f;
-    Math_MtxFTransformPoint((MtxFScalars *) m, &gGfx.up, &gGfx.up);
+    Math_MtxFTransformPoint(m, &gGfx.up, &gGfx.up);
     gGfx.eye.v = v;
     gGfx.lookAt.v.y = 0.0f;
     gGfx.lookAt.v.x = 0.0f;
     gGfx.lookAt.v.z = -200.0f;
-    Math_MtxFTransformPoint((MtxFScalars *) gGfx.cameraMtx[0], &gGfx.lookAt.v, &gGfx.lookAt.v);
+    Math_MtxFTransformPoint(gGfx.cameraMtx, &gGfx.lookAt.v, &gGfx.lookAt.v);
     v.x = gGfx.lookAt.v.x - gGfx.eye.v.x;
     v.y = gGfx.lookAt.v.y - gGfx.eye.v.y;
     v.z = gGfx.lookAt.v.z - gGfx.eye.v.z;

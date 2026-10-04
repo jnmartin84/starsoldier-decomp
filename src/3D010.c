@@ -3,13 +3,10 @@
 extern u8 D_1000000[];
 void CourseBackdrop_Update(CourseLayer *layer);
 void CourseModel_Draw(s32 layer);
-void *File_LoadCompressed(void *, void *);
 extern u8 D_972970[];
 extern u8 D_973A70[];
 extern u8 D_971BB0[];
 extern u8 D_1000430[];
-void *memcpy(void *, void *, s32);
-f32 __sinf(f32);
 extern u8 D_1000008[];
 extern u8 D_1000410[];
 
@@ -56,7 +53,7 @@ void CourseWave_Init(void) {
     if (gCourse.layers[COURSE_LAYER_WAVE].imageBank != NULL) {
         Course_FreeLayer(COURSE_LAYER_WAVE);
     }
-    layer->imageBank = File_Load((u32)D_971BB0, (u32)D_972970);
+    layer->imageBank = File_Load(D_971BB0, D_972970);
     layer->waveVerts = Heap_Alloc(0x13B0);
     layer->waveDist0 = Heap_Alloc(0x1A4);
     layer->waveDist1 = Heap_Alloc(0x1A4);
@@ -246,7 +243,7 @@ void CourseBackdrop_Init(u8 image, Vec3 *rotSpeed, Vec3 *scale) {
         Course_FreeLayer(COURSE_LAYER_BACKDROP);
     }
     layer->imageBank = File_LoadCompressed(sCourseImageTable[image].romStart, sCourseImageTable[image].romEnd);
-    layer->vertexBank = File_Load((u32)D_972970, (u32)D_973A70);
+    layer->vertexBank = File_Load(D_972970, D_973A70);
     layer->phase = image;
     layer->amplitude = 0.0f;
     layer->pos.x = 0.0f;

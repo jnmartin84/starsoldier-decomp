@@ -3,12 +3,10 @@
 extern void (*gEntityDrawFuncs[])(Entity *);
 extern void (*gEntityInitFuncs[])(Entity *);
 extern void (*gEntityUpdateFuncs[])(Entity *);
-void *memcpy(void *, const void *, s32);
 void Entity_ResetTemplate(void);
 Entity *Entity_Spawn(Obj *owner, Vec3 *pos, s8 *counter, EntityAttach *attach);
 void Entity_Destroy(Entity *entity, u8 hit);
 void Entity_StartFade(Entity *entity);
-void *File_LoadCompressed(void *, void *);
 extern u8 D_7BDDE0[];
 extern u8 D_7C6F10[];
 extern u8 D_7CBA50[];
@@ -366,7 +364,7 @@ void Entity_BuildTrailQuad(Vtx *vtx, Vec3 *head, Vec3 *tail, f32 halfWidth, f32 
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, Math_Atan2Deg(dir.x, -dir.y));
     for (i = 0; i < 4; i++) {
-        Math_MtxFTransformPoint((MtxFScalars *) mtx, &corners[i], &corners[i]);
+        Math_MtxFTransformPoint(mtx, &corners[i], &corners[i]);
     }
     corners[0].x += head->x;
     corners[0].y += head->y;
@@ -433,7 +431,7 @@ void Entity_BuildRibbonQuad(Vtx *vtx, Vec3 *head, Vec3 *tail, f32 halfWidth, f32
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, Math_Atan2Deg(dir.x, -dir.y));
     for (i = 0; i < 4; i++) {
-        Math_MtxFTransformPoint((MtxFScalars *) mtx, &corners[i], &corners[i]);
+        Math_MtxFTransformPoint(mtx, &corners[i], &corners[i]);
     }
     corners[0].x += head[0].x;
     corners[0].y += head[0].y;

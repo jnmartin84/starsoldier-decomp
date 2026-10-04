@@ -13,18 +13,14 @@ void Effect_DrawSprites(void);
 void Effect_DrawThrusters(void);
 void Effect_LoadImage(Effect *effect, u8 *romStart, u8 *romEnd);
 void Effect_SpawnShockwave(Vec3 *pos, f32 scale);
-f32 __sinf(f32);
-f32 __cosf(f32);
 /* declared with a parenthesised name: tools/trycc.sh picks -mips1 for any column-0 line that
  * names a vector-math function followed by "(" */
 void (Math_MtxFMul)(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 f32 (Math_Sqrtf)(f32);
-void *memcpy(void *, void *, s32);
 extern u8 D_7B5A30[];
 extern u8 D_7BC030[];
 extern u8 D_7BDDE0[];
 extern u8 D_7BC030_end[];
-s32 *File_LoadCompressed(u8 *, u8 *);
 void Effect_ResetThrusters(void);
 void Effect_SpawnScreenNoise(f32 duration, u8 lines);
 void Effect_SpawnShakeRamp(f32 start, f32 end, f32 step);

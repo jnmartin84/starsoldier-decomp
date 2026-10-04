@@ -18,7 +18,8 @@ for path in sorted(p for p in glob.glob("src/**/*.c", recursive=True) if "/libul
         local_typedefs[m.group(2)] = m.group(1)
 protos = {}
 for path in sorted(p for p in glob.glob("src/**/*.c", recursive=True) if "/libultra/" not in p):
-    for m in re.finditer(r"^((?:static\s+)?[A-Za-z_][\w\s\*]*?\b([A-Za-z_]\w*)\s*\(([^;{)]*)\))\s*\{", open(path).read(), re.M):
+    # a parameter may hold one level of parentheses (a function pointer `void (*cb)(Model *, s16)`)
+    for m in re.finditer(r"^((?:static\s+)?[A-Za-z_][\w\s\*]*?\b([A-Za-z_]\w*)\s*\(((?:[^;{()]|\([^;{()]*\))*)\))\s*\{", open(path).read(), re.M):
         sig, name, params = m.group(1), m.group(2), m.group(3)
         if sig.startswith("static"):
             continue

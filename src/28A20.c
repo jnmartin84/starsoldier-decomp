@@ -1,13 +1,10 @@
 #include "common.h"
 
-void *File_LoadCompressed(void *, void *);
 extern s32 D_7CE180;
 extern s32 D_7D4480;
 void HintScreen_Init(void);
 void HintScreen_Free(void);
-void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
 void HintScreen_Draw(void);
-void *memcpy(void *, void *, s32);
 
 /* The three choice boxes, their three locked states and four highlight frames. */
 StripImage sHintBoxes[10] = {

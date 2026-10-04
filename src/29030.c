@@ -174,7 +174,7 @@ void ModelViewer_Init(void) {
     sModelViewer.angles.x = 126.0f;
     sModelViewer.angles.y = 180.0f;
     sModelViewer.angles.z = 150.0f;
-    sModelViewer.block = File_LoadCompressed((u32) D_9A8850, (u32) D_9D5FD0);
+    sModelViewer.block = File_LoadCompressed(D_9A8850, D_9D5FD0);
     Camera_SetPosition(0.0f, 0.0f, 100.0f);
     Camera_SetRotation(0.0f, 0.0f, 0.0f);
     Camera_ApplyProjection();

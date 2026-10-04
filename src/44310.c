@@ -1,6 +1,5 @@
 #include "common.h"
 
-void *memcpy(void *, const void *, size_t);
 
 
 s16 sShotSoundBases[SHIP_COUNT] = { SFX_SHOT_VENIDIUM_0, SFX_SHOT_LATHYRUS_0, SFX_SHOT_WISTERIA_0 };

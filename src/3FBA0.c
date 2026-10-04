@@ -105,7 +105,6 @@ void Password_InitKeys(void) {
     }
 }
 
-int sprintf(char *, const char *, ...);
 #define RIGHT(s) (gGfx.screenWidth - Text_GetWidth(s) * gTextMetrics.smallW - 24)
 
 void Password_Encode(score, maxHits, ship, mode, key)
@@ -188,7 +187,7 @@ void ShipSelect_Init(void) {
     gScreenScratch.shipSelect.pageTimer = 300;
     gScreenScratch.shipSelect.okCursor = 0;
     gScreenScratch.shipSelect.blinkTimer = 0;
-    gGfx.bgImage = File_LoadCompressed((u32) D_77BC80, (u32) D_781D80);
+    gGfx.bgImage = File_LoadCompressed(D_77BC80, D_781D80);
     gGfx.bg.b.imageW = 320 << 2;
     gGfx.bg.b.imageH = 240 << 2;
     gGfx.bg.b.frameW = gGfx.screenWidth << 2;

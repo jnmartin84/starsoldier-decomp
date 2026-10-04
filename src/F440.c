@@ -108,8 +108,8 @@ void StaffRoll_Init(void) {
     gScreenScratch.staffRoll.phase = 0;
     gScreenScratch.staffRoll.timer = 180.0f;
     gScreenScratch.staffRoll.textAlpha = 255.0f;
-    gScreenScratch.staffRoll.bgImage = File_LoadCompressed((u32) D_7159B0, (u32) D_71A790);
-    gScreenScratch.staffRoll.endImage = File_LoadCompressed((u32) D_714610, (u32) D_7159B0_end);
+    gScreenScratch.staffRoll.bgImage = File_LoadCompressed(D_7159B0, D_71A790);
+    gScreenScratch.staffRoll.endImage = File_LoadCompressed(D_714610, D_7159B0_end);
     Sound_Play(SFX_VOICE_STAFF_ROLL);
     TextBox_Start(&gTextBoxes[18]);
 }

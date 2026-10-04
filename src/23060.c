@@ -1,19 +1,14 @@
 #include "common.h"
 
 f32 Math_LerpAngle(f32 a, f32 b, f32 t);
-void *File_LoadCompressed(void *, void *);
-void *memcpy(void *, void *, u32);
 void Model_Init(Model *model, s32 header);
 void Model_DrawPart(Model *model, s16 part);
 void AnimPlayer_ForEachPart(AnimPlayer *player, void (*cb)(Model *, s16));
-int sprintf(char *, const char *, ...);
 void Model_SetPose(Model *model, s16 pose, u8 second);
 void Model_BlendPoses(Model *model, f32 t);
 void Model_PushJointMatrix(Model *model, Joint *joint, u8 *pushed);
 void Model_AddPoseWeighted(Model *model, s16 pose, f32 weight);
 void Anim_EvalWeightTrack(Model *model, AnimTrack *track, f32 frame);
-f32 __sinf(f32);
-f32 __cosf(f32);
 void Math_MtxFRotateX(f32 mtx[4][4], f32 angle);
 void Math_MtxFRotateY(f32 mtx[4][4], f32 angle);
 void Math_MtxFRotateZ(f32 mtx[4][4], f32 angle);

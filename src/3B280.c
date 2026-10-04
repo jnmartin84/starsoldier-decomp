@@ -3,8 +3,6 @@
 extern void (*gCourseTweenHandlers[])(CourseTween *);
 extern void (*gCourseLayerUpdateHandlers[])(CourseLayer *);
 extern void (*gCourseLayerDrawHandlers[])(CourseLayer *);
-void *memcpy(void *, const void *, size_t);
-s32 File_LoadCompressed(s32, s32);
 void Course_DrawLayers(void);
 void Course_DrawModelQueue(void);
 void Course_DrawPath(void);

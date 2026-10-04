@@ -21,7 +21,7 @@ void Logos_Init(void) {
     gScreenScratch.logos.pressGap = 0;
     gScreenScratch.logos.startPresses = 0;
     gScreenScratch.logos.state = 0;
-    gGfx.bgImage = File_LoadCompressed((u32) D_70D570, (u32) D_714610);
+    gGfx.bgImage = File_LoadCompressed(D_70D570, D_714610);
     gGfx.bg.b.imageW = 320 << 2;
     gGfx.bg.b.imageH = 240 << 2;
     gGfx.bg.b.frameW = gGfx.screenWidth << 2;

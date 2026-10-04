@@ -1,11 +1,9 @@
 #include "common.h"
 
-void Script_Start(ScriptState *script, s32 addr, s32 base);
+void Script_Start(ScriptState *script, s32 addr, u8 *base);
 s32 Obj_Destroy();
 extern ExplosionSoundRow D_800702BC[];
 extern CutsceneShip gCutsceneShip;
-void *File_LoadCompressed(s32, s32);
-void *memcpy(void *, const void *, u32);
 void Effect_SpawnDelayedShot();
 extern f32 D_800A10FC;
 extern f32 D_800A1114;
@@ -20,8 +18,8 @@ extern f32 D_800A1174;
 extern f32 D_800A1178;
 extern f32 D_800A117C;
 s32 ObjTask_ClearAll();
-u32 Script_ResolveAddress(u32 addr, s32 base);
-s32 Script_ReadWord(s32 *word);
+u32 Script_ResolveAddress(u32 addr, u8 *base);
+s32 Script_ReadWord(f32 *word);
 s32 Script_AllocScratch(s32 *scratch, s32 size);
 void Script_FreeScratch(s32 *scratch);
 void ScriptCmd_Halt(s32 obj);
@@ -455,14 +453,14 @@ StageStart sStageStartTable[12] = {
 };
 ScriptState *sCurScript;
 
-u32 Script_ResolveAddress(u32 addr, s32 base) {
+u32 Script_ResolveAddress(u32 addr, u8 *base) {
     if (addr >= SCRIPT_ADDR_ABSOLUTE) {
         return addr;
     }
-    return base + (addr & SCRIPT_ADDR_OFFSET_MASK);
+    return (u32) base + (addr & SCRIPT_ADDR_OFFSET_MASK);
 }
 
-void Script_Start(ScriptState *script, s32 addr, s32 base) {
+void Script_Start(ScriptState *script, s32 addr, u8 *base) {
     script->pc = (f32 *) Script_ResolveAddress(addr, base);
     script->cmd = SCRIPT_CMD_NONE;
     script->cmdFlags = 0;
@@ -471,8 +469,8 @@ void Script_Start(ScriptState *script, s32 addr, s32 base) {
     script->callDepth = 0;
 }
 
-s32 Script_ReadWord(s32 *word) {
-    return *word;
+s32 Script_ReadWord(f32 *word) {
+    return *(s32 *) word;
 }
 
 
@@ -3348,7 +3346,7 @@ void ScriptCmd_SpawnSprite(Obj *obj) {
     angles.z += rot;
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, angles.z);
-    Math_MtxFTransformPoint((MtxFScalars *) mtx, &pos, &pos);
+    Math_MtxFTransformPoint(mtx, &pos, &pos);
     pos.x += obj->worldPos.x;
     pos.y += obj->worldPos.y;
     pos.z += obj->worldPos.z;
@@ -3417,7 +3415,7 @@ void ScriptCmd_SpawnParticle(Obj *obj) {
     }
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, angles.z);
-    Math_MtxFTransformPoint((MtxFScalars *) mtx, &pos, &pos);
+    Math_MtxFTransformPoint(mtx, &pos, &pos);
     pos.x += obj->worldPos.x;
     pos.y += obj->worldPos.y;
     pos.z += obj->worldPos.z;
@@ -3427,7 +3425,7 @@ void ScriptCmd_SpawnParticle(Obj *obj) {
     offs.z = 0.0f;
     Math_MtxFIdentity(mtx);
     Math_MtxFRotateZ(mtx, angles.z);
-    Math_MtxFTransformPoint((MtxFScalars *) mtx, &offs, &offs);
+    Math_MtxFTransformPoint(mtx, &offs, &offs);
     pos.x += offs.x;
     pos.y += offs.y;
     pos.z += offs.z;

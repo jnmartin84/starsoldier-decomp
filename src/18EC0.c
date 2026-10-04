@@ -8,14 +8,11 @@ extern u8 D_9A8850[];
 extern u8 D_9D5FD0[];
 extern u8 D_9DA470[];
 extern u8 D_A06900[];
-void *File_LoadCompressed(void *, void *);
 void Obj_SetHitLight(Obj *obj);
 s32 ObjTask_ClearAll(Obj *);
-void *memcpy(void *, void *, s32);
 void Obj_Reset(Obj *obj);
 s32 Obj_TakeDamage(Obj *obj, s32 damage, Entity *shot);
 u32 Obj_ScaleHitPoints(s16 kind, f32 hp);
-int sprintf(char *, const char *, ...);
 void Obj_SetMirror(u8 *mirror, u8 x, u8 y, u8 z);
 void Obj_MirrorVector(Obj *obj, Vec3 *vec);
 s32 Obj_DestroyCallback(Obj *obj);
@@ -1016,7 +1013,7 @@ void Obj_InitPool(void) {
         gObjPool.blockA = File_LoadCompressed(D_9A8850, D_9D5FD0);
     }
     gObjPool.blockB = File_LoadCompressed(D_9D5FD0, D_9DA470);
-    gObjPool.courseFile = File_Load((u32) D_9DA470, (u32) D_A06900);
+    gObjPool.courseFile = File_Load(D_9DA470, D_A06900);
     gObjPool.liveCount = 0;
     obj = gObjPool.objects;
     for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {

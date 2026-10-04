@@ -1,12 +1,10 @@
 #include "common.h"
 
-int sprintf(char *, const char *, ...);
 void Options_Apply(s8 which);
 extern u8 D_7CBA50[];
 extern u8 D_7CE180[];
 extern u8 D_7736D0[];
 extern u8 D_77BC80[];
-void *memcpy(void *, const void *, size_t);
 void Password_Encode(s32, u16, u8, u8, u8);
 s32 Options_HandleInput(void);
 void Options_Draw(void);
@@ -198,8 +196,8 @@ void Options_Init(void) {
     gScreenScratch.options.phase = 0;
     gScreenScratch.options.mainCursor = OPTIONS_ITEM_DIFFICULTY;
     gScreenScratch.options.subCursor = -1;
-    gScreenScratch.options.iconBlock = File_LoadCompressed((u32) D_7CBA50, (u32) D_7CE180);
-    gGfx.bgImage = File_LoadCompressed((u32) D_7736D0, (u32) D_77BC80);
+    gScreenScratch.options.iconBlock = File_LoadCompressed(D_7CBA50, D_7CE180);
+    gGfx.bgImage = File_LoadCompressed(D_7736D0, D_77BC80);
     gGfx.bg.b.imageW = 320 << 2;
     gGfx.bg.b.imageH = 240 << 2;
     gGfx.bg.b.frameW = gGfx.screenWidth << 2;

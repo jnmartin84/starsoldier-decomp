@@ -1,11 +1,12 @@
 #include "common.h"
 
-void Math_MtxFTransformPoint(MtxFScalars *mf, Vec3 *src, Vec3 *dst);
+void Math_MtxFTransformPoint(f32 mtx[4][4], Vec3 *src, Vec3 *dst);
 
 
 
 
-void Math_MtxFTransformPoint(MtxFScalars *mf, Vec3 *src, Vec3 *dst) {
+void Math_MtxFTransformPoint(f32 mtx[4][4], Vec3 *src, Vec3 *dst) {
+    MtxFScalars *mf = (MtxFScalars *) mtx;
     f32 z;
     f32 x;
     f32 y;

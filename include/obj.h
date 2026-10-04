@@ -413,8 +413,8 @@ typedef struct ObjKind {
 /* A script of the title and opening ship (0x10 bytes, sCutsceneShipScripts[26]): its ROM file
  * and the scripts of its two objects. */
 typedef struct CutsceneShipScript {
-    /* 0x0 */ s32 romStart;
-    /* 0x4 */ s32 romEnd;
+    /* 0x0 */ void *romStart;
+    /* 0x4 */ void *romEnd;
     /* 0x8 */ s32 script[2];
 } CutsceneShipScript; /* size = 0x10 */
 

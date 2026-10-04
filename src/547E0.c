@@ -1,11 +1,9 @@
 #include "common.h"
 
-void *File_LoadCompressed(void *, void *);
 extern u8 D_7888B0[];
 extern u8 D_78DD70[];
 extern u8 D_71A790[];
 extern u8 D_722FF0[];
-int sprintf(char *, const char *, ...);
 void MissionSelect_Draw(void);
 TitleMenuItem sTitleMenuItems[8] = {
     { "ENEMY SELECT", GAME_MODE_DEBUG_OBJECT_SELECT_INIT, -1 },

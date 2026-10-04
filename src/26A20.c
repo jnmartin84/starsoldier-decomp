@@ -1,14 +1,11 @@
 #include "common.h"
 
-void *File_LoadCompressed(void *, void *);
-void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
 void Collision_AddPartCapsule(Model *model, s16 part);
 void Collision_TestObject(Obj *obj);
 u8 Collision_CapsuleCapsule(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1);
 u8 Collision_TestTrail(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds);
 u8 Collision_TestPointPairs(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds);
 u8 Collision_TestEntity(Entity *entity, CollisionBody *body, f32 depth, u8 checkBounds);
-void *memcpy(void *, void *, s32);
 
 /* (read by Collision_CapsuleCapsule) */
 f64 sCollisionParallelEpsilon = 0.05;

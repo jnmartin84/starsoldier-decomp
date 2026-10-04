@@ -7,12 +7,6 @@ extern u8 D_78DD70[];
 s32 Results_UpdateNameEntry(void);
 void Results_SaveScore(void);
 void Results_Draw(void);
-void *File_LoadCompressed(void *, void *);
-void *memcpy(void *, void *, u32);
-void AnimPlayer_ForEachPart(AnimPlayer *, void (*)(Model *, s16));
-int sprintf(char *, const char *, ...);
-f32 __sinf(f32);
-f32 __cosf(f32);
 void Results_Free(void);
 
 /* The name entry alphabet. */

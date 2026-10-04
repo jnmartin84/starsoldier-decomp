@@ -9,6 +9,9 @@ RumbleSave sRumbleSave;
 extern u8 D_80089AC0[0x200];
 extern u8 D_80089AC1;
 extern u8 gLastName[3];
+/* libultra 2.0J's rumble access (osMotorStart and osMotorStop are macros over it there);
+   <PR/os_motor.h> declares it only when BUILD_VERSION is VERSION_J or later. */
+s32 __osMotorAccess(OSPfs *pfs, s32 flag);
 void Save_Unpack(void);
 void Save_Pack(void);
 u8 Save_Checksum(void);

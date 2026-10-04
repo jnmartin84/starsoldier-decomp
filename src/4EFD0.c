@@ -13,7 +13,6 @@ extern s32 D_71A790;
 extern s32 D_714610;
 extern s32 D_797BC0;
 extern s32 D_7B5A30;
-void *File_LoadCompressed(void *, void *);
 void Credits_DrawBackdrop(void);
 void Credits_Free(void);
 void Credits_Draw(void);

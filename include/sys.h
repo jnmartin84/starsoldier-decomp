@@ -58,8 +58,8 @@ typedef struct RandMag01 {
 
 /* A loaded file of the cache (0x10 bytes; File_Load, File_Release). */
 typedef struct LoadedFile {
-    /* 0x0 */ u32 romStart;
-    /* 0x4 */ u32 romEnd;
+    /* 0x0 */ void *romStart;
+    /* 0x4 */ void *romEnd;
     /* 0x8 */ void *buf;
     /* 0xC */ u8 refCount;
 } LoadedFile; /* size = 0x10 */

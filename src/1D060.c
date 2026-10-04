@@ -1,13 +1,11 @@
 #include "common.h"
 
-s32 File_LoadCompressed(s32 *, s32 *);
 extern s32 D_8A6E0;
 extern s32 D_9F130;
 void Text_SetScale(f32 scale);
 extern u8 D_80100008[];
 extern u8 D_80100B10[];
 extern u8 D_88BD0[];
-void *memcpy(void *, const void *, s32);
 void TextBox_Start(TextBox *box);
 void Kanji_LoadFont(void);
 void Kanji_FreeFont(void);
@@ -429,7 +427,7 @@ void Kanji_SetupDraw(void) {
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_NONE);
 }
 
-void Kanji_DrawString(s16 x, s16 y, u8 *str) {
+void Kanji_DrawString(s16 x, s16 y, char *str) {
     s16 xStart;
     u16 code;
     s32 glyph;

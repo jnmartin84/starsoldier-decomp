@@ -13,7 +13,6 @@ extern s8 D_80089A16;
 extern u16 D_80089A2E;
 /* The button for each repeat counter. */
 u16 PadMgr_StickToDirection(s8 x, s8 y);
-int sprintf(char *, const char *, ...);
 
 void Continue_Draw(void);
 extern u8 D_800899EE;
@@ -219,7 +218,7 @@ void Continue_Init(void) {
     Fade_Start(FADE_IN, 0x10, 0, 0, 0);
     gScreenScratch.continueMenu.state = 0;
     gScreenScratch.continueMenu.cursor = 0;
-    gGfx.bgImage = File_LoadCompressed((u32) D_781D80, (u32) D_7888B0);
+    gGfx.bgImage = File_LoadCompressed(D_781D80, D_7888B0);
     gGfx.bg.b.imageW = 320 << 2;
     gGfx.bg.b.imageH = 240 << 2;
     gGfx.bg.b.frameW = gGfx.screenWidth << 2;

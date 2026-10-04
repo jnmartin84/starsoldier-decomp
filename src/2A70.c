@@ -4,7 +4,6 @@ s32 Music_Init(void);
 void Music_LoadAndPlay(void);
 void Sfx_UpdateEchoes(void);
 s32 Sfx_LoadSounds(SfxBankHeader *hdr);
-f32 __sinf(f32);
 void Sfx_ScriptUpdatePitch(SfxHandle *sfx, SfxScript *script);
 s32 Sfx_Init(void);
 SfxTableEntry *Sfx_GetParams(s16 soundId, SfxParams *params);

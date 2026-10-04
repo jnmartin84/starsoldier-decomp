@@ -3,7 +3,6 @@
 extern u8 D_9F130[];
 extern u8 D_205280[];
 extern u8 D_8039F300[];
-f32 __cosf(f32);
 void Sound_StopTracked(s16 soundId);
 
 void Sound_ClearTracked(void);

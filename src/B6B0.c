@@ -1,7 +1,5 @@
 #include "common.h"
 
-f32 __sinf(f32);
-s32 memcpy(s32 *, s32, s32);
 void ObjTask_Push(Obj *obj, ObjTask *task);
 void ObjTask_Oscillate(s32 obj, ObjTask *task);
 void ObjTask_SpawnBurst(s32 obj, ObjTaskSpawnBurst *task);
@@ -285,9 +283,9 @@ void Gfx_SetupSpriteMode(u8 combiner) {
     gSPLightColor(gGfx.disp->gfxHead++, LIGHT_2, 0xFFFFFF00);
 }
 
-void Gfx_LoadSprite(SpriteTexture *spr, s32 seg, u8 flags, u16 x, u16 y) {
+void Gfx_LoadSprite(SpriteTexture *spr, void *block, u8 flags, u16 x, u16 y) {
     gDPPipeSync(gGfx.disp->gfxHead++);
-    gSPSegment(gGfx.disp->gfxHead++, 1, (spr->segment == 0 ? seg : spr->segment) + 0x80000000);
+    gSPSegment(gGfx.disp->gfxHead++, 1, (spr->segment == 0 ? (s32) block : spr->segment) + 0x80000000);
     gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     if (flags & 2) {
         gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_PERSP);

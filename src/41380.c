@@ -2,7 +2,6 @@
 
 void DebugObjectSelect_Exit(void);
 void DebugObjectSelect_Draw();
-int sprintf(char *, const char *, ...);
 void DebugStageSelect_Draw();
 void DebugStageSelect_Exit(void);
 s32 DebugObjectSelect_Update(void);

@@ -9,3 +9,5 @@
 -nostdinc
 -m32
 -D__sgi
+-DMODERN_CC
+-funsigned-char
