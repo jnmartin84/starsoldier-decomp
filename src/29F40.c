@@ -1476,7 +1476,26 @@ void func_8002D680(struct S_29F40_0 *arg0) {
     D_800A0C20->unk2C = -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_8002D850.s")
+void func_8002D850(struct S_29F40_0 *arg0) {
+    u32 type;
+    struct S_D_80070380 *e;
+
+    type = *D_800A0C20->unk0++;
+    e = &D_80070380[type];
+    if (arg0->unk170 != NULL) {
+        func_80022D40(arg0->unk170);
+    }
+    if (e->unk24 != 0) {
+        arg0->unk170 = func_80022CF0(e->unk0, e->unk4, e->unk8);
+    } else {
+        arg0->unk170 = func_80022CA0(e->unk0, e->unk4, e->unk8);
+    }
+    arg0->unk168 = type;
+    arg0->unk180 = e->unk14;
+    arg0->unk182 = -1;
+    arg0->unk158 |= 0x40000000;
+    D_800A0C20->unk2C = -1;
+}
 
 void func_8002D9D0(struct S_29F40_0 *arg0) {
     f32 temp;
@@ -1554,7 +1573,31 @@ void func_8002DDFC(struct S_29F40_0 *arg0) {
     D_800A0C20->unk2C = -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/29F40/func_8002DE98.s")
+void func_8002DE98(struct S_29F40_0 *arg0) {
+    u8 flag;
+    Vec3 v;
+    Vec3 *dst;
+
+    v.x = *D_800A0C20->unk0;
+    D_800A0C20->unk0++;
+    v.y = *D_800A0C20->unk0;
+    D_800A0C20->unk0++;
+    v.z = *D_800A0C20->unk0;
+    D_800A0C20->unk0++;
+    flag = *D_800A0C20->unk0++;
+    func_800185D4(arg0, &v);
+    if (arg0->unk158 & 0x20010) {
+        dst = &arg0->unk88;
+    } else if (flag) {
+        dst = &arg0->unk88;
+    } else {
+        dst = &arg0->unk7C;
+    }
+    dst->x += arg0->unk34C * v.x;
+    dst->y += arg0->unk34C * v.y;
+    dst->z += arg0->unk34C * v.z;
+    D_800A0C20->unk2C = -1;
+}
 
 void func_8002E060(struct S_29F40_0 *arg0) {
     arg0->unk14C = *D_800A0C20->unk0;

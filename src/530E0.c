@@ -64,7 +64,7 @@ void func_8005DCE0(OSPri);
 void func_80052EAC(void *arg0);
 void func_8001C460(void);
 extern OSThread *__osGetCurrFaultedThread(void);
-extern s32 D_8007FFD4;
+extern OSThread *D_8007FFD4;
 extern OSThread D_800A9870;
 extern u8 D_800B87B0[];
 s32 func_8005CCA0();
@@ -374,12 +374,48 @@ void func_80052E64(void) {
     func_80052B3C(D_800A9A20.unk244);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/530E0/func_80052EAC.s")
+void func_80052EAC(void *arg0) {
+    OSMesg msg;
+
+    func_80053BA8();
+    func_8001C460();
+    func_8001F0A0();
+    func_80021AAC();
+    func_80001D8C();
+    func_8000DD68();
+    func_80055594();
+    while (TRUE) {
+        osRecvMesg(&D_800A9A20.unk100, &msg, OS_MESG_BLOCK);
+        switch ((s32) msg) {
+        case 0:
+            D_800A9A20.unk250 = osGetTime();
+            D_800A9A20.unk25C++;
+            func_80052BD8();
+            if (D_800A9A20.unk267 == 0 && D_800A9A20.unk268 != 0 && D_8007FFD4 != NULL && !(D_800A9A20.unk25C & 3)) {
+                func_80055780(D_8007FFD4);
+            }
+            break;
+        case 1:
+            func_80052DB8();
+            break;
+        case 2:
+            func_80052E64();
+            break;
+        case 4:
+            D_800A9A20.unk267 = 1;
+            break;
+        case 5:
+            D_800A9A20.unk268 = 1;
+            D_8007FFD4 = __osGetCurrFaultedThread();
+            break;
+        }
+    }
+}
 
 void func_80053020(s32 arg0, u8 arg1) {
     s16 i;
 
-    D_8007FFD4 = 0;
+    D_8007FFD4 = NULL;
     D_800A9A20.unk240 = NULL;
     D_800A9A20.unk244 = NULL;
     D_800A9A20.unk24C = NULL;
