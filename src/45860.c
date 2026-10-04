@@ -170,7 +170,7 @@ extern u8 D_8007E46C[][2];
 extern void (*D_8007E7A4[])(struct S_483C0_0 *);
 void *memcpy(void *, const void *, s32);
 void func_80044C60(void);
-struct S_483C0_0 *func_80044D88(struct S_18EC0_0 *arg0, Vec3 *arg1, s32 arg2, struct S_45860_2 *arg3);
+struct S_483C0_0 *func_80044D88(struct S_18EC0_0 *arg0, Vec3 *arg1, s8 *arg2, struct S_45860_2 *arg3);
 void func_80045060(struct S_483C0_0 *arg0, u8 arg1);
 void func_80046628(struct S_483C0_0 *arg0);
 void *func_80053904(void *, void *);
@@ -231,7 +231,7 @@ struct S_483C0_0 *func_80044CC4(s8 arg0, s8 arg1) {
     return NULL;
 }
 
-struct S_483C0_0 *func_80044D88(struct S_18EC0_0 *arg0, Vec3 *arg1, s32 arg2, struct S_45860_2 *arg3) {
+struct S_483C0_0 *func_80044D88(struct S_18EC0_0 *arg0, Vec3 *arg1, s8 *arg2, struct S_45860_2 *arg3) {
     Vec3 d;
     struct S_483C0_0 *p;
 
@@ -240,7 +240,7 @@ struct S_483C0_0 *func_80044D88(struct S_18EC0_0 *arg0, Vec3 *arg1, s32 arg2, st
         return NULL;
     }
     p->unk84 |= D_800A9470.unk20;
-    p->unk0 = (s8 *)arg2;
+    p->unk0 = arg2;
     p->unk4 = arg0;
     p->unk10 = arg1;
     p->unk68 = D_800A9470.unk18;

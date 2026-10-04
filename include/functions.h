@@ -942,7 +942,7 @@ s32 func_800447D4(void);
 s32 func_80044B40(void);
 void func_80044C60(void);
 struct S_483C0_0 *func_80044CC4(s8 arg0, s8 arg1);
-struct S_483C0_0 *func_80044D88(struct S_18EC0_0 *arg0, Vec3 *arg1, s32 arg2, struct S_45860_2 *arg3);
+struct S_483C0_0 *func_80044D88(struct S_18EC0_0 *arg0, Vec3 *arg1, s8 *arg2, struct S_45860_2 *arg3);
 void func_80045060(struct S_483C0_0 *arg0, u8 arg1);
 void func_8004518C(struct S_483C0_0 *arg0);
 void func_800452B8(struct S_483C0_0 *arg0, struct S_483C0_0 *arg1);
