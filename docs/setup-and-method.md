@@ -87,6 +87,31 @@ seen on this ROM.
 | `tools/progress.py` | functions and words in C, from the linked ELF |
 | `tools/postsplit.py` | after splat: makes jump-table target labels global |
 | `tools/rom.py` | checks the ROM, extracts the binary blobs, verifies the build |
+| `tools/autom2c.py FILE` | drafts every GLOBAL_ASM function of a file with m2c (no rodata, so constants keep their slot names), cleans the draft, retries with inferred placeholder structs (untyped pointer parameters, struct globals `D_x.unk`, pointers a callee returns) and with single-use temporaries inlined; writes the exact ones to work/auto/FILE.ok.c |
+| `tools/mergestructs.py FILE` | merges one file's parameter and return placeholder structs whose fields agree into `struct S_<FILE>_<n>` |
+| `tools/autoland.py FILE --prefer-file` | puts the exact drafts into src/FILE.c (declarations merged, same-named placeholder structs merged by field union) |
+| `tools/genproto.py`, `tools/dedupe_decls.py` | include/functions.h from every C definition; drop local declarations it supersedes |
+| `tools/landctx.py FILE CAND.c [--land]` | scores a candidate inside its file (GLOBAL_ASM replaced) and lands it when EXACT |
+| `tools/arity.py FUNC` | argument registers a function reads, following pass-through calls |
+| `tools/romdiff.py` | after a failed gate: the symbols the differing ROM words fall in |
+| `tools/ramdisk.sh`, `tools/checkpoint.sh` | build/ and work/ on /Volumes/StarRAM; mirror them to checkpoint/ (post-commit hook) |
+
+## The automated pass (MEASURED 2026-10-03)
+
+`autom2c` on every file (`--max-words 300`), `mergestructs`, `autoland --prefer-file`,
+`genproto`, `dedupe_decls`, clean gate, then `romdiff` and fncmp on the objects it names. The
+first pass landed 217 functions. What the gate caught, and the rules that follow:
+
+- A placeholder field typed differently by two drafts (here the object at 10B20's +0: a float
+  for one kind of object, a handle for another) is merged to one type and silently converts
+  in the other function (func_80017580 grew by 3 words). Such objects are unions; the
+  function stays assembly until the type is written by hand.
+- A callee m2c drafted with `s8` parameters makes a caller's 0xFF argument -1: when a caller
+  passes 0xFF, the parameters are `u8` (func_80020B44).
+- An `s32` global passed to a pointer parameter adds a `move` (Quake 64's law, seen on
+  func_80042F04): declare the global as the pointer type.
+- A caller that leaves its own `$a0` untouched up to a call passes it on: m2c drafts the call
+  without the argument (func_80017BE4's three callers).
 
 ## Open residues from the flag probes
 
