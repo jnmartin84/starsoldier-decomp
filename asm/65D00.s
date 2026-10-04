@@ -28,14 +28,14 @@ glabel func_80065100
     /* 65D40 80065140 24150002 */   addiu     $s5, $zero, 0x2
     /* 65D44 80065144 97A5006A */  lhu        $a1, 0x6A($sp)
     /* 65D48 80065148 3C1E8008 */  lui        $fp, %hi(D_80081EE0)
-    /* 65D4C 8006514C 3C17800C */  lui        $s7, %hi(D_800C1890)
-    /* 65D50 80065150 3C14800C */  lui        $s4, %hi(D_800C19E0)
+    /* 65D4C 8006514C 3C17800C */  lui        $s7, %hi(__osContLastCmd)
+    /* 65D50 80065150 3C14800C */  lui        $s4, %hi(__osPfsPifRam)
     /* 65D54 80065154 000570C3 */  sra        $t6, $a1, 3
     /* 65D58 80065158 00057940 */  sll        $t7, $a1, 5
     /* 65D5C 8006515C AFAF0040 */  sw         $t7, 0x40($sp)
     /* 65D60 80065160 AFAE0044 */  sw         $t6, 0x44($sp)
-    /* 65D64 80065164 269419E0 */  addiu      $s4, $s4, %lo(D_800C19E0)
-    /* 65D68 80065168 26F71890 */  addiu      $s7, $s7, %lo(D_800C1890)
+    /* 65D64 80065164 269419E0 */  addiu      $s4, $s4, %lo(__osPfsPifRam)
+    /* 65D68 80065168 26F71890 */  addiu      $s7, $s7, %lo(__osContLastCmd)
     /* 65D6C 8006516C 27DE1EE0 */  addiu      $fp, $fp, %lo(D_80081EE0)
   .L80065170:
     /* 65D70 80065170 92F80000 */  lbu        $t8, 0x0($s7)
@@ -95,14 +95,14 @@ glabel func_80065100
     /* 65E30 80065230 24040001 */  addiu      $a0, $zero, 0x1
     /* 65E34 80065234 02802825 */  or         $a1, $s4, $zero
     /* 65E38 80065238 00594025 */  or         $t0, $v0, $t9
-    /* 65E3C 8006523C 0C018F3C */  jal        func_80063CF0
+    /* 65E3C 8006523C 0C018F3C */  jal        __osSiRawStartDma
     /* 65E40 80065240 A2080005 */   sb        $t0, 0x5($s0)
     /* 65E44 80065244 02C02025 */  or         $a0, $s6, $zero
     /* 65E48 80065248 00002825 */  or         $a1, $zero, $zero
     /* 65E4C 8006524C 0C016BCC */  jal        osRecvMesg
     /* 65E50 80065250 24060001 */   addiu     $a2, $zero, 0x1
     /* 65E54 80065254 00002025 */  or         $a0, $zero, $zero
-    /* 65E58 80065258 0C018F3C */  jal        func_80063CF0
+    /* 65E58 80065258 0C018F3C */  jal        __osSiRawStartDma
     /* 65E5C 8006525C 02802825 */   or        $a1, $s4, $zero
     /* 65E60 80065260 02C02025 */  or         $a0, $s6, $zero
     /* 65E64 80065264 00002825 */  or         $a1, $zero, $zero
@@ -129,7 +129,7 @@ glabel func_80065100
     /* 65EB8 800652B8 10000006 */  b          .L800652D4
     /* 65EBC 800652BC 24130004 */   addiu     $s3, $zero, 0x4
   .L800652C0:
-    /* 65EC0 800652C0 0C019838 */  jal        func_800660E0
+    /* 65EC0 800652C0 0C019838 */  jal        bcopy
     /* 65EC4 800652C4 24060020 */   addiu     $a2, $zero, 0x20
     /* 65EC8 800652C8 10000003 */  b          .L800652D8
     /* 65ECC 800652CC 24010004 */   addiu     $at, $zero, 0x4

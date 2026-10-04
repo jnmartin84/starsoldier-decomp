@@ -31,7 +31,7 @@ glabel func_80005F7C
     /* 6BF0 80005FF0 46040182 */  mul.s      $ft1, $fv0, $ft0
     /* 6BF4 80005FF4 8E240000 */  lw         $a0, 0x0($s1)
     /* 6BF8 80005FF8 E7A60028 */  swc1       $ft1, 0x28($sp)
-    /* 6BFC 80005FFC 0C01697C */  jal        func_8005A5F0
+    /* 6BFC 80005FFC 0C01697C */  jal        alSndpSetSound
     /* 6C00 80006000 86050016 */   lh        $a1, 0x16($s0)
     /* 6C04 80006004 C6080004 */  lwc1       $ft2, 0x4($s0)
     /* 6C08 80006008 C7AA0028 */  lwc1       $ft3, 0x28($sp)
@@ -66,7 +66,7 @@ glabel func_80005F7C
     /* 6C78 80006078 0041001A */  div        $zero, $v0, $at
     /* 6C7C 8000607C 00005812 */  mflo       $t3
     /* 6C80 80006080 A7AB0026 */  sh         $t3, 0x26($sp)
-    /* 6C84 80006084 0C01697C */  jal        func_8005A5F0
+    /* 6C84 80006084 0C01697C */  jal        alSndpSetSound
     /* 6C88 80006088 00000000 */   nop
     /* 6C8C 8000608C 3C0C8009 */  lui        $t4, %hi(D_80088D5E)
     /* 6C90 80006090 87A20026 */  lh         $v0, 0x26($sp)
@@ -91,7 +91,7 @@ glabel func_80005F7C
     /* 6CD8 800060D8 5100000C */  beql       $t0, $zero, .L8000610C
     /* 6CDC 800060DC 304B0004 */   andi      $t3, $v0, 0x4
     /* 6CE0 800060E0 8E240000 */  lw         $a0, 0x0($s1)
-    /* 6CE4 800060E4 0C01697C */  jal        func_8005A5F0
+    /* 6CE4 800060E4 0C01697C */  jal        alSndpSetSound
     /* 6CE8 800060E8 86050016 */   lh        $a1, 0x16($s0)
     /* 6CEC 800060EC 8E240000 */  lw         $a0, 0x0($s1)
     /* 6CF0 800060F0 0C0169D0 */  jal        alSndpSetFXMix
@@ -109,7 +109,7 @@ glabel func_80005F7C
     /* 6D1C 8000611C 318D0001 */  andi       $t5, $t4, 0x1
     /* 6D20 80006120 51A00009 */  beql       $t5, $zero, .L80006148
     /* 6D24 80006124 920E0025 */   lbu       $t6, 0x25($s0)
-    /* 6D28 80006128 0C01697C */  jal        func_8005A5F0
+    /* 6D28 80006128 0C01697C */  jal        alSndpSetSound
     /* 6D2C 8000612C 8E240000 */   lw        $a0, 0x0($s1)
     /* 6D30 80006130 8E240000 */  lw         $a0, 0x0($s1)
     /* 6D34 80006134 0C0169E8 */  jal        alSndpSetPan
@@ -133,7 +133,7 @@ glabel func_80005F7C
     /* 6D74 80006174 2402007F */  addiu      $v0, $zero, 0x7F
     /* 6D78 80006178 8E240000 */  lw         $a0, 0x0($s1)
   .L8000617C:
-    /* 6D7C 8000617C 0C01697C */  jal        func_8005A5F0
+    /* 6D7C 8000617C 0C01697C */  jal        alSndpSetSound
     /* 6D80 80006180 A7A20026 */   sh        $v0, 0x26($sp)
     /* 6D84 80006184 87A20026 */  lh         $v0, 0x26($sp)
     /* 6D88 80006188 8E240000 */  lw         $a0, 0x0($s1)

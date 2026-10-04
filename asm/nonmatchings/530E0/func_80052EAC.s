@@ -84,7 +84,7 @@ glabel func_80052EAC
     /* 53BDC 80052FDC 1000FFD0 */  b          L80052F20
     /* 53BE0 80052FE0 A2120267 */   sb        $s2, 0x267($s0)
   jlabel L80052FE4
-    /* 53BE4 80052FE4 0C017734 */  jal        func_8005DCD0
+    /* 53BE4 80052FE4 0C017734 */  jal        __osGetCurrFaultedThread
     /* 53BE8 80052FE8 A2120268 */   sb        $s2, 0x268($s0)
     /* 53BEC 80052FEC 1000FFCC */  b          L80052F20
     /* 53BF0 80052FF0 AE220000 */   sw        $v0, 0x0($s1)

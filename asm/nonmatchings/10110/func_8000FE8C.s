@@ -20,7 +20,7 @@ glabel func_8000FE8C
     /* 10AD4 8000FED4 24050200 */   addiu     $a1, $zero, 0x200
     /* 10AD8 8000FED8 3C048009 */  lui        $a0, %hi(D_80089AC0)
     /* 10ADC 8000FEDC 24849AC0 */  addiu      $a0, $a0, %lo(D_80089AC0)
-    /* 10AE0 8000FEE0 0C017360 */  jal        func_8005CD80
+    /* 10AE0 8000FEE0 0C017360 */  jal        osInvalICache
     /* 10AE4 8000FEE4 24050200 */   addiu     $a1, $zero, 0x200
     /* 10AE8 8000FEE8 3C048009 */  lui        $a0, %hi(D_800899D0)
     /* 10AEC 8000FEEC 3C068009 */  lui        $a2, %hi(D_80089AC0)

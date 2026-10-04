@@ -42,7 +42,7 @@ glabel func_8000871C
     /* 93B4 800087B4 86050016 */  lh         $a1, 0x16($s0)
     /* 93B8 800087B8 04A20009 */  bltzl      $a1, .L800087E0
     /* 93BC 800087BC 8EEC0000 */   lw        $t4, 0x0($s7)
-    /* 93C0 800087C0 0C01697C */  jal        func_8005A5F0
+    /* 93C0 800087C0 0C01697C */  jal        alSndpSetSound
     /* 93C4 800087C4 8E440000 */   lw        $a0, 0x0($s2)
     /* 93C8 800087C8 0C016A20 */  jal        alSndpStop
     /* 93CC 800087CC 8E440000 */   lw        $a0, 0x0($s2)

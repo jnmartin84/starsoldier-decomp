@@ -80,12 +80,14 @@ UL_DEFINES = -D_MIPS_SZLONG=32 -D_FINALROM -DNDEBUG -DBUILD_VERSION=VERSION_I '-
 UL_INCLUDE = -I tools/ultralib/include -I tools/ultralib/include/compiler/ido -I tools/ultralib/include/PR
 -include libultra_flags.mk
 $(BUILD_DIR)/src/libultra/io/sptask.o: UL_DEFINES += -DF3DEX_GBI
-# ll.c is 64-bit support code built -mips3; GNU ld refuses an ARCH_3 object in a 32-bit link, so
+# ll.c and llcvt.c are 64-bit support code built -mips3; GNU ld refuses an ARCH_3 object in a 32-bit link, so
 # the ELF header's architecture field is patched to MIPS II afterwards (instruction words untouched)
 UL_MIPS = -mips2 -o32
 UL_POST = true
 $(BUILD_DIR)/src/libultra/libc/ll.o: UL_MIPS := -mips3 -32
+$(BUILD_DIR)/src/libultra/libc/llcvt.o: UL_MIPS := -mips3 -32
 $(BUILD_DIR)/src/libultra/libc/ll.o: UL_POST = $(PYTHON) -c "import struct,sys;p=sys.argv[1];d=bytearray(open(p,'rb').read());d[0x24:0x28]=struct.pack('>I',(struct.unpack('>I',d[0x24:0x28])[0]&0x0FFFFFFF)|0x10000000);open(p,'wb').write(d)" $@
+$(BUILD_DIR)/src/libultra/libc/llcvt.o: UL_POST = $(PYTHON) -c "import struct,sys;p=sys.argv[1];d=bytearray(open(p,'rb').read());d[0x24:0x28]=struct.pack('>I',(struct.unpack('>I',d[0x24:0x28])[0]&0x0FFFFFFF)|0x10000000);open(p,'wb').write(d)" $@
 
 ASFLAGS      = -EB -mtune=vr4300 -march=vr4300 -mabi=32 -I include
 

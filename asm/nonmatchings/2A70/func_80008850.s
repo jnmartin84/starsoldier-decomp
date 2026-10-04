@@ -43,7 +43,7 @@ glabel func_80008850
     /* 94F0 800088F0 26738D3C */  addiu      $s3, $s3, %lo(D_80088D3C)
     /* 94F4 800088F4 04A20009 */  bltzl      $a1, .L8000891C
     /* 94F8 800088F8 820E0029 */   lb        $t6, 0x29($s0)
-    /* 94FC 800088FC 0C01697C */  jal        func_8005A5F0
+    /* 94FC 800088FC 0C01697C */  jal        alSndpSetSound
     /* 9500 80008900 8E640000 */   lw        $a0, 0x0($s3)
     /* 9504 80008904 0C016A20 */  jal        alSndpStop
     /* 9508 80008908 8E640000 */   lw        $a0, 0x0($s3)
@@ -103,7 +103,7 @@ glabel func_80008850
     /* 95D4 800089D4 86050016 */  lh         $a1, 0x16($s0)
     /* 95D8 800089D8 04A20009 */  bltzl      $a1, .L80008A00
     /* 95DC 800089DC 00112400 */   sll       $a0, $s1, 16
-    /* 95E0 800089E0 0C01697C */  jal        func_8005A5F0
+    /* 95E0 800089E0 0C01697C */  jal        alSndpSetSound
     /* 95E4 800089E4 8E640000 */   lw        $a0, 0x0($s3)
     /* 95E8 800089E8 0C016A20 */  jal        alSndpStop
     /* 95EC 800089EC 8E640000 */   lw        $a0, 0x0($s3)

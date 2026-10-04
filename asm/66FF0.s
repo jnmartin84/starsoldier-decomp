@@ -155,7 +155,7 @@ glabel func_800663F0
     /* 671F8 800665F8 1181001C */  beq        $t4, $at, .L8006666C
   .L800665FC:
     /* 671FC 800665FC 27A4029C */   addiu     $a0, $sp, 0x29C
-    /* 67200 80066600 0C01A138 */  jal        func_800684E0
+    /* 67200 80066600 0C01A138 */  jal        bzero
     /* 67204 80066604 24050020 */   addiu     $a1, $zero, 0x20
     /* 67208 80066608 926E0065 */  lbu        $t6, 0x65($s3)
     /* 6720C 8006660C 02602025 */  or         $a0, $s3, $zero
@@ -714,7 +714,7 @@ glabel corrupted
     /* 67988 80066D88 03E00008 */  jr         $ra
     /* 6798C 80066D8C 27BD0038 */   addiu     $sp, $sp, 0x38
 
-glabel func_80066D90
+glabel osEepromRead
     /* 67990 80066D90 27BDFFB0 */  addiu      $sp, $sp, -0x50
     /* 67994 80066D94 AFB1001C */  sw         $s1, 0x1C($sp)
     /* 67998 80066D98 AFBF0024 */  sw         $ra, 0x24($sp)
@@ -727,7 +727,7 @@ glabel func_80066D90
     /* 679B4 80066DB4 0C018F20 */  jal        __osSiGetAccess
     /* 679B8 80066DB8 26314070 */   addiu     $s1, $s1, %lo(D_800C4070)
     /* 679BC 80066DBC 02402025 */  or         $a0, $s2, $zero
-    /* 679C0 80066DC0 0C019029 */  jal        func_800640A4
+    /* 679C0 80066DC0 0C019029 */  jal        __osEepStatus
     /* 679C4 80066DC4 27A5003C */   addiu     $a1, $sp, 0x3C
     /* 679C8 80066DC8 14400015 */  bnez       $v0, .L80066E20
     /* 679CC 80066DCC 00402025 */   or        $a0, $v0, $zero
@@ -765,7 +765,7 @@ glabel func_80066D90
     /* 67A3C 80066E3C 11200007 */  beqz       $t1, .L80066E5C
     /* 67A40 80066E40 02402025 */   or        $a0, $s2, $zero
   .L80066E44:
-    /* 67A44 80066E44 0C019029 */  jal        func_800640A4
+    /* 67A44 80066E44 0C019029 */  jal        __osEepStatus
     /* 67A48 80066E48 27A5003C */   addiu     $a1, $sp, 0x3C
     /* 67A4C 80066E4C 93AA003E */  lbu        $t2, 0x3E($sp)
     /* 67A50 80066E50 314B0080 */  andi       $t3, $t2, 0x80
@@ -776,7 +776,7 @@ glabel func_80066D90
     /* 67A60 80066E60 93A40057 */   lbu       $a0, 0x57($sp)
     /* 67A64 80066E64 3C05800C */  lui        $a1, %hi(D_800C4070)
     /* 67A68 80066E68 24A54070 */  addiu      $a1, $a1, %lo(D_800C4070)
-    /* 67A6C 80066E6C 0C018F3C */  jal        func_80063CF0
+    /* 67A6C 80066E6C 0C018F3C */  jal        __osSiRawStartDma
     /* 67A70 80066E70 24040001 */   addiu     $a0, $zero, 0x1
     /* 67A74 80066E74 02402025 */  or         $a0, $s2, $zero
     /* 67A78 80066E78 00002825 */  or         $a1, $zero, $zero
@@ -784,11 +784,11 @@ glabel func_80066D90
     /* 67A80 80066E80 24060001 */   addiu     $a2, $zero, 0x1
     /* 67A84 80066E84 3C05800C */  lui        $a1, %hi(D_800C4070)
     /* 67A88 80066E88 24A54070 */  addiu      $a1, $a1, %lo(D_800C4070)
-    /* 67A8C 80066E8C 0C018F3C */  jal        func_80063CF0
+    /* 67A8C 80066E8C 0C018F3C */  jal        __osSiRawStartDma
     /* 67A90 80066E90 00002025 */   or        $a0, $zero, $zero
     /* 67A94 80066E94 240C0004 */  addiu      $t4, $zero, 0x4
-    /* 67A98 80066E98 3C01800C */  lui        $at, %hi(D_800C1890)
-    /* 67A9C 80066E9C A02C1890 */  sb         $t4, %lo(D_800C1890)($at)
+    /* 67A98 80066E98 3C01800C */  lui        $at, %hi(__osContLastCmd)
+    /* 67A9C 80066E9C A02C1890 */  sb         $t4, %lo(__osContLastCmd)($at)
     /* 67AA0 80066EA0 02402025 */  or         $a0, $s2, $zero
     /* 67AA4 80066EA4 00002825 */  or         $a1, $zero, $zero
     /* 67AA8 80066EA8 0C016BCC */  jal        osRecvMesg
@@ -877,7 +877,7 @@ glabel func_80066F54
     /* 67BDC 80066FDC B841FFFF */   swr       $at, -0x1($v0)
 
 /* Handwritten function */
-glabel func_80066FE0
+glabel osGetCount
     /* 67BE0 80066FE0 40024800 */  mfc0       $v0, $9 /* handwritten instruction */
     /* 67BE4 80066FE4 03E00008 */  jr         $ra
     /* 67BE8 80066FE8 00000000 */   nop

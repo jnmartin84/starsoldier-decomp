@@ -5,7 +5,7 @@ glabel func_800531A4
     /* 53DB0 800531B0 AFA50024 */  sw         $a1, 0x24($sp)
     /* 53DB4 800531B4 AFA60028 */  sw         $a2, 0x28($sp)
     /* 53DB8 800531B8 AFA70020 */  sw         $a3, 0x20($sp)
-    /* 53DBC 800531BC 0C017818 */  jal        func_8005E060
+    /* 53DBC 800531BC 0C017818 */  jal        osSetIntMask
     /* 53DC0 800531C0 24040001 */   addiu     $a0, $zero, 0x1
     /* 53DC4 800531C4 8FA70020 */  lw         $a3, 0x20($sp)
     /* 53DC8 800531C8 AFA2001C */  sw         $v0, 0x1C($sp)
@@ -24,7 +24,7 @@ glabel func_800531A4
     /* 53DFC 800531FC ACF90000 */  sw         $t9, 0x0($a3)
     /* 53E00 80053200 0C015E48 */  jal        osCreateMesgQueue
     /* 53E04 80053204 AC67024C */   sw        $a3, 0x24C($v1)
-    /* 53E08 80053208 0C017818 */  jal        func_8005E060
+    /* 53E08 80053208 0C017818 */  jal        osSetIntMask
     /* 53E0C 8005320C 8FA4001C */   lw        $a0, 0x1C($sp)
     /* 53E10 80053210 8FBF0014 */  lw         $ra, 0x14($sp)
     /* 53E14 80053214 27BD0020 */  addiu      $sp, $sp, 0x20

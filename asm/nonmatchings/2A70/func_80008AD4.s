@@ -42,7 +42,7 @@ glabel func_80008AD4
   .L80008B70:
     /* 9770 80008B70 04A20009 */  bltzl      $a1, .L80008B98
     /* 9774 80008B74 26100001 */   addiu     $s0, $s0, 0x1
-    /* 9778 80008B78 0C01697C */  jal        func_8005A5F0
+    /* 9778 80008B78 0C01697C */  jal        alSndpSetSound
     /* 977C 80008B7C 8E440000 */   lw        $a0, 0x0($s2)
     /* 9780 80008B80 8E440000 */  lw         $a0, 0x0($s2)
     /* 9784 80008B84 0C0169B8 */  jal        alSndpSetVol

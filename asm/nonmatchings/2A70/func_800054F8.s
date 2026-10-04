@@ -64,7 +64,7 @@ glabel func_800054F8
     /* 61F0 800055F0 03002025 */   or        $a0, $t8, $zero
     /* 61F4 800055F4 3C048009 */  lui        $a0, %hi(D_80088D3C)
     /* 61F8 800055F8 8C848D3C */  lw         $a0, %lo(D_80088D3C)($a0)
-    /* 61FC 800055FC 0C01697C */  jal        func_8005A5F0
+    /* 61FC 800055FC 0C01697C */  jal        alSndpSetSound
     /* 6200 80005600 86050016 */   lh        $a1, 0x16($s0)
     /* 6204 80005604 3C048009 */  lui        $a0, %hi(D_80088D3C)
     /* 6208 80005608 0C016984 */  jal        alSndpPlay

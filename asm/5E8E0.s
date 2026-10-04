@@ -62,7 +62,7 @@ glabel func_8005DCE0
     /* 5E9A8 8005DDA8 0C017928 */  jal        osSetThreadPri
     /* 5E9AC 8005DDAC AFA20028 */   sw        $v0, 0x28($sp)
   .L8005DDB0:
-    /* 5E9B0 8005DDB0 0C01853C */  jal        func_800614F0
+    /* 5E9B0 8005DDB0 0C01853C */  jal        __osDisableInt
     /* 5E9B4 8005DDB4 00000000 */   nop
     /* 5E9B8 8005DDB8 8FAB0030 */  lw         $t3, 0x30($sp)
     /* 5E9BC 8005DDBC 3C03800C */  lui        $v1, %hi(D_800C2C10)
@@ -92,7 +92,7 @@ glabel func_8005DCE0
     /* 5EA1C 8005DE1C 3C04800C */  lui        $a0, %hi(D_800C1A60)
     /* 5EA20 8005DE20 0C016B1C */  jal        osStartThread
     /* 5EA24 8005DE24 24841A60 */   addiu     $a0, $a0, %lo(D_800C1A60)
-    /* 5EA28 8005DE28 0C018544 */  jal        func_80061510
+    /* 5EA28 8005DE28 0C018544 */  jal        __osRestoreInt
     /* 5EA2C 8005DE2C 8FA4002C */   lw        $a0, 0x2C($sp)
     /* 5EA30 8005DE30 8FAC0028 */  lw         $t4, 0x28($sp)
     /* 5EA34 8005DE34 2401FFFF */  addiu      $at, $zero, -0x1
@@ -120,7 +120,7 @@ glabel func_8005DE60
     /* 5EA80 8005DE80 AFB2001C */  sw         $s2, 0x1C($sp)
     /* 5EA84 8005DE84 AFB10018 */  sw         $s1, 0x18($sp)
     /* 5EA88 8005DE88 AFB00014 */  sw         $s0, 0x14($sp)
-    /* 5EA8C 8005DE8C 0C019D9C */  jal        func_80067670
+    /* 5EA8C 8005DE8C 0C019D9C */  jal        __osViGetCurrentContext
     /* 5EA90 8005DE90 AFA00044 */   sw        $zero, 0x44($sp)
     /* 5EA94 8005DE94 94430002 */  lhu        $v1, 0x2($v0)
     /* 5EA98 8005DE98 3C01800C */  lui        $at, %hi(D_800C2C70)
@@ -131,12 +131,12 @@ glabel func_8005DE60
     /* 5EAAC 8005DEAC 3C01800C */  lui        $at, %hi(D_800C2C70)
     /* 5EAB0 8005DEB0 A4232C70 */  sh         $v1, %lo(D_800C2C70)($at)
   .L8005DEB4:
-    /* 5EAB4 8005DEB4 3C13800C */  lui        $s3, %hi(D_800C40DC)
-    /* 5EAB8 8005DEB8 3C12800C */  lui        $s2, %hi(D_800C40D8)
-    /* 5EABC 8005DEBC 3C11800C */  lui        $s1, %hi(D_800C40D0)
-    /* 5EAC0 8005DEC0 263140D0 */  addiu      $s1, $s1, %lo(D_800C40D0)
-    /* 5EAC4 8005DEC4 265240D8 */  addiu      $s2, $s2, %lo(D_800C40D8)
-    /* 5EAC8 8005DEC8 267340DC */  addiu      $s3, $s3, %lo(D_800C40DC)
+    /* 5EAB4 8005DEB4 3C13800C */  lui        $s3, %hi(__osViIntrCount)
+    /* 5EAB8 8005DEB8 3C12800C */  lui        $s2, %hi(__osBaseCounter)
+    /* 5EABC 8005DEBC 3C11800C */  lui        $s1, %hi(__osCurrentTime)
+    /* 5EAC0 8005DEC0 263140D0 */  addiu      $s1, $s1, %lo(__osCurrentTime)
+    /* 5EAC4 8005DEC4 265240D8 */  addiu      $s2, $s2, %lo(__osBaseCounter)
+    /* 5EAC8 8005DEC8 267340DC */  addiu      $s3, $s3, %lo(__osViIntrCount)
     /* 5EACC 8005DECC 2415000D */  addiu      $s5, $zero, 0xD
     /* 5EAD0 8005DED0 27B40044 */  addiu      $s4, $sp, 0x44
   .L8005DED4:
@@ -154,7 +154,7 @@ glabel func_8005DE60
     /* 5EAFC 8005DEFC 1000FFF6 */  b          .L8005DED8
     /* 5EB00 8005DF00 8EE4000C */   lw        $a0, 0xC($s7)
   .L8005DF04:
-    /* 5EB04 8005DF04 0C019DA0 */  jal        func_80067680
+    /* 5EB04 8005DF04 0C019DA0 */  jal        __osViSwapContext
     /* 5EB08 8005DF08 00000000 */   nop
     /* 5EB0C 8005DF0C 3C03800C */  lui        $v1, %hi(D_800C2C70)
     /* 5EB10 8005DF10 94632C70 */  lhu        $v1, %lo(D_800C2C70)($v1)
@@ -163,7 +163,7 @@ glabel func_8005DE60
     /* 5EB1C 8005DF1C 306FFFFF */  andi       $t7, $v1, 0xFFFF
     /* 5EB20 8005DF20 15E0000E */  bnez       $t7, .L8005DF5C
     /* 5EB24 8005DF24 A42F2C70 */   sh        $t7, %lo(D_800C2C70)($at)
-    /* 5EB28 8005DF28 0C019D9C */  jal        func_80067670
+    /* 5EB28 8005DF28 0C019D9C */  jal        __osViGetCurrentContext
     /* 5EB2C 8005DF2C 00000000 */   nop
     /* 5EB30 8005DF30 8C580010 */  lw         $t8, 0x10($v0)
     /* 5EB34 8005DF34 00408025 */  or         $s0, $v0, $zero
@@ -181,7 +181,7 @@ glabel func_8005DE60
     /* 5EB5C 8005DF5C 8E790000 */  lw         $t9, 0x0($s3)
     /* 5EB60 8005DF60 8E500000 */  lw         $s0, 0x0($s2)
     /* 5EB64 8005DF64 27280001 */  addiu      $t0, $t9, 0x1
-    /* 5EB68 8005DF68 0C019BF8 */  jal        func_80066FE0
+    /* 5EB68 8005DF68 0C019BF8 */  jal        osGetCount
     /* 5EB6C 8005DF6C AE680000 */   sw        $t0, 0x0($s3)
     /* 5EB70 8005DF70 8E2D0004 */  lw         $t5, 0x4($s1)
     /* 5EB74 8005DF74 00508023 */  subu       $s0, $v0, $s0

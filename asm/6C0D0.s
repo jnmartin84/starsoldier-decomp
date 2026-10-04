@@ -29,9 +29,9 @@ glabel func_8006B4D0
     /* 6C114 8006B514 A2180009 */  sb         $t8, 0x9($s0)
     /* 6C118 8006B518 AE000010 */  sw         $zero, 0x10($s0)
     /* 6C11C 8006B51C 248452D4 */  addiu      $a0, $a0, %lo(D_800C52D4)
-    /* 6C120 8006B520 0C01A138 */  jal        func_800684E0
+    /* 6C120 8006B520 0C01A138 */  jal        bzero
     /* 6C124 8006B524 24050060 */   addiu     $a1, $zero, 0x60
-    /* 6C128 8006B528 0C01853C */  jal        func_800614F0
+    /* 6C128 8006B528 0C01853C */  jal        __osDisableInt
     /* 6C12C 8006B52C 00000000 */   nop
     /* 6C130 8006B530 3C038008 */  lui        $v1, %hi(D_80081B3C)
     /* 6C134 8006B534 24631B3C */  addiu      $v1, $v1, %lo(D_80081B3C)
@@ -40,7 +40,7 @@ glabel func_8006B4D0
     /* 6C140 8006B540 3C01800C */  lui        $at, %hi(D_800C5334)
     /* 6C144 8006B544 AE190000 */  sw         $t9, 0x0($s0)
     /* 6C148 8006B548 AC305334 */  sw         $s0, %lo(D_800C5334)($at)
-    /* 6C14C 8006B54C 0C018544 */  jal        func_80061510
+    /* 6C14C 8006B54C 0C018544 */  jal        __osRestoreInt
     /* 6C150 8006B550 00402025 */   or        $a0, $v0, $zero
     /* 6C154 8006B554 8FBF001C */  lw         $ra, 0x1C($sp)
     /* 6C158 8006B558 02001025 */  or         $v0, $s0, $zero

@@ -19,17 +19,17 @@ glabel func_80065330
     /* 65F4C 8006534C A02E1EF4 */  sb         $t6, %lo(D_80081EF4)($at)
     /* 65F50 80065350 0C019500 */  jal        func_80065400
     /* 65F54 80065354 00002825 */   or        $a1, $zero, $zero
-    /* 65F58 80065358 3C05800C */  lui        $a1, %hi(D_800C19E0)
-    /* 65F5C 8006535C 24A519E0 */  addiu      $a1, $a1, %lo(D_800C19E0)
-    /* 65F60 80065360 0C018F3C */  jal        func_80063CF0
+    /* 65F58 80065358 3C05800C */  lui        $a1, %hi(__osPfsPifRam)
+    /* 65F5C 8006535C 24A519E0 */  addiu      $a1, $a1, %lo(__osPfsPifRam)
+    /* 65F60 80065360 0C018F3C */  jal        __osSiRawStartDma
     /* 65F64 80065364 24040001 */   addiu     $a0, $zero, 0x1
     /* 65F68 80065368 8FA40030 */  lw         $a0, 0x30($sp)
     /* 65F6C 8006536C 27A50028 */  addiu      $a1, $sp, 0x28
     /* 65F70 80065370 0C016BCC */  jal        osRecvMesg
     /* 65F74 80065374 24060001 */   addiu     $a2, $zero, 0x1
-    /* 65F78 80065378 3C05800C */  lui        $a1, %hi(D_800C19E0)
-    /* 65F7C 8006537C 24A519E0 */  addiu      $a1, $a1, %lo(D_800C19E0)
-    /* 65F80 80065380 0C018F3C */  jal        func_80063CF0
+    /* 65F78 80065378 3C05800C */  lui        $a1, %hi(__osPfsPifRam)
+    /* 65F7C 8006537C 24A519E0 */  addiu      $a1, $a1, %lo(__osPfsPifRam)
+    /* 65F80 80065380 0C018F3C */  jal        __osSiRawStartDma
     /* 65F84 80065384 00002025 */   or        $a0, $zero, $zero
     /* 65F88 80065388 AFA2002C */  sw         $v0, 0x2C($sp)
     /* 65F8C 8006538C 8FA40030 */  lw         $a0, 0x30($sp)
@@ -68,12 +68,12 @@ glabel func_80065330
 
 glabel func_80065400
     /* 66000 80065400 27BDFFE8 */  addiu      $sp, $sp, -0x18
-    /* 66004 80065404 3C06800C */  lui        $a2, %hi(D_800C19E0)
+    /* 66004 80065404 3C06800C */  lui        $a2, %hi(__osPfsPifRam)
     /* 66008 80065408 240700FE */  addiu      $a3, $zero, 0xFE
-    /* 6600C 8006540C 3C01800C */  lui        $at, %hi(D_800C1890)
-    /* 66010 80065410 24C219E0 */  addiu      $v0, $a2, %lo(D_800C19E0)
+    /* 6600C 8006540C 3C01800C */  lui        $at, %hi(__osContLastCmd)
+    /* 66010 80065410 24C219E0 */  addiu      $v0, $a2, %lo(__osPfsPifRam)
     /* 66014 80065414 AFA5001C */  sw         $a1, 0x1C($sp)
-    /* 66018 80065418 A0271890 */  sb         $a3, %lo(D_800C1890)($at)
+    /* 66018 80065418 A0271890 */  sb         $a3, %lo(__osContLastCmd)($at)
     /* 6601C 8006541C 240F0001 */  addiu      $t7, $zero, 0x1
     /* 66020 80065420 AC4F003C */  sw         $t7, 0x3C($v0)
     /* 66024 80065424 24180001 */  addiu      $t8, $zero, 0x1
@@ -121,9 +121,9 @@ glabel func_80065400
     /* 660C0 800654C0 A04DFFFF */   sb        $t5, -0x1($v0)
 
 glabel __osPfsGetOneChannelData
-    /* 660C4 800654C4 3C02800C */  lui        $v0, %hi(D_800C19E0)
+    /* 660C4 800654C4 3C02800C */  lui        $v0, %hi(__osPfsPifRam)
     /* 660C8 800654C8 27BDFFE8 */  addiu      $sp, $sp, -0x18
-    /* 660CC 800654CC 244219E0 */  addiu      $v0, $v0, %lo(D_800C19E0)
+    /* 660CC 800654CC 244219E0 */  addiu      $v0, $v0, %lo(__osPfsPifRam)
     /* 660D0 800654D0 1880000B */  blez       $a0, .L80065500
     /* 660D4 800654D4 00001825 */   or        $v1, $zero, $zero
     /* 660D8 800654D8 30870003 */  andi       $a3, $a0, 0x3

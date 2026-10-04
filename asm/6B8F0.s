@@ -45,10 +45,10 @@ glabel func_8006ACF0
     /* 6B96C 8006AD6C 0010C0C3 */  sra        $t8, $s0, 3
     /* 6B970 8006AD70 0010C940 */  sll        $t9, $s0, 5
     /* 6B974 8006AD74 3C178008 */  lui        $s7, %hi(D_80081EE0)
-    /* 6B978 8006AD78 3C16800C */  lui        $s6, %hi(D_800C1890)
-    /* 6B97C 8006AD7C 3C13800C */  lui        $s3, %hi(D_800C19E0)
-    /* 6B980 8006AD80 267319E0 */  addiu      $s3, $s3, %lo(D_800C19E0)
-    /* 6B984 8006AD84 26D61890 */  addiu      $s6, $s6, %lo(D_800C1890)
+    /* 6B978 8006AD78 3C16800C */  lui        $s6, %hi(__osContLastCmd)
+    /* 6B97C 8006AD7C 3C13800C */  lui        $s3, %hi(__osPfsPifRam)
+    /* 6B980 8006AD80 267319E0 */  addiu      $s3, $s3, %lo(__osPfsPifRam)
+    /* 6B984 8006AD84 26D61890 */  addiu      $s6, $s6, %lo(__osContLastCmd)
     /* 6B988 8006AD88 26F71EE0 */  addiu      $s7, $s7, %lo(D_80081EE0)
     /* 6B98C 8006AD8C AFB90040 */  sw         $t9, 0x40($sp)
     /* 6B990 8006AD90 AFB80044 */  sw         $t8, 0x44($sp)
@@ -109,10 +109,10 @@ glabel func_8006ACF0
     /* 6BA54 8006AE54 24060020 */  addiu      $a2, $zero, 0x20
     /* 6BA58 8006AE58 00594025 */  or         $t0, $v0, $t9
     /* 6BA5C 8006AE5C A2080005 */  sb         $t0, 0x5($s0)
-    /* 6BA60 8006AE60 0C019838 */  jal        func_800660E0
+    /* 6BA60 8006AE60 0C019838 */  jal        bcopy
     /* 6BA64 8006AE64 8FA40074 */   lw        $a0, 0x74($sp)
     /* 6BA68 8006AE68 24040001 */  addiu      $a0, $zero, 0x1
-    /* 6BA6C 8006AE6C 0C018F3C */  jal        func_80063CF0
+    /* 6BA6C 8006AE6C 0C018F3C */  jal        __osSiRawStartDma
     /* 6BA70 8006AE70 02602825 */   or        $a1, $s3, $zero
     /* 6BA74 8006AE74 0C0193F8 */  jal        func_80064FE0
     /* 6BA78 8006AE78 8FA40074 */   lw        $a0, 0x74($sp)
@@ -122,7 +122,7 @@ glabel func_8006ACF0
     /* 6BA88 8006AE88 0C016BCC */  jal        osRecvMesg
     /* 6BA8C 8006AE8C 24060001 */   addiu     $a2, $zero, 0x1
     /* 6BA90 8006AE90 00002025 */  or         $a0, $zero, $zero
-    /* 6BA94 8006AE94 0C018F3C */  jal        func_80063CF0
+    /* 6BA94 8006AE94 0C018F3C */  jal        __osSiRawStartDma
     /* 6BA98 8006AE98 02602825 */   or        $a1, $s3, $zero
     /* 6BA9C 8006AE9C 02A02025 */  or         $a0, $s5, $zero
     /* 6BAA0 8006AEA0 00002825 */  or         $a1, $zero, $zero

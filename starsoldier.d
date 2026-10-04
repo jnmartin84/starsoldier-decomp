@@ -59,93 +59,125 @@ build/starsoldier.elf: \
     build/src/57D30.o \
     build/src/57D70.o \
     build/src/58140.o \
-    build/asm/583B0.o \
-    build/asm/58520.o \
-    build/asm/58550.o \
-    build/asm/58590.o \
-    build/asm/585C0.o \
-    build/asm/585F0.o \
-    build/asm/59820.o \
-    build/asm/59A70.o \
-    build/asm/59AB0.o \
-    build/asm/5A570.o \
-    build/asm/5A5B0.o \
-    build/asm/5A5F0.o \
-    build/asm/5A630.o \
-    build/asm/5A6D0.o \
-    build/asm/5A7A0.o \
-    build/asm/5A7C0.o \
-    build/asm/5A7E0.o \
-    build/asm/5A800.o \
-    build/asm/5B120.o \
-    build/asm/5B1C0.o \
-    build/asm/5B210.o \
-    build/asm/5B280.o \
-    build/asm/5B2E0.o \
-    build/asm/5B340.o \
-    build/asm/5B3A0.o \
+    build/src/libultra/gu/cosf.o \
+    build/src/libultra/os/createmesgqueue.o \
+    build/src/libultra/audio/heapinit.o \
+    build/src/libultra/audio/cspdelete.o \
+    build/src/libultra/audio/sndpdelete.o \
+    build/src/libultra/audio/csplayer.o \
+    build/src/libultra/audio/bnkf.o \
+    build/src/libultra/audio/cspsetbank.o \
+    build/src/libultra/audio/cseq.o \
+    build/src/libultra/audio/cspsetseq.o \
+    build/src/libultra/audio/cspsetvol.o \
+    build/src/libultra/audio/cspplay.o \
+    build/asm/5A620.o \
+    build/src/libultra/audio/cspstop.o \
+    build/src/libultra/audio/cspsettempo.o \
+    build/src/libultra/audio/cspgettempo.o \
+    build/src/libultra/audio/cspgetprogram.o \
+    build/src/libultra/audio/cspgetchlvol.o \
+    build/src/libultra/audio/cspgetpan.o \
+    build/src/libultra/audio/cspgetfxmix.o \
+    build/src/libultra/audio/cents2ratio.o \
+    build/src/libultra/gu/sinf.o \
+    build/src/libultra/audio/sndplayer.o \
+    build/src/libultra/audio/sndpallocate.o \
+    build/src/libultra/audio/sndpsetpriority.o \
+    build/src/libultra/audio/sndpsetsound.o \
+    build/src/libultra/audio/sndpplay.o \
+    build/src/libultra/audio/sndpsetpitch.o \
+    build/src/libultra/audio/sndpsetvol.o \
+    build/src/libultra/audio/sndpsetfxmix.o \
+    build/src/libultra/audio/sndpsetpan.o \
     build/asm/5B400.o \
-    build/asm/5B410.o \
-    build/asm/5B4D0.o \
-    build/asm/5B500.o \
-    build/asm/5B870.o \
-    build/asm/5BAD0.o \
-    build/asm/5BB30.o \
-    build/asm/5BC70.o \
-    build/asm/5BCF0.o \
-    build/asm/5BDA0.o \
-    build/asm/5BDB0.o \
-    build/asm/5C5E0.o \
+    build/src/libultra/audio/sndpgetstate.o \
+    build/src/libultra/audio/sndpdeallocate.o \
+    build/src/libultra/audio/sndpstop.o \
+    build/src/libultra/gu/random.o \
+    build/src/libultra/io/aisetfreq.o \
+    build/src/libultra/audio/sl.o \
+    build/src/libultra/os/createthread.o \
+    build/src/libultra/os/startthread.o \
+    build/src/libultra/os/destroythread.o \
+    build/src/libultra/audio/heapalloc.o \
+    build/src/libultra/os/recvmesg.o \
+    build/src/libultra/os/virtualtophysical.o \
+    build/src/libultra/io/aisetnextbuf.o \
+    build/src/libultra/io/aigetlen.o \
+    build/src/libultra/audio/synthesizer.o \
+    build/src/libultra/os/sendmesg.o \
+    build/src/libultra/libc/string.o \
     build/asm/5C680.o \
-    build/asm/5C800.o \
-    build/asm/5C9E0.o \
-    build/asm/5CA90.o \
-    build/asm/5CB00.o \
-    build/asm/5CE40.o \
-    build/asm/5CEB0.o \
+    build/src/libultra/io/contreaddata.o \
+    build/src/libultra/io/contquery.o \
+    build/src/libultra/os/seteventmesg.o \
+    build/src/libultra/io/controller.o \
+    build/src/libultra/io/contsetch.o \
+    build/src/libultra/io/conteepprobe.o \
+    build/src/libultra/libc/sprintf.o \
     build/asm/5CFA0.o \
+    build/src/libultra/io/pfsisplug.o \
+    build/asm/5D6B0.o \
     build/asm/5D8D0.o \
     build/asm/5D980.o \
-    build/asm/5DA00.o \
-    build/asm/5DA90.o \
-    build/asm/5DB80.o \
-    build/asm/5DC10.o \
-    build/asm/5DE20.o \
-    build/asm/5E110.o \
-    build/asm/5E170.o \
-    build/asm/5E240.o \
-    build/asm/5E2B0.o \
-    build/asm/5E470.o \
-    build/asm/5E800.o \
+    build/src/libultra/io/conteeplongread.o \
+    build/src/libultra/io/conteeplongwrite.o \
+    build/src/libultra/os/gettime.o \
+    build/src/libultra/libc/llcvt.o \
+    build/src/libultra/libc/ll.o \
+    build/src/libultra/os/settime.o \
+    build/src/libultra/io/visetyscale.o \
+    build/src/libultra/io/viblack.o \
+    build/asm/5E1E0.o \
+    build/src/libultra/io/visetmode.o \
+    build/src/libultra/io/visetspecial.o \
+    build/src/libultra/io/vigetcurrframebuf.o \
+    build/src/libultra/io/vigetnextframebuf.o \
+    build/src/libultra/io/sptaskyield.o \
+    build/src/libultra/io/sptask.o \
+    build/src/libultra/io/viswapbuf.o \
+    build/src/libultra/io/sptaskyielded.o \
+    build/src/libultra/os/getcurrfaultthread.o \
     build/asm/5E8E0.o \
-    build/asm/5EBF0.o \
+    build/src/libultra/io/visetevent.o \
     build/asm/5EC60.o \
-    build/asm/5EF70.o \
+    build/src/libultra/io/pidma.o \
     build/asm/5F080.o \
     build/asm/5F090.o \
-    build/asm/5F1D0.o \
-    build/asm/5F460.o \
-    build/asm/5F540.o \
-    build/asm/60E80.o \
-    build/asm/61290.o \
-    build/asm/613E0.o \
-    build/asm/61470.o \
-    build/asm/616A0.o \
-    build/asm/61740.o \
+    build/src/libultra/os/setthreadpri.o \
+    build/asm/5F180.o \
+    build/src/libultra/os/initialize.o \
+    build/src/libultra/os/thread.o \
+    build/src/libultra/audio/synremoveplayer.o \
+    build/src/libultra/audio/seqplayer.o \
+    build/src/libultra/audio/event.o \
+    build/src/libultra/audio/synaddplayer.o \
+    build/src/libultra/audio/synstopvoice.o \
+    build/src/libultra/audio/synfreevoice.o \
+    build/src/libultra/audio/synsetvol.o \
+    build/src/libultra/audio/synsetpitch.o \
+    build/src/libultra/audio/synallocvoice.o \
+    build/src/libultra/audio/synsetfxmix.o \
+    build/src/libultra/audio/synstartvoice.o \
     build/asm/617D0.o \
     build/asm/617E0.o \
     build/asm/620F0.o \
     build/asm/62130.o \
-    build/asm/621F0.o \
-    build/asm/629C0.o \
-    build/asm/62A60.o \
-    build/asm/63700.o \
-    build/asm/63A00.o \
-    build/asm/64660.o \
-    build/asm/64770.o \
-    build/asm/649A0.o \
+    build/src/libultra/io/ai.o \
+    build/src/libultra/audio/drvrnew.o \
+    build/src/libultra/audio/synallocfx.o \
+    build/src/libultra/audio/mainbus.o \
+    build/src/libultra/audio/load.o \
+    build/src/libultra/audio/resample.o \
+    build/src/libultra/audio/env.o \
+    build/src/libultra/audio/auxbus.o \
+    build/src/libultra/audio/save.o \
+    build/src/libultra/io/siacs.o \
+    build/asm/648F0.o \
+    build/src/libultra/os/settimer.o \
     build/asm/64A80.o \
-    build/asm/64E50.o \
+    build/src/libultra/libc/xprintf.o \
     build/asm/65B10.o \
     build/asm/65C80.o \
     build/asm/65D00.o \
@@ -153,42 +185,56 @@ build/starsoldier.elf: \
     build/asm/66160.o \
     build/asm/66CE0.o \
     build/asm/66FF0.o \
-    build/asm/67BF0.o \
-    build/asm/68130.o \
-    build/asm/68140.o \
-    build/asm/68180.o \
-    build/asm/68210.o \
-    build/asm/68240.o \
-    build/asm/68250.o \
-    build/asm/68270.o \
+    build/src/libultra/os/timerintr.o \
+    build/src/libultra/io/vi.o \
+    build/src/libultra/io/spsetstat.o \
+    build/src/libultra/io/spsetpc.o \
+    build/src/libultra/io/sprawdma.o \
+    build/src/libultra/io/sp.o \
+    build/src/libultra/io/spgetstat.o \
+    build/src/libultra/os/getthreadpri.o \
+    build/src/libultra/io/vigetcurrcontext.o \
     build/asm/68280.o \
-    build/asm/68580.o \
-    build/asm/68950.o \
+    build/src/libultra/io/piacs.o \
+    build/src/libultra/io/pirawdma.o \
+    build/src/libultra/io/epirawdma.o \
+    build/src/libultra/io/devmgr.o \
+    build/src/libultra/os/jammesg.o \
+    build/src/libultra/io/pigetcmdq.o \
     build/asm/68F60.o \
-    build/asm/68F80.o \
+    build/src/libultra/io/sirawread.o \
+    build/src/libultra/io/sirawwrite.o \
     build/asm/69020.o \
-    build/asm/69080.o \
+    build/src/libultra/io/pirawread.o \
     build/asm/690E0.o \
-    build/asm/69180.o \
+    build/src/libultra/audio/seq.o \
+    build/src/libultra/audio/synsetpriority.o \
+    build/src/libultra/audio/copy.o \
     build/asm/69830.o \
-    build/asm/69F40.o \
-    build/asm/6AB90.o \
-    build/asm/6AE30.o \
+    build/src/libultra/audio/filter.o \
+    build/src/libultra/audio/reverb.o \
+    build/src/libultra/libc/xlitob.o \
+    build/src/libultra/libc/xldtob.o \
     build/asm/6B8F0.o \
     build/asm/6BB40.o \
     build/asm/6BC60.o \
-    build/asm/6BC70.o \
-    build/asm/6BCD0.o \
-    build/asm/6C000.o \
-    build/asm/6C050.o \
-    build/asm/6C0A0.o \
+    build/src/libultra/os/resetglobalintmask.o \
+    build/src/libultra/io/epirawwrite.o \
+    build/src/libultra/io/epirawread.o \
+    build/src/libultra/os/setglobalintmask.o \
+    build/src/libultra/os/yieldthread.o \
+    build/src/libultra/io/si.o \
     build/asm/6C0D0.o \
-    build/asm/6C170.o \
+    build/src/libultra/libc/ldiv.o \
     build/asm/data/rspboot_text.o \
     build/asm/data/aspMain_text.o \
     build/asm/data/gspF3DLX_NoN_text.o \
     build/asm/data/gspS2DEX_text.o \
-    build/asm/data/6FE10.data.o \
+    build/asm/data/data_6FE10.data.o \
+    build/asm/data/data_81580.data.o \
+    build/asm/data/data_82790.data.o \
+    build/asm/data/data_82AE0.data.o \
+    build/asm/data/data_82BC0.data.o \
     build/asm/data/rodata_1850.rodata.o \
     build/asm/data/rodata_2A70.rodata.o \
     build/asm/data/rodata_B6B0.rodata.o \
@@ -216,11 +262,16 @@ build/starsoldier.elf: \
     build/asm/data/rodata_56EA0.rodata.o \
     build/asm/data/rodata_573B0.rodata.o \
     build/asm/data/rodata_58140.rodata.o \
-    build/asm/data/87450.rodata.o \
+    build/asm/data/rodata_877B0.rodata.o \
+    build/asm/data/rodata_87A80.rodata.o \
     build/asm/data/aspMain_data.o \
     build/asm/data/gspF3DLX_NoN_data.o \
     build/asm/data/gspS2DEX_data.o \
-    build/asm/data/88BD0.bss.o \
+    build/asm/data/bss_80087FD0.bss.o \
+    build/asm/data/bss_800C18E0.bss.o \
+    build/asm/data/bss_800C1A60.bss.o \
+    build/asm/data/bss_800C3F70.bss.o \
+    build/asm/data/bss_800C4110.bss.o \
     build/assets/assets.o
 build/asm/header.o:
 build/assets/ipl3.o:
@@ -282,93 +333,125 @@ build/src/57CF0.o:
 build/src/57D30.o:
 build/src/57D70.o:
 build/src/58140.o:
-build/asm/583B0.o:
-build/asm/58520.o:
-build/asm/58550.o:
-build/asm/58590.o:
-build/asm/585C0.o:
-build/asm/585F0.o:
-build/asm/59820.o:
-build/asm/59A70.o:
-build/asm/59AB0.o:
-build/asm/5A570.o:
-build/asm/5A5B0.o:
-build/asm/5A5F0.o:
-build/asm/5A630.o:
-build/asm/5A6D0.o:
-build/asm/5A7A0.o:
-build/asm/5A7C0.o:
-build/asm/5A7E0.o:
-build/asm/5A800.o:
-build/asm/5B120.o:
-build/asm/5B1C0.o:
-build/asm/5B210.o:
-build/asm/5B280.o:
-build/asm/5B2E0.o:
-build/asm/5B340.o:
-build/asm/5B3A0.o:
+build/src/libultra/gu/cosf.o:
+build/src/libultra/os/createmesgqueue.o:
+build/src/libultra/audio/heapinit.o:
+build/src/libultra/audio/cspdelete.o:
+build/src/libultra/audio/sndpdelete.o:
+build/src/libultra/audio/csplayer.o:
+build/src/libultra/audio/bnkf.o:
+build/src/libultra/audio/cspsetbank.o:
+build/src/libultra/audio/cseq.o:
+build/src/libultra/audio/cspsetseq.o:
+build/src/libultra/audio/cspsetvol.o:
+build/src/libultra/audio/cspplay.o:
+build/asm/5A620.o:
+build/src/libultra/audio/cspstop.o:
+build/src/libultra/audio/cspsettempo.o:
+build/src/libultra/audio/cspgettempo.o:
+build/src/libultra/audio/cspgetprogram.o:
+build/src/libultra/audio/cspgetchlvol.o:
+build/src/libultra/audio/cspgetpan.o:
+build/src/libultra/audio/cspgetfxmix.o:
+build/src/libultra/audio/cents2ratio.o:
+build/src/libultra/gu/sinf.o:
+build/src/libultra/audio/sndplayer.o:
+build/src/libultra/audio/sndpallocate.o:
+build/src/libultra/audio/sndpsetpriority.o:
+build/src/libultra/audio/sndpsetsound.o:
+build/src/libultra/audio/sndpplay.o:
+build/src/libultra/audio/sndpsetpitch.o:
+build/src/libultra/audio/sndpsetvol.o:
+build/src/libultra/audio/sndpsetfxmix.o:
+build/src/libultra/audio/sndpsetpan.o:
 build/asm/5B400.o:
-build/asm/5B410.o:
-build/asm/5B4D0.o:
-build/asm/5B500.o:
-build/asm/5B870.o:
-build/asm/5BAD0.o:
-build/asm/5BB30.o:
-build/asm/5BC70.o:
-build/asm/5BCF0.o:
-build/asm/5BDA0.o:
-build/asm/5BDB0.o:
-build/asm/5C5E0.o:
+build/src/libultra/audio/sndpgetstate.o:
+build/src/libultra/audio/sndpdeallocate.o:
+build/src/libultra/audio/sndpstop.o:
+build/src/libultra/gu/random.o:
+build/src/libultra/io/aisetfreq.o:
+build/src/libultra/audio/sl.o:
+build/src/libultra/os/createthread.o:
+build/src/libultra/os/startthread.o:
+build/src/libultra/os/destroythread.o:
+build/src/libultra/audio/heapalloc.o:
+build/src/libultra/os/recvmesg.o:
+build/src/libultra/os/virtualtophysical.o:
+build/src/libultra/io/aisetnextbuf.o:
+build/src/libultra/io/aigetlen.o:
+build/src/libultra/audio/synthesizer.o:
+build/src/libultra/os/sendmesg.o:
+build/src/libultra/libc/string.o:
 build/asm/5C680.o:
-build/asm/5C800.o:
-build/asm/5C9E0.o:
-build/asm/5CA90.o:
-build/asm/5CB00.o:
-build/asm/5CE40.o:
-build/asm/5CEB0.o:
+build/src/libultra/io/contreaddata.o:
+build/src/libultra/io/contquery.o:
+build/src/libultra/os/seteventmesg.o:
+build/src/libultra/io/controller.o:
+build/src/libultra/io/contsetch.o:
+build/src/libultra/io/conteepprobe.o:
+build/src/libultra/libc/sprintf.o:
 build/asm/5CFA0.o:
+build/src/libultra/io/pfsisplug.o:
+build/asm/5D6B0.o:
 build/asm/5D8D0.o:
 build/asm/5D980.o:
-build/asm/5DA00.o:
-build/asm/5DA90.o:
-build/asm/5DB80.o:
-build/asm/5DC10.o:
-build/asm/5DE20.o:
-build/asm/5E110.o:
-build/asm/5E170.o:
-build/asm/5E240.o:
-build/asm/5E2B0.o:
-build/asm/5E470.o:
-build/asm/5E800.o:
+build/src/libultra/io/conteeplongread.o:
+build/src/libultra/io/conteeplongwrite.o:
+build/src/libultra/os/gettime.o:
+build/src/libultra/libc/llcvt.o:
+build/src/libultra/libc/ll.o:
+build/src/libultra/os/settime.o:
+build/src/libultra/io/visetyscale.o:
+build/src/libultra/io/viblack.o:
+build/asm/5E1E0.o:
+build/src/libultra/io/visetmode.o:
+build/src/libultra/io/visetspecial.o:
+build/src/libultra/io/vigetcurrframebuf.o:
+build/src/libultra/io/vigetnextframebuf.o:
+build/src/libultra/io/sptaskyield.o:
+build/src/libultra/io/sptask.o:
+build/src/libultra/io/viswapbuf.o:
+build/src/libultra/io/sptaskyielded.o:
+build/src/libultra/os/getcurrfaultthread.o:
 build/asm/5E8E0.o:
-build/asm/5EBF0.o:
+build/src/libultra/io/visetevent.o:
 build/asm/5EC60.o:
-build/asm/5EF70.o:
+build/src/libultra/io/pidma.o:
 build/asm/5F080.o:
 build/asm/5F090.o:
-build/asm/5F1D0.o:
-build/asm/5F460.o:
-build/asm/5F540.o:
-build/asm/60E80.o:
-build/asm/61290.o:
-build/asm/613E0.o:
-build/asm/61470.o:
-build/asm/616A0.o:
-build/asm/61740.o:
+build/src/libultra/os/setthreadpri.o:
+build/asm/5F180.o:
+build/src/libultra/os/initialize.o:
+build/src/libultra/os/thread.o:
+build/src/libultra/audio/synremoveplayer.o:
+build/src/libultra/audio/seqplayer.o:
+build/src/libultra/audio/event.o:
+build/src/libultra/audio/synaddplayer.o:
+build/src/libultra/audio/synstopvoice.o:
+build/src/libultra/audio/synfreevoice.o:
+build/src/libultra/audio/synsetvol.o:
+build/src/libultra/audio/synsetpitch.o:
+build/src/libultra/audio/synallocvoice.o:
+build/src/libultra/audio/synsetfxmix.o:
+build/src/libultra/audio/synstartvoice.o:
 build/asm/617D0.o:
 build/asm/617E0.o:
 build/asm/620F0.o:
 build/asm/62130.o:
-build/asm/621F0.o:
-build/asm/629C0.o:
-build/asm/62A60.o:
-build/asm/63700.o:
-build/asm/63A00.o:
-build/asm/64660.o:
-build/asm/64770.o:
-build/asm/649A0.o:
+build/src/libultra/io/ai.o:
+build/src/libultra/audio/drvrnew.o:
+build/src/libultra/audio/synallocfx.o:
+build/src/libultra/audio/mainbus.o:
+build/src/libultra/audio/load.o:
+build/src/libultra/audio/resample.o:
+build/src/libultra/audio/env.o:
+build/src/libultra/audio/auxbus.o:
+build/src/libultra/audio/save.o:
+build/src/libultra/io/siacs.o:
+build/asm/648F0.o:
+build/src/libultra/os/settimer.o:
 build/asm/64A80.o:
-build/asm/64E50.o:
+build/src/libultra/libc/xprintf.o:
 build/asm/65B10.o:
 build/asm/65C80.o:
 build/asm/65D00.o:
@@ -376,42 +459,56 @@ build/asm/65F30.o:
 build/asm/66160.o:
 build/asm/66CE0.o:
 build/asm/66FF0.o:
-build/asm/67BF0.o:
-build/asm/68130.o:
-build/asm/68140.o:
-build/asm/68180.o:
-build/asm/68210.o:
-build/asm/68240.o:
-build/asm/68250.o:
-build/asm/68270.o:
+build/src/libultra/os/timerintr.o:
+build/src/libultra/io/vi.o:
+build/src/libultra/io/spsetstat.o:
+build/src/libultra/io/spsetpc.o:
+build/src/libultra/io/sprawdma.o:
+build/src/libultra/io/sp.o:
+build/src/libultra/io/spgetstat.o:
+build/src/libultra/os/getthreadpri.o:
+build/src/libultra/io/vigetcurrcontext.o:
 build/asm/68280.o:
-build/asm/68580.o:
-build/asm/68950.o:
+build/src/libultra/io/piacs.o:
+build/src/libultra/io/pirawdma.o:
+build/src/libultra/io/epirawdma.o:
+build/src/libultra/io/devmgr.o:
+build/src/libultra/os/jammesg.o:
+build/src/libultra/io/pigetcmdq.o:
 build/asm/68F60.o:
-build/asm/68F80.o:
+build/src/libultra/io/sirawread.o:
+build/src/libultra/io/sirawwrite.o:
 build/asm/69020.o:
-build/asm/69080.o:
+build/src/libultra/io/pirawread.o:
 build/asm/690E0.o:
-build/asm/69180.o:
+build/src/libultra/audio/seq.o:
+build/src/libultra/audio/synsetpriority.o:
+build/src/libultra/audio/copy.o:
 build/asm/69830.o:
-build/asm/69F40.o:
-build/asm/6AB90.o:
-build/asm/6AE30.o:
+build/src/libultra/audio/filter.o:
+build/src/libultra/audio/reverb.o:
+build/src/libultra/libc/xlitob.o:
+build/src/libultra/libc/xldtob.o:
 build/asm/6B8F0.o:
 build/asm/6BB40.o:
 build/asm/6BC60.o:
-build/asm/6BC70.o:
-build/asm/6BCD0.o:
-build/asm/6C000.o:
-build/asm/6C050.o:
-build/asm/6C0A0.o:
+build/src/libultra/os/resetglobalintmask.o:
+build/src/libultra/io/epirawwrite.o:
+build/src/libultra/io/epirawread.o:
+build/src/libultra/os/setglobalintmask.o:
+build/src/libultra/os/yieldthread.o:
+build/src/libultra/io/si.o:
 build/asm/6C0D0.o:
-build/asm/6C170.o:
+build/src/libultra/libc/ldiv.o:
 build/asm/data/rspboot_text.o:
 build/asm/data/aspMain_text.o:
 build/asm/data/gspF3DLX_NoN_text.o:
 build/asm/data/gspS2DEX_text.o:
-build/asm/data/6FE10.data.o:
+build/asm/data/data_6FE10.data.o:
+build/asm/data/data_81580.data.o:
+build/asm/data/data_82790.data.o:
+build/asm/data/data_82AE0.data.o:
+build/asm/data/data_82BC0.data.o:
 build/asm/data/rodata_1850.rodata.o:
 build/asm/data/rodata_2A70.rodata.o:
 build/asm/data/rodata_B6B0.rodata.o:
@@ -439,10 +536,15 @@ build/asm/data/rodata_547E0.rodata.o:
 build/asm/data/rodata_56EA0.rodata.o:
 build/asm/data/rodata_573B0.rodata.o:
 build/asm/data/rodata_58140.rodata.o:
-build/asm/data/87450.rodata.o:
+build/asm/data/rodata_877B0.rodata.o:
+build/asm/data/rodata_87A80.rodata.o:
 build/asm/data/aspMain_data.o:
 build/asm/data/gspF3DLX_NoN_data.o:
 build/asm/data/gspS2DEX_data.o:
-build/asm/data/88BD0.bss.o:
+build/asm/data/bss_80087FD0.bss.o:
+build/asm/data/bss_800C18E0.bss.o:
+build/asm/data/bss_800C1A60.bss.o:
+build/asm/data/bss_800C3F70.bss.o:
+build/asm/data/bss_800C4110.bss.o:
 build/assets/assets.o:
--include build/asm/header.d build/assets/ipl3.d build/asm/1000.d build/src/1050.d build/src/1850.d build/src/2A70.d build/src/A640.d build/src/B230.d build/src/B6B0.d build/src/D750.d build/src/DF80.d build/src/E6C0.d build/src/F440.d build/src/10110.d build/src/10B20.d build/src/18EC0.d build/src/1C530.d build/src/1CB70.d build/src/1D060.d build/src/1FCA0.d build/src/23060.d build/src/26A20.d build/src/29030.d build/src/29F40.d build/src/3B280.d build/src/3C010.d build/src/3D010.d build/src/3F880.d build/src/3FBA0.d build/src/41080.d build/src/41380.d build/src/41890.d build/src/44310.d build/src/445B0.d build/src/45860.d build/src/483C0.d build/src/4FFE0.d build/src/530E0.d build/src/53FD0.d build/src/547E0.d build/src/56810.d build/src/56A20.d build/src/56AD0.d build/src/56BE0.d build/src/56DA0.d build/src/56DD0.d build/src/56E50.d build/src/56E60.d build/src/56EA0.d build/src/571D0.d build/src/573B0.d build/src/57760.d build/src/579D0.d build/src/57AC0.d build/src/57AF0.d build/src/57CA0.d build/src/57CF0.d build/src/57D30.d build/src/57D70.d build/src/58140.d build/asm/583B0.d build/asm/58520.d build/asm/58550.d build/asm/58590.d build/asm/585C0.d build/asm/585F0.d build/asm/59820.d build/asm/59A70.d build/asm/59AB0.d build/asm/5A570.d build/asm/5A5B0.d build/asm/5A5F0.d build/asm/5A630.d build/asm/5A6D0.d build/asm/5A7A0.d build/asm/5A7C0.d build/asm/5A7E0.d build/asm/5A800.d build/asm/5B120.d build/asm/5B1C0.d build/asm/5B210.d build/asm/5B280.d build/asm/5B2E0.d build/asm/5B340.d build/asm/5B3A0.d build/asm/5B400.d build/asm/5B410.d build/asm/5B4D0.d build/asm/5B500.d build/asm/5B870.d build/asm/5BAD0.d build/asm/5BB30.d build/asm/5BC70.d build/asm/5BCF0.d build/asm/5BDA0.d build/asm/5BDB0.d build/asm/5C5E0.d build/asm/5C680.d build/asm/5C800.d build/asm/5C9E0.d build/asm/5CA90.d build/asm/5CB00.d build/asm/5CE40.d build/asm/5CEB0.d build/asm/5CFA0.d build/asm/5D8D0.d build/asm/5D980.d build/asm/5DA00.d build/asm/5DA90.d build/asm/5DB80.d build/asm/5DC10.d build/asm/5DE20.d build/asm/5E110.d build/asm/5E170.d build/asm/5E240.d build/asm/5E2B0.d build/asm/5E470.d build/asm/5E800.d build/asm/5E8E0.d build/asm/5EBF0.d build/asm/5EC60.d build/asm/5EF70.d build/asm/5F080.d build/asm/5F090.d build/asm/5F1D0.d build/asm/5F460.d build/asm/5F540.d build/asm/60E80.d build/asm/61290.d build/asm/613E0.d build/asm/61470.d build/asm/616A0.d build/asm/61740.d build/asm/617D0.d build/asm/617E0.d build/asm/620F0.d build/asm/62130.d build/asm/621F0.d build/asm/629C0.d build/asm/62A60.d build/asm/63700.d build/asm/63A00.d build/asm/64660.d build/asm/64770.d build/asm/649A0.d build/asm/64A80.d build/asm/64E50.d build/asm/65B10.d build/asm/65C80.d build/asm/65D00.d build/asm/65F30.d build/asm/66160.d build/asm/66CE0.d build/asm/66FF0.d build/asm/67BF0.d build/asm/68130.d build/asm/68140.d build/asm/68180.d build/asm/68210.d build/asm/68240.d build/asm/68250.d build/asm/68270.d build/asm/68280.d build/asm/68580.d build/asm/68950.d build/asm/68F60.d build/asm/68F80.d build/asm/69020.d build/asm/69080.d build/asm/690E0.d build/asm/69180.d build/asm/69830.d build/asm/69F40.d build/asm/6AB90.d build/asm/6AE30.d build/asm/6B8F0.d build/asm/6BB40.d build/asm/6BC60.d build/asm/6BC70.d build/asm/6BCD0.d build/asm/6C000.d build/asm/6C050.d build/asm/6C0A0.d build/asm/6C0D0.d build/asm/6C170.d build/asm/data/rspboot_text.d build/asm/data/aspMain_text.d build/asm/data/gspF3DLX_NoN_text.d build/asm/data/gspS2DEX_text.d build/asm/data/6FE10.data.d build/asm/data/rodata_1850.rodata.d build/asm/data/rodata_2A70.rodata.d build/asm/data/rodata_B6B0.rodata.d build/asm/data/rodata_E6C0.rodata.d build/asm/data/rodata_F440.rodata.d build/asm/data/rodata_10B20.rodata.d build/asm/data/rodata_18EC0.rodata.d build/asm/data/rodata_1CB70.rodata.d build/asm/data/rodata_1D060.rodata.d build/asm/data/rodata_1FCA0.rodata.d build/asm/data/rodata_23060.rodata.d build/asm/data/rodata_26A20.rodata.d build/asm/data/rodata_29030.rodata.d build/asm/data/rodata_3B280.rodata.d build/asm/data/rodata_3D010.rodata.d build/asm/data/rodata_3FBA0.rodata.d build/asm/data/rodata_41380.rodata.d build/asm/data/rodata_41890.rodata.d build/asm/data/rodata_445B0.rodata.d build/asm/data/rodata_45860.rodata.d build/asm/data/rodata_483C0.rodata.d build/asm/data/rodata_4FFE0.rodata.d build/asm/data/rodata_530E0.rodata.d build/asm/data/rodata_547E0.rodata.d build/asm/data/rodata_56EA0.rodata.d build/asm/data/rodata_573B0.rodata.d build/asm/data/rodata_58140.rodata.d build/asm/data/87450.rodata.d build/asm/data/aspMain_data.d build/asm/data/gspF3DLX_NoN_data.d build/asm/data/gspS2DEX_data.d build/asm/data/88BD0.bss.d build/assets/assets.d
+-include build/asm/header.d build/assets/ipl3.d build/asm/1000.d build/src/1050.d build/src/1850.d build/src/2A70.d build/src/A640.d build/src/B230.d build/src/B6B0.d build/src/D750.d build/src/DF80.d build/src/E6C0.d build/src/F440.d build/src/10110.d build/src/10B20.d build/src/18EC0.d build/src/1C530.d build/src/1CB70.d build/src/1D060.d build/src/1FCA0.d build/src/23060.d build/src/26A20.d build/src/29030.d build/src/29F40.d build/src/3B280.d build/src/3C010.d build/src/3D010.d build/src/3F880.d build/src/3FBA0.d build/src/41080.d build/src/41380.d build/src/41890.d build/src/44310.d build/src/445B0.d build/src/45860.d build/src/483C0.d build/src/4FFE0.d build/src/530E0.d build/src/53FD0.d build/src/547E0.d build/src/56810.d build/src/56A20.d build/src/56AD0.d build/src/56BE0.d build/src/56DA0.d build/src/56DD0.d build/src/56E50.d build/src/56E60.d build/src/56EA0.d build/src/571D0.d build/src/573B0.d build/src/57760.d build/src/579D0.d build/src/57AC0.d build/src/57AF0.d build/src/57CA0.d build/src/57CF0.d build/src/57D30.d build/src/57D70.d build/src/58140.d build/src/libultra/gu/cosf.d build/src/libultra/os/createmesgqueue.d build/src/libultra/audio/heapinit.d build/src/libultra/audio/cspdelete.d build/src/libultra/audio/sndpdelete.d build/src/libultra/audio/csplayer.d build/src/libultra/audio/bnkf.d build/src/libultra/audio/cspsetbank.d build/src/libultra/audio/cseq.d build/src/libultra/audio/cspsetseq.d build/src/libultra/audio/cspsetvol.d build/src/libultra/audio/cspplay.d build/asm/5A620.d build/src/libultra/audio/cspstop.d build/src/libultra/audio/cspsettempo.d build/src/libultra/audio/cspgettempo.d build/src/libultra/audio/cspgetprogram.d build/src/libultra/audio/cspgetchlvol.d build/src/libultra/audio/cspgetpan.d build/src/libultra/audio/cspgetfxmix.d build/src/libultra/audio/cents2ratio.d build/src/libultra/gu/sinf.d build/src/libultra/audio/sndplayer.d build/src/libultra/audio/sndpallocate.d build/src/libultra/audio/sndpsetpriority.d build/src/libultra/audio/sndpsetsound.d build/src/libultra/audio/sndpplay.d build/src/libultra/audio/sndpsetpitch.d build/src/libultra/audio/sndpsetvol.d build/src/libultra/audio/sndpsetfxmix.d build/src/libultra/audio/sndpsetpan.d build/asm/5B400.d build/src/libultra/audio/sndpgetstate.d build/src/libultra/audio/sndpdeallocate.d build/src/libultra/audio/sndpstop.d build/src/libultra/gu/random.d build/src/libultra/io/aisetfreq.d build/src/libultra/audio/sl.d build/src/libultra/os/createthread.d build/src/libultra/os/startthread.d build/src/libultra/os/destroythread.d build/src/libultra/audio/heapalloc.d build/src/libultra/os/recvmesg.d build/src/libultra/os/virtualtophysical.d build/src/libultra/io/aisetnextbuf.d build/src/libultra/io/aigetlen.d build/src/libultra/audio/synthesizer.d build/src/libultra/os/sendmesg.d build/src/libultra/libc/string.d build/asm/5C680.d build/src/libultra/io/contreaddata.d build/src/libultra/io/contquery.d build/src/libultra/os/seteventmesg.d build/src/libultra/io/controller.d build/src/libultra/io/contsetch.d build/src/libultra/io/conteepprobe.d build/src/libultra/libc/sprintf.d build/asm/5CFA0.d build/src/libultra/io/pfsisplug.d build/asm/5D6B0.d build/asm/5D8D0.d build/asm/5D980.d build/src/libultra/io/conteeplongread.d build/src/libultra/io/conteeplongwrite.d build/src/libultra/os/gettime.d build/src/libultra/libc/llcvt.d build/src/libultra/libc/ll.d build/src/libultra/os/settime.d build/src/libultra/io/visetyscale.d build/src/libultra/io/viblack.d build/asm/5E1E0.d build/src/libultra/io/visetmode.d build/src/libultra/io/visetspecial.d build/src/libultra/io/vigetcurrframebuf.d build/src/libultra/io/vigetnextframebuf.d build/src/libultra/io/sptaskyield.d build/src/libultra/io/sptask.d build/src/libultra/io/viswapbuf.d build/src/libultra/io/sptaskyielded.d build/src/libultra/os/getcurrfaultthread.d build/asm/5E8E0.d build/src/libultra/io/visetevent.d build/asm/5EC60.d build/src/libultra/io/pidma.d build/asm/5F080.d build/asm/5F090.d build/src/libultra/os/setthreadpri.d build/asm/5F180.d build/src/libultra/os/initialize.d build/src/libultra/os/thread.d build/src/libultra/audio/synremoveplayer.d build/src/libultra/audio/seqplayer.d build/src/libultra/audio/event.d build/src/libultra/audio/synaddplayer.d build/src/libultra/audio/synstopvoice.d build/src/libultra/audio/synfreevoice.d build/src/libultra/audio/synsetvol.d build/src/libultra/audio/synsetpitch.d build/src/libultra/audio/synallocvoice.d build/src/libultra/audio/synsetfxmix.d build/src/libultra/audio/synstartvoice.d build/asm/617D0.d build/asm/617E0.d build/asm/620F0.d build/asm/62130.d build/src/libultra/io/ai.d build/src/libultra/audio/drvrnew.d build/src/libultra/audio/synallocfx.d build/src/libultra/audio/mainbus.d build/src/libultra/audio/load.d build/src/libultra/audio/resample.d build/src/libultra/audio/env.d build/src/libultra/audio/auxbus.d build/src/libultra/audio/save.d build/src/libultra/io/siacs.d build/asm/648F0.d build/src/libultra/os/settimer.d build/asm/64A80.d build/src/libultra/libc/xprintf.d build/asm/65B10.d build/asm/65C80.d build/asm/65D00.d build/asm/65F30.d build/asm/66160.d build/asm/66CE0.d build/asm/66FF0.d build/src/libultra/os/timerintr.d build/src/libultra/io/vi.d build/src/libultra/io/spsetstat.d build/src/libultra/io/spsetpc.d build/src/libultra/io/sprawdma.d build/src/libultra/io/sp.d build/src/libultra/io/spgetstat.d build/src/libultra/os/getthreadpri.d build/src/libultra/io/vigetcurrcontext.d build/asm/68280.d build/src/libultra/io/piacs.d build/src/libultra/io/pirawdma.d build/src/libultra/io/epirawdma.d build/src/libultra/io/devmgr.d build/src/libultra/os/jammesg.d build/src/libultra/io/pigetcmdq.d build/asm/68F60.d build/src/libultra/io/sirawread.d build/src/libultra/io/sirawwrite.d build/asm/69020.d build/src/libultra/io/pirawread.d build/asm/690E0.d build/src/libultra/audio/seq.d build/src/libultra/audio/synsetpriority.d build/src/libultra/audio/copy.d build/asm/69830.d build/src/libultra/audio/filter.d build/src/libultra/audio/reverb.d build/src/libultra/libc/xlitob.d build/src/libultra/libc/xldtob.d build/asm/6B8F0.d build/asm/6BB40.d build/asm/6BC60.d build/src/libultra/os/resetglobalintmask.d build/src/libultra/io/epirawwrite.d build/src/libultra/io/epirawread.d build/src/libultra/os/setglobalintmask.d build/src/libultra/os/yieldthread.d build/src/libultra/io/si.d build/asm/6C0D0.d build/src/libultra/libc/ldiv.d build/asm/data/rspboot_text.d build/asm/data/aspMain_text.d build/asm/data/gspF3DLX_NoN_text.d build/asm/data/gspS2DEX_text.d build/asm/data/data_6FE10.data.d build/asm/data/data_81580.data.d build/asm/data/data_82790.data.d build/asm/data/data_82AE0.data.d build/asm/data/data_82BC0.data.d build/asm/data/rodata_1850.rodata.d build/asm/data/rodata_2A70.rodata.d build/asm/data/rodata_B6B0.rodata.d build/asm/data/rodata_E6C0.rodata.d build/asm/data/rodata_F440.rodata.d build/asm/data/rodata_10B20.rodata.d build/asm/data/rodata_18EC0.rodata.d build/asm/data/rodata_1CB70.rodata.d build/asm/data/rodata_1D060.rodata.d build/asm/data/rodata_1FCA0.rodata.d build/asm/data/rodata_23060.rodata.d build/asm/data/rodata_26A20.rodata.d build/asm/data/rodata_29030.rodata.d build/asm/data/rodata_3B280.rodata.d build/asm/data/rodata_3D010.rodata.d build/asm/data/rodata_3FBA0.rodata.d build/asm/data/rodata_41380.rodata.d build/asm/data/rodata_41890.rodata.d build/asm/data/rodata_445B0.rodata.d build/asm/data/rodata_45860.rodata.d build/asm/data/rodata_483C0.rodata.d build/asm/data/rodata_4FFE0.rodata.d build/asm/data/rodata_530E0.rodata.d build/asm/data/rodata_547E0.rodata.d build/asm/data/rodata_56EA0.rodata.d build/asm/data/rodata_573B0.rodata.d build/asm/data/rodata_58140.rodata.d build/asm/data/rodata_877B0.rodata.d build/asm/data/rodata_87A80.rodata.d build/asm/data/aspMain_data.d build/asm/data/gspF3DLX_NoN_data.d build/asm/data/gspS2DEX_data.d build/asm/data/bss_80087FD0.bss.d build/asm/data/bss_800C18E0.bss.d build/asm/data/bss_800C1A60.bss.d build/asm/data/bss_800C3F70.bss.d build/asm/data/bss_800C4110.bss.d build/assets/assets.d

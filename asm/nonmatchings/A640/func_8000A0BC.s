@@ -17,7 +17,7 @@ glabel func_8000A0BC
     /* ACF8 8000A0F8 0C016C3C */  jal        osAiSetNextBuffer
     /* ACFC 8000A0FC 01C02825 */   or        $a1, $t6, $zero
   .L8000A100:
-    /* AD00 8000A100 0C016C68 */  jal        func_8005B1A0
+    /* AD00 8000A100 0C016C68 */  jal        osAiGetLength
     /* AD04 8000A104 00000000 */   nop
     /* AD08 8000A108 3C0F8009 */  lui        $t7, %hi(D_80089164)
     /* AD0C 8000A10C 8DEF9164 */  lw         $t7, %lo(D_80089164)($t7)
