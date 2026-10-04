@@ -370,7 +370,6 @@ extern u64 D_800A9C70;
 extern s32 D_8007FF7C[];
 extern s8 D_800A9519;
 extern u8 D_8009E125;
-void func_80016634(Vec3 *, Vec3 *, f32, f32, f32);
 extern Vec3 D_800A13A4;
 extern s16 D_800A9510;
 extern s8 D_800A3649;

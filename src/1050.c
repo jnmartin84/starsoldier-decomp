@@ -82,7 +82,6 @@ extern u8 D_7D4480[];
 extern u8 D_7DEDD0[];
 
 void func_80000450(void);
-void func_80011970(void *, f32 (*)[4]);
 void func_800005F8(void);
 extern s32 D_800886C0;
 extern s32 D_800886D4;

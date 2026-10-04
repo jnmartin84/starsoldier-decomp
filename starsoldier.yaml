@@ -330,7 +330,7 @@ segments:
       - [0x83050, .rodata, E6C0]
       - [0x83090, rodata, rodata_83090]
       - [0x832B0, .rodata, F440]
-      - [0x83300, rodata, rodata_10B20]
+      - [0x83300, .rodata, 10B20]
       - [0x833C0, .rodata, 18EC0]
       - [0x83490, rodata, rodata_83490]
       - [0x83940, .rodata, 1CB70]

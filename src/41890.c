@@ -237,7 +237,6 @@ extern s32 D_8007C494[];
 extern s8 D_800A9519;
 void *memcpy(void *, void *, s32);
 void func_80041E84(struct S_41890_9A14 *arg0);
-void func_80011970(f32 *, f32 (*)[4]);
 void func_80040DEC(void);
 void func_80041084(void);
 void func_80041154(void);

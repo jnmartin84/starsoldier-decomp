@@ -285,7 +285,6 @@ extern s16 D_800702C0[];
 extern f32 D_800A04E8[4][4];
 void func_80018CE8(struct S_18EC0_0 *arg0);
 void func_800194F8(struct S_18EC0_0 *arg0);
-void func_80011970(struct S_18EC0_9 *, f32 (*)[4]);
 extern u8 D_9A8850[];
 extern u8 D_9D5FD0[];
 extern u8 D_9DA470[];
