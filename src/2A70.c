@@ -250,7 +250,6 @@ extern OSMesg D_80088800[];
 extern u8 *D_800888E0;
 extern s32 D_800888E4;
 extern s32 D_8006F428[];
-s32 func_80009A40(struct S_D_8006F3B4 *, struct S_D_8006F3D8 *);
 s32 func_80002550(void);
 void func_80002AC4(void);
 void func_800069A4(void);

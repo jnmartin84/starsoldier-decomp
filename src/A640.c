@@ -15,7 +15,7 @@ extern OSMesgQueue D_800890B0;
 /* The audio manager's command lists and frame infos. */
 struct S_D_80088EE8 {
     /* 0x0 */ Acmd *unk0[2];
-    /* 0x8 */ void *unk8[3];
+    /* 0x8 */ struct S_A640_3 *unk8[3];
 };
 extern struct S_D_80088EE8 D_80088EE8;
 /* A scheduler task (src/530E0.c's S_D_800A9C60). */
@@ -36,7 +36,7 @@ struct S_A640_3 {
 };
 extern s32 D_80089158;
 extern u32 D_8008915C;
-extern s32 D_80089164;
+extern u32 D_80089164;
 extern u32 D_80089168;
 extern u8 D_8006B700[];
 extern u8 D_8006B7D0[];
@@ -62,7 +62,15 @@ extern u32 D_8008916C;
 void func_80009F4C(void *arg0);
 
 extern ALGlobals D_800890E8;
-extern u32 D_80088DB0[4];
+/* The audio statistics (flag bits at 0, maxima at 4, 8 and 0xC). Fields, not an array: a
+ * chained zero assignment re-reads each field (func_80009A40). */
+struct S_D_80088DB0 {
+    /* 0x0 */ u32 unk0;
+    /* 0x4 */ u32 unk4;
+    /* 0x8 */ u32 unk8;
+    /* 0xC */ u32 unkC;
+};
+extern struct S_D_80088DB0 D_80088DB0;
 extern ALHeap *D_80089138;
 /* An audio DMA buffer (0x14 bytes): list links, the ROM address it holds, the frame it was
  * last used in, and the buffer. */
@@ -88,8 +96,86 @@ void func_80009E70(void);
 s32 *func_80009ECC(void);
 void *func_80009ED8(s32 arg0);
 s32 *func_8000A468(s32 **arg0);
+/* The audio manager configuration func_80009A40 takes. */
+struct S_A640_6 {
+    /* 0x00 */ u16 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u32 unk8;
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ u32 unk10;
+};
+extern u32 D_80089160;
+extern OSMesg D_800890C8[];
+extern OSMesg D_80089638[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/A640/func_80009A40.s")
+s32 func_80009A40(ALSynConfig *c, struct S_A640_6 *amc) {
+    s32 i;
+    f32 fsize;
+    struct S_A640_5 *dmaBuffs;
+    s16 err;
+
+    D_80088DB0.unk0 = D_80088DB0.unk4 = D_80088DB0.unk8 = D_80088DB0.unkC = 0;
+    D_8008914C = D_80089158 = 0;
+    err = 0;
+    D_80089148 = D_8008914C;
+    D_80089150 = amc->unk0;
+    D_80089154 = amc->unk4;
+    D_80089138 = c->heap;
+    c->dmaproc = (ALDMANew) func_8000A468;
+    c->outputRate = osAiSetFrequency(amc->unk10);
+    fsize = (f32) amc->unk8 * c->outputRate / 60.0f;
+    D_80089164 = (s32) fsize;
+    if (D_80089164 < fsize) {
+        D_80089164++;
+    }
+    if (D_80089164 & 0xF) {
+        D_80089164 = (D_80089164 & ~0xF) + 0x10;
+    }
+    D_8008915C = D_80089164 - 0x10;
+    D_80089160 = D_80089164 + 0x100;
+    alInit(&D_800890E8, c);
+    dmaBuffs = func_80009ED8(D_80089150 * sizeof(struct S_A640_5));
+    if (dmaBuffs == NULL) {
+        err = 1;
+        goto done;
+    }
+    dmaBuffs[0].unk0.prev = dmaBuffs[0].unk0.next = dmaBuffs[D_80089150 - 1].unk0.next = NULL;
+    for (i = 0; i < D_80089150 - 1; i++) {
+        alLink(&dmaBuffs[i + 1].unk0, &dmaBuffs[i].unk0);
+        if ((dmaBuffs[i].unk10 = func_80009ED8(D_80089154)) == NULL) {
+            err = 1;
+            goto done;
+        }
+    }
+    if ((dmaBuffs[i].unk10 = func_80009ED8(D_80089154)) == NULL) {
+        err = 1;
+        goto done;
+    }
+    D_80089140.unk0 = NULL;
+    D_80089140.unk4 = dmaBuffs;
+    D_80089168 = amc->unkC;
+    for (i = 0; i < 2; i++) {
+        if ((D_80088EE8.unk0[i] = func_80009ED8(D_80089168 * sizeof(Acmd))) == NULL) {
+            err = 1;
+            goto done;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        if ((D_80088EE8.unk8[i] = func_80009ED8(0x60)) == NULL) {
+            err = 1;
+            goto done;
+        }
+        D_80088EE8.unk8[i]->unk0 = func_80009ED8(D_80089160 * 4);
+        if (D_80088EE8.unk8[i]->unk0 == NULL) {
+            err = 1;
+            goto done;
+        }
+    }
+done:
+    osCreateMesgQueue(&D_800890B0, D_800890C8, 8);
+    osCreateMesgQueue(&D_80089620, D_80089638, 0x32);
+    return err;
+}
 
 void func_80009DE4(struct S_A640_1 *arg0) {
     if (arg0->unk14 != 0) {
@@ -118,13 +204,13 @@ void func_80009EA0(u32 arg0) {
 
 
 s32 *func_80009ECC(void) {
-    return (s32 *) D_80088DB0;
+    return (s32 *) &D_80088DB0;
 }
 
 
 void *func_80009ED8(s32 arg0) {
     if ((D_80089138->len - (D_80089138->cur - D_80089138->base)) < arg0) {
-        D_80088DB0[0] |= 1;
+        D_80088DB0.unk0 |= 1;
         return NULL;
     }
     return alHeapDBAlloc(NULL, 0, D_80089138, 1, arg0);
@@ -182,11 +268,11 @@ s32 func_8000A0BC(struct S_A640_3 *arg0, struct S_A640_3 *arg1) {
         arg0->unk4 = D_8008915C;
     }
     cmdp = alAudioFrame(D_80088EE8.unk0[D_80089158], &cmdLen, out, arg0->unk4);
-    if (D_80088DB0[3] < cmdLen) {
-        D_80088DB0[3] = cmdLen;
+    if (D_80088DB0.unkC < cmdLen) {
+        D_80088DB0.unkC = cmdLen;
     }
     if (D_80089168 < cmdLen) {
-        D_80088DB0[0] |= 8;
+        D_80088DB0.unk0 |= 8;
         return 0;
     }
     if (cmdLen == 0) {
@@ -282,22 +368,22 @@ void func_8000A480(void) {
     struct S_A640_5 *dmaPtr;
     struct S_A640_5 *nextPtr;
 
-    if (D_80088DB0[1] < D_8008914C) {
-        D_80088DB0[1] = D_8008914C;
+    if (D_80088DB0.unk4 < D_8008914C) {
+        D_80088DB0.unk4 = D_8008914C;
     }
     i = 0;
     for (dmaPtr = D_80089140.unk0; dmaPtr != NULL; dmaPtr = (struct S_A640_5 *) dmaPtr->unk0.next) {
         i++;
     }
-    if (D_80088DB0[2] < i) {
-        D_80088DB0[2] = i;
+    if (D_80088DB0.unk8 < i) {
+        D_80088DB0.unk8 = i;
     }
     if (!(i < D_80089150)) {
-        D_80088DB0[0] |= 0x10;
+        D_80088DB0.unk0 |= 0x10;
     }
     for (i = 0; i < D_8008914C; i++) {
         if (osRecvMesg(&D_80089620, (OSMesg *) &iomsg, OS_MESG_NOBLOCK) == -1) {
-            D_80088DB0[0] |= 2;
+            D_80088DB0.unk0 |= 2;
         }
     }
     dmaPtr = D_80089140.unk0;

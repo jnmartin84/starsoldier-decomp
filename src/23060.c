@@ -223,7 +223,7 @@ void func_80024FD8(void);
 void func_80025530(void);
 f32 func_800236E4(f32, f32, f32);
 void *func_80053904(void *, void *);
-void *memcpy(void *, void *, s32);
+void *memcpy(void *, void *, u32);
 void func_80022B50(struct S_23060_0 *arg0, s32 arg1);
 void func_80022DEC(struct S_23060_0 *arg0, s16 arg1);
 void func_800234C8(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
