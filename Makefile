@@ -46,10 +46,16 @@ O_FILES := $(foreach f,$(S_FILES),$(BUILD_DIR)/$(f:.s=.o)) \
 
 ### Flags
 
-# Game code: IDO 5.3; flags to be MEASURED on this ROM
+# Game code: IDO 5.3 -O2 -g0 -mips2 (MEASURED 2026-10-03: four of five probe functions exact,
+# the fifth a spelling residue; -mips1, -O1 and -g all miss).
 OPT_FLAGS = -O2
 GFLAG     = -g0
-MIPSISET  = -mips1 -32
+MIPSISET  = -mips2 -32
+# The vector-math files at the end of the game code (0x80055FE0-0x800577B0) are -mips1: load
+# delay nops after lwc1, the MIPS I float-to-int rounding sequence, no branch-likely (MEASURED
+# 2026-10-03: three of five probe functions exact at -mips1 -O2 -g0, operand-order residues in
+# the other two).
+MIPS1_FILES := 56BE0 56DA0 56DD0 56E50 56E60 56EA0 571D0 573B0 57760 579D0 57AC0 57AF0 57CA0 57CF0 57D30 57D70 58140
 DEFINES   = -D_LANGUAGE_C -D_FINALROM -DNDEBUG -DF3DEX_GBI
 INCLUDE_CFLAGS = -I include -I tools/ultralib/include -I tools/ultralib/include/PR
 CFLAGS  = -Wab,-r4300_mul -non_shared -G 0 -Xcpluscomm -fullwarn -nostdinc $(GFLAG)
@@ -129,6 +135,8 @@ $(BUILD_DIR)/src/libultra/%.o: src/libultra/%.c | setup-ido
 $(BUILD_DIR)/src/%.o: src/%.c | setup-ido
 	@mkdir -p $(dir $@)
 	@$(ASM_PROC) $(OPT_FLAGS) $(CC) -- $(AS) $(ASFLAGS) -- -c $(CFLAGS) $(OPT_FLAGS) $(MIPSISET) -o $@ $<
+
+$(foreach f,$(MIPS1_FILES),$(eval $(BUILD_DIR)/src/$(f).o: MIPSISET := -mips1 -32))
 
 # every C object is rebuilt when a header changes (IDO writes no dependency files)
 $(foreach f,$(C_FILES),$(eval $(BUILD_DIR)/$(f:.c=.o): $(wildcard include/*.h)))
