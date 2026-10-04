@@ -297,6 +297,21 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
     `struct { Vec3 d; Vec3 tmp; }` it stays in memory with the ROM's operand order.
   - The vector library's sqrtf wrapper (src/56E50.c) is -mips2: sqrt.s is a MIPS II
     instruction.
+- Worker j (round 2):
+  - A switch or newline test on an unsigned narrow character (`u8`, `u16`, plain `char`)
+    adds 8 bytes of frame; `s8`, `s16`, `s32` and `u32` do not (func_8001F000).
+  - A constant compare: `u8 c == '\n'` gives `bne $const, $c`; s16 or s32 give
+    `bne $c, $const` (func_8001C72C).
+  - Reading a field through splat's alias symbol (D_800A951E for D_800A94B0.unk6E) blocks
+    partial-redundancy elimination; writing the field lets IDO skip a repeated load on the
+    path where it is available (func_80051494).
+  - `if ((n = e) >= 10)` and `if ((x += 2) >= 40)` order instructions as the ROM does where
+    separate statements do not (func_80051494, func_80051DB4).
+  - A MIN inside a gbi macro argument is evaluated after the display-list pointer increment
+    (func_8001D180).
+- Not the cause of the large residues (MEASURED 2026-10-04): IDO's -Olimit. At the default
+  limit no game function prints uopt's "procedure not optimized" warning; forcing
+  `-Olimit 50` does, and changes the code completely (func_8000ABD8).
 - The display state (src/1FCA0.c): 0xE360 bytes (Gfx list, Vp, Mtx[0x100], LookAt[8],
   Hilite[8], three task records, counters at 0xE358); D_8009F670 is the camera/view block
   (uObjBg at 0x198, uObjTxtr at 0x1C0). The entity (S_483C0_0) is exactly 0xBC bytes; the
