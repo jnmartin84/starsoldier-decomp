@@ -75,7 +75,7 @@ void func_8001DE5C(void);
 void func_8001E354(void);
 void func_8001E39C(void);
 void func_8001E3C4(void);
-u16 func_8001DC60(u16);
+u16 func_8001DC60(u16 code);
 
 /* The x offsets of the 39 font rows (a zero after them). */
 u16 D_80074FC0[40] = {
@@ -266,7 +266,63 @@ void func_8001D180(struct S_1D060_0 *t) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001D67C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/1D060/func_8001DC60.s")
+u16 func_8001DC60(u16 code) {
+    u8 hi;
+    u8 lo;
+
+    lo = code;
+    hi = (u8)(code >> 8) - 0x81;
+    if (hi >= 0x6F) {
+        return 0;
+    }
+    if (hi >= 0x1F && hi < 0x3F) {
+        return 0;
+    }
+    if (hi >= 0x1F) {
+        hi -= 0x40;
+    }
+    hi = (u8)(hi * 2) + 0x21;
+    lo -= 0x40;
+    if (lo >= 0xBD || lo == 0x3F) {
+        return 0;
+    }
+    if (lo < 0x3F) {
+        lo++;
+    }
+    if (lo >= 0x5F) {
+        hi++;
+        lo -= 0x3E;
+    } else {
+        lo += 0x20;
+    }
+    if (hi == 0x23) {
+        if (lo >= 0x61) {
+            lo -= 6;
+        }
+        if (lo >= 0x41) {
+            lo -= 7;
+        }
+        lo -= 0xF;
+    } else if (hi == 0x26) {
+        if (lo >= 0x41) {
+            lo -= 8;
+        }
+    } else if (hi == 0x27) {
+        if (lo >= 0x51) {
+            lo -= 0xF;
+        }
+    } else if (hi >= 0x28 && (hi < 0x30 || hi >= 0x50)) {
+        return 0;
+    }
+    if (hi >= 0x28) {
+        hi -= 8;
+    }
+    hi -= 0x21;
+    lo -= 0x21;
+    code = lo;
+    code += D_80074FC0[hi];
+    return code;
+}
 
 
 void func_8001DE2C(void) {

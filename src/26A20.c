@@ -163,7 +163,42 @@ s16 D_800A056C;
 struct S_26A20_8 D_800A0570[30];
 f32 D_800A0B88[4][4];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_80025E20.s")
+u8 func_80025E20(Vec3 *arg0, Vec3 *arg1, f32 arg2, Vec3 *arg3) {
+    f32 dot2;
+    f32 dot1;
+    f32 d1;
+    f32 d2;
+    f32 cr[3];
+    f32 ap[3];
+    f32 ab[3];
+    f32 ba[3];
+    f32 bp[3];
+
+    if (arg0->x == arg1->x && arg0->y == arg1->y && arg0->z == arg1->z) {
+        return 0;
+    }
+    ap[0] = arg3->x - arg0->x;
+    ap[1] = arg3->y - arg0->y;
+    ap[2] = arg3->z - arg0->z;
+    ab[0] = arg1->x - arg0->x;
+    ab[1] = arg1->y - arg0->y;
+    ab[2] = arg1->z - arg0->z;
+    bp[0] = arg3->x - arg1->x;
+    bp[1] = arg3->y - arg1->y;
+    bp[2] = arg3->z - arg1->z;
+    ba[0] = arg0->x - arg1->x;
+    ba[1] = arg0->y - arg1->y;
+    ba[2] = arg0->z - arg1->z;
+    cr[0] = ap[1] * ab[2] - ab[1] * ap[2];
+    cr[1] = ap[2] * ab[0] - ab[2] * ap[0];
+    cr[2] = ap[0] * ab[1] - ab[0] * ap[1];
+    d1 = func_80056250(cr[2] * cr[2] + (cr[1] * cr[1] + cr[0] * cr[0]));
+    d2 = func_80056250(ab[2] * ab[2] + (ab[1] * ab[1] + ab[0] * ab[0]));
+    if (d1 / d2 <= arg2 && ba[2] * ap[2] + (ba[1] * ap[1] + ap[0] * ba[0]) <= 0.0f && ab[2] * bp[2] + (ab[1] * bp[1] + bp[0] * ab[0]) <= 0.0f) {
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/26A20/func_8002608C.s")
 
