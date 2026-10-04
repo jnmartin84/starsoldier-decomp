@@ -272,6 +272,31 @@ first pass landed 217 functions. What the gate caught, and the rules that follow
   - `else if (flag) a; else b;` gives the ROM's redundant branch to the join (func_8002DE98).
   - A literal float and an alias extern for the same constant allocate float registers
     differently (func_800214C4): such functions land with the file's pairing.
+- Workers g and i (round 2):
+  - `if (x) continue;` instead of nested ifs in a loop changes which hoisted constants and
+    addresses get saved registers (func_80008284: 11 words to EXACT; func_80008850: 136;
+    func_8004F1AC, func_8004E4D0, func_8004E838).
+  - Every declared scalar takes a 4-byte slot even in a register: declared before arrays and
+    structs it sits at the top of the frame, after them just above the saved registers, which
+    can grow the frame by 8 (most "frame 8 bytes off" residues).
+  - `(T *) ((u32) base + i * sizeof(T))` evaluates the base before the index; `&base[i]`
+    and `base + i` the index first (func_8000562C).
+  - An inner loop's `i = 0` is hoisted to the top of the outer body (making i live across
+    calls); reusing i for an earlier value keeps the reset in place (func_80011CB8).
+  - The front end folds float literal arithmetic; uopt only simplifies `x - 0` and `x - x`
+    for constants held in variables, so a run-time `div.s` of two constants came from
+    variables (func_80015E68).
+  - A float alias extern read inside a loop is reloaded every iteration where the ROM hoists
+    the literal: such functions wait for the pairing (func_80011970, func_800112B4).
+  - A switch whose cases `goto` a common tail, with the default code after the switch, gives
+    `b default` after the compare chain; a `default:` label puts the default body first
+    (func_80002550).
+  - A signed `i % 32` is `i - i / 32 * 32` into an s16; `(s32) ((x < 0) ? -1 : 1)` keeps the
+    integer select.
+  - A vector kept in its own `Vec3` local gets its loads hoisted into $f20 and up; inside a
+    `struct { Vec3 d; Vec3 tmp; }` it stays in memory with the ROM's operand order.
+  - The vector library's sqrtf wrapper (src/56E50.c) is -mips2: sqrt.s is a MIPS II
+    instruction.
 - The display state (src/1FCA0.c): 0xE360 bytes (Gfx list, Vp, Mtx[0x100], LookAt[8],
   Hilite[8], three task records, counters at 0xE358); D_8009F670 is the camera/view block
   (uObjBg at 0x198, uObjTxtr at 0x1C0). The entity (S_483C0_0) is exactly 0xBC bytes; the
