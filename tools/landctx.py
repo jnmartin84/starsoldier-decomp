@@ -23,7 +23,8 @@ def main():
     land = "--land" in sys.argv[3:]
     src = open(f"src/{unit}.c").read()
     text = open(cand).read()
-    m = re.search(r"^[\w][\w\s\*]*\b(func_[0-9A-F]{8})\([^;{]*\) \{\n", text, re.M)
+    # a prototyped definition `T f(...) {`, or an old-style one `T f(a, b) T a; T b; {`
+    m = re.search(r"^[\w][\w\s\*]*\b(func_[0-9A-F]{8})\([^;{)]*\)\s*(?:[^{};()]+;\s*)*\{\n", text, re.M)
     if not m:
         sys.exit(f"{cand}: no function definition found")
     fn = m.group(1)
