@@ -93,6 +93,7 @@ segments:
       - [0x1CB70, c, 1CB70]
       - [0x1D060, c, 1D060]
       - [0x1FCA0, c, 1FCA0]
+      - [0x205C0, c, 205C0]
       - [0x23060, c, 23060]
       - [0x25990, c, 25990]
       - [0x26A20, c, 26A20]
@@ -324,7 +325,7 @@ segments:
       - [0x70F80, .data, 1C530]
       - [0x74290, .data, 1CB70]
       - [0x75BC0, .data, 1D060]
-      - [0x75CD0, .data, 1FCA0]
+      - [0x75CD0, .data, 205C0]
       - [0x76290, .data, 23060]
       - [0x762A0, .data, 25990]
       - [0x762C0, .data, 26A20]
@@ -383,6 +384,7 @@ segments:
       - [0x83940, .rodata, 1CB70]
       - [0x83950, .rodata, 1D060]
       - [0x83B00, .rodata, 1FCA0]
+      - [0x83B10, .rodata, 205C0]
       - [0x83B60, .rodata, 23060]
       - [0x83B90, .rodata, 25990]
       - [0x83C40, .rodata, 26A20]
@@ -440,6 +442,7 @@ segments:
       - { type: .bss, vram: 0x8009E410, name: 1CB70 }
       - { type: .bss, vram: 0x8009E430, name: 1D060 }
       - { type: .bss, vram: 0x8009ECE0, name: 1FCA0 }
+      - { type: .bss, vram: 0x8009F670, name: 205C0 }
       - { type: .bss, vram: 0x8009F860, name: 23060 }
       - { type: .bss, vram: 0x800A0540, name: 25990 }
       - { type: .bss, vram: 0x800A0560, name: 26A20 }

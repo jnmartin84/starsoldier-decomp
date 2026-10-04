@@ -454,6 +454,7 @@ void func_8001F0A0(void);
 void func_8001F0F8(s32 arg0, s32 arg1);
 void func_8001F1E0(s32 arg0, s32 arg1);
 void func_8001F268(s32 arg0);
+void func_8001F31C(void);
 void func_8001F9C0(u8 arg0, s8 arg1, u8 arg2, u8 arg3, u8 arg4);
 void func_8001FA88(u8 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4, u8 arg5, u8 arg6);
 void func_8001FB5C(void);
