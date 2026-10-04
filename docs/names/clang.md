@@ -181,3 +181,93 @@ The other files:
 
 The `-Wformat` spelling in these files: an `s32` argument of a `%d` gets `(int)` at the call
 (IDO emits nothing for it); ultralib's `s32` is `long`, and the format strings are .rodata.
+
+## Group b (worker j): src/1850.c, 2A70, 44310, 445B0, 45860, 483C0, 4EFD0, 4FFE0, 530E0, 53FD0, 547E0, 55920, 56810, 800B0 and the vector-math files src/56A20.c to src/58140.c
+
+Counted with work/agent_clang_j/cl.sh (worker i's cl.sh with an `INC` switch: an include
+directory used in place of include/, so a file can be counted against pending header changes)
+and checked with work/agent_clang_j/chk.sh (every object against its object before the pass:
+.text, .data, .rodata, .bss size and every relocation; every function against the ROM).
+
+| file | before | after |
+| --- | ---: | ---: |
+| src/800B0.c | 195 | 0 |
+| src/4FFE0.c | 23 | 1 (kept, below) |
+| src/445B0.c | 9 | 0 |
+| src/2A70.c | 6 | 0 |
+| src/55920.c | 4 | 0 |
+| src/44310.c | 2 | 0 |
+| src/530E0.c | 2 | 0 |
+| src/45860.c | 1 | 0 |
+| src/483C0.c | 1 | 0 |
+| src/53FD0.c | 1 | 0 |
+| src/1850.c, 4EFD0, 547E0, 56810, and src/56A20.c to src/58140.c (19 files) | 0 | 0 |
+| **total** | **244** | **1** |
+
+By category, before and after: integer to pointer conversion initialising 192 to 0; other
+integer/pointer conversions 12 to 0; incompatible pointer types 8 to 0; format 32 to 1.
+
+The "after" column includes the three header changes below (commit a015271). Every object is
+identical to its object before the pass (MEASURED).
+
+### Header changes (sent to the main window)
+
+| header | field | was | now | evidence |
+| --- | --- | --- | --- | --- |
+| include/audio.h | AudioConfig.fxParams | `s32` | `s32 *` | the synthesizer's effect parameters: Audio_SetConfig copies it to ALSynConfig.params (`s32 *`), Audio_GetConfig back; only src/2A70.c uses it |
+| include/entity.h | EntitySpawnRequest.counter | `s32` | `s8 *` | the owner's live count, passed on to Entity_Spawn's `s8 *counter`; Entity_QueueSpawn's parameter is `s8 *counter` too (its callers in src/18EC0.c, 29F40 and B6B0 pass 0) |
+| include/sched.h | Scheduler.hiResBuffer | `s32` | `void *` | the Heap_Alloc block of the high-resolution frame buffer, freed with Mem_FreeDeferred; only src/530E0.c uses it |
+
+MEASURED with the three changes in a copy of include/ (work/agent_clang_j/mkinc.py): all 63
+src/*.c objects are identical to their objects built against the current include/, every header
+compiles on its own under clang and IDO (work/agent_clang_j/hdrchk.sh), and the clang count
+over src/*.c falls by 6 (2A70, 45860, 530E0 each 2 to 0) with no new diagnostic elsewhere.
+
+### Changes by file
+
+- src/800B0.c: gStageTable writes its ROM addresses as `(void *) 0x7DEDD0` in the `void *`
+  fields (model, course, spawn file and the two extra blocks), as src/3D010.c's table does; a
+  cast in an initialiser emits no code (192 errors). gHudImages' three gray-palette entries
+  write `(u32) sHudGrayPalette`: StripImage.palette is a `u32` that holds segment addresses
+  (0x01000090 and the like) everywhere else, so the one array address gets the cast, not the
+  field.
+- src/2A70.c (sound): sOscFreeList is an `AudioOsc *` (it was `s32 *`, cast at each use), and
+  Audio_StopOsc takes `void *oscState`, libultra's ALOscStop type, read through a local
+  `AudioOsc *osc` as Audio_UpdateOsc does. `sSynConfig.params = sReverbParams` without the
+  `(s32)` cast. `Audio_DmaRead((u32) seqEntry->offset, ...)`: ALSeqData.offset is libultra's
+  `u8 *`, and the DMA read takes a ROM address as a number, as its other callers pass it.
+  `alBnkfNew((ALBankFile *) sSfxSounds, ...)`, as the file's other uses of the bank cast it.
+- src/44310.c: `Entity_Spawn((Obj *) &gPlayer, ...)`. The player is not an Obj (its first
+  member is the ShipStats pointer), but the entity code stores it as the owner and compares it
+  with `(void *) &gPlayer` (src/45860.c, Entity_CullOrphans), so the cast says what the
+  original code does.
+- src/445B0.c (options screen): `sprintf(gTextBuffer, ...)` and `Text_DrawLarge(..., gTextBuffer,
+  ...)` instead of `&gTextBuffer`; `gGfx.bg.b.imagePtr = (u64 *) 0x01000008`, as src/25990.c
+  writes it.
+- src/483C0.c: `Math_MtxFMul(gGfx.billboardMtx, mtx, mtx)` (the matrix, not its first row).
+- src/530E0.c: hiResBuffer is assigned and freed as the pointer it is; the 0x100 alignment of
+  gFramebuffers[4] goes through `(u32)` casts.
+- src/53FD0.c: `osCreatePiManager(..., sPiMsgs, ...)` (the array, not its address).
+- src/45860.c: Entity_QueueSpawn's `s8 *counter`.
+
+### Format arguments (src/4FFE0.c, 445B0, 55920)
+
+The format strings are .rodata bytes, so the argument gets the type the conversion expects:
+`(int)` on an `s32`, `(unsigned int)` on a `u32` (a cast that keeps the signedness).
+
+MEASURED: `(int)` on a `u32` is not always free. In Stage_BuildResults the fields
+rollingBonusCount, enemyMaxHits and bossMaxHits (`u32`) are loaded once for both the bonus
+multiply and the sprintf argument. `(int)` on any one of them changes 2 of 474 words; with all
+three, 6 of 474 words differ. `(unsigned int)` on the same three leaves the object identical.
+Clang's `-Wformat` does not flag `%d` with an `unsigned int` (that is `-Wformat-signedness`,
+off by default). So every `u32` argument of a `%d` in group b is `(unsigned int)`, for one
+rule. src/55920.c's `%08x` arguments (`u32`) are `(unsigned int)` and the thread id (`OSId`, a
+`long`) is `(int)`.
+
+### Kept
+
+- src/4FFE0.c, Stage_DrawDemoRanking: `sprintf(gTextBuffer, "%d%s %s %9d  ", i + 1,
+  gRankSuffixes[i], entry->name, (unsigned int) entry->score, entry->hits)` passes one argument
+  more than the format converts (`-Wformat-extra-args`). The next line prints entry->hits on
+  its own. MEASURED: without the extra argument, 114 of 215 words of the function differ. A
+  one-line comment at the call says the match needs it.
