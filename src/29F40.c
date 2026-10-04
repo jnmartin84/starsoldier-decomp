@@ -351,7 +351,7 @@ extern s16 D_800A9500;
 void func_80029370(struct S_D_800A0C20 *script, s32 addr, s32 base);
 extern u16 D_800A94FC;
 extern u8 D_8009E10A;
-s32 func_80018900();
+s32 Obj_Destroy();
 extern s32 D_8009E10C;
 extern s32 D_8009E110;
 extern u8 D_800A9517;
@@ -360,8 +360,8 @@ extern struct S_D_800A3580 D_800A3580;
 extern Vec3 D_800A35C4;
 extern f32 D_800A3614;
 extern f32 D_800A1484;
-extern struct S_D_80090BF0 D_80090BF0;
-extern struct S_D_80070380 D_80070380[];
+extern struct S_D_80090BF0 gObjPool;
+extern struct S_D_80070380 gObjKinds[];
 extern struct S_D_800702BC D_800702BC[];
 extern u64 D_800A9C70;
 extern s32 gChainBonusScores[];
@@ -370,14 +370,14 @@ extern u8 D_8009E125;
 extern Vec3 D_800A13A4;
 extern s16 D_800A9510;
 extern s8 D_800A3649;
-extern struct S_D_80087FD8 D_80087FD8;
+extern struct S_D_80087FD8 sCutsceneShip;
 extern struct S_29F40_4 D_800A100C[];
 void *File_LoadCompressed(s32, s32);
 extern void *D_800A94B8;
 extern void *D_800A94BC;
 extern struct S_D_800A9470 gSpawnTemplate;
 void *memcpy(void *, const void *, u32);
-void func_8001080C();
+void Effect_SpawnDelayedShot();
 extern f32 D_800A10FC;
 extern f32 D_800A1114;
 extern f32 D_800A1118;
@@ -392,14 +392,14 @@ extern f32 D_800A1178;
 extern f32 D_800A117C;
 extern struct S_D_800A0C30 D_800A0C30;
 extern s32 D_800A0C34;
-s32 func_8000B5A4();
+s32 ObjTask_ClearAll();
 extern s8 D_800A364D;
 extern s32 D_800A362C;
 extern s8 D_8009F7F4;
 extern u16 D_800A94FE;
 extern s32 D_8009E108;
 extern u8 D_800A365D;
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 u32 func_80029340(u32 addr, s32 base);
 s32 func_800293C0(s32 *word);
 s32 func_800293C8(s32 *scratch, s32 size);
@@ -898,8 +898,8 @@ void func_80029508(struct S_29F40_0 *obj, struct S_29F40_8 *key, u8 fromScreen) 
         if (fromScreen) {
             pos.x = 0.0f;
             pos.y = 0.0f;
-            pos.y = func_80024AD0(&pos, key->unk0.y);
-            pos.x = func_80024A60(&pos, key->unk0.x);
+            pos.y = Camera_SolveScreenY(&pos, key->unk0.y);
+            pos.x = Camera_SolveScreenX(&pos, key->unk0.x);
         } else {
             pos.x = key->unk0.x;
             pos.y = key->unk0.y;
@@ -928,7 +928,7 @@ void func_80029730(struct S_29F40_0 *obj) {
 
     cutscene = (u16) *D_800A0C20->unk0++;
     if (!(D_800A94FE & 0x200) || ((D_800A94FE & 0x200) && !(D_800A94FE & 0x10))) {
-        func_8001BF70(cutscene);
+        CameraScene_Start(cutscene);
     }
     D_800A0C20->unk2C = -1;
 }
@@ -947,26 +947,26 @@ void func_800298E4(struct S_29F40_0 *obj) {
     axis0 = *D_800A0C20->unk0++;
     axis1 = *D_800A0C20->unk0++;
     axis2 = *D_800A0C20->unk0++;
-    func_80021888(axis0, axis1, axis2);
+    Camera_SetRotationOrder(axis0, axis1, axis2);
     D_800A0C20->unk2C = -1;
 }
 
 void func_80029AF4(struct S_29F40_0 *obj) {
-    D_8009F670.unk30.x = *D_800A0C20->unk0;
+    gGfx.unk30.x = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    D_8009F670.unk30.y = *D_800A0C20->unk0;
+    gGfx.unk30.y = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    D_8009F670.unk30.z = *D_800A0C20->unk0;
+    gGfx.unk30.z = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     D_800A0C20->unk2C = -1;
 }
 
 void func_80029B6C(struct S_29F40_0 *obj) {
-    D_8009F670.unk3C.x = *D_800A0C20->unk0;
+    gGfx.unk3C.x = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    D_8009F670.unk3C.y = *D_800A0C20->unk0;
+    gGfx.unk3C.y = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    D_8009F670.unk3C.z = *D_800A0C20->unk0;
+    gGfx.unk3C.z = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     D_800A0C20->unk2C = -1;
 }
@@ -1009,7 +1009,7 @@ void func_80029F00(s32 obj) {
 
     listA = func_800293C0(D_800A0C20->unk0++);
     listB = func_800293C0(D_800A0C20->unk0++);
-    func_8001BC58(listA, listB, func_800293C0(D_800A0C20->unk0++));
+    SpawnList_SetLists(listA, listB, func_800293C0(D_800A0C20->unk0++));
     D_800A0C20->unk2C = -1;
 }
 
@@ -1034,11 +1034,11 @@ void func_80029F8C(struct S_29F40_0 *obj) {
     if (scaleX < 0.0f) {
         scaleX = 0.0f;
     }
-    func_80024BFC(&obj->unk170, scaleX, scaleY);
+    AnimPlayer_SpreadJoints(&obj->unk170, scaleX, scaleY);
 }
 
 void func_8002A078(struct S_29F40_0 *obj) {
-    func_80018310(3, gChainBonusScores[gStage.unk70], 0, 0, 1.0f);
+    Obj_AwardGroupBonus(3, gChainBonusScores[gStage.unk70], 0, 0, 1.0f);
     gStage.unk70++;
     if (gStage.unk70 >= 10) {
         gStage.unk70 = 9;
@@ -1053,7 +1053,7 @@ void func_8002A104(struct S_29F40_0 *obj) {
     kind = *D_800A0C20->unk0++;
     points = *D_800A0C20->unk0++;
     if (obj->unk158 & 0x200000) {
-        func_80018310(kind, points, 0, 0, 1.0f);
+        Obj_AwardGroupBonus(kind, points, 0, 0, 1.0f);
     }
     D_800A0C20->unk2C = -1;
 }
@@ -1078,7 +1078,7 @@ void func_8002A2DC(struct S_29F40_0 *obj) {
     c = *D_800A0C20->unk0++;
     d = *D_800A0C20->unk0++;
     if (!(D_800A94FE & 0x200) || ((D_800A94FE & 0x200) && !(D_800A94FE & 0x10))) {
-        func_8001E440((u8 *) text, a, b, c, d);
+        Ticker_AddMessage((u8 *) text, a, b, c, d);
     }
     D_800A0C20->unk2C = -1;
 }
@@ -1086,7 +1086,7 @@ void func_8002A2DC(struct S_29F40_0 *obj) {
 
 
 void func_8002A5D0(s32 obj) {
-    func_8001E354();
+    Ticker_Clear();
     D_800A0C20->unk2C = -1;
 }
 
@@ -1226,7 +1226,7 @@ void func_8002AC3C(struct S_29F40_0 *obj) {
         D_800A0C20->unk20 = *D_800A0C20->unk0;
         D_800A0C20->unk0++;
     }
-    if (func_800183BC(obj, D_800A0C20->unk20) == 1) {
+    if (Obj_CheckGroupBonus(obj, D_800A0C20->unk20) == 1) {
         obj->unk158 |= 0x2000;
         D_800A0C20->unk2C = -1;
     }
@@ -1463,7 +1463,7 @@ void func_8002BA3C(struct S_29F40_0 *obj) {
             if (child->unk158 & 0x80000) {
                 continue;
             }
-            func_8000B5A4(child);
+            ObjTask_ClearAll(child);
             if (child->unkC != 0) {
                 func_80029370(&child->unk310, child->unkC, child->unk4);
             }
@@ -1485,14 +1485,14 @@ void func_8002BB64(struct S_29F40_0 *obj) {
 }
 
 void func_8002BBAC(struct S_29F40_0 *obj) {
-    func_80018A7C((u32) *D_800A0C20->unk0++);
+    Obj_DestroyKind((u32) *D_800A0C20->unk0++);
     D_800A0C20->unk2C = -1;
 }
 
 
 
 void func_8002BC7C(void) {
-    func_80018900();
+    Obj_Destroy();
     D_800A0C20->unk2C = -1;
 }
 
@@ -1556,7 +1556,7 @@ void func_8002BEE8(struct S_29F40_0 *obj) {
         D_800A0C20->unk0++;
     }
     buf = (f32 *) obj->unk0;
-    pos = func_8001A5EC(buf[0]);
+    pos = Obj_FindKindPosition(buf[0]);
     if (pos != NULL && obj->unk70.x < buf[1] + pos->x && pos->x - buf[1] < obj->unk70.x) {
         func_800293F4(&obj->unk0);
         D_800A0C20->unk2C = -1;
@@ -1576,7 +1576,7 @@ void func_8002BFFC(struct S_29F40_0 *obj) {
         D_800A0C20->unk0++;
     }
     buf = (f32 *) obj->unk0;
-    pos = func_8001A5EC(buf[0]);
+    pos = Obj_FindKindPosition(buf[0]);
     if (pos != NULL && obj->unk70.y < buf[1] + pos->y && pos->y - buf[1] < obj->unk70.y) {
         func_800293F4(&obj->unk0);
         D_800A0C20->unk2C = -1;
@@ -1673,7 +1673,7 @@ void func_8002C680(struct S_29F40_0 *obj) {
 
     value = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    func_80024B40(&obj->unk170, value);
+    AnimPlayer_SetTranslationScale(&obj->unk170, value);
     obj->unk158 |= 0x20000000;
     D_800A0C20->unk2C = -1;
 }
@@ -1880,7 +1880,7 @@ void func_8002D548(struct S_29F40_0 *obj) {
     D_800A0C20->unk0++;
     obj->unk7C.z = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    func_800185D4(obj, &obj->unk7C);
+    Obj_MirrorVector(obj, &obj->unk7C);
     D_800A0C20->unk2C = -1;
 }
 
@@ -1891,7 +1891,7 @@ void func_8002D5E4(struct S_29F40_0 *obj) {
     D_800A0C20->unk0++;
     obj->unk88.z = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    func_800185D4(obj, &obj->unk88);
+    Obj_MirrorVector(obj, &obj->unk88);
     D_800A0C20->unk2C = -1;
 }
 
@@ -1900,11 +1900,11 @@ void func_8002D680(struct S_29F40_0 *obj) {
     struct S_D_80070380 *kindInfo;
 
     kind = *D_800A0C20->unk0++;
-    kindInfo = &D_80070380[kind];
+    kindInfo = &gObjKinds[kind];
     if (kindInfo->unk24 != 0) {
-        obj->unk170 = func_80022CF0(kindInfo->unk0, kindInfo->unk4, kindInfo->unk8);
+        obj->unk170 = Model_LoadCompressed(kindInfo->unk0, kindInfo->unk4, kindInfo->unk8);
     } else {
-        obj->unk170 = func_80022CA0(kindInfo->unk0, kindInfo->unk4, kindInfo->unk8);
+        obj->unk170 = Model_LoadRaw(kindInfo->unk0, kindInfo->unk4, kindInfo->unk8);
     }
     obj->unk168 = kind;
     obj->unk180 = kindInfo->unk14;
@@ -1915,7 +1915,7 @@ void func_8002D680(struct S_29F40_0 *obj) {
     if (obj->unk168 == 0x8F && obj->unk34A == 10) {
         obj->unk160 = 1500;
     }
-    obj->unk160 = func_8001A6FC(obj->unk168, obj->unk160);
+    obj->unk160 = Obj_ScaleHitPoints(obj->unk168, obj->unk160);
     D_800A0C20->unk2C = -1;
 }
 
@@ -1924,14 +1924,14 @@ void func_8002D850(struct S_29F40_0 *obj) {
     struct S_D_80070380 *kindInfo;
 
     kind = *D_800A0C20->unk0++;
-    kindInfo = &D_80070380[kind];
+    kindInfo = &gObjKinds[kind];
     if (obj->unk170 != NULL) {
-        func_80022D40(obj->unk170);
+        Model_Free(obj->unk170);
     }
     if (kindInfo->unk24 != 0) {
-        obj->unk170 = func_80022CF0(kindInfo->unk0, kindInfo->unk4, kindInfo->unk8);
+        obj->unk170 = Model_LoadCompressed(kindInfo->unk0, kindInfo->unk4, kindInfo->unk8);
     } else {
-        obj->unk170 = func_80022CA0(kindInfo->unk0, kindInfo->unk4, kindInfo->unk8);
+        obj->unk170 = Model_LoadRaw(kindInfo->unk0, kindInfo->unk4, kindInfo->unk8);
     }
     obj->unk168 = kind;
     obj->unk180 = kindInfo->unk14;
@@ -1948,7 +1948,7 @@ void func_8002D9D0(struct S_29F40_0 *obj) {
     if (obj->unk158 & 0x40) {
         value = -value;
     }
-    obj->unk64.x = func_80024A60(&obj->unk64, value);
+    obj->unk64.x = Camera_SolveScreenX(&obj->unk64, value);
     D_800A0C20->unk2C = -1;
 }
 
@@ -1957,7 +1957,7 @@ void func_8002DA40(struct S_29F40_0 *obj) {
 
     value = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    obj->unk64.y = func_80024AD0(&obj->unk64, value);
+    obj->unk64.y = Camera_SolveScreenY(&obj->unk64, value);
     D_800A0C20->unk2C = -1;
 }
 
@@ -1975,7 +1975,7 @@ void func_8002DA9C(struct S_29F40_0 *obj) {
     if (obj->unk158 & 0x40) {
         coord = -coord;
     }
-    obj->unk64.x = func_80024A60(&obj->unk64, coord);
+    obj->unk64.x = Camera_SolveScreenX(&obj->unk64, coord);
     D_800A0C20->unk2C = -1;
 }
 
@@ -1990,7 +1990,7 @@ void func_8002DC38(struct S_29F40_0 *obj) {
     if (flag) {
         coord *= (func_800406E8(1, -100) < 0) ? -1 : 1;
     }
-    obj->unk64.y = func_80024AD0(&obj->unk64, coord);
+    obj->unk64.y = Camera_SolveScreenY(&obj->unk64, coord);
     D_800A0C20->unk2C = -1;
 }
 
@@ -2028,7 +2028,7 @@ void func_8002DE98(struct S_29F40_0 *obj) {
     delta.z = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     flag = *D_800A0C20->unk0++;
-    func_800185D4(obj, &delta);
+    Obj_MirrorVector(obj, &delta);
     if (obj->unk158 & 0x20010) {
         dst = &obj->unk88;
     } else if (flag) {
@@ -2057,7 +2057,7 @@ void func_8002E0AC(struct S_29F40_0 *obj) {
     axis0 = *D_800A0C20->unk0++;
     axis1 = *D_800A0C20->unk0++;
     axis2 = *D_800A0C20->unk0++;
-    func_80022480(obj->unk344, axis0, axis1, axis2);
+    Math_SetAxisOrder(obj->unk344, axis0, axis1, axis2);
     D_800A0C20->unk2C = -1;
 }
 
@@ -2147,7 +2147,7 @@ void func_8002E674(struct S_29F40_0 *obj) {
     keepX = *D_800A0C20->unk0++;
     keepY = *D_800A0C20->unk0++;
     keepZ = *D_800A0C20->unk0++;
-    func_800185B8(&obj->unk344[3], keepX, keepY, keepZ);
+    Obj_SetMirror(&obj->unk344[3], keepX, keepY, keepZ);
     D_800A0C20->unk2C = -1;
 }
 
@@ -2266,7 +2266,7 @@ void func_8002EFA8(struct S_29F40_0 *obj) {
             buf->unk2A = -1;
             break;
         }
-        child = (struct S_29F40_0 *) func_8001879C(buf);
+        child = (struct S_29F40_0 *) Obj_Spawn(buf);
         if (child == NULL) {
             buf->unk28 = buf->unk20;
             break;
@@ -2282,7 +2282,7 @@ void func_8002EFA8(struct S_29F40_0 *obj) {
             child->unk1C = obj;
         }
         if (buf->unk2D && obj->unk20 != NULL) {
-            func_80018864(obj, child);
+            Obj_AddChild(obj, child);
         }
         child->unk158 |= obj->unk158 & 0x40;
         child->unk34C = buf->unk6 - buf->unk2A;
@@ -2309,7 +2309,7 @@ void func_8002F38C(struct S_29F40_0 *obj) {
 
     addr = func_800293C0(D_800A0C20->unk0++);
     flag = *D_800A0C20->unk0++;
-    child = func_8001879C(func_80029340(addr, obj->unk4));
+    child = Obj_Spawn(func_80029340(addr, obj->unk4));
     if (child != NULL) {
         child->unk64 = obj->unk64;
         if (flag) {
@@ -2325,7 +2325,7 @@ void func_8002F38C(struct S_29F40_0 *obj) {
 }
 
 void func_8002F50C(struct S_29F40_0 *obj) {
-    func_80018CE8(obj);
+    Obj_UpdateMatrix(obj);
     obj->unk64 = obj->unk70;
     obj->unk158 &= ~4;
     D_800A0C20->unk2C = -1;
@@ -2335,7 +2335,7 @@ void func_8002F568(struct S_29F40_0 *obj) {
     s16 i;
     struct S_29F40_0 *child;
 
-    func_80018CE8(obj);
+    Obj_UpdateMatrix(obj);
     obj->unk64 = obj->unk70;
     obj->unk158 &= ~4;
     if (obj->unk20 != NULL) {
@@ -2419,7 +2419,7 @@ void func_8002F944(struct S_29F40_0 *obj) {
 
     value = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    if (func_80024A60(&obj->unk64, value) < D_800A35C4.x) {
+    if (Camera_SolveScreenX(&obj->unk64, value) < D_800A35C4.x) {
         obj->unk158 |= 0x40;
     }
     D_800A0C20->unk2C = -1;
@@ -2475,9 +2475,9 @@ void func_8002FA6C(struct S_29F40_0 *obj) {
 
 void func_8002FB10(struct S_29F40_0 *obj) {
     obj->unk164 |= 1;
-    D_80090BF0.unkD52C = 0x3840;
-    D_80090BF0.unkD52E = 0;
-    D_80090BF0.unkD530 = 0;
+    gObjPool.unkD52C = 0x3840;
+    gObjPool.unkD52E = 0;
+    gObjPool.unkD530 = 0;
     D_800A0C20->unk2C = -1;
 }
 
@@ -2502,7 +2502,7 @@ void func_8002FB6C(struct S_29F40_0 *obj) {
     rate.z = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     flag = *D_800A0C20->unk0++;
-    func_800185D4(obj, &rate);
+    Obj_MirrorVector(obj, &rate);
     if (obj->unk158 & 0x20010) {
         dst = &obj->unkD0[1];
     } else if (flag) {
@@ -2576,21 +2576,21 @@ void func_8002FEA0(struct S_29F40_0 *obj) {
     for (i = 0; i < 4; i++) {
         vals[i] = obj->unkD0[i + 2].unk0.x;
     }
-    obj->unk64.x = func_8000CB50(vals, times, obj->unk148);
+    obj->unk64.x = Spline_Interpolate(vals, times, obj->unk148);
     for (i = 0; i < 4; i++) {
         vals[i] = obj->unkD0[i + 2].unk0.y;
     }
-    obj->unk64.y = func_8000CB50(vals, times, obj->unk148);
+    obj->unk64.y = Spline_Interpolate(vals, times, obj->unk148);
     for (i = 0; i < 4; i++) {
         vals[i] = obj->unkD0[i + 2].unk0.z;
     }
-    obj->unk64.z = func_8000CB50(vals, times, obj->unk148);
+    obj->unk64.z = Spline_Interpolate(vals, times, obj->unk148);
 }
 
 
 
 void func_80030160(struct S_29F40_0 *obj) {
-    func_8000B5A4();
+    ObjTask_ClearAll();
     obj->unkD0[0].unk0.x = 0.0f;
     obj->unkD0[0].unk0.y = 0.0f;
     obj->unkD0[0].unk0.z = 0.0f;
@@ -2638,7 +2638,7 @@ void func_800302E4(struct S_29F40_0 *obj) {
     target.z = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     flag = *D_800A0C20->unk0++;
-    func_800185D4(obj, &target);
+    Obj_MirrorVector(obj, &target);
     if (obj->unk158 & 0x20010) {
         dst = &obj->unk88;
         *dst = obj->unk7C;
@@ -2906,16 +2906,16 @@ void func_800316A0(struct S_29F40_0 *obj) {
     frame = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     if (selector != 0) {
-        D_80087FD8.unk6EC.x = frame;
-        D_80087FD8.unk6FA = anim;
-        D_80087FD8.unk6EC.z = 0.0f;
-        func_800240B0(&D_80087FD8.unk6E8);
-        D_80087FD8.unk6FA = -1;
+        sCutsceneShip.unk6EC.x = frame;
+        sCutsceneShip.unk6FA = anim;
+        sCutsceneShip.unk6EC.z = 0.0f;
+        AnimPlayer_Update(&sCutsceneShip.unk6E8);
+        sCutsceneShip.unk6FA = -1;
     } else {
         obj->unk174.x = frame;
         obj->unk182 = anim;
         obj->unk174.z = 0.0f;
-        func_800240B0(&obj->unk170);
+        AnimPlayer_Update(&obj->unk170);
         obj->unk182 = -1;
     }
     D_800A0C20->unk2C = -1;
@@ -2937,10 +2937,10 @@ void func_80031818(struct S_29F40_0 *obj) {
     speed = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     if (selector != 0) {
-        D_80087FD8.unk6EC.x = frame;
-        D_80087FD8.unk6EC.y = b;
-        D_80087FD8.unk6EC.z = speed;
-        D_80087FD8.unk6FA = anim;
+        sCutsceneShip.unk6EC.x = frame;
+        sCutsceneShip.unk6EC.y = b;
+        sCutsceneShip.unk6EC.z = speed;
+        sCutsceneShip.unk6FA = anim;
     } else {
         obj->unk174.x = frame;
         obj->unk174.y = b;
@@ -2964,7 +2964,7 @@ void func_80031960(struct S_29F40_0 *obj) {
     point->unk12 = anim;
     point->unk4.x = frame;
     point->unk4.z = 0.0f;
-    func_800240B0(point);
+    AnimPlayer_Update(point);
     point->unk12 = -1;
     D_800A0C20->unk2C = -1;
 }
@@ -3003,7 +3003,7 @@ void func_80031BD4(struct S_29F40_0 *obj) {
     obj->unk280.unk1C = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     obj->unk280.unk20 = obj->unk280.unk1C;
-    func_8002428C(&obj->unk170);
+    AnimPlayer_SavePose(&obj->unk170);
     D_800A0C20->unk2C = -1;
 }
 
@@ -3036,7 +3036,7 @@ void func_80031DBC(struct S_29F40_0 *obj) {
     alpha = *D_800A0C20->unk0++;
     fogNear = (u16) *D_800A0C20->unk0++;
     fogFar = (u16) *D_800A0C20->unk0++;
-    func_80020F6C(red, green, blue, alpha, fogNear, fogFar);
+    Gfx_SetFog(red, green, blue, alpha, fogNear, fogFar);
     D_800A0C20->unk2C = -1;
 }
 
@@ -3169,7 +3169,7 @@ void func_800327C4(struct S_29F40_0 *obj) {
     if (flags) {
         gStage.unk52 |= flags;
         func_80029370(D_800A0C20, addr, D_800A0C34);
-        func_8001BC58(listA, listB, listC);
+        SpawnList_SetLists(listA, listB, listC);
     }
     D_800A0C20->unk2C = -1;
 }
@@ -3252,7 +3252,7 @@ void func_80032C6C(struct S_29F40_0 *obj) {
     nodeIndex = (u16) *D_800A0C20->unk0++;
     D_800A0C30.unk3DC[8].unk4 = D_800A0C30.unk70;
     D_800A0C30.unk3DC[8].unk8 = D_800A0C30.unk14[nodeIndex].unk10;
-    D_800A0C30.unk3DC[8].unkC = D_8009F670.unk30.x;
+    D_800A0C30.unk3DC[8].unkC = gGfx.unk30.x;
     D_800A0C30.unk3DC[8].unk10 = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     D_800A0C30.unk3DC[8].unk0 = 0.0f;
@@ -3265,7 +3265,7 @@ void func_80032D80(struct S_29F40_0 *obj) {
     nodeIndex = (u16) *D_800A0C20->unk0++;
     D_800A0C30.unk3DC[9].unk4 = D_800A0C30.unk70;
     D_800A0C30.unk3DC[9].unk8 = D_800A0C30.unk14[nodeIndex].unk10;
-    D_800A0C30.unk3DC[9].unkC = D_8009F670.unk30.y;
+    D_800A0C30.unk3DC[9].unkC = gGfx.unk30.y;
     D_800A0C30.unk3DC[9].unk10 = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     D_800A0C30.unk3DC[9].unk0 = 0.0f;
@@ -3278,7 +3278,7 @@ void func_80032E94(struct S_29F40_0 *obj) {
     nodeIndex = (u16) *D_800A0C20->unk0++;
     D_800A0C30.unk3DC[10].unk4 = D_800A0C30.unk70;
     D_800A0C30.unk3DC[10].unk8 = D_800A0C30.unk14[nodeIndex].unk10;
-    D_800A0C30.unk3DC[10].unkC = D_8009F670.unk30.z;
+    D_800A0C30.unk3DC[10].unkC = gGfx.unk30.z;
     D_800A0C30.unk3DC[10].unk10 = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     D_800A0C30.unk3DC[10].unk0 = 0.0f;
@@ -3291,7 +3291,7 @@ void func_80032FA8(struct S_29F40_0 *obj) {
     nodeIndex = (u16) *D_800A0C20->unk0++;
     D_800A0C30.unk3DC[11].unk4 = D_800A0C30.unk70;
     D_800A0C30.unk3DC[11].unk8 = D_800A0C30.unk14[nodeIndex].unk10;
-    D_800A0C30.unk3DC[11].unkC = D_8009F670.unk3C.x;
+    D_800A0C30.unk3DC[11].unkC = gGfx.unk3C.x;
     D_800A0C30.unk3DC[11].unk10 = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     D_800A0C30.unk3DC[11].unk0 = 0.0f;
@@ -3304,7 +3304,7 @@ void func_800330BC(struct S_29F40_0 *obj) {
     nodeIndex = (u16) *D_800A0C20->unk0++;
     D_800A0C30.unk3DC[12].unk4 = D_800A0C30.unk70;
     D_800A0C30.unk3DC[12].unk8 = D_800A0C30.unk14[nodeIndex].unk10;
-    D_800A0C30.unk3DC[12].unkC = D_8009F670.unk3C.y;
+    D_800A0C30.unk3DC[12].unkC = gGfx.unk3C.y;
     D_800A0C30.unk3DC[12].unk10 = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     D_800A0C30.unk3DC[12].unk0 = 0.0f;
@@ -3317,7 +3317,7 @@ void func_800331D0(struct S_29F40_0 *obj) {
     nodeIndex = (u16) *D_800A0C20->unk0++;
     D_800A0C30.unk3DC[13].unk4 = D_800A0C30.unk70;
     D_800A0C30.unk3DC[13].unk8 = D_800A0C30.unk14[nodeIndex].unk10;
-    D_800A0C30.unk3DC[13].unkC = D_8009F670.unk3C.z;
+    D_800A0C30.unk3DC[13].unkC = gGfx.unk3C.z;
     D_800A0C30.unk3DC[13].unk10 = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     D_800A0C30.unk3DC[13].unk0 = 0.0f;
@@ -3607,7 +3607,7 @@ void func_8003476C(struct S_29F40_0 *obj) {
 }
 
 void func_800347A0(struct S_29F40_0 *obj) {
-    func_80012DF8(&D_800A35C4, 8, 0xFF, 0xFF, 0xFF);
+    Effect_SpawnFlashRing(&D_800A35C4, 8, 0xFF, 0xFF, 0xFF);
     D_800A0C20->unk2C = -1;
 }
 
@@ -3638,21 +3638,21 @@ void func_8003485C(struct S_29F40_0 *obj) {
 }
 
 void func_800348B0(struct S_29F40_0 *obj) {
-    func_80017CF0((u32) *D_800A0C20->unk0++);
+    Effect_KillKind((u32) *D_800A0C20->unk0++);
     D_800A0C20->unk2C = -1;
 }
 
 
 
 void func_80034980(s32 obj) {
-    func_80011F98(obj + 0x64);
+    Effect_SpawnCharge(obj + 0x64);
     D_800A0C20->unk2C = -1;
 }
 
 
 
 void func_800349B0(s32 obj) {
-    func_800125C4(obj + 0x64);
+    Effect_SpawnTimedCharge(obj + 0x64);
     D_800A0C20->unk2C = -1;
 }
 
@@ -3663,7 +3663,7 @@ void func_800349E0(struct S_29F40_0 *obj) {
     addr = func_80029340(func_800293C0(D_800A0C20->unk0++), obj->unk4);
     value = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    func_800173D0(addr, value);
+    Effect_SpawnTextSmall(addr, value);
     D_800A0C20->unk2C = -1;
 }
 
@@ -3675,7 +3675,7 @@ void func_80034A60(struct S_29F40_0 *obj) {
     value = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     if (!(D_800A94FE & 0x200) || ((D_800A94FE & 0x200) && !(D_800A94FE & 0x10))) {
-        func_800174A8(addr, value);
+        Effect_SpawnTextLarge(addr, value);
     }
     D_800A0C20->unk2C = -1;
 }
@@ -3687,7 +3687,7 @@ void func_80034B00(struct S_29F40_0 *obj) {
     kind = *D_800A0C20->unk0++;
     sound = *D_800A0C20->unk0++;
     if (!(gStage.unk4C & 0x800)) {
-        func_80017910(kind, sound);
+        Effect_SpawnScreenImage(kind, sound);
     } else {
         gStage.unk4E |= 0x400;
     }
@@ -3726,12 +3726,12 @@ void func_80034C28(struct S_29F40_0 *obj) {
     }
     angles.z += rot;
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, angles.z);
+    Math_MtxFRotateZ(mtx, angles.z);
     Math_MtxFTransformPoint((struct S_571D0_0 *) mtx, (struct S_571D0_0 *) &pos, (struct S_571D0_0 *) &pos);
     pos.x += obj->unk70.x;
     pos.y += obj->unk70.y;
     pos.z += obj->unk70.z;
-    func_800105B4(&pos, &scale, &angles, a, b, kind);
+    Effect_SpawnSprite(&pos, &scale, &angles, a, b, kind);
     D_800A0C20->unk2C = -1;
 }
 
@@ -3759,7 +3759,7 @@ void func_80034F0C(struct S_29F40_0 *obj) {
     angles.z = angles.y = angles.x = 0.0f;
     pos.x += func_800406E8(0, -1000) / 1000.0f * jitter;
     pos.y += func_800406E8(0, -1000) / 1000.0f * jitter;
-    func_800105B4(&pos, &scale, &angles, 0.0f, b, kind);
+    Effect_SpawnSprite(&pos, &scale, &angles, 0.0f, b, kind);
     D_800A0C20->unk2C = -1;
 }
 
@@ -3795,7 +3795,7 @@ void func_80035124(struct S_29F40_0 *obj) {
         angles.z = Entity_GetOwnerAngle(obj);
     }
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, angles.z);
+    Math_MtxFRotateZ(mtx, angles.z);
     Math_MtxFTransformPoint((struct S_571D0_0 *) mtx, (struct S_571D0_0 *) &pos, (struct S_571D0_0 *) &pos);
     pos.x += obj->unk70.x;
     pos.y += obj->unk70.y;
@@ -3805,12 +3805,12 @@ void func_80035124(struct S_29F40_0 *obj) {
     offs.y = -dist;
     offs.z = 0.0f;
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, angles.z);
+    Math_MtxFRotateZ(mtx, angles.z);
     Math_MtxFTransformPoint((struct S_571D0_0 *) mtx, (struct S_571D0_0 *) &offs, (struct S_571D0_0 *) &offs);
     pos.x += offs.x;
     pos.y += offs.y;
     pos.z += offs.z;
-    func_80010418(&pos, &angles, dist / b * -2.0f, 0.1f, 16.0f, red, green, blue);
+    Particle_Spawn(&pos, &angles, dist / b * -2.0f, 0.1f, 16.0f, red, green, blue);
     D_800A0C20->unk2C = -1;
 }
 
@@ -3873,7 +3873,7 @@ void func_800356E4(struct S_29F40_0 *obj) {
 
 
 void func_80035780(void) {
-    func_8001080C();
+    Effect_SpawnDelayedShot();
     D_800A0C20->unk2C = -1;
 }
 
@@ -3885,7 +3885,7 @@ void func_800357B0(struct S_29F40_0 *obj) {
     x = *D_800A0C20->unk0++;
     y = *D_800A0C20->unk0++;
     z = *D_800A0C20->unk0++;
-    func_800177DC(x, y, z);
+    Effect_SpawnShakeRamp(x, y, z);
     D_800A0C20->unk2C = -1;
 }
 
@@ -3907,14 +3907,14 @@ void func_80035830(struct S_29F40_0 *obj) {
     D_800A0C20->unk0++;
     c = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    func_80016634(&obj->unk70, &vec, a, b, c);
+    Effect_SpawnBeam(&obj->unk70, &vec, a, b, c);
     D_800A0C20->unk2C = -1;
 }
 
 
 
 void func_80035914(struct S_29F40_0 *obj) {
-    func_80016D7C(func_80029340(func_800293C0(D_800A0C20->unk0++), obj->unk4));
+    Effect_SpawnLensFlare(func_80029340(func_800293C0(D_800A0C20->unk0++), obj->unk4));
     D_800A0C20->unk2C = -1;
 }
 
@@ -3925,7 +3925,7 @@ void func_80035970(struct S_29F40_0 *obj) {
     value = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     n = *D_800A0C20->unk0++;
-    func_80017580(value, n);
+    Effect_SpawnScreenNoise(value, n);
     D_800A0C20->unk2C = -1;
 }
 
@@ -3942,7 +3942,7 @@ void func_80035A58(struct S_29F40_0 *obj) {
     green = *D_800A0C20->unk0++;
     blue = *D_800A0C20->unk0++;
     if (!(D_800A94FE & 0x200) || ((D_800A94FE & 0x200) && !(D_800A94FE & 0x10))) {
-        func_8001F9C0(mode, speed, red, green, blue);
+        Fade_Start(mode, speed, red, green, blue);
     }
     D_800A0C20->unk2C = -1;
 }
@@ -3964,7 +3964,7 @@ void func_80035DCC(struct S_29F40_0 *obj) {
     green = *D_800A0C20->unk0++;
     blue = *D_800A0C20->unk0++;
     if (!(D_800A94FE & 0x200) || ((D_800A94FE & 0x200) && !(D_800A94FE & 0x10))) {
-        func_8001FA88(mode, alpha, target, speed, red, green, blue);
+        Fade_StartToAlpha(mode, alpha, target, speed, red, green, blue);
     }
     D_800A0C20->unk2C = -1;
 }
@@ -3992,13 +3992,13 @@ void func_80036258(struct S_29F40_0 *obj) {
     D_800A0C20->unk0++;
     wave = *D_800A0C20->unk0++;
     if (!(D_800A94FE & 0x200) || ((D_800A94FE & 0x200) && !(D_800A94FE & 0x10))) {
-        func_8001FFBC(alpha, target, step, wave);
+        Gfx_SetMotionBlur(alpha, target, step, wave);
     }
     D_800A0C20->unk2C = -1;
 }
 
 void func_800363C4(struct S_29F40_0 *obj) {
-    func_8002053C(*D_800A0C20->unk0++);
+    Gfx_SetFlash(*D_800A0C20->unk0++);
     D_800A0C20->unk2C = -1;
 }
 
@@ -4026,7 +4026,7 @@ void func_80036420(struct S_29F40_0 *obj) {
         pos.z += obj->unk70.z;
     }
     vel.z = vel.y = vel.x = 0.0f;
-    func_80010E70(&pos, &vel, size, spread, sound);
+    Effect_SpawnExplosion(&pos, &vel, size, spread, sound);
     D_800A0C20->unk2C = -1;
 }
 
@@ -4039,7 +4039,7 @@ void func_800365E8(struct S_29F40_0 *obj) {
     D_800A0C20->unk0++;
     pos.z = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    func_800135D0(&pos);
+    Effect_SpawnVortex(&pos);
     D_800A0C20->unk2C = -1;
 }
 
@@ -4052,7 +4052,7 @@ void func_8003667C(struct S_29F40_0 *obj) {
     D_800A0C20->unk0++;
     pos.z = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    func_800143F0(&pos);
+    Effect_SpawnTube(&pos);
     D_800A0C20->unk2C = -1;
 }
 
@@ -4065,7 +4065,7 @@ void func_80036710(struct S_29F40_0 *obj) {
     D_800A0C20->unk0++;
     pos.z = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    func_80014E0C(&pos);
+    Effect_SpawnBigVortex(&pos);
     D_800A0C20->unk2C = -1;
 }
 
@@ -4078,7 +4078,7 @@ void func_800367A4(struct S_29F40_0 *obj) {
     D_800A0C20->unk0++;
     pos.z = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    func_800150A0(&pos);
+    Effect_SpawnVortex2(&pos);
     D_800A0C20->unk2C = -1;
 }
 
@@ -4091,14 +4091,14 @@ void func_80036838(struct S_29F40_0 *obj) {
     D_800A0C20->unk0++;
     pos.z = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    func_800152D8(&pos);
+    Effect_SpawnVortex3(&pos);
     D_800A0C20->unk2C = -1;
 }
 
 
 
 void func_800368CC(s32 obj) {
-    func_80015510(obj + 0x64);
+    Effect_SpawnVortex4(obj + 0x64);
     D_800A0C20->unk2C = -1;
 }
 
@@ -4114,14 +4114,14 @@ void func_800368FC(struct S_29F40_0 *obj) {
     pos.x += obj->unk64.x;
     pos.y += obj->unk64.y;
     pos.z += obj->unk64.z;
-    func_80015748(&pos);
+    Effect_SpawnGlow(&pos);
     D_800A0C20->unk2C = -1;
 }
 
 
 
 void func_800369BC(s32 obj) {
-    func_80015A0C(obj + 0x70);
+    Effect_SpawnSlowRing(obj + 0x70);
     D_800A0C20->unk2C = -1;
 }
 
@@ -4134,7 +4134,7 @@ void func_800369EC(struct S_29F40_0 *obj) {
     D_800A0C20->unk0++;
     pos.z = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    func_80015CCC(&pos);
+    Effect_SpawnRingStack(&pos);
     D_800A0C20->unk2C = -1;
 }
 
@@ -4226,7 +4226,7 @@ void func_800371D8(struct S_29F40_0 *obj) {
 }
 
 void func_800373AC(struct S_29F40_0 *obj) {
-    obj->unk16E = func_8001A664(*D_800A0C20->unk0++);
+    obj->unk16E = Obj_PlayCycledSound(*D_800A0C20->unk0++);
     D_800A0C20->unk2C = -1;
 }
 
@@ -4249,7 +4249,7 @@ void func_800374F4(struct S_29F40_0 *obj) {
     struct S_D_80070380 *kindInfo;
     s16 sound;
 
-    kindInfo = &D_80070380[obj->unk168];
+    kindInfo = &gObjKinds[obj->unk168];
     sound = kindInfo->unk16;
     if (sound < -1) {
         sound = D_800702BC[sound].unk0;
@@ -4264,7 +4264,7 @@ void func_8003757C(struct S_29F40_0 *obj) {
     struct S_D_80070380 *kindInfo;
     s16 sound;
 
-    kindInfo = &D_80070380[obj->unk168];
+    kindInfo = &gObjKinds[obj->unk168];
     sound = kindInfo->unk16;
     if (sound < -1) {
         sound = D_800702BC[sound].unk2;
@@ -4279,7 +4279,7 @@ void func_80037604(struct S_29F40_0 *obj) {
     struct S_D_80070380 *kindInfo;
     s16 sound;
 
-    kindInfo = &D_80070380[obj->unk168];
+    kindInfo = &gObjKinds[obj->unk168];
     sound = kindInfo->unk16;
     if (sound < -1) {
         sound = D_800702BC[sound].unk4;
@@ -4381,15 +4381,15 @@ void func_80037CD0(struct S_29F40_0 *obj) {
 
     kind = (u16) *D_800A0C20->unk0++;
     child = (struct S_29F40_0 *) func_80029340(func_800293C0(D_800A0C20->unk0++), obj->unk4);
-    child = (struct S_29F40_0 *) func_8001879C((struct S_18EC0_5 *) child);
-    kindInfo = &D_80070380[kind];
+    child = (struct S_29F40_0 *) Obj_Spawn((struct S_18EC0_5 *) child);
+    kindInfo = &gObjKinds[kind];
     child->unk168 = kind;
     child->unk180 = kindInfo->unk14;
     child->unk182 = -1;
     child->unk15C = kindInfo->unkC;
     child->unk160 = kindInfo->unk10;
-    child->unk160 = func_8001A6FC(child->unk168, child->unk160);
-    func_80018864(obj, child);
+    child->unk160 = Obj_ScaleHitPoints(child->unk168, child->unk160);
+    Obj_AddChild(obj, child);
     obj->unk170->unk4[kindInfo->unk14].unk0 |= 0x4000;
     D_800A0C20->unk2C = -1;
 }
@@ -4402,7 +4402,7 @@ void func_80037E70(struct S_29F40_0 *obj) {
         for (i = 0; i < obj->unk34B; i++) {
             child = obj->unk20[i];
             if (child != NULL && !(child->unk158 & 0x80000)) {
-                func_80019F70(child);
+                Obj_StartDeath(child);
             }
         }
     }
@@ -4475,7 +4475,7 @@ void func_800383E4(struct S_29F40_0 *obj) {
     if (obj->unk1C != NULL) {
         child = obj->unk1C->unk20[i];
         if (child != NULL && !(child->unk158 & 0x80000)) {
-            func_80019F70(child);
+            Obj_StartDeath(child);
         }
     }
     D_800A0C20->unk2C = -1;
@@ -4485,14 +4485,14 @@ void func_800383E4(struct S_29F40_0 *obj) {
 
 void func_800384E4(struct S_29F40_0 *obj) {
     if (!(obj->unk158 & 0x02000000) && (obj->unk1C != 0)) {
-        func_8001888C(obj);
+        Obj_RemoveFromParent(obj);
     }
     D_800A0C20->unk2C = -1;
 }
 
 void func_80038530(struct S_29F40_0 *obj) {
     if (obj->unk1C != NULL) {
-        func_80019F70(obj->unk1C);
+        Obj_StartDeath(obj->unk1C);
     }
     D_800A0C20->unk2C = -1;
 }
@@ -4595,18 +4595,18 @@ void func_80038A50(struct S_29F40_0 *obj) {
 }
 
 void func_80038B64(struct S_29F40_0 *obj) {
-    D_80090BF0.unkD524 = (s32 *) func_800293C0(D_800A0C20->unk0++);
-    D_80090BF0.unkD524 = (s32 *) func_80029340((s32) D_80090BF0.unkD524, obj->unk4);
-    D_80090BF0.unkD528 = *D_800A0C20->unk0;
+    gObjPool.unkD524 = (s32 *) func_800293C0(D_800A0C20->unk0++);
+    gObjPool.unkD524 = (s32 *) func_80029340((s32) gObjPool.unkD524, obj->unk4);
+    gObjPool.unkD528 = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    D_80090BF0.unkD529 = D_80090BF0.unkD528 - 1;
+    gObjPool.unkD529 = gObjPool.unkD528 - 1;
     D_800A0C20->unk2C = -1;
 }
 
 void func_80038C90(struct S_29F40_0 *obj) {
-    D_80090BF0.unkD529++;
-    if (D_80090BF0.unkD529 >= D_80090BF0.unkD528) {
-        D_80090BF0.unkD529 = 0;
+    gObjPool.unkD529++;
+    if (gObjPool.unkD529 >= gObjPool.unkD528) {
+        gObjPool.unkD529 = 0;
     }
     D_800A0C20->unk2C = -1;
 }
@@ -4614,7 +4614,7 @@ void func_80038C90(struct S_29F40_0 *obj) {
 void func_80038CE4(struct S_29F40_0 *obj) {
     s32 addr;
 
-    addr = D_80090BF0.unkD524[D_80090BF0.unkD529];
+    addr = gObjPool.unkD524[gObjPool.unkD529];
     D_800A0C20->unk4[D_800A0C20->unk31] = D_800A0C20->unk0;
     D_800A0C20->unk31++;
     D_800A0C20->unk0 = (f32 *) func_80029340(addr, obj->unk4);
@@ -4622,11 +4622,11 @@ void func_80038CE4(struct S_29F40_0 *obj) {
 }
 
 void func_80038D78(struct S_29F40_0 *obj) {
-    D_80090BF0.unkD532 = *D_800A0C20->unk0;
+    gObjPool.unkD532 = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    D_80090BF0.unkD533 = *D_800A0C20->unk0;
+    gObjPool.unkD533 = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
-    D_80090BF0.unkD534 = *D_800A0C20->unk0;
+    gObjPool.unkD534 = *D_800A0C20->unk0;
     D_800A0C20->unk0++;
     D_800A0C20->unk2C = -1;
 }
@@ -4857,10 +4857,10 @@ void func_80039E58(struct S_29F40_0 *obj) {
         speed = speedHard;
     }
     if (selector) {
-        D_80087FD8.unk6EC.x = frame;
-        D_80087FD8.unk6EC.y = y;
-        D_80087FD8.unk6EC.z = speed;
-        D_80087FD8.unk6FA = anim;
+        sCutsceneShip.unk6EC.x = frame;
+        sCutsceneShip.unk6EC.y = y;
+        sCutsceneShip.unk6EC.z = speed;
+        sCutsceneShip.unk6FA = anim;
     } else {
         obj->unk174.x = frame;
         obj->unk174.y = y;
@@ -4990,10 +4990,10 @@ void func_8003A4F4(struct S_29F40_0 *obj) {
 
 
 void func_8003A610(s32 obj) {
-    D_8009F670.unk184 = 0;
-    D_8009F670.unk170 = 0;
-    D_8009F670.unk2C = 0.0f;
-    func_8001F9C0(1, 8, 0xFF, 0xFF, 0xFF);
+    gGfx.unk184 = 0;
+    gGfx.unk170 = 0;
+    gGfx.unk2C = 0.0f;
+    Fade_Start(1, 8, 0xFF, 0xFF, 0xFF);
     D_800A365D = 0;
     D_800A0C20->unk2C = -1;
 }

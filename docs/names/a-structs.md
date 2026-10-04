@@ -52,7 +52,7 @@ gCourse 0x8C + 0x350 = 0x3DC, the first tween slot).
 | 0x158 | s32 | flags | MEASURED: bits below |
 | 0x15C | s32 | score | MEASURED: kind table +0xC; func_8001A014 awards it on destruction |
 | 0x160 | s32 | hp | MEASURED: kind table +0x10 scaled by difficulty; func_8001A014 subtracts damage |
-| 0x164 | u16 | flags2 | MEASURED: 1 timeout attack (func_800184A4), 2 use alpha |
+| 0x164 | u16 | flags2 | MEASURED: 1 timeout spiral (func_800184A4), 2 use alpha |
 | 0x166 | s16 | placementIndex | MEASURED: the gCourse path node the object sits on (flag 4, func_80018CE8) |
 | 0x168 | s16 | kind | MEASURED: index into D_80070380 (ScriptCmd_SetKind); -1 none |
 | 0x16A | s16 | hitFlashTimer | MEASURED: set to 8 on damage, counted down (func_80019DA0) |
@@ -63,7 +63,7 @@ gCourse 0x8C + 0x350 = 0x3DC, the first tween slot).
 | 0x310 | S_D_800A0C20 | script | MEASURED: Script_Run points sCurScript here |
 | 0x344 | u8[3] | rotOrder | MEASURED: func_80022480; ScriptCmd_SetRotationOrder |
 | 0x347 | u8[3] | mirrorAxes | MEASURED: func_800185B8/func_800185D4; ScriptCmd_SetMirrorAxes |
-| 0x34A | u8 | subtype | MEASURED: ScriptCmd_SetSubtype (tested with kinds 0x8F/0x90) |
+| 0x34A | u8 | subtype | MEASURED: ScriptCmd_SetSubtype; the item kind of an item object (Player_CollectItem), tested with kinds 0x8F/0x90 |
 | 0x34B | s8 | childSlots | MEASURED: ScriptCmd_AllocChildren |
 | 0x34C | s8 | spawnIndex | MEASURED: set by ScriptCmd_SpawnRepeated; ScriptCmd_CallBranchByIndex |
 | 0x34D | s8 | thrusterCount | MEASURED: ScriptCmd_AllocThrusters |
@@ -82,7 +82,7 @@ transform; 0x02000000 rides a parent joint; 0x01000000 freed once the course pas
 0x00080000 dead; 0x00008000 trails explosions; 0x00002000 free at the end of the frame (also
 stops Script_Run); 0x00000200 moves along its rotation's Z; 0x00000100 thrusters on; 0x80 speed
 follows the course; 0x40 mirrored; 0x20 turns towards the player; 0x10 rotation follows heading
-(also 0x20000); 0x08 the autopilot's preferred target (src/41890.c); 0x04 placed on a course
+(also 0x20000); 0x08 an item (src/26A20.c collects it with Player_CollectItem(subtype); the autopilot steers to it); 0x04 placed on a course
 node; 0x02 freed after 60 frames off screen; 0x01 waiting to appear.
 
 ## 2. ScriptState (0x34, proposed `ScriptState`)
@@ -381,7 +381,7 @@ S_41890_160 (0x42, proposed `PlayerMessage`): +0 s16 timer, +2 char text[0x40]. 
   through the alias D_800702BC. MEASURED (ScriptCmd_PlayKindSound0..2).
 - S_D_80090BF0 (0xD538, the object pool, src/18EC0.c): fields used here 0xD518..0xD51A signal
   bytes, 0xD51C/0xD520 stage-end object and script, 0xD524 shared branch table, 0xD528 count,
-  0xD529 index, 0xD52C..0xD530 timeout attack timers, 0xD532..0xD534 primitive colour, 0xD535
+  0xD529 index, 0xD52C..0xD530 timeout spiral timers, 0xD532..0xD534 primitive colour, 0xD535
   explosion sound row. MEASURED.
 - S_D_80087FD8 (0x710, src/1050.c's title scripts): +0x6E8 an animation player (the title ship),
   +0x6EC frame/?/speed, +0x6FA animation. MEASURED (ScriptCmd_SetAnimPose's selector).
@@ -402,9 +402,9 @@ S_41890_160 (0x42, proposed `PlayerMessage`): +0 s16 timer, +2 char text[0x40]. 
 
 - S_D_800A94B0 (src/29F40.c, src/41380.c, src/41890.c): the stage state of src/4FFE0.c (0x800
   declared). Fields used here: 0x14 time announcement list (S_800B0_2), 0x18 u64 start time,
-  0x2C f32 player X limit, 0x30/0x3C Vec3 ambient effect area/velocity, 0x48 s32 clear colour,
+  0x2C f32 player X limit, 0x30/0x3C Vec3 drifting model area/velocity, 0x48 s32 clear colour,
   0x4C u16 state flags (0x800 demo, 0x200 clear colour, 0x100 X limit, 0x80/0x4000 time limit),
-  0x4E u16 event flags, 0x50 s16 stage, 0x52/0x54 route flags, 0x58/0x5A/0x5C item carrier
+  0x4E u16 event flags, 0x50 s16 stage, 0x52/0x54 route flags, 0x58/0x5A/0x5C timed spawn
   timers, 0x67 clear state, 0x69 difficulty, 0x6C frame mask, 0x6D u8, 0x70 ZEG count, 0x74
   secret paths found, 0x8D shot counter. MEASURED.
 - S_D_8009F670 / S_D_8009F674 (src/29F40.c, src/3C010.c, src/3D010.c, src/3FBA0.c,

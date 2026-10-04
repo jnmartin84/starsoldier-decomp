@@ -66,14 +66,14 @@ struct S_D_8009F670 {
     /* 0x198 */ uObjBg unk198;
     /* 0x1C0 */ uObjTxtr unk1C0;
 };
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 void *File_LoadCompressed(void *, void *);
 extern struct S_530E0_0 gGameSchedClient;
 extern u8 D_7888B0[];
 extern u8 D_78DD70[];
 extern u8 D_71A790[];
 extern u8 D_722FF0[];
-extern char D_8009E430[];
+extern char gTextBuffer[];
 extern u16 D_80089A48;
 int sprintf(char *, const char *, ...);
 void MissionSelect_Draw(void);
@@ -104,7 +104,7 @@ struct S_547E0_0230 sTitleBackgrounds[2] = {
     { (void *)0x722FF0, (void *)0x750210, (u64 *)0x01000008, (u64 *)0x0104B010 },
     { (void *)0x750210, (void *)0x7736D0, (u64 *)0x01000008, (u64 *)0x0104B010 },
 };
-/* The font (D_8009E4B0): character width and line height at 8. */
+/* The font (gTextMetrics): character width and line height at 8. */
 struct S_D_8009E4B0 {
     /* 0x0 */ char pad0[0x8];
     /* 0x8 */ s16 unk8;
@@ -112,15 +112,15 @@ struct S_D_8009E4B0 {
     /* 0xC */ char padC[0x2];
     /* 0xE */ s16 unkE;
 };
-extern struct S_D_8009E4B0 D_8009E4B0;
+extern struct S_D_8009E4B0 gTextMetrics;
 extern char D_8007676C[];
-/* The controller state (D_800899D0): buttons pressed at 0x78, a ready flag at 0x7A. */
+/* The controller state (gController): buttons pressed at 0x78, a ready flag at 0x7A. */
 struct S_D_800899D0 {
     /* 0x00 */ char pad0[0x78];
     /* 0x78 */ u16 unk78;
     /* 0x7A */ u8 unk7A;
 };
-extern struct S_D_800899D0 D_800899D0;
+extern struct S_D_800899D0 gController;
 extern u8 D_800A364C;
 extern void *D_8009F800;
 extern struct S_D_800A94B0 gStage;
@@ -139,8 +139,8 @@ void Title_Init(void) {
     Sched_SetClientEnabled(&gGameSchedClient, 0);
     Game_ClearFrame();
     Sched_EnterHiRes(0);
-    func_8001FFBC(0, 0, 0, 0);
-    func_8002053C(0);
+    Gfx_SetMotionBlur(0, 0, 0, 0);
+    Gfx_SetFlash(0);
     gMenuState.unk0 = 5;
     gMenuState.unk6 = 0xFF;
     gMenuState.unk8 = 0;
@@ -157,37 +157,37 @@ void Title_Init(void) {
         bgIndex = 1;
     }
     bg = &sTitleBackgrounds[bgIndex];
-    D_8009F670.unk190 = File_LoadCompressed(bg->unk0, bg->unk4);
-    D_8009F670.unk198.b.imageW = 640 << 2;
-    D_8009F670.unk198.b.imageH = 480 << 2;
-    D_8009F670.unk198.b.frameW = D_8009F670.unk178 << 2;
-    D_8009F670.unk198.b.frameH = D_8009F670.unk17A << 2;
-    D_8009F670.unk198.b.imageX = 0;
-    D_8009F670.unk198.b.imageY = 0;
-    D_8009F670.unk198.b.frameX = 0;
-    D_8009F670.unk198.b.frameY = 0;
-    D_8009F670.unk198.b.imagePtr = bg->unk8;
-    D_8009F670.unk198.b.imageLoad = G_BGLT_LOADTILE;
-    D_8009F670.unk198.b.imageFmt = G_IM_FMT_CI;
-    D_8009F670.unk198.b.imageSiz = G_IM_SIZ_8b;
-    D_8009F670.unk198.b.imagePal = 0;
-    D_8009F670.unk198.b.imageFlip = 0;
-    guS2DInitBg(&D_8009F670.unk198);
-    D_8009F670.unk1C0.tlut.type = G_OBJLT_TLUT;
-    D_8009F670.unk1C0.tlut.image = bg->unkC;
-    D_8009F670.unk1C0.tlut.phead = 256;
-    D_8009F670.unk1C0.tlut.pnum = 255;
-    D_8009F670.unk1C0.tlut.zero = 0;
-    D_8009F670.unk1C0.tlut.sid = 0;
-    D_8009F670.unk1C0.tlut.flag = (u32)bg->unkC;
-    D_8009F670.unk1C0.tlut.mask = -1;
-    func_8001DE2C();
+    gGfx.unk190 = File_LoadCompressed(bg->unk0, bg->unk4);
+    gGfx.unk198.b.imageW = 640 << 2;
+    gGfx.unk198.b.imageH = 480 << 2;
+    gGfx.unk198.b.frameW = gGfx.unk178 << 2;
+    gGfx.unk198.b.frameH = gGfx.unk17A << 2;
+    gGfx.unk198.b.imageX = 0;
+    gGfx.unk198.b.imageY = 0;
+    gGfx.unk198.b.frameX = 0;
+    gGfx.unk198.b.frameY = 0;
+    gGfx.unk198.b.imagePtr = bg->unk8;
+    gGfx.unk198.b.imageLoad = G_BGLT_LOADTILE;
+    gGfx.unk198.b.imageFmt = G_IM_FMT_CI;
+    gGfx.unk198.b.imageSiz = G_IM_SIZ_8b;
+    gGfx.unk198.b.imagePal = 0;
+    gGfx.unk198.b.imageFlip = 0;
+    guS2DInitBg(&gGfx.unk198);
+    gGfx.unk1C0.tlut.type = G_OBJLT_TLUT;
+    gGfx.unk1C0.tlut.image = bg->unkC;
+    gGfx.unk1C0.tlut.phead = 256;
+    gGfx.unk1C0.tlut.pnum = 255;
+    gGfx.unk1C0.tlut.zero = 0;
+    gGfx.unk1C0.tlut.sid = 0;
+    gGfx.unk1C0.tlut.flag = (u32)bg->unkC;
+    gGfx.unk1C0.tlut.mask = -1;
+    Kanji_LoadFont();
     Sched_SetClientEnabled(&gGameSchedClient, 1);
 }
 
 
 void Title_Free(void) {
-    func_8001DE5C();
+    Kanji_FreeFont();
     File_Release(D_8009F800);
 }
 
@@ -196,34 +196,34 @@ void Title_Draw(void) {
     s16 y;
     struct S_547E0_01F0 *item;
 
-    func_80021D04(1);
-    func_800211BC();
-    func_80020AB4(0x10001);
-    func_80021338(0);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_COPY);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)D_8009F670.unk190 + 0x80000000);
-    func_80020808(1, 3);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
-    gSPObjLoadTxtr(D_8009F670.unk4->unk8++, &D_8009F670.unk1C0);
-    gSPBgRectCopy(D_8009F670.unk4->unk8++, &D_8009F670.unk198);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_8001DE80();
-    func_800207A8(0xFF, 0xFF, 0xFF, gMenuState.unk6);
-    func_8001CA24();
-    func_8001C4C4(1.3f);
+    Gfx_BeginTask(1);
+    Gfx_ClearDepth();
+    Gfx_SetClearColor(0x10001);
+    Gfx_SetColorImage(0);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_COPY);
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32)gGfx.unk190 + 0x80000000);
+    Gfx_SetRenderMode(1, 3);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gSPObjLoadTxtr(gGfx.unk4->unk8++, &gGfx.unk1C0);
+    gSPBgRectCopy(gGfx.unk4->unk8++, &gGfx.unk198);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_1CYCLE);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Kanji_SetupDraw();
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, gMenuState.unk6);
+    Text_SetupLargeFont();
+    Text_SetScale(1.3f);
     y = gMenuState.unkE;
     for (i = gMenuState.unkD; i < gMenuState.unkC; i++) {
         if (i == gMenuState.unk9) {
-            func_800207A8(0, 0xFF, 0, gMenuState.unk6);
+            Gfx_SetPrimColor(0, 0xFF, 0, gMenuState.unk6);
         } else {
-            func_800207A8(0xFF, 0xFF, 0xFF, gMenuState.unk6);
+            Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, gMenuState.unk6);
         }
         item = &sTitleMenuItems[i];
-        func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(item->unk0) * D_8009E4B0.unk8) >> 1), y++ * D_8009E4B0.unkA, item->unk0, 0);
+        Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(item->unk0) * gTextMetrics.unk8) >> 1), y++ * gTextMetrics.unkA, item->unk0, 0);
     }
 }
 
@@ -237,20 +237,20 @@ void Title_Exit(void) {
 s32 Title_Update(void) {
     s16 i;
 
-    if (D_800899D0.unk7A && gMenuState.unk8 == 0 && !(D_800899D0.unk78 & 0x9C00)) {
+    if (gController.unk7A && gMenuState.unk8 == 0 && !(gController.unk78 & 0x9C00)) {
         gMenuState.unk2 -= 2;
         if (gMenuState.unk2 < 0) {
             gMenuState.unk8 = 2;
         }
     }
     if (gMenuState.unk8 == 0) {
-        if (D_800899D0.unk78 & 0x800) {
+        if (gController.unk78 & 0x800) {
             gMenuState.unk9--;
         }
-        if (D_800899D0.unk78 & 0x400) {
+        if (gController.unk78 & 0x400) {
             gMenuState.unk9++;
         }
-        if (D_800899D0.unk78 & 0xC00) {
+        if (gController.unk78 & 0xC00) {
             Sound_Play(0xD4);
         }
         if (gMenuState.unk9 < gMenuState.unkD) {
@@ -262,7 +262,7 @@ s32 Title_Update(void) {
     }
     switch (gMenuState.unk8) {
         case 0:
-            if (D_800899D0.unk7A && (D_800899D0.unk78 & 0x9000)) {
+            if (gController.unk7A && (gController.unk78 & 0x9000)) {
                 gMenuState.unk8++;
                 Sound_Play(0xD5);
             }
@@ -306,106 +306,106 @@ s32 Title_Update(void) {
 
 void NoController_Init(void) {
     Sched_SetClientEnabled(&gGameSchedClient, 0);
-    func_8001FFBC(0, 0, 0, 0);
-    func_8002053C(0);
-    func_8001F9C0(1, 0x10, 0, 0, 0);
-    D_8009F670.unk190 = File_LoadCompressed(D_71A790, D_722FF0);
-    D_8009F670.unk198.b.imageW = 320 << 2;
-    D_8009F670.unk198.b.imageH = 240 << 2;
-    D_8009F670.unk198.b.frameW = D_8009F670.unk178 << 2;
-    D_8009F670.unk198.b.frameH = D_8009F670.unk17A << 2;
-    D_8009F670.unk198.b.imageX = 0;
-    D_8009F670.unk198.b.imageY = 0;
-    D_8009F670.unk198.b.frameX = 0;
-    D_8009F670.unk198.b.frameY = 0;
-    D_8009F670.unk198.b.imagePtr = (u64 *)0x01000008;
-    D_8009F670.unk198.b.imageLoad = G_BGLT_LOADTILE;
-    D_8009F670.unk198.b.imageFmt = G_IM_FMT_CI;
-    D_8009F670.unk198.b.imageSiz = G_IM_SIZ_8b;
-    D_8009F670.unk198.b.imagePal = 0;
-    D_8009F670.unk198.b.imageFlip = 0;
-    guS2DInitBg(&D_8009F670.unk198);
-    D_8009F670.unk1C0.tlut.type = G_OBJLT_TLUT;
-    D_8009F670.unk1C0.tlut.image = (u64 *)0x01012C10;
-    D_8009F670.unk1C0.tlut.phead = 256;
-    D_8009F670.unk1C0.tlut.pnum = 255;
-    D_8009F670.unk1C0.tlut.zero = 0;
-    D_8009F670.unk1C0.tlut.sid = 0;
-    D_8009F670.unk1C0.tlut.flag = 0x01012C10;
-    D_8009F670.unk1C0.tlut.mask = -1;
-    func_8001DE2C();
+    Gfx_SetMotionBlur(0, 0, 0, 0);
+    Gfx_SetFlash(0);
+    Fade_Start(1, 0x10, 0, 0, 0);
+    gGfx.unk190 = File_LoadCompressed(D_71A790, D_722FF0);
+    gGfx.unk198.b.imageW = 320 << 2;
+    gGfx.unk198.b.imageH = 240 << 2;
+    gGfx.unk198.b.frameW = gGfx.unk178 << 2;
+    gGfx.unk198.b.frameH = gGfx.unk17A << 2;
+    gGfx.unk198.b.imageX = 0;
+    gGfx.unk198.b.imageY = 0;
+    gGfx.unk198.b.frameX = 0;
+    gGfx.unk198.b.frameY = 0;
+    gGfx.unk198.b.imagePtr = (u64 *)0x01000008;
+    gGfx.unk198.b.imageLoad = G_BGLT_LOADTILE;
+    gGfx.unk198.b.imageFmt = G_IM_FMT_CI;
+    gGfx.unk198.b.imageSiz = G_IM_SIZ_8b;
+    gGfx.unk198.b.imagePal = 0;
+    gGfx.unk198.b.imageFlip = 0;
+    guS2DInitBg(&gGfx.unk198);
+    gGfx.unk1C0.tlut.type = G_OBJLT_TLUT;
+    gGfx.unk1C0.tlut.image = (u64 *)0x01012C10;
+    gGfx.unk1C0.tlut.phead = 256;
+    gGfx.unk1C0.tlut.pnum = 255;
+    gGfx.unk1C0.tlut.zero = 0;
+    gGfx.unk1C0.tlut.sid = 0;
+    gGfx.unk1C0.tlut.flag = 0x01012C10;
+    gGfx.unk1C0.tlut.mask = -1;
+    Kanji_LoadFont();
     Sound_Play(3);
     Sched_SetClientEnabled(&gGameSchedClient, 1);
 }
 
 
 void NoController_Free(void) {
-    func_8001DE5C();
+    Kanji_FreeFont();
     File_Release(D_8009F800);
 }
 
 s32 NoController_Update(void) {
     s16 red;
 
-    func_80021D04(1);
-    func_800211BC();
-    func_80020AB4(0x10001);
-    func_80021338(0);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_COPY);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)D_8009F670.unk190 + 0x80000000);
-    func_80020808(1, 3);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
-    gSPObjLoadTxtr(D_8009F670.unk4->unk8++, &D_8009F670.unk1C0);
-    gSPBgRectCopy(D_8009F670.unk4->unk8++, &D_8009F670.unk198);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    red = (D_8009F670.unk4->unkE358 & 0x1F) << 3;
+    Gfx_BeginTask(1);
+    Gfx_ClearDepth();
+    Gfx_SetClearColor(0x10001);
+    Gfx_SetColorImage(0);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_COPY);
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32)gGfx.unk190 + 0x80000000);
+    Gfx_SetRenderMode(1, 3);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gSPObjLoadTxtr(gGfx.unk4->unk8++, &gGfx.unk1C0);
+    gSPBgRectCopy(gGfx.unk4->unk8++, &gGfx.unk198);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_1CYCLE);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    red = (gGfx.unk4->unkE358 & 0x1F) << 3;
     if (red >= 0x80) {
         red = 0xFF - red;
     }
     red += 0x7F;
-    func_800207A8(red, 0, 0, 0x80);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_80020808(3, 2);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 56, 180, 264, 204);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_8001DE80();
-    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-    func_8001DF74((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8007676C) * D_8009E4B0.unkE) >> 1), 0xBA, D_8007676C);
+    Gfx_SetPrimColor(red, 0, 0, 0x80);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Gfx_SetRenderMode(3, 2);
+    gDPFillRectangle(gGfx.unk4->unk8++, 56, 180, 264, 204);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Kanji_SetupDraw();
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
+    Kanji_DrawString((gGfx.unk178 >> 1) - ((Text_GetWidth(D_8007676C) * gTextMetrics.unkE) >> 1), 0xBA, D_8007676C);
     return 8;
 }
 
 void MissionSelect_Init(void) {
     Stage_ResetRun();
     gMenuState.unk8 = 0;
-    func_8001F9C0(1, 0x10, 0, 0, 0);
-    D_8009F670.unk190 = File_LoadCompressed(D_7888B0, D_78DD70);
-    D_8009F670.unk198.b.imageW = 320 << 2;
-    D_8009F670.unk198.b.imageH = 240 << 2;
-    D_8009F670.unk198.b.frameW = D_8009F670.unk178 << 2;
-    D_8009F670.unk198.b.frameH = D_8009F670.unk17A << 2;
-    D_8009F670.unk198.b.imageX = 0;
-    D_8009F670.unk198.b.imageY = 0;
-    D_8009F670.unk198.b.frameX = 0;
-    D_8009F670.unk198.b.frameY = 0;
-    D_8009F670.unk198.b.imagePtr = (u64 *)0x01000008;
-    D_8009F670.unk198.b.imageLoad = G_BGLT_LOADTILE;
-    D_8009F670.unk198.b.imageFmt = G_IM_FMT_CI;
-    D_8009F670.unk198.b.imageSiz = G_IM_SIZ_8b;
-    D_8009F670.unk198.b.imagePal = 0;
-    D_8009F670.unk198.b.imageFlip = 0;
-    guS2DInitBg(&D_8009F670.unk198);
-    D_8009F670.unk1C0.tlut.type = G_OBJLT_TLUT;
-    D_8009F670.unk1C0.tlut.image = (u64 *)0x01012C10;
-    D_8009F670.unk1C0.tlut.phead = 256;
-    D_8009F670.unk1C0.tlut.pnum = 255;
-    D_8009F670.unk1C0.tlut.zero = 0;
-    D_8009F670.unk1C0.tlut.sid = 0;
-    D_8009F670.unk1C0.tlut.flag = 0x01012C10;
-    D_8009F670.unk1C0.tlut.mask = -1;
+    Fade_Start(1, 0x10, 0, 0, 0);
+    gGfx.unk190 = File_LoadCompressed(D_7888B0, D_78DD70);
+    gGfx.unk198.b.imageW = 320 << 2;
+    gGfx.unk198.b.imageH = 240 << 2;
+    gGfx.unk198.b.frameW = gGfx.unk178 << 2;
+    gGfx.unk198.b.frameH = gGfx.unk17A << 2;
+    gGfx.unk198.b.imageX = 0;
+    gGfx.unk198.b.imageY = 0;
+    gGfx.unk198.b.frameX = 0;
+    gGfx.unk198.b.frameY = 0;
+    gGfx.unk198.b.imagePtr = (u64 *)0x01000008;
+    gGfx.unk198.b.imageLoad = G_BGLT_LOADTILE;
+    gGfx.unk198.b.imageFmt = G_IM_FMT_CI;
+    gGfx.unk198.b.imageSiz = G_IM_SIZ_8b;
+    gGfx.unk198.b.imagePal = 0;
+    gGfx.unk198.b.imageFlip = 0;
+    guS2DInitBg(&gGfx.unk198);
+    gGfx.unk1C0.tlut.type = G_OBJLT_TLUT;
+    gGfx.unk1C0.tlut.image = (u64 *)0x01012C10;
+    gGfx.unk1C0.tlut.phead = 256;
+    gGfx.unk1C0.tlut.pnum = 255;
+    gGfx.unk1C0.tlut.zero = 0;
+    gGfx.unk1C0.tlut.sid = 0;
+    gGfx.unk1C0.tlut.flag = 0x01012C10;
+    gGfx.unk1C0.tlut.mask = -1;
 }
 
 
@@ -416,38 +416,38 @@ void MissionSelect_Free(void) {
 void MissionSelect_Draw(void) {
     s16 i;
 
-    func_80021D04(1);
-    func_800211BC();
-    func_80021338(0);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_COPY);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)D_8009F670.unk190 + 0x80000000);
-    func_80020808(1, 3);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
-    gSPObjLoadTxtr(D_8009F670.unk4->unk8++, &D_8009F670.unk1C0);
-    gSPBgRectCopy(D_8009F670.unk4->unk8++, &D_8009F670.unk198);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_8001CA24();
-    sprintf(D_8009E430, "MISSION SELECT");
-    func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), 0x14, D_8009E430, 0);
+    Gfx_BeginTask(1);
+    Gfx_ClearDepth();
+    Gfx_SetColorImage(0);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_COPY);
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32)gGfx.unk190 + 0x80000000);
+    Gfx_SetRenderMode(1, 3);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gSPObjLoadTxtr(gGfx.unk4->unk8++, &gGfx.unk1C0);
+    gSPBgRectCopy(gGfx.unk4->unk8++, &gGfx.unk198);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_1CYCLE);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Text_SetupLargeFont();
+    sprintf(gTextBuffer, "MISSION SELECT");
+    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1), 0x14, gTextBuffer, 0);
     for (i = 0; i < 6; i++) {
         if (i == gMenuState.unkA) {
-            func_800207A8(0, 0xFF, 0xFF, 0xFF);
+            Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
         } else {
-            func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+            Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
         }
-        sprintf(D_8009E430, "MISSION %d", i + 1);
-        func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), i * 20 + 0x3C, D_8009E430, 0);
+        sprintf(gTextBuffer, "MISSION %d", i + 1);
+        Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1), i * 20 + 0x3C, gTextBuffer, 0);
     }
 }
 
 s32 MissionSelect_Update(void) {
     switch (gMenuState.unk8) {
         case 0:
-            if (!(D_8009F670.unk184 & 0xB)) {
+            if (!(gGfx.unk184 & 0xB)) {
                 gMenuState.unk8++;
             }
             break;
@@ -470,13 +470,13 @@ s32 MissionSelect_Update(void) {
             if (D_80089A48 & 0x9000) {
                 gMenuState.unk8++;
                 Sound_Play(0xD9);
-                func_8001F9C0(2, 8, 0, 0, 0);
+                Fade_Start(2, 8, 0, 0, 0);
                 gStage.unk50 = gMenuState.unkA + 3;
                 gStage.unk6D = 2;
             }
             break;
         case 2:
-            if (!(D_8009F670.unk184 & 0xB)) {
+            if (!(gGfx.unk184 & 0xB)) {
                 MissionSelect_Free();
                 Game_ClearFrame();
                 return 0x19;

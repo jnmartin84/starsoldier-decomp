@@ -225,15 +225,16 @@ D_8009E4C0 sKanjiFont  # MEASURED: the loaded Shift-JIS font block (func_8001DE2
 D_8009E4C8 sTicker  # MEASURED: the message ticker: read and write positions, scroll, speed, colour and the 0x800-byte ring
 
 # ---- src/23060.c: matrices, models, the animation player and the view clipping ----
-func_80022460 Matrix_SetScaleRecord  # MEASURED: stores the three factors of the last func_80022630 scale in D_800A0528 (func_80022DEC re-applies them to billboard parts)
-func_80022480 Matrix_SetAxisOrder  # MEASURED: writes three bytes, the axis order func_8002249C rotates in (callers pass triples inside objects and gGfx)
-func_8002249C Matrix_RotateOrdered  # MEASURED: rotates a matrix by a Vec3 of angles about x, y, z (func_800226D4, func_800227D0, func_800228C4) in the order of a byte triple
-func_80022560 Matrix_Translate  # MEASURED: row 3 += x * row 0 + y * row 1 + z * row 2
-func_80022630 Matrix_Scale  # MEASURED: scales rows 0, 1, 2 by x, y, z and records the factors (func_80022460)
-func_800226D4 Matrix_RotateX  # MEASURED: rotates rows 1 and 2 by an angle in degrees (D_80075690)
-func_800227D0 Matrix_RotateY  # MEASURED: rotates rows 0 and 2 by an angle in degrees
-func_800228C4 Matrix_RotateZ  # MEASURED: rotates rows 0 and 1 by an angle in degrees
-func_800229C0 Matrix_Invert3x3  # MEASURED: the inverse of the upper 3x3 by cofactors over the determinant
+# (the Math_MtxF* and Math_Vec3* prefixes follow worker b's vector library names, docs/names/b.txt)
+func_80022460 Math_MtxFRecordScale  # MEASURED: stores the three factors of the last func_80022630 scale in D_800A0528 (func_80022DEC re-applies them to billboard parts)
+func_80022480 Math_SetAxisOrder  # MEASURED: writes three bytes, the axis order func_8002249C rotates in (callers pass triples inside objects and gGfx)
+func_8002249C Math_MtxFRotateOrdered  # MEASURED: rotates a matrix by a Vec3 of angles about x, y, z (func_800226D4, func_800227D0, func_800228C4) in the order of a byte triple
+func_80022560 Math_MtxFTranslate  # MEASURED: row 3 += x * row 0 + y * row 1 + z * row 2
+func_80022630 Math_MtxFScale  # MEASURED: scales rows 0, 1, 2 by x, y, z and records the factors (func_80022460)
+func_800226D4 Math_MtxFRotateX  # MEASURED: rotates rows 1 and 2 by an angle in degrees (D_80075690)
+func_800227D0 Math_MtxFRotateY  # MEASURED: rotates rows 0 and 2 by an angle in degrees
+func_800228C4 Math_MtxFRotateZ  # MEASURED: rotates rows 0 and 1 by an angle in degrees
+func_800229C0 Math_MtxFInvert3x3  # MEASURED: the inverse of the upper 3x3 by cofactors over the determinant
 func_80022B50 Model_Init  # MEASURED: points the model at its file header and part table, allocates the part matrices, the joint flags and three joint buffers, copies the base joints
 func_80022CA0 Model_LoadRaw  # MEASURED: allocates a 0x30-byte model, loads its ROM range with func_800535FC (uncompressed), func_80022B50
 func_80022CF0 Model_LoadCompressed  # MEASURED: as func_80022CA0 with func_80053904 (size header and decompression)
@@ -246,14 +247,14 @@ func_80023454 Model_FindRootPart  # MEASURED: the first part of kind 1 (a skelet
 func_800234C8 AnimPlayer_ForEachPart  # MEASURED: resets the matrix stack and calls the callback for the root part or for every part of the skeleton (func_8002331C)
 func_80023598 AnimPlayer_Draw  # MEASURED: segment 1 = the model file, func_800234C8 with the draw callback func_800230A0
 func_800235F0 Model_ResetJoints  # MEASURED: copies the base joints from the model file into the current joint buffer
-func_80023694 Vec3_Lerp  # MEASURED: out = a + (b - a) * t per axis
+func_80023694 Math_Vec3Lerp  # MEASURED: out = a + (b - a) * t per axis
 func_800236E4 Math_LerpAngle  # MEASURED: both angles wrapped above 180 to negative, then a + (b - a) * t
-func_80023748 Vec3_LerpAngles  # MEASURED: func_800236E4 per axis
-func_800237C8 Vec3_LerpTo  # MEASURED: v += (target - v) * t per axis; no caller
+func_80023748 Math_Vec3LerpAngles  # MEASURED: func_800236E4 per axis
+func_800237C8 Math_Vec3LerpTo  # MEASURED: v += (target - v) * t per axis; no caller
 func_80023818 Math_AngleDiffScaled  # MEASURED: (a - b) * t with both angles wrapped above 180
-func_80023874 Vec3_ApproachAngles  # MEASURED: v += func_80023818(target, v, t) per axis; no caller
-func_800238F8 Vec3_LerpToAlt  # MEASURED: the same body as func_800237C8; no caller
-func_80023948 Vec3_AddScaledDiff  # MEASURED: v += (a - b) * t per axis
+func_80023874 Math_Vec3ApproachAngles  # MEASURED: v += func_80023818(target, v, t) per axis; no caller
+func_800238F8 Math_Vec3LerpToAlt  # MEASURED: the same body as func_800237C8; no caller
+func_80023948 Math_Vec3AddScaledDiff  # MEASURED: v += (a - b) * t per axis
 func_800239A4 Model_AddPoseWeighted  # MEASURED: for each key of a pose, finds the joint by its path (child and sibling steps from the root) and adds (key - base) * weight to its translation, rotation, scale
 func_80023B68 Model_ClearJointFlags  # MEASURED: zeroes the per-joint flags
 func_80023BB0 Model_SetPose  # MEASURED: copies the base joints to the first or second pose buffer and writes a pose's keys into it, flagging each keyed joint

@@ -421,7 +421,7 @@ s32 Audio_Init(s32 threadPri, s32 threadId, s32 sched, u8 *heapBase, s32 heapSiz
     sAudioMgrConfig.unk18 = threadPri;
     sAudioMgrConfig.unk1C = threadId;
     sAudioMgrConfig.unk10 = sOutputRate;
-    ret = func_80009A40(&sSynConfig, &sAudioMgrConfig);
+    ret = AudioMgr_Init(&sSynConfig, &sAudioMgrConfig);
     if (ret != 0) {
         return ret;
     }
@@ -434,7 +434,7 @@ s32 Audio_Init(s32 threadPri, s32 threadId, s32 sched, u8 *heapBase, s32 heapSiz
         return ret;
     }
     gAudioMono = 0;
-    func_80009DE4(&sAudioMgrConfig);
+    AudioMgr_StartThread(&sAudioMgrConfig);
     return 0;
 }
 
@@ -454,12 +454,12 @@ s32 Audio_Reset(void) {
     }
     alCSPDelete(sSeqPlayer);
     alSndpDelete(sSndPlayer);
-    func_80009EA0(2);
-    func_80009E70();
+    AudioMgr_WaitFrames(2);
+    AudioMgr_Stop();
     alHeapInit(&sSoundHeap, sSoundHeapBase, sSoundHeapSize);
     sAudioMgrConfig.unk14 = 0;
     sAudioMgrConfig.unk10 = sOutputRate;
-    ret = func_80009A40(&sSynConfig, &sAudioMgrConfig);
+    ret = AudioMgr_Init(&sSynConfig, &sAudioMgrConfig);
     if (ret != 0) {
         return ret;
     }
@@ -481,7 +481,7 @@ s32 Audio_Reset(void) {
     sEchoDelay = echoDelay;
     sEchoCount = echoCount;
     sSfxScriptFrameSkip = scriptFrameSkip;
-    func_80009DE4(&sAudioMgrConfig);
+    AudioMgr_StartThread(&sAudioMgrConfig);
     return 0;
 }
 
@@ -538,19 +538,19 @@ s32 Audio_GetHeapFree(void) {
 
 
 s32 Audio_GetErrorFlags(void) {
-    return *func_80009ECC();
+    return *AudioMgr_GetStats();
 }
 
 s32 Audio_GetMaxDmaCount(void) {
-    return func_80009ECC()[1];
+    return AudioMgr_GetStats()[1];
 }
 
 s32 Audio_GetMaxDmaBuffersUsed(void) {
-    return func_80009ECC()[2];
+    return AudioMgr_GetStats()[2];
 }
 
 s32 Audio_GetMaxCmdListLength(void) {
-    return func_80009ECC()[3];
+    return AudioMgr_GetStats()[3];
 }
 
 void Audio_SetMono(u8 mono) {
@@ -628,7 +628,7 @@ s32 Music_Init(void) {
     s16 seqCount;
     struct S_D_80088928 *osc;
 
-    sSeqPlayer = func_80009ED8(0x7C);
+    sSeqPlayer = AudioMgr_Alloc(0x7C);
     if (sSeqPlayer == NULL) {
         return 1;
     }
@@ -698,21 +698,21 @@ load:
         sSeqRom = 0;
         return 0;
     }
-    sCSeq = func_80009ED8(0xF8);
+    sCSeq = AudioMgr_Alloc(0xF8);
     if (sCSeq == NULL) {
         return 1;
     }
     if (seqMax & 1) {
         seqMax++;
     }
-    sSeqData = func_80009ED8(seqMax);
+    sSeqData = AudioMgr_Alloc(seqMax);
     if (sSeqData == NULL) {
         return 1;
     }
     if (bankMax & 1) {
         bankMax++;
     }
-    sSeqBankFile = func_80009ED8(bankMax);
+    sSeqBankFile = AudioMgr_Alloc(bankMax);
     if (sSeqBankFile == NULL) {
         return 1;
     }
@@ -736,7 +736,7 @@ s32 Music_LoadSeqTable(u32 size) {
     if (size & 1) {
         size++;
     }
-    sSeqTable = func_80009ED8(size);
+    sSeqTable = AudioMgr_Alloc(size);
     if (sSeqTable == NULL) {
         return 1;
     }
@@ -1499,13 +1499,13 @@ s32 Sfx_Init(void) {
     echoSlotCount = sEchoSlotCount;
     sEchoSlotCount = 0;
     sSfxHandleCount = sSfxSharedHandleCount + sSfxFixedHandleCount;
-    sSndPlayer = func_80009ED8(0x54);
+    sSndPlayer = AudioMgr_Alloc(0x54);
     if (sSndPlayer == NULL) {
         return 1;
     }
     alSndpNew(sSndPlayer, (ALSndpConfig *) &sSfxHandleCount);
     n = sSfxHandleCount * 0x2C;
-    sSfxHandles = func_80009ED8(n);
+    sSfxHandles = AudioMgr_Alloc(n);
     if (sSfxHandles == NULL) {
         return 1;
     }
@@ -1561,7 +1561,7 @@ s32 Sfx_Init(void) {
             return 1;
         }
         rom = sSfxTableRom + n + n % 8;
-        hdr = func_80009ED8(0x24);
+        hdr = AudioMgr_Alloc(0x24);
         if (hdr == NULL) {
             return 1;
         }
@@ -1607,7 +1607,7 @@ s32 Sfx_LoadTable(u32 size) {
     if (size & 1) {
         size++;
     }
-    sSfxTable = func_80009ED8(size);
+    sSfxTable = AudioMgr_Alloc(size);
     if (sSfxTable == NULL) {
         return 1;
     }
@@ -1631,7 +1631,7 @@ s32 Sfx_LoadBankFile(void) {
     if (size & 1) {
         size++;
     }
-    sSfxSounds = func_80009ED8(size);
+    sSfxSounds = AudioMgr_Alloc(size);
     if (sSfxSounds == NULL) {
         return 2;
     }
@@ -1658,7 +1658,7 @@ s32 Sfx_LoadSounds(struct S_2A70_3 *hdr) {
     if (size & 1) {
         size++;
     }
-    sSfxSounds = func_80009ED8(size);
+    sSfxSounds = AudioMgr_Alloc(size);
     if (sSfxSounds == NULL) {
         return 2;
     }
@@ -1696,7 +1696,7 @@ s32 Sfx_LoadExtraTable(struct S_2A70_3 *hdr) {
     if (size & 1) {
         size++;
     }
-    sSfxExtraTable = func_80009ED8(size);
+    sSfxExtraTable = AudioMgr_Alloc(size);
     if (sSfxExtraTable == NULL) {
         return 2;
     }
@@ -1716,7 +1716,7 @@ s32 Sfx_LoadScripts(struct S_2A70_3 *hdr) {
     if (size & 1) {
         size++;
     }
-    sSfxScriptBank = func_80009ED8(size);
+    sSfxScriptBank = AudioMgr_Alloc(size);
     if (sSfxScriptBank == NULL) {
         return 1;
     }
@@ -1725,7 +1725,7 @@ s32 Sfx_LoadScripts(struct S_2A70_3 *hdr) {
     sSfxScriptBank->unk0 = (u16 *) ((u32) sSfxScriptBank->unk0 + (u32) sSfxScriptBank);
     sSfxScriptBank->unk4 = (u8 *) ((u32) sSfxScriptBank->unk4 + (u32) sSfxScriptBank);
     size = sSfxHandleCount * 0x54;
-    sSfxScripts = func_80009ED8(size);
+    sSfxScripts = AudioMgr_Alloc(size);
     if (sSfxScripts == NULL) {
         return 1;
     }
@@ -2156,7 +2156,7 @@ void Sfx_Update(void) {
 }
 
 s32 Sfx_Init3D(void) {
-    sSfxPositions = func_80009ED8(sSfxHandleCount * 16);
+    sSfxPositions = AudioMgr_Alloc(sSfxHandleCount * 16);
     if (sSfxPositions == NULL) {
         return 1;
     }
@@ -2175,7 +2175,7 @@ s32 Sfx_InitEcho(void) {
     if (sEchoSlotCount == 0) {
         return 0;
     }
-    sEchoSlots = func_80009ED8(sEchoSlotCount * 12);
+    sEchoSlots = AudioMgr_Alloc(sEchoSlotCount * 12);
     if (sEchoSlots == NULL) {
         return 1;
     }

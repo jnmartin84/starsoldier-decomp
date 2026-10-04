@@ -79,8 +79,8 @@ struct S_D_800A0C20 {
     /* 0x31 */ s8 unk31;
     /* 0x32 */ char pad32[0x2];
 };
-/* An object in the 64-entry pool at D_80090BF0 + 0x18 (0x350 bytes each). The byte triple at
- * 0x0 in the old placeholder was func_800185B8's byte triple, now struct S_18EC0_7. */
+/* An object in the 64-entry pool at gObjPool + 0x18 (0x350 bytes each). The byte triple at
+ * 0x0 in the old placeholder was Obj_SetMirror's byte triple, now struct S_18EC0_7. */
 /* An emitter record of a pool object (0x24 bytes, a list ended by unk22 == -1): an offset,
  * a rotation, two floats, a joint index and a kind. */
 struct S_18EC0_8 {
@@ -92,7 +92,7 @@ struct S_18EC0_8 {
     /* 0x22 */ s8 unk22;
     /* 0x23 */ char pad23[0x1];
 };
-/* A 0x1C-byte record func_80011970 updates. */
+/* A 0x1C-byte record Effect_AddThruster updates. */
 struct S_18EC0_9 {
     /* 0x00 */ char pad0[0x1C];
 };
@@ -152,7 +152,7 @@ struct S_18EC0_0 {
     /* 0x34D */ s8 unk34D;
     /* 0x34E */ char pad34E[0x2];
 };
-/* An object definition (the tables at D_80070220 and D_80070248, 0x28 bytes each). */
+/* An object definition (the tables at sTimedSpawnDef and sTimedSpawnDef2, 0x28 bytes each). */
 struct S_18EC0_5 {
     /* 0x00 */ char pad0[0x8];
     /* 0x08 */ void *unk8;
@@ -177,7 +177,7 @@ struct S_D_80070380 {
     /* 0x26 */ s8 unk26;
     /* 0x27 */ char pad27[0x5];
 };
-/* A byte triple (func_800185B8 sets one; callers pass the address of one inside an object). */
+/* A byte triple (Obj_SetMirror sets one; callers pass the address of one inside an object). */
 struct S_18EC0_7 {
     /* 0x0 */ s8 unk0;
     /* 0x1 */ s8 unk1;
@@ -264,8 +264,8 @@ struct S_D_800A94B0 {
     /* 0x069 */ s8 unk69;                           /* inferred */
     /* 0x06A */ char pad6A[0x796];                  /* maybe part of unk69[0x797]s32 */
 };                                                  /* size = 0x800 */
-s32 func_80018900();
-struct S_18EC0_0 *func_8001879C(struct S_18EC0_5 *def);
+s32 Obj_Destroy();
+struct S_18EC0_0 *Obj_Spawn(struct S_18EC0_5 *def);
 extern s8 D_800A3649;
 extern s8 D_800A3658;
 extern struct S_D_800A94B0 gStage;
@@ -280,64 +280,64 @@ extern u8 D_800A0CB8[3];
 extern f32 D_800A0E00;
 extern f32 D_800A0D40;
 extern s16 D_800702C0[];
-extern f32 D_800A04E8[4][4];
-void func_80018CE8(struct S_18EC0_0 *obj);
-void func_800194F8(struct S_18EC0_0 *obj);
+extern f32 gPartMatrix[4][4];
+void Obj_UpdateMatrix(struct S_18EC0_0 *obj);
+void Obj_UpdateMotion(struct S_18EC0_0 *obj);
 extern u8 D_9A8850[];
 extern u8 D_9D5FD0[];
 extern u8 D_9DA470[];
 extern u8 D_A06900[];
 void *File_LoadCompressed(void *, void *);
 extern struct S_D_8009F674 *D_8009F674;
-extern struct S_D_8009F670 D_8009F670;
-extern f32 D_8009F868[4][4];
-void func_8001A8AC(struct S_18EC0_0 *obj);
-s32 func_8000B5A4(struct S_18EC0_0 *);
+extern struct S_D_8009F670 gGfx;
+extern f32 gMatrixStack[4][4];
+void Obj_SetHitLight(struct S_18EC0_0 *obj);
+s32 ObjTask_ClearAll(struct S_18EC0_0 *);
 void *memcpy(void *, void *, s32);
 extern struct S_D_800A9470 gSpawnTemplate;
-void func_8001867C(struct S_18EC0_0 *obj);
-s32 func_8001A014(struct S_18EC0_0 *obj, s32 damage, struct S_483C0_0 *shot);
-u32 func_8001A6FC(s16 kind, f32 hp);
-extern struct S_D_80070380 D_80070380[];
+void Obj_Reset(struct S_18EC0_0 *obj);
+s32 Obj_TakeDamage(struct S_18EC0_0 *obj, s32 damage, struct S_483C0_0 *shot);
+u32 Obj_ScaleHitPoints(s16 kind, f32 hp);
+extern struct S_D_80070380 gObjKinds[];
 int sprintf(char *, const char *, ...);
-extern char D_8009E430[];
+extern char gTextBuffer[];
 extern s16 D_800A950A;
-extern s16 D_8009F860;
-void func_800185B8(struct S_18EC0_0 *obj, u8 x, u8 y, u8 z);
-void func_800185D4(struct S_18EC0_0 *obj, struct S_18EC0_1 *vec);
-s32 func_8001A454(struct S_18EC0_0 *obj);
-void func_8001A478(void);
+extern s16 gMatrixStackTop;
+void Obj_SetMirror(struct S_18EC0_0 *obj, u8 x, u8 y, u8 z);
+void Obj_MirrorVector(struct S_18EC0_0 *obj, struct S_18EC0_1 *vec);
+s32 Obj_DestroyCallback(struct S_18EC0_0 *obj);
+void Obj_UpdateTimedSpawns(void);
 
 /* This unit's .data, 0x80070210-0x80070380 (MEASURED 2026-10-04: tools/unitchk.py; the four
-   strings D_80070210 points at open the unit's .rodata at 0x800827C0). D_800702BC and
-   D_800702C0, which code addresses inside D_800702B8, are linker aliases (undefined_syms.txt). */
-char *D_80070210[4] = { "ANNIHILATION", "SIMULTANEOUS", "LAZARO", "ZEG" };
-struct S_18EC0_5 D_80070220 = { { 0, 0, 0, 0, 0, 0, 0, 1 }, D_9DA470, D_A06900, 0x01001A78, { 0.0f, 0.0f, 0.0f }, { 0, 0 }, -1, 8 };
-struct S_18EC0_5 D_80070248 = { { 0, 0, 0, 0, 0, 0, 0, 1 }, D_9DA470, D_A06900, 0x01001AF8, { 0.0f, 0.0f, 0.0f }, { 0, 0 }, -1, 8 };
-f32 D_80070270[13] = { 0.5f, 0.2f, 0.3f, 0.2f, 0.2f, 0.3f, 0.2f, 0.3f, 0.3f, 0.25f, 0.21f, 1.0f, 1.0f };
+   strings sGroupBonusNames points at open the unit's .rodata at 0x800827C0). D_800702BC and
+   D_800702C0, which code addresses inside sExplosionSounds, are linker aliases (undefined_syms.txt). */
+char *sGroupBonusNames[4] = { "ANNIHILATION", "SIMULTANEOUS", "LAZARO", "ZEG" };
+struct S_18EC0_5 sTimedSpawnDef = { { 0, 0, 0, 0, 0, 0, 0, 1 }, D_9DA470, D_A06900, 0x01001A78, { 0.0f, 0.0f, 0.0f }, { 0, 0 }, -1, 8 };
+struct S_18EC0_5 sTimedSpawnDef2 = { { 0, 0, 0, 0, 0, 0, 0, 1 }, D_9DA470, D_A06900, 0x01001AF8, { 0.0f, 0.0f, 0.0f }, { 0, 0 }, -1, 8 };
+f32 sSpinScales[13] = { 0.5f, 0.2f, 0.3f, 0.2f, 0.2f, 0.3f, 0.2f, 0.3f, 0.3f, 0.25f, 0.21f, 1.0f, 1.0f };
 s16 D_800702A4[10] = { 0x46, 0xCE, 0xD1, 0x45, 0xCF, 0xD2, 0x44, 0xD0, 0xD3, 0 };
-s16 D_800702B8[40] = {
+s16 sExplosionSounds[40] = {
     0x68, 0x60, 0x58, 0xB0, 0xA8, 0xA0, 0x80, 0x78, 0x70, 0xB0, 0xA8, 0xA0, 0x80, 0x78, 0x70,
     0x68, 0x60, 0x58, 0x98, 0x90, 0x88, 0xB0, 0xA8, 0xA0, 0x80, 0x78, 0x70, 0x68, 0x60, 0x58,
     0x68, 0x60, 0x58, 0x98, 0x90, 0x88, 0x68, 0x60, 0x58, 0,
 };
-s16 D_80070308[10] = { 0xC5, 0xC2, 0xC8, 0xC6, 0xC3, 0xC9, 0xC7, 0xC4, 0xCA, 0 };
-Vec3 D_8007031C = { 20.0f, 20.0f, 20.0f };
-Vec3 D_80070328 = { 0.0f, 0.0f, 0.0f };
-struct S_D_800A9470 D_80070334 = {
+s16 sCycledSounds[10] = { 0xC5, 0xC2, 0xC8, 0xC6, 0xC3, 0xC9, 0xC7, 0xC4, 0xCA, 0 };
+Vec3 sKindA7DeathScale = { 20.0f, 20.0f, 20.0f };
+Vec3 sZeroRotation = { 0.0f, 0.0f, 0.0f };
+struct S_D_800A9470 sSpiralShotTemplate = {
     { 0, 0, 0, 0, 0, 0, 0, 0 }, 0.0f,
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x40, 0x40, 0x00, 0x00, 0x40, 0x80, 0x00, 0x00,
       0x00, 0x10, 0x02, 0x10, 0x00, 0x01, 0x00, 0xFF, 0x00, 0x02, 0x04, 0xFF, 0x66, 0x13, 0xFF, 0xFF,
       0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00 },
 };
-void func_8001AC74(struct S_18EC0_0 *obj);
-void (*D_8007036C[4])(struct S_18EC0_0 *) = { func_8001AAB0, func_8001AB48, func_8001ABA4, func_8001AC74 };
+void Obj_DrawDamageGlow(struct S_18EC0_0 *obj);
+void (*sObjDrawModes[4])(struct S_18EC0_0 *) = { Obj_DrawParentPart, Obj_DrawTinted, Obj_DrawDamageFrame, Obj_DrawDamageGlow };
 
-/* src/1C530.c's sixteen pending spawns (its D_8009E130 + 0x1C). */
+/* src/1C530.c's sixteen pending spawns (its gSpawnList + 0x1C). */
 extern struct S_18EC0_6 D_8009E14C[16];
-struct S_D_80090BF0 D_80090BF0;
+struct S_D_80090BF0 gObjPool;
 
-void func_800182C0(struct S_18EC0_0 *obj, u8 byPlayer) {
+void Obj_CountGroupKill(struct S_18EC0_0 *obj, u8 byPlayer) {
     struct S_18EC0_0 *parent;
 
     obj->unk158 &= ~0x10000;
@@ -349,14 +349,14 @@ void func_800182C0(struct S_18EC0_0 *obj, u8 byPlayer) {
     }
 }
 
-void func_80018310(u8 bonusName, s32 bonus, u8 total, u8 killed, f32 timeUsed) {
+void Obj_AwardGroupBonus(u8 bonusName, s32 bonus, u8 total, u8 killed, f32 timeUsed) {
     if (timeUsed > 1.0f) {
         return;
     }
     if (total == killed) {
         func_80042510(bonus);
-        sprintf(D_8009E430, "%s\n BONUS %d", D_80070210[bonusName], bonus);
-        func_800429A8(2, D_8009E430);
+        sprintf(gTextBuffer, "%s\n BONUS %d", sGroupBonusNames[bonusName], bonus);
+        func_800429A8(2, gTextBuffer);
         Sound_Play(0x31);
         if (bonusName != 3) {
             D_800A950A = 0;
@@ -364,7 +364,7 @@ void func_80018310(u8 bonusName, s32 bonus, u8 total, u8 killed, f32 timeUsed) {
     }
 }
 
-s32 func_800183BC(struct S_18EC0_0 *obj, f32 timeLimit) {
+s32 Obj_CheckGroupBonus(struct S_18EC0_0 *obj, f32 timeLimit) {
     switch (obj->unk10->unk8) {
     case 0:
         break;
@@ -379,35 +379,35 @@ s32 func_800183BC(struct S_18EC0_0 *obj, f32 timeLimit) {
     }
     switch (obj->unk10->unk8) {
     case 0:
-        func_80018310(0, obj->unk10->unk4, obj->unk10->unk9, obj->unk10->unkB, 0.0f);
+        Obj_AwardGroupBonus(0, obj->unk10->unk4, obj->unk10->unk9, obj->unk10->unkB, 0.0f);
         break;
     case 1:
-        func_80018310(1, obj->unk10->unk4, obj->unk10->unk9, obj->unk10->unkB, obj->unk10->unk0 / timeLimit);
+        Obj_AwardGroupBonus(1, obj->unk10->unk4, obj->unk10->unk9, obj->unk10->unkB, obj->unk10->unk0 / timeLimit);
         break;
     }
     return 1;
 }
 
-void func_800184A4(struct S_18EC0_0 *obj) {
-    if (D_80090BF0.unkD52C > 0.0f) {
-        D_80090BF0.unkD52C -= 2;
+void Obj_EmitSpiral(struct S_18EC0_0 *obj) {
+    if (gObjPool.unkD52C > 0.0f) {
+        gObjPool.unkD52C -= 2;
         return;
     }
-    D_80090BF0.unkD52E -= 2;
-    if (D_80090BF0.unkD52E <= 0.0f) {
-        D_80090BF0.unkD52E = 10;
-        D_80090BF0.unkD530 += 22;
-        if (D_80090BF0.unkD530 >= 360) {
-            D_80090BF0.unkD530 -= 360;
+    gObjPool.unkD52E -= 2;
+    if (gObjPool.unkD52E <= 0.0f) {
+        gObjPool.unkD52E = 10;
+        gObjPool.unkD530 += 22;
+        if (gObjPool.unkD530 >= 360) {
+            gObjPool.unkD530 -= 360;
         }
-        memcpy(&gSpawnTemplate, &D_80070334, 0x38);
-        gSpawnTemplate.unk8 = D_80090BF0.unkD530;
+        memcpy(&gSpawnTemplate, &sSpiralShotTemplate, 0x38);
+        gSpawnTemplate.unk8 = gObjPool.unkD530;
         Entity_QueueSpawn(obj, &obj->unk70, 0, 0, 0);
     }
 }
 
 
-void func_800185B8(struct S_18EC0_0 *obj, u8 x, u8 y, u8 z) {
+void Obj_SetMirror(struct S_18EC0_0 *obj, u8 x, u8 y, u8 z) {
     ((struct S_18EC0_7 *)obj)->unk0 = x;
     ((struct S_18EC0_7 *)obj)->unk1 = y;
     ((struct S_18EC0_7 *)obj)->unk2 = z;
@@ -415,7 +415,7 @@ void func_800185B8(struct S_18EC0_0 *obj, u8 x, u8 y, u8 z) {
 
 
 
-void func_800185D4(struct S_18EC0_0 *obj, struct S_18EC0_1 *vec) {
+void Obj_MirrorVector(struct S_18EC0_0 *obj, struct S_18EC0_1 *vec) {
     if (obj->unk158 & 0x40) {
         if (obj->unk347 == 0) {
             vec->unk0 = -vec->unk0;
@@ -429,11 +429,11 @@ void func_800185D4(struct S_18EC0_0 *obj, struct S_18EC0_1 *vec) {
     }
 }
 
-struct S_18EC0_0 *func_80018634(void) {
+struct S_18EC0_0 *Obj_FindFree(void) {
     struct S_18EC0_0 *obj;
     s16 i;
 
-    obj = D_80090BF0.unk18;
+    obj = gObjPool.unk18;
     for (i = 0; i < 64; i++, obj++) {
         if (!(obj->unk158 & 0x80000000)) {
             return obj;
@@ -442,7 +442,7 @@ struct S_18EC0_0 *func_80018634(void) {
     return NULL;
 }
 
-void func_8001867C(struct S_18EC0_0 *obj) {
+void Obj_Reset(struct S_18EC0_0 *obj) {
     obj->unk0 = 0;
     obj->unk8 = 0;
     obj->unkC = 0;
@@ -488,20 +488,20 @@ void func_8001867C(struct S_18EC0_0 *obj) {
     obj->unkE0.y = 0.0f;
     obj->unkE0.z = 0.0f;
     obj->unkEC = -2.0f;
-    func_80022480(obj->unk344, 0, 1, 2);
-    func_800185B8(&obj->unk347, 2, 2, 2);
-    func_8000B5A4(obj);
+    Math_SetAxisOrder(obj->unk344, 0, 1, 2);
+    Obj_SetMirror(&obj->unk347, 2, 2, 2);
+    ObjTask_ClearAll(obj);
 }
 
-struct S_18EC0_0 *func_8001879C(struct S_18EC0_5 *def) {
+struct S_18EC0_0 *Obj_Spawn(struct S_18EC0_5 *def) {
     struct S_18EC0_0 *obj;
 
-    obj = func_80018634();
+    obj = Obj_FindFree();
     if (obj == NULL) {
         return NULL;
     }
-    D_80090BF0.unkC++;
-    func_8001867C(obj);
+    gObjPool.unkC++;
+    Obj_Reset(obj);
     obj->unk158 |= 0x80000000;
     obj->unk158 |= def->unk24;
     obj->unk4 = File_Load(def->unk8, def->unkC);
@@ -514,13 +514,13 @@ struct S_18EC0_0 *func_8001879C(struct S_18EC0_5 *def) {
     return obj;
 }
 
-void func_80018864(struct S_18EC0_0 *parent, struct S_18EC0_0 *child) {
+void Obj_AddChild(struct S_18EC0_0 *parent, struct S_18EC0_0 *child) {
     child->unk1C = parent;
     parent->unk20[parent->unk140] = child;
     parent->unk140++;
 }
 
-void func_8001888C(struct S_18EC0_0 *obj) {
+void Obj_RemoveFromParent(struct S_18EC0_0 *obj) {
     struct S_18EC0_0 *parent;
     s16 i;
 
@@ -539,7 +539,7 @@ void func_8001888C(struct S_18EC0_0 *obj) {
     }
 }
 
-s32 func_80018900(obj)
+s32 Obj_Destroy(obj)
     struct S_18EC0_0 *obj;
 {
     s16 i;
@@ -548,17 +548,17 @@ s32 func_80018900(obj)
     Entity_DestroyOwnedKind35(obj);
     Entity_CancelQueuedSpawns(obj);
     if (obj->unk1C != NULL) {
-        func_8001888C(obj);
+        Obj_RemoveFromParent(obj);
     }
     if (obj->unk20 != NULL) {
         for (i = 0; i < obj->unk34B; i++) {
             if (obj->unk20[i] != NULL) {
-                func_80018900(obj->unk20[i]);
+                Obj_Destroy(obj->unk20[i]);
             }
         }
     }
     if (obj->unk158 & 0x10000) {
-        func_800182C0(obj, 0);
+        Obj_CountGroupKill(obj, 0);
     }
     if (obj->unk0 != NULL) {
         Mem_FreeDeferred(obj->unk0);
@@ -576,7 +576,7 @@ s32 func_80018900(obj)
         Mem_FreeDeferred(obj->unk20);
     }
     if (obj->unk170.unk0 != NULL) {
-        func_80022D40(obj->unk170.unk0);
+        Model_Free(obj->unk170.unk0);
     }
     obj->unk158 = 0;
     obj->unk164 = 0;
@@ -588,46 +588,46 @@ s32 func_80018900(obj)
     obj->unk1C = NULL;
     obj->unk20 = NULL;
     obj->unk170.unk0 = NULL;
-    D_80090BF0.unkC--;
+    gObjPool.unkC--;
 }
 
-void func_80018A7C(s16 kind) {
+void Obj_DestroyKind(s16 kind) {
     struct S_18EC0_0 *obj;
     s16 i;
 
-    obj = D_80090BF0.unk18;
+    obj = gObjPool.unk18;
     for (i = 0; i < 64; i++, obj++) {
         if ((obj->unk158 & 0x80000000) && (kind == obj->unk168)) {
             Entity_FadeOwned(obj, -1);
-            func_80018900(obj);
+            Obj_Destroy(obj);
         }
     }
 }
 
-void func_80018B18(void) {
+void Obj_CountEnemies(void) {
     struct S_18EC0_0 *obj;
     struct S_18EC0_6 *pending;
     s16 i;
 
-    D_80090BF0.unkE = 0;
-    obj = D_80090BF0.unk18;
+    gObjPool.unkE = 0;
+    obj = gObjPool.unk18;
     for (i = 0; i < 64; i++, obj++) {
         if ((obj->unk158 & 0x80000000) && !(obj->unk158 & 0x40000C) && ((obj->unk158 & 0x1004) != 0x1004) &&
             !(obj->unk158 & 0x800)) {
             if (!(obj->unk158 & 2) || obj->unk16C < 3) {
-                D_80090BF0.unkE++;
+                gObjPool.unkE++;
             }
         }
     }
     pending = D_8009E14C;
     for (i = 0; i < 16; i++, pending++) {
         if (pending->unk2A != -1 && !(pending->unk24 & 0x40000C)) {
-            D_80090BF0.unkE += pending->unk2A;
+            gObjPool.unkE += pending->unk2A;
         }
     }
 }
 
-void func_80018BF8(struct S_18EC0_0 *obj) {
+void Obj_ApplySpinRotation(struct S_18EC0_0 *obj) {
     Vec3 rot;
 
     rot = obj->unk7C;
@@ -643,14 +643,14 @@ void func_80018BF8(struct S_18EC0_0 *obj) {
         case 9:
         case 10:
         case 12:
-            rot.z += D_80090BF0.unk14;
+            rot.z += gObjPool.unk14;
             break;
     }
-    func_8002249C(obj->unk24, &rot, obj->unk344);
-    obj->unk154 = D_80070270[obj->unk34A];
+    Math_MtxFRotateOrdered(obj->unk24, &rot, obj->unk344);
+    obj->unk154 = sSpinScales[obj->unk34A];
 }
 
-void func_80018C94(Vec3 *pos, struct S_18EC0_0 *obj) {
+void Obj_AddOscillation(Vec3 *pos, struct S_18EC0_0 *obj) {
     Vec3 *v = &obj->unk1F0[1].unk0;
 
     if (obj->unk1F0[1].unk1C >= 0.0f) {
@@ -660,7 +660,7 @@ void func_80018C94(Vec3 *pos, struct S_18EC0_0 *obj) {
     }
 }
 
-void func_80018CE8(struct S_18EC0_0 *obj) {
+void Obj_UpdateMatrix(struct S_18EC0_0 *obj) {
     s16 i;
     Vec3 v;
     f32 m[4][4];
@@ -676,12 +676,12 @@ void func_80018CE8(struct S_18EC0_0 *obj) {
         }
         if (obj->unk158 & 4) {
             Math_MtxFIdentity(obj->unk24);
-            func_8002249C(obj->unk24, &D_800A0D38, D_800A0CB8);
+            Math_MtxFRotateOrdered(obj->unk24, &D_800A0D38, D_800A0CB8);
             pl = &D_800A0C30.unk14[obj->unk166];
-            func_80022560(obj->unk24, -D_800A0C30.unkF0, -D_800A0C30.unkF4, D_800A0C30.unkF8);
-            func_80022560(obj->unk24, pl->unk0.x, pl->unk0.y, pl->unk0.z);
-            func_80022560(obj->unk24, obj->unk94.x, obj->unk94.y, obj->unk94.z);
-            func_80022560(obj->unk24, obj->unk64.x, obj->unk64.y, obj->unk64.z);
+            Math_MtxFTranslate(obj->unk24, -D_800A0C30.unkF0, -D_800A0C30.unkF4, D_800A0C30.unkF8);
+            Math_MtxFTranslate(obj->unk24, pl->unk0.x, pl->unk0.y, pl->unk0.z);
+            Math_MtxFTranslate(obj->unk24, obj->unk94.x, obj->unk94.y, obj->unk94.z);
+            Math_MtxFTranslate(obj->unk24, obj->unk64.x, obj->unk64.y, obj->unk64.z);
             obj->unk70.x = 0.0f;
             obj->unk70.y = 0.0f;
             obj->unk70.z = 0.0f;
@@ -694,15 +694,15 @@ void func_80018CE8(struct S_18EC0_0 *obj) {
     }
     Math_MtxFIdentity(obj->unk24);
     if (obj->unk158 & 4) {
-        func_8002249C(obj->unk24, &D_800A0D38, D_800A0CB8);
+        Math_MtxFRotateOrdered(obj->unk24, &D_800A0D38, D_800A0CB8);
         pl = &D_800A0C30.unk14[obj->unk166];
         path = &D_800A0C30.unk10[pl->unk16];
-        func_80022560(obj->unk24, -D_800A0C30.unkF0, -D_800A0C30.unkF4, D_800A0C30.unkF8);
-        func_80022560(obj->unk24, pl->unk0.x, pl->unk0.y, pl->unk0.z);
+        Math_MtxFTranslate(obj->unk24, -D_800A0C30.unkF0, -D_800A0C30.unkF4, D_800A0C30.unkF8);
+        Math_MtxFTranslate(obj->unk24, pl->unk0.x, pl->unk0.y, pl->unk0.z);
         if (path->unk24 & 0x40) {
-            func_8002249C(obj->unk24, &D_800A0C88, D_800A0CB8);
+            Math_MtxFRotateOrdered(obj->unk24, &D_800A0C88, D_800A0CB8);
         }
-        func_80022560(obj->unk24, obj->unk94.x, obj->unk94.y, obj->unk94.z);
+        Math_MtxFTranslate(obj->unk24, obj->unk94.x, obj->unk94.y, obj->unk94.z);
     }
     v = obj->unk64;
     if ((obj->unk158 & 0x04000000) && obj->unk1C != NULL) {
@@ -710,16 +710,16 @@ void func_80018CE8(struct S_18EC0_0 *obj) {
         v.y += obj->unk94.y;
         v.z += obj->unk94.z;
         Math_MtxFIdentity(m);
-        func_8002249C(m, &obj->unk1C->unk7C, obj->unk1C->unk344);
+        Math_MtxFRotateOrdered(m, &obj->unk1C->unk7C, obj->unk1C->unk344);
         Math_MtxFTransformPoint(m, &v, &v);
         v.x += obj->unk1C->unk70.x;
         v.y += obj->unk1C->unk70.y;
         v.z += obj->unk1C->unk70.z;
     }
-    func_80018C94(&v, obj);
-    func_80022560(obj->unk24, v.x, v.y, v.z);
+    Obj_AddOscillation(&v, obj);
+    Math_MtxFTranslate(obj->unk24, v.x, v.y, v.z);
     if (obj->unk168 == 0x8F || obj->unk168 == 0x90) {
-        func_80018BF8(obj);
+        Obj_ApplySpinRotation(obj);
     } else {
         v = obj->unk7C;
         if ((obj->unk158 & 0x04000000) && obj->unk1C != NULL) {
@@ -727,35 +727,35 @@ void func_80018CE8(struct S_18EC0_0 *obj) {
             v.y += obj->unk1C->unk7C.y;
             v.z += obj->unk1C->unk7C.z;
         }
-        func_8002249C(obj->unk24, &v, obj->unk344);
+        Math_MtxFRotateOrdered(obj->unk24, &v, obj->unk344);
     }
     obj->unk70 = obj->unkB8;
     Math_MtxFTransformPoint(obj->unk24, &obj->unk70, &obj->unk70);
     if (0.0f != D_800A0C30.unk7C) {
-        func_800226D4(obj->unk24, D_800A0C30.unk7C);
+        Math_MtxFRotateX(obj->unk24, D_800A0C30.unk7C);
     }
     if (obj->unk154 != 1.0f) {
-        func_80022630(obj->unk24, obj->unk154, obj->unk154, obj->unk154);
+        Math_MtxFScale(obj->unk24, obj->unk154, obj->unk154, obj->unk154);
     }
     if (obj->unk20 != NULL) {
         for (i = 0; i < obj->unk34B; i++) {
             child = obj->unk20[i];
             if (child != NULL && (child->unk158 & 0x02000000)) {
-                memcpy(D_8009F868, obj->unk24, 0x40);
-                func_8002447C(&obj->unk170, child->unk170.unk10);
-                memcpy(child->unk24, D_800A04E8, 0x40);
+                memcpy(gMatrixStack, obj->unk24, 0x40);
+                AnimPlayer_GetPartMatrix(&obj->unk170, child->unk170.unk10);
+                memcpy(child->unk24, gPartMatrix, 0x40);
                 Math_MtxFIdentity(m);
                 if (child->unk64.x != 0.0f || child->unk64.y != 0.0f || child->unk64.z != 0.0f) {
-                    func_80022560(m, child->unk64.x, child->unk64.y, child->unk64.z);
+                    Math_MtxFTranslate(m, child->unk64.x, child->unk64.y, child->unk64.z);
                 }
                 if (child->unk7C.x != 0.0f || child->unk7C.y != 0.0f || child->unk7C.z != 0.0f) {
                     v.x = 0.0f;
                     v.y = 0.0f;
                     v.z = 0.0f;
                     Math_MtxFTransformPoint(child->unk24, &v, &v);
-                    func_80022560(m, v.x, v.y, v.z);
-                    func_8002249C(m, &child->unk7C, child->unk344);
-                    func_80022560(m, -v.x, -v.y, -v.z);
+                    Math_MtxFTranslate(m, v.x, v.y, v.z);
+                    Math_MtxFRotateOrdered(m, &child->unk7C, child->unk344);
+                    Math_MtxFTranslate(m, -v.x, -v.y, -v.z);
                 }
                 Math_MtxFMul(child->unk24, m, child->unk24);
                 src = (Vec3 *) ((obj->unk170.unk0->unk4[child->unk170.unk10].unk8 & 0xFFFFFF) + obj->unk170.unk0->unk20);
@@ -769,20 +769,20 @@ void func_80018CE8(struct S_18EC0_0 *obj) {
     }
 }
 
-void func_800193AC(struct S_18EC0_0 *obj) {
+void Obj_UpdateVisibility(struct S_18EC0_0 *obj) {
     if (obj->unk158 & 0x01000000) {
         if (obj->unk166 < D_800A0CB2) {
             obj->unk158 |= 0x2000;
         }
     }
-    if ((obj->unk158 & 2) && func_800244D8(&obj->unk70, 1.0f, 0) == 1) {
+    if ((obj->unk158 & 2) && Camera_ClipPoint(&obj->unk70, 1.0f, 0) == 1) {
         obj->unk16C += 2;
         if (obj->unk16C >= 60.0f) {
             obj->unk158 |= 0x2000;
         }
     }
     if (obj->unk158 & 1) {
-        if (func_800244D8(&obj->unk70, 1.0f, 0) == 0) {
+        if (Camera_ClipPoint(&obj->unk70, 1.0f, 0) == 0) {
             obj->unk158 &= ~1;
             if (!(obj->unk158 & 0x01000000)) {
                 obj->unk158 |= 2;
@@ -792,13 +792,13 @@ void func_800193AC(struct S_18EC0_0 *obj) {
         if (!(obj->unk158 & 4)) {
             obj->unk16C += 2;
             if (obj->unk16C >= 180.0f) {
-                func_80018900(obj);
+                Obj_Destroy(obj);
             }
         }
     }
 }
 
-void func_800194F8(struct S_18EC0_0 *obj) {
+void Obj_UpdateMotion(struct S_18EC0_0 *obj) {
     f32 d;
     Vec3 v;
     Vec3 dir;
@@ -820,7 +820,7 @@ void func_800194F8(struct S_18EC0_0 *obj) {
         dir.y = v.y - obj->unk70.y;
         dir.z = 0.0f;
         Math_MtxFIdentity(m);
-        func_8002249C(m, &obj->unk7C, obj->unk344);
+        Math_MtxFRotateOrdered(m, &obj->unk7C, obj->unk344);
         Math_MtxFTransformPoint(m, &obj->unkC4, &off);
         d = Math_Atan2Deg(v.x - (obj->unk70.x + off.x), -(v.y - (obj->unk70.y + off.y))) - rot->z;
         if (obj->unk158 & 4) {
@@ -839,7 +839,7 @@ void func_800194F8(struct S_18EC0_0 *obj) {
     }
     if (obj->unk144 != 0.0f) {
         Math_MtxFIdentity(m);
-        func_8002249C(m, &obj->unk88, obj->unk344);
+        Math_MtxFRotateOrdered(m, &obj->unk88, obj->unk344);
         dir.x = 0.0f;
         dir.y = -obj->unk144 * 2;
         dir.z = 0.0f;
@@ -850,7 +850,7 @@ void func_800194F8(struct S_18EC0_0 *obj) {
     }
     if ((obj->unk158 & 0x200) && obj->unk144 != 0.0f) {
         Math_MtxFIdentity(m);
-        func_8002249C(m, rot, obj->unk344);
+        Math_MtxFRotateOrdered(m, rot, obj->unk344);
         dir.x = 0.0f;
         dir.y = 0;
         dir.z = obj->unk144 * 2;
@@ -924,10 +924,10 @@ void func_800194F8(struct S_18EC0_0 *obj) {
             obj->unk88.z += 2 * obj->unkE0.z;
         }
     }
-    func_8000B508(obj);
+    ObjTask_UpdateAll(obj);
 }
 
-void func_80019DA0(struct S_18EC0_0 *obj) {
+void Obj_UpdateLinks(struct S_18EC0_0 *obj) {
     s16 i;
     f32 m[4][4];
     Vec3 v;
@@ -940,7 +940,7 @@ void func_80019DA0(struct S_18EC0_0 *obj) {
     }
     if ((obj->unk158 & 0x08000000) && obj->unk1C != NULL) {
         Math_MtxFIdentity(m);
-        func_8002249C(m, &obj->unk7C, obj->unk344);
+        Math_MtxFRotateOrdered(m, &obj->unk7C, obj->unk344);
         Math_MtxFTransformPoint(m, &obj->unk1C->unk94, &v);
         obj->unk1C->unk64.x = obj->unk70.x + v.x;
         obj->unk1C->unk64.y = obj->unk70.y + v.y;
@@ -973,7 +973,7 @@ void func_80019DA0(struct S_18EC0_0 *obj) {
     }
 }
 
-void func_80019F70(struct S_18EC0_0 *obj) {
+void Obj_StartDeath(struct S_18EC0_0 *obj) {
     obj->unk158 |= 0x88000;
     if (obj->unk8 != 0) {
         func_80029370(&obj->unk310, obj->unk8, obj->unk4);
@@ -985,11 +985,11 @@ void func_80019F70(struct S_18EC0_0 *obj) {
         obj->unk158 |= 0x2000;
     }
     if (!(obj->unk158 & 0x2000000) && obj->unk1C != NULL) {
-        func_8001888C(obj);
+        Obj_RemoveFromParent(obj);
     }
 }
 
-s32 func_8001A014(struct S_18EC0_0 *obj, s32 damage, struct S_483C0_0 *shot) {
+s32 Obj_TakeDamage(struct S_18EC0_0 *obj, s32 damage, struct S_483C0_0 *shot) {
     s32 amount;
     Vec3 pos;
     Vec3 dir;
@@ -998,7 +998,7 @@ s32 func_8001A014(struct S_18EC0_0 *obj, s32 damage, struct S_483C0_0 *shot) {
         dir.x = 0.0f;
         dir.y = 0.0f;
         dir.z = func_800406E8(0, -20) + (shot->unk44.z + 180.0f);
-        func_80010418(&shot->unk14, &dir, 4.0f, 0.1f, 16.0f, 0xFF, 0xFF, 0xFF);
+        Particle_Spawn(&shot->unk14, &dir, 4.0f, 0.1f, 16.0f, 0xFF, 0xFF, 0xFF);
     }
     if (obj->unk158 & 0x87000) {
         switch (obj->unk168) {
@@ -1006,7 +1006,7 @@ s32 func_8001A014(struct S_18EC0_0 *obj, s32 damage, struct S_483C0_0 *shot) {
                 pos = obj->unk70;
                 pos.y -= 20.0f;
                 Sound_Play(0x263);
-                func_800105B4(&pos, &D_8007031C, &D_80070328, 0.0f, -1.0f, 0x13);
+                Effect_SpawnSprite(&pos, &sKindA7DeathScale, &sZeroRotation, 0.0f, -1.0f, 0x13);
                 break;
             case 0xFC:
                 Sound_Play(0x1D3);
@@ -1032,9 +1032,9 @@ s32 func_8001A014(struct S_18EC0_0 *obj, s32 damage, struct S_483C0_0 *shot) {
     if (obj->unk160 <= 0) {
         func_80042510(obj->unk15C);
         if (obj->unk158 & 0x10000) {
-            func_800182C0(obj, 1);
+            Obj_CountGroupKill(obj, 1);
         }
-        func_80019F70(obj);
+        Obj_StartDeath(obj);
         return 1;
     }
     if (obj->unk16A == 0) {
@@ -1050,20 +1050,20 @@ s32 func_8001A014(struct S_18EC0_0 *obj, s32 damage, struct S_483C0_0 *shot) {
     return 0;
 }
 
-void func_8001A280(void) {
+void Obj_DamageAll(void) {
     struct S_18EC0_0 *obj;
     s16 i;
 
-    obj = D_80090BF0.unk18;
+    obj = gObjPool.unk18;
     for (i = 0; i < 64; i++, obj++) {
         if ((obj->unk158 & 0x80000000) && !(obj->unk158 & 0x83000) && (!(obj->unk158 & 4) || !(obj->unk158 & 1)) &&
             ((obj->unk158 & 0x2000000) || (obj->unk158 & 0x40000000)) && !(obj->unk158 & 8)) {
-            func_8001A014(obj, 3, 0);
+            Obj_TakeDamage(obj, 3, 0);
         }
     }
 }
 
-s8 func_8001A348(Vec3 *pos) {
+s8 Obj_FindNearest(Vec3 *pos) {
     struct S_18EC0_0 *obj;
     f32 best;
     f32 dist;
@@ -1073,7 +1073,7 @@ s8 func_8001A348(Vec3 *pos) {
 
     best = 18446744073709551616.0f;
     found = -1;
-    obj = D_80090BF0.unk18;
+    obj = gObjPool.unk18;
     for (i = 0; i < 64; i++, obj++) {
         if ((obj->unk158 & 0xC0083008) == 0xC0000000) {
             d.x = pos->x - obj->unk70.x;
@@ -1090,14 +1090,14 @@ s8 func_8001A348(Vec3 *pos) {
 }
 
 
-s32 func_8001A454(struct S_18EC0_0 *obj) {
-    func_80018900(obj);
+s32 Obj_DestroyCallback(struct S_18EC0_0 *obj) {
+    Obj_Destroy(obj);
     return 1;
 }
 
 
 
-void func_8001A478(void) {
+void Obj_UpdateTimedSpawns(void) {
     if ((gStage.unk4E & 0x80) && !(gStage.unk4C & 0x1E)) {
         gStage.unk5A -= 2;
         if (gStage.unk5A < 0) {
@@ -1116,23 +1116,23 @@ void func_8001A478(void) {
             if ((gStage.unk50 >= 3) && (gStage.unk69 == 2)) {
                 gStage.unk5A *= 4;
             }
-            func_8001879C(&D_80070220);
+            Obj_Spawn(&sTimedSpawnDef);
         }
         if (gStage.unk50 >= 3) {
             gStage.unk5C -= 2;
             if (gStage.unk5C < 0) {
                 gStage.unk5C = (((gStage.unk69 * 0xF) + (D_800A3649 * 0xA)) * 0x3C) + 0x384;
-                func_8001879C(&D_80070248);
+                Obj_Spawn(&sTimedSpawnDef2);
             }
         }
     }
 }
 
-Vec3 *func_8001A5EC(s16 kind) {
+Vec3 *Obj_FindKindPosition(s16 kind) {
     struct S_18EC0_0 *obj;
     s16 i;
 
-    obj = D_80090BF0.unk18;
+    obj = gObjPool.unk18;
     for (i = 0; i < 64; i++, obj++) {
         if ((obj->unk158 & 0x80000000) && (kind == obj->unk168)) {
             return &obj->unk70;
@@ -1141,28 +1141,28 @@ Vec3 *func_8001A5EC(s16 kind) {
     return NULL;
 }
 
-void func_8001A64C(void) {
-    D_80090BF0.unkD51C = 0;
-    D_80090BF0.unkD520 = 0;
+void Obj_ClearPendingScript(void) {
+    gObjPool.unkD51C = 0;
+    gObjPool.unkD520 = 0;
 }
 
-s16 func_8001A664(u8 which) {
+s16 Obj_PlayCycledSound(u8 which) {
     s16 idx;
     s16 snd;
     s16 ret;
 
-    idx = D_80090BF0.unkD536 * 3;
-    D_80090BF0.unkD536++;
-    if (D_80090BF0.unkD536 >= 3) {
-        D_80090BF0.unkD536 = 0;
+    idx = gObjPool.unkD536 * 3;
+    gObjPool.unkD536++;
+    if (gObjPool.unkD536 >= 3) {
+        gObjPool.unkD536 = 0;
     }
-    snd = D_80070308[idx];
-    ret = D_80070308[idx + which + 1];
+    snd = sCycledSounds[idx];
+    ret = sCycledSounds[idx + which + 1];
     Sound_Play(snd);
     return ret;
 }
 
-u32 func_8001A6FC(s16 kind, f32 hp) {
+u32 Obj_ScaleHitPoints(s16 kind, f32 hp) {
     if (kind == 0x4D || kind == 0x5D || kind == 0x70) {
         return hp;
     }
@@ -1180,7 +1180,7 @@ u32 func_8001A6FC(s16 kind, f32 hp) {
     return hp;
 }
 
-void func_8001A8AC(struct S_18EC0_0 *obj) {
+void Obj_SetHitLight(struct S_18EC0_0 *obj) {
     u32 col;
     f32 d;
 
@@ -1200,75 +1200,75 @@ void func_8001A8AC(struct S_18EC0_0 *obj) {
             col &= ~0xFF;
         }
     }
-    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, col);
+    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, col);
 }
 
-void func_8001AA50(struct S_18EC0_0 *obj, u8 setLight) {
+void Obj_Draw(struct S_18EC0_0 *obj, u8 setLight) {
     if (setLight) {
-        func_8001A8AC(obj);
+        Obj_SetHitLight(obj);
     }
-    Math_MtxFMul(obj->unk24, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&obj->unk170);
+    Math_MtxFMul(obj->unk24, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&obj->unk170);
 }
 
-void func_8001AAB0(struct S_18EC0_0 *obj) {
-    func_8001A8AC(obj);
-    D_8009F860 = 0;
-    Math_MtxFMul(obj->unk24, D_8009F674->unkE060, D_8009F868);
+void Obj_DrawParentPart(struct S_18EC0_0 *obj) {
+    Obj_SetHitLight(obj);
+    gMatrixStackTop = 0;
+    Math_MtxFMul(obj->unk24, D_8009F674->unkE060, gMatrixStack);
     gSPSegment(D_8009F674->unk8++, 1, (u32)obj->unk1C->unk170.unk0->unk20 + 0x80000000);
-    func_80022DEC(obj->unk1C->unk170.unk0, obj->unk170.unk10);
+    Model_DrawPart(obj->unk1C->unk170.unk0, obj->unk170.unk10);
 }
 
-void func_8001AB48(struct S_18EC0_0 *obj) {
+void Obj_DrawTinted(struct S_18EC0_0 *obj) {
     if (!(obj->unk158 & 0x1000)) {
-        func_800207A8(D_80090BF0.unkD532, D_80090BF0.unkD533, D_80090BF0.unkD534, 0xFF);
-        func_8001AA50(obj, 1);
+        Gfx_SetPrimColor(gObjPool.unkD532, gObjPool.unkD533, gObjPool.unkD534, 0xFF);
+        Obj_Draw(obj, 1);
     }
 }
 
-void func_8001ABA4(struct S_18EC0_0 *obj) {
+void Obj_DrawDamageFrame(struct S_18EC0_0 *obj) {
     struct S_D_80070380 *kindInfo;
     f32 total;
 
-    kindInfo = &D_80070380[obj->unk168];
-    total = func_8001A6FC(obj->unk168, kindInfo->unk10);
+    kindInfo = &gObjKinds[obj->unk168];
+    total = Obj_ScaleHitPoints(obj->unk168, kindInfo->unk10);
     obj->unk170.unk4 = (1.0f - (obj->unk160 < 0 ? 0.0f : (f32)obj->unk160) / total) * 60.0f;
-    func_8001AA50(obj, 1);
+    Obj_Draw(obj, 1);
 }
 
-void func_8001AC74(struct S_18EC0_0 *obj) {
+void Obj_DrawDamageGlow(struct S_18EC0_0 *obj) {
     struct S_D_80070380 *kindInfo;
     f32 total;
     f32 t;
     f32 a;
 
-    kindInfo = &D_80070380[obj->unk168];
-    total = func_8001A6FC(obj->unk168, kindInfo->unk10);
+    kindInfo = &gObjKinds[obj->unk168];
+    total = Obj_ScaleHitPoints(obj->unk168, kindInfo->unk10);
     t = 1.0f - (obj->unk160 < 0 ? 0.0f : (f32) obj->unk160) / total;
     if (t < 0.2f) {
         a = 0.0f;
     } else {
         a = (t - 0.2f) * 1.25;
     }
-    func_800207A8(0xFF, 0xFF, 0xFF, a * 255.0f);
-    func_8001AA50(obj, 1);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, a * 255.0f);
+    Obj_Draw(obj, 1);
 }
 
-void func_8001AE18(void) {
+void Obj_ClearLateDraws(void) {
     struct S_18EC0_0 **p;
     s16 i;
 
-    p = D_80090BF0.unkD418;
+    p = gObjPool.unkD418;
     for (i = 0; i < 64; i++) {
         *p++ = NULL;
     }
 }
 
-void func_8001AE48(struct S_18EC0_0 *obj) {
+void Obj_AddLateDraw(struct S_18EC0_0 *obj) {
     struct S_18EC0_0 **p;
     s16 i;
 
-    p = D_80090BF0.unkD418;
+    p = gObjPool.unkD418;
     for (i = 0; i < 64; i++, p++) {
         if (*p == NULL) {
             *p = obj;
@@ -1277,40 +1277,40 @@ void func_8001AE48(struct S_18EC0_0 *obj) {
     }
 }
 
-void func_8001AE84(void) {
+void Obj_DrawLate(void) {
     struct S_18EC0_0 **pp;
     s16 i;
     struct S_D_80070380 *kindInfo;
 
-    pp = D_80090BF0.unkD418;
+    pp = gObjPool.unkD418;
     for (i = 0; i < 64; i++, pp++) {
         if (*pp != NULL) {
             if ((*pp)->unk164 & 2) {
-                func_800207A8(0xFF, 0xFF, 0xFF, (u32) (*pp)->unk150);
+                Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, (u32) (*pp)->unk150);
             }
-            kindInfo = &D_80070380[(*pp)->unk168];
+            kindInfo = &gObjKinds[(*pp)->unk168];
             if (kindInfo->unk26 != -1) {
-                D_8007036C[kindInfo->unk26](*pp);
+                sObjDrawModes[kindInfo->unk26](*pp);
             } else {
-                func_8001AA50(*pp, 1);
+                Obj_Draw(*pp, 1);
             }
         }
     }
 }
 
-void func_8001B00C(void) {
+void Obj_InitPool(void) {
     struct S_18EC0_0 *obj;
     s16 i;
 
     if (D_800A9500 == 1 || D_800A9500 == 2 || D_800A9500 == 9) {
-        D_80090BF0.unk0 = NULL;
+        gObjPool.unk0 = NULL;
     } else {
-        D_80090BF0.unk0 = File_LoadCompressed(D_9A8850, D_9D5FD0);
+        gObjPool.unk0 = File_LoadCompressed(D_9A8850, D_9D5FD0);
     }
-    D_80090BF0.unk4 = File_LoadCompressed(D_9D5FD0, D_9DA470);
-    D_80090BF0.unk8 = File_Load((u32) D_9DA470, (u32) D_A06900);
-    D_80090BF0.unkC = 0;
-    obj = D_80090BF0.unk18;
+    gObjPool.unk4 = File_LoadCompressed(D_9D5FD0, D_9DA470);
+    gObjPool.unk8 = File_Load((u32) D_9DA470, (u32) D_A06900);
+    gObjPool.unkC = 0;
+    obj = gObjPool.unk18;
     for (i = 0; i < 64; i++, obj++) {
         obj->unk158 = 0;
         obj->unk164 = 0;
@@ -1323,26 +1323,26 @@ void func_8001B00C(void) {
         obj->unk20 = NULL;
         obj->unk170.unk0 = NULL;
     }
-    D_80090BF0.unk10 = 0.0f;
-    D_80090BF0.unk14 = 0.0f;
-    D_80090BF0.unkD535 = 0;
-    D_80090BF0.unkD536 = 0;
-    D_80090BF0.unkD532 = 0xFF;
-    D_80090BF0.unkD533 = 0x88;
-    D_80090BF0.unkD534 = 0xBC;
-    func_8001A64C();
+    gObjPool.unk10 = 0.0f;
+    gObjPool.unk14 = 0.0f;
+    gObjPool.unkD535 = 0;
+    gObjPool.unkD536 = 0;
+    gObjPool.unkD532 = 0xFF;
+    gObjPool.unkD533 = 0x88;
+    gObjPool.unkD534 = 0xBC;
+    Obj_ClearPendingScript();
 }
 
-void func_8001B138(void) {
+void Obj_FreePool(void) {
     struct S_18EC0_0 *obj;
     s16 i;
 
-    if (D_80090BF0.unk0 != NULL) {
-        File_Release(D_80090BF0.unk0);
+    if (gObjPool.unk0 != NULL) {
+        File_Release(gObjPool.unk0);
     }
-    File_Release(D_80090BF0.unk4);
-    File_Release(D_80090BF0.unk8);
-    obj = D_80090BF0.unk18;
+    File_Release(gObjPool.unk4);
+    File_Release(gObjPool.unk8);
+    obj = gObjPool.unk18;
     for (i = 0; i < 64; i++, obj++) {
         if (obj->unk158 & 0x80000000) {
             if (obj->unk0 != NULL) {
@@ -1361,32 +1361,32 @@ void func_8001B138(void) {
                 Mem_FreeDeferred(obj->unk20);
             }
             if (obj->unk170.unk0 != NULL) {
-                func_80022D40(obj->unk170.unk0);
+                Model_Free(obj->unk170.unk0);
             }
         }
     }
 }
 
-void func_8001B23C(void) {
+void Obj_DrawAll(void) {
     struct S_18EC0_0 *obj;
     s16 i;
 
-    func_8001AE18();
-    obj = D_80090BF0.unk18;
+    Obj_ClearLateDraws();
+    obj = gObjPool.unk18;
     for (i = 0; i < 64; i++, obj++) {
         if ((obj->unk158 & 0x80000000) && (obj->unk158 & 0x42000000)) {
-            if (D_80070380[obj->unk168].unk25 != 0 || (obj->unk164 & 2)) {
-                func_8001AE48(obj);
-            } else if (D_80070380[obj->unk168].unk26 != -1) {
-                D_8007036C[D_80070380[obj->unk168].unk26](obj);
+            if (gObjKinds[obj->unk168].unk25 != 0 || (obj->unk164 & 2)) {
+                Obj_AddLateDraw(obj);
+            } else if (gObjKinds[obj->unk168].unk26 != -1) {
+                sObjDrawModes[gObjKinds[obj->unk168].unk26](obj);
             } else {
-                func_8001AA50(obj, 1);
+                Obj_Draw(obj, 1);
             }
         }
     }
 }
 
-void func_8001B360(void) {
+void Obj_UpdateAll(void) {
     s16 i;
     f32 dist;
     struct S_18EC0_0 *obj;
@@ -1397,64 +1397,64 @@ void func_8001B360(void) {
     s16 snd;
     s16 j;
 
-    if (D_80090BF0.unkD51C != NULL && D_800A9517 == 5) {
-        func_80029370(&D_80090BF0.unkD51C->unk310, D_80090BF0.unkD520, D_80090BF0.unkD51C->unk4);
-        func_8001A64C();
+    if (gObjPool.unkD51C != NULL && D_800A9517 == 5) {
+        func_80029370(&gObjPool.unkD51C->unk310, gObjPool.unkD520, gObjPool.unkD51C->unk4);
+        Obj_ClearPendingScript();
     }
-    D_80090BF0.unk14 += 8.0f;
-    obj = D_80090BF0.unk18;
+    gObjPool.unk14 += 8.0f;
+    obj = gObjPool.unk18;
     for (i = 0; i < 64; i++, obj++) {
         if (obj->unk158 & 0x80000000) {
             obj->unkA0 = obj->unk70;
             func_80029420(obj);
-            func_800194F8(obj);
+            Obj_UpdateMotion(obj);
         }
     }
-    obj = D_80090BF0.unk18;
+    obj = gObjPool.unk18;
     for (i = 0; i < 64; i++, obj++) {
         if (obj->unk158 & 0x80000000) {
-            func_80019DA0(obj);
+            Obj_UpdateLinks(obj);
         }
     }
-    obj = D_80090BF0.unk18;
+    obj = gObjPool.unk18;
     for (i = 0; i < 64; i++, obj++) {
         if (obj->unk158 & 0x80000000) {
             if (obj->unk170.unk0 != NULL) {
-                func_800240B0(&obj->unk170);
+                AnimPlayer_Update(&obj->unk170);
             }
             if (obj->unk158 & 0x20000000) {
-                func_80024B50(&obj->unk170);
+                AnimPlayer_ScaleTranslations(&obj->unk170);
             }
-            func_80018CE8(obj);
-            func_800193AC(obj);
+            Obj_UpdateMatrix(obj);
+            Obj_UpdateVisibility(obj);
             obj->unkAC.x = obj->unk70.x - obj->unkA0.x;
             obj->unkAC.y = obj->unk70.y - obj->unkA0.y;
             obj->unkAC.z = obj->unk70.z - obj->unkA0.z;
             if (obj->unk158 & 0x100) {
                 for (j = 0; j < obj->unk34D; j++) {
-                    func_80011970(&obj->unk18[j], obj->unk24);
+                    Effect_AddThruster(&obj->unk18[j], obj->unk24);
                 }
             }
             if (obj->unk164 & 1) {
-                func_800184A4(obj);
+                Obj_EmitSpiral(obj);
             }
             if (obj->unk14 != NULL && !(D_8009F674->unkE358 & 3)) {
                 for (emitter = obj->unk14; emitter->unk22 != -1; emitter++) {
                     if (emitter->unk22 == 1) {
                         if (emitter->unk20 != -1) {
-                            memcpy(D_8009F868, obj->unk24, 0x40);
-                            func_8002447C(&obj->unk170, emitter->unk20);
+                            memcpy(gMatrixStack, obj->unk24, 0x40);
+                            AnimPlayer_GetPartMatrix(&obj->unk170, emitter->unk20);
                             pos.x = 0.0f;
                             pos.y = 0.0f;
                             pos.z = 0.0f;
-                            Math_MtxFTransformPoint(D_800A04E8, &pos, &pos);
+                            Math_MtxFTransformPoint(gPartMatrix, &pos, &pos);
                             pos.x += emitter->unk0.x;
                             pos.y += emitter->unk0.y;
                             pos.z += emitter->unk0.z;
                         } else {
-                            Math_MtxFIdentity(D_8009F868);
-                            func_8002249C(D_8009F868, &obj->unk7C, obj->unk344);
-                            Math_MtxFTransformPoint(D_8009F868, &emitter->unk0, &pos);
+                            Math_MtxFIdentity(gMatrixStack);
+                            Math_MtxFRotateOrdered(gMatrixStack, &obj->unk7C, obj->unk344);
+                            Math_MtxFTransformPoint(gMatrixStack, &emitter->unk0, &pos);
                             pos.x += obj->unk70.x;
                             pos.y += obj->unk70.y;
                             pos.z += obj->unk70.z;
@@ -1463,34 +1463,34 @@ void func_8001B360(void) {
                         rot.x += emitter->unkC.x;
                         rot.y += emitter->unkC.y;
                         rot.z += emitter->unkC.z;
-                        Math_MtxFIdentity(D_8009F868);
-                        func_8002249C(D_8009F868, &rot, obj->unk344);
+                        Math_MtxFIdentity(gMatrixStack);
+                        Math_MtxFRotateOrdered(gMatrixStack, &rot, obj->unk344);
                         rot.x = 0.0f;
                         rot.y = -emitter->unk18;
                         rot.z = 0.0f;
-                        Math_MtxFTransformPoint(D_8009F868, &rot, &rot);
-                        func_80010CF8(&pos, &rot, emitter->unk1C, 2.0f, -1, 6);
+                        Math_MtxFTransformPoint(gMatrixStack, &rot, &rot);
+                        Effect_SpawnBlast(&pos, &rot, emitter->unk1C, 2.0f, -1, 6);
                     }
                 }
             }
             if (obj->unk168 != -1 && (obj->unk158 & 0x8000) &&
                 (!(obj->unk158 & 0x800) || ((obj->unk158 & 0x800) && !(D_8009F674->unkE358 & 3)))) {
-                kindInfo = &D_80070380[obj->unk168];
+                kindInfo = &gObjKinds[obj->unk168];
                 snd = kindInfo->unk16;
                 if (snd < -1) {
-                    snd = D_800702C0[D_80090BF0.unkD535 * 3 + snd];
+                    snd = D_800702C0[gObjPool.unkD535 * 3 + snd];
                     snd += func_800406E8(0, 8);
                 }
-                func_80010E70(&obj->unk70, &obj->unkAC, kindInfo->unk18, kindInfo->unk1C, (obj->unk158 & 0x800) ? -1 : snd);
-                func_800109C4(&obj->unk70, kindInfo->unk20, -1);
+                Effect_SpawnExplosion(&obj->unk70, &obj->unkAC, kindInfo->unk18, kindInfo->unk1C, (obj->unk158 & 0x800) ? -1 : snd);
+                Effect_SpawnDebris(&obj->unk70, kindInfo->unk20, -1);
                 obj->unk158 |= 0x800;
             }
             dist = Math_Sqrtf(obj->unk70.x * obj->unk70.x + obj->unk70.y * obj->unk70.y + obj->unk70.z * obj->unk70.z);
-            if (D_80090BF0.unk10 < dist) {
-                D_80090BF0.unk10 = dist;
+            if (gObjPool.unk10 < dist) {
+                gObjPool.unk10 = dist;
             }
             if (obj->unk158 & 0x2000) {
-                func_80018900(obj);
+                Obj_Destroy(obj);
             }
         }
     }

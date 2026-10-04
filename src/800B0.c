@@ -5,7 +5,7 @@
    gChainBonusScores and src/23060.c gRankScores. D_8007F638, which src/4FFE0.c names inside
    gHudImages, is a linker alias. */
 
-/* An image drawn by func_8000C4B8 (0x18 bytes; src/4FFE0.c's struct S_4FFE0_4, src/B6B0.c's
+/* An image drawn by Gfx_DrawImageCI4 (0x18 bytes; src/4FFE0.c's struct S_4FFE0_4, src/B6B0.c's
    struct S_B6B0_8). */
 struct S_800B0_0 {
     /* 0x00 */ u32 unk0;

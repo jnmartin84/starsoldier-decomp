@@ -178,7 +178,7 @@ struct S_4FFE0_5 {
     /* 0x6 */ u8 unk6;
     /* 0x7 */ char unk7[5];
 };                                                  /* size = 0xC */
-/* An image drawn by func_8000C4B8 (0x18 bytes, the table gHudImages; struct S_B6B0_8 in src/B6B0.c). */
+/* An image drawn by Gfx_DrawImageCI4 (0x18 bytes, the table gHudImages; struct S_B6B0_8 in src/B6B0.c). */
 struct S_4FFE0_4 {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
@@ -199,7 +199,7 @@ struct S_D_8009E4B0 {
     /* 0xC */ s16 unkC;
     /* 0xE */ s16 unkE;
 };
-extern struct S_D_8009E4B0 D_8009E4B0;
+extern struct S_D_8009E4B0 gTextMetrics;
 extern struct S_4FFE0_5 gScoreTable[];
 extern struct S_4FFE0_4 gHudImages[];
 extern char *gModeNames[];
@@ -219,7 +219,7 @@ void Stage_DrawHud(void);
 void Stage_DrawResults(void);
 void Stage_DrawDemoRanking(void);
 int sprintf(char *, const char *, ...);
-extern char D_8009E430[];
+extern char gTextBuffer[];
 extern u8 D_8007F638[];
 s32 strlen(const char *);
 extern struct S_D_800ABC00 gGame;
@@ -235,7 +235,7 @@ void *File_LoadCompressed(void *, void *);
 void Stage_BuildResults(void);
 extern s16 D_800A9500;
 extern s8 D_800ABC1C;
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 void Stage_UpdateAmbient(void);
 extern u8 D_800A9517;
 void Stage_PlayMusic(s16 seq);
@@ -248,8 +248,8 @@ struct S_D_800A94B0 gStage;
 void Stage_ResetRun(void) {
     s32 t;
 
-    func_8001FFBC(0, 0, 0, 0);
-    func_8002053C(0);
+    Gfx_SetMotionBlur(0, 0, 0, 0);
+    Gfx_SetFlash(0);
     gStage.unk52 = 0;
     gStage.unk54 = 0;
     gStage.unk68 = 1;
@@ -285,77 +285,77 @@ void Stage_DrawPause(void) {
     s16 y;
 
     if (D_800ABC10 == 0x1C && (gStage.unk4C & 1)) {
-        func_800207A8(0, 0, 0, 0xC4);
-        gDPPipeSync(D_8009F670.unk4->unk8++);
-        func_80020808(3, 2);
-        gDPFillRectangle(D_8009F670.unk4->unk8++, 64, 50, 256, 198);
-        gDPPipeSync(D_8009F670.unk4->unk8++);
-        func_8001CA24();
-        func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-        sprintf(D_8009E430, "PAUSE");
-        func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), 0x3E,
-                      D_8009E430, 0);
+        Gfx_SetPrimColor(0, 0, 0, 0xC4);
+        gDPPipeSync(gGfx.unk4->unk8++);
+        Gfx_SetRenderMode(3, 2);
+        gDPFillRectangle(gGfx.unk4->unk8++, 64, 50, 256, 198);
+        gDPPipeSync(gGfx.unk4->unk8++);
+        Text_SetupLargeFont();
+        Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
+        sprintf(gTextBuffer, "PAUSE");
+        Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1), 0x3E,
+                      gTextBuffer, 0);
         if (gStage.unk72 == 0) {
-            func_800207A8(0, 0xFF, 0xFF, 0xFF);
+            Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
         } else {
-            func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+            Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
         }
         if ((gStage.unk72 == 0 && gStage.unk71 < 30) || gStage.unk72 != 0) {
-            sprintf(D_8009E430, "CANCEL");
-            func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), 0x5E,
-                          D_8009E430, 0);
+            sprintf(gTextBuffer, "CANCEL");
+            Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1), 0x5E,
+                          gTextBuffer, 0);
         }
         if (gStage.unk72 == 1) {
-            func_800207A8(0, 0xFF, 0xFF, 0xFF);
+            Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
         } else {
-            func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+            Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
         }
         if ((gStage.unk72 == 1 && gStage.unk71 < 30) || gStage.unk72 != 1) {
-            sprintf(D_8009E430, "EXIT");
-            func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), 0x6E,
-                          D_8009E430, 0);
+            sprintf(gTextBuffer, "EXIT");
+            Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1), 0x6E,
+                          gTextBuffer, 0);
         }
         if (D_800A9500 < 3) {
             if (gStage.unk72 == 2) {
-                func_800207A8(0, 0xFF, 0xFF, 0xFF);
+                Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
             } else {
-                func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+                Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
             if ((gStage.unk72 == 2 && gStage.unk71 < 30) || gStage.unk72 != 2) {
-                sprintf(D_8009E430, "RESTART");
-                func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
-                              0x7E, D_8009E430, 0);
+                sprintf(gTextBuffer, "RESTART");
+                Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1),
+                              0x7E, gTextBuffer, 0);
             }
         }
-        func_8001C564();
+        Text_SetupSmallFont();
         y = 0x96;
-        sprintf(D_8009E430, "MAXHIT              %5d", D_800A3580.unk150);
-        func_8001C72C((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk4) >> 1), y,
-                      D_8009E430);
+        sprintf(gTextBuffer, "MAXHIT              %5d", D_800A3580.unk150);
+        Text_DrawSmall((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
+                      gTextBuffer);
         y += 8;
-        sprintf(D_8009E430, "ENEMY MAXHIT        %5d", D_800A3580.unkB8);
-        func_8001C72C((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk4) >> 1), y,
-                      D_8009E430);
+        sprintf(gTextBuffer, "ENEMY MAXHIT        %5d", D_800A3580.unkB8);
+        Text_DrawSmall((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
+                      gTextBuffer);
         y += 8;
-        sprintf(D_8009E430, "BOSS  MAXHIT        %5d", D_800A3580.unkBC);
-        func_8001C72C((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk4) >> 1), y,
-                      D_8009E430);
+        sprintf(gTextBuffer, "BOSS  MAXHIT        %5d", D_800A3580.unkBC);
+        Text_DrawSmall((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
+                      gTextBuffer);
         y += 8;
         if (D_800A3580.unk15D == -1) {
-            sprintf(D_8009E430, "OUT OF RANKING           ");
+            sprintf(gTextBuffer, "OUT OF RANKING           ");
         } else {
-            sprintf(D_8009E430, "RANKING               %d%s", D_800A3580.unk15D + 1, gRankSuffixes[D_800A3580.unk15D]);
+            sprintf(gTextBuffer, "RANKING               %d%s", D_800A3580.unk15D + 1, gRankSuffixes[D_800A3580.unk15D]);
         }
-        func_8001C72C((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk4) >> 1), y,
-                      D_8009E430);
+        Text_DrawSmall((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
+                      gTextBuffer);
         y += 8;
         if (D_800A3580.unk15C == -1) {
-            sprintf(D_8009E430, "YOUR TOP PLAYER          ");
+            sprintf(gTextBuffer, "YOUR TOP PLAYER          ");
         } else {
-            sprintf(D_8009E430, "NEXT RANK SCORE %9d", D_800A3580.unk158);
+            sprintf(gTextBuffer, "NEXT RANK SCORE %9d", D_800A3580.unk158);
         }
-        func_8001C72C((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk4) >> 1), y,
-                      D_8009E430);
+        Text_DrawSmall((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk4) >> 1), y,
+                      gTextBuffer);
     }
 }
 
@@ -364,7 +364,7 @@ void Stage_SetTimerColor(void) {
     u8 r;
     u8 g;
 
-    pulse = (D_8009F670.unk4->unkE358 << 4) & 0x1FF;
+    pulse = (gGfx.unk4->unkE358 << 4) & 0x1FF;
     if (pulse >= 0x100) {
         pulse = 0x1FF - pulse;
     }
@@ -377,7 +377,7 @@ void Stage_SetTimerColor(void) {
         r = 0xFF;
         g = pulse;
     }
-    func_800207A8(r, g, pulse, 0xFF);
+    Gfx_SetPrimColor(r, g, pulse, 0xFF);
 }
 
 void Stage_DrawHud(void) {
@@ -391,15 +391,15 @@ void Stage_DrawHud(void) {
     if (gStage.unk67 > 0) {
         switch (gStage.unk67) {
         case 2:
-            func_8000C4B8(&gHudImages[12], gStage.unk4);
+            Gfx_DrawImageCI4(&gHudImages[12], gStage.unk4);
             break;
         case 3:
-            func_8000C4B8(&gHudImages[14], gStage.unk4);
+            Gfx_DrawImageCI4(&gHudImages[14], gStage.unk4);
             break;
         case 1:
             if (gStage.unk66 > 0) {
-                func_800207A8(0xFF, 0xFF, 0xFF, gStage.unk64);
-                func_8000C56C(&gHudImages[13], gStage.unk4);
+                Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, gStage.unk64);
+                Gfx_DrawImageCI4Blend(&gHudImages[13], gStage.unk4);
             }
             break;
         case 4:
@@ -407,46 +407,46 @@ void Stage_DrawHud(void) {
             break;
         }
     } else {
-        func_8001C564();
+        Text_SetupSmallFont();
         if (gStage.unk68 == 0) {
             return;
         }
         if (gStage.unk4C & 0x4000) {
-            func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-            sprintf(D_8009E430, "%01llu'%02llu\"%03llu", gStage.unk20 / 60000, (gStage.unk20 / 1000) % 60,
+            Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
+            sprintf(gTextBuffer, "%01llu'%02llu\"%03llu", gStage.unk20 / 60000, (gStage.unk20 / 1000) % 60,
                     gStage.unk20 % 1000);
-            func_8001C72C(0x84, 0x10, D_8009E430);
+            Text_DrawSmall(0x84, 0x10, gTextBuffer);
         }
-        func_8001C564();
+        Text_SetupSmallFont();
         if (D_800A3580.unkAC & 0x400000) {
-            func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-            sprintf(D_8009E430, "SC %9d", D_800A3580.unkA4);
-            func_8001C72C(0xD8, 0x24, D_8009E430);
-            func_8001C72C(0x14, 0x18, D_8007C4B8[D_800A3580.unkCA].unk0);
-            func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+            Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
+            sprintf(gTextBuffer, "SC %9d", D_800A3580.unkA4);
+            Text_DrawSmall(0xD8, 0x24, gTextBuffer);
+            Text_DrawSmall(0x14, 0x18, D_8007C4B8[D_800A3580.unkCA].unk0);
+            Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
             for (line = D_800A3580.unk160, i = 0; i < 4; i++, line++) {
                 if (line->unk0 >= 0) {
-                    func_8001C72C(0x14, (i << 4) + 0x54, line->unk2);
+                    Text_DrawSmall(0x14, (i << 4) + 0x54, line->unk2);
                 }
             }
             if (D_800A3580.unkC8 > 0) {
-                func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-                sprintf(D_8009E430, "%d", D_800A3580.unkC8);
-                func_8001C72C(0xE4, 0x1C, D_8009E430);
+                Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
+                sprintf(gTextBuffer, "%d", D_800A3580.unkC8);
+                Text_DrawSmall(0xE4, 0x1C, gTextBuffer);
             }
             if (D_800A3580.unkC9 > 0) {
-                func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-                sprintf(D_8009E430, "%d", D_800A3580.unkC9);
-                func_8001C72C(0xFC, 0x1C, D_8009E430);
+                Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
+                sprintf(gTextBuffer, "%d", D_800A3580.unkC9);
+                Text_DrawSmall(0xFC, 0x1C, gTextBuffer);
             }
-            func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-            sprintf(D_8009E430, "%d-%d", D_800A3580.unkD8, D_800A3580.unkD9);
-            func_8001C72C(0x116, 0x1C, D_8009E430);
+            Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
+            sprintf(gTextBuffer, "%d-%d", D_800A3580.unkD8, D_800A3580.unkD9);
+            Text_DrawSmall(0x116, 0x1C, gTextBuffer);
             if (D_800A3580.unkC7 > 0) {
-                func_8001CA24();
+                Text_SetupLargeFont();
                 Stage_SetTimerColor();
-                sprintf(D_8009E430, "%5d", D_800A3644);
-                func_8001CBEC(0x38, 0x14, D_8009E430, 0);
+                sprintf(gTextBuffer, "%5d", D_800A3644);
+                Text_DrawLarge(0x38, 0x14, gTextBuffer, 0);
             }
             r = 0;
             if (D_800A3580.unkC8 > 0) {
@@ -454,17 +454,17 @@ void Stage_DrawHud(void) {
             } else {
                 i = 0;
             }
-            if ((D_800A3580.unkAC & 0x100) && (D_8009F670.unk4->unkE358 & 1)) {
+            if ((D_800A3580.unkAC & 0x100) && (gGfx.unk4->unkE358 & 1)) {
                 i = 1;
                 r = 6;
             }
             if (i) {
-                func_8000C4B8(&gHudImages[r + D_800A3580.unkCC], gStage.unk4);
+                Gfx_DrawImageCI4(&gHudImages[r + D_800A3580.unkCC], gStage.unk4);
             }
             if (D_800A3580.unkC9 > 0) {
-                func_8000C4B8(&gHudImages[9], gStage.unk4);
+                Gfx_DrawImageCI4(&gHudImages[9], gStage.unk4);
             }
-            func_8000C4B8(&gHudImages[10], gStage.unk4);
+            Gfx_DrawImageCI4(&gHudImages[10], gStage.unk4);
             gauge = gStage.unk8E;
             if (gauge > 30.0f) {
                 gauge = 30.0f;
@@ -482,11 +482,11 @@ void Stage_DrawHud(void) {
                     g = 0xFF;
                     b = 0xFF;
                 }
-                func_800207A8(r, g, b, 0xFF);
-                gDPPipeSync(D_8009F670.unk4->unk8++);
-                func_80020808(3, 2);
-                gDPFillRectangle(D_8009F670.unk4->unk8++, 20, 33, 36.0f * gauge + 20.0f, 35);
-                gDPPipeSync(D_8009F670.unk4->unk8++);
+                Gfx_SetPrimColor(r, g, b, 0xFF);
+                gDPPipeSync(gGfx.unk4->unk8++);
+                Gfx_SetRenderMode(3, 2);
+                gDPFillRectangle(gGfx.unk4->unk8++, 20, 33, 36.0f * gauge + 20.0f, 35);
+                gDPPipeSync(gGfx.unk4->unk8++);
             }
             gauge = D_800A3580.unkC7 / 48.0f;
             if (gauge > 0.0f) {
@@ -501,15 +501,15 @@ void Stage_DrawHud(void) {
                     g = 0xFF;
                     b = 0xFF;
                 }
-                func_800207A8(r, g, b, 0xFF);
-                gDPPipeSync(D_8009F670.unk4->unk8++);
-                func_80020808(2, 2);
-                gDPFillRectangle(D_8009F670.unk4->unk8++, 20, 37, 96.0f * gauge + 20.0f, 39);
-                gDPPipeSync(D_8009F670.unk4->unk8++);
+                Gfx_SetPrimColor(r, g, b, 0xFF);
+                gDPPipeSync(gGfx.unk4->unk8++);
+                Gfx_SetRenderMode(2, 2);
+                gDPFillRectangle(gGfx.unk4->unk8++, 20, 37, 96.0f * gauge + 20.0f, 39);
+                gDPPipeSync(gGfx.unk4->unk8++);
             }
-            func_8000C4B8(&gHudImages[11], gStage.unk4);
+            Gfx_DrawImageCI4(&gHudImages[11], gStage.unk4);
         }
-        func_8001E92C(0x28, 0xD0);
+        Ticker_Draw(0x28, 0xD0);
     }
 }
 
@@ -544,43 +544,43 @@ void Stage_BuildResults(void) {
         i = 12;
     }
     sprintf(line->unk0, "%s RESULT", gStageNames[i]);
-    Stage_SetResultLine(line, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(line->unk0) * D_8009E4B0.unk4) >> 1), &y, 0x10, 0xFF,
+    Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 0x10, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = D_800A3580.unkC8 * 500000;
     gStage.unk80 += bonus;
     sprintf(line->unk0, "PLAYER REMAINING       %d %+9d", D_800A3580.unkC8, bonus);
-    Stage_SetResultLine(line, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(line->unk0) * D_8009E4B0.unk4) >> 1), &y, 8, 0xFF,
+    Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = D_800A3580.unkC9 * 1000000;
     gStage.unk80 += bonus;
     sprintf(line->unk0, "ExARMS REMAINING       %d %+9d", D_800A3580.unkC9, bonus);
-    Stage_SetResultLine(line, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(line->unk0) * D_8009E4B0.unk4) >> 1), &y, 8, 0xFF,
+    Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = D_800A3580.unkB0 * 10000;
     gStage.unk80 += bonus;
     sprintf(line->unk0, "ROLLING BONUS    %7d %+9d", D_800A3580.unkB0, bonus);
-    Stage_SetResultLine(line, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(line->unk0) * D_8009E4B0.unk4) >> 1), &y, 8, 0xFF,
+    Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = D_800A3580.unkB4 * 1000;
     gStage.unk80 += bonus;
     sprintf(line->unk0, "ATTACK  BONUS    %7d %+9d", D_800A3580.unkB4, bonus);
-    Stage_SetResultLine(line, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(line->unk0) * D_8009E4B0.unk4) >> 1), &y, 8, 0xFF,
+    Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = D_800A3580.unkB8 * 1000;
     gStage.unk80 += bonus;
     sprintf(line->unk0, "ENEMY MAXHIT BONUS %5d %+9d", D_800A3580.unkB8, bonus);
-    Stage_SetResultLine(line, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(line->unk0) * D_8009E4B0.unk4) >> 1), &y, 8, 0xFF,
+    Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     bonus = D_800A3580.unkBC * 1000;
     gStage.unk80 += bonus;
     sprintf(line->unk0, "BOSS  MAXHIT BONUS %5d %+9d", D_800A3580.unkBC, bonus);
-    Stage_SetResultLine(line, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(line->unk0) * D_8009E4B0.unk4) >> 1), &y, 8, 0xFF,
+    Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8, 0xFF,
                   0xFF, 0xFF);
     line++;
     if (gStage.unk50 < 3 || gStage.unk67 == 4) {
@@ -588,25 +588,25 @@ void Stage_BuildResults(void) {
         bonus = time * 100000;
         gStage.unk80 += bonus;
         sprintf(line->unk0, "TIME   REMAINING    %1d'%02d %+9d", time / 60, time % 60, bonus);
-        Stage_SetResultLine(line, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(line->unk0) * D_8009E4B0.unk4) >> 1), &y, 8,
+        Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8,
                       0xFF, 0xFF, 0xFF);
         line++;
     } else if (gStage.unk4E & 1) {
         gStage.unk80 += 10000000;
         sprintf(line->unk0, "ROUTE CHANGE BONUS       %+9d", 10000000);
-        Stage_SetResultLine(line, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(line->unk0) * D_8009E4B0.unk4) >> 1), &y, 8,
+        Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 8,
                       0xFF, 0xFF, 0xFF);
         line++;
     }
     gStage.unk84 = line;
     y += 0x10;
     sprintf(line->unk0, "CLEAR BONUS TOTAL        %+9d", gStage.unk80);
-    Stage_SetResultLine(line, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(line->unk0) * D_8009E4B0.unk4) >> 1), &y, 0x10, 0xFF,
+    Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 0x10, 0xFF,
                   0xFF, 0xFF);
     line++;
     gStage.unk88 = line;
     sprintf(line->unk0, "YOUR SCORE               %9d", D_800A3580.unkA4);
-    Stage_SetResultLine(line, (D_8009F670.unk178 >> 1) - ((func_8001EF3C(line->unk0) * D_8009E4B0.unk4) >> 1), &y, 0x10, 0xFF,
+    Stage_SetResultLine(line, (gGfx.unk178 >> 1) - ((Text_GetWidth(line->unk0) * gTextMetrics.unk4) >> 1), &y, 0x10, 0xFF,
                   0xFF, 0xFF);
     gStage.unk7A = y;
 }
@@ -623,7 +623,7 @@ void Stage_CheckFailure(void) {
             gStage.unk67 = 3;
             Music_FadeOut(0x3C);
             Sound_Play(0x2C8);
-            func_80017CF0(0x18);
+            Effect_KillKind(0x18);
         } else {
             gStage.unk67 = 5;
             Sound_PlayDucking(0x2D4, 1);
@@ -658,9 +658,9 @@ s32 Stage_Clear(void) {
     } else {
         gStage.unk67 = 4;
     }
-    func_8001BF70(0x26);
-    func_80018A7C(0x8D);
-    func_80018A7C(0x8E);
+    CameraScene_Start(0x26);
+    Obj_DestroyKind(0x8D);
+    Obj_DestroyKind(0x8E);
     if (gStage.unk67 == 1 || gStage.unk67 == 4) {
         Stage_BuildResults();
     }
@@ -669,7 +669,7 @@ s32 Stage_Clear(void) {
     if (!(gStage.unk4C & 0x800)) {
         if (gStage.unk74 != gGame.unk19) {
             gGame.unk19 = gStage.unk74;
-            func_8000E298(1);
+            PadMgr_Request(1);
         }
         if (gStage.unk67 == 4) {
             if (gOptionsDifficulty.unk2 < 2) {
@@ -708,11 +708,11 @@ u16 Stage_GetNextMode(void) {
 
 void Stage_UpdateAmbient(void) {
     if (gStage.unk4E & 0x100) {
-        if (!(D_8009F670.unk4->unkE358 & gStage.unk6C)) {
-            func_80016228(&gStage.unk30, &gStage.unk3C);
+        if (!(gGfx.unk4->unkE358 & gStage.unk6C)) {
+            Effect_SpawnDriftModel(&gStage.unk30, &gStage.unk3C);
         }
     }
-    func_8001A478();
+    Obj_UpdateTimedSpawns();
 }
 
 s16 Stage_UpdateResults(void) {
@@ -832,11 +832,11 @@ s16 Stage_UpdateResults(void) {
         if (gStage.unk4C & 0x2000) {
             gStage.unk66++;
             Music_FadeOut(0x3C);
-            func_8001F9C0(2, 8, 0, 0, 0);
+            Fade_Start(2, 8, 0, 0, 0);
         }
         break;
     case 7:
-        if (!(D_8009F670.unk184 & 0xB)) {
+        if (!(gGfx.unk184 & 0xB)) {
             Game_ClearFrame();
             Stage_Free();
             return Stage_GetNextMode();
@@ -850,19 +850,19 @@ void Stage_DrawResults(void) {
     s16 i;
     struct S_4FFE0_2 *line;
 
-    func_800207A8(0, 0, 0, gStage.unk7C);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_80020808(3, 2);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 22, gStage.unk78, 298, gStage.unk7A);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_8001C564();
+    Gfx_SetPrimColor(0, 0, 0, gStage.unk7C);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Gfx_SetRenderMode(3, 2);
+    gDPFillRectangle(gGfx.unk4->unk8++, 22, gStage.unk78, 298, gStage.unk7A);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Text_SetupSmallFont();
     line = gStage.unk90;
     for (i = 0; i < 11; i++, line++) {
         if (strlen(line->unk0) == 0) {
             break;
         }
-        func_800207A8(line->unk46, line->unk47, line->unk48, line->unk44);
-        func_8001C72C(line->unk40, line->unk42, line->unk0);
+        Gfx_SetPrimColor(line->unk46, line->unk47, line->unk48, line->unk44);
+        Text_DrawSmall(line->unk40, line->unk42, line->unk0);
     }
 }
 
@@ -896,24 +896,24 @@ void Stage_DrawDemoRanking(void) {
     if (rows >= 5) {
         rows = 5;
     }
-    func_8001CA24();
-    sprintf(D_8009E430, "%s MODE RANKING", gModeNames[gStage.unk6E]);
-    func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), 0x10,
-                  D_8009E430, 0);
+    Text_SetupLargeFont();
+    sprintf(gTextBuffer, "%s MODE RANKING", gModeNames[gStage.unk6E]);
+    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1), 0x10,
+                  gTextBuffer, 0);
     entry = &gScoreTable[gStage.unk6E * 5];
     for (i = 0; i < rows; i++, entry++) {
-        sprintf(D_8009E430, "%d%s %s %9d  ", i + 1, gRankSuffixes[i], entry->unk7, entry->unk0, entry->unk4);
-        func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
-                      (i << 5) + 0x24, D_8009E430, 0);
-        sprintf(D_8009E430, "            %5d  ", entry->unk4);
-        func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
-                      (i << 5) + 0x34, D_8009E430, 0);
+        sprintf(gTextBuffer, "%d%s %s %9d  ", i + 1, gRankSuffixes[i], entry->unk7, entry->unk0, entry->unk4);
+        Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1),
+                      (i << 5) + 0x24, gTextBuffer, 0);
+        sprintf(gTextBuffer, "            %5d  ", entry->unk4);
+        Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1),
+                      (i << 5) + 0x34, gTextBuffer, 0);
     }
     entry = &gScoreTable[gStage.unk6E * 5];
     for (i = 0; i < rows; i++, entry++) {
         img = &gHudImages[(entry->unk6 & 3) + 3];
         img->unkE = (i << 5) + 0x34;
-        func_8000C4B8(img, gStage.unk4);
+        Gfx_DrawImageCI4(img, gStage.unk4);
     }
 }
 
@@ -950,7 +950,7 @@ void Stage_Init(void) {
     gStage.unk8E = 0;
     gStage.unk73 = 0;
     gStage.unk74 = gGame.unk19;
-    func_8001F9C0(1, 0x10, 0, 0, 0);
+    Fade_Start(1, 0x10, 0, 0, 0);
     if (gStage.unk6B != 0) {
         gStage.unk4C |= 0x800;
         gStage.unk5E = 0x708;
@@ -968,13 +968,13 @@ void Stage_Init(void) {
     }
     gStage.unk0 = File_LoadCompressed(gStage.unk28->unk0, gStage.unk28->unk4);
     gStage.unk10 = File_LoadCompressed(D_7D4480, D_7DEDD0);
-    func_8001C1E8();
+    CameraScene_Init();
     Entity_Init();
     func_80042EB4();
-    func_8001B00C();
-    func_8001BCEC();
+    Obj_InitPool();
+    SpawnList_Init();
     func_8003AD80();
-    func_80017EA4();
+    Effect_Init();
     if (gStage.unk28->unk30 != NULL) {
         gStage.unk8 = File_LoadCompressed(gStage.unk28->unk30, gStage.unk28->unk34);
     } else {
@@ -986,12 +986,12 @@ void Stage_Init(void) {
         gStage.unkC = 0;
     }
     gStage.unk4 = File_LoadCompressed(D_7CBA50, D_7CE180);
-    func_80021848(0.0f, -200.0f, 400.0f);
-    func_80021868(35.0f, 0.0f, 0.0f);
-    func_80021888(0, 1, 2);
-    func_8000E298(4);
+    Camera_SetPosition(0.0f, -200.0f, 400.0f);
+    Camera_SetRotation(35.0f, 0.0f, 0.0f);
+    Camera_SetRotationOrder(0, 1, 2);
+    PadMgr_Request(4);
     Sfx_SetDefaultFxMix(0);
-    func_8001E39C();
+    Ticker_Init();
     osSetTime(0);
     Sched_SetClientEnabled((struct S_530E0_0 *)gGameSchedClient, 1);
 }
@@ -1002,18 +1002,18 @@ void Stage_Free(void) {
     gStage.unk4C = 0;
     gStage.unk4E = 0;
     D_800ABC1C = 0;
-    D_8009F670.unk184 = 0;
-    D_8009F670.unk170 = 0;
-    D_8009F670.unk2C = 0.0f;
+    gGfx.unk184 = 0;
+    gGfx.unk170 = 0;
+    gGfx.unk2C = 0.0f;
     Sound_StopAll();
-    func_8001C248();
+    CameraScene_Free();
     func_80042F04();
-    func_8001B138();
-    func_8001BDB0();
+    Obj_FreePool();
+    SpawnList_Free();
     func_8003AF2C();
     Entity_Free();
-    func_8001803C();
-    func_8001E3C4();
+    Effect_Destroy();
+    Ticker_Free();
     File_Release(gStage.unk0);
     File_Release(gStage.unk4);
     if (gStage.unk8 != 0) {
@@ -1029,38 +1029,38 @@ void Stage_Free(void) {
 void Stage_UpdateObjects(void) {
     if (!(D_800A94FC & 1)) {
         Stage_UpdateAmbient();
-        func_8001820C();
+        Effect_BeginFrame();
         Entity_ClearSpawnQueue();
         func_8003B27C();
-        func_8001C268();
+        CameraScene_Update();
         func_80043030();
-        func_8001BDD4();
-        func_8001B360();
+        SpawnList_Update();
+        Obj_UpdateAll();
         Entity_ProcessSpawnQueue();
         Entity_UpdateAll();
-        func_8001822C();
+        Effect_UpdateAll();
         if (D_800A9517 == 0) {
-            func_80027AF8();
-            func_80027C00();
+            Collision_UpdateObjects();
+            Collision_TestPlayer();
         }
         Entity_CullOrphans();
-        func_8001E670();
+        Ticker_Update();
     } else {
-        func_80021740();
+        Camera_ApplyProjection();
     }
     func_80042BC0();
 }
 
 void Stage_Draw(void) {
     func_8003ABE8();
-    func_8000076C();
+    CutsceneShip_Draw();
     func_80042F38();
-    func_8001B23C();
+    Obj_DrawAll();
     func_8003B24C();
-    func_8001AE84();
+    Obj_DrawLate();
     Entity_DrawAll();
-    func_80018110();
-    func_80021170();
+    Effect_DrawAll();
+    Gfx_DisableFog();
     if (!(gStage.unk4C & 0x800)) {
         if (gStage.unk50 != 0) {
             Stage_DrawHud();
@@ -1069,15 +1069,15 @@ void Stage_Draw(void) {
             Stage_DrawResults();
         }
     } else {
-        func_8001C564();
-        func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-        sprintf(D_8009E430, "DEMONSTRATION\n PRESS START");
-        func_8001C4C4(1.0f);
-        func_8001C72C(0x14, 0xCE, D_8009E430);
-        func_8000C620(D_8007F638, gStage.unk4);
+        Text_SetupSmallFont();
+        Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
+        sprintf(gTextBuffer, "DEMONSTRATION\n PRESS START");
+        Text_SetScale(1.0f);
+        Text_DrawSmall(0x14, 0xCE, gTextBuffer);
+        Gfx_DrawImageCI8(D_8007F638, gStage.unk4);
         Stage_DrawDemoRanking();
     }
-    func_80017AAC();
+    Effect_DrawScreenImage();
 }
 
 u16 Stage_Update(void) {
@@ -1100,11 +1100,11 @@ u16 Stage_Update(void) {
         case 0:
             if ((!(gStage.unk4C & 0x10) && (gStage.unk5E -= 2) < 0) || (D_80089A46 & 0x9000)) {
                 gStage.unk66 = 10;
-                func_8001F9C0(2, 8, 0, 0, 0);
+                Fade_Start(2, 8, 0, 0, 0);
             }
             break;
         case 10:
-            if (!(D_8009F670.unk184 & 0xB)) {
+            if (!(gGfx.unk184 & 0xB)) {
                 Game_ClearFrame();
                 Stage_Free();
                 return 5;
@@ -1140,11 +1140,11 @@ u16 Stage_Update(void) {
                     gStage.unk56 -= 2;
                     if (gStage.unk56 <= 0) {
                         gStage.unk66++;
-                        func_8001F9C0(2, 16, 0, 0, 0);
+                        Fade_Start(2, 16, 0, 0, 0);
                     }
                     break;
                 case 1:
-                    if (!(D_8009F670.unk184 & 0xB)) {
+                    if (!(gGfx.unk184 & 0xB)) {
                         Game_ClearFrame();
                         Stage_Free();
                         if (gStage.unk67 == 2 && gStage.unk50 >= 3) {
@@ -1157,10 +1157,10 @@ u16 Stage_Update(void) {
             }
         }
     }
-    func_80021D04(0);
-    func_800211BC();
-    func_80020AB4(gStage.unk48);
-    func_80021338((gStage.unk4C & 0x200) ? 1 : 0);
+    Gfx_BeginTask(0);
+    Gfx_ClearDepth();
+    Gfx_SetClearColor(gStage.unk48);
+    Gfx_SetColorImage((gStage.unk4C & 0x200) ? 1 : 0);
     if (!(gStage.unk4C & 0x4000) && (gStage.unk4C & 0x80)) {
         gStage.unk20 = gStage.unk28->unk40;
     }
@@ -1240,8 +1240,8 @@ u16 Stage_Update(void) {
         }
     }
     if ((gStage.unk4E & 0x200) && (gStage.unk4E & 0x10)) {
-        D_8009F670.unk184 = 0;
-        func_8001F9C0(1, 8, 0xFF, 0xFF, 0xFF);
+        gGfx.unk184 = 0;
+        Fade_Start(1, 8, 0xFF, 0xFF, 0xFF);
     }
     Stage_CheckFailure();
     Stage_UpdateObjects();

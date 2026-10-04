@@ -52,7 +52,7 @@ struct S_D_8009F670 {
     /* 0x17A */ s16 unk17A;
 };
 extern struct S_D_800A9C60 *D_800A9C60;
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 extern s32 D_8007FFD0;
 extern OSViMode D_80080980[];
 extern u8 D_800A9C88;
@@ -227,10 +227,10 @@ void Sched_YieldGfxTask(void) {
 
 void Sched_StartTask(void) {
     if (D_800A9C60->unk50 & 8) {
-        func_8001F0F8(1, 0x07FF07FF);
+        PerfMeter_Mark(1, 0x07FF07FF);
     } else {
-        func_8001F0F8(1, 0x3F003F);
-        func_8001F0F8(2, 0x07C107C1);
+        PerfMeter_Mark(1, 0x3F003F);
+        PerfMeter_Mark(2, 0x07C107C1);
     }
     osWritebackDCacheAll();
     osSpTaskLoad(&D_800A9C60->unk10);
@@ -257,9 +257,9 @@ void Sched_RunNextTask(void) {
         }
         if (run) {
             gScheduler.unk260 = gScheduler.unk25C;
-            func_8001F268(0);
-            func_8001F268(1);
-            func_8001F268(2);
+            PerfMeter_End(0);
+            PerfMeter_End(1);
+            PerfMeter_End(2);
         }
     }
 }
@@ -322,9 +322,9 @@ void Sched_HandleRetrace(void) {
             }
         }
     } else {
-        func_8001F1E0(0, 0x10001);
-        func_8001F1E0(1, 0x10001);
-        func_8001F1E0(2, 0x10001);
+        PerfMeter_Begin(0, 0x10001);
+        PerfMeter_Begin(1, 0x10001);
+        PerfMeter_Begin(2, 0x10001);
         while (osRecvMesg(&gScheduler.unk218, (OSMesg *) &task, OS_MESG_NOBLOCK) != -1) {
             if (task->unk50 & 8) {
                 Sched_EnqueueTask(&gScheduler.unk238, task);
@@ -355,7 +355,7 @@ void Sched_HandleRetrace(void) {
 }
 
 void Sched_HandleRspDone(void) {
-    func_8001F0F8(1, 0x10001);
+    PerfMeter_Mark(1, 0x10001);
     if ((gScheduler.unk240->unk50 & 0x10) && osSpTaskYielded(&gScheduler.unk240->unk10) == 1) {
         gScheduler.unk240->unk50 |= 0x20;
         Sched_PushTask(&gScheduler.unk230, gScheduler.unk240);
@@ -368,7 +368,7 @@ void Sched_HandleRspDone(void) {
 }
 
 void Sched_HandleRdpDone(void) {
-    func_8001F0F8(2, 0x10001);
+    PerfMeter_Mark(2, 0x10001);
     gScheduler.unk244->unk50 |= 0x200;
     Sched_CheckTaskDone(gScheduler.unk244);
 }
@@ -377,11 +377,11 @@ void Sched_ThreadMain(void *arg) {
     OSMesg msg;
 
     Sys_DisableFpuExceptions();
-    func_8001C460();
-    func_8001F0A0();
-    func_80021AAC();
+    Font_Load();
+    PerfMeter_Init();
+    Gfx_Init();
     Sound_Init();
-    func_8000DD68();
+    PadMgr_Init();
     Game_StartThread();
     while (TRUE) {
         osRecvMesg(&gScheduler.unk100, &msg, OS_MESG_BLOCK);
@@ -491,8 +491,8 @@ s32 Sched_GetTaskQueue(s32 sched) {
 }
 
 void Sched_EnterHiRes(u8 noDeflicker) {
-    D_8009F670.unk178 = 640;
-    D_8009F670.unk17A = 480;
+    gGfx.unk178 = 640;
+    gGfx.unk17A = 480;
     gScheduler.unk264 |= 6;
     if (noDeflicker) {
         Sched_SetViMode(8);
@@ -504,8 +504,8 @@ void Sched_EnterHiRes(u8 noDeflicker) {
 }
 
 void Sched_ExitHiRes(void) {
-    D_8009F670.unk178 = 320;
-    D_8009F670.unk17A = 240;
+    gGfx.unk178 = 320;
+    gGfx.unk17A = 240;
     gScheduler.unk264 &= ~2;
     gScheduler.unk264 |= 4;
     Sched_SetViMode(0);

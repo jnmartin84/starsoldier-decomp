@@ -50,7 +50,7 @@ struct S_547E0_5630 {
     /* 0x4 */ u32 unk4;
     /* 0x8 */ char *unk8;
 };                                                  /* size = 0xC */
-extern char D_8009E430[];
+extern char gTextBuffer[];
 int sprintf(char *, const char *, ...);
 u32 strlen(const char *);
 extern OSMesgQueue D_800ABBE4;
@@ -200,7 +200,7 @@ void Game_InitDefaults(void) {
 s32 Game_RecordClear(u8 level) {
     if (gGame.unk18 < level) {
         gGame.unk18 = level;
-        func_8000E298(1);
+        PadMgr_Request(1);
         return 1;
     }
     return 0;
@@ -210,16 +210,16 @@ s32 Game_RecordClear(u8 level) {
 
 void Game_Rumble(s8 duration) {
     if ((gStage.unk50 != 0) && !(gStage.unk4C & 0x800)) {
-        func_8000F600(duration);
+        Rumble_Request(duration);
     }
 }
 
 
 void Game_ClearFrame(void) {
-    func_80020AB4(0x10001);
-    func_80021D04(0);
-    func_800211BC();
-    func_80021338(1);
+    Gfx_SetClearColor(0x10001);
+    Gfx_BeginTask(0);
+    Gfx_ClearDepth();
+    Gfx_SetColorImage(1);
 }
 
 void Game_UpdateMode(void) {
@@ -233,19 +233,19 @@ void Game_UpdateMode(void) {
             break;
         case 1:
             Game_ClearFrame();
-            func_8000D380();
+            Logos_Init();
             gGame.unk10 = 2;
             break;
         case 2:
-            gGame.unk10 = func_8000D87C();
+            gGame.unk10 = Logos_Update();
             break;
         case 3:
             Game_ClearFrame();
-            func_8000A794();
+            Opening_Init();
             gGame.unk10 = 4;
             break;
         case 4:
-            gGame.unk10 = func_8000A9A4();
+            gGame.unk10 = Opening_Update();
             break;
         case 5:
             Title_Init();
@@ -279,29 +279,29 @@ void Game_UpdateMode(void) {
             break;
         case 13:
             Game_ClearFrame();
-            func_8000F0C4();
+            StaffRoll_Init();
             gGame.unk10 = 14;
             break;
         case 14:
-            gGame.unk10 = func_8000F248();
+            gGame.unk10 = StaffRoll_Update();
             break;
         case 15:
             Game_ClearFrame();
-            func_800220A0();
+            HardEndImage_Init();
             gGame.unk10 = 16;
             break;
         case 16:
-            gGame.unk10 = func_80022364();
+            gGame.unk10 = HardEndImage_Update();
             break;
         case 17:
         case 18:
         case 19:
             Game_ClearFrame();
-            func_80027FC4();
+            HintScreen_Init();
             gGame.unk10 = 20;
             break;
         case 20:
-            gGame.unk10 = func_80028318();
+            gGame.unk10 = HintScreen_Update();
             break;
         case 21:
             Game_ClearFrame();
@@ -313,11 +313,11 @@ void Game_UpdateMode(void) {
             break;
         case 23:
             Game_ClearFrame();
-            func_80028AFC();
+            ModelViewer_Init();
             gGame.unk10 = 24;
             break;
         case 24:
-            gGame.unk10 = func_80029024();
+            gGame.unk10 = ModelViewer_Update();
             break;
         case 25:
             Game_ClearFrame();
@@ -337,19 +337,19 @@ void Game_UpdateMode(void) {
             break;
         case 29:
             Game_ClearFrame();
-            func_8000E2B0();
+            Continue_Init();
             gGame.unk10 = 30;
             break;
         case 30:
-            gGame.unk10 = func_8000E700();
+            gGame.unk10 = Continue_Update();
             break;
         case 31:
             Game_ClearFrame();
-            func_80025248();
+            Results_Init();
             gGame.unk10 = 32;
             break;
         case 32:
-            gGame.unk10 = func_80025D04();
+            gGame.unk10 = Results_Update();
             break;
         case 33:
             Game_ClearFrame();
@@ -410,7 +410,7 @@ void Game_ThreadMain(void *arg) {
     Sys_DisableFpuExceptions();
     Scores_SetDefaults();
     Game_InitDefaults();
-    func_8000E298(2);
+    PadMgr_Request(2);
     gGame.unk0 = 0;
     gGame.unk17 = 0;
     gGame.unk1D = 1;
@@ -444,16 +444,16 @@ void Game_ThreadMain(void *arg) {
                 Sound_UpdateFading();
                 Sound_UpdatePanning();
                 Sound_UpdateDucking();
-                if (func_80021B08(gGame.unk0) != 0) {
+                if (Gfx_BeginFrame(gGame.unk0) != 0) {
                     if (D_80089A4B) {
-                        func_8000DFF0();
+                        PadMgr_UpdateInput();
                     }
-                    func_8001F0F8(0, 0xF801F801);
+                    PerfMeter_Mark(0, 0xF801F801);
                     Game_UpdateMode();
-                    func_8001F0F8(0, 0x10001);
+                    PerfMeter_Mark(0, 0x10001);
                     gGame.unk0++;
                     Mem_UpdateDeferredFrees();
-                    func_80021DEC();
+                    Gfx_EndFrame();
                 }
                 break;
             case 3:
@@ -478,15 +478,15 @@ void Crash_PrintFlags(u32 value, char *label, struct S_547E0_5630 *descs, s16 y)
     s32 first = 1;
     s16 x;
 
-    sprintf(D_8009E430, "%s x%08x", label, value);
-    func_8001C72C(0x10, y, D_8009E430);
+    sprintf(gTextBuffer, "%s x%08x", label, value);
+    Text_DrawSmall(0x10, y, gTextBuffer);
     x = 0x10;
     y += 8;
     while (descs->unk0 != 0) {
         if ((descs->unk0 & value) == descs->unk4) {
-            sprintf(D_8009E430, "%c%s", first ? ' ' : ',', descs->unk8);
-            func_8001C72C(x, y, D_8009E430);
-            x += strlen(D_8009E430) * 7;
+            sprintf(gTextBuffer, "%c%s", first ? ' ' : ',', descs->unk8);
+            Text_DrawSmall(x, y, gTextBuffer);
+            x += strlen(gTextBuffer) * 7;
             if (first) {
                 first = 0;
             }
@@ -498,52 +498,52 @@ void Crash_PrintFlags(u32 value, char *label, struct S_547E0_5630 *descs, s16 y)
 void Crash_Draw(OSThread *thread) {
     __OSThreadContext *ctx = &thread->context;
 
-    if (func_80021B08(gGame.unk0)) {
-        func_80020AB4(0x10001);
-        func_80021D04(0);
-        func_800211BC();
-        func_80021338(1);
-        func_8001C564();
-        sprintf(D_8009E430, "thread   %d", thread->id);
-        func_8001C72C(0x10, 0x10, D_8009E430);
-        sprintf(D_8009E430, "epc      x%08x", ctx->pc);
-        func_8001C72C(0x10, 0x18, D_8009E430);
-        sprintf(D_8009E430, "badvaddr x%08x", ctx->badvaddr);
-        func_8001C72C(0xA0, 0x18, D_8009E430);
+    if (Gfx_BeginFrame(gGame.unk0)) {
+        Gfx_SetClearColor(0x10001);
+        Gfx_BeginTask(0);
+        Gfx_ClearDepth();
+        Gfx_SetColorImage(1);
+        Text_SetupSmallFont();
+        sprintf(gTextBuffer, "thread   %d", thread->id);
+        Text_DrawSmall(0x10, 0x10, gTextBuffer);
+        sprintf(gTextBuffer, "epc      x%08x", ctx->pc);
+        Text_DrawSmall(0x10, 0x18, gTextBuffer);
+        sprintf(gTextBuffer, "badvaddr x%08x", ctx->badvaddr);
+        Text_DrawSmall(0xA0, 0x18, gTextBuffer);
         Crash_PrintFlags(ctx->cause, "cause   ", sCrashCauseFlags, 0x20);
         Crash_PrintFlags(ctx->sr, "sr      ", sCrashSrFlags, 0x30);
         Crash_PrintFlags(ctx->fpcsr, "fpcsr   ", sCrashFpcsrFlags, 0x40);
-        sprintf(D_8009E430, "v0 x%016llx v1 x%016llx", ctx->v0, ctx->v1);
-        func_8001C72C(0x10, 0x58, D_8009E430);
-        sprintf(D_8009E430, "at x%016llx a0 x%016llx", ctx->at, ctx->a0);
-        func_8001C72C(0x10, 0x60, D_8009E430);
-        sprintf(D_8009E430, "a1 x%016llx a2 x%016llx", ctx->a1, ctx->a2);
-        func_8001C72C(0x10, 0x68, D_8009E430);
-        sprintf(D_8009E430, "a3 x%016llx t0 x%016llx", ctx->a3, ctx->t0);
-        func_8001C72C(0x10, 0x70, D_8009E430);
-        sprintf(D_8009E430, "t1 x%016llx t2 x%016llx", ctx->t1, ctx->t2);
-        func_8001C72C(0x10, 0x78, D_8009E430);
-        sprintf(D_8009E430, "t3 x%016llx t4 x%016llx", ctx->t3, ctx->t4);
-        func_8001C72C(0x10, 0x80, D_8009E430);
-        sprintf(D_8009E430, "t5 x%016llx t6 x%016llx", ctx->t5, ctx->t6);
-        func_8001C72C(0x10, 0x88, D_8009E430);
-        sprintf(D_8009E430, "t7 x%016llx t8 x%016llx", ctx->t7, ctx->t8);
-        func_8001C72C(0x10, 0x90, D_8009E430);
-        sprintf(D_8009E430, "t9 x%016llx s0 x%016llx", ctx->t9, ctx->s0);
-        func_8001C72C(0x10, 0x98, D_8009E430);
-        sprintf(D_8009E430, "s1 x%016llx s2 x%016llx", ctx->s1, ctx->s2);
-        func_8001C72C(0x10, 0xA0, D_8009E430);
-        sprintf(D_8009E430, "s3 x%016llx s4 x%016llx", ctx->s3, ctx->s4);
-        func_8001C72C(0x10, 0xA8, D_8009E430);
-        sprintf(D_8009E430, "s5 x%016llx s6 x%016llx", ctx->s5, ctx->s6);
-        func_8001C72C(0x10, 0xB0, D_8009E430);
-        sprintf(D_8009E430, "s7 x%016llx s8 x%016llx", ctx->s7, ctx->s8);
-        func_8001C72C(0x10, 0xB8, D_8009E430);
-        sprintf(D_8009E430, "gp x%016llx sp x%016llx", ctx->gp, ctx->sp);
-        func_8001C72C(0x10, 0xC0, D_8009E430);
-        sprintf(D_8009E430, "ra x%016llx", ctx->ra);
-        func_8001C72C(0x10, 0xC8, D_8009E430);
+        sprintf(gTextBuffer, "v0 x%016llx v1 x%016llx", ctx->v0, ctx->v1);
+        Text_DrawSmall(0x10, 0x58, gTextBuffer);
+        sprintf(gTextBuffer, "at x%016llx a0 x%016llx", ctx->at, ctx->a0);
+        Text_DrawSmall(0x10, 0x60, gTextBuffer);
+        sprintf(gTextBuffer, "a1 x%016llx a2 x%016llx", ctx->a1, ctx->a2);
+        Text_DrawSmall(0x10, 0x68, gTextBuffer);
+        sprintf(gTextBuffer, "a3 x%016llx t0 x%016llx", ctx->a3, ctx->t0);
+        Text_DrawSmall(0x10, 0x70, gTextBuffer);
+        sprintf(gTextBuffer, "t1 x%016llx t2 x%016llx", ctx->t1, ctx->t2);
+        Text_DrawSmall(0x10, 0x78, gTextBuffer);
+        sprintf(gTextBuffer, "t3 x%016llx t4 x%016llx", ctx->t3, ctx->t4);
+        Text_DrawSmall(0x10, 0x80, gTextBuffer);
+        sprintf(gTextBuffer, "t5 x%016llx t6 x%016llx", ctx->t5, ctx->t6);
+        Text_DrawSmall(0x10, 0x88, gTextBuffer);
+        sprintf(gTextBuffer, "t7 x%016llx t8 x%016llx", ctx->t7, ctx->t8);
+        Text_DrawSmall(0x10, 0x90, gTextBuffer);
+        sprintf(gTextBuffer, "t9 x%016llx s0 x%016llx", ctx->t9, ctx->s0);
+        Text_DrawSmall(0x10, 0x98, gTextBuffer);
+        sprintf(gTextBuffer, "s1 x%016llx s2 x%016llx", ctx->s1, ctx->s2);
+        Text_DrawSmall(0x10, 0xA0, gTextBuffer);
+        sprintf(gTextBuffer, "s3 x%016llx s4 x%016llx", ctx->s3, ctx->s4);
+        Text_DrawSmall(0x10, 0xA8, gTextBuffer);
+        sprintf(gTextBuffer, "s5 x%016llx s6 x%016llx", ctx->s5, ctx->s6);
+        Text_DrawSmall(0x10, 0xB0, gTextBuffer);
+        sprintf(gTextBuffer, "s7 x%016llx s8 x%016llx", ctx->s7, ctx->s8);
+        Text_DrawSmall(0x10, 0xB8, gTextBuffer);
+        sprintf(gTextBuffer, "gp x%016llx sp x%016llx", ctx->gp, ctx->sp);
+        Text_DrawSmall(0x10, 0xC0, gTextBuffer);
+        sprintf(gTextBuffer, "ra x%016llx", ctx->ra);
+        Text_DrawSmall(0x10, 0xC8, gTextBuffer);
         gGame.unk0++;
-        func_80021DEC();
+        Gfx_EndFrame();
     }
 }

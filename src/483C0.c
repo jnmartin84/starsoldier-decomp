@@ -5,8 +5,8 @@ struct S_23060_0 {
     /* 0x00 */ char pad0[0x20];
     /* 0x20 */ u8 *unk20;
 };
-/* An animation player (the object func_800240B0 in src/23060.c advances): the model
- * func_80022CF0 loads, the current and end frames, the speed, and two animation indices. */
+/* An animation player (the object AnimPlayer_Update in src/23060.c advances): the model
+ * Model_LoadCompressed loads, the current and end frames, the speed, and two animation indices. */
 struct S_23060_2 {
     /* 0x00 */ struct S_23060_0 *unk0;
     /* 0x04 */ f32 unk4;
@@ -77,7 +77,7 @@ struct S_483C0_1 {
     /* 0x0D */ char padD[0x3];
     /* 0x10 */ struct S_483C0_3 unk10[2];
 };
-/* (src/1FCA0.c's D_8009F670) */
+/* (src/1FCA0.c's gGfx) */
 struct S_D_8009F670 {
     /* 0x000 */ char pad0[0x4];
     /* 0x004 */ struct S_D_8009F674 *unk4;
@@ -155,8 +155,8 @@ extern struct S_483C0_1 sCreditsPages[];
 extern u32 D_8007F458[];
 extern void (*sCreditsPageDrawers[])(struct S_483C0_1 *, s32);
 extern s16 D_8009F7EA;
-extern struct S_D_8009F670 D_8009F670;
-extern struct S_D_8009E4B0 D_8009E4B0;
+extern struct S_D_8009F670 gGfx;
+extern struct S_D_8009E4B0 gTextMetrics;
 extern s16 gMenuState;
 extern s32 D_7159B0;
 extern s32 D_71A790;
@@ -182,9 +182,9 @@ extern struct S_D_800A38E0 gEntityPool;
 extern u8 gEntityTextures[][0x14];
 void Entity_DrawTrail(struct S_483C0_0 *entity);
 extern s8 D_800A9519;
-extern f32 D_8009F868[4][4];
+extern f32 gMatrixStack[4][4];
 void Entity_DrawTexturedTrail(struct S_483C0_0 *entity);
-extern f32 D_800A04E8[4][4];
+extern f32 gPartMatrix[4][4];
 void Entity_InitSprite(struct S_483C0_0 *entity);
 void Entity_InitTrail(struct S_483C0_0 *entity);
 void Entity_InitKind13(struct S_483C0_0 *entity);
@@ -227,7 +227,7 @@ struct S_D_800A9470 sKind00Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f
 struct S_D_800A9470 sKind23Template = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 4.0f, 8.0f, 0x800200, 1, 255, -1, 23, -1, -1, -1, 255, 255, 255, -1, -1, 0, 0 };
 struct S_18EC0_5 sKind26ObjectDef = { 0, 0, 1, (void *) 0xA91780, (void *) 0xA92FC0, 0x0100022C, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 };
 struct S_18EC0_5 sKind27ObjectDef = { 0, 0, 1, (void *) 0xA91780, (void *) 0xA92FC0, 0x01000374, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 };
-/* Two scale curves for func_8000D11C: value and time pairs, ended by a time of -2. */
+/* Two scale curves for Spline_EvalFloatKeys: value and time pairs, ended by a time of -2. */
 f32 sLaserScaleCurve[12] = { 0.1f, -1.0f, 0.1f, 0.0f, 0.1f, 20.0f, 1.5f, 40.0f, 1.0f, 60.0f, 1.0f, -2.0f };
 f32 sBurstScaleCurve[10] = { 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 10.0f, 1.0f, 30.0f, 1.0f, -2.0f };
 /* The entity kinds' handlers (src/45860.c calls them): one table per phase. */
@@ -377,82 +377,82 @@ void Entity_SpawnChild(struct S_483C0_0 *entity, struct S_D_800A9470 *template, 
 }
 
 void Entity_DrawTexturedTrail(struct S_483C0_0 *entity) {
-    gSPClearGeometryMode(D_8009F670.unk4->unk8++, G_CULL_BOTH);
-    Math_MtxFToMtx(D_8009F670.unk4->unkE060, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
-    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+    gSPClearGeometryMode(gGfx.unk4->unk8++, G_CULL_BOTH);
+    Math_MtxFToMtx(gGfx.unk4->unkE060, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
+    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    D_8009F670.unk4->unkE35C++;
-    func_8000B7D0(6);
-    func_8000B88C(gEntityTextures, gEntityPool.unk0, 2, 0, 0);
+    gGfx.unk4->unkE35C++;
+    Gfx_SetupSpriteMode(6);
+    Gfx_LoadSprite(gEntityTextures, gEntityPool.unk0, 2, 0, 0);
     Entity_DrawTrail(entity);
-    gSPSetGeometryMode(D_8009F670.unk4->unk8++, G_CULL_BACK);
+    gSPSetGeometryMode(gGfx.unk4->unk8++, G_CULL_BACK);
 }
 
 void Entity_DrawLaserMesh(struct S_483C0_0 *entity, u8 tilt) {
     f32 mtx[4][4];
     Vec3 offset;
 
-    func_800207A8(0xFF, 0xFF, 0xFF, entity->unk8A);
-    func_80020808(4, 8);
-    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_1, 0xFFFFFF00);
-    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
-    gSPTexture(D_8009F670.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, entity->unk8A);
+    Gfx_SetRenderMode(4, 8);
+    gSPLightColor(gGfx.unk4->unk8++, LIGHT_1, 0xFFFFFF00);
+    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
+    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
     if (entity->unk91 == -1) {
-        gSPSegment(D_8009F670.unk4->unk8++, 1, OS_PHYSICAL_TO_K0(entity->unk9C.unk0->unk20));
-        gDPLoadTLUT_pal16(D_8009F670.unk4->unk8++, 0, 0x01005B28);
-        gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, 0x01005920, G_IM_FMT_CI, 32, 32, 0, G_TX_WRAP, G_TX_WRAP, 5,
+        gSPSegment(gGfx.unk4->unk8++, 1, OS_PHYSICAL_TO_K0(entity->unk9C.unk0->unk20));
+        gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, 0x01005B28);
+        gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, 0x01005920, G_IM_FMT_CI, 32, 32, 0, G_TX_WRAP, G_TX_WRAP, 5,
                                5, G_TX_NOLOD, G_TX_NOLOD);
     } else {
-        gSPSegment(D_8009F670.unk4->unk8++, 1, OS_PHYSICAL_TO_K0(gEntityPool.unk0));
-        gDPLoadTLUT_pal16(D_8009F670.unk4->unk8++, 0, ((u32 *) gEntityTextures[entity->unk91])[3]);
-        gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, ((u32 *) gEntityTextures[entity->unk91])[2], G_IM_FMT_CI, 32, 32, 0,
+        gSPSegment(gGfx.unk4->unk8++, 1, OS_PHYSICAL_TO_K0(gEntityPool.unk0));
+        gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, ((u32 *) gEntityTextures[entity->unk91])[3]);
+        gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, ((u32 *) gEntityTextures[entity->unk91])[2], G_IM_FMT_CI, 32, 32, 0,
                                G_TX_WRAP, G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
     }
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
-    func_800228C4(mtx, entity->unk44.z);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
     if (tilt) {
-        func_800226D4(mtx, entity->unk44.x);
+        Math_MtxFRotateX(mtx, entity->unk44.x);
     }
-    func_80022630(mtx, entity->unk38.x * 0.1f, entity->unk38.y * 0.1f, entity->unk38.z * 0.1f);
-    Math_MtxFMul(mtx, D_8009F670.unk4->unkE060, D_8009F868);
-    Math_MtxFToMtx(D_8009F868, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
-    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+    Math_MtxFScale(mtx, entity->unk38.x * 0.1f, entity->unk38.y * 0.1f, entity->unk38.z * 0.1f);
+    Math_MtxFMul(mtx, gGfx.unk4->unkE060, gMatrixStack);
+    Math_MtxFToMtx(gMatrixStack, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
+    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    D_8009F670.unk4->unkE35C++;
-    gSPVertex(D_8009F670.unk4->unk8++, &entity->unk8[11], 20, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 4, 5, 6, 0, 4, 6, 7, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 8, 9, 10, 0, 8, 10, 11, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 9, 12, 13, 0, 9, 13, 10, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 14, 15, 16, 0, 14, 16, 17, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 18, 0, 3, 0, 18, 3, 19, 0);
+    gGfx.unk4->unkE35C++;
+    gSPVertex(gGfx.unk4->unk8++, &entity->unk8[11], 20, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 4, 5, 6, 0, 4, 6, 7, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 8, 9, 10, 0, 8, 10, 11, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 9, 12, 13, 0, 9, 13, 10, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 14, 15, 16, 0, 14, 16, 17, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 18, 0, 3, 0, 18, 3, 19, 0);
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, entity->unk44.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
     if (tilt) {
-        func_800226D4(mtx, entity->unk44.x);
+        Math_MtxFRotateX(mtx, entity->unk44.x);
     }
     offset.x = 0.0f;
     offset.y = 20.0f;
     offset.z = 0.0f;
     Math_MtxFTransformPoint(mtx, &offset, &offset);
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x + offset.x, entity->unk14.y + offset.y, entity->unk14.z + offset.z);
-    func_800228C4(mtx, entity->unk44.z);
+    Math_MtxFTranslate(mtx, entity->unk14.x + offset.x, entity->unk14.y + offset.y, entity->unk14.z + offset.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
     if (tilt) {
-        func_800226D4(mtx, entity->unk44.x);
+        Math_MtxFRotateX(mtx, entity->unk44.x);
     }
-    func_80022630(mtx, entity->unk38.x * 0.1f, 1.0f, entity->unk38.z * 0.1f);
-    Math_MtxFMul(mtx, D_8009F670.unk4->unkE060, D_8009F868);
-    Math_MtxFToMtx(D_8009F868, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
-    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+    Math_MtxFScale(mtx, entity->unk38.x * 0.1f, 1.0f, entity->unk38.z * 0.1f);
+    Math_MtxFMul(mtx, gGfx.unk4->unkE060, gMatrixStack);
+    Math_MtxFToMtx(gMatrixStack, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
+    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    D_8009F670.unk4->unkE35C++;
-    gSPVertex(D_8009F670.unk4->unk8++, entity->unk8, 11, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 0, 1, 2, 0, 3, 2, 4, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 2, 5, 4, 0, 6, 7, 2, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 2, 8, 9, 0, 2, 9, 10, 0);
+    gGfx.unk4->unkE35C++;
+    gSPVertex(gGfx.unk4->unk8++, entity->unk8, 11, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 3, 2, 4, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 2, 5, 4, 0, 6, 7, 2, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 2, 8, 9, 0, 2, 9, 10, 0);
 }
 
 
@@ -472,8 +472,8 @@ void Entity_MoveStraight(struct S_483C0_0 *entity) {
 
     entity->unk20 = entity->unk14;
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, entity->unk44.z);
-    func_800226D4(mtx, entity->unk44.x);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
+    Math_MtxFRotateX(mtx, entity->unk44.x);
     step.x = 0.0f;
     step.y = -entity->unk68;
     step.z = 0.0f;
@@ -495,7 +495,7 @@ void Entity_MoveStraight(struct S_483C0_0 *entity) {
     entity->unk2C.x = entity->unk14.x - entity->unk20.x;
     entity->unk2C.y = entity->unk14.y - entity->unk20.y;
     entity->unk2C.z = entity->unk14.z - entity->unk20.z;
-    if (entity->unk8E < 5 && !(entity->unk84 & 0x10) && func_800244D8(&entity->unk14, 1.0f, 0) == 1) {
+    if (entity->unk8E < 5 && !(entity->unk84 & 0x10) && Camera_ClipPoint(&entity->unk14, 1.0f, 0) == 1) {
         Entity_Destroy(entity, 0);
     }
 }
@@ -510,12 +510,12 @@ void Entity_DrawSprite(struct S_483C0_0 *entity) {
 
     vtx = &entity->unk8[entity->unk99 * D_8009F674->unkE35F];
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
     if (!(entity->unk84 & 0x2000)) {
-        func_800228C4(mtx, entity->unk44.z);
+        Math_MtxFRotateZ(mtx, entity->unk44.z);
     }
     scale = entity->unk70.x * 0.1f;
-    func_80022630(mtx, scale, scale, scale);
+    Math_MtxFScale(mtx, scale, scale, scale);
     if ((entity->unk84 & 0x2000) && entity->unk14.x != 0.0f) {
         Math_MtxFMul(D_8009F778, mtx, mtx);
     }
@@ -528,8 +528,8 @@ void Entity_DrawSprite(struct S_483C0_0 *entity) {
         v->v.cn[3] = (entity->unk8A < 0) ? -entity->unk8A : entity->unk8A;
         v++;
     }
-    gSPVertex(D_8009F670.unk4->unk8++, vtx, 4, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gSPVertex(gGfx.unk4->unk8++, vtx, 4, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
 }
 
 
@@ -550,7 +550,7 @@ void Entity_UpdateTrail(struct S_483C0_0 *entity) {
     }
     entity->unk90 = (entity->unk90 + 1) % entity->unk9A;
     entity->unkC[entity->unk90] = entity->unk14;
-    if (!(entity->unk84 & 8) && !(entity->unk84 & 0x10) && (func_800244D8(&entity->unk14, 1.0f, 0) == 1)) {
+    if (!(entity->unk84 & 8) && !(entity->unk84 & 0x10) && (Camera_ClipPoint(&entity->unk14, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
@@ -597,12 +597,12 @@ void Entity_InitBeam(struct S_483C0_0 *entity) {
     s8 segs;
 
     if (entity->unk84 & 0x800) {
-        memcpy(D_8009F868, entity->unkB4, 0x40);
-        func_8002447C(entity->unkB0, entity->unkB8);
+        memcpy(gMatrixStack, entity->unkB4, 0x40);
+        AnimPlayer_GetPartMatrix(entity->unkB0, entity->unkB8);
         entity->unk14.x = 0.0f;
         entity->unk14.y = 0.0f;
         entity->unk14.z = 0.0f;
-        Math_MtxFTransformPoint(D_800A04E8, &entity->unk14, &entity->unk14);
+        Math_MtxFTransformPoint(gPartMatrix, &entity->unk14, &entity->unk14);
     }
     segs = entity->unk97;
     entity->unk99 = segs * 4;
@@ -618,8 +618,8 @@ void Entity_UpdateBeam(struct S_483C0_0 *entity) {
     if (!(entity->unk84 & 8)) {
         if (!(entity->unk84 & 0x800)) {
             Math_MtxFIdentity(mtx);
-            func_800228C4(mtx, entity->unk44.z);
-            func_800226D4(mtx, entity->unk44.x);
+            Math_MtxFRotateZ(mtx, entity->unk44.z);
+            Math_MtxFRotateX(mtx, entity->unk44.x);
             dir.x = 0.0f;
             dir.y = -entity->unk68;
             dir.z = 0.0f;
@@ -632,23 +632,23 @@ void Entity_UpdateBeam(struct S_483C0_0 *entity) {
             entity->unk20.y = entity->unk14.y + dir.y;
             entity->unk20.z = entity->unk14.z + dir.z;
         } else {
-            memcpy(D_8009F868, entity->unkB4, 0x40);
-            func_8002447C(entity->unkB0, entity->unkB8);
+            memcpy(gMatrixStack, entity->unkB4, 0x40);
+            AnimPlayer_GetPartMatrix(entity->unkB0, entity->unkB8);
             entity->unk14.x = 0.0f;
             entity->unk14.y = 0.0f;
             entity->unk14.z = 0.0f;
-            Math_MtxFTransformPoint(D_800A04E8, &entity->unk14, &entity->unk14);
+            Math_MtxFTransformPoint(gPartMatrix, &entity->unk14, &entity->unk14);
             Math_MtxFIdentity(mtx);
-            func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
-            func_800226D4(mtx, entity->unk44.x);
-            func_800227D0(mtx, entity->unk44.y);
-            func_800228C4(mtx, entity->unk44.z);
-            func_80022560(mtx, -entity->unk14.x, -entity->unk14.y, -entity->unk14.z);
-            Math_MtxFMul(D_800A04E8, mtx, D_800A04E8);
+            Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+            Math_MtxFRotateX(mtx, entity->unk44.x);
+            Math_MtxFRotateY(mtx, entity->unk44.y);
+            Math_MtxFRotateZ(mtx, entity->unk44.z);
+            Math_MtxFTranslate(mtx, -entity->unk14.x, -entity->unk14.y, -entity->unk14.z);
+            Math_MtxFMul(gPartMatrix, mtx, gPartMatrix);
             entity->unk20.x = 0.0f;
             entity->unk20.y = -entity->unk68;
             entity->unk20.z = 0.0f;
-            Math_MtxFTransformPoint(D_800A04E8, &entity->unk20, &entity->unk20);
+            Math_MtxFTransformPoint(gPartMatrix, &entity->unk20, &entity->unk20);
             entity->unk20.z = 200.0f;
         }
     }
@@ -669,7 +669,7 @@ void Entity_DrawBeam(struct S_483C0_0 *entity) {
     Vtx *vtx;
     Vtx *v;
 
-    vtx = &entity->unk8[entity->unk99 * D_8009F670.unk4->unkE35F];
+    vtx = &entity->unk8[entity->unk99 * gGfx.unk4->unkE35F];
     v = vtx;
     step = entity->unk98 * 2;
     for (i = 1; i < entity->unk97; i++) {
@@ -691,23 +691,23 @@ void Entity_DrawBeam(struct S_483C0_0 *entity) {
     Entity_BuildTrailQuad(v, &entity->unkC[entity->unk90], &entity->unkC[entity->unk90 + 1], entity->unk70.x, 0.0f, entity->unk97,
                   entity->unk8A, 0);
     v = vtx;
-    gDPSetCombineMode(D_8009F670.unk4->unk8++, G_CC_SHADE, G_CC_SHADE);
-    gSPClearGeometryMode(D_8009F670.unk4->unk8++, G_LIGHTING);
+    gDPSetCombineMode(gGfx.unk4->unk8++, G_CC_SHADE, G_CC_SHADE);
+    gSPClearGeometryMode(gGfx.unk4->unk8++, G_LIGHTING);
     n = entity->unk99 - 4;
     for (i = 0; i < entity->unk99 - 4; i += 4) {
         if (!(i & 0x1F)) {
             batch = (n > 32) ? 32 : n;
-            gSPVertex(D_8009F670.unk4->unk8++, OS_PHYSICAL_TO_K0(v), batch, 0);
+            gSPVertex(gGfx.unk4->unk8++, OS_PHYSICAL_TO_K0(v), batch, 0);
             n -= batch;
         }
         v += 4;
         j = i - i / 32 * 32;
-        gSP2Triangles(D_8009F670.unk4->unk8++, j + 1, j + 2, j, 0, j + 2, j + 3, j, 0);
+        gSP2Triangles(gGfx.unk4->unk8++, j + 1, j + 2, j, 0, j + 2, j + 3, j, 0);
     }
-    gDPSetCombineMode(D_8009F670.unk4->unk8++, G_CC_MODULATERGBA, G_CC_MODULATERGBA);
-    gSPSetGeometryMode(D_8009F670.unk4->unk8++, G_LIGHTING);
-    gSPVertex(D_8009F670.unk4->unk8++, OS_PHYSICAL_TO_K0(v), 4, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gDPSetCombineMode(gGfx.unk4->unk8++, G_CC_MODULATERGBA, G_CC_MODULATERGBA);
+    gSPSetGeometryMode(gGfx.unk4->unk8++, G_LIGHTING);
+    gSPVertex(gGfx.unk4->unk8++, OS_PHYSICAL_TO_K0(v), 4, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 0, 2, 3, 0);
 }
 
 
@@ -740,7 +740,7 @@ void Entity_UpdateKind13(struct S_483C0_0 *entity) {
         }
         entity->unk68 += dist;
         Math_MtxFIdentity(mtx);
-        func_800228C4(mtx, entity->unk44.z);
+        Math_MtxFRotateZ(mtx, entity->unk44.z);
         dir.x = 0.0f;
         dir.y = -entity->unk68;
         dir.z = 0.0f;
@@ -768,7 +768,7 @@ void Entity_UpdateKind13(struct S_483C0_0 *entity) {
 void Entity_InitKind14(struct S_483C0_0 *entity) {
     s8 segs;
 
-    entity->unk9C.unk0 = func_80022CF0(0x010034EC, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x010034EC, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     segs = entity->unk97;
     entity->unk99 = segs * 4;
@@ -788,8 +788,8 @@ void Entity_UpdateModelTrail(struct S_483C0_0 *entity) {
         Entity_MoveStraight(entity);
     }
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, entity->unk44.z);
-    func_800226D4(mtx, entity->unk44.x);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
+    Math_MtxFRotateX(mtx, entity->unk44.x);
     offset.x = 0.0f;
     offset.y = entity->unk70.x * 0.05f;
     offset.z = 0.0f;
@@ -800,10 +800,10 @@ void Entity_UpdateModelTrail(struct S_483C0_0 *entity) {
     vel.z = 0.0f;
     vel.y = 0.0f;
     vel.x = 0.0f;
-    func_80010CF8(&pos, &vel, 2.0f * entity->unk70.x, 1.0f, -1, 0xC);
+    Effect_SpawnBlast(&pos, &vel, 2.0f * entity->unk70.x, 1.0f, -1, 0xC);
     entity->unk90 = (entity->unk90 + 1) % entity->unk9A;
     entity->unkC[entity->unk90] = entity->unk14;
-    if (!(entity->unk84 & 8) && !(entity->unk84 & 0x10) && (func_800244D8(&entity->unk14, 1.0f, 0) == 1)) {
+    if (!(entity->unk84 & 8) && !(entity->unk84 & 0x10) && (Camera_ClipPoint(&entity->unk14, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
@@ -813,17 +813,17 @@ void Entity_DrawModelTrail(struct S_483C0_0 *entity) {
     f32 dz;
 
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
     if (entity->unk84 & 0x200) {
         dz = entity->unk14.z - entity->unk70.z;
         if (dz != 0.0f) {
-            func_800226D4(mtx, (dz < 0 ? -1 : 1) * 60.0f);
+            Math_MtxFRotateX(mtx, (dz < 0 ? -1 : 1) * 60.0f);
         }
     }
-    func_800228C4(mtx, entity->unk44.z);
-    func_80022630(mtx, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
+    Math_MtxFScale(mtx, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
     Entity_DrawTexturedTrail(entity);
 }
 
@@ -882,7 +882,7 @@ void Entity_UpdateKind10(struct S_483C0_0 *entity) {
 void Entity_InitKind15(struct S_483C0_0 *entity) {
     s8 segs;
 
-    entity->unk9C.unk0 = func_80022CF0(0x0100065C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x0100065C, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     segs = entity->unk97;
     entity->unk99 = segs * 4;
@@ -906,8 +906,8 @@ void Entity_UpdateKind15(struct S_483C0_0 *entity) {
     }
     Entity_MoveStraight(entity);
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, entity->unk44.z);
-    func_800226D4(mtx, entity->unk44.x);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
+    Math_MtxFRotateX(mtx, entity->unk44.x);
     offset.x = 0.0f;
     offset.y = entity->unk70.x * 0.05f;
     offset.z = 0.0f;
@@ -918,7 +918,7 @@ void Entity_UpdateKind15(struct S_483C0_0 *entity) {
     vel.z = 0.0f;
     vel.y = 0.0f;
     vel.x = 0.0f;
-    func_80010CF8(&pos, &vel, 2.0f * entity->unk70.x, 1.0f, -1, 0xC);
+    Effect_SpawnBlast(&pos, &vel, 2.0f * entity->unk70.x, 1.0f, -1, 0xC);
     entity->unk90 = (entity->unk90 + 1) % entity->unk9A;
     entity->unkC[entity->unk90] = entity->unk14;
 }
@@ -926,7 +926,7 @@ void Entity_UpdateKind15(struct S_483C0_0 *entity) {
 void Entity_InitKind16(struct S_483C0_0 *entity) {
     s8 segs;
 
-    entity->unk9C.unk0 = func_80022CF0(0x0100065C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x0100065C, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     segs = entity->unk97;
     entity->unk99 = segs * 4;
@@ -974,8 +974,8 @@ void Entity_UpdateKind16(struct S_483C0_0 *entity) {
         Entity_MoveStraight(entity);
     }
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, entity->unk44.z);
-    func_800226D4(mtx, entity->unk44.x);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
+    Math_MtxFRotateX(mtx, entity->unk44.x);
     offset.x = 0.0f;
     offset.y = entity->unk70.x * 0.05f;
     offset.z = 0.0f;
@@ -986,10 +986,10 @@ void Entity_UpdateKind16(struct S_483C0_0 *entity) {
     vel.z = 0.0f;
     vel.y = 0.0f;
     vel.x = 0.0f;
-    func_80010CF8(&pos, &vel, 2.0f * entity->unk70.x, 1.0f, -1, 12);
+    Effect_SpawnBlast(&pos, &vel, 2.0f * entity->unk70.x, 1.0f, -1, 12);
     entity->unk90 = (entity->unk90 + 1) % entity->unk9A;
     entity->unkC[entity->unk90] = entity->unk14;
-    if (!(entity->unk84 & 8) && !(entity->unk84 & 0x10) && func_800244D8(&entity->unk14, 1.0f, 0) == 1) {
+    if (!(entity->unk84 & 8) && !(entity->unk84 & 0x10) && Camera_ClipPoint(&entity->unk14, 1.0f, 0) == 1) {
         Entity_StartFade(entity);
     }
 }
@@ -999,20 +999,20 @@ void Entity_DrawKind16(struct S_483C0_0 *entity) {
     f32 scale;
 
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
-    func_800226D4(mtx, entity->unk44.x);
-    func_800228C4(mtx, ((entity->unk8C == 0) ? entity->unk38.z : 0.0f) + entity->unk44.z);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFRotateX(mtx, entity->unk44.x);
+    Math_MtxFRotateZ(mtx, ((entity->unk8C == 0) ? entity->unk38.z : 0.0f) + entity->unk44.z);
     scale = entity->unk70.x * 0.2f;
-    func_80022630(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFScale(mtx, scale, scale, scale);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
     Entity_DrawTexturedTrail(entity);
 }
 
 void Entity_InitKind17(struct S_483C0_0 *entity) {
     s8 segs;
 
-    entity->unk9C.unk0 = func_80022CF0(0x0100308C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x0100308C, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     segs = entity->unk97;
     entity->unk99 = segs * 4;
@@ -1022,7 +1022,7 @@ void Entity_InitKind17(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind18(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x0100065C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x0100065C, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk80 = 60.0f;
 }
@@ -1047,17 +1047,17 @@ void Entity_DrawKind18(struct S_483C0_0 *entity) {
     f32 mtx[4][4];
 
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
-    func_800226D4(mtx, entity->unk44.x);
-    func_800228C4(mtx, entity->unk44.z);
-    func_80022630(mtx, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFRotateX(mtx, entity->unk44.x);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
+    Math_MtxFScale(mtx, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
 }
 
 
 void Entity_InitKind19(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x01000C44, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x01000C44, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk80 = 60.0f;
 }
@@ -1086,17 +1086,17 @@ void Entity_DrawKind19(struct S_483C0_0 *entity) {
     f32 scale;
 
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
-    func_800228C4(mtx, entity->unk44.z);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
     scale = entity->unk70.x * 0.2f;
-    func_80022630(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFScale(mtx, scale, scale, scale);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
 }
 
 
 void Entity_InitKind20(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x0100153C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x0100153C, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk80 = 60.0f;
 }
@@ -1141,16 +1141,16 @@ void Entity_DrawKind20(struct S_483C0_0 *entity) {
     f32 mtx[4][4];
 
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
-    func_800226D4(mtx, entity->unk44.x);
-    func_800228C4(mtx, entity->unk44.z);
-    func_80022630(mtx, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFRotateX(mtx, entity->unk44.x);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
+    Math_MtxFScale(mtx, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
 }
 
 void Entity_InitKind21(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x0100153C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x0100153C, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk80 = func_800406E8(1, 0x1E);
 }
@@ -1171,16 +1171,16 @@ void Entity_DrawKind21(struct S_483C0_0 *entity) {
     f32 scale;
 
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
-    func_800228C4(mtx, entity->unk44.z);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
     scale = entity->unk70.x * 0.2f;
-    func_80022630(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFScale(mtx, scale, scale, scale);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
 }
 
 void Entity_InitKind22(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x01001C54, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x01001C54, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk9C.unk12 = 0;
     entity->unk9C.unk4 = 0.0f;
@@ -1189,9 +1189,9 @@ void Entity_InitKind22(struct S_483C0_0 *entity) {
 }
 
 void Entity_UpdateKind22(struct S_483C0_0 *entity) {
-    func_800240B0(&entity->unk9C);
+    AnimPlayer_Update(&entity->unk9C);
     Entity_MoveStraight(entity);
-    if (func_800244D8(&entity->unk14, 1.0f, 0) == 1) {
+    if (Camera_ClipPoint(&entity->unk14, 1.0f, 0) == 1) {
         Entity_Destroy(entity, 0);
     }
 }
@@ -1201,16 +1201,16 @@ void Entity_DrawKind22(struct S_483C0_0 *entity) {
     f32 scale;
 
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
-    func_800228C4(mtx, entity->unk44.z);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
     scale = entity->unk70.x * 0.2f;
-    func_80022630(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFScale(mtx, scale, scale, scale);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
 }
 
 void Entity_InitKind23(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x01004F44, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x01004F44, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk9C.unk12 = 0;
     entity->unk9C.unk4 = 0.0f;
@@ -1219,9 +1219,9 @@ void Entity_InitKind23(struct S_483C0_0 *entity) {
 }
 
 void Entity_UpdateKind23(struct S_483C0_0 *entity) {
-    func_800240B0(&entity->unk9C);
+    AnimPlayer_Update(&entity->unk9C);
     Entity_MoveStraight(entity);
-    if (func_800244D8(&entity->unk14, 1.0f, 0) == 1) {
+    if (Camera_ClipPoint(&entity->unk14, 1.0f, 0) == 1) {
         Entity_Destroy(entity, 0);
     }
 }
@@ -1230,19 +1230,19 @@ void Entity_DrawKind23(struct S_483C0_0 *entity) {
     f32 mtx[4][4];
     f32 scale;
 
-    func_800207A8(0xFF, 0xFF, 0xFF, entity->unk8A);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, entity->unk8A);
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
-    func_800228C4(mtx, entity->unk44.z);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
     scale = entity->unk70.x * 0.2f;
-    func_80022630(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFScale(mtx, scale, scale, scale);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
 }
 
 
 void Entity_InitKind24(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x010054A4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk70.x = 1.0f;
     entity->unk80 = 60.0f;
@@ -1273,17 +1273,17 @@ void Entity_DrawKind24(struct S_483C0_0 *entity) {
     f32 scale;
 
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
-    func_800228C4(mtx, entity->unk44.z);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
     scale = entity->unk70.x * 0.2f;
-    func_80022630(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFScale(mtx, scale, scale, scale);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
 }
 
 
 void Entity_InitKind25(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x01006E1C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x01006E1C, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk38.x = 0.0f;
     entity->unk38.y = 0.0f;
@@ -1304,7 +1304,7 @@ void Entity_UpdateKind25(struct S_483C0_0 *entity) {
     } else {
         Entity_MoveStraight(entity);
     }
-    if (!(entity->unk84 & 8) && !(entity->unk84 & 0x10) && (func_800244D8(&entity->unk14, 1.0f, 0) == 1)) {
+    if (!(entity->unk84 & 8) && !(entity->unk84 & 0x10) && (Camera_ClipPoint(&entity->unk14, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
@@ -1312,20 +1312,20 @@ void Entity_UpdateKind25(struct S_483C0_0 *entity) {
 void Entity_DrawTumblingModel(struct S_483C0_0 *entity) {
     f32 mtx[4][4];
 
-    func_800207A8(0xFF, 0xFF, 0xFF, entity->unk8A);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, entity->unk8A);
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
-    func_800228C4(mtx, entity->unk44.z);
-    func_800227D0(mtx, entity->unk38.y);
-    func_800226D4(mtx, entity->unk38.x);
-    func_80022630(mtx, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
+    Math_MtxFRotateY(mtx, entity->unk38.y);
+    Math_MtxFRotateX(mtx, entity->unk38.x);
+    Math_MtxFScale(mtx, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
 }
 
 
 void Entity_InitKind26(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x01006E1C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x01006E1C, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk80 = 0.0f;
     entity->unk38.x = 0.0f;
@@ -1348,7 +1348,7 @@ void Entity_UpdateKind26(struct S_483C0_0 *entity) {
             if (entity->unk80 < 0.0f) {
                 entity->unk80 = 4.0f;
                 Sound_Play(0x41);
-                obj = func_8001879C(&sKind26ObjectDef);
+                obj = Obj_Spawn(&sKind26ObjectDef);
                 if (obj != NULL) {
                     Sound_Play(0x41);
                     obj->unk64 = entity->unk14;
@@ -1363,7 +1363,7 @@ void Entity_UpdateKind26(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind27(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x01006E1C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x01006E1C, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk80 = 0.0f;
     entity->unk38.x = 0.0f;
@@ -1390,7 +1390,7 @@ void Entity_UpdateKind27(struct S_483C0_0 *entity) {
                 entity->unk80 = 12.0f;
                 entity->unk38.z += 32.0f;
                 for (i = 0; i < 4; i++) {
-                    obj = func_8001879C(&sKind27ObjectDef);
+                    obj = Obj_Spawn(&sKind27ObjectDef);
                     if (obj != NULL) {
                         Sound_Play(0x41);
                         obj->unk64 = entity->unk14;
@@ -1402,22 +1402,22 @@ void Entity_UpdateKind27(struct S_483C0_0 *entity) {
         }
         Entity_MoveStraight(entity);
     }
-    if (!(entity->unk84 & 8) && !(entity->unk84 & 0x10) && (func_800244D8(&entity->unk14, 1.0f, 0) == 1)) {
+    if (!(entity->unk84 & 8) && !(entity->unk84 & 0x10) && (Camera_ClipPoint(&entity->unk14, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
 
 void Entity_InitKind28(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x010067FC, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x010067FC, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk8A = 0;
     if (entity->unk84 & 0x800) {
-        memcpy(D_8009F868, entity->unkB4, 0x40);
-        func_8002447C(entity->unkB0, entity->unkB8);
+        memcpy(gMatrixStack, entity->unkB4, 0x40);
+        AnimPlayer_GetPartMatrix(entity->unkB0, entity->unkB8);
         entity->unk14.x = 0.0f;
         entity->unk14.y = 0.0f;
         entity->unk14.z = -40.0f;
-        Math_MtxFTransformPoint(D_800A04E8, &entity->unk14, &entity->unk14);
+        Math_MtxFTransformPoint(gPartMatrix, &entity->unk14, &entity->unk14);
     }
 }
 
@@ -1427,12 +1427,12 @@ void Entity_UpdateKind28(struct S_483C0_0 *entity) {
         if (entity->unk8A >= 128.0f) {
             entity->unk8A = 0x80;
         }
-        memcpy(D_8009F868, entity->unkB4, 0x40);
-        func_8002447C(entity->unkB0, entity->unkB8);
+        memcpy(gMatrixStack, entity->unkB4, 0x40);
+        AnimPlayer_GetPartMatrix(entity->unkB0, entity->unkB8);
         entity->unk14.x = 0.0f;
         entity->unk14.y = 0.0f;
         entity->unk14.z = -40.0f;
-        Math_MtxFTransformPoint(D_800A04E8, &entity->unk14, &entity->unk14);
+        Math_MtxFTransformPoint(gPartMatrix, &entity->unk14, &entity->unk14);
     }
 }
 
@@ -1440,18 +1440,18 @@ void Entity_DrawKind28(struct S_483C0_0 *entity) {
     f32 mtx[4][4];
     f32 scale;
 
-    func_800207A8(0xFF, 0xFF, 0xFF, entity->unk8A);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, entity->unk8A);
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
     scale = entity->unk70.x * 0.1f;
-    func_80022630(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFScale(mtx, scale, scale, scale);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
 }
 
 
 void Entity_InitKind29(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x010054A4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk38.x = 0.0f;
     entity->unk80 = 0.0f;
@@ -1459,7 +1459,7 @@ void Entity_InitKind29(struct S_483C0_0 *entity) {
 
 void Entity_UpdateKind29(struct S_483C0_0 *entity) {
     if (!(entity->unk84 & 8)) {
-        if (func_8000D11C(sBurstScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
+        if (Spline_EvalFloatKeys(sBurstScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
             entity->unk80 += 2.0f;
         } else {
             Entity_StartFade(entity);
@@ -1474,18 +1474,18 @@ void Entity_DrawPulsingModel(struct S_483C0_0 *entity) {
     f32 mtx[4][4];
     f32 scale;
 
-    func_800207A8(0xFF, 0xFF, 0xFF, entity->unk8A);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, entity->unk8A);
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
     scale = entity->unk38.x * 0.1f;
-    func_80022630(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFScale(mtx, scale, scale, scale);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
 }
 
 
 void Entity_InitKind30(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x010054A4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk38.x = 0.0f;
     entity->unk80 = 0.0f;
@@ -1507,7 +1507,7 @@ void Entity_UpdateKind30(struct S_483C0_0 *entity) {
         Entity_Spawn(entity->unk4, &entity->unk14, 0, 0);
     }
     if (!(entity->unk84 & 8)) {
-        if (func_8000D11C(sBurstScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
+        if (Spline_EvalFloatKeys(sBurstScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
             entity->unk80 += 2.0f;
         } else {
             Entity_StartFade(entity);
@@ -1520,7 +1520,7 @@ void Entity_UpdateKind30(struct S_483C0_0 *entity) {
 }
 
 void Entity_InitKind31(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x010054A4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk38.x = 0.0f;
     entity->unk80 = 0.0f;
@@ -1542,10 +1542,10 @@ void Entity_UpdateKind31(struct S_483C0_0 *entity) {
         entity->unk68 *= 1.05f;
     }
     if (!(entity->unk84 & 8)) {
-        if (func_8000D11C(sBurstScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
+        if (Spline_EvalFloatKeys(sBurstScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
             entity->unk80 += 2.0f;
         }
-        if (func_800244D8(&entity->unk14, 1.0f, 0) == 1) {
+        if (Camera_ClipPoint(&entity->unk14, 1.0f, 0) == 1) {
             Entity_StartFade(entity);
         }
         Entity_MoveStraight(entity);
@@ -1561,19 +1561,19 @@ void Entity_InitKind32(struct S_483C0_0 *entity) {
     s8 segs;
 
     entity->unk14.x += func_800406E8(1, -20);
-    entity->unk9C.unk0 = func_80022CF0(0x01003D54, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x01003D54, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     segs = entity->unk97;
     entity->unk99 = segs * 4;
     entity->unk9A = (segs + 1) * entity->unk98;
     Entity_AllocTrail(entity);
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, entity->unk44.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
     vel.x = 0.0f;
     vel.y = entity->unk68 * 0.5f;
     vel.z = 0.0f;
     Math_MtxFTransformPoint(mtx, &vel, &vel);
-    func_80010CF8(&entity->unk14, &vel, entity->unk70.x, 1.0f, -1, 6);
+    Effect_SpawnBlast(&entity->unk14, &vel, entity->unk70.x, 1.0f, -1, 6);
 }
 
 void Entity_UpdateKind32(struct S_483C0_0 *entity) {
@@ -1588,8 +1588,8 @@ void Entity_UpdateKind32(struct S_483C0_0 *entity) {
         Entity_MoveStraight(entity);
     }
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, entity->unk44.z);
-    func_800226D4(mtx, entity->unk44.x);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
+    Math_MtxFRotateX(mtx, entity->unk44.x);
     offset.x = 0.0f;
     offset.y = entity->unk70.x * 0.05f;
     offset.z = 0.0f;
@@ -1600,10 +1600,10 @@ void Entity_UpdateKind32(struct S_483C0_0 *entity) {
     vel.z = 0.0f;
     vel.y = 0.0f;
     vel.x = 0.0f;
-    func_80010CF8(&pos, &vel, 2.0f * entity->unk70.x, 1.0f, -1, 0xC);
+    Effect_SpawnBlast(&pos, &vel, 2.0f * entity->unk70.x, 1.0f, -1, 0xC);
     entity->unk90 = (entity->unk90 + 1) % entity->unk9A;
     entity->unkC[entity->unk90] = entity->unk14;
-    if (!(entity->unk84 & 8) && !(entity->unk84 & 0x10) && (func_800244D8(&entity->unk14, 1.0f, 0) == 1)) {
+    if (!(entity->unk84 & 8) && !(entity->unk84 & 0x10) && (Camera_ClipPoint(&entity->unk14, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
@@ -1612,12 +1612,12 @@ void Entity_DrawKind32(struct S_483C0_0 *entity) {
     f32 mtx[4][4];
 
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
-    func_800226D4(mtx, entity->unk44.x);
-    func_800228C4(mtx, entity->unk44.z);
-    func_80022630(mtx, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFRotateX(mtx, entity->unk44.x);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
+    Math_MtxFScale(mtx, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f, entity->unk70.x * 0.2f);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
     Entity_DrawTexturedTrail(entity);
 }
 
@@ -1625,7 +1625,7 @@ void Entity_InitKind33(struct S_483C0_0 *entity) {
     f32 dx;
     f32 dy;
 
-    entity->unk9C.unk0 = func_80022CF0(0x010058F4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x010058F4, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk38.x = 0.0f;
     entity->unk80 = 0.0f;
@@ -1637,7 +1637,7 @@ void Entity_InitKind33(struct S_483C0_0 *entity) {
 
 void Entity_UpdateKind33(struct S_483C0_0 *entity) {
     if (!(entity->unk84 & 8)) {
-        if (func_8000D11C(sBurstScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
+        if (Spline_EvalFloatKeys(sBurstScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
             entity->unk80 += 2.0f;
         } else {
             Entity_StartFade(entity);
@@ -1652,13 +1652,13 @@ void Entity_DrawKind33(struct S_483C0_0 *entity) {
     f32 mtx[4][4];
     f32 scale;
 
-    func_800207A8(0xFF, 0xFF, 0xFF, entity->unk8A);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, entity->unk8A);
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
     scale = entity->unk38.x * 0.1f;
-    func_80022630(mtx, scale, scale, scale);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFScale(mtx, scale, scale, scale);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
 }
 
 void Entity_UpdateKind34(struct S_483C0_0 *entity) {
@@ -1671,14 +1671,14 @@ void Entity_UpdateKind34(struct S_483C0_0 *entity) {
     s16 i;
 
     entity->unk38.y = entity->unk68;
-    if (func_8000D11C(sLaserScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
+    if (Spline_EvalFloatKeys(sLaserScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
         entity->unk80 += 2.0f;
     }
     entity->unk38.x *= entity->unk70.x;
     entity->unk38.z = entity->unk38.x;
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, entity->unk44.z);
-    func_800226D4(mtx, entity->unk44.x);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
+    Math_MtxFRotateX(mtx, entity->unk44.x);
     dir.x = 0.0f;
     dir.y = -entity->unk38.y;
     dir.z = 0.0f;
@@ -1706,7 +1706,7 @@ void Entity_DrawKind34(struct S_483C0_0 *entity) {
 }
 
 void Entity_InitLaser(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x01005D84, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x01005D84, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk8C = 0;
     entity->unk93 = 0;
@@ -1736,19 +1736,19 @@ void Entity_UpdateKind35(struct S_483C0_0 *entity) {
         rot.z = 0.0f;
         for (i = 0; i < 20; i++) {
             rot.z = func_800406E8(0, -45) + entity->unk44.z;
-            func_80010418(&entity->unk14, &rot, 6.0f, 0.1f, 10.0f, entity->unk94, entity->unk95, entity->unk96);
+            Particle_Spawn(&entity->unk14, &rot, 6.0f, 0.1f, 10.0f, entity->unk94, entity->unk95, entity->unk96);
         }
     } else if (entity->unk93 <= 0) {
         entity->unk93++;
     }
     entity->unk38.y = entity->unk68;
-    if (func_8000D11C(sLaserScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
+    if (Spline_EvalFloatKeys(sLaserScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
         entity->unk80 += 2.0f;
     }
     entity->unk38.x *= entity->unk70.x;
     entity->unk38.z = entity->unk38.x;
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, entity->unk44.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
     dir.x = 0.0f;
     dir.y = -entity->unk38.y;
     dir.z = 0.0f;
@@ -1778,20 +1778,20 @@ void Entity_UpdateKind35(struct S_483C0_0 *entity) {
         dir.y = -100.0f;
         dir.z = 0.0f;
         Math_MtxFIdentity(mtx);
-        func_800228C4(mtx, rot.z);
+        Math_MtxFRotateZ(mtx, rot.z);
         Math_MtxFTransformPoint(mtx, &dir, &dir);
         dir.x += entity->unk14.x;
         dir.y += entity->unk14.y;
         dir.z += entity->unk14.z;
-        func_80010418(&dir, &rot, -4.0f, 0.1f, 16.0f, entity->unk94, entity->unk95, entity->unk96);
+        Particle_Spawn(&dir, &rot, -4.0f, 0.1f, 16.0f, entity->unk94, entity->unk95, entity->unk96);
         if (D_8009F674->unkE358 % 7 == 0) {
             Math_MtxFIdentity(mtx);
-            func_800228C4(mtx, entity->unk44.z);
+            Math_MtxFRotateZ(mtx, entity->unk44.z);
             dir.x = 0.0f;
             dir.y = -8.0f;
             dir.z = 0.0f;
             Math_MtxFTransformPoint(mtx, &dir, &dir);
-            func_800128D4(entity->unk10, &dir, entity->unk44.z, entity->unk70.x, entity->unk94, entity->unk95, entity->unk96);
+            Effect_SpawnRipple(entity->unk10, &dir, entity->unk44.z, entity->unk70.x, entity->unk94, entity->unk95, entity->unk96);
         }
     }
 }
@@ -1815,13 +1815,13 @@ void Entity_UpdateKind36(struct S_483C0_0 *entity) {
     pos = entity->unkC[slot];
     rot = entity->unk70;
     rot.z += 180.0f + func_800406E8(0, -10);
-    func_80010418(&pos, &rot, 2.0f, 0.1f, 32.0f, entity->unk94, entity->unk95, entity->unk96);
+    Particle_Spawn(&pos, &rot, 2.0f, 0.1f, 32.0f, entity->unk94, entity->unk95, entity->unk96);
     Entity_UpdateTrail(entity);
 }
 
 
 void Entity_InitKind37(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x0100427C, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x0100427C, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk44.y = 0.0f;
 }
@@ -1832,10 +1832,10 @@ void Entity_UpdateKind37(struct S_483C0_0 *entity) {
     if (D_8009F674->unkE358 % 7 == 0) {
         rot = entity->unk44;
         rot.z += 180.0f + func_800406E8(0, -30);
-        func_80010418(&entity->unk14, &rot, 6.0f, 0.1f, 10.0f, entity->unk94, entity->unk95, entity->unk96);
+        Particle_Spawn(&entity->unk14, &rot, 6.0f, 0.1f, 10.0f, entity->unk94, entity->unk95, entity->unk96);
     }
     Entity_MoveStraight(entity);
-    if (!(entity->unk84 & 8) && (func_800244D8(&entity->unk14, 1.0f, 0) == 1)) {
+    if (!(entity->unk84 & 8) && (Camera_ClipPoint(&entity->unk14, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
@@ -1843,20 +1843,20 @@ void Entity_UpdateKind37(struct S_483C0_0 *entity) {
 void Entity_DrawTintedModel(struct S_483C0_0 *entity) {
     f32 mtx[4][4];
 
-    func_800207A8(entity->unk94, entity->unk95, entity->unk96, entity->unk8A < 0 ? -entity->unk8A : entity->unk8A);
+    Gfx_SetPrimColor(entity->unk94, entity->unk95, entity->unk96, entity->unk8A < 0 ? -entity->unk8A : entity->unk8A);
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
-    func_800228C4(mtx, entity->unk44.z);
-    func_800227D0(mtx, entity->unk44.y);
-    func_80022630(mtx, entity->unk70.x * 0.1f, entity->unk70.x * 0.1f, entity->unk70.x * 0.1f);
-    Math_MtxFMul(mtx, D_8009F674->unkE060, D_8009F868);
-    func_80023598(&entity->unk9C);
+    Math_MtxFTranslate(mtx, entity->unk14.x, entity->unk14.y, entity->unk14.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
+    Math_MtxFRotateY(mtx, entity->unk44.y);
+    Math_MtxFScale(mtx, entity->unk70.x * 0.1f, entity->unk70.x * 0.1f, entity->unk70.x * 0.1f);
+    Math_MtxFMul(mtx, D_8009F674->unkE060, gMatrixStack);
+    AnimPlayer_Draw(&entity->unk9C);
 }
 
 void Entity_InitKind38(struct S_483C0_0 *entity) {
     s16 i;
 
-    entity->unk9C.unk0 = func_80022CF0(0x010054A4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x010054A4, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk38.x = 0.0f;
     entity->unk80 = 0.0f;
@@ -1881,9 +1881,9 @@ void Entity_UpdateKind38(struct S_483C0_0 *entity) {
     pos = entity->unk14;
     pos.x += func_800406E8(0, -100);
     pos.y += func_800406E8(0, -100);
-    func_800105B4(&pos, &size, &vel, 0.0f, -1.0f, func_800406E8(0, 5));
+    Effect_SpawnSprite(&pos, &size, &vel, 0.0f, -1.0f, func_800406E8(0, 5));
     entity->unk14 = *entity->unk10;
-    if (func_8000D11C(sBurstScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
+    if (Spline_EvalFloatKeys(sBurstScaleCurve, &entity->unk38.x, entity->unk80) == 0) {
         entity->unk80 += 2.0f;
     }
     entity->unk38.x *= entity->unk70.x;
@@ -1891,7 +1891,7 @@ void Entity_UpdateKind38(struct S_483C0_0 *entity) {
 
 
 void Entity_InitKind39(struct S_483C0_0 *entity) {
-    entity->unk9C.unk0 = func_80022CF0(0x010047A4, &D_7C6F10, &D_7CBA50);
+    entity->unk9C.unk0 = Model_LoadCompressed(0x010047A4, &D_7C6F10, &D_7CBA50);
     entity->unk9C.unk10 = -1;
     entity->unk44.y = 0.0f;
 }
@@ -1899,7 +1899,7 @@ void Entity_InitKind39(struct S_483C0_0 *entity) {
 void Entity_UpdateKind39(struct S_483C0_0 *entity) {
     entity->unk44.y += 16.0f;
     Entity_MoveStraight(entity);
-    if (!(entity->unk84 & 8) && (func_800244D8(&entity->unk14, 1.0f, 0) == 1)) {
+    if (!(entity->unk84 & 8) && (Camera_ClipPoint(&entity->unk14, 1.0f, 0) == 1)) {
         Entity_StartFade(entity);
     }
 }
@@ -2132,7 +2132,7 @@ void Entity_UpdateKind40(struct S_483C0_0 *entity) {
     }
     entity->unk20 = entity->unk14;
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, entity->unk44.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
     step.x = 0.0f;
     step.y = -entity->unk68;
     step.z = 0.0f;
@@ -2166,28 +2166,28 @@ void Entity_DrawLightning(struct S_483C0_0 *entity) {
     Vtx *vtx;
     Vtx *v;
 
-    vtx = &entity->unk8[entity->unk99 * D_8009F670.unk4->unkE35F];
+    vtx = &entity->unk8[entity->unk99 * gGfx.unk4->unkE35F];
     v = vtx;
     for (i = 0; i < entity->unk97; i++) {
         Entity_BuildTrailQuad(v, &entity->unkC[i], &entity->unkC[i + 1], entity->unk70.x, 0.0f, entity->unk97, entity->unk8A, 0);
         v += 4;
     }
     v = vtx;
-    func_800207A8(entity->unk94, entity->unk95, entity->unk96, (entity->unk8A < 0) ? -entity->unk8A : entity->unk8A);
-    gDPSetCombineMode(D_8009F670.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-    gSPClearGeometryMode(D_8009F670.unk4->unk8++, G_LIGHTING);
+    Gfx_SetPrimColor(entity->unk94, entity->unk95, entity->unk96, (entity->unk8A < 0) ? -entity->unk8A : entity->unk8A);
+    gDPSetCombineMode(gGfx.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+    gSPClearGeometryMode(gGfx.unk4->unk8++, G_LIGHTING);
     n = entity->unk99;
     for (i = 0; i < entity->unk99; i += 4) {
         if (!(i & 0x1F)) {
             batch = (n > 32) ? 32 : n;
-            gSPVertex(D_8009F670.unk4->unk8++, OS_PHYSICAL_TO_K0(v), batch, 0);
+            gSPVertex(gGfx.unk4->unk8++, OS_PHYSICAL_TO_K0(v), batch, 0);
             n -= batch;
         }
         v += 4;
         j = i - i / 32 * 32;
-        gSP2Triangles(D_8009F670.unk4->unk8++, j + 1, j + 2, j, 0, j + 2, j + 3, j, 0);
+        gSP2Triangles(gGfx.unk4->unk8++, j + 1, j + 2, j, 0, j + 2, j + 3, j, 0);
     }
-    gSPSetGeometryMode(D_8009F670.unk4->unk8++, G_LIGHTING);
+    gSPSetGeometryMode(gGfx.unk4->unk8++, G_LIGHTING);
 }
 
 void Entity_InitKind41(struct S_483C0_0 *entity) {
@@ -2204,7 +2204,7 @@ void Entity_UpdateKind41(struct S_483C0_0 *entity) {
     Vec3 *target;
 
     entity->unk20 = entity->unk14;
-    target = func_8001A5EC(entity->unk6C);
+    target = Obj_FindKindPosition(entity->unk6C);
     if (target == NULL) {
         s.tmp.x = entity->unk10->x;
         s.tmp.y = entity->unk10->y;
@@ -2264,7 +2264,7 @@ void Entity_UpdateKind42(struct S_483C0_0 *entity) {
     }
     entity->unk20 = entity->unk14;
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, entity->unk44.z);
+    Math_MtxFRotateZ(mtx, entity->unk44.z);
     step.x = 0.0f;
     step.y = -entity->unk68;
     step.z = 0.0f;

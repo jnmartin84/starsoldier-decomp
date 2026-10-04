@@ -46,7 +46,7 @@ struct S_D_8009F670 {
     /* 0x000 */ char pad0[0xC8];
     /* 0x0C8 */ f32 unkC8[4][4];
 };
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 extern struct S_D_800ABC00 gGame;
 extern u8 D_9F130[];
 extern u8 D_205280[];
@@ -147,13 +147,13 @@ void Sound_GetPanAndDistance(struct S_56E60_0 *pos, f32 *outPan, f32 *outDist, f
     x = pos->unk0;
     y = pos->unk4;
     z = pos->unk8;
-    w = D_8009F670.unkC8[0][3] * x + D_8009F670.unkC8[1][3] * y + D_8009F670.unkC8[2][3] * z + D_8009F670.unkC8[3][3];
+    w = gGfx.unkC8[0][3] * x + gGfx.unkC8[1][3] * y + gGfx.unkC8[2][3] * z + gGfx.unkC8[3][3];
     if (w == 0) {
         w = 0;
     } else {
         w = 1.0f / w;
     }
-    pan = (D_8009F670.unkC8[0][0] * x + D_8009F670.unkC8[1][0] * y + D_8009F670.unkC8[2][0] * z + D_8009F670.unkC8[3][0]) * w;
+    pan = (gGfx.unkC8[0][0] * x + gGfx.unkC8[1][0] * y + gGfx.unkC8[2][0] * z + gGfx.unkC8[3][0]) * w;
     if ((pan < 0.0f ? -pan : pan) > 1.0f) {
         if (prevPan != NULL) {
             pan = *prevPan / 90.0f;

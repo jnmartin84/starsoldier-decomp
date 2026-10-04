@@ -1,13 +1,13 @@
-/* The timing meters (func_8001F0A0 ... func_8001F31C). src/1FCA0.c was two translation units:
+/* The timing meters (PerfMeter_Init ... PerfMeter_Draw). src/1FCA0.c was two translation units:
  * this one ends at 0x8001F9C0 (INFERRED: the only 16-aligned function start between
- * func_8001F31C and func_8001FFE8) and its .rodata is func_8001F31C's 1.1 padded to 16
+ * PerfMeter_Draw and Gfx_DrawMotionBlur) and its .rodata is PerfMeter_Draw's 1.1 padded to 16
  * (0x80082F00-0x80082F10, MEASURED: the zero double at 0x80082F08 is no code's); the graphics
  * unit continues in src/205C0.c. */
 
 #include "common.h"
 #include <PR/gs2dex.h>
 
-/* A byte triple (src/23060.c's func_80022480 sets one). */
+/* A byte triple (src/23060.c's Math_SetAxisOrder sets one). */
 struct S_23060_3 {
     /* 0x0 */ s8 unk0;
     /* 0x1 */ s8 unk1;
@@ -23,7 +23,7 @@ struct S_1FCA0_1 {
     /* 0x48 */ u64 unk48[16];
 };
 /* The timing meters: per meter the current and the previous frame record index (the records
- * are D_8009ED10, four frames of three meters). */
+ * are sPerfMeterRecords, four frames of three meters). */
 struct S_D_8009ECE0 {
     /* 0x000 */ s32 unk0[3];
     /* 0x00C */ s32 unkC[3];
@@ -55,7 +55,7 @@ struct S_1FCA0_2 {
     /* 0x64 */ s8 unk64;
     /* 0x65 */ char pad65[0x3];
 };
-/* The display state D_8009F670.unk4 points to. */
+/* The display state gGfx.unk4 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ void *unk0;
     /* 0x0004 */ struct S_1FCA0_2 *unk4;
@@ -150,7 +150,7 @@ struct S_D_800754FC {
 };
 extern u16 D_800A9C84;
 extern u8 D_DA800[];
-void func_8001F0F8(s32 meter, s32 color);
+void PerfMeter_Mark(s32 meter, s32 color);
 f32 __sinf(f32);
 extern s16 D_8009F7E6;
 extern s32 D_8009F7D8;
@@ -179,27 +179,27 @@ extern u8 D_8006B7D0[];
 extern u64 D_80101C00[];
 extern u64 D_8010DC00[];
 
-struct S_D_8009ECE0 D_8009ECE0;
-struct S_1FCA0_1 D_8009ED10[4][3];
-extern struct S_D_8009F670 D_8009F670;
+struct S_D_8009ECE0 sPerfMeter;
+struct S_1FCA0_1 sPerfMeterRecords[4][3];
+extern struct S_D_8009F670 gGfx;
 
-void func_8001F0A0(void) {
+void PerfMeter_Init(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        D_8009ECE0.unkC[i] = -1;
-        D_8009ECE0.unk0[i] = 0;
-        D_8009ED10[0][i].unk4 = 2;
-        D_8009ED10[1][i].unk4 = 2;
-        D_8009ED10[2][i].unk4 = 2;
-        D_8009ED10[3][i].unk4 = 2;
+        sPerfMeter.unkC[i] = -1;
+        sPerfMeter.unk0[i] = 0;
+        sPerfMeterRecords[0][i].unk4 = 2;
+        sPerfMeterRecords[1][i].unk4 = 2;
+        sPerfMeterRecords[2][i].unk4 = 2;
+        sPerfMeterRecords[3][i].unk4 = 2;
     }
-    D_8009ECE0.unk18 = 0;
-    D_8009ECE0.unk1C = 2;
+    sPerfMeter.unk18 = 0;
+    sPerfMeter.unk1C = 2;
 }
 
-void func_8001F0F8(s32 meter, s32 color) {
-    struct S_1FCA0_1 *rec = &D_8009ED10[D_8009ECE0.unk0[meter]][meter];
+void PerfMeter_Mark(s32 meter, s32 color) {
+    struct S_1FCA0_1 *rec = &sPerfMeterRecords[sPerfMeter.unk0[meter]][meter];
 
     if (rec->unk4 == 1) {
         rec->unk8[rec->unk0] = color;
@@ -214,28 +214,28 @@ void func_8001F0F8(s32 meter, s32 color) {
     }
 }
 
-void func_8001F1E0(s32 meter, s32 color) {
-    struct S_1FCA0_1 *rec = &D_8009ED10[D_8009ECE0.unk0[meter]][meter];
+void PerfMeter_Begin(s32 meter, s32 color) {
+    struct S_1FCA0_1 *rec = &sPerfMeterRecords[sPerfMeter.unk0[meter]][meter];
 
     if (rec->unk4 == 2) {
         rec->unk0 = 0;
         rec->unk4 = 1;
-        func_8001F0F8(meter, color);
+        PerfMeter_Mark(meter, color);
     }
 }
 
-void func_8001F268(s32 meter) {
-    struct S_1FCA0_1 *rec = &D_8009ED10[D_8009ECE0.unk0[meter]][meter];
+void PerfMeter_End(s32 meter) {
+    struct S_1FCA0_1 *rec = &sPerfMeterRecords[sPerfMeter.unk0[meter]][meter];
 
-    func_8001F0F8(meter, 0x10001);
+    PerfMeter_Mark(meter, 0x10001);
     rec->unk4 = 2;
     if (rec->unk0 >= 2) {
-        D_8009ECE0.unkC[meter] = D_8009ECE0.unk0[meter];
-        D_8009ECE0.unk0[meter] = (D_8009ECE0.unk0[meter] + 1) & 3;
+        sPerfMeter.unkC[meter] = sPerfMeter.unk0[meter];
+        sPerfMeter.unk0[meter] = (sPerfMeter.unk0[meter] + 1) & 3;
     }
 }
 
-void func_8001F31C(void) {
+void PerfMeter_Draw(void) {
     u32 i;
     s32 k;
     struct S_1FCA0_1 *rec;
@@ -251,13 +251,13 @@ void func_8001F31C(void) {
     u16 c;
 
     for (i = 0; i < 3; i++) {
-        if ((idx[i] = D_8009ECE0.unkC[i]) == -1) {
+        if ((idx[i] = sPerfMeter.unkC[i]) == -1) {
             return;
         }
     }
     max = 0;
     for (i = 0; i < 3; i++) {
-        rec = &D_8009ED10[idx[i]][i];
+        rec = &sPerfMeterRecords[idx[i]][i];
         if (rec->unk4 == 2 && rec->unk0 >= 2) {
             elapsed = rec->unk48[rec->unk0 - 1] - rec->unk48[0];
             if (elapsed > max) {
@@ -265,44 +265,44 @@ void func_8001F31C(void) {
             }
         }
     }
-    if ((u32) D_8009ECE0.unk1C >= 6 && max < 0x3A07F5) {
-        D_8009ECE0.unk1C = 5;
+    if ((u32) sPerfMeter.unk1C >= 6 && max < 0x3A07F5) {
+        sPerfMeter.unk1C = 5;
     }
-    if ((f64) max * 1.1 < (u64) (u32) (D_8009ECE0.unk1C - 1) * 0xB9B31) {
-        if (D_8009ECE0.unk18 > 60.0f) {
-            D_8009ECE0.unk18 = 0;
-            D_8009ECE0.unk1C--;
+    if ((f64) max * 1.1 < (u64) (u32) (sPerfMeter.unk1C - 1) * 0xB9B31) {
+        if (sPerfMeter.unk18 > 60.0f) {
+            sPerfMeter.unk18 = 0;
+            sPerfMeter.unk1C--;
         } else {
-            D_8009ECE0.unk18 += 2;
+            sPerfMeter.unk18 += 2;
         }
     }
-    if (max > (u64) (u32) D_8009ECE0.unk1C * 0xB9B31) {
-        D_8009ECE0.unk1C = (u32) (max / 0xB9B31) + 1;
-        D_8009ECE0.unk18 = 0;
+    if (max > (u64) (u32) sPerfMeter.unk1C * 0xB9B31) {
+        sPerfMeter.unk1C = (u32) (max / 0xB9B31) + 1;
+        sPerfMeter.unk18 = 0;
     }
-    if ((u32) D_8009ECE0.unk1C < 2) {
-        D_8009ECE0.unk1C = 2;
+    if ((u32) sPerfMeter.unk1C < 2) {
+        sPerfMeter.unk1C = 2;
     }
-    if ((u32) D_8009ECE0.unk1C < 6) {
+    if ((u32) sPerfMeter.unk1C < 6) {
         if (D_800A9C84 & 2) {
-            D_8009ECE0.unk20 = 60;
-            D_8009ECE0.unk28 = D_8009F670.unk178 - 60;
-            D_8009ECE0.unk24 = D_8009F670.unk17A - 34;
-            D_8009ECE0.unk2C = D_8009F670.unk17A - 24;
+            sPerfMeter.unk20 = 60;
+            sPerfMeter.unk28 = gGfx.unk178 - 60;
+            sPerfMeter.unk24 = gGfx.unk17A - 34;
+            sPerfMeter.unk2C = gGfx.unk17A - 24;
         } else {
-            D_8009ECE0.unk20 = 30;
-            D_8009ECE0.unk28 = D_8009F670.unk178 - 30;
-            D_8009ECE0.unk24 = D_8009F670.unk17A - 17;
-            D_8009ECE0.unk2C = D_8009F670.unk17A - 12;
+            sPerfMeter.unk20 = 30;
+            sPerfMeter.unk28 = gGfx.unk178 - 30;
+            sPerfMeter.unk24 = gGfx.unk17A - 17;
+            sPerfMeter.unk2C = gGfx.unk17A - 12;
         }
-        scale = (u64) (u32) D_8009ECE0.unk1C * 0xB9B31 / (D_8009ECE0.unk28 - D_8009ECE0.unk20 + 1);
-        h = (D_8009ECE0.unk2C - D_8009ECE0.unk24 + 1) / 3;
-        gDPPipeSync(D_8009F670.unk4->unk8++);
-        func_80020808(2, 2);
-        y = D_8009ECE0.unk24;
-        x = D_8009ECE0.unk20;
+        scale = (u64) (u32) sPerfMeter.unk1C * 0xB9B31 / (sPerfMeter.unk28 - sPerfMeter.unk20 + 1);
+        h = (sPerfMeter.unk2C - sPerfMeter.unk24 + 1) / 3;
+        gDPPipeSync(gGfx.unk4->unk8++);
+        Gfx_SetRenderMode(2, 2);
+        y = sPerfMeter.unk24;
+        x = sPerfMeter.unk20;
         for (i = 0; i < 3; i++) {
-            rec = &D_8009ED10[idx[i]][i];
+            rec = &sPerfMeterRecords[idx[i]][i];
             if (rec->unk4 != 2 || rec->unk0 < 2) {
                 continue;
             }
@@ -311,21 +311,21 @@ void func_8001F31C(void) {
                 elapsed = rec->unk48[k] - rec->unk48[k - 1U];
                 x1 = (u32) (elapsed / scale) + x;
                 c = rec->unk8[k - 1U];
-                func_800207A8((c & 0xF800) >> 8, (c & 0x7C0) >> 3, (c & 0x3E) << 2, 0xFF);
-                gDPFillRectangle(D_8009F670.unk4->unk8++, x, y, x1 + 1, y2 * 1);
+                Gfx_SetPrimColor((c & 0xF800) >> 8, (c & 0x7C0) >> 3, (c & 0x3E) << 2, 0xFF);
+                gDPFillRectangle(gGfx.unk4->unk8++, x, y, x1 + 1, y2 * 1);
                 x = x1;
             }
-            x = D_8009ECE0.unk20;
+            x = sPerfMeter.unk20;
             y += h;
         }
-        scale = (D_8009ECE0.unk28 - D_8009ECE0.unk20 + 1) / (u32) D_8009ECE0.unk1C;
-        y = D_8009ECE0.unk24;
-        y2 = D_8009ECE0.unk2C;
-        func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-        for (i = 0; i <= D_8009ECE0.unk1C; i++) {
-            gDPFillRectangle(D_8009F670.unk4->unk8++, x, y, x + 2, y2);
+        scale = (sPerfMeter.unk28 - sPerfMeter.unk20 + 1) / (u32) sPerfMeter.unk1C;
+        y = sPerfMeter.unk24;
+        y2 = sPerfMeter.unk2C;
+        Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
+        for (i = 0; i <= sPerfMeter.unk1C; i++) {
+            gDPFillRectangle(gGfx.unk4->unk8++, x, y, x + 2, y2);
             x += scale;
         }
-        gDPPipeSync(D_8009F670.unk4->unk8++);
+        gDPPipeSync(gGfx.unk4->unk8++);
     }
 }

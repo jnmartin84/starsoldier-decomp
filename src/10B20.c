@@ -1,13 +1,13 @@
 #include "common.h"
 
-/* The block func_80017D64 allocates (0x14 bytes) for an object with flag 1. */
+/* The block Effect_LoadModel allocates (0x14 bytes) for an object with flag 1. */
 struct S_10B20_3 {
     /* 0x000 */ struct S_23060_0 *unk0;
     /* 0x004 */ char pad4[0xC];
     /* 0x010 */ s16 unk10;
     /* 0x012 */ char pad12[0x2];
 };                                                  /* size = 0x14 */
-/* What the word at +0 points to for kinds 0x17 and 0x18 (passed to func_8001D174). */
+/* What the word at +0 points to for kinds 0x17 and 0x18 (passed to TextBox_Start). */
 struct S_10B20_4 {
     /* 0x000 */ char pad0[0xE];
     /* 0x00E */ u8 unkE;
@@ -50,7 +50,7 @@ struct S_D_800A94B0 {
     /* 0x048 */ char pad48[0x6];
     /* 0x04E */ u16 unk4E;
 };
-/* The spawn description func_80016D7C copies into an object. */
+/* The spawn description Effect_SpawnLensFlare copies into an object. */
 struct S_10B20_6 {
     /* 0x000 */ Vec3 unk0;
     /* 0x00C */ Vec3 unkC;
@@ -89,8 +89,8 @@ struct S_10B20_5 {
     /* 0x023 */ char pad23[0x1];
 };                                                  /* size = 0x24 */
 /* One entry of the object table D_80089CEC (0x60 entries of 0x44 bytes). The kind at +0x3C
- * picks the update function (table D_8007012C); the word at +0 is a float for some kinds and a
- * handle for others, released by func_80017BE4 according to the flags at +0x40. */
+ * picks the update function (table sEffectUpdateFuncs); the word at +0 is a float for some kinds and a
+ * handle for others, released by Effect_Free according to the flags at +0x40. */
 struct S_10B20_2 {
     /* 0x000 */ union {
         f32 f;
@@ -113,7 +113,7 @@ struct S_10B20_2 {
     /* 0x040 */ u8 unk40;
     /* 0x041 */ char pad41[0x3];
 };                                                  /* size = 0x44 */
-/* The trail emitter func_80011970 reads: a position, a size, an angle and its step, flags. */
+/* The trail emitter Effect_AddThruster reads: a position, a size, an angle and its step, flags. */
 struct S_10B20_7 {
     /* 0x000 */ Vec3 unk0;
     /* 0x00C */ f32 unkC;
@@ -140,33 +140,33 @@ struct S_D_80089CC0 {
     /* 0x02C */ struct S_10B20_2 unk2C[0x60];       /* D_80089CEC */
     /* 0x19AC */ struct S_10B20_5 unk19AC[0x60];    /* D_8008B66C */
 };                                                  /* size = 0x272C */
-struct S_10B20_2 *func_80017B98(void);
-void func_80017D64(struct S_10B20_2 *effect, s32 modelOffset, s16 rootPart);
-void func_80017DD8(struct S_10B20_2 *effect, u16 count);
-void func_80017E60(struct S_10B20_2 *effect);
-void func_80017CF0(s8 kind);
+struct S_10B20_2 *Effect_Alloc(void);
+void Effect_LoadModel(struct S_10B20_2 *effect, s32 modelOffset, s16 rootPart);
+void Effect_AllocVertices(struct S_10B20_2 *effect, u16 count);
+void Effect_StepAnim(struct S_10B20_2 *effect);
+void Effect_KillKind(s8 kind);
 extern f32 D_8009F69C;
 extern struct S_10B20_2 D_80089CEC[0x60];
 extern struct S_10B20_5 D_8008B66C[0x60];
 extern u8 D_8009E10A;
 extern f32 D_8009F778[4][4];
-void func_80012DF8(Vec3 *pos, u8 rate, u8 r, u8 g, u8 b);
-void func_8000FF54(void);
-void func_8000FF20(void);
-void func_8000FFFC(void);
-void func_800112B4(void);
-void func_80011CB8(void);
+void Effect_SpawnFlashRing(Vec3 *pos, u8 rate, u8 r, u8 g, u8 b);
+void Particle_UpdateAll(void);
+void Particle_ClearAll(void);
+void Particle_DrawAll(void);
+void Effect_DrawSprites(void);
+void Effect_DrawThrusters(void);
 extern struct S_D_8009F674 *D_8009F674;
-extern struct S_D_8009F670 D_8009F670;
-void func_80017E1C(struct S_10B20_2 *effect, u8 *romStart, u8 *romEnd);
-void func_8001116C(Vec3 *pos, f32 scale);
+extern struct S_D_8009F670 gGfx;
+void Effect_LoadImage(struct S_10B20_2 *effect, u8 *romStart, u8 *romEnd);
+void Effect_SpawnShockwave(Vec3 *pos, f32 scale);
 extern struct S_D_800A94B0 gStage;
 f32 __sinf(f32);
 f32 __cosf(f32);
 extern struct S_D_800A3580 D_800A3580;
 extern u8 gSpawnTemplate[];
-extern f32 D_8009F868[4][4];
-/* A 0x14-byte entry of the table D_8006F7F0 (indexed by the object's frame, +0x3F). */
+extern f32 gMatrixStack[4][4];
+/* A 0x14-byte entry of the table sEffectSprites (indexed by the object's frame, +0x3F). */
 struct S_D_8006F7F0 {
     /* 0x000 */ s32 unk0;
     /* 0x004 */ u16 unk4;
@@ -185,22 +185,22 @@ extern u8 D_7BC030[];
 extern u8 D_7BDDE0[];
 extern u8 D_7BC030_end[];
 s32 *File_LoadCompressed(u8 *, u8 *);
-void func_80011868(void);
-void func_80017580(f32 duration, u8 lines);
-void func_800177DC(f32 start, f32 end, f32 step);
-void func_80017BE4(struct S_10B20_2 *effect);
-void func_8001820C(void);
+void Effect_ResetThrusters(void);
+void Effect_SpawnScreenNoise(f32 duration, u8 lines);
+void Effect_SpawnShakeRamp(f32 start, f32 end, f32 step);
+void Effect_Free(struct S_10B20_2 *effect);
+void Effect_BeginFrame(void);
 
 /* A textured square (two units across), copied into the vertex buffers. */
-Vtx D_8006F750[4] = {
+Vtx sEffectQuadVtx[4] = {
     { { { 1, -1, 0 }, 0, { 1024, 0 }, { 0, 0, 127, 255 } } },
     { { { 1, 1, 0 }, 0, { 1024, 1024 }, { 0, 0, 127, 255 } } },
     { { { -1, 1, 0 }, 0, { 0, 1024 }, { 0, 0, 127, 255 } } },
     { { { -1, -1, 0 }, 0, { 0, 0 }, { 0, 0, 127, 255 } } },
 };
-Vec3 D_8006F790[4] = { { 10.0f, -10.0f, 0.0f }, { 10.0f, 10.0f, 0.0f }, { -10.0f, 10.0f, 0.0f }, { -10.0f, -10.0f, 0.0f } };
-Vec3 D_8006F7C0[4] = { { 10.0f, -10.0f, -10.0f }, { -10.0f, -10.0f, -10.0f }, { 0.0f, 10.0f, -10.0f }, { 0.0f, 0.0f, 10.0f } };
-struct S_D_8006F7F0 D_8006F7F0[94] = {
+Vec3 sSpriteCorners[4] = { { 10.0f, -10.0f, 0.0f }, { 10.0f, 10.0f, 0.0f }, { -10.0f, 10.0f, 0.0f }, { -10.0f, -10.0f, 0.0f } };
+Vec3 sParticleCorners[4] = { { 10.0f, -10.0f, -10.0f }, { -10.0f, -10.0f, -10.0f }, { 0.0f, 10.0f, -10.0f }, { 0.0f, 0.0f, 10.0f } };
+struct S_D_8006F7F0 sEffectSprites[94] = {
     { 2, 32, 32, (u8 *) 0x01000008, (u8 *) 0x01000210, 0 },
     { 2, 32, 32, (u8 *) 0x01000220, (u8 *) 0x01000428, 0 },
     { 2, 32, 32, (u8 *) 0x01000450, (u8 *) 0x01000658, 0 },
@@ -296,16 +296,16 @@ struct S_D_8006F7F0 D_8006F7F0[94] = {
     { 2, 32, 32, (u8 *) 0x0100C860, (u8 *) 0x0100CA68, 0 },
     { 2, 32, 32, (u8 *) 0x0100CA90, (u8 *) 0x0100CC98, 0 },
 };
-struct S_D_8006FF48 D_8006FF48[22] = {
+struct S_D_8006FF48 sEffectAnims[22] = {
     { 1, 1 }, { 2, 2 }, { 3, 3 }, { 4, 4 }, { 5, 5 }, { 6, 13 }, { 14, 21 }, { 24, 25 }, { 26, 33 }, { 34, 39 }, { 40, 45 }, { 46, 51 }, { 52, 53 }, { 54, 55 }, { 56, 58 }, { 59, 61 }, { 62, 69 }, { 70, 75 }, { 76, 79 }, { 80, 80 }, { 81, 88 }, { 92, 93 },
 };
-u8 D_8006FF74[2] = { 0x16, 0x17 };
-Vec3 D_8006FF78[4] = { { 8.0f, -8.0f, 0.0f }, { 8.0f, 8.0f, 0.0f }, { -8.0f, 8.0f, 0.0f }, { -8.0f, -8.0f, 0.0f } };
-u8 D_8006FFA8[9] = { 255, 255, 255, 0, 128, 255, 0, 0, 255 };
-u8 *D_8006FFB4[20] = {
+u8 sShockwaveFrames[2] = { 0x16, 0x17 };
+Vec3 sThrusterCorners[4] = { { 8.0f, -8.0f, 0.0f }, { 8.0f, 8.0f, 0.0f }, { -8.0f, 8.0f, 0.0f }, { -8.0f, -8.0f, 0.0f } };
+u8 sThrusterColors[9] = { 255, 255, 255, 0, 128, 255, 0, 0, 255 };
+u8 *sScreenImageRoms[20] = {
     (u8 *) 0x7910F0, (u8 *) 0x791AC0, (u8 *) 0x791AC0, (u8 *) 0x792520, (u8 *) 0x792520, (u8 *) 0x792E40, (u8 *) 0x792E40, (u8 *) 0x793750, (u8 *) 0x793750, (u8 *) 0x794070, (u8 *) 0x794070, (u8 *) 0x794B50, (u8 *) 0x794B50, (u8 *) 0x795670, (u8 *) 0x795670, (u8 *) 0x796370, (u8 *) 0x796370, (u8 *) 0x796E30, (u8 *) 0x796E30, (u8 *) 0x797BC0,
 };
-struct S_D_80070004 D_80070004[10] = {
+struct S_D_80070004 sScreenImages[10] = {
     { 0x01000008, 0x01009610, 1.0f, 0, 320, 240, 12 },
     { 0x01000008, 0x01009610, 1.0f, 0, 320, 240, 12 },
     { 0x01000008, 0x01009610, 1.0f, 0, 320, 240, 12 },
@@ -317,22 +317,22 @@ struct S_D_80070004 D_80070004[10] = {
     { 0x01000008, 0x01009610, 1.0f, 0, 320, 240, 12 },
     { 0x01000008, 0x01009610, 1.0f, 0, 320, 240, 12 },
 };
-u8 D_800700F4[0x38] = {
+u8 sDelayedShotTemplate[0x38] = {
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x41, 0xA0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x0, 0x0, 0x1, 0x0, 0x80, 0x2, 0x51, 0x1D, 0xFF, 0x8, 0x0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x0, 0x0, 0x0, 0x0, 0x0,
 };
-void (*D_8007012C[28])(struct S_10B20_2 *) = {
-    func_800106D0, func_8001093C, func_80010BBC, func_80011078, func_8001123C, NULL, func_80012058, func_80012684, func_80012A00, func_80012EFC, func_800133CC, func_80013678, func_800144F0, func_80014ED4, func_80015148, func_80015380, func_800155B8, func_800157F0, func_80015AA0, func_80015D50, func_80016450, func_8001672C, func_80016E0C, func_80017414, func_800174EC, func_800175CC, func_8001783C, func_800179B0,
+void (*sEffectUpdateFuncs[28])(struct S_10B20_2 *) = {
+    Effect_UpdateSprite, Effect_UpdateDelayedShot, Effect_UpdateDebris, Effect_UpdateExplosion, Effect_UpdateShockwave, NULL, Effect_UpdateCharge, Effect_UpdateTimedCharge, Effect_UpdateRipple, Effect_UpdateFlashRing, Effect_UpdatePlayerAura, Effect_UpdateVortex, Effect_UpdateTube, Effect_UpdateBigVortex, Effect_UpdateVortex2, Effect_UpdateVortex3, Effect_UpdateVortex4, Effect_UpdateGlow, Effect_UpdateSlowRing, Effect_UpdateRingStack, Effect_UpdateDriftModel, Effect_UpdateBeam, Effect_UpdateLensFlare, Effect_UpdateText, Effect_UpdateTextLarge, Effect_UpdateScreenNoise, Effect_UpdateShakeRamp, Effect_UpdateScreenImage,
 };
-void (*D_8007019C[28])(struct S_10B20_2 *) = {
-    NULL, NULL, NULL, NULL, NULL, NULL, func_800122C0, func_800122C0, func_80012AB0, func_8001306C, func_800134AC, func_80013808, func_80014634, func_80013808, func_80013808, func_80013808, func_80013808, func_800158AC, func_80015BA0, func_80015E68, func_80016508, func_800167F0, func_80016F28, func_80017488, func_80017560, func_80017630, NULL, NULL,
+void (*sEffectDrawFuncs[28])(struct S_10B20_2 *) = {
+    NULL, NULL, NULL, NULL, NULL, NULL, Effect_DrawCharge, Effect_DrawCharge, Effect_DrawRipple, Effect_DrawFlashRing, Effect_DrawPlayerAura, Effect_DrawVortex, Effect_DrawTube, Effect_DrawVortex, Effect_DrawVortex, Effect_DrawVortex, Effect_DrawVortex, Effect_DrawGlow, Effect_DrawSlowRing, Effect_DrawRingStack, Effect_DrawDriftModel, Effect_DrawBeam, Effect_DrawLensFlare, Effect_DrawTextSmall, Effect_DrawTextLarge, Effect_DrawScreenNoise, NULL, NULL,
 };
 /* The object state: the header, the object table D_80089CEC (+0x2C) and the particle table
  * D_8008B66C (+0x19AC) in one block (both start at 4 mod 8, so neither is a definition of its
  * own). */
-struct S_D_80089CC0 D_80089CC0;
-Vtx D_8008C3F0[0x480];
+struct S_D_80089CC0 sEffects;
+Vtx sSpriteVtxBuffer[0x480];
 
-void func_8000FF20(void) {
+void Particle_ClearAll(void) {
     struct S_10B20_5 *p;
     s16 i;
 
@@ -343,7 +343,7 @@ void func_8000FF20(void) {
     }
 }
 
-void func_8000FF54(void) {
+void Particle_UpdateAll(void) {
     struct S_10B20_5 *p;
     s16 i;
 
@@ -361,7 +361,7 @@ void func_8000FF54(void) {
     }
 }
 
-void func_8000FFFC(void) {
+void Particle_DrawAll(void) {
     struct S_10B20_5 *p;
     f32 angle;
     s16 i;
@@ -375,7 +375,7 @@ void func_8000FFFC(void) {
     struct S_D_8009F674 *dispState;
 
     angle = func_800406E8(0, 360);
-    v = base = &D_80089CC0.unkC[D_8009F670.unk4->unkE35F * 0x180];
+    v = base = &sEffects.unkC[gGfx.unk4->unkE35F * 0x180];
     count = 0;
     p = D_8008B66C;
     for (i = 0; i < 0x60; i++, p++) {
@@ -383,11 +383,11 @@ void func_8000FFFC(void) {
             continue;
         }
         Math_MtxFIdentity(m);
-        func_80022560(m, p->unk0.x, p->unk0.y, p->unk0.z);
-        func_800228C4(m, angle);
-        func_80022630(m, p->unk18, p->unk18, p->unk18);
+        Math_MtxFTranslate(m, p->unk0.x, p->unk0.y, p->unk0.z);
+        Math_MtxFRotateZ(m, angle);
+        Math_MtxFScale(m, p->unk18, p->unk18, p->unk18);
         for (j = 0; j < 4; j++) {
-            Math_MtxFTransformPoint(m, &D_8006F7C0[j], &tmp);
+            Math_MtxFTransformPoint(m, &sParticleCorners[j], &tmp);
             v->v.ob[0] = tmp.x;
             v->v.ob[1] = tmp.y;
             v->v.ob[2] = tmp.z;
@@ -400,15 +400,15 @@ void func_8000FFFC(void) {
         }
     }
     if (count != 0) {
-        dispState = D_8009F670.unk4;
+        dispState = gGfx.unk4;
         Math_MtxFToMtx(dispState->unkE060, &dispState->unkA020[dispState->unkE35C]);
-        dispState = D_8009F670.unk4;
-        gSPMatrix(dispState->unk8++, OS_K0_TO_PHYSICAL((dispState = D_8009F670.unk4, &dispState->unkA020[dispState->unkE35C])), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-        dispState = D_8009F670.unk4;
+        dispState = gGfx.unk4;
+        gSPMatrix(dispState->unk8++, OS_K0_TO_PHYSICAL((dispState = gGfx.unk4, &dispState->unkA020[dispState->unkE35C])), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        dispState = gGfx.unk4;
         dispState->unkE35C++;
-        dispState = D_8009F670.unk4;
+        dispState = gGfx.unk4;
         gSPClearGeometryMode(dispState->unk8++, G_LIGHTING | G_CULL_BOTH);
-        func_80020808(3, 1);
+        Gfx_SetRenderMode(3, 1);
         n = count;
         for (i = 0; i < count; i += 4) {
             if (!(i & 0x1F)) {
@@ -417,22 +417,22 @@ void func_8000FFFC(void) {
                 } else {
                     j = n;
                 }
-                dispState = D_8009F670.unk4;
+                dispState = gGfx.unk4;
                 gSPVertex(dispState->unk8++, OS_K0_TO_PHYSICAL(&base[i]), j, 0);
                 n -= j;
             }
             j = i - i / 32 * 32;
-            dispState = D_8009F670.unk4;
+            dispState = gGfx.unk4;
             gSP2Triangles(dispState->unk8++, j, j + 1, j + 2, 0, j + 1, j, j + 3, 0);
-            dispState = D_8009F670.unk4;
+            dispState = gGfx.unk4;
             gSP2Triangles(dispState->unk8++, j + 2, j + 3, j, 0, j + 2, j + 1, j + 3, 0);
         }
-        dispState = D_8009F670.unk4;
+        dispState = gGfx.unk4;
         gSPSetGeometryMode(dispState->unk8++, G_LIGHTING | G_CULL_BACK);
     }
 }
 
-void func_80010418(Vec3 *pos, Vec3 *rot, f32 speed, f32 scale, f32 fadeRate, u8 r, u8 g, u8 b) {
+void Particle_Spawn(Vec3 *pos, Vec3 *rot, f32 speed, f32 scale, f32 fadeRate, u8 r, u8 g, u8 b) {
     struct S_10B20_5 *p;
     s16 i;
     f32 m[4][4];
@@ -441,7 +441,7 @@ void func_80010418(Vec3 *pos, Vec3 *rot, f32 speed, f32 scale, f32 fadeRate, u8 
     p = D_8008B66C;
     for (i = 0; i < 0x60; i++, p++) {
         if (p->unk1C < 0) {
-            dist = Math_Sqrtf(Math_Vec3DistSq(&D_8009F670.unk30, pos));
+            dist = Math_Sqrtf(Math_Vec3DistSq(&gGfx.unk30, pos));
             if (dist < 400.0f) {
                 scale = (dist / 400.0f * 0.5f + 0.5f) * scale;
             }
@@ -457,25 +457,25 @@ void func_80010418(Vec3 *pos, Vec3 *rot, f32 speed, f32 scale, f32 fadeRate, u8 
             p->unkC.y = -speed * (dist / 1000.0f + 1.0f);
             p->unkC.z = 0.0f;
             Math_MtxFIdentity(m);
-            func_800228C4(m, rot->z);
-            func_800227D0(m, rot->y);
-            func_800226D4(m, rot->x);
+            Math_MtxFRotateZ(m, rot->z);
+            Math_MtxFRotateY(m, rot->y);
+            Math_MtxFRotateX(m, rot->x);
             Math_MtxFTransformPoint(m, &p->unkC, &p->unkC);
             return;
         }
     }
 }
 
-void func_800105B4(Vec3 *pos, Vec3 *scale, Vec3 *rot, f32 speed, f32 life, u8 anim) {
+void Effect_SpawnSprite(Vec3 *pos, Vec3 *scale, Vec3 *rot, f32 speed, f32 life, u8 anim) {
     struct S_10B20_2 *p;
     f32 m[4][4];
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0;
         p->unk38 = 255.0f;
         p->unk3E = anim;
-        p->unk3F = D_8006FF48[p->unk3E].unk0;
+        p->unk3F = sEffectAnims[p->unk3E].unk0;
         p->unk0.f = life;
         if (life < 0.0f) {
             p->unk40 |= 0x18;
@@ -487,12 +487,12 @@ void func_800105B4(Vec3 *pos, Vec3 *scale, Vec3 *rot, f32 speed, f32 life, u8 an
         p->unk14.y = -speed;
         p->unk14.z = 0.0f;
         Math_MtxFIdentity(m);
-        func_800228C4(m, p->unk2C.z);
+        Math_MtxFRotateZ(m, p->unk2C.z);
         Math_MtxFTransformPoint(m, &p->unk14, &p->unk14);
     }
 }
 
-void func_800106D0(struct S_10B20_2 *effect) {
+void Effect_UpdateSprite(struct S_10B20_2 *effect) {
     effect->unk8.x += 2 * effect->unk14.x;
     effect->unk8.y += 2 * effect->unk14.y;
     effect->unk8.z += 2 * effect->unk14.z;
@@ -501,10 +501,10 @@ void func_800106D0(struct S_10B20_2 *effect) {
         if (!(effect->unk40 & 0x10)) {
             effect->unk0.f -= 2;
             if (effect->unk0.f < 0.0f) {
-                func_80017BE4(effect);
+                Effect_Free(effect);
             } else {
-                if (effect->unk3F >= D_8006FF48[effect->unk3E].unk1) {
-                    effect->unk3F = D_8006FF48[effect->unk3E].unk0;
+                if (effect->unk3F >= sEffectAnims[effect->unk3E].unk1) {
+                    effect->unk3F = sEffectAnims[effect->unk3E].unk0;
                 }
                 effect->unk8.x += 2 * effect->unk14.x;
                 effect->unk8.y += 2 * effect->unk14.y;
@@ -517,16 +517,16 @@ void func_800106D0(struct S_10B20_2 *effect) {
     effect->unk38 *= 0.9f;
 }
 
-void func_8001080C(owner) s32 owner; {
+void Effect_SpawnDelayedShot(owner) s32 owner; {
     struct S_10B20_2 *p;
     f32 radius;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 1;
         p->unk3E = 0x12;
         p->unk38 = 255.0f;
-        p->unk3F = D_8006FF48[p->unk3E].unk0;
+        p->unk3F = sEffectAnims[p->unk3E].unk0;
         p->unk2C.z = 60.0f;
         p->unk0.i = owner;
         radius = func_800406E8(1, 0x32);
@@ -537,30 +537,30 @@ void func_8001080C(owner) s32 owner; {
     }
 }
 
-void func_8001093C(struct S_10B20_2 *effect) {
-    func_80017E60(effect);
+void Effect_UpdateDelayedShot(struct S_10B20_2 *effect) {
+    Effect_StepAnim(effect);
     effect->unk2C.z -= 2;
     if (effect->unk2C.z < 0.0f) {
-        memcpy(gSpawnTemplate, D_800700F4, 0x38);
+        memcpy(gSpawnTemplate, sDelayedShotTemplate, 0x38);
         Entity_Spawn(effect->unk0.p, &effect->unk8, 0, 0);
-        func_80017BE4(effect);
+        Effect_Free(effect);
     }
 }
 
-void func_800109C4(Vec3 *pos, f32 size, s8 anim) {
+void Effect_SpawnDebris(Vec3 *pos, f32 size, s8 anim) {
     s16 i;
     f32 m[4][4];
     struct S_10B20_2 *p;
 
     for (i = 0; i < 3; i++) {
-        if (D_80089CC0.unk14 >= 8) {
+        if (sEffects.unk14 >= 8) {
             break;
         }
-        p = func_80017B98();
+        p = Effect_Alloc();
         if (p == NULL) {
             break;
         }
-        D_80089CC0.unk14++;
+        sEffects.unk14++;
         p->unk3C = 2;
         p->unk38 = 255.0f;
         if (anim < 0) {
@@ -568,13 +568,13 @@ void func_800109C4(Vec3 *pos, f32 size, s8 anim) {
         } else {
             p->unk3E = anim;
         }
-        p->unk3F = D_8006FF48[p->unk3E].unk0;
+        p->unk3F = sEffectAnims[p->unk3E].unk0;
         p->unk40 |= 8;
         p->unk8 = *pos;
         p->unk20.x = size * 6.0f; p->unk20.y = size * 6.0f; p->unk20.z = size * 6.0f;
         p->unk14.x = 0.0f; p->unk14.y = -10.0f; p->unk14.z = -2.0f;
         Math_MtxFIdentity(m);
-        func_800228C4(m, func_800406E8(0, 0x168));
+        Math_MtxFRotateZ(m, func_800406E8(0, 0x168));
         Math_MtxFTransformPoint(m, &p->unk14, &p->unk14);
         p->unk14.x = (size * 1.0f) * p->unk14.x;
         p->unk14.y = (size * 1.0f) * p->unk14.y;
@@ -582,18 +582,18 @@ void func_800109C4(Vec3 *pos, f32 size, s8 anim) {
     }
 }
 
-void func_80010BBC(struct S_10B20_2 *effect) {
+void Effect_UpdateDebris(struct S_10B20_2 *effect) {
     f64 k;
 
     if (!(effect->unk40 & 8)) {
-        if (++effect->unk3F == D_8006FF48[effect->unk3E].unk1) {
-            effect->unk3F = D_8006FF48[effect->unk3E].unk0;
+        if (++effect->unk3F == sEffectAnims[effect->unk3E].unk1) {
+            effect->unk3F = sEffectAnims[effect->unk3E].unk0;
             effect->unk38 -= 1.0f;
         }
         if (effect->unk38 != 255.0f) {
             effect->unk38 -= 24.0f;
             if (effect->unk38 < 0.0f) {
-                func_80017BE4(effect);
+                Effect_Free(effect);
                 return;
             }
         }
@@ -607,27 +607,27 @@ void func_80010BBC(struct S_10B20_2 *effect) {
     effect->unk14.z *= 1.05;
 }
 
-void func_80010CF8(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx, s16 anim) {
+void Effect_SpawnBlast(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx, s16 anim) {
     f32 m[4][4];
     Vec3 off;
     struct S_10B20_2 *p;
 
-    if (D_80089CC0.unk15 < 0x18) {
-        p = func_80017B98();
+    if (sEffects.unk15 < 0x18) {
+        p = Effect_Alloc();
         if (p != NULL) {
             if (sfx != -1) {
                 Sound_Play(sfx);
             }
-            D_80089CC0.unk15++;
+            sEffects.unk15++;
             p->unk3C = 3;
             p->unk38 = 128.0f;
             p->unk3E = anim;
-            p->unk3F = D_8006FF48[p->unk3E].unk0;
+            p->unk3F = sEffectAnims[p->unk3E].unk0;
             off.z = 0.0f;
             off.x = 0.0f;
             off.y = spread;
             Math_MtxFIdentity(m);
-            func_800228C4(m, func_800406E8(0, 0x168));
+            Math_MtxFRotateZ(m, func_800406E8(0, 0x168));
             Math_MtxFTransformPoint(m, &off, &off);
             p->unk8 = *pos;
             p->unk14 = *vel;
@@ -637,54 +637,54 @@ void func_80010CF8(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx, s16 ani
     }
 }
 
-void func_80010E70(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx) {
+void Effect_SpawnExplosion(Vec3 *pos, Vec3 *vel, f32 scale, f32 spread, s16 sfx) {
     struct S_10B20_2 *p;
     f32 m[4][4];
     Vec3 off;
     s16 i;
 
-    if (pos == &D_800A3580.unk44 && D_80089CC0.unk15 >= 0x18) {
+    if (pos == &D_800A3580.unk44 && sEffects.unk15 >= 0x18) {
         p = D_80089CEC;
         for (i = 0; i < 0x60; i++, p++) {
             if (p->unk3C == 3) {
-                func_80017BE4(p);
+                Effect_Free(p);
                 break;
             }
         }
     }
-    if (pos == &D_800A3580.unk44 || D_80089CC0.unk15 < 0x18) {
-        p = func_80017B98();
+    if (pos == &D_800A3580.unk44 || sEffects.unk15 < 0x18) {
+        p = Effect_Alloc();
         if (p != NULL) {
             if (sfx != -1) {
                 Sound_PlayAt(sfx, pos);
             }
-            D_80089CC0.unk15++;
+            sEffects.unk15++;
             p->unk3C = 3;
             p->unk38 = 255.0f;
             p->unk3E = func_800406E8(0, 2) + 5;
-            p->unk3F = D_8006FF48[p->unk3E].unk0;
+            p->unk3F = sEffectAnims[p->unk3E].unk0;
             off.z = 0.0f;
             off.x = 0.0f;
             off.y = spread;
             Math_MtxFIdentity(m);
-            func_800228C4(m, func_800406E8(0, 0x168));
+            Math_MtxFRotateZ(m, func_800406E8(0, 0x168));
             Math_MtxFTransformPoint(m, &off, &off);
             p->unk8 = *pos;
             p->unk14 = *vel;
             p->unk20.x = scale; p->unk20.y = scale; p->unk20.z = scale;
             p->unk8.x += off.x; p->unk8.y += off.y; p->unk8.z += off.z;
-            func_8001116C(pos, scale);
+            Effect_SpawnShockwave(pos, scale);
         }
     }
 }
 
-void func_80011078(struct S_10B20_2 *effect) {
+void Effect_UpdateExplosion(struct S_10B20_2 *effect) {
     f32 k;
 
-    if (effect->unk3F == D_8006FF48[effect->unk3E].unk1) {
+    if (effect->unk3F == sEffectAnims[effect->unk3E].unk1) {
         effect->unk38 -= 32.0f;
         if (effect->unk38 < 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
             return;
         }
     } else if (!(D_8009F674->unkE358 & 1)) {
@@ -697,28 +697,28 @@ void func_80011078(struct S_10B20_2 *effect) {
     effect->unk8.x += effect->unk14.x; effect->unk8.y += effect->unk14.y; effect->unk8.z += effect->unk14.z;
 }
 
-void func_8001116C(Vec3 *pos, f32 scale) {
+void Effect_SpawnShockwave(Vec3 *pos, f32 scale) {
     struct S_10B20_2 *p;
 
-    if (func_800406E8(0, 2) == 0 && D_80089CC0.unk16 < 8) {
-        p = func_80017B98();
+    if (func_800406E8(0, 2) == 0 && sEffects.unk16 < 8) {
+        p = Effect_Alloc();
         if (p != NULL) {
-            D_80089CC0.unk16++;
+            sEffects.unk16++;
             p->unk3C = 4;
             p->unk38 = 128.0f;
-            p->unk3F = D_8006FF74[func_800406E8(0, 2)];
+            p->unk3F = sShockwaveFrames[func_800406E8(0, 2)];
             p->unk8 = *pos;
             p->unk20.z = p->unk20.y = p->unk20.x = scale * 2.0f;
         }
     }
 }
 
-void func_8001123C(struct S_10B20_2 *effect) {
+void Effect_UpdateShockwave(struct S_10B20_2 *effect) {
     f32 k;
 
     effect->unk38 -= 32.0f;
     if (effect->unk38 < 0.0f) {
-        func_80017BE4(effect);
+        Effect_Free(effect);
         return;
     }
     k = 1.3f;
@@ -726,7 +726,7 @@ void func_8001123C(struct S_10B20_2 *effect) {
     effect->unk20.y *= k;
 }
 
-void func_800112B4(void) {
+void Effect_DrawSprites(void) {
     u8 flags[0x5E];
     u8 *fl;
     s16 f;
@@ -753,16 +753,16 @@ void func_800112B4(void) {
             flags[p->unk3F] = 1;
         }
     }
-    gSPSegment(D_8009F674->unk8++, 1, OS_K0_TO_PHYSICAL(D_80089CC0.unk0));
-    func_8000B7D0(6);
-    func_80020808(4, 0);
+    gSPSegment(D_8009F674->unk8++, 1, OS_K0_TO_PHYSICAL(sEffects.unk0));
+    Gfx_SetupSpriteMode(6);
+    Gfx_SetRenderMode(4, 0);
     Math_MtxFToMtx(D_8009F674->unkE060, &D_8009F674->unkA020[D_8009F674->unkE35C]);
     gSPMatrix(D_8009F674->unk8++, OS_K0_TO_PHYSICAL(&D_8009F674->unkA020[D_8009F674->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     D_8009F674->unkE35C++;
     total = 0;
-    base = D_80089CC0.unk8;
-    tex = &D_8006F7F0[1];
+    base = sEffects.unk8;
+    tex = &sEffectSprites[1];
     fl = &flags[1];
     for (f = 1; f < 0x5E; f++, tex++, fl++) {
         count = 0;
@@ -779,27 +779,27 @@ void func_800112B4(void) {
                 first = total;
             }
             Math_MtxFIdentity(m);
-            func_80022560(m, p->unk8.x, p->unk8.y, p->unk8.z);
-            func_80022630(m, p->unk20.x * 0.1f, p->unk20.y * 0.1f, p->unk20.z * 0.1f);
+            Math_MtxFTranslate(m, p->unk8.x, p->unk8.y, p->unk8.z);
+            Math_MtxFScale(m, p->unk20.x * 0.1f, p->unk20.y * 0.1f, p->unk20.z * 0.1f);
             Math_MtxFMul(D_8009F778, m, m);
             for (j = 0; j < 4; j++) {
-                Math_MtxFTransformPoint(m, &D_8006F790[j], &tmp);
-                D_80089CC0.unk8->v.ob[0] = tmp.x;
-                D_80089CC0.unk8->v.ob[1] = tmp.y;
-                D_80089CC0.unk8->v.ob[2] = tmp.z;
-                D_80089CC0.unk8->v.cn[3] = p->unk38;
-                D_80089CC0.unk8++;
+                Math_MtxFTransformPoint(m, &sSpriteCorners[j], &tmp);
+                sEffects.unk8->v.ob[0] = tmp.x;
+                sEffects.unk8->v.ob[1] = tmp.y;
+                sEffects.unk8->v.ob[2] = tmp.z;
+                sEffects.unk8->v.cn[3] = p->unk38;
+                sEffects.unk8++;
                 total++;
                 count++;
             }
-            if ((p->unk40 & 0x10) && p->unk3F == D_8006FF48[p->unk3E].unk1) {
-                func_80017BE4(p);
+            if ((p->unk40 & 0x10) && p->unk3F == sEffectAnims[p->unk3E].unk1) {
+                Effect_Free(p);
             }
         }
         if (first == -1) {
             continue;
         }
-        func_8000B88C(tex, D_80089CC0.unk0, 2, 0, 0);
+        Gfx_LoadSprite(tex, sEffects.unk0, 2, 0, 0);
         n = count;
         for (i = 0; i < count; i += 4) {
             if (!(i & 0x1F)) {
@@ -817,7 +817,7 @@ void func_800112B4(void) {
     }
 }
 
-void func_80011868(void) {
+void Effect_ResetThrusters(void) {
     struct S_10B20_2 *p;
     s16 i;
 
@@ -825,19 +825,19 @@ void func_80011868(void) {
     for (i = 0; i < 0x60; i++, p++) {
         if (p->unk3C == 5) {
             p->unk3C = -1;
-            D_80089CC0.unk28--;
+            sEffects.unk28--;
         }
     }
-    D_80089CC0.unk24 += 32.0f;
-    if (D_80089CC0.unk24 >= 360.0f) {
-        D_80089CC0.unk24 = 0.0f;
+    sEffects.unk24 += 32.0f;
+    if (sEffects.unk24 >= 360.0f) {
+        sEffects.unk24 = 0.0f;
     }
-    D_80089CC0.unk20 = __sinf(D_80089CC0.unk24 * 0.017453292519943295) * 0.05f + 1.0f;
-    D_80089CC0.unk1C = &D_80089CC0.unk18[D_8009F674->unkE35F * 0x120];
-    D_80089CC0.unk28 = 0;
+    sEffects.unk20 = __sinf(sEffects.unk24 * 0.017453292519943295) * 0.05f + 1.0f;
+    sEffects.unk1C = &sEffects.unk18[D_8009F674->unkE35F * 0x120];
+    sEffects.unk28 = 0;
 }
 
-void func_80011970(struct S_10B20_7 *emitter, f32 mtx[4][4]) {
+void Effect_AddThruster(struct S_10B20_7 *emitter, f32 mtx[4][4]) {
     struct S_10B20_2 *p;
     Vtx *v;
     Vec3 tmp;
@@ -847,8 +847,8 @@ void func_80011970(struct S_10B20_7 *emitter, f32 mtx[4][4]) {
     s16 i;
     s16 j;
 
-    if (D_80089CC0.unk28 < 0x18) {
-        p = func_80017B98();
+    if (sEffects.unk28 < 0x18) {
+        p = Effect_Alloc();
         if (p != NULL) {
             p->unk3C = 5;
             if (emitter->unk10 < 180.0f) {
@@ -861,17 +861,17 @@ void func_80011970(struct S_10B20_7 *emitter, f32 mtx[4][4]) {
             } else if (emitter->unk10 > 150.0f) {
                 emitter->unk10 = 150.0f;
             }
-            scale = __sinf(emitter->unk10 * 0.017453292519943295) * emitter->unkC * D_80089CC0.unk20;
+            scale = __sinf(emitter->unk10 * 0.017453292519943295) * emitter->unkC * sEffects.unk20;
             pos = emitter->unk0;
             for (i = 0; i < 3; i++) {
-                v = &D_80089CC0.unk1C[i * 0x48 + D_80089CC0.unk28 * 4];
+                v = &sEffects.unk1C[i * 0x48 + sEffects.unk28 * 4];
                 Math_MtxFTransformPoint(mtx, &pos, &tmp);
                 Math_MtxFIdentity(m);
-                func_80022560(m, tmp.x, tmp.y, tmp.z);
-                func_80022630(m, scale, scale, scale);
+                Math_MtxFTranslate(m, tmp.x, tmp.y, tmp.z);
+                Math_MtxFScale(m, scale, scale, scale);
                 Math_MtxFMul(D_8009F778, m, m);
                 for (j = 0; j < 4; j++) {
-                    Math_MtxFTransformPoint(m, &D_8006FF78[j], &tmp);
+                    Math_MtxFTransformPoint(m, &sThrusterCorners[j], &tmp);
                     v->v.ob[0] = tmp.x;
                     v->v.ob[1] = tmp.y;
                     v->v.ob[2] = tmp.z;
@@ -893,12 +893,12 @@ void func_80011970(struct S_10B20_7 *emitter, f32 mtx[4][4]) {
                 pos.y += 4.0f * scale * tmp.y;
                 pos.z += 4.0f * scale * tmp.z;
             }
-            D_80089CC0.unk28++;
+            sEffects.unk28++;
         }
     }
 }
 
-void func_80011CB8(void) {
+void Effect_DrawThrusters(void) {
     s16 layer;
     s16 i;
     s16 n;
@@ -908,46 +908,46 @@ void func_80011CB8(void) {
     u8 *color;
     Vtx *v;
 
-    if (D_80089CC0.unk28 != 0) {
-        func_8000B7D0(7);
-        func_8000B88C(D_8006F7F0, D_80089CC0.unk0, 2, 0, 0);
-        Math_MtxFToMtx(D_8009F670.unk4->unkE060, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
-        gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+    if (sEffects.unk28 != 0) {
+        Gfx_SetupSpriteMode(7);
+        Gfx_LoadSprite(sEffectSprites, sEffects.unk0, 2, 0, 0);
+        Math_MtxFToMtx(gGfx.unk4->unkE060, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
+        gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
                   G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-        D_8009F670.unk4->unkE35C++;
-        func_80020808(4, 0);
+        gGfx.unk4->unkE35C++;
+        Gfx_SetRenderMode(4, 0);
         for (layer = 2; layer >= 0; layer--) {
             alpha = layer * 4 + 0x80;
-            if (layer > 0 && (D_8009F670.unk4->unkE358 & layer)) {
+            if (layer > 0 && (gGfx.unk4->unkE358 & layer)) {
                 alpha /= 2U;
             }
             i = layer * 3;
-            color = &D_8006FFA8[i];
-            func_800207A8(color[0], color[1], color[2], alpha);
-            v = &D_80089CC0.unk1C[layer * 0x48];
-            n = D_80089CC0.unk28 * 4;
-            for (i = 0; i < D_80089CC0.unk28 * 4; i += 4) {
+            color = &sThrusterColors[i];
+            Gfx_SetPrimColor(color[0], color[1], color[2], alpha);
+            v = &sEffects.unk1C[layer * 0x48];
+            n = sEffects.unk28 * 4;
+            for (i = 0; i < sEffects.unk28 * 4; i += 4) {
                 if (!(i & 0x1F)) {
                     if (n > 32) {
                         k = 32;
                     } else {
                         k = n;
                     }
-                    gSPVertex(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(v), k, 0);
+                    gSPVertex(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(v), k, 0);
                     n -= k;
                 }
                 v += 4;
                 j = i - i / 32 * 32;
-                gSP1Quadrangle(D_8009F670.unk4->unk8++, j, j + 1, j + 2, j + 3, 0);
+                gSP1Quadrangle(gGfx.unk4->unk8++, j, j + 1, j + 2, j + 3, 0);
             }
         }
     }
 }
 
-void func_80011F98(Vec3 *pos) {
+void Effect_SpawnCharge(Vec3 *pos) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 6;
         p->unk4 = pos;
@@ -955,25 +955,25 @@ void func_80011F98(Vec3 *pos) {
         p->unk38 = 0.0f;
         p->unk14.z = 0.0f;
         p->unk20.x = 1.0f;
-        p->unk3F = D_8006FF48[p->unk3E].unk0;
+        p->unk3F = sEffectAnims[p->unk3E].unk0;
         p->unk3D = 0;
         p->unk8 = *pos;
         p->unk2C.x = 128.0f;
         p->unk2C.y = 64.0f;
         p->unk2C.z = 0.5f;
-        func_80017D64(p, 0x01000E34, -1);
+        Effect_LoadModel(p, 0x01000E34, -1);
     }
 }
 
-void func_80012058(struct S_10B20_2 *effect) {
+void Effect_UpdateCharge(struct S_10B20_2 *effect) {
     Entity_DestroyEnemyShots();
-    func_80017E60(effect);
+    Effect_StepAnim(effect);
     effect->unk14.z += 8.0f;
     switch (effect->unk3D) {
     case 0:
         if (D_8009E10A != 0) {
             effect->unk3D++;
-            func_80012DF8(&effect->unk8, 0x14, 0xFF, 0xFF, 0xFF);
+            Effect_SpawnFlashRing(&effect->unk8, 0x14, 0xFF, 0xFF, 0xFF);
         } else {
             effect->unk20.x += 0.5f;
             if (effect->unk20.x > 15.0f) {
@@ -984,17 +984,17 @@ void func_80012058(struct S_10B20_2 *effect) {
                 effect->unk38 = 255.0f;
             }
             effect->unk8 = *effect->unk4;
-            D_8009F670.unk2C += 0.1f;
-            if (D_8009F670.unk2C > 5.0f) {
-                D_8009F670.unk2C = 5.0f;
+            gGfx.unk2C += 0.1f;
+            if (gGfx.unk2C > 5.0f) {
+                gGfx.unk2C = 5.0f;
             }
         }
         break;
     case 1:
         effect->unk38 -= 4.0f;
         if (effect->unk38 < 0.0f) {
-            D_8009F670.unk2C = 0.0f;
-            func_80017BE4(effect);
+            gGfx.unk2C = 0.0f;
+            Effect_Free(effect);
         } else {
             effect->unk20.x += 1.0f;
             effect->unk2C.x += 10.0f;
@@ -1009,35 +1009,35 @@ void func_80012058(struct S_10B20_2 *effect) {
             if (effect->unk2C.z > 255.0f) {
                 effect->unk2C.z = 255.0f;
             }
-            D_8009F670.unk2C -= 0.1f;
-            if (D_8009F670.unk2C < 0.0f) {
-                D_8009F670.unk2C = 0.0f;
+            gGfx.unk2C -= 0.1f;
+            if (gGfx.unk2C < 0.0f) {
+                gGfx.unk2C = 0.0f;
             }
         }
         break;
     }
 }
 
-void func_800122C0(struct S_10B20_2 *effect) {
+void Effect_DrawCharge(struct S_10B20_2 *effect) {
     f32 m[4][4];
     f32 s;
 
     Math_MtxFIdentity(m);
-    func_80022560(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
-    func_800228C4(m, effect->unk14.z);
+    Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
+    Math_MtxFRotateZ(m, effect->unk14.z);
     s = effect->unk20.x;
-    func_80022630(m, s, s, s);
-    Math_MtxFMul(m, D_8009F674->unkE060, D_8009F868);
-    func_800207A8(effect->unk2C.x, effect->unk2C.y, effect->unk2C.z, effect->unk38);
-    func_80020808(4, 8);
-    func_8000B88C(&D_8006F7F0[effect->unk3F], D_80089CC0.unk0, 2, 0, 0);
-    func_80023598(effect->unk0.p);
+    Math_MtxFScale(m, s, s, s);
+    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Gfx_SetPrimColor(effect->unk2C.x, effect->unk2C.y, effect->unk2C.z, effect->unk38);
+    Gfx_SetRenderMode(4, 8);
+    Gfx_LoadSprite(&sEffectSprites[effect->unk3F], sEffects.unk0, 2, 0, 0);
+    AnimPlayer_Draw(effect->unk0.p);
 }
 
-void func_800125C4(Vec3 *pos) {
+void Effect_SpawnTimedCharge(Vec3 *pos) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 7;
         p->unk4 = pos;
@@ -1045,25 +1045,25 @@ void func_800125C4(Vec3 *pos) {
         p->unk38 = 0.0f;
         p->unk14.z = 0.0f;
         p->unk20.x = 1.0f;
-        p->unk3F = D_8006FF48[p->unk3E].unk0;
+        p->unk3F = sEffectAnims[p->unk3E].unk0;
         p->unk3D = 0;
         p->unk8 = *pos;
         p->unk2C.x = 128.0f;
         p->unk2C.y = 64.0f;
         p->unk2C.z = 0.5f;
-        func_80017D64(p, 0x01000E34, -1);
+        Effect_LoadModel(p, 0x01000E34, -1);
     }
 }
 
-void func_80012684(struct S_10B20_2 *effect) {
-    func_80017E60(effect);
+void Effect_UpdateTimedCharge(struct S_10B20_2 *effect) {
+    Effect_StepAnim(effect);
     effect->unk14.z += 8.0f;
     switch (effect->unk3D) {
     case 0:
         effect->unk8 = *effect->unk4;
-        D_8009F670.unk2C += 0.1f;
-        if (D_8009F670.unk2C > 5.0f) {
-            D_8009F670.unk2C = 5.0f;
+        gGfx.unk2C += 0.1f;
+        if (gGfx.unk2C > 5.0f) {
+            gGfx.unk2C = 5.0f;
         }
         effect->unk20.x += 0.2f;
         if (effect->unk20.x > 10.0f) {
@@ -1073,14 +1073,14 @@ void func_80012684(struct S_10B20_2 *effect) {
         if (effect->unk38 > 255.0f) {
             effect->unk38 = 255.0f;
             effect->unk3D++;
-            func_80012DF8(&effect->unk8, 0x14, 0xFF, 0xFF, 0xFF);
+            Effect_SpawnFlashRing(&effect->unk8, 0x14, 0xFF, 0xFF, 0xFF);
         }
         break;
     case 1:
         effect->unk38 -= 4.0f;
         if (effect->unk38 < 0.0f) {
-            D_8009F670.unk2C = 0.0f;
-            func_80017BE4(effect);
+            gGfx.unk2C = 0.0f;
+            Effect_Free(effect);
         } else {
             effect->unk20.x += 1.0f;
             effect->unk2C.x += 10.0f;
@@ -1095,24 +1095,24 @@ void func_80012684(struct S_10B20_2 *effect) {
             if (effect->unk2C.z > 255.0f) {
                 effect->unk2C.z = 255.0f;
             }
-            D_8009F670.unk2C -= 0.1f;
-            if (D_8009F670.unk2C < 0.0f) {
-                D_8009F670.unk2C = 0.0f;
+            gGfx.unk2C -= 0.1f;
+            if (gGfx.unk2C < 0.0f) {
+                gGfx.unk2C = 0.0f;
             }
         }
         break;
     }
 }
 
-void func_800128D4(Vec3 *pos, Vec3 *vel, f32 angle, f32 width, u8 r, u8 g, u8 b) {
+void Effect_SpawnRipple(Vec3 *pos, Vec3 *vel, f32 angle, f32 width, u8 r, u8 g, u8 b) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 8;
         p->unk38 = 192.0f;
         p->unk4 = pos;
-        func_80017D64(p, 0x010012FC, -1);
+        Effect_LoadModel(p, 0x010012FC, -1);
         p->unk8.x = 0.0f;
         p->unk8.y = 0.0f;
         p->unk8.z = 0.0f;
@@ -1127,7 +1127,7 @@ void func_800128D4(Vec3 *pos, Vec3 *vel, f32 angle, f32 width, u8 r, u8 g, u8 b)
 }
 
 
-void func_80012A00(struct S_10B20_2 *effect) {
+void Effect_UpdateRipple(struct S_10B20_2 *effect) {
     effect->unk8.x += effect->unk14.x;
     effect->unk8.y += effect->unk14.y;
     effect->unk8.z += effect->unk14.z;
@@ -1137,30 +1137,30 @@ void func_80012A00(struct S_10B20_2 *effect) {
     }
     effect->unk38 -= 8.0f;
     if (effect->unk38 < 0.0f) {
-        func_80017BE4(effect);
+        Effect_Free(effect);
     }
 }
 
-void func_80012AB0(struct S_10B20_2 *effect) {
+void Effect_DrawRipple(struct S_10B20_2 *effect) {
     f32 m[4][4];
     f32 s;
 
     s = effect->unk2C.x * effect->unk2C.y;
     Math_MtxFIdentity(m);
-    func_80022560(m, effect->unk4->x + effect->unk8.x, effect->unk4->y + effect->unk8.y, effect->unk4->z + effect->unk8.z);
-    func_800228C4(m, effect->unk2C.z);
-    func_80022630(m, s, 1.0f, s);
-    Math_MtxFMul(m, D_8009F674->unkE060, D_8009F868);
-    func_800207A8(effect->unk20.x, effect->unk20.y, effect->unk20.z, effect->unk38);
+    Math_MtxFTranslate(m, effect->unk4->x + effect->unk8.x, effect->unk4->y + effect->unk8.y, effect->unk4->z + effect->unk8.z);
+    Math_MtxFRotateZ(m, effect->unk2C.z);
+    Math_MtxFScale(m, s, 1.0f, s);
+    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Gfx_SetPrimColor(effect->unk20.x, effect->unk20.y, effect->unk20.z, effect->unk38);
     gSPClearGeometryMode(D_8009F674->unk8++, G_CULL_BOTH);
-    func_80023598(effect->unk0.p);
+    AnimPlayer_Draw(effect->unk0.p);
     gSPSetGeometryMode(D_8009F674->unk8++, G_CULL_BACK);
 }
 
-void func_80012DF8(Vec3 *pos, u8 rate, u8 r, u8 g, u8 b) {
+void Effect_SpawnFlashRing(Vec3 *pos, u8 rate, u8 r, u8 g, u8 b) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 9;
         p->unk38 = 255.0f;
@@ -1175,11 +1175,11 @@ void func_80012DF8(Vec3 *pos, u8 rate, u8 r, u8 g, u8 b) {
         p->unk2C.x = 0.0f;
         p->unk2C.y = 0.0f;
         p->unk2C.z = 0.0f;
-        func_80017D64(p, 0x01000904, -1);
+        Effect_LoadModel(p, 0x01000904, -1);
     }
 }
 
-void func_80012EFC(struct S_10B20_2 *effect) {
+void Effect_UpdateFlashRing(struct S_10B20_2 *effect) {
     f32 t;
 
     t = effect->unk3D >> 2;
@@ -1200,28 +1200,28 @@ void func_80012EFC(struct S_10B20_2 *effect) {
     }
     effect->unk38 -= effect->unk3D;
     if (effect->unk38 < 0.0f) {
-        func_80017BE4(effect);
+        Effect_Free(effect);
     }
 }
 
-void func_8001306C(struct S_10B20_2 *effect) {
+void Effect_DrawFlashRing(struct S_10B20_2 *effect) {
     f32 m[4][4];
 
     Math_MtxFIdentity(m);
-    func_80022560(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
-    func_800228C4(m, effect->unk2C.z);
-    func_80022630(m, effect->unk20.x, effect->unk20.y, effect->unk20.z);
-    Math_MtxFMul(m, D_8009F674->unkE060, D_8009F868);
-    func_800207A8(effect->unk14.x, effect->unk14.y, effect->unk14.z, effect->unk38);
-    func_80020808(3, 2);
-    func_80023598(effect->unk0.p);
+    Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
+    Math_MtxFRotateZ(m, effect->unk2C.z);
+    Math_MtxFScale(m, effect->unk20.x, effect->unk20.y, effect->unk20.z);
+    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Gfx_SetPrimColor(effect->unk14.x, effect->unk14.y, effect->unk14.z, effect->unk38);
+    Gfx_SetRenderMode(3, 2);
+    AnimPlayer_Draw(effect->unk0.p);
 }
 
-void func_80013334(void) {
+void Effect_SpawnPlayerAura(void) {
     struct S_10B20_2 *p;
 
-    func_80017CF0(0xA);
-    p = func_80017B98();
+    Effect_KillKind(0xA);
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0xA;
         p->unk38 = 0.0f;
@@ -1232,11 +1232,11 @@ void func_80013334(void) {
         p->unk20.z = 3.5f;
         p->unk20.x = 3.5f;
         p->unk20.y = 2.5f;
-        func_80017D64(p, 0x010016B4, -1);
+        Effect_LoadModel(p, 0x010016B4, -1);
     }
 }
 
-void func_800133CC(struct S_10B20_2 *effect) {
+void Effect_UpdatePlayerAura(struct S_10B20_2 *effect) {
     if (D_800A3580.unkAC & 8) {
         effect->unk8 = D_800A3580.unk44;
         effect->unk2C.y += D_800A3580.unkC6 * -2.0f;
@@ -1247,27 +1247,27 @@ void func_800133CC(struct S_10B20_2 *effect) {
     } else {
         effect->unk38 -= 16.0f;
         if (effect->unk38 < 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
     }
 }
 
-void func_800134AC(struct S_10B20_2 *effect) {
+void Effect_DrawPlayerAura(struct S_10B20_2 *effect) {
     f32 m[4][4];
 
     Math_MtxFIdentity(m);
-    func_80022560(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
-    func_800227D0(m, effect->unk2C.y);
-    func_80022630(m, effect->unk20.x, effect->unk20.y, effect->unk20.z);
-    Math_MtxFMul(m, D_8009F674->unkE060, D_8009F868);
-    func_800207A8(0, 0, 0, effect->unk38);
-    func_80023598(effect->unk0.p);
+    Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
+    Math_MtxFRotateY(m, effect->unk2C.y);
+    Math_MtxFScale(m, effect->unk20.x, effect->unk20.y, effect->unk20.z);
+    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Gfx_SetPrimColor(0, 0, 0, effect->unk38);
+    AnimPlayer_Draw(effect->unk0.p);
 }
 
-void func_800135D0(Vec3 *pos) {
+void Effect_SpawnVortex(Vec3 *pos) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0xB;
         p->unk3D = 0;
@@ -1276,12 +1276,12 @@ void func_800135D0(Vec3 *pos) {
         p->unk8 = *pos;
         p->unk14.z = p->unk14.y = p->unk14.x = 0.0f;
         p->unk20.z = p->unk20.y = p->unk20.x = 10.0f;
-        func_80017DD8(p, 0x5D);
-        memcpy(p->unk0.p, D_80089CC0.unk4 + 0x1908, 0x5D0);
+        Effect_AllocVertices(p, 0x5D);
+        memcpy(p->unk0.p, sEffects.unk4 + 0x1908, 0x5D0);
     }
 }
 
-void func_80013678(struct S_10B20_2 *effect) {
+void Effect_UpdateVortex(struct S_10B20_2 *effect) {
     effect->unk14.z += 32.0f;
     if (effect->unk14.z > 2048.0f) {
         effect->unk14.z -= 2048.0f;
@@ -1310,98 +1310,98 @@ void func_80013678(struct S_10B20_2 *effect) {
         effect->unk20.z += 1.0f;
         effect->unk38 -= 16.0f;
         if (effect->unk38 < 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
         break;
     }
 }
 
-void func_80013808(struct S_10B20_2 *effect) {
+void Effect_DrawVortex(struct S_10B20_2 *effect) {
     s16 i;
     struct S_D_8006F7F0 *tex;
     Vtx *src;
     Vtx *dst;
     f32 m[4][4];
 
-    src = (Vtx *) (D_80089CC0.unk4 + 0x1908);
+    src = (Vtx *) (sEffects.unk4 + 0x1908);
     dst = effect->unk0.v;
     for (i = 0; i < 0x5D; i++) {
         dst->v.tc[1] = src->v.tc[1] + effect->unk14.z;
         src++;
         dst++;
     }
-    tex = &D_8006F7F0[effect->unk3F];
+    tex = &sEffectSprites[effect->unk3F];
     Math_MtxFIdentity(m);
-    func_80022560(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
-    func_80022630(m, effect->unk20.x, effect->unk20.y, effect->unk20.z);
-    Math_MtxFMul(m, D_8009F670.unk4->unkE060, D_8009F868);
-    Math_MtxFToMtx(D_8009F868, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
-    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+    Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
+    Math_MtxFScale(m, effect->unk20.x, effect->unk20.y, effect->unk20.z);
+    Math_MtxFMul(m, gGfx.unk4->unkE060, gMatrixStack);
+    Math_MtxFToMtx(gMatrixStack, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
+    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    D_8009F670.unk4->unkE35C++;
-    func_800207A8(0, 0, 0, effect->unk38);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, OS_K0_TO_PHYSICAL(D_80089CC0.unk0));
-    func_80020808(4, 8);
-    gSPTexture(D_8009F670.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    gDPLoadTLUT_pal16(D_8009F670.unk4->unk8++, 0, tex->unkC);
-    gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, tex->unk8, G_IM_FMT_CI, 32, 32, 0, G_TX_WRAP | G_TX_NOMIRROR,
+    gGfx.unk4->unkE35C++;
+    Gfx_SetPrimColor(0, 0, 0, effect->unk38);
+    gSPSegment(gGfx.unk4->unk8++, 1, OS_K0_TO_PHYSICAL(sEffects.unk0));
+    Gfx_SetRenderMode(4, 8);
+    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, tex->unkC);
+    gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, tex->unk8, G_IM_FMT_CI, 32, 32, 0, G_TX_WRAP | G_TX_NOMIRROR,
                            G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
-    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_1, 0xFFFFFF00);
-    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
-    gSPVertex(D_8009F670.unk4->unk8++, effect->unk0.v, 32, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 0, 1, 2, 3, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 4, 5, 1, 0, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 6, 7, 5, 4, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 8, 9, 7, 6, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 10, 11, 9, 8, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 12, 13, 11, 10, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 14, 15, 16, 17, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 18, 19, 15, 14, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 20, 21, 19, 18, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 22, 23, 21, 20, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 24, 25, 23, 22, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 26, 27, 25, 24, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 28, 29, 30, 0, 12, 31, 13, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 16, 29, 17, 0, 2, 29, 3, 0);
-    gSP1Triangle(D_8009F670.unk4->unk8++, 26, 31, 27, 0);
-    gSPVertex(D_8009F670.unk4->unk8++, effect->unk0.v + 32, 32, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 0, 1, 2, 3, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 4, 5, 1, 0, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 6, 7, 5, 4, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 8, 9, 7, 6, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 10, 11, 9, 8, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 12, 13, 11, 10, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 14, 15, 16, 17, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 18, 19, 15, 14, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 20, 21, 19, 18, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 22, 23, 21, 20, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 24, 25, 23, 22, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 26, 27, 25, 24, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 28, 29, 30, 0, 16, 29, 17, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 2, 29, 3, 0, 12, 31, 13, 0);
-    gSP1Triangle(D_8009F670.unk4->unk8++, 26, 31, 27, 0);
-    gSPVertex(D_8009F670.unk4->unk8++, effect->unk0.v + 64, 29, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 0, 1, 2, 3, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 4, 5, 1, 0, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 6, 7, 5, 4, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 8, 9, 7, 6, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 10, 11, 9, 8, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 12, 13, 11, 10, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 14, 15, 16, 17, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 18, 19, 15, 14, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 20, 21, 19, 18, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 22, 23, 21, 20, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 24, 25, 23, 22, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 26, 27, 25, 24, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 12, 28, 13, 0, 26, 28, 27, 0);
+    gSPLightColor(gGfx.unk4->unk8++, LIGHT_1, 0xFFFFFF00);
+    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
+    gSPVertex(gGfx.unk4->unk8++, effect->unk0.v, 32, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 0, 1, 2, 3, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 4, 5, 1, 0, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 6, 7, 5, 4, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 8, 9, 7, 6, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 10, 11, 9, 8, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 12, 13, 11, 10, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 14, 15, 16, 17, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 18, 19, 15, 14, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 20, 21, 19, 18, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 22, 23, 21, 20, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 24, 25, 23, 22, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 26, 27, 25, 24, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 28, 29, 30, 0, 12, 31, 13, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 16, 29, 17, 0, 2, 29, 3, 0);
+    gSP1Triangle(gGfx.unk4->unk8++, 26, 31, 27, 0);
+    gSPVertex(gGfx.unk4->unk8++, effect->unk0.v + 32, 32, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 0, 1, 2, 3, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 4, 5, 1, 0, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 6, 7, 5, 4, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 8, 9, 7, 6, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 10, 11, 9, 8, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 12, 13, 11, 10, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 14, 15, 16, 17, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 18, 19, 15, 14, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 20, 21, 19, 18, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 22, 23, 21, 20, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 24, 25, 23, 22, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 26, 27, 25, 24, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 28, 29, 30, 0, 16, 29, 17, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 2, 29, 3, 0, 12, 31, 13, 0);
+    gSP1Triangle(gGfx.unk4->unk8++, 26, 31, 27, 0);
+    gSPVertex(gGfx.unk4->unk8++, effect->unk0.v + 64, 29, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 0, 1, 2, 3, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 4, 5, 1, 0, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 6, 7, 5, 4, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 8, 9, 7, 6, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 10, 11, 9, 8, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 12, 13, 11, 10, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 14, 15, 16, 17, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 18, 19, 15, 14, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 20, 21, 19, 18, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 22, 23, 21, 20, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 24, 25, 23, 22, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 26, 27, 25, 24, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 12, 28, 13, 0, 26, 28, 27, 0);
 }
 
-void func_800143F0(Vec3 *pos) {
+void Effect_SpawnTube(Vec3 *pos) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0xC;
         p->unk3D = 0;
@@ -1412,14 +1412,14 @@ void func_800143F0(Vec3 *pos) {
         p->unk2C.z = p->unk2C.y = p->unk2C.x = 0.0f;
         p->unk14.x = 300.0f;
         p->unk14.y = 32.0f;
-        func_80017DD8(p, 0x81);
-        memcpy(p->unk0.v, D_80089CC0.unk4 + 0x2140, 0x2B0);
-        memcpy(p->unk0.v + 0x2B, D_80089CC0.unk4 + 0x2140, 0x2B0);
-        memcpy(p->unk0.v + 0x56, D_80089CC0.unk4 + 0x2140, 0x2B0);
+        Effect_AllocVertices(p, 0x81);
+        memcpy(p->unk0.v, sEffects.unk4 + 0x2140, 0x2B0);
+        memcpy(p->unk0.v + 0x2B, sEffects.unk4 + 0x2140, 0x2B0);
+        memcpy(p->unk0.v + 0x56, sEffects.unk4 + 0x2140, 0x2B0);
     }
 }
 
-void func_800144F0(struct S_10B20_2 *effect) {
+void Effect_UpdateTube(struct S_10B20_2 *effect) {
     effect->unk8.y -= 6.0f;
     effect->unk14.y += 0.5f;
     effect->unk2C.y += 2;
@@ -1432,27 +1432,27 @@ void func_800144F0(struct S_10B20_2 *effect) {
         effect->unk14.x -= 2.0f;
         if (effect->unk14.x < 0.0f) {
             effect->unk3D++;
-            func_8001F9C0(1, 0x10, 0xFF, 0xFF, 0xFF);
+            Fade_Start(1, 0x10, 0xFF, 0xFF, 0xFF);
         }
         break;
     case 1:
         effect->unk38 -= 16.0f;
         if (effect->unk38 < 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
         break;
     }
 }
 
-void func_80014634(struct S_10B20_2 *effect) {
+void Effect_DrawTube(struct S_10B20_2 *effect) {
     s16 i;
     Vtx *src;
     Vtx *dst;
     Vtx *v;
     f32 m[4][4];
 
-    v = &effect->unk0.v[D_8009F670.unk4->unkE35F * 0x2B];
-    src = (Vtx *) (D_80089CC0.unk4 + 0x2140);
+    v = &effect->unk0.v[gGfx.unk4->unkE35F * 0x2B];
+    src = (Vtx *) (sEffects.unk4 + 0x2140);
     dst = v;
     for (i = 0; i < 0x2B; i++) {
         dst->v.tc[1] = src->v.tc[1] + effect->unk14.z;
@@ -1460,50 +1460,50 @@ void func_80014634(struct S_10B20_2 *effect) {
         dst++;
     }
     Math_MtxFIdentity(m);
-    func_80022560(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
-    func_800227D0(m, effect->unk2C.y);
-    func_80022630(m, effect->unk20.x, effect->unk20.y, effect->unk20.z);
-    Math_MtxFMul(m, D_8009F670.unk4->unkE060, D_8009F868);
-    Math_MtxFToMtx(D_8009F868, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
-    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+    Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
+    Math_MtxFRotateY(m, effect->unk2C.y);
+    Math_MtxFScale(m, effect->unk20.x, effect->unk20.y, effect->unk20.z);
+    Math_MtxFMul(m, gGfx.unk4->unkE060, gMatrixStack);
+    Math_MtxFToMtx(gMatrixStack, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
+    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    D_8009F670.unk4->unkE35C++;
-    func_800207A8(0, 0, 0, effect->unk38);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, OS_K0_TO_PHYSICAL(D_80089CC0.unk4));
-    func_80020808(4, 8);
-    gSPTexture(D_8009F670.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    gDPLoadTLUT_pal16(D_8009F670.unk4->unk8++, 0, 0x01002120);
-    gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, 0x01001F18, G_IM_FMT_CI, 32, 32, 0, G_TX_WRAP | G_TX_NOMIRROR,
+    gGfx.unk4->unkE35C++;
+    Gfx_SetPrimColor(0, 0, 0, effect->unk38);
+    gSPSegment(gGfx.unk4->unk8++, 1, OS_K0_TO_PHYSICAL(sEffects.unk4));
+    Gfx_SetRenderMode(4, 8);
+    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, 0x01002120);
+    gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, 0x01001F18, G_IM_FMT_CI, 32, 32, 0, G_TX_WRAP | G_TX_NOMIRROR,
                            G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
-    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_1, 0xFFFFFF00);
-    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
-    gSPVertex(D_8009F670.unk4->unk8++, v, 31, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 0, 1, 2, 3, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 4, 5, 6, 7, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 8, 9, 10, 11, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 12, 13, 14, 15, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 16, 17, 18, 19, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 20, 21, 22, 23, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 24, 25, 26, 27, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 0, 28, 1, 0, 29, 28, 30, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 24, 28, 25, 0, 20, 28, 21, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 16, 28, 17, 0, 12, 28, 13, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 8, 28, 9, 0, 4, 28, 5, 0);
-    gSPVertex(D_8009F670.unk4->unk8++, v + 31, 4, 0);
-    gSP1Quadrangle(D_8009F670.unk4->unk8++, 0, 1, 2, 3, 0);
-    gDPSetCombineMode(D_8009F670.unk4->unk8++, G_CC_SHADE, G_CC_SHADE);
-    gSPVertex(D_8009F670.unk4->unk8++, v + 35, 8, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 0, 1, 2, 0, 3, 4, 5, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 3, 5, 6, 0, 3, 6, 0, 0);
-    gSP2Triangles(D_8009F670.unk4->unk8++, 7, 3, 0, 0, 2, 7, 0, 0);
+    gSPLightColor(gGfx.unk4->unk8++, LIGHT_1, 0xFFFFFF00);
+    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
+    gSPVertex(gGfx.unk4->unk8++, v, 31, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 0, 1, 2, 3, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 4, 5, 6, 7, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 8, 9, 10, 11, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 12, 13, 14, 15, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 16, 17, 18, 19, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 20, 21, 22, 23, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 24, 25, 26, 27, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 0, 28, 1, 0, 29, 28, 30, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 24, 28, 25, 0, 20, 28, 21, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 16, 28, 17, 0, 12, 28, 13, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 8, 28, 9, 0, 4, 28, 5, 0);
+    gSPVertex(gGfx.unk4->unk8++, v + 31, 4, 0);
+    gSP1Quadrangle(gGfx.unk4->unk8++, 0, 1, 2, 3, 0);
+    gDPSetCombineMode(gGfx.unk4->unk8++, G_CC_SHADE, G_CC_SHADE);
+    gSPVertex(gGfx.unk4->unk8++, v + 35, 8, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 0, 1, 2, 0, 3, 4, 5, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 3, 5, 6, 0, 3, 6, 0, 0);
+    gSP2Triangles(gGfx.unk4->unk8++, 7, 3, 0, 0, 2, 7, 0, 0);
 }
 
-void func_80014E0C(Vec3 *pos) {
+void Effect_SpawnBigVortex(Vec3 *pos) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0xD;
         p->unk3D = 0;
@@ -1512,14 +1512,14 @@ void func_80014E0C(Vec3 *pos) {
         p->unk8 = *pos;
         p->unk14.z = p->unk14.y = p->unk14.x = 0.0f;
         p->unk20.z = p->unk20.y = p->unk20.x = 2.0f;
-        func_80017DD8(p, 0x5D);
-        memcpy(p->unk0.p, D_80089CC0.unk4 + 0x1908, 0x5D0);
-        func_800177DC(0.0f, 5.0f, 0.1f);
+        Effect_AllocVertices(p, 0x5D);
+        memcpy(p->unk0.p, sEffects.unk4 + 0x1908, 0x5D0);
+        Effect_SpawnShakeRamp(0.0f, 5.0f, 0.1f);
         Sound_Play(0x17F);
     }
 }
 
-void func_80014ED4(struct S_10B20_2 *effect) {
+void Effect_UpdateBigVortex(struct S_10B20_2 *effect) {
     effect->unk14.z += 32.0f;
     if (effect->unk14.z > 2048.0f) {
         effect->unk14.z -= 2048.0f;
@@ -1540,8 +1540,8 @@ void func_80014ED4(struct S_10B20_2 *effect) {
         effect->unk14.x -= 2.0f;
         if (effect->unk14.x < 0.0f) {
             effect->unk3D++;
-            func_800177DC(5.0f, 0.0f, -0.1f);
-            func_8001F9C0(1, 0x10, 0xFF, 0xFF, 0xFF);
+            Effect_SpawnShakeRamp(5.0f, 0.0f, -0.1f);
+            Fade_Start(1, 0x10, 0xFF, 0xFF, 0xFF);
             Sound_Play(0x17D);
         }
         break;
@@ -1551,16 +1551,16 @@ void func_80014ED4(struct S_10B20_2 *effect) {
         effect->unk20.z += 1.0f;
         effect->unk38 -= 16.0f;
         if (effect->unk38 < 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
         break;
     }
 }
 
-void func_800150A0(Vec3 *pos) {
+void Effect_SpawnVortex2(Vec3 *pos) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0xE;
         p->unk3D = 0;
@@ -1569,12 +1569,12 @@ void func_800150A0(Vec3 *pos) {
         p->unk8 = *pos;
         p->unk14.z = p->unk14.y = p->unk14.x = 0.0f;
         p->unk20.z = p->unk20.y = p->unk20.x = 1.0f;
-        func_80017DD8(p, 0x5D);
-        memcpy(p->unk0.p, D_80089CC0.unk4 + 0x1908, 0x5D0);
+        Effect_AllocVertices(p, 0x5D);
+        memcpy(p->unk0.p, sEffects.unk4 + 0x1908, 0x5D0);
     }
 }
 
-void func_80015148(struct S_10B20_2 *effect) {
+void Effect_UpdateVortex2(struct S_10B20_2 *effect) {
     effect->unk14.z += 32.0f;
     if (effect->unk14.z > 2048.0f) {
         effect->unk14.z -= 2048.0f;
@@ -1603,16 +1603,16 @@ void func_80015148(struct S_10B20_2 *effect) {
         effect->unk20.z += 1.0f;
         effect->unk38 -= 16.0f;
         if (effect->unk38 < 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
         break;
     }
 }
 
-void func_800152D8(Vec3 *pos) {
+void Effect_SpawnVortex3(Vec3 *pos) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0xF;
         p->unk3D = 0;
@@ -1621,12 +1621,12 @@ void func_800152D8(Vec3 *pos) {
         p->unk8 = *pos;
         p->unk14.z = p->unk14.y = p->unk14.x = 0.0f;
         p->unk20.z = p->unk20.y = p->unk20.x = 1.0f;
-        func_80017DD8(p, 0x5D);
-        memcpy(p->unk0.p, D_80089CC0.unk4 + 0x1908, 0x5D0);
+        Effect_AllocVertices(p, 0x5D);
+        memcpy(p->unk0.p, sEffects.unk4 + 0x1908, 0x5D0);
     }
 }
 
-void func_80015380(struct S_10B20_2 *effect) {
+void Effect_UpdateVortex3(struct S_10B20_2 *effect) {
     effect->unk14.z += 32.0f;
     if (effect->unk14.z > 2048.0f) {
         effect->unk14.z -= 2048.0f;
@@ -1655,16 +1655,16 @@ void func_80015380(struct S_10B20_2 *effect) {
         effect->unk20.z += 1.0f;
         effect->unk38 -= 16.0f;
         if (effect->unk38 < 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
         break;
     }
 }
 
-void func_80015510(Vec3 *pos) {
+void Effect_SpawnVortex4(Vec3 *pos) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0x10;
         p->unk3D = 0;
@@ -1673,12 +1673,12 @@ void func_80015510(Vec3 *pos) {
         p->unk8 = *pos;
         p->unk14.z = p->unk14.y = p->unk14.x = 0.0f;
         p->unk20.z = p->unk20.y = p->unk20.x = 1.0f;
-        func_80017DD8(p, 0x5D);
-        memcpy(p->unk0.p, D_80089CC0.unk4 + 0x1908, 0x5D0);
+        Effect_AllocVertices(p, 0x5D);
+        memcpy(p->unk0.p, sEffects.unk4 + 0x1908, 0x5D0);
     }
 }
 
-void func_800155B8(struct S_10B20_2 *effect) {
+void Effect_UpdateVortex4(struct S_10B20_2 *effect) {
     effect->unk14.z += 32.0f;
     if (effect->unk14.z > 2048.0f) {
         effect->unk14.z -= 2048.0f;
@@ -1707,31 +1707,31 @@ void func_800155B8(struct S_10B20_2 *effect) {
         effect->unk20.z += 1.0f;
         effect->unk38 -= 16.0f;
         if (effect->unk38 < 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
         break;
     }
 }
 
-void func_80015748(Vec3 *pos) {
+void Effect_SpawnGlow(Vec3 *pos) {
     struct S_10B20_2 *p;
 
-    func_80017CF0(0x11);
-    p = func_80017B98();
+    Effect_KillKind(0x11);
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0x11;
         p->unk3E = 0x15;
         p->unk38 = 0.0f;
-        p->unk3F = D_8006FF48[p->unk3E].unk0;
+        p->unk3F = sEffectAnims[p->unk3E].unk0;
         p->unk3D = 0;
         p->unk8 = *pos;
         p->unk20.z = p->unk20.y = p->unk20.x = 1.0f;
-        func_80017D64(p, 0x01000E34, -1);
+        Effect_LoadModel(p, 0x01000E34, -1);
     }
 }
 
-void func_800157F0(struct S_10B20_2 *effect) {
-    func_80017E60(effect);
+void Effect_UpdateGlow(struct S_10B20_2 *effect) {
+    Effect_StepAnim(effect);
     switch (effect->unk3D) {
     case 0:
         effect->unk38 += 16.0f;
@@ -1743,32 +1743,32 @@ void func_800157F0(struct S_10B20_2 *effect) {
     case 1:
         effect->unk38 -= 16.0f;
         if (effect->unk38 < 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
         break;
     }
 }
 
-void func_800158AC(struct S_10B20_2 *effect) {
+void Effect_DrawGlow(struct S_10B20_2 *effect) {
     f32 m[4][4];
     f32 s;
 
     Math_MtxFIdentity(m);
-    func_80022560(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
+    Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
     s = effect->unk20.x;
-    func_80022630(m, s, s, s);
-    Math_MtxFMul(m, D_8009F674->unkE060, D_8009F868);
-    func_800207A8(0xFF, 0xFF, 0xFF, effect->unk38);
-    func_80020808(3, 8);
-    func_8000B88C(&D_8006F7F0[effect->unk3F], D_80089CC0.unk0, 2, 0, 0);
-    func_80023598(effect->unk0.p);
+    Math_MtxFScale(m, s, s, s);
+    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->unk38);
+    Gfx_SetRenderMode(3, 8);
+    Gfx_LoadSprite(&sEffectSprites[effect->unk3F], sEffects.unk0, 2, 0, 0);
+    AnimPlayer_Draw(effect->unk0.p);
 }
 
-void func_80015A0C(Vec3 *pos) {
+void Effect_SpawnSlowRing(Vec3 *pos) {
     struct S_10B20_2 *p;
 
-    func_80017CF0(0x12);
-    p = func_80017B98();
+    Effect_KillKind(0x12);
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0x12;
         p->unk3D = 0;
@@ -1777,11 +1777,11 @@ void func_80015A0C(Vec3 *pos) {
         p->unk2C.x = 540.0f;
         p->unk20.x = 1.0f;
         p->unk8 = *pos;
-        func_80017D64(p, 0x01000904, -1);
+        Effect_LoadModel(p, 0x01000904, -1);
     }
 }
 
-void func_80015AA0(struct S_10B20_2 *effect) {
+void Effect_UpdateSlowRing(struct S_10B20_2 *effect) {
     effect->unk8 = *effect->unk4;
     switch (effect->unk3D) {
     case 0:
@@ -1796,43 +1796,43 @@ void func_80015AA0(struct S_10B20_2 *effect) {
         effect->unk20.x += 0.2f;
         effect->unk38 += 3.0f;
         if (effect->unk38 >= 255.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
         break;
     }
 }
 
-void func_80015BA0(struct S_10B20_2 *effect) {
+void Effect_DrawSlowRing(struct S_10B20_2 *effect) {
     f32 m[4][4];
     f32 s;
 
     Math_MtxFIdentity(m);
-    func_80022560(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
+    Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
     s = effect->unk20.x;
-    func_80022630(m, s, s, s);
-    Math_MtxFMul(m, D_8009F674->unkE060, D_8009F868);
-    func_800207A8(0xFF, 0xFF, 0xFF, effect->unk38);
-    func_80020808(3, 2);
-    func_80023598(effect->unk0.p);
+    Math_MtxFScale(m, s, s, s);
+    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->unk38);
+    Gfx_SetRenderMode(3, 2);
+    AnimPlayer_Draw(effect->unk0.p);
 }
 
-void func_80015CCC(Vec3 *pos) {
+void Effect_SpawnRingStack(Vec3 *pos) {
     struct S_10B20_2 *p;
 
-    func_80017CF0(0x13);
-    p = func_80017B98();
+    Effect_KillKind(0x13);
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0x13;
         p->unk3D = 0;
         p->unk38 = 32.0f;
         p->unk20.x = 0.1f;
         p->unk8 = *pos;
-        func_80017D64(p, 0x01000904, -1);
+        Effect_LoadModel(p, 0x01000904, -1);
     }
 }
 
 
-void func_80015D50(struct S_10B20_2 *effect) {
+void Effect_UpdateRingStack(struct S_10B20_2 *effect) {
     u8 state;
 
     state = effect->unk3D;
@@ -1856,13 +1856,13 @@ void func_80015D50(struct S_10B20_2 *effect) {
         }
         effect->unk20.x -= 0.04f;
         if (effect->unk20.x <= 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
         break;
     }
 }
 
-void func_80015E68(struct S_10B20_2 *effect) {
+void Effect_DrawRingStack(struct S_10B20_2 *effect) {
     f32 s;
     f32 r;
     f32 g;
@@ -1888,12 +1888,12 @@ void func_80015E68(struct S_10B20_2 *effect) {
     da = (255.0f - a) / 15.0f;
     for (i = 0; i < 16; i++) {
         Math_MtxFIdentity(m);
-        func_80022560(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
-        func_80022630(m, s, s, s);
-        Math_MtxFMul(m, D_8009F670.unk4->unkE060, D_8009F868);
-        func_800207A8(r, g, b, a);
-        func_80020808(3, 2);
-        func_80023598(effect->unk0.p);
+        Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
+        Math_MtxFScale(m, s, s, s);
+        Math_MtxFMul(m, gGfx.unk4->unkE060, gMatrixStack);
+        Gfx_SetPrimColor(r, g, b, a);
+        Gfx_SetRenderMode(3, 2);
+        AnimPlayer_Draw(effect->unk0.p);
         r += dr;
         b += db;
         s += ds;
@@ -1904,16 +1904,16 @@ void func_80015E68(struct S_10B20_2 *effect) {
 
 
 
-void func_80016228(Vec3 *area, Vec3 *vel) {
+void Effect_SpawnDriftModel(Vec3 *area, Vec3 *vel) {
     f32 scale;
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0x14;
         p->unk3D = 0;
         p->unk38 = 128.0f;
-        func_80017D64(p, 0x01002C24, -1);
+        Effect_LoadModel(p, 0x01002C24, -1);
         p->unk8.x = 0.0f;
         p->unk8.y = 0.0f;
         p->unk8.z = 0.0f;
@@ -1934,39 +1934,39 @@ void func_80016228(Vec3 *area, Vec3 *vel) {
     }
 }
 
-void func_80016450(struct S_10B20_2 *effect) {
+void Effect_UpdateDriftModel(struct S_10B20_2 *effect) {
     effect->unk14.z = gStage.unk3C.z;
     effect->unk8.x += effect->unk14.x; effect->unk8.y += effect->unk14.y; effect->unk8.z += effect->unk14.z;
     if (effect->unk3D == 0) {
-        if (effect->unk8.y < D_8009F670.unk30.y) {
+        if (effect->unk8.y < gGfx.unk30.y) {
             effect->unk3D = 1;
         }
     } else {
         effect->unk38 -= 8.0f;
         if (effect->unk38 < 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
     }
 }
 
-void func_80016508(struct S_10B20_2 *effect) {
+void Effect_DrawDriftModel(struct S_10B20_2 *effect) {
     f32 m[4][4];
     f32 s;
 
     Math_MtxFIdentity(m);
-    func_80022560(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
-    func_800228C4(m, effect->unk2C.z);
+    Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
+    Math_MtxFRotateZ(m, effect->unk2C.z);
     s = effect->unk20.x;
-    func_80022630(m, s, s, s);
-    Math_MtxFMul(m, D_8009F674->unkE060, D_8009F868);
-    func_800207A8(0xFF, 0xFF, 0xFF, effect->unk38);
-    func_80023598(effect->unk0.p);
+    Math_MtxFScale(m, s, s, s);
+    Math_MtxFMul(m, D_8009F674->unkE060, gMatrixStack);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->unk38);
+    AnimPlayer_Draw(effect->unk0.p);
 }
 
-void func_80016634(Vec3 *pos, Vec3 *color, f32 length, f32 width, f32 life) {
+void Effect_SpawnBeam(Vec3 *pos, Vec3 *color, f32 length, f32 width, f32 life) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0x15;
         p->unk38 = 255.0f;
@@ -1983,7 +1983,7 @@ void func_80016634(Vec3 *pos, Vec3 *color, f32 length, f32 width, f32 life) {
     }
 }
 
-void func_8001672C(struct S_10B20_2 *effect) {
+void Effect_UpdateBeam(struct S_10B20_2 *effect) {
     effect->unk8 = *effect->unk4;
     if (effect->unk20.z < 1.0f) {
         effect->unk20.z += 0.2f;
@@ -1991,50 +1991,50 @@ void func_8001672C(struct S_10B20_2 *effect) {
     if (effect->unk0.f < 0.0f) {
         effect->unk38 -= 32.0f;
         if (effect->unk38 < 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
     } else {
         effect->unk0.f -= 2.0f;
     }
 }
 
-void func_800167F0(struct S_10B20_2 *effect) {
+void Effect_DrawBeam(struct S_10B20_2 *effect) {
     f32 m[4][4];
     f32 s;
 
-    gSPSegment(D_8009F670.unk4->unk8++, 1, OS_K0_TO_PHYSICAL(D_80089CC0.unk4));
-    func_80020808(3, 2);
+    gSPSegment(gGfx.unk4->unk8++, 1, OS_K0_TO_PHYSICAL(sEffects.unk4));
+    Gfx_SetRenderMode(3, 2);
     Math_MtxFIdentity(m);
-    func_80022560(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
-    func_800228C4(m, effect->unk2C.z);
-    func_800226D4(m, effect->unk2C.x);
-    func_80022630(m, effect->unk20.x * effect->unk20.z * 2.0f, effect->unk20.y, effect->unk20.x * effect->unk20.z * 2.0f);
-    Math_MtxFMul(m, D_8009F670.unk4->unkE060, m);
-    Math_MtxFToMtx(m, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
-    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+    Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
+    Math_MtxFRotateZ(m, effect->unk2C.z);
+    Math_MtxFRotateX(m, effect->unk2C.x);
+    Math_MtxFScale(m, effect->unk20.x * effect->unk20.z * 2.0f, effect->unk20.y, effect->unk20.x * effect->unk20.z * 2.0f);
+    Math_MtxFMul(m, gGfx.unk4->unkE060, m);
+    Math_MtxFToMtx(m, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
+    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    D_8009F670.unk4->unkE35C++;
-    func_800207A8(effect->unk14.x, effect->unk14.y, effect->unk14.z, effect->unk38 * 0.4f);
-    gSPDisplayList(D_8009F670.unk4->unk8++, 0x010001B0);
+    gGfx.unk4->unkE35C++;
+    Gfx_SetPrimColor(effect->unk14.x, effect->unk14.y, effect->unk14.z, effect->unk38 * 0.4f);
+    gSPDisplayList(gGfx.unk4->unk8++, 0x010001B0);
     Math_MtxFIdentity(m);
-    func_80022560(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
-    func_800228C4(m, effect->unk2C.z);
-    func_800226D4(m, effect->unk2C.x);
+    Math_MtxFTranslate(m, effect->unk8.x, effect->unk8.y, effect->unk8.z);
+    Math_MtxFRotateZ(m, effect->unk2C.z);
+    Math_MtxFRotateX(m, effect->unk2C.x);
     s = effect->unk20.x * effect->unk20.z * 0.5f;
-    func_80022630(m, s, effect->unk20.y, s);
-    Math_MtxFMul(m, D_8009F670.unk4->unkE060, m);
-    Math_MtxFToMtx(m, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
-    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+    Math_MtxFScale(m, s, effect->unk20.y, s);
+    Math_MtxFMul(m, gGfx.unk4->unkE060, m);
+    Math_MtxFToMtx(m, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
+    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    D_8009F670.unk4->unkE35C++;
-    func_800207A8(0xFF, 0xFF, 0xFF, effect->unk38);
-    gSPDisplayList(D_8009F670.unk4->unk8++, 0x010001B0);
+    gGfx.unk4->unkE35C++;
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->unk38);
+    gSPDisplayList(gGfx.unk4->unk8++, 0x010001B0);
 }
 
-void func_80016D7C(struct S_10B20_6 *desc) {
+void Effect_SpawnLensFlare(struct S_10B20_6 *desc) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0x16;
         p->unk38 = 0.0f;
@@ -2046,15 +2046,15 @@ void func_80016D7C(struct S_10B20_6 *desc) {
     }
 }
 
-void func_80016E0C(struct S_10B20_2 *effect) {
+void Effect_UpdateLensFlare(struct S_10B20_2 *effect) {
     f32 a[3];
     f32 b[3];
     f32 c[3];
     f32 d;
 
-    a[0] = D_8009F670.unk14[0] + effect->unk14.x; a[1] = D_8009F670.unk14[1] + effect->unk14.y; a[2] = D_8009F670.unk14[2] + effect->unk14.z;
+    a[0] = gGfx.unk14[0] + effect->unk14.x; a[1] = gGfx.unk14[1] + effect->unk14.y; a[2] = gGfx.unk14[2] + effect->unk14.z;
     c[0] = a[0] - effect->unk8.x; c[1] = a[1] - effect->unk8.y; c[2] = a[2] - effect->unk8.z;
-    b[0] = a[0] - D_8009F670.unk8[0]; b[1] = a[1] - D_8009F670.unk8[1]; b[2] = a[2] - D_8009F670.unk8[2];
+    b[0] = a[0] - gGfx.unk8[0]; b[1] = a[1] - gGfx.unk8[1]; b[2] = a[2] - gGfx.unk8[2];
     Math_Vec3Normalize(c);
     Math_Vec3Normalize(b);
     d = c[2] * b[2] + (c[1] * b[1] + b[0] * c[0]);
@@ -2065,7 +2065,7 @@ void func_80016E0C(struct S_10B20_2 *effect) {
     }
 }
 
-void func_80016F28(struct S_10B20_2 *effect) {
+void Effect_DrawLensFlare(struct S_10B20_2 *effect) {
     s16 i;
     f32 m[4][4];
     f32 b[3];
@@ -2074,19 +2074,19 @@ void func_80016F28(struct S_10B20_2 *effect) {
     Vec3 step;
 
     if (effect->unk38 != 0.0f) {
-        func_800207A8(0xFF, 0xFF, 0xFF, effect->unk38);
-        gSPSegment(D_8009F670.unk4->unk8++, 1, OS_K0_TO_PHYSICAL(D_80089CC0.unk4));
-        func_80020808(3, 2);
+        Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, effect->unk38);
+        gSPSegment(gGfx.unk4->unk8++, 1, OS_K0_TO_PHYSICAL(sEffects.unk4));
+        Gfx_SetRenderMode(3, 2);
         if (effect->unk3F != 0) {
-            gDPFillRectangle(D_8009F670.unk4->unk8++, 0, 0, D_8009F670.unk178 - 1, D_8009F670.unk17A - 1);
-            gDPPipeSync(D_8009F670.unk4->unk8++);
+            gDPFillRectangle(gGfx.unk4->unk8++, 0, 0, gGfx.unk178 - 1, gGfx.unk17A - 1);
+            gDPPipeSync(gGfx.unk4->unk8++);
         }
         if (0) { step = pos; }
         pos = effect->unk8;
         scale = effect->unk20;
-        b[0] = D_8009F670.unk14[0] + effect->unk14.x;
-        b[1] = D_8009F670.unk14[1] + effect->unk14.y;
-        b[2] = D_8009F670.unk14[2] + effect->unk14.z;
+        b[0] = gGfx.unk14[0] + effect->unk14.x;
+        b[1] = gGfx.unk14[1] + effect->unk14.y;
+        b[2] = gGfx.unk14[2] + effect->unk14.z;
         step.x = b[0] - effect->unk8.x;
         step.y = b[1] - effect->unk8.y;
         step.z = b[2] - effect->unk8.z;
@@ -2101,14 +2101,14 @@ void func_80016F28(struct S_10B20_2 *effect) {
         step.z = 1.0f / effect->unk3D * step.z;
         for (i = 0; i < effect->unk3D; i++) {
             Math_MtxFIdentity(m);
-            func_80022560(m, pos.x, pos.y, pos.z);
-            func_80022630(m, scale.x, scale.y, scale.z);
-            Math_MtxFMul(m, D_8009F670.unk4->unkE060, m);
-            Math_MtxFToMtx(m, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
-            gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+            Math_MtxFTranslate(m, pos.x, pos.y, pos.z);
+            Math_MtxFScale(m, scale.x, scale.y, scale.z);
+            Math_MtxFMul(m, gGfx.unk4->unkE060, m);
+            Math_MtxFToMtx(m, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
+            gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
                       G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-            D_8009F670.unk4->unkE35C++;
-            gSPDisplayList(D_8009F670.unk4->unk8++, 0x01000780);
+            gGfx.unk4->unkE35C++;
+            gSPDisplayList(gGfx.unk4->unk8++, 0x01000780);
             pos.x += step.x;
             pos.y += step.y;
             pos.z += step.z;
@@ -2121,71 +2121,71 @@ void func_80016F28(struct S_10B20_2 *effect) {
 
 
 
-void func_800173D0(struct S_10B20_4 *box, f32 alpha) {
+void Effect_SpawnTextSmall(struct S_10B20_4 *box, f32 alpha) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0x17;
         p->unk0.s = box;
         p->unk38 = alpha;
-        func_8001D174(box);
+        TextBox_Start(box);
     }
 }
 
-void func_80017414(struct S_10B20_2 *effect) {
+void Effect_UpdateText(struct S_10B20_2 *effect) {
     if (effect->unk0.s->unkE != 0) {
         if (effect->unk38 != -1.0f) {
             effect->unk38 -= 2.0f;
             if (effect->unk38 < 0.0f) {
-                func_80017BE4(effect);
+                Effect_Free(effect);
             }
         }
     }
 }
 
 
-void func_80017488(struct S_10B20_2 *effect) {
-    func_8001D180(effect->unk0.s);
+void Effect_DrawTextSmall(struct S_10B20_2 *effect) {
+    TextBox_DrawSmall(effect->unk0.s);
 }
 
 
 
-void func_800174A8(struct S_10B20_4 *box, f32 alpha) {
+void Effect_SpawnTextLarge(struct S_10B20_4 *box, f32 alpha) {
     struct S_10B20_2 *p;
 
-    p = func_80017B98();
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0x18;
         p->unk0.s = box;
         p->unk38 = alpha;
-        func_8001D174(box);
+        TextBox_Start(box);
     }
 }
 
-void func_800174EC(struct S_10B20_2 *effect) {
+void Effect_UpdateTextLarge(struct S_10B20_2 *effect) {
     if (effect->unk0.s->unkE != 0) {
         if (effect->unk38 != -1.0f) {
             effect->unk38 -= 2.0f;
             if (effect->unk38 < 0.0f) {
-                func_80017BE4(effect);
+                Effect_Free(effect);
             }
         }
     }
 }
 
 
-void func_80017560(struct S_10B20_2 *effect) {
-    func_8001D67C(effect->unk0.s);
+void Effect_DrawTextLarge(struct S_10B20_2 *effect) {
+    TextBox_DrawLarge(effect->unk0.s);
 }
 
 
 
-void func_80017580(f32 duration, u8 lines) {
+void Effect_SpawnScreenNoise(f32 duration, u8 lines) {
     struct S_10B20_2 *p;
 
-    func_80017CF0(0x19);
-    p = func_80017B98();
+    Effect_KillKind(0x19);
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0x19;
         p->unk0.f = duration;
@@ -2194,42 +2194,42 @@ void func_80017580(f32 duration, u8 lines) {
 }
 
 
-void func_800175CC(struct S_10B20_2 *effect) {
+void Effect_UpdateScreenNoise(struct S_10B20_2 *effect) {
     if (effect->unk0.f != -1.0f) {
         effect->unk0.f = effect->unk0.f - 2.0f;
         if (effect->unk0.f < 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
     }
 }
 
-void func_80017630(struct S_10B20_2 *effect) {
+void Effect_DrawScreenNoise(struct S_10B20_2 *effect) {
     s16 i;
     s16 x0;
     s16 x1;
     s16 y;
 
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_80020808(1, 0);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_FILL);
-    gDPSetFillColor(D_8009F670.unk4->unk8++, 0xFFFFFFFF);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Gfx_SetRenderMode(1, 0);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_FILL);
+    gDPSetFillColor(gGfx.unk4->unk8++, 0xFFFFFFFF);
     for (i = 0; i < effect->unk3D; i++) {
         x0 = 0xA0 - func_800406E8(0, 0x96);
         x1 = func_800406E8(0, 0x96) + 0xA0;
         y = func_800406E8(0, 0xDC) + 0xA;
-        gDPFillRectangle(D_8009F670.unk4->unk8++, x0, y, x1, y);
+        gDPFillRectangle(gGfx.unk4->unk8++, x0, y, x1, y);
     }
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_1CYCLE);
 }
 
 
 
-void func_800177DC(f32 start, f32 end, f32 step) {
+void Effect_SpawnShakeRamp(f32 start, f32 end, f32 step) {
     struct S_10B20_2 *p;
 
-    func_80017CF0(0x1A);
-    p = func_80017B98();
+    Effect_KillKind(0x1A);
+    p = Effect_Alloc();
     if (p != NULL) {
         p->unk3C = 0x1A;
         p->unk8.x = start;
@@ -2239,13 +2239,13 @@ void func_800177DC(f32 start, f32 end, f32 step) {
     }
 }
 
-void func_8001783C(struct S_10B20_2 *effect) {
+void Effect_UpdateShakeRamp(struct S_10B20_2 *effect) {
     s32 done;
     s32 dir;
 
     done = 0;
     effect->unk8.x += effect->unk8.z * 2;
-    D_8009F670.unk2C = effect->unk8.x;
+    gGfx.unk2C = effect->unk8.x;
     dir = (effect->unk8.z < 0) ? -1 : 1;
     if (dir < 0.0f) {
         if (effect->unk8.x <= effect->unk8.y) {
@@ -2257,19 +2257,19 @@ void func_8001783C(struct S_10B20_2 *effect) {
         }
     }
     if (done) {
-        D_8009F670.unk2C = effect->unk8.y;
-        func_80017BE4(effect);
+        gGfx.unk2C = effect->unk8.y;
+        Effect_Free(effect);
     }
 }
 
-void func_80017910(s16 image, s16 sfx) {
+void Effect_SpawnScreenImage(s16 image, s16 sfx) {
     struct S_10B20_2 *p;
 
-    func_80017CF0(0x1B);
-    p = func_80017B98();
+    Effect_KillKind(0x1B);
+    p = Effect_Alloc();
     if (p != NULL) {
-        D_80089CC0.unk10 = p;
-        func_80017E1C(p, D_8006FFB4[image * 2], D_8006FFB4[image * 2 + 1]);
+        sEffects.unk10 = p;
+        Effect_LoadImage(p, sScreenImageRoms[image * 2], sScreenImageRoms[image * 2 + 1]);
         p->unk3C = 0x1B;
         p->unk3F = image;
         p->unk3D = 0;
@@ -2279,10 +2279,10 @@ void func_80017910(s16 image, s16 sfx) {
     }
 }
 
-void func_800179B0(struct S_10B20_2 *effect) {
+void Effect_UpdateScreenImage(struct S_10B20_2 *effect) {
     if (gStage.unk4E & 0x10) {
         gStage.unk4E |= 0x400;
-        func_80017BE4(effect);
+        Effect_Free(effect);
         return;
     }
     switch (effect->unk3D) {
@@ -2297,20 +2297,20 @@ void func_800179B0(struct S_10B20_2 *effect) {
     case 1:
         effect->unk38 -= 8.0f;
         if (effect->unk38 < 0.0f) {
-            func_80017BE4(effect);
+            Effect_Free(effect);
         }
         break;
     }
 }
 
-void func_80017AAC(void) {
-    if (D_80089CC0.unk10 != NULL) {
-        func_800207A8(0xFF, 0xFF, 0xFF, D_80089CC0.unk10->unk38);
-        func_8000C56C(&D_80070004[D_80089CC0.unk10->unk3F], D_80089CC0.unk10->unk0.p);
+void Effect_DrawScreenImage(void) {
+    if (sEffects.unk10 != NULL) {
+        Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, sEffects.unk10->unk38);
+        Gfx_DrawImageCI4Blend(&sScreenImages[sEffects.unk10->unk3F], sEffects.unk10->unk0.p);
     }
 }
 
-struct S_10B20_2 *func_80017B98(void) {
+struct S_10B20_2 *Effect_Alloc(void) {
     struct S_10B20_2 *p;
     s16 i;
 
@@ -2327,26 +2327,26 @@ struct S_10B20_2 *func_80017B98(void) {
 
 
 
-void func_80017BE4(struct S_10B20_2 *effect) {
+void Effect_Free(struct S_10B20_2 *effect) {
     s8 kind;
 
     kind = effect->unk3C;
     switch (kind) {                              /* irregular */
     case 2:
-        D_80089CC0.unk14 -= 1;
+        sEffects.unk14 -= 1;
         break;
     case 3:
-        D_80089CC0.unk15 -= 1;
+        sEffects.unk15 -= 1;
         break;
     case 4:
-        D_80089CC0.unk16 -= 1;
+        sEffects.unk16 -= 1;
         break;
     case 27:
-        D_80089CC0.unk10 = 0;
+        sEffects.unk10 = 0;
         break;
     }
     if (effect->unk40 & 1) {
-        func_80022D40(*effect->unk0.p);
+        Model_Free(*effect->unk0.p);
         Mem_FreeDeferred(effect->unk0.p);
     }
     if (effect->unk40 & 2) {
@@ -2360,49 +2360,49 @@ void func_80017BE4(struct S_10B20_2 *effect) {
     effect->unk0.p = NULL;
 }
 
-void func_80017CF0(s8 kind) {
+void Effect_KillKind(s8 kind) {
     struct S_10B20_2 *p;
     s16 i;
 
     p = D_80089CEC;
     for (i = 0; i < 0x60; i++, p++) {
         if (p->unk3C == kind) {
-            func_80017BE4(p);
+            Effect_Free(p);
         }
     }
 }
 
-void func_80017D64(struct S_10B20_2 *effect, s32 modelOffset, s16 rootPart) {
+void Effect_LoadModel(struct S_10B20_2 *effect, s32 modelOffset, s16 rootPart) {
     effect->unk40 |= 1;
     effect->unk0.h = func_8003ECB4(0x14);
-    effect->unk0.h->unk0 = func_80022CF0(modelOffset, D_7BC030, D_7BDDE0);
+    effect->unk0.h->unk0 = Model_LoadCompressed(modelOffset, D_7BC030, D_7BDDE0);
     effect->unk0.h->unk10 = rootPart;
 }
 
-void func_80017DD8(struct S_10B20_2 *effect, u16 count) {
+void Effect_AllocVertices(struct S_10B20_2 *effect, u16 count) {
     effect->unk40 |= 2;
     effect->unk0.p = func_8003ECB4(count * 16);
 }
 
-void func_80017E1C(struct S_10B20_2 *effect, u8 *romStart, u8 *romEnd) {
+void Effect_LoadImage(struct S_10B20_2 *effect, u8 *romStart, u8 *romEnd) {
     effect->unk40 |= 4;
     effect->unk0.p = File_LoadCompressed(romStart, romEnd);
 }
 
-void func_80017E60(struct S_10B20_2 *effect) {
-    if (++effect->unk3F > D_8006FF48[effect->unk3E].unk1) {
-        effect->unk3F = D_8006FF48[effect->unk3E].unk0;
+void Effect_StepAnim(struct S_10B20_2 *effect) {
+    if (++effect->unk3F > sEffectAnims[effect->unk3E].unk1) {
+        effect->unk3F = sEffectAnims[effect->unk3E].unk0;
     }
 }
 
-void func_80017EA4(void) {
+void Effect_Init(void) {
     struct S_10B20_2 *p;
     Vtx *src;
     Vtx *dst;
     s16 i;
 
-    D_80089CC0.unk0 = File_LoadCompressed(D_7B5A30, D_7BC030_end);
-    D_80089CC0.unk4 = File_LoadCompressed(D_7BC030, D_7BDDE0);
+    sEffects.unk0 = File_LoadCompressed(D_7B5A30, D_7BC030_end);
+    sEffects.unk4 = File_LoadCompressed(D_7BC030, D_7BDDE0);
     p = D_80089CEC;
     for (i = 0; i < 0x60; i++, p++) {
         p->unk3C = -1;
@@ -2410,39 +2410,39 @@ void func_80017EA4(void) {
         p->unk0.p = NULL;
     }
     for (i = 0; i < 0x480; i += 4) {
-        memcpy(&D_8008C3F0[i], D_8006F750, 0x40);
+        memcpy(&sSpriteVtxBuffer[i], sEffectQuadVtx, 0x40);
     }
-    D_80089CC0.unk10 = NULL;
-    D_80089CC0.unk14 = 0;
-    D_80089CC0.unk15 = 0;
-    D_80089CC0.unk16 = 0;
-    D_80089CC0.unk28 = 0;
-    D_80089CC0.unk20 = 1.0f;
-    D_80089CC0.unk24 = 0.0f;
-    D_80089CC0.unk18 = func_8003ECB4(0x3600);
+    sEffects.unk10 = NULL;
+    sEffects.unk14 = 0;
+    sEffects.unk15 = 0;
+    sEffects.unk16 = 0;
+    sEffects.unk28 = 0;
+    sEffects.unk20 = 1.0f;
+    sEffects.unk24 = 0.0f;
+    sEffects.unk18 = func_8003ECB4(0x3600);
     for (i = 0; i < 0x360; i += 4) {
-        memcpy(&D_80089CC0.unk18[i], D_8006F750, 0x40);
+        memcpy(&sEffects.unk18[i], sEffectQuadVtx, 0x40);
     }
-    D_80089CC0.unkC = func_8003ECB4(0x4800);
-    src = (Vtx *) ((u8 *) D_80089CC0.unk4 + 0x240);
-    dst = D_80089CC0.unkC;
+    sEffects.unkC = func_8003ECB4(0x4800);
+    src = (Vtx *) ((u8 *) sEffects.unk4 + 0x240);
+    dst = sEffects.unkC;
     for (i = 0; i < 0x480; i += 4) {
         memcpy(dst, src, 0x40);
         src += 4;
         dst += 4;
     }
-    func_8000FF20();
+    Particle_ClearAll();
 }
 
-void func_8001803C(void) {
+void Effect_Destroy(void) {
     struct S_10B20_2 *p;
     s16 i;
 
-    D_80089CC0.unk10 = NULL;
+    sEffects.unk10 = NULL;
     p = D_80089CEC;
     for (i = 0; i < 0x60; i++, p++) {
         if (p->unk40 & 1) {
-            func_80022D40(p->unk0.h->unk0);
+            Model_Free(p->unk0.h->unk0);
             Mem_FreeDeferred(p->unk0.p);
         }
         if (p->unk40 & 2) {
@@ -2452,27 +2452,27 @@ void func_8001803C(void) {
             File_Release(p->unk0.p);
         }
     }
-    File_Release(D_80089CC0.unk0);
-    File_Release(D_80089CC0.unk4);
-    Mem_FreeDeferred(D_80089CC0.unk18);
-    Mem_FreeDeferred(D_80089CC0.unkC);
+    File_Release(sEffects.unk0);
+    File_Release(sEffects.unk4);
+    Mem_FreeDeferred(sEffects.unk18);
+    Mem_FreeDeferred(sEffects.unkC);
 }
 
-void func_80018110(void) {
+void Effect_DrawAll(void) {
     struct S_10B20_2 *p;
     s16 i;
     s16 kind;
 
-    func_8000FFFC();
-    D_80089CC0.unk8 = &D_8008C3F0[D_8009F674->unkE35F * 0x180];
-    func_800112B4();
-    func_80011CB8();
+    Particle_DrawAll();
+    sEffects.unk8 = &sSpriteVtxBuffer[D_8009F674->unkE35F * 0x180];
+    Effect_DrawSprites();
+    Effect_DrawThrusters();
     for (kind = 0; kind < 0x1C; kind++) {
-        if (D_8007019C[kind] != NULL) {
+        if (sEffectDrawFuncs[kind] != NULL) {
             p = D_80089CEC;
             for (i = 0; i < 0x60; i++, p++) {
                 if (p->unk3C == kind) {
-                    D_8007019C[p->unk3C](p);
+                    sEffectDrawFuncs[p->unk3C](p);
                 }
             }
         }
@@ -2480,19 +2480,19 @@ void func_80018110(void) {
 }
 
 
-void func_8001820C(void) {
-    func_80011868();
+void Effect_BeginFrame(void) {
+    Effect_ResetThrusters();
 }
 
-void func_8001822C(void) {
+void Effect_UpdateAll(void) {
     struct S_10B20_2 *p;
     s16 i;
 
     p = D_80089CEC;
     for (i = 0; i < 0x60; i++, p++) {
-        if (p->unk3C != -1 && D_8007012C[p->unk3C] != NULL) {
-            D_8007012C[p->unk3C](p);
+        if (p->unk3C != -1 && sEffectUpdateFuncs[p->unk3C] != NULL) {
+            sEffectUpdateFuncs[p->unk3C](p);
         }
     }
-    func_8000FF54();
+    Particle_UpdateAll();
 }

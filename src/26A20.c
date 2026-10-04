@@ -32,8 +32,8 @@ struct S_26A20_box {
     /* 0x18 */ Vec3 unk18;
 };
 struct S_23060_2;
-void func_800234C8(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
-void func_800269CC(struct S_23060_0 *model, s16 part);
+void AnimPlayer_ForEachPart(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
+void Collision_AddPartCapsule(struct S_23060_0 *model, s16 part);
 /* A pooled object (src/18EC0.c S_18EC0_0, 0x350 bytes): its parent at 0x1C, its matrix at 0x24,
  * flags at 0x158, its animation player at 0x170 (a model pointer first). */
 struct S_26A20_0 {
@@ -62,8 +62,8 @@ struct S_D_80090BF0 {
     /* 0x0000 */ char pad0[0x18];
     /* 0x0018 */ struct S_26A20_0 unk18[64];
 };
-extern struct S_D_80090BF0 D_80090BF0;
-void func_800275E0(struct S_26A20_0 *obj);
+extern struct S_D_80090BF0 gObjPool;
+void Collision_TestObject(struct S_26A20_0 *obj);
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
@@ -80,9 +80,9 @@ struct S_D_8009F670 {
     /* 0x17A */ char pad17A[0xA];
     /* 0x184 */ s8 unk184;
 };
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 extern u16 D_80089A48;
-/* A trail of points (func_80027010): a ring of Vec3 at 0xC, a width at 0x70, a head index, a
+/* A trail of points (Collision_TestTrail): a ring of Vec3 at 0xC, a width at 0x70, a head index, a
  * point count, a stride and the ring size at 0x90-0x9A. */
 struct S_26A20_9 {
     /* 0x00 */ s32 unk0;
@@ -112,7 +112,7 @@ struct S_26A20_9 {
     /* 0x99 */ char pad99[0x1];
     /* 0x9A */ s8 unk9A;
 };
-/* A collision body (func_80027010): a radius, two vectors, and its bounding box at 0x1C. */
+/* A collision body (Collision_TestTrail): a radius, two vectors, and its bounding box at 0x1C. */
 struct S_26A20_8 {
     /* 0x00 */ f32 unk0;
     /* 0x04 */ Vec3 unk4;
@@ -120,10 +120,10 @@ struct S_26A20_8 {
     /* 0x1C */ Vec3 unk1C;
     /* 0x28 */ Vec3 unk28;
 };
-u8 func_8002608C(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1);
-u8 func_80027010(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
-u8 func_800271E0(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
-/* An entity (src/483C0.c S_483C0_0, 0xBC bytes) as func_80027C00 sees it: its kind is signed there. */
+u8 Collision_CapsuleCapsule(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1);
+u8 Collision_TestTrail(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
+u8 Collision_TestPointPairs(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
+/* An entity (src/483C0.c S_483C0_0, 0xBC bytes) as Collision_TestPlayer sees it: its kind is signed there. */
 struct S_26A20_10 {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ char pad4[0x18];
@@ -151,21 +151,21 @@ struct S_D_800A3580 {
     /* 0x0E0 */ Vec3 unkE0;
 };
 extern struct S_D_800A3580 D_800A3580;
-u8 func_80027388(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
+u8 Collision_TestEntity(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds);
 extern u8 D_800ABC19;
 extern char *D_80077874[];
-extern struct S_26A20_7 D_800756D0[];
+extern struct S_26A20_7 sHintBoxes[];
 extern char D_80083170[];
-/* The font (D_8009E4B0): character width at 8. */
+/* The font (gTextMetrics): character width at 8. */
 struct S_D_8009E4B0 {
     /* 0x0 */ char pad0[0x8];
     /* 0x8 */ s16 unk8;
 };
-extern struct S_D_8009E4B0 D_8009E4B0;
-extern s16 D_8009F860;
-extern f32 D_8009F868[][4][4];
+extern struct S_D_8009E4B0 gTextMetrics;
+extern s16 gMatrixStackTop;
+extern f32 gMatrixStack[][4][4];
 void *memcpy(void *, void *, s32);
-/* A screen box (drawn by func_80027E20): position and size at 0xC. */
+/* A screen box (drawn by HintScreen_DrawFrame): position and size at 0xC. */
 struct S_26A20_7 {
     /* 0x00 */ char pad0[0xC];
     /* 0x0C */ u16 unkC;
@@ -175,18 +175,18 @@ struct S_26A20_7 {
     /* 0x14 */ char pad14[0x4];
 };                                                  /* size = 0x18 */
 
-/* (read by func_8002608C) */
-f64 D_800756C0 = 0.05;
-/* The collision bodies: the count (D_800A056C, through D_800A0560), the table D_800A0570 and the
- * next free one (D_800A0564). */
-s16 *D_800A0560;
-struct S_26A20_8 *D_800A0564;
-Vec3 *D_800A0568;
-s16 D_800A056C;
-struct S_26A20_8 D_800A0570[30];
-f32 D_800A0B88[4][4];
+/* (read by Collision_CapsuleCapsule) */
+f64 sCollisionParallelEpsilon = 0.05;
+/* The collision bodies: the count (sCollisionBodyCount, through sCollisionCountPtr), the table sCollisionBodies and the
+ * next free one (sCollisionBodyBase). */
+s16 *sCollisionCountPtr;
+struct S_26A20_8 *sCollisionBodyBase;
+Vec3 *sCollisionOffset;
+s16 sCollisionBodyCount;
+struct S_26A20_8 sCollisionBodies[30];
+f32 sCollisionMatrix[4][4];
 
-u8 func_80025E20(Vec3 *segStart, Vec3 *segEnd, f32 radius, Vec3 *point) {
+u8 Collision_PointNearSegment(Vec3 *segStart, Vec3 *segEnd, f32 radius, Vec3 *point) {
     f32 dot2;
     f32 dot1;
     f32 d1;
@@ -223,7 +223,7 @@ u8 func_80025E20(Vec3 *segStart, Vec3 *segEnd, f32 radius, Vec3 *point) {
     return 0;
 }
 
-u8 func_8002608C(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1) {
+u8 Collision_CapsuleCapsule(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1) {
     f64 ux;
     f64 uy;
     f64 uz;
@@ -272,7 +272,7 @@ u8 func_8002608C(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1) {
         k = 0.0;
     }
     r = (f64) r0 + (f64) r1;
-    if (-D_800756C0 <= k && k <= D_800756C0) {
+    if (-sCollisionParallelEpsilon <= k && k <= sCollisionParallelEpsilon) {
         if (a == 0.0) {
             sc = 0.0;
         } else {
@@ -332,7 +332,7 @@ u8 func_8002608C(Vec3 *p0, Vec3 *p1, f32 r0, Vec3 *q0, Vec3 *q1, f32 r1) {
     return 0;
 }
 
-s32 func_800264F4(Vec3 *a, Vec3 *b, f32 radiusA, f32 radiusB) {
+s32 Collision_SphereSphere(Vec3 *a, Vec3 *b, f32 radiusA, f32 radiusB) {
     Vec3 d;
     f32 r;
 
@@ -346,7 +346,7 @@ s32 func_800264F4(Vec3 *a, Vec3 *b, f32 radiusA, f32 radiusB) {
     return 0;
 }
 
-s32 func_80026578(Vec3 *boundsMax, Vec3 *boundsMin, Vec3 *segStart, Vec3 *segEnd, f32 margin) {
+s32 Collision_BoundsOverlapSegment(Vec3 *boundsMax, Vec3 *boundsMin, Vec3 *segStart, Vec3 *segEnd, f32 margin) {
     if ((boundsMax->x + margin < segStart->x && boundsMax->x + margin < segEnd->x) || (segStart->x < boundsMin->x - margin && segEnd->x < boundsMin->x - margin)) {
         return 0;
     }
@@ -359,16 +359,16 @@ s32 func_80026578(Vec3 *boundsMax, Vec3 *boundsMin, Vec3 *segStart, Vec3 *segEnd
     return 1;
 }
 
-void func_800266B4(u8 first, Vec3 *boundsMax, Vec3 *boundsMin, f32 x, f32 y, f32 z) {
+void Collision_ExtendBounds(u8 first, Vec3 *boundsMax, Vec3 *boundsMin, f32 x, f32 y, f32 z) {
     f32 v[3];
 
     v[0] = x;
     v[1] = y;
     v[2] = z;
-    v[0] += D_800A0568->x;
-    v[1] += D_800A0568->y;
-    v[2] += D_800A0568->z;
-    Math_MtxFTransformPoint(D_800A0B88, v, v);
+    v[0] += sCollisionOffset->x;
+    v[1] += sCollisionOffset->y;
+    v[2] += sCollisionOffset->z;
+    Math_MtxFTransformPoint(sCollisionMatrix, v, v);
     if (first) {
         boundsMin->x = v[0];
         boundsMax->x = boundsMin->x;
@@ -386,7 +386,7 @@ void func_800266B4(u8 first, Vec3 *boundsMax, Vec3 *boundsMin, f32 x, f32 y, f32
     }
 }
 
-u8 func_80026878(f32 hx, f32 hy, f32 hz) {
+u8 Collision_PickLongAxis(f32 hx, f32 hy, f32 hz) {
     f32 avg;
     s16 i;
     u8 hi[4];
@@ -429,7 +429,7 @@ u8 func_80026878(f32 hx, f32 hy, f32 hz) {
     }
 }
 
-void func_800269CC(struct S_23060_0 *model, s16 part) {
+void Collision_AddPartCapsule(struct S_23060_0 *model, s16 part) {
     struct S_26A20_box *box;
     struct S_26A20_8 *body;
     f32 hx;
@@ -438,21 +438,21 @@ void func_800269CC(struct S_23060_0 *model, s16 part) {
     f32 px;
     f32 nx;
 
-    body = &D_800A0564[(*D_800A0560)++];
+    body = &sCollisionBodyBase[(*sCollisionCountPtr)++];
     box = (struct S_26A20_box *)((model->unk4[part].unk8 & 0xFFFFFF) + model->unk20);
-    memcpy(D_800A0B88, D_8009F868[D_8009F860], 0x40);
-    func_800266B4(1, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y + box->unkC.y, box->unk0.z + box->unkC.z);
-    func_800266B4(0, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y - box->unk18.y, box->unk0.z + box->unkC.z);
-    func_800266B4(0, &body->unk1C, &body->unk28, box->unk0.x - box->unk18.x, box->unk0.y + box->unkC.y, box->unk0.z + box->unkC.z);
-    func_800266B4(0, &body->unk1C, &body->unk28, box->unk0.x - box->unk18.x, box->unk0.y - box->unk18.y, box->unk0.z + box->unkC.z);
-    func_800266B4(0, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y + box->unkC.y, box->unk0.z - box->unk18.z);
-    func_800266B4(0, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y - box->unk18.y, box->unk0.z - box->unk18.z);
-    func_800266B4(0, &body->unk1C, &body->unk28, box->unk0.x - box->unk18.x, box->unk0.y + box->unkC.y, box->unk0.z - box->unk18.z);
-    func_800266B4(0, &body->unk1C, &body->unk28, box->unk0.x - box->unk18.x, box->unk0.y - box->unk18.y, box->unk0.z - box->unk18.z);
+    memcpy(sCollisionMatrix, gMatrixStack[gMatrixStackTop], 0x40);
+    Collision_ExtendBounds(1, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y + box->unkC.y, box->unk0.z + box->unkC.z);
+    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y - box->unk18.y, box->unk0.z + box->unkC.z);
+    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x - box->unk18.x, box->unk0.y + box->unkC.y, box->unk0.z + box->unkC.z);
+    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x - box->unk18.x, box->unk0.y - box->unk18.y, box->unk0.z + box->unkC.z);
+    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y + box->unkC.y, box->unk0.z - box->unk18.z);
+    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x + box->unkC.x, box->unk0.y - box->unk18.y, box->unk0.z - box->unk18.z);
+    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x - box->unk18.x, box->unk0.y + box->unkC.y, box->unk0.z - box->unk18.z);
+    Collision_ExtendBounds(0, &body->unk1C, &body->unk28, box->unk0.x - box->unk18.x, box->unk0.y - box->unk18.y, box->unk0.z - box->unk18.z);
     hx = (box->unkC.x + box->unk18.x) * 0.5f;
     hy = (box->unkC.y + box->unk18.y) * 0.5f;
     hz = (box->unkC.z + box->unk18.z) * 0.5f;
-    switch (func_80026878(hx, hy, hz)) {
+    switch (Collision_PickLongAxis(hx, hy, hz)) {
         case 0:
             px = box->unkC.x;
             if (px == 0.0f) {
@@ -505,29 +505,29 @@ void func_800269CC(struct S_23060_0 *model, s16 part) {
             body->unk0 = (hx + hy) * 0.5f;
             break;
     }
-    body->unk4.x += D_800A0568->x;
-    body->unk4.y += D_800A0568->y;
-    body->unk4.z += D_800A0568->z;
-    body->unk10.x += D_800A0568->x;
-    body->unk10.y += D_800A0568->y;
-    body->unk10.z += D_800A0568->z;
-    Math_MtxFTransformPoint(D_8009F868[D_8009F860], &body->unk4, &body->unk4);
-    Math_MtxFTransformPoint(D_8009F868[D_8009F860], &body->unk10, &body->unk10);
+    body->unk4.x += sCollisionOffset->x;
+    body->unk4.y += sCollisionOffset->y;
+    body->unk4.z += sCollisionOffset->z;
+    body->unk10.x += sCollisionOffset->x;
+    body->unk10.y += sCollisionOffset->y;
+    body->unk10.z += sCollisionOffset->z;
+    Math_MtxFTransformPoint(gMatrixStack[gMatrixStackTop], &body->unk4, &body->unk4);
+    Math_MtxFTransformPoint(gMatrixStack[gMatrixStackTop], &body->unk10, &body->unk10);
 }
 
-void func_80026F88(struct S_23060_0 *model, s16 part) {
+void Collision_AddPartCapsuleIfShown(struct S_23060_0 *model, s16 part) {
     if (!(model->unk4[part].unk0 & 0x4000)) {
-        func_800269CC(model, part);
+        Collision_AddPartCapsule(model, part);
     }
 }
 
-void func_80026FD8(struct S_23060_2 *player, Vec3 *offset) {
-    *D_800A0560 = 0;
-    D_800A0568 = offset;
-    func_800234C8(player, func_80026F88);
+void Collision_BuildModelBodies(struct S_23060_2 *player, Vec3 *offset) {
+    *sCollisionCountPtr = 0;
+    sCollisionOffset = offset;
+    AnimPlayer_ForEachPart(player, Collision_AddPartCapsuleIfShown);
 }
 
-u8 func_80027010(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
+u8 Collision_TestTrail(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
     s16 i;
     s16 j;
     s16 k;
@@ -549,17 +549,17 @@ u8 func_80027010(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8
             a.z = depth;
             b.z = depth;
         }
-        if (checkBounds && !func_80026578(&body->unk1C, &body->unk28, &a, &b, entity->unk70)) {
+        if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, entity->unk70)) {
             continue;
         }
-        if (func_8002608C(&a, &b, entity->unk70, &body->unk4, &body->unk10, body->unk0) == 1) {
+        if (Collision_CapsuleCapsule(&a, &b, entity->unk70, &body->unk4, &body->unk10, body->unk0) == 1) {
             return 1;
         }
     }
     return 0;
 }
 
-u8 func_800271E0(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
+u8 Collision_TestPointPairs(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
     s16 i;
     s16 j;
     Vec3 a;
@@ -576,17 +576,17 @@ u8 func_800271E0(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8
             a.z = depth;
             b.z = depth;
         }
-        if (checkBounds && !func_80026578(&body->unk1C, &body->unk28, &a, &b, entity->unk70)) {
+        if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, entity->unk70)) {
             continue;
         }
-        if (1 == func_8002608C(&a, &b, entity->unk70, &body->unk4, &body->unk10, body->unk0)) {
+        if (1 == Collision_CapsuleCapsule(&a, &b, entity->unk70, &body->unk4, &body->unk10, body->unk0)) {
             return 1;
         }
     }
     return 0;
 }
 
-u8 func_80027388(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
+u8 Collision_TestEntity(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8 checkBounds) {
     Vec3 a;
     Vec3 b;
     f32 r;
@@ -634,10 +634,10 @@ u8 func_80027388(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8
             } else {
                 b.z = depth;
             }
-            if (checkBounds && !func_80026578(&body->unk1C, &body->unk28, &a, &b, entity->unk70)) {
+            if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, entity->unk70)) {
                 return 0;
             }
-            return func_8002608C(&a, &b, entity->unk70, &body->unk4, &body->unk10, body->unk0);
+            return Collision_CapsuleCapsule(&a, &b, entity->unk70, &body->unk4, &body->unk10, body->unk0);
         case 5:
         case 6:
         case 7:
@@ -648,15 +648,15 @@ u8 func_80027388(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8
         case 36:
         case 40:
         case 41:
-            return func_80027010(entity, body, depth, checkBounds);
+            return Collision_TestTrail(entity, body, depth, checkBounds);
         case 42:
             if (entity->unk8A != 0xFF) {
                 return 0;
             }
-            return func_80027010(entity, body, depth, checkBounds);
+            return Collision_TestTrail(entity, body, depth, checkBounds);
         case 12:
         case 13:
-            return func_800271E0(entity, body, depth, checkBounds);
+            return Collision_TestPointPairs(entity, body, depth, checkBounds);
         case 34:
         case 35:
             if (entity->unk80 < 40.0f) {
@@ -677,15 +677,15 @@ u8 func_80027388(struct S_26A20_9 *entity, struct S_26A20_8 *body, f32 depth, u8
                 b.z = depth;
             }
             r = entity->unk38;
-            if (checkBounds && !func_80026578(&body->unk1C, &body->unk28, &a, &b, r)) {
+            if (checkBounds && !Collision_BoundsOverlapSegment(&body->unk1C, &body->unk28, &a, &b, r)) {
                 return 0;
             }
-            return func_8002608C(&a, &b, r, &body->unk4, &body->unk10, body->unk0);
+            return Collision_CapsuleCapsule(&a, &b, r, &body->unk4, &body->unk10, body->unk0);
     }
     return 0;
 }
 
-void func_800275E0(struct S_26A20_0 *obj) {
+void Collision_TestObject(struct S_26A20_0 *obj) {
     struct S_26A20_8 *body;
     struct S_26A20_10 *entity;
     s16 i;
@@ -695,36 +695,36 @@ void func_800275E0(struct S_26A20_0 *obj) {
     f32 r;
     Vec3 pos;
 
-    D_800A0560 = &D_800A056C;
+    sCollisionCountPtr = &sCollisionBodyCount;
     hit = 0;
-    D_800A0564 = D_800A0570;
-    memcpy(D_8009F868, obj->unk24, 0x40);
+    sCollisionBodyBase = sCollisionBodies;
+    memcpy(gMatrixStack, obj->unk24, 0x40);
     if (obj->unk158 & 0x40000000) {
-        func_80026FD8((struct S_23060_2 *) &obj->unk170, &obj->unkB8);
+        Collision_BuildModelBodies((struct S_23060_2 *) &obj->unk170, &obj->unkB8);
         scale = obj->unk154;
     } else {
-        D_8009F860 = 0;
-        *D_800A0560 = 0;
-        D_800A0568 = &obj->unkB8;
-        func_800269CC(obj->unk1C->unk170, obj->unk180);
+        gMatrixStackTop = 0;
+        *sCollisionCountPtr = 0;
+        sCollisionOffset = &obj->unkB8;
+        Collision_AddPartCapsule(obj->unk1C->unk170, obj->unk180);
         scale = obj->unk1C->unk154;
     }
-    body = D_800A0570;
-    for (i = 0; i < *D_800A0560; i++, body++) {
+    body = sCollisionBodies;
+    for (i = 0; i < *sCollisionCountPtr; i++, body++) {
         body->unk0 *= scale;
     }
     if (!(obj->unk158 & 8)) {
         for (entity = D_800A38F0, j = 0; j < 0x60; j++, entity++) {
             if ((entity->unk84 & 1) && !(entity->unk84 & 0xC)) {
-                body = D_800A0570;
-                for (i = 0; i < *D_800A0560; i++, body++) {
+                body = sCollisionBodies;
+                for (i = 0; i < *sCollisionCountPtr; i++, body++) {
                     if ((obj->unk158 & 4) && ((entity->unk1C < obj->unk78) ? -(entity->unk1C - obj->unk78) : (entity->unk1C - obj->unk78)) < body->unk0 * 2.0f) {
                         r = obj->unk78;
                     } else {
                         r = 0.0f;
                     }
-                    if (func_80027388((struct S_26A20_9 *) entity, body, r, 1) == 1) {
-                        hit = func_8001A014((struct S_18EC0_0 *) obj, (entity->unk84 & 0x20000) ? 2 : entity->unk88, (struct S_483C0_0 *) entity);
+                    if (Collision_TestEntity((struct S_26A20_9 *) entity, body, r, 1) == 1) {
+                        hit = Obj_TakeDamage((struct S_18EC0_0 *) obj, (entity->unk84 & 0x20000) ? 2 : entity->unk88, (struct S_483C0_0 *) entity);
                         Entity_Destroy((struct S_483C0_0 *) entity, 1);
                         break;
                     }
@@ -744,14 +744,14 @@ void func_800275E0(struct S_26A20_0 *obj) {
     if (D_800A3580.unkAC & 6) {
         return;
     }
-    body = D_800A0570;
-    for (i = 0; i < D_800A056C; i++, body++) {
+    body = sCollisionBodies;
+    for (i = 0; i < sCollisionBodyCount; i++, body++) {
         if ((D_800A3580.unkAC & 0x20) && !(obj->unk158 & 8)) {
             pos.x = D_800A3580.unk44.x + D_800A3580.unkE0.x;
             pos.y = D_800A3580.unk44.y + D_800A3580.unkE0.y;
             pos.z = D_800A3580.unk44.z + D_800A3580.unkE0.z;
-            if (func_80025E20(&body->unk4, &body->unk10, body->unk0 + 10.0f, &pos) == 1) {
-                func_8001A014((struct S_18EC0_0 *) obj, 2, NULL);
+            if (Collision_PointNearSegment(&body->unk4, &body->unk10, body->unk0 + 10.0f, &pos) == 1) {
+                Obj_TakeDamage((struct S_18EC0_0 *) obj, 2, NULL);
                 return;
             }
         }
@@ -773,13 +773,13 @@ void func_800275E0(struct S_26A20_0 *obj) {
         if (obj->unk158 & 8) {
             r = 25.0f;
         }
-        if (func_80025E20(&body->unk4, &body->unk10, body->unk0 + r, &pos) == 1) {
+        if (Collision_PointNearSegment(&body->unk4, &body->unk10, body->unk0 + r, &pos) == 1) {
             if (obj->unk158 & 8) {
                 func_800429FC(obj->unk34A);
-                func_8001A454((struct S_18EC0_0 *) obj);
+                Obj_DestroyCallback((struct S_18EC0_0 *) obj);
                 return;
             }
-            func_8001A014((struct S_18EC0_0 *) obj, 1, NULL);
+            Obj_TakeDamage((struct S_18EC0_0 *) obj, 1, NULL);
             func_800412E4(0);
             if (obj->unk158 & 4) {
                 func_80041CCC(&obj->unk70, 10.0f);
@@ -791,34 +791,34 @@ void func_800275E0(struct S_26A20_0 *obj) {
     }
 }
 
-void func_80027AF8(void) {
+void Collision_UpdateObjects(void) {
     struct S_26A20_0 *obj;
     s16 i;
 
-    obj = D_80090BF0.unk18;
+    obj = gObjPool.unk18;
     for (i = 0; i < 0x40; i++, obj++) {
         if ((obj->unk158 & 0x80000000) && (obj->unk158 & 0x2000000) && !(obj->unk158 & 0x83000)) {
             if (!(obj->unk158 & 4) || !(obj->unk158 & 1)) {
-                func_800275E0(obj);
+                Collision_TestObject(obj);
             }
         }
     }
-    obj = D_80090BF0.unk18;
+    obj = gObjPool.unk18;
     for (i = 0; i < 0x40; i++, obj++) {
         if ((obj->unk158 & 0x80000000) && (obj->unk158 & 0x40000000) && !(obj->unk158 & 0x83000)) {
             if (!(obj->unk158 & 4) || !(obj->unk158 & 1)) {
-                func_800275E0(obj);
+                Collision_TestObject(obj);
             }
         }
     }
 }
 
-void func_80027C00(void) {
+void Collision_TestPlayer(void) {
     s16 i;
     struct S_26A20_10 *entity;
     struct S_26A20_8 *body;
 
-    body = &D_800A0570;
+    body = &sCollisionBodies;
     if (D_800A3580.unkAC & 8) {
         body->unk0 = 20.0f;
     } else {
@@ -838,7 +838,7 @@ void func_80027C00(void) {
         if (entity->unk8E == 0x1A || entity->unk8E == 0x1C) {
             continue;
         }
-        if (func_80027388((struct S_26A20_9 *)entity, body, 0.0f, 0) != 1) {
+        if (Collision_TestEntity((struct S_26A20_9 *)entity, body, 0.0f, 0) != 1) {
             continue;
         }
         if (D_800A3580.unkAC & 8) {

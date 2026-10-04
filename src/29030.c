@@ -56,15 +56,15 @@ struct S_D_800899D0 {
     /* 0x76 */ u16 unk76;
     /* 0x78 */ u16 unk78;
 };
-extern struct S_D_800899D0 D_800899D0;
+extern struct S_D_800899D0 gController;
 extern u16 D_80089A48;
-extern struct S_29030_2 D_80070380[];
+extern struct S_29030_2 gObjKinds[];
 
 
-void func_80028CC8(void);
+void ModelViewer_Free(void);
 
 /* The model viewer's list: camera position, model, motion flag, bar scale, name. */
-struct S_29030_1 D_800757C0[35] = {
+struct S_29030_1 sModelViewerEntries[35] = {
     { 0.0f, 0.0f, 100.0f, 70, 1, 100, { 0 }, "VEF-164\nBARLONG" },
     { 0.0f, 0.0f, 70.0f, 71, 0, 150, { 0 }, "VEF-193\nPARAN.IRANG" },
     { 0.0f, 0.0f, 130.0f, 72, 1, 80, { 0 }, "VEF-238\nKASUTA.NE" },
@@ -101,57 +101,57 @@ struct S_29030_1 D_800757C0[35] = {
     { 0.0f, 0.0f, 100.0f, 113, 0, 100, { 0 }, "VEF-216\nESUTOK" },
     { 0.0f, 0.0f, 100.0f, 114, 1, 100, { 0 }, "DSK-68\nAMENTAM" },
 };
-struct S_D_800A0BD0 D_800A0BD0;
+struct S_D_800A0BD0 sModelViewer;
 
-void func_80028430(void) {
+void ModelViewer_LoadEntry(void) {
     struct S_29030_1 *entry;
     struct S_29030_2 *kind;
 
-    if (D_800A0BD0.unk2A < 0) {
-        D_800A0BD0.unk2A = 34;
+    if (sModelViewer.unk2A < 0) {
+        sModelViewer.unk2A = 34;
     }
-    if (D_800A0BD0.unk2A >= 35) {
-        D_800A0BD0.unk2A = 0;
+    if (sModelViewer.unk2A >= 35) {
+        sModelViewer.unk2A = 0;
     }
-    entry = &D_800757C0[D_800A0BD0.unk2A];
-    kind = &D_80070380[entry->unkC];
+    entry = &sModelViewerEntries[sModelViewer.unk2A];
+    kind = &gObjKinds[entry->unkC];
     if (kind->unk24 != 0) {
-        D_800A0BD0.unk30.unk0 = func_80022CF0(kind->unk0, kind->unk4, kind->unk8);
+        sModelViewer.unk30.unk0 = Model_LoadCompressed(kind->unk0, kind->unk4, kind->unk8);
     } else {
-        D_800A0BD0.unk30.unk0 = func_80022CA0(kind->unk0, kind->unk4, kind->unk8);
+        sModelViewer.unk30.unk0 = Model_LoadRaw(kind->unk0, kind->unk4, kind->unk8);
     }
-    D_800A0BD0.unk30.unk10 = -1;
-    D_800A0BD0.unk30.unk12 = -1;
-    D_800A0BD0.unk10 = entry->unk0;
-    D_800A0BD0.unk14 = entry->unk4;
-    D_800A0BD0.unk18 = entry->unk8;
-    D_800A0BD0.unk2C = D_800A0BD0.unk18 - 20.0f;
-    D_800A0BD0.unk2E = D_800A0BD0.unk18 + 20.0f;
+    sModelViewer.unk30.unk10 = -1;
+    sModelViewer.unk30.unk12 = -1;
+    sModelViewer.unk10 = entry->unk0;
+    sModelViewer.unk14 = entry->unk4;
+    sModelViewer.unk18 = entry->unk8;
+    sModelViewer.unk2C = sModelViewer.unk18 - 20.0f;
+    sModelViewer.unk2E = sModelViewer.unk18 + 20.0f;
 }
 
-void func_80028554(void) {
+void ModelViewer_DrawText(void) {
     struct S_29030_1 *entry;
 
-    entry = &D_800757C0[D_800A0BD0.unk2A];
-    func_8001C564();
-    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-    func_8001C72C(194, 184, "R      NEXT");
-    func_8001C72C(194, 192, "L or Z BACK");
+    entry = &sModelViewerEntries[sModelViewer.unk2A];
+    Text_SetupSmallFont();
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
+    Text_DrawSmall(194, 184, "R      NEXT");
+    Text_DrawSmall(194, 192, "L or Z BACK");
     if (entry->unkE != 0) {
-        func_8001C72C(194, 200, "A or B MOTION");
+        Text_DrawSmall(194, 200, "A or B MOTION");
     }
-    func_8001C72C(194, 212, "START  EXIT");
-    func_8001CA24();
-    func_8001C4C4(0.75f);
-    func_8001CBEC(48, 28, entry->unk14, 0);
-    func_8001CBEC(32, 175, "POWER", 0);
-    func_8001CBEC(32, 190, "DEFENSE", 0);
-    func_8001CBEC(32, 205, "MOBILITY", 0);
+    Text_DrawSmall(194, 212, "START  EXIT");
+    Text_SetupLargeFont();
+    Text_SetScale(0.75f);
+    Text_DrawLarge(48, 28, entry->unk14, 0);
+    Text_DrawLarge(32, 175, "POWER", 0);
+    Text_DrawLarge(32, 190, "DEFENSE", 0);
+    Text_DrawLarge(32, 205, "MOBILITY", 0);
 }
 
 extern u8 D_9A8850[];
 extern u8 D_9D5FD0[];
-void func_80028430(void);
+void ModelViewer_LoadEntry(void);
 
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
@@ -166,35 +166,35 @@ struct S_D_8009F670 {
     /* 0x178 */ s16 unk178;
     /* 0x17A */ s16 unk17A;
 };
-extern struct S_D_8009F670 D_8009F670;
-extern f32 D_8009F868[4][4];
-void func_80028680(void);
-void func_800288EC(void);
-void func_80028554(void);
+extern struct S_D_8009F670 gGfx;
+extern f32 gMatrixStack[4][4];
+void ModelViewer_DrawFrames(void);
+void ModelViewer_DrawStatBars(void);
+void ModelViewer_DrawText(void);
 
 
-void func_80028680(void) {
+void ModelViewer_DrawFrames(void) {
     s32 t;
 
     t = 2;
-    func_800207A8(0, 0xFF, 0, 0xFF);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 240, 0, 240 + t, D_8009F670.unk17A - 1);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 0, 40, D_8009F670.unk178 - 1, 40 + t);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 40, 22, 40 + t, 58);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 192, 22, 192 + t, 58);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 40, 22, 192, 22 + t);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 40, 56, 192, 56 + t);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 190, 180, 190 + t, 222);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 290, 180, 290 + t, 222);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 190, 180, 290, 180 + t);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 190, 220, 290, 220 + t);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 28, 170, 28 + t, 222);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 130, 170, 130 + t, 222);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 28, 170, 130, 170 + t);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 28, 220, 130, 220 + t);
+    Gfx_SetPrimColor(0, 0xFF, 0, 0xFF);
+    gDPFillRectangle(gGfx.unk4->unk8++, 240, 0, 240 + t, gGfx.unk17A - 1);
+    gDPFillRectangle(gGfx.unk4->unk8++, 0, 40, gGfx.unk178 - 1, 40 + t);
+    gDPFillRectangle(gGfx.unk4->unk8++, 40, 22, 40 + t, 58);
+    gDPFillRectangle(gGfx.unk4->unk8++, 192, 22, 192 + t, 58);
+    gDPFillRectangle(gGfx.unk4->unk8++, 40, 22, 192, 22 + t);
+    gDPFillRectangle(gGfx.unk4->unk8++, 40, 56, 192, 56 + t);
+    gDPFillRectangle(gGfx.unk4->unk8++, 190, 180, 190 + t, 222);
+    gDPFillRectangle(gGfx.unk4->unk8++, 290, 180, 290 + t, 222);
+    gDPFillRectangle(gGfx.unk4->unk8++, 190, 180, 290, 180 + t);
+    gDPFillRectangle(gGfx.unk4->unk8++, 190, 220, 290, 220 + t);
+    gDPFillRectangle(gGfx.unk4->unk8++, 28, 170, 28 + t, 222);
+    gDPFillRectangle(gGfx.unk4->unk8++, 130, 170, 130 + t, 222);
+    gDPFillRectangle(gGfx.unk4->unk8++, 28, 170, 130, 170 + t);
+    gDPFillRectangle(gGfx.unk4->unk8++, 28, 220, 130, 220 + t);
 }
 
-void func_800288EC(void) {
+void ModelViewer_DrawStatBars(void) {
     struct S_29030_2 *kind;
     f32 defense;
     f32 mobility;
@@ -203,184 +203,184 @@ void func_800288EC(void) {
     s32 d;
     struct S_29030_1 *entry;
 
-    func_8000B6E4(42, 24, 150, 32, 0, 0, 0, 0xFF);
-    func_8000B6E4(192, 182, 98, 38, 0, 0, 0, 0xFF);
-    func_8000B6E4(30, 172, 100, 48, 0, 0, 0, 0xFF);
-    entry = &D_800757C0[D_800A0BD0.unk2A];
-    kind = &D_80070380[entry->unkC];
+    Gfx_DrawRect(42, 24, 150, 32, 0, 0, 0, 0xFF);
+    Gfx_DrawRect(192, 182, 98, 38, 0, 0, 0, 0xFF);
+    Gfx_DrawRect(30, 172, 100, 48, 0, 0, 0, 0xFF);
+    entry = &sModelViewerEntries[sModelViewer.unk2A];
+    kind = &gObjKinds[entry->unkC];
     a = kind->unkC;
     d = kind->unk10;
-    power = (f32) a / D_800A0BD0.unk1C * 100.0f;
-    defense = (f32) d / D_800A0BD0.unk20 * 100.0f;
-    mobility = (f32) (a / d) / D_800A0BD0.unk24 * 100.0f;
-    func_8000B6E4(30, 179, power, 8, 0xC0, 0, 0, 0xFF);
-    func_8000B6E4(30, 194, defense, 8, 0, 0xC0, 0, 0xFF);
-    func_8000B6E4(30, 209, mobility, 8, 0, 0, 0xC0, 0xFF);
+    power = (f32) a / sModelViewer.unk1C * 100.0f;
+    defense = (f32) d / sModelViewer.unk20 * 100.0f;
+    mobility = (f32) (a / d) / sModelViewer.unk24 * 100.0f;
+    Gfx_DrawRect(30, 179, power, 8, 0xC0, 0, 0, 0xFF);
+    Gfx_DrawRect(30, 194, defense, 8, 0, 0xC0, 0, 0xFF);
+    Gfx_DrawRect(30, 209, mobility, 8, 0, 0, 0xC0, 0xFF);
 }
 
-void func_80028AFC(void) {
+void ModelViewer_Init(void) {
     struct S_29030_1 *entry;
     s16 i;
     struct S_29030_2 *kind;
 
-    entry = D_800757C0;
-    D_800A0BD0.unk1C = 0.0f;
-    D_800A0BD0.unk20 = 0.0f;
-    D_800A0BD0.unk24 = 0.0f;
+    entry = sModelViewerEntries;
+    sModelViewer.unk1C = 0.0f;
+    sModelViewer.unk20 = 0.0f;
+    sModelViewer.unk24 = 0.0f;
     for (i = 0; i < 35; i++, entry++) {
-        kind = &D_80070380[entry->unkC];
-        if (D_800A0BD0.unk1C < (f32) kind->unkC) {
-            D_800A0BD0.unk1C = kind->unkC;
+        kind = &gObjKinds[entry->unkC];
+        if (sModelViewer.unk1C < (f32) kind->unkC) {
+            sModelViewer.unk1C = kind->unkC;
         }
-        if (D_800A0BD0.unk20 < (f32) kind->unk10) {
-            D_800A0BD0.unk20 = kind->unk10;
+        if (sModelViewer.unk20 < (f32) kind->unk10) {
+            sModelViewer.unk20 = kind->unk10;
         }
-        if (D_800A0BD0.unk24 < (f32) (kind->unkC / kind->unk10)) {
-            D_800A0BD0.unk24 = kind->unkC / kind->unk10;
+        if (sModelViewer.unk24 < (f32) (kind->unkC / kind->unk10)) {
+            sModelViewer.unk24 = kind->unkC / kind->unk10;
         }
     }
-    func_8001F9C0(1, 0x10, 0, 0, 0);
-    func_8001FFBC(0, 0, 0, 0);
-    func_8002053C(0);
-    D_800A0BD0.unk2A = 0;
-    D_800A0BD0.unk28 = 0;
-    D_800A0BD0.unk4 = 126.0f;
-    D_800A0BD0.unk8 = 180.0f;
-    D_800A0BD0.unkC = 150.0f;
-    D_800A0BD0.unk0 = File_LoadCompressed((u32) D_9A8850, (u32) D_9D5FD0);
-    func_80021848(0.0f, 0.0f, 100.0f);
-    func_80021868(0.0f, 0.0f, 0.0f);
-    func_80021740();
-    func_80028430();
+    Fade_Start(1, 0x10, 0, 0, 0);
+    Gfx_SetMotionBlur(0, 0, 0, 0);
+    Gfx_SetFlash(0);
+    sModelViewer.unk2A = 0;
+    sModelViewer.unk28 = 0;
+    sModelViewer.unk4 = 126.0f;
+    sModelViewer.unk8 = 180.0f;
+    sModelViewer.unkC = 150.0f;
+    sModelViewer.unk0 = File_LoadCompressed((u32) D_9A8850, (u32) D_9D5FD0);
+    Camera_SetPosition(0.0f, 0.0f, 100.0f);
+    Camera_SetRotation(0.0f, 0.0f, 0.0f);
+    Camera_ApplyProjection();
+    ModelViewer_LoadEntry();
 }
 
 
-void func_80028CC8(void) {
-    File_Release(D_800A0BD0.unk0);
-    func_80022D40(D_800A0BD0.unk30.unk0);
+void ModelViewer_Free(void) {
+    File_Release(sModelViewer.unk0);
+    Model_Free(sModelViewer.unk30.unk0);
 }
 
-void func_80028CF8(void) {
+void ModelViewer_Draw(void) {
     s16 x;
     s16 step;
     s16 y;
     f32 mtx[4][4];
 
-    func_80021D04(0);
-    func_800211BC();
-    func_80020AB4(0x10001);
-    func_80021338(1);
-    func_800207A8(0, 0xFF, 0, 0x80);
-    gDPSetRenderMode(D_8009F670.unk4->unk8++, 0x504240, 0);
-    gDPSetCombineMode(D_8009F670.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-    step = D_800757C0[D_800A0BD0.unk2A].unk10 / 5;
-    for (x = 0; x < D_8009F670.unk178 - 1; x += step) {
-        gDPFillRectangle(D_8009F670.unk4->unk8++, x, 0, x + 1, D_8009F670.unk17A - 1);
+    Gfx_BeginTask(0);
+    Gfx_ClearDepth();
+    Gfx_SetClearColor(0x10001);
+    Gfx_SetColorImage(1);
+    Gfx_SetPrimColor(0, 0xFF, 0, 0x80);
+    gDPSetRenderMode(gGfx.unk4->unk8++, 0x504240, 0);
+    gDPSetCombineMode(gGfx.unk4->unk8++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+    step = sModelViewerEntries[sModelViewer.unk2A].unk10 / 5;
+    for (x = 0; x < gGfx.unk178 - 1; x += step) {
+        gDPFillRectangle(gGfx.unk4->unk8++, x, 0, x + 1, gGfx.unk17A - 1);
     }
-    for (y = 0; y < D_8009F670.unk17A - 1; y += step) {
-        gDPFillRectangle(D_8009F670.unk4->unk8++, 0, y, D_8009F670.unk178 - 1, y + 1);
+    for (y = 0; y < gGfx.unk17A - 1; y += step) {
+        gDPFillRectangle(gGfx.unk4->unk8++, 0, y, gGfx.unk178 - 1, y + 1);
     }
-    func_80028680();
-    func_800288EC();
-    func_80028554();
-    func_80021848(D_800A0BD0.unk10, D_800A0BD0.unk14, D_800A0BD0.unk18);
-    func_80021740();
+    ModelViewer_DrawFrames();
+    ModelViewer_DrawStatBars();
+    ModelViewer_DrawText();
+    Camera_SetPosition(sModelViewer.unk10, sModelViewer.unk14, sModelViewer.unk18);
+    Camera_ApplyProjection();
     Math_MtxFIdentity(mtx);
-    func_800226D4(mtx, D_800A0BD0.unk4);
-    func_800227D0(mtx, D_800A0BD0.unk8);
-    func_800228C4(mtx, D_800A0BD0.unkC);
-    Math_MtxFMul(mtx, D_8009F670.unk4->unkE060, D_8009F868);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
-    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_1, 0xFFFFFF00);
-    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0x7F7F7F00);
-    func_800240B0(&D_800A0BD0.unk30);
-    func_80023598(&D_800A0BD0.unk30);
+    Math_MtxFRotateX(mtx, sModelViewer.unk4);
+    Math_MtxFRotateY(mtx, sModelViewer.unk8);
+    Math_MtxFRotateZ(mtx, sModelViewer.unkC);
+    Math_MtxFMul(mtx, gGfx.unk4->unkE060, gMatrixStack);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
+    gSPLightColor(gGfx.unk4->unk8++, LIGHT_1, 0xFFFFFF00);
+    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0x7F7F7F00);
+    AnimPlayer_Update(&sModelViewer.unk30);
+    AnimPlayer_Draw(&sModelViewer.unk30);
 }
 
-s32 func_80029024(void) {
+s32 ModelViewer_Update(void) {
     u16 held;
     s32 pressed;
 
-    held = D_800899D0.unk76;
+    held = gController.unk76;
     if (held & 0x1000) {
-        func_80028CC8();
+        ModelViewer_Free();
         Game_ClearFrame();
         return 5;
     }
     if (held & 8) {
-        D_800A0BD0.unk18 -= 2.0f;
+        sModelViewer.unk18 -= 2.0f;
     }
     if (held & 4) {
-        D_800A0BD0.unk18 += 2.0f;
+        sModelViewer.unk18 += 2.0f;
     }
-    if (D_800A0BD0.unk18 < D_800A0BD0.unk2C) {
-        D_800A0BD0.unk18 = D_800A0BD0.unk2C;
+    if (sModelViewer.unk18 < sModelViewer.unk2C) {
+        sModelViewer.unk18 = sModelViewer.unk2C;
     }
-    if (D_800A0BD0.unk18 >= D_800A0BD0.unk2E) {
-        D_800A0BD0.unk18 = D_800A0BD0.unk2E;
+    if (sModelViewer.unk18 >= sModelViewer.unk2E) {
+        sModelViewer.unk18 = sModelViewer.unk2E;
     }
-    if (D_800757C0[D_800A0BD0.unk2A].unkE > 0) {
-        pressed = D_800899D0.unk78;
+    if (sModelViewerEntries[sModelViewer.unk2A].unkE > 0) {
+        pressed = gController.unk78;
         if (pressed & 0x8000) {
-            D_800A0BD0.unk30.unk12 = 0;
-            D_800A0BD0.unk30.unkC = 2.0f;
-            D_800A0BD0.unk30.unk4 = 0.0f;
-            D_800A0BD0.unk30.unk8 = 60.0f;
+            sModelViewer.unk30.unk12 = 0;
+            sModelViewer.unk30.unkC = 2.0f;
+            sModelViewer.unk30.unk4 = 0.0f;
+            sModelViewer.unk30.unk8 = 60.0f;
         }
         if (pressed & 0x4000) {
-            D_800A0BD0.unk30.unk12 = 0;
-            D_800A0BD0.unk30.unk8 = 0.0f;
-            D_800A0BD0.unk30.unk4 = 60.0f;
-            D_800A0BD0.unk30.unkC = -2.0f;
+            sModelViewer.unk30.unk12 = 0;
+            sModelViewer.unk30.unk8 = 0.0f;
+            sModelViewer.unk30.unk4 = 60.0f;
+            sModelViewer.unk30.unkC = -2.0f;
         }
     }
     pressed = D_80089A48;
     if (held & 0x800) {
-        D_800A0BD0.unk28 = 1;
-        D_800A0BD0.unk4 -= 2.0f;
+        sModelViewer.unk28 = 1;
+        sModelViewer.unk4 -= 2.0f;
     }
     if (held & 0x400) {
-        D_800A0BD0.unk28 = 1;
-        D_800A0BD0.unk4 += 2.0f;
+        sModelViewer.unk28 = 1;
+        sModelViewer.unk4 += 2.0f;
     }
     if (held & 0x200) {
-        D_800A0BD0.unk28 = 1;
-        D_800A0BD0.unkC -= 2.0f;
+        sModelViewer.unk28 = 1;
+        sModelViewer.unkC -= 2.0f;
     }
     if (held & 0x100) {
-        D_800A0BD0.unk28 = 1;
-        D_800A0BD0.unkC += 2.0f;
+        sModelViewer.unk28 = 1;
+        sModelViewer.unkC += 2.0f;
     }
-    if (D_800A0BD0.unk4 < 0.0f) {
-        D_800A0BD0.unk4 = 358.0f;
+    if (sModelViewer.unk4 < 0.0f) {
+        sModelViewer.unk4 = 358.0f;
     }
-    if (D_800A0BD0.unk4 >= 360.0f) {
-        D_800A0BD0.unk4 = 0.0f;
+    if (sModelViewer.unk4 >= 360.0f) {
+        sModelViewer.unk4 = 0.0f;
     }
-    if (D_800A0BD0.unkC < 0.0f) {
-        D_800A0BD0.unkC = 358.0f;
+    if (sModelViewer.unkC < 0.0f) {
+        sModelViewer.unkC = 358.0f;
     }
-    if (D_800A0BD0.unkC >= 360.0f) {
-        D_800A0BD0.unkC = 0.0f;
+    if (sModelViewer.unkC >= 360.0f) {
+        sModelViewer.unkC = 0.0f;
     }
     if (pressed & 0x2020) {
-        D_800A0BD0.unk28 = 0;
-        D_800A0BD0.unk4 = 126.0f;
-        D_800A0BD0.unkC = 150.0f;
-        func_80022D40(D_800A0BD0.unk30.unk0);
-        D_800A0BD0.unk2A--;
-        func_80028430();
+        sModelViewer.unk28 = 0;
+        sModelViewer.unk4 = 126.0f;
+        sModelViewer.unkC = 150.0f;
+        Model_Free(sModelViewer.unk30.unk0);
+        sModelViewer.unk2A--;
+        ModelViewer_LoadEntry();
     } else if (pressed & 0x10) {
-        D_800A0BD0.unk28 = 0;
-        D_800A0BD0.unk4 = 126.0f;
-        D_800A0BD0.unkC = 150.0f;
-        func_80022D40(D_800A0BD0.unk30.unk0);
-        D_800A0BD0.unk2A++;
-        func_80028430();
+        sModelViewer.unk28 = 0;
+        sModelViewer.unk4 = 126.0f;
+        sModelViewer.unkC = 150.0f;
+        Model_Free(sModelViewer.unk30.unk0);
+        sModelViewer.unk2A++;
+        ModelViewer_LoadEntry();
     }
-    if (D_800A0BD0.unk28 == 0) {
-        D_800A0BD0.unkC += 1.0f;
+    if (sModelViewer.unk28 == 0) {
+        sModelViewer.unkC += 1.0f;
     }
-    func_80028CF8();
+    ModelViewer_Draw();
     return 0x18;
 }

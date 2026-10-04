@@ -39,7 +39,7 @@ are the ones proposed in docs/names/c.txt (gGfx = D_8009F670 and so on).
 | `AnimPlayer` | 0x14 | S_23060_2 (23060, 1050, 18EC0, 29030, 25990) = S_10B20_3 (10B20) | Obj.anim (0x170), D_800A3580 + 0x110[3], sCutsceneShip.anims[2], sModelViewer.anim, the effect model handles |
 | `AxisOrder` (byte triple) | 0x3 | S_23060_3 (23060, 1FCA0, 205C0, 25990) = S_18EC0_7 (18EC0) | Obj 0x344 and 0x347, gGfx 0x189 |
 | `AnimTrack`, `AnimKey`, `FloatKey`, `PoseEntry`, `JointPose`, `Anim` | 0x14, 0x8, 0x8, 0x8, 0x28, 0xC | S_23060_8, S_23060_9, S_23060_10, S_23060_11, S_23060_12, S_23060_13 (23060, 25990) | model file data |
-| (Vec3) | 0xC | S_23060_1 (23060, 25990; m2c padded it to 0x800) = S_D_800A0528 (23060, 25990) | sModelScale; use Vec3 |
+| (Vec3) | 0xC | S_23060_1 (23060, 25990; m2c padded it to 0x800) = S_D_800A0528 (23060, 25990) = S_18EC0_1 (18EC0, the vector func_800185D4 mirrors; padded to 0x800) | sModelScale; use Vec3 |
 | `Effect` | 0x44 | S_10B20_2 (10B20) | sEffects.slots[0x60] (alias D_80089CEC) |
 | `Particle` | 0x24 | S_10B20_5 (10B20) | sEffects.particles[0x60] (alias D_8008B66C) |
 | `EffectState` | 0x272C | S_D_80089CC0 (10B20) | sEffects |

@@ -77,13 +77,13 @@ extern s16 D_800A9500;
 extern u16 D_800A94FC;
 extern s16 D_80090BFE;
 void *memcpy(void *, const void *, size_t);
-s32 func_8001BA70(struct S_1C530_0 *desc, s16 remaining);
-void func_8001BC58(s32 list0, s32 list1, s32 list2);
-void func_8001BABC(void);
-void func_8001BAF0(struct S_1C530_5 *desc);
-void func_8001BB80(void);
-s32 func_8001B930(u8 list);
-void func_8001BDB0(void);
+s32 SpawnList_SpawnOne(struct S_1C530_0 *desc, s16 remaining);
+void SpawnList_SetLists(s32 list0, s32 list1, s32 list2);
+void SpawnList_ClearPending(void);
+void SpawnList_Queue(struct S_1C530_5 *desc);
+void SpawnList_UpdatePending(void);
+s32 SpawnList_CanAdvance(u8 list);
+void SpawnList_Free(void);
 
 /* An object kind (0x2C bytes): its model and two asset ROM addresses, score and hit points, a
  * sound, sizes, flags and a short name (read by src/18EC0.c, 29030, 29F40 and 41380). */
@@ -104,7 +104,7 @@ struct S_D_80070380 {
     /* 0x27 */ u8 unk27;
     /* 0x28 */ char *unk28;
 };
-struct S_D_80070380 D_80070380[297] = {
+struct S_D_80070380 gObjKinds[297] = {
     { 0x01051B90, 0x0081A2D0, 0x00854310, 10000, 10, -1, -4, 6.0f, 5.0f, 0.5f, 1, 0, -1, 0, "12 " },
     { 0x01052410, 0x0081A2D0, 0x00854310, 10000, 10, -1, -4, 6.0f, 5.0f, 0.5f, 1, 0, -1, 0, "14 " },
     { 0x01052A70, 0x0081A2D0, 0x00854310, 10000, 10, -1, -4, 6.0f, 5.0f, 0.5f, 1, 0, -1, 0, "16 " },
@@ -403,42 +403,42 @@ struct S_D_80070380 D_80070380[297] = {
     { 0x00000000, 0x00000000, 0x00000000, 0, 0, 8, 474, 9.0f, 8.0f, 0.8f, 0, 0, 0, 0, "ra2" },
     { 0x00000000, 0x00000000, 0x00000000, 0, 0, 9, 474, 9.0f, 8.0f, 0.8f, 0, 0, 0, 0, "ra3" },
 };
-struct S_D_8009E130 D_8009E130;
+struct S_D_8009E130 gSpawnList;
 
-s32 func_8001B930(u8 list) {
+s32 SpawnList_CanAdvance(u8 list) {
     switch (list) {
     case 0:
-        if (D_8009E130.unk18 & 1) {
-            D_8009E130.unkC = D_8009E130.unk4;
-            D_8009E130.unk18 &= ~1;
+        if (gSpawnList.unk18 & 1) {
+            gSpawnList.unkC = gSpawnList.unk4;
+            gSpawnList.unk18 &= ~1;
             return 0;
         }
-        if (D_8009E130.unk18 & 8) {
-            func_80018B18();
+        if (gSpawnList.unk18 & 8) {
+            Obj_CountEnemies();
             if (D_80090BFE != 0) {
                 return 0;
             }
-            D_8009E130.unk18 &= ~8;
+            gSpawnList.unk18 &= ~8;
         }
         break;
     case 1:
-        if (D_8009E130.unk18 & 2) {
+        if (gSpawnList.unk18 & 2) {
             return 0;
         }
         break;
     case 2:
-        if (D_8009E130.unk18 & 4) {
+        if (gSpawnList.unk18 & 4) {
             return 0;
         }
-        if (D_8009E130.unk18 & 0x10) {
+        if (gSpawnList.unk18 & 0x10) {
             if (D_800A0C30.unk86 != D_800A0C30.unk82 + 1) {
                 return 0;
             }
             D_800A0C30.unkF0 = 0.0f;
             D_800A0C30.unkF4 = 0.0f;
             D_800A0C30.unk70 = 0;
-            D_8009E130.unk14 = D_8009E130.unk8;
-            D_8009E130.unk18 &= ~0x10;
+            gSpawnList.unk14 = gSpawnList.unk8;
+            gSpawnList.unk18 &= ~0x10;
             return 0;
         }
         break;
@@ -448,10 +448,10 @@ s32 func_8001B930(u8 list) {
 
 
 
-s32 func_8001BA70(struct S_1C530_0 *desc, s16 remaining) {
+s32 SpawnList_SpawnOne(struct S_1C530_0 *desc, s16 remaining) {
     struct S_1C530_0 *obj;
 
-    obj = func_8001879C(desc);
+    obj = Obj_Spawn(desc);
     if (obj == NULL) {
         return 0;
     }
@@ -459,25 +459,25 @@ s32 func_8001BA70(struct S_1C530_0 *desc, s16 remaining) {
     return 1;
 }
 
-void func_8001BABC(void) {
+void SpawnList_ClearPending(void) {
     struct S_1C530_1 *p;
     s16 i;
 
-    p = D_8009E130.unk1C;
+    p = gSpawnList.unk1C;
     for (i = 0; i < 16; i++) {
         p->unk2A = -1;
         p++;
     }
 }
 
-void func_8001BAF0(struct S_1C530_5 *desc) {
+void SpawnList_Queue(struct S_1C530_5 *desc) {
     struct S_1C530_1 *p;
     s16 i;
 
-    if (desc->unk6 == 1 && func_8001BA70((struct S_1C530_0 *) desc, desc->unk6) == 1) {
+    if (desc->unk6 == 1 && SpawnList_SpawnOne((struct S_1C530_0 *) desc, desc->unk6) == 1) {
         return;
     }
-    p = D_8009E130.unk1C;
+    p = gSpawnList.unk1C;
     for (i = 0; i < 16; i++, p++) {
         if (p->unk2A == -1) {
             p->unk2A = desc->unk6;
@@ -488,15 +488,15 @@ void func_8001BAF0(struct S_1C530_5 *desc) {
     }
 }
 
-void func_8001BB80(void) {
+void SpawnList_UpdatePending(void) {
     struct S_1C530_1 *p;
     s16 i;
 
-    p = D_8009E130.unk1C;
+    p = gSpawnList.unk1C;
     for (i = 0; i < 16; i++, p++) {
         if (p->unk2A != -1) {
             while ((p->unk28 -= 2) < 0) {
-                if (func_8001BA70((struct S_1C530_0 *) p, p->unk2A) == 0) {
+                if (SpawnList_SpawnOne((struct S_1C530_0 *) p, p->unk2A) == 0) {
                     p->unk28 = p->unk20;
                     break;
                 }
@@ -511,78 +511,78 @@ void func_8001BB80(void) {
     }
 }
 
-void func_8001BC58(s32 list0, s32 list1, s32 list2) {
+void SpawnList_SetLists(s32 list0, s32 list1, s32 list2) {
     if (list0 != 0) {
-        D_8009E130.unkC = D_8009E130.unk4 = (struct S_1C530_5 *) ((list0 & 0xFFFFFF) + D_8009E130.unk0);
-        D_8009E130.unk18 &= ~1;
+        gSpawnList.unkC = gSpawnList.unk4 = (struct S_1C530_5 *) ((list0 & 0xFFFFFF) + gSpawnList.unk0);
+        gSpawnList.unk18 &= ~1;
     }
     if (list1 != 0) {
-        D_8009E130.unk10 = (struct S_1C530_5 *) ((list1 & 0xFFFFFF) + D_8009E130.unk0);
-        D_8009E130.unk18 &= ~2;
+        gSpawnList.unk10 = (struct S_1C530_5 *) ((list1 & 0xFFFFFF) + gSpawnList.unk0);
+        gSpawnList.unk18 &= ~2;
     }
     if (list2 != 0) {
-        D_8009E130.unk14 = D_8009E130.unk8 = (struct S_1C530_5 *) ((list2 & 0xFFFFFF) + D_8009E130.unk0);
-        D_8009E130.unk18 &= ~4;
+        gSpawnList.unk14 = gSpawnList.unk8 = (struct S_1C530_5 *) ((list2 & 0xFFFFFF) + gSpawnList.unk0);
+        gSpawnList.unk18 &= ~4;
     }
 }
 
-void func_8001BCEC(void) {
+void SpawnList_Init(void) {
     struct S_1C530_2 *file;
     struct S_1C530_4 *entry;
 
     file = &D_800A94D8->unk1C;
-    D_8009E130.unk0 = File_Load(file->unk0, file->unk4);
-    func_8001BC58(file->unk8, file->unkC, file->unk10);
-    D_8009E130.unk18 = 0;
-    func_8001BABC();
+    gSpawnList.unk0 = File_Load(file->unk0, file->unk4);
+    SpawnList_SetLists(file->unk8, file->unkC, file->unk10);
+    gSpawnList.unk18 = 0;
+    SpawnList_ClearPending();
     if (D_800A9500 == 0xD) {
         entry = &D_80077A30[D_800A3570];
         if (entry->unk24 & 4) {
-            memcpy(D_8009E130.unk8, entry, 0x28);
+            memcpy(gSpawnList.unk8, entry, 0x28);
         } else {
-            memcpy(D_8009E130.unk4, entry, 0x28);
+            memcpy(gSpawnList.unk4, entry, 0x28);
         }
     }
 }
 
 
-void func_8001BDB0(void) {
-    File_Release(D_8009E130.unk0);
+void SpawnList_Free(void) {
+    File_Release(gSpawnList.unk0);
 }
 
-void func_8001BDD4(void) {
+void SpawnList_Update(void) {
     s16 n;
 
     if (D_800A94FC & 0x46) {
         return;
     }
-    while (func_8001B930(0)) {
-        if (D_8009E130.unkC->unk10 != 0) {
-            func_8001BAF0(D_8009E130.unkC);
+    while (SpawnList_CanAdvance(0)) {
+        if (gSpawnList.unkC->unk10 != 0) {
+            SpawnList_Queue(gSpawnList.unkC);
         }
-        D_8009E130.unk18 |= D_8009E130.unkC->unk4;
-        D_8009E130.unkC++;
+        gSpawnList.unk18 |= gSpawnList.unkC->unk4;
+        gSpawnList.unkC++;
     }
-    while (func_8001B930(1)) {
-        if (D_8009E130.unk10->unk10 != 0) {
-            if (D_800A0C30.unk74 < D_8009E130.unk10->unk0) {
+    while (SpawnList_CanAdvance(1)) {
+        if (gSpawnList.unk10->unk10 != 0) {
+            if (D_800A0C30.unk74 < gSpawnList.unk10->unk0) {
                 break;
             }
-            func_8001BAF0(D_8009E130.unk10);
+            SpawnList_Queue(gSpawnList.unk10);
         }
-        D_8009E130.unk18 |= D_8009E130.unk10->unk4;
-        D_8009E130.unk10++;
+        gSpawnList.unk18 |= gSpawnList.unk10->unk4;
+        gSpawnList.unk10++;
     }
-    while (func_8001B930(2)) {
-        if (D_8009E130.unk14->unk10 != 0) {
-            n = D_8009E130.unk14->unk22;
+    while (SpawnList_CanAdvance(2)) {
+        if (gSpawnList.unk14->unk10 != 0) {
+            n = gSpawnList.unk14->unk22;
             if (n < D_800A0C30.unk82 || n >= D_800A0C30.unk82 + D_800A0C30.unk84) {
                 break;
             }
-            func_8001BAF0(D_8009E130.unk14);
+            SpawnList_Queue(gSpawnList.unk14);
         }
-        D_8009E130.unk18 |= D_8009E130.unk14->unk4;
-        D_8009E130.unk14++;
+        gSpawnList.unk18 |= gSpawnList.unk14->unk4;
+        gSpawnList.unk14++;
     }
-    func_8001BB80();
+    SpawnList_UpdatePending();
 }

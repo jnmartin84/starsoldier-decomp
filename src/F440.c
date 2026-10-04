@@ -43,12 +43,12 @@ struct S_D_8009F670 {
     /* 0x17C */ char pad17C[0x8];
     /* 0x184 */ s8 unk184;
 };
-extern struct S_D_8009E4B0 D_8009E4B0;
-extern struct S_D_8009F670 D_8009F670;
-void func_8000F158(void);
+extern struct S_D_8009E4B0 gTextMetrics;
+extern struct S_D_8009F670 gGfx;
+void StaffRoll_Free(void);
 
 /* The two staff-roll pages: x (-1 centres), gap, colour, text; a NULL text ends a page. */
-struct S_F440_1 D_8006F590[19] = {
+struct S_F440_1 sStaffPage1[19] = {
     { -1, 8, 255, 255, 255, "STAR SOLDIER" },
     { -1, 8, 255, 255, 255, "VANISHING EARTH" },
     { -1, 16, 255, 255, 255, "PROJECT STAFF" },
@@ -69,7 +69,7 @@ struct S_F440_1 D_8006F590[19] = {
     { 160, 12, 255, 255, 255, "OSAMU NARITA" },
     { 0, 0, 0, 0, 0, NULL },
 };
-struct S_F440_1 D_8006F674[18] = {
+struct S_F440_1 sStaffPage2[18] = {
     { -1, 8, 255, 255, 255, "STAR SOLDIER" },
     { -1, 8, 255, 255, 255, "VANISHING EARTH" },
     { -1, 16, 255, 255, 255, "PROJECT STAFF" },
@@ -90,61 +90,61 @@ struct S_F440_1 D_8006F674[18] = {
     { 0, 0, 0, 0, 0, NULL },
 };
 
-void func_8000E840(struct S_F440_1 *line, s16 y) {
+void StaffRoll_DrawPage(struct S_F440_1 *line, s16 y) {
     s16 x;
 
-    func_8001C564();
+    Text_SetupSmallFont();
     while (line->text != NULL) {
         x = line->x;
         if (x == -1) {
-            x = (D_8009F670.unk178 >> 1) - ((func_8001EF3C(line->text) * D_8009E4B0.unk4) >> 1);
+            x = (gGfx.unk178 >> 1) - ((Text_GetWidth(line->text) * gTextMetrics.unk4) >> 1);
         }
-        func_800207A8(line->r, line->g, line->b, gScreenScratch.unkC);
-        func_8001C72C(x, y, line->text);
+        Gfx_SetPrimColor(line->r, line->g, line->b, gScreenScratch.unkC);
+        Text_DrawSmall(x, y, line->text);
         y += line->dy;
         line++;
     }
 }
 
-void func_8000E9D8(void) {
+void StaffRoll_DrawBackground(void) {
     u32 img;
     s16 y;
 
-    func_800207A8(0, 0, 0, 0xFF);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) gScreenScratch.unk0 + 0x80000000);
-    func_80020808(2, 3);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    gDPLoadTLUT_pal256(D_8009F670.unk4->unk8++, 0x1012C10);
+    Gfx_SetPrimColor(0, 0, 0, 0xFF);
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32) gScreenScratch.unk0 + 0x80000000);
+    Gfx_SetRenderMode(2, 3);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPLoadTLUT_pal256(gGfx.unk4->unk8++, 0x1012C10);
     img = 0x1000008;
     for (y = 0; y < 236; y += 4, img += 0x500) {
-        gDPLoadTextureTile(D_8009F670.unk4->unk8++, img, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, 0, 320, 4, 0, 0, 0, 0, 0, 0, 0);
-        gSPTextureRectangle(D_8009F670.unk4->unk8++, 0, y << 2, 319 << 2, (y + 4) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
+        gDPLoadTextureTile(gGfx.unk4->unk8++, img, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, 0, 320, 4, 0, 0, 0, 0, 0, 0, 0);
+        gSPTextureRectangle(gGfx.unk4->unk8++, 0, y << 2, 319 << 2, (y + 4) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
     }
-    func_800207A8(0, 0, 0, 0x80);
-    func_80020808(3, 2);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 0, 0, D_8009F670.unk178 - 1, D_8009F670.unk17A - 1);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
+    Gfx_SetPrimColor(0, 0, 0, 0x80);
+    Gfx_SetRenderMode(3, 2);
+    gDPFillRectangle(gGfx.unk4->unk8++, 0, 0, gGfx.unk178 - 1, gGfx.unk17A - 1);
+    gDPPipeSync(gGfx.unk4->unk8++);
 }
 
-void func_8000ED90(void) {
+void StaffRoll_DrawEndImage(void) {
     u32 img;
     s16 y;
 
-    func_800207A8(0, 0, 0, 0xFF);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) gScreenScratch.unk4 + 0x80000000);
-    func_80020808(2, 3);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    gDPLoadTLUT_pal16(D_8009F670.unk4->unk8++, 0, 0x1009610);
+    Gfx_SetPrimColor(0, 0, 0, 0xFF);
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32) gScreenScratch.unk4 + 0x80000000);
+    Gfx_SetRenderMode(2, 3);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, 0x1009610);
     img = 0x1000008;
     for (y = 0; y < 232; y += 8, img += 0x500) {
-        gDPLoadTextureTile_4b(D_8009F670.unk4->unk8++, img, G_IM_FMT_CI, 320, 0, 0, 0, 320, 8, 0, 0, 0, 0, 0, 0, 0);
-        gSPTextureRectangle(D_8009F670.unk4->unk8++, 0, y << 2, 319 << 2, (y + 8) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
+        gDPLoadTextureTile_4b(gGfx.unk4->unk8++, img, G_IM_FMT_CI, 320, 0, 0, 0, 320, 8, 0, 0, 0, 0, 0, 0, 0);
+        gSPTextureRectangle(gGfx.unk4->unk8++, 0, y << 2, 319 << 2, (y + 8) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
     }
 }
 
-void func_8000F0C4(void) {
+void StaffRoll_Init(void) {
     gMenuState = 0x12;
     gScreenScratch.unk10 = 0;
     gScreenScratch.unk8 = 180.0f;
@@ -152,58 +152,58 @@ void func_8000F0C4(void) {
     gScreenScratch.unk0 = File_LoadCompressed((u32) D_7159B0, (u32) D_71A790);
     gScreenScratch.unk4 = File_LoadCompressed((u32) D_714610, (u32) D_7159B0_end);
     Sound_Play(0x2E5);
-    func_8001D174(&D_800769C8);
+    TextBox_Start(&D_800769C8);
 }
 
 
-void func_8000F158(void) {
+void StaffRoll_Free(void) {
     File_Release(gScreenScratch.unk0);
     File_Release(gScreenScratch.unk4);
 }
 
-void func_8000F188(void) {
-    func_80020AB4(0x10001);
-    func_80021D04(1);
-    func_800211BC();
-    func_80021338(1);
+void StaffRoll_Draw(void) {
+    Gfx_SetClearColor(0x10001);
+    Gfx_BeginTask(1);
+    Gfx_ClearDepth();
+    Gfx_SetColorImage(1);
     switch (gScreenScratch.unk10) {
     case 0:
     case 1:
-        func_8001D180(&D_800769C8);
+        TextBox_DrawSmall(&D_800769C8);
         break;
     case 2:
     case 3:
-        func_8000E9D8();
-        func_8000E840(D_8006F590, 20);
+        StaffRoll_DrawBackground();
+        StaffRoll_DrawPage(sStaffPage1, 20);
         break;
     case 4:
     case 5:
-        func_8000E9D8();
-        func_8000E840(D_8006F674, 20);
+        StaffRoll_DrawBackground();
+        StaffRoll_DrawPage(sStaffPage2, 20);
         break;
     case 6:
     case 7:
-        func_8000ED90();
+        StaffRoll_DrawEndImage();
         break;
     }
 }
 
-s32 func_8000F248(void) {
+s32 StaffRoll_Update(void) {
     switch (gScreenScratch.unk10) {
     case 0:
         if (D_800769D6 != 0) {
             gScreenScratch.unk8 -= 2.0f;
             if (gScreenScratch.unk8 < 0.0f) {
                 gScreenScratch.unk10++;
-                func_8001F9C0(6, 8, 0, 0, 0);
+                Fade_Start(6, 8, 0, 0, 0);
             }
         }
         break;
     case 1:
-        if (!(D_8009F670.unk184 & 0xB)) {
+        if (!(gGfx.unk184 & 0xB)) {
             gScreenScratch.unk10++;
             gScreenScratch.unk8 = 300.0f;
-            func_8001F9C0(1, 8, 0, 0, 0);
+            Fade_Start(1, 8, 0, 0, 0);
         }
         break;
     case 2:
@@ -228,31 +228,31 @@ s32 func_8000F248(void) {
         gScreenScratch.unk8 -= 2.0f;
         if (gScreenScratch.unk8 < 0.0f) {
             gScreenScratch.unk10++;
-            func_8001F9C0(6, 8, 0, 0, 0);
+            Fade_Start(6, 8, 0, 0, 0);
         }
         break;
     case 5:
-        if (!(D_8009F670.unk184 & 0xB)) {
+        if (!(gGfx.unk184 & 0xB)) {
             gScreenScratch.unk10++;
             gScreenScratch.unk8 = 180.0f;
-            func_8001F9C0(1, 8, 0, 0, 0);
+            Fade_Start(1, 8, 0, 0, 0);
         }
         break;
     case 6:
         gScreenScratch.unk8 -= 2.0f;
         if (gScreenScratch.unk8 < 0.0f) {
             gScreenScratch.unk10++;
-            func_8001F9C0(2, 8, 0, 0, 0);
+            Fade_Start(2, 8, 0, 0, 0);
         }
         break;
     case 7:
-        if (!(D_8009F670.unk184 & 0xB)) {
+        if (!(gGfx.unk184 & 0xB)) {
             Game_ClearFrame();
-            func_8000F158();
+            StaffRoll_Free();
             return 0x1F;
         }
         break;
     }
-    func_8000F188();
+    StaffRoll_Draw();
     return 0xE;
 }

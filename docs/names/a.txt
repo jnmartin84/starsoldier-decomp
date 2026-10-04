@@ -1,8 +1,10 @@
 # Names, worker a (phase A): the stage play. Format: OLD NEW  # MEASURED/INFERRED: evidence.
 # Files: src/3F880.c src/41080.c src/3B280.c src/3C010.c src/3D010.c src/3FBA0.c src/41380.c
 #        src/41890.c src/29F40.c (all finished; see the end of the file for the status line).
-# Callee names in the evidence are the placeholders; worker c's list (docs/names/c.txt) names
-# several of them (Fade_Start, Ticker_AddMessage, AnimPlayer_*, ObjTask_*, Matrix_*).
+# Callee names in the evidence are the placeholders as they were before worker b's list was
+# applied (commit 2297c73); docs/names/b.txt and docs/names/c.txt name them (func_80000D70
+# Sound_Play, func_80047338 Entity_QueueSpawn, func_8001879C Obj_Spawn, func_80053904
+# File_LoadCompressed, Effect_*, Fade_*, Ticker_*, AnimPlayer_*, ObjTask_*, Matrix_*).
 
 # ---- src/3F880.c: the heap ----
 func_8003EC80 Heap_Init  # MEASURED: makes one block at D_80139300 with 0x1D0000 bytes free and points the hint at it; called once by the boot thread (func_80055368)
@@ -163,9 +165,9 @@ func_800410D4 Player_Retire  # MEASURED: sets flag 0x200000 (out of play), keeps
 func_80041114 Player_TryFinishStage  # MEASURED: returns 0 while dying or respawning (flags 0x86), else copies the route flags (D_800A9502) and keeps flags 0x600000; called by the stage clear (func_80050BF0)
 func_80041154 Player_StopRoll  # MEASURED: clears flags 0x108, the roll speed and angles
 func_80041180 Player_StartInvincibility  # MEASURED: unless respawning, sets flag 1 with a 120-frame timer (0xC0), optionally the blink timer (0xC2), stops the roll; called by the respawn end and item pickup
-func_800411E0 Player_LoseLife  # MEASURED: flag 2 (fly in along sPlayerRespawnPath), rewinds the model, a roll, sound 0x1AF, resets the item carrier timer, power level -1, at least one ExArms
+func_800411E0 Player_LoseLife  # MEASURED: flag 2 (fly in along sPlayerRespawnPath), rewinds the model, a roll, sound 0x1AF, resets the timed spawn interval (stage +0x58/+0x5A), power level -1, at least one ExArms
 func_80041284 Player_StartGameOver  # MEASURED: flag 4 (falls out of the screen, then Player_Retire), invincibility timers, sound 0x1AA
-func_800412E4 Player_Hit  # MEASURED: in demo mode only marks flags 0x80000/0x40000; otherwise, outside cutscenes and unless dying, invincible, in ExArms, retired or the stage is ending: explosion (func_80010E70), flash, lives -1, then Player_StartGameOver below 0 else Player_LoseLife; called by the collision code (src/26A20.c)
+func_800412E4 Player_Hit  # MEASURED: in demo mode only marks flags 0x80000/0x40000; otherwise, outside cutscenes and unless dying, invincible, in ExArms, retired or the stage is ending: explosion (func_80010E70), flash, lives -1, then Player_StartGameOver below 0 else Player_LoseLife; called by the collision code (src/26A20.c) with 1 from the entity (shot) loop and 0 from the object loop
 func_800413FC Player_UpdateMatrix  # MEASURED: builds the ship matrix (0x4) from position, ExArms wobble, rotation with the roll angle and the course tilt
 func_80041588 Player_StartRoll  # MEASURED: flag 8, roll speed from the ship's roll stat in the stick direction, angle +-45, sound 0x1AD, the roll effect (func_80013334)
 func_8004163C Player_UpdateRoll  # MEASURED: with the stick-roll option a quick reversal past 42.7 starts a roll; otherwise R (0x10) starts one; turns the roll angle until a full turn, then a cool-down (flag 0x100)
@@ -184,7 +186,7 @@ func_800427C4 Player_IgniteThruster  # MEASURED: unless stage flag 0x1000: flag 
 func_80042954 Player_ShutOffThruster  # MEASURED: sets bit 8 of the flame record's flags, which lets the flame phase reach 180 (func_80011970); called by ScriptCmd_ShutOffPlayerThruster
 func_8004296C Player_UpdateMessages  # MEASURED: counts the four message lines' timers down
 func_800429A8 Player_ShowMessage  # MEASURED: copies the text into message line n with a 120-frame timer ("%s"); called by bonuses, combos, items, extends
-func_800429FC Player_CollectItem  # MEASURED: kind 0 raises the power level (three steps per level, "ITEM BONUS\n %d" 10000 at the top), kind 1 adds an ExArms (bonus at three); invincibility and sounds; called by the collision code
+func_800429FC Player_CollectItem  # MEASURED: kind 0 raises the power level (three steps per level, "ITEM BONUS\n %d" 10000 at the top), kind 1 adds an ExArms (bonus at three); invincibility and sounds; called by the collision code with the item object's subtype (+0x34A) when it touches an object with flag 8
 func_80042B70 Player_CheckController  # MEASURED: sets flag 0x400000 when the controller status byte D_80089A14 is non-zero, else clears it
 func_80042BC0 Player_FindRank  # MEASURED: finds the score's place among the five table scores of the mode (D_800A9CA0) into 0x15D/0x15C and the next score to beat into 0x158; called by the stage update
 func_80042CD0 Player_EmitSmoke  # MEASURED: every fourth frame, for each sPlayerSmokePoints entry with a 4-in-5 chance, a particle (func_80010CF8 kind 6) from a random point along the offset; called while flag 0x800 is set
@@ -193,7 +195,7 @@ func_80042EB4 Player_StartStage  # MEASURED: Player_CheckController, Player_Load
 func_80042F04 Player_FreeModel  # MEASURED: frees the ship model; called by the stage free
 func_80042F38 Player_Draw  # MEASURED: unless hidden (stage flag 0x1000, flag 0x200000), sets the light colour (black on blink frames while invincible) and draws the ship (func_80023598)
 func_80043030 Player_Update  # MEASURED: copies the controller (0x2A bytes), timers, combo, Player_UpdateControl, velocity, Player_UpdateMatrix, messages, thruster, extra lives ("%dUP\n NEXT %d" at sExtendScores steps, up to 9), smoke, rumble; called by the stage update
-func_80043270 Player_Autopilot  # MEASURED: the demo player: holds A, steers towards a marked object (flag 8) or below the object with the fewest hit points, presses C-down until speed level 1, then fires ExArms on a 40-frame cycle, rolls after a demo hit (flags 0xC0000 from Player_Hit), converts the stick to directions (func_8000DE74); called while stage flag 0x800 (demo) is set
+func_80043270 Player_Autopilot  # MEASURED: the demo player: holds A, steers towards an item (object flag 8, the objects src/26A20.c hands to Player_CollectItem) or below the object with the fewest hit points, presses C-down until speed level 1, then fires ExArms on a 40-frame cycle, rolls after a demo hit (flags 0xC0000 from Player_Hit), converts the stick to directions (func_8000DE74); called while stage flag 0x800 (demo) is set
 
 # ---- src/29F40.c: the object script interpreter ----
 # A script is a stream of f32 words; the first word of a command is its index into
@@ -214,12 +216,12 @@ func_80029420 Script_Run  # MEASURED: points sCurScript at the object's 0x310 an
 func_80029508 Script_PushSplineKey  # MEASURED: shifts the four spline keys at 0xD0+2..+5, stores the new key (mirrored X; optionally placed by screen coordinates through func_80024A60/func_80024AD0; time accumulated) and a closing copy; called by ScriptCmd_BeginSplineMove and ScriptCmd_SplineMove
 func_80029670 ScriptCmd_Halt  # MEASURED: command 0: does nothing and never clears the current command, so the script stays on it every frame
 func_80029678 ScriptCmd_SetSubtype  # MEASURED: command 1: stores a byte at +0x34A (a variant number the pool code tests: kind 0x8F with 10 gets 1500 hit points, kinds 0x8F/0x90 with 0 move their children)
-func_80029730 ScriptCmd_StartCutscene  # MEASURED: command 2: unless skipping, func_8001BF70(n), which starts table D_80074CB0[n]'s camera position, camera angle and player position paths and a title-unit script pair (stage flags 2, 4, 0x10, 8)
+func_80029730 ScriptCmd_StartCameraScene  # MEASURED: command 2: unless skipping, func_8001BF70(n), which starts table D_80074CB0[n]'s camera position, camera angle and player position paths and a title-unit script pair (stage flags 2, 4, 0x10, 8) (worker c/b names the callee CameraScene_Start)
 func_80029828 ScriptCmd_SetExplosionSoundBank  # MEASURED: command 3: stores the byte at pool + 0xD535 that selects the row of D_800702C0 the pool update picks explosion sounds from
 func_800298E4 ScriptCmd_SetCameraRotationOrder  # MEASURED: command 4: func_80021888(a, b, c)
 func_80029AF4 ScriptCmd_SetCameraPos  # MEASURED: command 5: camera position (D_8009F670 + 0x30)
 func_80029B6C ScriptCmd_SetCameraAngles  # MEASURED: command 6: camera rotation angles (D_8009F670 + 0x3C)
-func_80029BE4 ScriptCmd_SetStageEventFlags  # MEASURED: command 7: stage +0x4E |= mask (0x200 makes the scene skippable, 0x100 the ambient effect, 0x80 the item carriers, 0x40 a boss fight, 1 ends the clear wait)
+func_80029BE4 ScriptCmd_SetStageEventFlags  # MEASURED: command 7: stage +0x4E |= mask (0x200 makes the scene skippable, 0x100 the drifting models, 0x80 the timed spawns, 0x40 a boss fight, 1 ends the clear wait)
 func_80029CA8 ScriptCmd_ClearStageEventFlags  # MEASURED: command 8: stage +0x4E &= ~mask
 func_80029D70 ScriptCmd_WaitStageEventFlags  # MEASURED: command 9: waits until every bit of the mask is set in stage +0x4E
 func_80029F00 ScriptCmd_SetSpawnLists  # MEASURED: command 10: func_8001BC58(a, b, c), the three spawn list offsets of the stage spawner (src/1C530.c)
@@ -246,7 +248,7 @@ func_8002AB14 ScriptCmd_WaitCourseNode  # MEASURED: command 30: waits until the 
 func_8002AB94 ScriptCmd_WaitCourseDistance  # MEASURED: command 31: counts the argument down by |course speed| each frame
 func_8002AC3C ScriptCmd_WaitBonusGroup  # MEASURED: command 32: waits until the bonus group check (func_800183BC with the time limit) awards its bonus, then sets flag 0x2000 (free)
 func_8002ACD0 ScriptCmd_WaitCameraPaths  # MEASURED: command 33: waits until stage flags 2 and 4 (camera position and angle paths) clear
-func_8002AD00 ScriptCmd_WaitCutsceneScripts  # MEASURED: command 34: waits until stage flag 8 (the title-unit script pair of a cutscene) clears
+func_8002AD00 ScriptCmd_WaitCameraSceneScripts  # MEASURED: command 34: waits until stage flag 8 (the title-unit script pair of a cutscene) clears
 func_8002AD30 ScriptCmd_WaitChildGone  # MEASURED: command 35: waits until child n is NULL or flagged 0x880000
 func_8002AE34 ScriptCmd_WaitGrandchildGone  # MEASURED: command 36: the same for child a's child b (or a missing parent)
 func_8002B030 ScriptCmd_WaitChildrenIdle  # MEASURED: command 37: done at once without children, else waits until no child has a current branch
@@ -291,9 +293,9 @@ func_8002CD70 ScriptCmd_SetRouteFlagsIfNone  # MEASURED: command 75: sets the se
 func_8002CEDC ScriptCmd_ClearRouteFlags  # MEASURED: command 76
 func_8002CFA4 ScriptCmd_StartTimeLimit  # MEASURED: command 77: osSetTime(0), next frame stores the start time (stage +0x18), clears 0x80 and sets 0x4000: the stage update counts the time limit down from then
 func_8002D02C ScriptCmd_FreezeTimeLimit  # MEASURED: command 78: stage flag 0x80 (with 0x4000 set the countdown stops updating)
-func_8002D058 ScriptCmd_StartItemCarriers  # INFERRED (the spawned definitions' nature): command 79: interval, difficulty and ExArms based second timer, stage event flag 0x80: func_8001A478 then spawns D_80070220 and D_80070248 objects periodically
-func_8002D164 ScriptCmd_StopItemCarriers  # MEASURED: command 80: clears event flag 0x80
-func_8002D190 ScriptCmd_StartAmbientEffect  # MEASURED: command 81: area, velocity and frame mask into stage +0x30/+0x3C/+0x6C with event flag 0x100: the stage spawns effect kind 0x14 (func_80016228) on those frames
+func_8002D058 ScriptCmd_StartTimedSpawns  # MEASURED: command 79: interval, difficulty and ExArms based second timer, stage event flag 0x80: func_8001A478 then spawns D_80070220 and D_80070248 objects periodically (INFERRED: item carriers; the second interval grows with the ExArms stock) (worker c/b names the callee Obj_UpdateTimedSpawns)
+func_8002D164 ScriptCmd_StopTimedSpawns  # MEASURED: command 80: clears event flag 0x80
+func_8002D190 ScriptCmd_StartDriftModels  # MEASURED: command 81: area, velocity and frame mask into stage +0x30/+0x3C/+0x6C with event flag 0x100: the stage spawns effect kind 0x14 (func_80016228) on those frames (worker c/b names the callee Effect_SpawnDriftModel)
 func_8002D304 ScriptCmd_SetPos  # MEASURED: command 82: position (+0x64), X negated when mirrored (flag 0x40)
 func_8002D398 ScriptCmd_AddRandomPosX  # MEASURED: command 83: X += Rand_Int(1, range) * scale
 func_8002D428 ScriptCmd_AddRandomPosY  # MEASURED: command 84
@@ -340,8 +342,8 @@ func_8002F9FC ScriptCmd_SetPosXToPlayer  # MEASURED: command 124
 func_8002FA1C ScriptCmd_SetPosYToPlayer  # MEASURED: command 125
 func_8002FA3C ScriptCmd_FreeWhenPassed  # MEASURED: command 126: clears flag 2 and sets 0x1000000: the pool update frees the object once its placement node is behind the course's current node
 func_8002FA6C ScriptCmd_SetAlpha  # MEASURED: command 127: +0x150 and flag2 2 on the object and its children (the pool draw uses it as the primitive alpha)
-func_8002FB10 ScriptCmd_StartTimeoutAttack  # MEASURED: command 128: flag2 1 and pool timers 0x3840/0/0: after the delay the object fires template D_80070334 every 10 frames at an angle turning by 22 (func_800184A4)
-func_8002FB4C ScriptCmd_StopTimeoutAttack  # MEASURED: command 129
+func_8002FB10 ScriptCmd_StartTimeoutSpiral  # MEASURED: command 128: flag2 1 and pool timers 0x3840/0/0: after the delay the object fires template D_80070334 every 10 frames at an angle turning by 22 (func_800184A4) (worker c/b names the callee Obj_EmitSpiral)
+func_8002FB4C ScriptCmd_StopTimeoutSpiral  # MEASURED: command 129
 func_8002FB6C ScriptCmd_SetSpin  # MEASURED: command 130: an angular velocity and duration for the rotation (+0xD0) or, with flags 0x20010 or the flag word, the heading (+0xE0)
 func_8002FD08 ScriptCmd_BeginSplineMove  # MEASURED: command 131: resets the spline keys to the position and pushes the first key (Script_PushSplineKey)
 func_8002FEA0 ScriptCmd_SplineMove  # MEASURED: command 132: pushes a key, then moves the position along the four keys (func_8000CB50 per axis) until the key's time
@@ -411,42 +413,42 @@ func_800346A0 ScriptCmd_IgnitePlayerThruster  # MEASURED: command 195: Player_Ig
 func_80034700 ScriptCmd_ShutOffPlayerThruster  # MEASURED: command 196: Player_ShutOffThruster
 func_80034730 ScriptCmd_WaitPlayerSignalCleared  # MEASURED: command 197: waits until the player's 0x94 is -1.0
 func_8003476C ScriptCmd_SetPosToPlayer  # MEASURED: command 198
-func_800347A0 ScriptCmd_FlashAtPlayer  # MEASURED: command 199: func_80012DF8(player position, 8, white) (effect kind 9)
+func_800347A0 ScriptCmd_FlashRingAtPlayer  # MEASURED: command 199: func_80012DF8(player position, 8, white) (effect kind 9) (worker c/b names the callee Effect_SpawnFlashRing)
 func_800347EC ScriptCmd_FirePlayerExArms2  # MEASURED: command 200: ExArms variant 1 (+0xCD) and Player_SetExArms(0)
 func_8003482C ScriptCmd_WaitPlayerExArms  # MEASURED: command 201: waits until the player's flag 0x80 (ExArms) clears
 func_8003485C ScriptCmd_RollPlayer  # MEASURED: command 202: Player_StopRoll, Player_StartRoll(direction)
-func_800348B0 ScriptCmd_RemoveEffectKind  # MEASURED: command 203: func_80017CF0(kind) frees every effect object (src/10B20.c) of that kind
-func_80034980 ScriptCmd_AttachEffect06  # MEASURED: command 204: func_80011F98(&position): effect kind 6 following the object (it shakes the camera until signal D_8009E10A, func_80012058)
-func_800349B0 ScriptCmd_AttachEffect07  # MEASURED: command 205: func_800125C4(&position), effect kind 7
-func_800349E0 ScriptCmd_SpawnEffect17  # MEASURED: command 206: func_800173D0(data, value), effect kind 0x17
-func_80034A60 ScriptCmd_SpawnEffect18  # MEASURED: command 207: func_800174A8(data, value), effect kind 0x18, unless skipping
-func_80034B00 ScriptCmd_SpawnEffect1B  # MEASURED: command 208: func_80017910(n, sound), effect kind 0x1B; in demo mode only event flag 0x400
-func_80034C28 ScriptCmd_SpawnEffectObject  # MEASURED: command 209: func_800105B4 at an offset rotated by the Z rotation (plus the aim angle, func_8004695C, with the flag), scale, two floats, kind
-func_80034F0C ScriptCmd_SpawnEffectObjectJittered  # MEASURED: command 210: func_800105B4 at a point with random X/Y jitter, no rotation
+func_800348B0 ScriptCmd_KillEffectKind  # MEASURED: command 203: func_80017CF0(kind) frees every effect object (src/10B20.c) of that kind (worker c/b names the callee Effect_KillKind)
+func_80034980 ScriptCmd_SpawnCharge  # MEASURED: command 204: func_80011F98(&position): effect kind 6 following the object (it shakes the camera until signal D_8009E10A, func_80012058) (worker c/b names the callee Effect_SpawnCharge)
+func_800349B0 ScriptCmd_SpawnTimedCharge  # MEASURED: command 205: func_800125C4(&position), effect kind 7 (worker c/b names the callee Effect_SpawnTimedCharge)
+func_800349E0 ScriptCmd_SpawnTextSmall  # MEASURED: command 206: func_800173D0(data, value), effect kind 0x17 (worker c/b names the callee Effect_SpawnTextSmall)
+func_80034A60 ScriptCmd_SpawnTextLarge  # MEASURED: command 207: func_800174A8(data, value), effect kind 0x18, unless skipping (worker c/b names the callee Effect_SpawnTextLarge)
+func_80034B00 ScriptCmd_SpawnScreenImage  # MEASURED: command 208: func_80017910(n, sound), effect kind 0x1B; in demo mode only event flag 0x400 (worker c/b names the callee Effect_SpawnScreenImage)
+func_80034C28 ScriptCmd_SpawnSprite  # MEASURED: command 209: func_800105B4 at an offset rotated by the Z rotation (plus the aim angle, func_8004695C, with the flag), scale, two floats, kind (worker c/b names the callee Effect_SpawnSprite)
+func_80034F0C ScriptCmd_SpawnSpriteJittered  # MEASURED: command 210: func_800105B4 at a point with random X/Y jitter, no rotation (worker c/b names the callee Effect_SpawnSprite)
 func_80035124 ScriptCmd_SpawnParticle  # MEASURED: command 211: func_80010418 (the particle pool D_8008B66C) at an offset rotated by Z (+ aim), random spread, colour
 func_800355B8 ScriptCmd_SetEmitterList  # MEASURED: command 212: +0x14 = a 0x24-byte emitter list (resolved), every state byte reset to 0 up to the -1 end
 func_8003563C ScriptCmd_EnableEmitter  # MEASURED: command 213: emitter i (own or the parent's list) to state 1 (the pool update emits func_80010CF8 particles from it)
 func_800356E4 ScriptCmd_DisableEmitter  # MEASURED: command 214: state 2
-func_80035780 ScriptCmd_SpawnEffect01  # MEASURED: command 215: calls the old-style func_8001080C with the object still in $a0: effect kind 1 at a random point around the player
-func_800357B0 ScriptCmd_SpawnEffect1A  # MEASURED: command 216: func_800177DC(x, y, z), effect kind 0x1A
-func_80035830 ScriptCmd_SpawnEffect15  # MEASURED: command 217: func_80016634(world position, vector, three floats), effect kind 0x15
-func_80035914 ScriptCmd_SpawnEffect16  # MEASURED: command 218: func_80016D7C(data), effect kind 0x16
-func_80035970 ScriptCmd_SpawnEffect19  # MEASURED: command 219: func_80017580(value, n), effect kind 0x19
+func_80035780 ScriptCmd_SpawnDelayedShot  # MEASURED: command 215: calls the old-style func_8001080C with the object still in $a0: effect kind 1 at a random point around the player (worker c/b names the callee Effect_SpawnDelayedShot)
+func_800357B0 ScriptCmd_SpawnShakeRamp  # MEASURED: command 216: func_800177DC(x, y, z), effect kind 0x1A (worker c/b names the callee Effect_SpawnShakeRamp)
+func_80035830 ScriptCmd_SpawnBeam  # MEASURED: command 217: func_80016634(world position, vector, three floats), effect kind 0x15 (worker c/b names the callee Effect_SpawnBeam)
+func_80035914 ScriptCmd_SpawnLensFlare  # MEASURED: command 218: func_80016D7C(data), effect kind 0x16 (worker c/b names the callee Effect_SpawnLensFlare)
+func_80035970 ScriptCmd_SpawnScreenNoise  # MEASURED: command 219: func_80017580(value, n), effect kind 0x19 (worker c/b names the callee Effect_SpawnScreenNoise)
 func_80035A58 ScriptCmd_StartFade  # MEASURED: command 220: unless skipping, func_8001F9C0 (worker c: Fade_Start) mode, speed, colour
 func_80035DCC ScriptCmd_StartFadeToAlpha  # MEASURED: command 221: func_8001FA88 (Fade_StartToAlpha)
 func_80036200 ScriptCmd_WaitFade  # MEASURED: command 222: waits until the fade mode (D_8009F670 + 0x184) has no bit of 0xB, or skipping
 func_80036258 ScriptCmd_SetMotionBlur  # MEASURED: command 223: unless skipping, func_8001FFBC (worker c: Gfx_SetMotionBlur) alpha, target, step, wave flag
 func_800363C4 ScriptCmd_SetFlash  # MEASURED: command 224: func_8002053C (Gfx_SetFlash), the full-screen white alpha
 func_80036420 ScriptCmd_SpawnExplosion  # MEASURED: command 225: func_80010E70(position (optionally relative), zero velocity, size, spread, sound), the effect the pool and the player use when destroyed
-func_800365E8 ScriptCmd_SpawnEffect0B  # MEASURED: command 226: func_800135D0(point), effect kind 0xB
-func_8003667C ScriptCmd_SpawnEffect0C  # MEASURED: command 227: func_800143F0, kind 0xC
-func_80036710 ScriptCmd_SpawnEffect0D  # MEASURED: command 228: func_80014E0C, kind 0xD (sound 0x17F)
-func_800367A4 ScriptCmd_SpawnEffect0E  # MEASURED: command 229: func_800150A0, kind 0xE
-func_80036838 ScriptCmd_SpawnEffect0F  # MEASURED: command 230: func_800152D8, kind 0xF
-func_800368CC ScriptCmd_AttachEffect10  # MEASURED: command 231: func_80015510(&position), kind 0x10
-func_800368FC ScriptCmd_SpawnEffect11  # MEASURED: command 232: func_80015748(position + offset), kind 0x11
-func_800369BC ScriptCmd_AttachEffect12  # MEASURED: command 233: func_80015A0C(&world position), kind 0x12
-func_800369EC ScriptCmd_SpawnEffect13  # MEASURED: command 234: func_80015CCC(point), kind 0x13
+func_800365E8 ScriptCmd_SpawnVortex  # MEASURED: command 226: func_800135D0(point), effect kind 0xB (worker c/b names the callee Effect_SpawnVortex)
+func_8003667C ScriptCmd_SpawnTube  # MEASURED: command 227: func_800143F0, kind 0xC (worker c/b names the callee Effect_SpawnTube)
+func_80036710 ScriptCmd_SpawnBigVortex  # MEASURED: command 228: func_80014E0C, kind 0xD (sound 0x17F) (worker c/b names the callee Effect_SpawnBigVortex)
+func_800367A4 ScriptCmd_SpawnVortex2  # MEASURED: command 229: func_800150A0, kind 0xE (worker c/b names the callee Effect_SpawnVortex2)
+func_80036838 ScriptCmd_SpawnVortex3  # MEASURED: command 230: func_800152D8, kind 0xF (worker c/b names the callee Effect_SpawnVortex3)
+func_800368CC ScriptCmd_SpawnVortex4  # MEASURED: command 231: func_80015510(&position), kind 0x10 (worker c/b names the callee Effect_SpawnVortex4)
+func_800368FC ScriptCmd_SpawnGlow  # MEASURED: command 232: func_80015748(position + offset), kind 0x11 (worker c/b names the callee Effect_SpawnGlow)
+func_800369BC ScriptCmd_SpawnSlowRing  # MEASURED: command 233: func_80015A0C(&world position), kind 0x12 (worker c/b names the callee Effect_SpawnSlowRing)
+func_800369EC ScriptCmd_SpawnRingStack  # MEASURED: command 234: func_80015CCC(point), kind 0x13 (worker c/b names the callee Effect_SpawnRingStack)
 func_80036A80 ScriptCmd_PlaySound  # MEASURED: command 235: unless skipping, func_80000D70(id) (plays unless already playing)
 func_80036B78 ScriptCmd_StopSound  # MEASURED: command 236: finds the playing handle (func_800085F8) and stops it (func_80008850)
 func_80036C64 ScriptCmd_PlaySoundAtSelf  # MEASURED: command 237: func_80000F9C(id, world position), panned and attenuated by position
@@ -464,7 +466,7 @@ func_8003757C ScriptCmd_PlayKindSound1  # MEASURED: command 248: column 1
 func_80037604 ScriptCmd_PlayKindSound2  # MEASURED: command 249: column 2
 func_8003768C ScriptCmd_PlayFreeSound  # MEASURED: command 250: func_80001C28(list, mode, world position) plays the first sound of the list not playing (plain, positional or tracked) into +0x16E
 func_8003779C ScriptCmd_StopPickedSound  # MEASURED: command 251: modes 0 and 1 stop the +0x16E sound, mode 2 the tracked one
-func_800378B8 ScriptCmd_SetSoundPreset  # MEASURED: command 252: two presets of func_80001024 (func_800084C0 with 0x5A) and func_800013F0 (func_80008470 with 340)
+func_800378B8 ScriptCmd_SetSoundDistanceModel  # MEASURED: command 252: two presets of func_80001024 (func_800084C0 with 0x5A) and func_800013F0 (func_80008470 with 340) (worker c/b names the callee Sound_SetDistanceModel and Sound_SetDoppler)
 func_800379E4 ScriptCmd_PlayPanningSound  # MEASURED: command 253: func_8000162C(id, angle, rate): plays and pans by cos(angle)
 func_80037A78 ScriptCmd_QueueVoice  # MEASURED: command 254: unless skipping, func_80001998(id, flag) (three queue slots, music lowered to 0.875 while one plays)
 func_80037BA0 ScriptCmd_AllocChildren  # MEASURED: command 255: n child slots (+0x34B, pointer array +0x20 from Heap_Alloc), all NULL, child count +0x140 = 0
@@ -509,7 +511,7 @@ func_8003A610 ScriptCmd_ResetScreenEffects  # MEASURED: command 290: fade mode 0
 # ---- For other groups (comments only) ----
 # src/1C530.c (stage spawner): func_8001BC58 sets the three spawn lists (ScriptCmd_SetSpawnLists); func_8001BCEC copies gDebugObjectList[gDebugMenu] on stage 0xD.
 # src/1CB70.c: func_8001BF70(n) starts a cutscene: D_80074CB0[n] drives the camera position (D_8009F6A0), camera angles (D_8009F6AC) and the player position (D_800A35C4) along key paths and starts a src/1050.c script pair (func_800004EC); stage +0x4C bits 2, 4, 0x10, 8 mark them running (the file's "music channel" comments look wrong).
-# src/18EC0.c: S_18EC0_0 is the same 0x350-byte object as src/29F40.c's S_29F40_0 (pool D_80090BF0, script state at 0x310). func_80018900 frees an object, func_80019F70 kills one (dead flags 0x88000, death script), func_8001A014 damages one (hit points 0x160, score 0x15C, damage script flag 0x10000000), func_8001879C spawns from a 0x28-byte definition, func_80018864 adds a child, func_8001888C removes one, func_80018A7C frees all of a kind, func_8001A5EC finds a kind's world position, func_8001A6FC scales hit points by difficulty (0.7 / 1 / 1.25), func_80018310 awards a named bonus, func_800183BC checks a bonus group, func_8001A478 is the item carrier timer, func_800184A4 the timeout attack.
+# src/18EC0.c: S_18EC0_0 is the same 0x350-byte object as src/29F40.c's S_29F40_0 (pool D_80090BF0, script state at 0x310). func_80018900 frees an object, func_80019F70 kills one (dead flags 0x88000, death script), func_8001A014 damages one (hit points 0x160, score 0x15C, damage script flag 0x10000000), func_8001879C spawns from a 0x28-byte definition, func_80018864 adds a child, func_8001888C removes one, func_80018A7C frees all of a kind, func_8001A5EC finds a kind's world position, func_8001A6FC scales hit points by difficulty (0.7 / 1 / 1.25), func_80018310 awards a named bonus, func_800183BC checks a bonus group, func_8001A478 runs the timed spawns, func_800184A4 the timeout spiral.
 # src/45860.c: func_80047338 spawns an entity from the template in D_800A9470 (difficulty bits 0x400000 not on easy, 0x2000000 hard only); func_80046660(owner, group) cancels an owner's entities; func_8004695C returns the angle from the object's origin to its world position.
 # src/4FFE0.c: D_800A94B0 +0x4C bit 0x800 is demo mode (no music, no rumble), +0x4E bits 0x200 and 0x10 together mean a scene is being skipped (START), +0x50 the stage number, +0x67 the clear state, +0x69 (D_800A9519) the difficulty (0 BEGINNER, 1 REGULAR, 2 MASTER per src/445B0.c), +0x14 the time announcement list, +0x18/+0x20 the time limit.
 # src/10110.c: worker c names func_8000F600 Rumble_Request; func_80054DD4 (src/55920.c) wraps it (stage only, not demo).

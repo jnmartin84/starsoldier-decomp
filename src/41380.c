@@ -61,12 +61,12 @@ struct S_D_80070380 {
 void func_80040A18(void);
 void func_80040A20();
 extern struct S_D_800A94B0 gStage;
-extern struct S_D_80070380 D_80070380[];
-extern char D_8009E430[];
+extern struct S_D_80070380 gObjKinds[];
+extern char gTextBuffer[];
 int sprintf(char *, const char *, ...);
 void func_800407A8();
 extern s16 D_800A9500;
-extern struct S_D_800899D0 D_800899D0;
+extern struct S_D_800899D0 gController;
 extern struct S_D_800A3580 D_800A3580;
 void func_800407A0(void);
 s32 func_80040BAC(void);
@@ -517,11 +517,11 @@ void func_800407A8() {
     s16 x;
     struct S_41380_1 *entry;
 
-    func_80021D04(0);
-    func_800211BC();
-    func_80020AB4(0x10001);
-    func_80021338(1);
-    func_8001C564();
+    Gfx_BeginTask(0);
+    Gfx_ClearDepth();
+    Gfx_SetClearColor(0x10001);
+    Gfx_SetColorImage(1);
+    Text_SetupSmallFont();
     x = 20;
     y = 12;
     entry = D_80077950;
@@ -531,19 +531,19 @@ void func_800407A8() {
             y = 12;
         }
         if (i == D_800A3570.unk2) {
-            func_800207A8(0, 0xFF, 0xFF, 0xFF);
+            Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
         } else {
-            func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+            Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
         }
-        sprintf(D_8009E430, "%s", entry->unk4);
-        func_8001C72C(x, y, D_8009E430);
+        sprintf(gTextBuffer, "%s", entry->unk4);
+        Text_DrawSmall(x, y, gTextBuffer);
     }
 }
 
 s32 func_800408F8(void) {
     s32 buttons;
 
-    if (D_800899D0.unk78 & 0x1000) {
+    if (gController.unk78 & 0x1000) {
         gStage.unk50 = D_80077950[D_800A3570.unk2].unk0;
         gStage.unk6D = 1;
         D_800A3580.unk152 |= D_80077950[D_800A3570.unk2].unk2;
@@ -551,7 +551,7 @@ s32 func_800408F8(void) {
         Game_ClearFrame();
         return 0x19;
     }
-    buttons = D_800899D0.unk78 | D_800899D0.unk56;
+    buttons = gController.unk78 | gController.unk56;
     if (buttons & 0x800) {
         D_800A3570.unk2 -= 1;
     }
@@ -581,22 +581,22 @@ void func_80040A20() {
     struct S_41380_2 *entry;
     struct S_D_80070380 *kind;
 
-    func_80021D04(0);
-    func_800211BC();
-    func_80020AB4(0x10001);
-    func_80021338(1);
-    func_8001C564();
-    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    Gfx_BeginTask(0);
+    Gfx_ClearDepth();
+    Gfx_SetClearColor(0x10001);
+    Gfx_SetColorImage(1);
+    Text_SetupSmallFont();
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     y = 20;
     entry = &D_80077A30[D_800A3570.unk0];
     for (i = D_800A3570.unk0; i < 0x189U; i++, y += 8, entry++) {
         if (entry->unk2C != -1) {
-            kind = &D_80070380[entry->unk2C];
-            sprintf(D_8009E430, "%-6s %9d %3d", entry->unk28, kind->unkC, kind->unk10);
+            kind = &gObjKinds[entry->unk2C];
+            sprintf(gTextBuffer, "%-6s %9d %3d", entry->unk28, kind->unkC, kind->unk10);
         } else {
-            sprintf(D_8009E430, "%s", entry->unk28);
+            sprintf(gTextBuffer, "%s", entry->unk28);
         }
-        func_8001C72C(20, y, D_8009E430);
+        Text_DrawSmall(20, y, gTextBuffer);
         if (y > 180) {
             break;
         }
@@ -608,7 +608,7 @@ void func_80040A20() {
 s32 func_80040BAC(void) {
     s32 buttons;
 
-    if (D_800899D0.unk78 & 0x1000) {
+    if (gController.unk78 & 0x1000) {
         D_800A9500 = 0xD;
         D_800A3580.unkCC = D_800A3580.unkDC;
         func_80040F98();
@@ -616,7 +616,7 @@ s32 func_80040BAC(void) {
         Game_ClearFrame();
         return 0x19;
     }
-    buttons = D_800899D0.unk78 | D_800899D0.unk56;
+    buttons = gController.unk78 | gController.unk56;
     if (buttons & 0x800) {
         D_800A3570.unk0 -= 1;
     }

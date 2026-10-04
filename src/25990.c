@@ -7,7 +7,7 @@ struct S_D_800A0528 {
     /* 0x008 */ f32 unk8;                           /* inferred */
     /* 0x00C */ char padC[0x7F4];                   /* maybe part of unk8[0x1FE]s32 */
 };                                                  /* size = 0x800 */
-/* A byte triple (func_80022480 sets one; the callers pass the addresses of triples inside
+/* A byte triple (Math_SetAxisOrder sets one; the callers pass the addresses of triples inside
  * global structs). */
 struct S_23060_3 {
     /* 0x0 */ s8 unk0;
@@ -48,7 +48,7 @@ struct S_23060_6 {
     /* 0x14 */ Vec3 unk14;
     /* 0x20 */ Vec3 unk20;
 };
-/* The graphics globals (src/1FCA0.c's D_8009F670): a 4x4 matrix at 0xC8. */
+/* The graphics globals (src/1FCA0.c's gGfx): a 4x4 matrix at 0xC8. */
 struct S_D_8009F670 {
     /* 0x000 */ char pad0[0x4];
     /* 0x004 */ struct S_D_8009F674 *unk4;
@@ -72,7 +72,7 @@ struct S_23060_7 {
     /* 0x6 */ u8 unk6;
     /* 0x7 */ u8 unk7[5];
 };
-/* An animation track (src/23060.c func_80023EA4): start frame, length, key count and the
+/* An animation track (src/23060.c Anim_EvalPoseTrack): start frame, length, key count and the
  * offset of its keys in the model file. */
 struct S_23060_8 {
     /* 0x00 */ u8 unk0;
@@ -135,7 +135,7 @@ struct S_D_800A0554 {
     /* 0xB */ s8 unkB;
 };
 /* The results state, the unit's only .bss object (0x20 bytes at 0x800A0540): the completion
- * percentage, the camera angles (func_80025D04 advances the angle at 0x8), the mode, a step
+ * percentage, the camera angles (Results_Update advances the angle at 0x8), the mode, a step
  * counter at 0x11, the stage rating, then the new score entry at 0x14 (D_800A0554, a linker
  * alias). */
 struct S_D_800A0540 {
@@ -164,7 +164,7 @@ struct S_D_8009F674 {
     /* 0xE0A0 */ char padE0A0[0x2BC];
     /* 0xE35C */ u8 unkE35C;
 };
-/* A model (0x30 bytes, func_80022CA0 and func_80022CF0 allocate one). */
+/* A model (0x30 bytes, Model_LoadRaw and Model_LoadCompressed allocate one). */
 struct S_23060_0 {
     /* 0x00 */ struct S_23060_4 *unk0;
     /* 0x04 */ struct S_23060_5 *unk4;
@@ -206,9 +206,9 @@ struct S_23060_1 {
     /* 0x008 */ f32 unk8;
     /* 0x00C */ char padC[0x7F4];
 };
-extern struct S_D_800A0528 D_800A0528;
-struct S_D_800A0540 D_800A0540;
-extern struct S_D_800899D0 D_800899D0;
+extern struct S_D_800A0528 sModelScale;
+struct S_D_800A0540 sResults;
+extern struct S_D_800899D0 gController;
 extern u16 D_80089A30;
 extern struct S_D_800A0554 D_800A0554;
 extern s8 D_800A055E;
@@ -221,14 +221,14 @@ extern u8 D_7888B0[];
 extern u8 D_78DD70[];
 extern f32 D_80082F60; /* 1.01f */
 extern u16 gMenuState;
-s32 func_80024E00(void);
-void func_80024FD8(void);
-void func_80025530(void);
+s32 Results_UpdateNameEntry(void);
+void Results_SaveScore(void);
+void Results_Draw(void);
 void *File_LoadCompressed(void *, void *);
 void *memcpy(void *, void *, u32);
-void func_800234C8(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
-extern s16 D_8009F860;
-extern struct S_D_8009F670 D_8009F670;
+void AnimPlayer_ForEachPart(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
+extern s16 gMatrixStackTop;
+extern struct S_D_8009F670 gGfx;
 extern struct S_23060_7 gScoreTable[];
 extern struct S_23060_7 gPasswordTable[];
 extern u8 D_800A0550;
@@ -241,8 +241,8 @@ struct S_D_8009E4B0 {
     /* 0xC */ char padC[0x2];
     /* 0xE */ s16 unkE;
 };
-extern struct S_D_8009E4B0 D_8009E4B0;
-extern char D_8009E430[];
+extern struct S_D_8009E4B0 gTextMetrics;
+extern char gTextBuffer[];
 extern char *gModeNames[];
 extern char *gRankSuffixes[];
 extern char D_800A1800[];
@@ -260,19 +260,19 @@ extern s8 D_800A055D;
 int sprintf(char *, const char *, ...);
 f32 __sinf(f32);
 f32 __cosf(f32);
-extern f32 D_80075690;
-extern f32 D_80075694;
-extern f32 D_80075698;
+extern f32 sDegToRadX;
+extern f32 sDegToRadY;
+extern f32 sDegToRadZ;
 extern struct S_D_8009F674 *D_8009F674;
-extern f32 D_800A04E8[4][4];
-extern f32 D_8009F868[][4][4];
+extern f32 gPartMatrix[4][4];
+extern f32 gMatrixStack[][4][4];
 extern s32 D_8009F800;
-void func_800254F4(void);
+void Results_Free(void);
 
 /* The name entry alphabet. */
-u8 D_800756A0[28] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ.";
+u8 sNameAlphabet[28] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ.";
 
-s8 func_80024D90(u32 score) {
+s8 Results_GetRank(u32 score) {
     struct S_23060_7 *p;
     s16 i;
 
@@ -285,16 +285,16 @@ s8 func_80024D90(u32 score) {
     return -1;
 }
 
-s32 func_80024E00(void) {
+s32 Results_UpdateNameEntry(void) {
     struct S_D_800A0554 *entry = &D_800A0554;
     s8 *rank = &D_800A055E;
     u16 buttons;
 
-    if (*rank == -1 && (D_800899D0.unk60 & 0x9000)) {
+    if (*rank == -1 && (gController.unk60 & 0x9000)) {
         return 1;
     }
     if (entry->unkB != -1) {
-        buttons = D_800899D0.unk56 | D_800899D0.unk60 | D_800899D0.unk5A;
+        buttons = gController.unk56 | gController.unk60 | gController.unk5A;
         if (buttons & 0x100) {
             entry->unk7[entry->unkB]++;
             if (entry->unk7[entry->unkB] >= 27) {
@@ -310,82 +310,82 @@ s32 func_80024E00(void) {
         if (buttons & 0x300) {
             Sound_Play(0xDC);
         }
-        if (entry->unkB > 0 && (D_800899D0.unk60 & 0x4000)) {
+        if (entry->unkB > 0 && (gController.unk60 & 0x4000)) {
             entry->unkB--;
             Sound_Play(0xDD);
         }
-        if (D_800899D0.unk60 & 0x8000) {
+        if (gController.unk60 & 0x8000) {
             Sound_Play(0xD9);
             if (++entry->unkB >= 3) {
                 entry->unkB = -1;
             }
         }
-    } else if (D_800899D0.unk60 & 0x9000) {
+    } else if (gController.unk60 & 0x9000) {
         Sound_Play(0xDA);
         return 1;
-    } else if (*rank != -1 && (D_800899D0.unk60 & 0x4000)) {
+    } else if (*rank != -1 && (gController.unk60 & 0x4000)) {
         entry->unkB = 2;
         Sound_Play(0xDD);
     }
     return 0;
 }
 
-void func_80024FD8(void) {
+void Results_SaveScore(void) {
     struct S_D_800A0554 *entry = &D_800A0554;
     struct S_23060_7 *p;
     u8 *dst;
     s16 i;
     s16 j;
 
-    p = &gPasswordTable[D_800A0540.unk10 * 3 + D_800A0540.unk14.unk6];
-    if (p->unk0 < D_800A0540.unk14.unk0) {
+    p = &gPasswordTable[sResults.unk10 * 3 + sResults.unk14.unk6];
+    if (p->unk0 < sResults.unk14.unk0) {
         p->unk0 = entry->unk0;
         p->unk4 = entry->unk4;
-        p->unk6 = (entry->unk6 & 3) | ((D_800A0540.unk12 & 3) << 2);
+        p->unk6 = (entry->unk6 & 3) | ((sResults.unk12 & 3) << 2);
         dst = p->unk7;
         for (j = 0; j < 3; j++) {
-            *dst++ = D_800756A0[entry->unk7[j]];
+            *dst++ = sNameAlphabet[entry->unk7[j]];
         }
         *dst = 0;
     }
     if ((s32) entry->unk0 != -1 && entry->unkA != -1) {
-        p = &gScoreTable[D_800A0540.unk10 * 5];
+        p = &gScoreTable[sResults.unk10 * 5];
         for (i = 4; i > entry->unkA; i--) {
             memcpy(&p[i], &p[i - 1], sizeof(struct S_23060_7));
         }
-        p = &gScoreTable[D_800A0540.unk10 * 5 + entry->unkA];
+        p = &gScoreTable[sResults.unk10 * 5 + entry->unkA];
         p->unk0 = entry->unk0;
         p->unk4 = entry->unk4;
-        p->unk6 = (entry->unk6 & 3) | ((D_800A0540.unk12 & 3) << 2);
+        p->unk6 = (entry->unk6 & 3) | ((sResults.unk12 & 3) << 2);
         dst = p->unk7;
         for (j = 0; j < 3; j++) {
-            *dst++ = D_800756A0[entry->unk7[j]];
+            *dst++ = sNameAlphabet[entry->unk7[j]];
             gLastName[j] = entry->unk7[j];
         }
         *dst = 0;
     }
 }
 
-void func_80025248(void) {
+void Results_Init(void) {
     s16 i;
     s8 c;
     s32 score;
-    struct S_D_800A0554 *entry = &D_800A0540.unk14;
+    struct S_D_800A0554 *entry = &sResults.unk14;
     s8 *rank = &entry->unkA;
     s8 *cursor = &entry->unkB;
 
-    D_800A0540.unk11 = 0;
+    sResults.unk11 = 0;
     if (gStage.unk50 < 3) {
-        D_800A0540.unk10 = gStage.unk50;
+        sResults.unk10 = gStage.unk50;
     } else {
-        D_800A0540.unk10 = gStage.unk69 + 3;
+        sResults.unk10 = gStage.unk69 + 3;
     }
-    D_800A0540.unk10--;
-    D_800A0540.unk0 = (f32) (score = D_800A3580.unk14C) / gRankScores[D_800A0540.unk10] * 100.0f;
-    D_800A0540.unk14.unk0 = score;
-    D_800A0540.unk14.unk4 = D_800A3580.unk150;
-    D_800A0540.unk14.unk6 = D_800A3580.unk154;
-    *rank = func_80024D90(score);
+    sResults.unk10--;
+    sResults.unk0 = (f32) (score = D_800A3580.unk14C) / gRankScores[sResults.unk10] * 100.0f;
+    sResults.unk14.unk0 = score;
+    sResults.unk14.unk4 = D_800A3580.unk150;
+    sResults.unk14.unk6 = D_800A3580.unk154;
+    *rank = Results_GetRank(score);
     *cursor = 0;
     for (i = 0; i < 3; i++) {
         c = gLastName[i];
@@ -400,157 +400,157 @@ void func_80025248(void) {
     } else {
         Sound_Play(0x2B9);
     }
-    D_800A0540.unk12 = func_8003F304(D_800A3580.unk14C, D_800A3580.unk150, D_800A3580.unk154, D_800A0540.unk10);
-    D_8009F670.unk190 = File_LoadCompressed(D_7888B0, D_78DD70);
-    D_8009F670.unk198.b.imageW = 160 << 3;
-    D_8009F670.unk198.b.imageH = 120 << 3;
-    D_8009F670.unk198.b.frameW = D_8009F670.unk178 << 2;
-    D_8009F670.unk198.b.frameH = D_8009F670.unk17A << 2;
-    D_8009F670.unk198.b.imageX = 0;
-    D_8009F670.unk198.b.imageY = 0;
-    D_8009F670.unk198.b.frameX = 0;
-    D_8009F670.unk198.b.frameY = 0;
-    D_8009F670.unk198.b.imagePtr = (u64 *) 0x01000008;
-    D_8009F670.unk198.b.imageLoad = G_BGLT_LOADTILE;
-    D_8009F670.unk198.b.imageFmt = G_IM_FMT_CI;
-    D_8009F670.unk198.b.imageSiz = G_IM_SIZ_8b;
-    D_8009F670.unk198.b.imagePal = 0;
-    D_8009F670.unk198.b.imageFlip = 0;
-    guS2DInitBg(&D_8009F670.unk198);
-    D_8009F670.unk1C0.tlut.type = G_OBJLT_TLUT;
-    D_8009F670.unk1C0.tlut.image = (u64 *) 0x01012C10;
-    D_8009F670.unk1C0.tlut.phead = 0x100;
-    D_8009F670.unk1C0.tlut.pnum = 0xFF;
-    D_8009F670.unk1C0.tlut.zero = 0;
-    D_8009F670.unk1C0.tlut.sid = 0;
-    D_8009F670.unk1C0.tlut.flag = 0x01012C10;
-    D_8009F670.unk1C0.tlut.mask = -1;
+    sResults.unk12 = func_8003F304(D_800A3580.unk14C, D_800A3580.unk150, D_800A3580.unk154, sResults.unk10);
+    gGfx.unk190 = File_LoadCompressed(D_7888B0, D_78DD70);
+    gGfx.unk198.b.imageW = 160 << 3;
+    gGfx.unk198.b.imageH = 120 << 3;
+    gGfx.unk198.b.frameW = gGfx.unk178 << 2;
+    gGfx.unk198.b.frameH = gGfx.unk17A << 2;
+    gGfx.unk198.b.imageX = 0;
+    gGfx.unk198.b.imageY = 0;
+    gGfx.unk198.b.frameX = 0;
+    gGfx.unk198.b.frameY = 0;
+    gGfx.unk198.b.imagePtr = (u64 *) 0x01000008;
+    gGfx.unk198.b.imageLoad = G_BGLT_LOADTILE;
+    gGfx.unk198.b.imageFmt = G_IM_FMT_CI;
+    gGfx.unk198.b.imageSiz = G_IM_SIZ_8b;
+    gGfx.unk198.b.imagePal = 0;
+    gGfx.unk198.b.imageFlip = 0;
+    guS2DInitBg(&gGfx.unk198);
+    gGfx.unk1C0.tlut.type = G_OBJLT_TLUT;
+    gGfx.unk1C0.tlut.image = (u64 *) 0x01012C10;
+    gGfx.unk1C0.tlut.phead = 0x100;
+    gGfx.unk1C0.tlut.pnum = 0xFF;
+    gGfx.unk1C0.tlut.zero = 0;
+    gGfx.unk1C0.tlut.sid = 0;
+    gGfx.unk1C0.tlut.flag = 0x01012C10;
+    gGfx.unk1C0.tlut.mask = -1;
     func_80040C90();
-    D_800A0540.unk4 = 45.0f;
-    D_800A0540.unk8 = 0.0f;
-    D_800A0540.unkC = 80.0f;
-    func_8001DE2C();
-    func_80021848(0.0f, 0.0f, 50.0f);
-    func_80021868(0.0f, 0.0f, 0.0f);
-    func_80021888(2, 1, 0);
+    sResults.unk4 = 45.0f;
+    sResults.unk8 = 0.0f;
+    sResults.unkC = 80.0f;
+    Kanji_LoadFont();
+    Camera_SetPosition(0.0f, 0.0f, 50.0f);
+    Camera_SetRotation(0.0f, 0.0f, 0.0f);
+    Camera_SetRotationOrder(2, 1, 0);
     Music_Play(0x11);
 }
 
 
-void func_800254F4(void) {
+void Results_Free(void) {
     Music_Stop();
     File_Release(D_8009F800);
     func_80040D84();
-    func_8001DE5C();
+    Kanji_FreeFont();
 }
 
-void func_80025530(void) {
+void Results_Draw(void) {
     s16 line[2];
     f32 mtx[4][4];
     s8 *rank = &D_800A055E;
 
-    func_80021D04(1);
-    func_800211BC();
-    func_80021338(0);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_COPY);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) D_8009F670.unk190 + 0x80000000);
-    func_80020808(1, 3);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
-    gSPObjLoadTxtr(D_8009F670.unk4->unk8++, &D_8009F830);
-    gSPBgRectCopy(D_8009F670.unk4->unk8++, &D_8009F808);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
+    Gfx_BeginTask(1);
+    Gfx_ClearDepth();
+    Gfx_SetColorImage(0);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_COPY);
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32) gGfx.unk190 + 0x80000000);
+    Gfx_SetRenderMode(1, 3);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gSPObjLoadTxtr(gGfx.unk4->unk8++, &D_8009F830);
+    gSPBgRectCopy(gGfx.unk4->unk8++, &D_8009F808);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_1CYCLE);
+    gDPPipeSync(gGfx.unk4->unk8++);
     if (D_800A0551 < 2) {
-        func_80021D04(0);
-        func_80021740();
+        Gfx_BeginTask(0);
+        Camera_ApplyProjection();
         Math_MtxFIdentity(mtx);
-        func_80022560(mtx, 0.0f, 0.0f, 0.0f);
-        func_800228C4(mtx, D_800A054C);
-        func_800226D4(mtx, D_800A0544);
-        func_800227D0(mtx, D_800A0548);
-        func_80022630(mtx, 1.0f, 1.0f, 1.0f);
-        Math_MtxFMul(mtx, D_8009F670.unk4->unkE060, D_8009F868);
-        gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0x7F7F7F00);
-        func_80023598(&D_800A3580.unk110[D_800A055A]);
-        func_8001CA24();
-        func_800207A8(0x60, 0x80, 0xFF, 0xFF);
-        sprintf(D_8009E430, "%s MODE RESULT", gModeNames[D_800A0550]);
-        func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1), 20,
-                     D_8009E430, 0);
+        Math_MtxFTranslate(mtx, 0.0f, 0.0f, 0.0f);
+        Math_MtxFRotateZ(mtx, D_800A054C);
+        Math_MtxFRotateX(mtx, D_800A0544);
+        Math_MtxFRotateY(mtx, D_800A0548);
+        Math_MtxFScale(mtx, 1.0f, 1.0f, 1.0f);
+        Math_MtxFMul(mtx, gGfx.unk4->unkE060, gMatrixStack);
+        gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0x7F7F7F00);
+        AnimPlayer_Draw(&D_800A3580.unk110[D_800A055A]);
+        Text_SetupLargeFont();
+        Gfx_SetPrimColor(0x60, 0x80, 0xFF, 0xFF);
+        sprintf(gTextBuffer, "%s MODE RESULT", gModeNames[D_800A0550]);
+        Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1), 20,
+                     gTextBuffer, 0);
         if (*rank == -1) {
-            sprintf(D_8009E430, "SCORE %9d", D_800A0554.unk0);
-            func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
-                         D_8009E4B0.unkA * 4, D_8009E430, 0);
+            sprintf(gTextBuffer, "SCORE %9d", D_800A0554.unk0);
+            Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1),
+                         gTextMetrics.unkA * 4, gTextBuffer, 0);
             line[1] = 5;
-            sprintf(D_8009E430, "HIT   %9d", D_800A0558);
-            func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
-                         line[1] * D_8009E4B0.unkA, D_8009E430, 0);
+            sprintf(gTextBuffer, "HIT   %9d", D_800A0558);
+            Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1),
+                         line[1] * gTextMetrics.unkA, gTextBuffer, 0);
         } else {
-            sprintf(D_8009E430, "ENTRY YOUR NAME %c%c%c", D_800756A0[D_800A055B], D_800756A0[D_800A055C],
-                    D_800756A0[D_800A055D]);
-            func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
-                         D_8009E4B0.unkA * 3, D_8009E430, 0);
+            sprintf(gTextBuffer, "ENTRY YOUR NAME %c%c%c", sNameAlphabet[D_800A055B], sNameAlphabet[D_800A055C],
+                    sNameAlphabet[D_800A055D]);
+            Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1),
+                         gTextMetrics.unkA * 3, gTextBuffer, 0);
             line[1] = 5;
-            sprintf(D_8009E430, "RANK        %d%s", *rank + 1, gRankSuffixes[*rank]);
-            func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
-                         line[1] * D_8009E4B0.unkA, D_8009E430, 0);
+            sprintf(gTextBuffer, "RANK        %d%s", *rank + 1, gRankSuffixes[*rank]);
+            Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1),
+                         line[1] * gTextMetrics.unkA, gTextBuffer, 0);
             line[1]++;
-            sprintf(D_8009E430, "SCORE %9d", D_800A0554.unk0);
-            func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
-                         line[1] * D_8009E4B0.unkA, D_8009E430, 0);
+            sprintf(gTextBuffer, "SCORE %9d", D_800A0554.unk0);
+            Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1),
+                         line[1] * gTextMetrics.unkA, gTextBuffer, 0);
             line[1]++;
-            sprintf(D_8009E430, "HIT   %9d", D_800A0558);
-            func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unk8) >> 1),
-                         line[1] * D_8009E4B0.unkA, D_8009E430, 0);
+            sprintf(gTextBuffer, "HIT   %9d", D_800A0558);
+            Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unk8) >> 1),
+                         line[1] * gTextMetrics.unkA, gTextBuffer, 0);
             if (D_800A055F != -1) {
-                func_8000B5E0((D_800A055F + 0x10) * D_8009E4B0.unk8 + 0x2C, D_8009E4B0.unkA * 3 - 1,
-                              D_8009E4B0.unk8, D_8009E4B0.unkA, 0x40, 0x40, 0xFF, 0x80);
-                func_80020808(3, 7);
+                Gfx_DrawBlinkingRect((D_800A055F + 0x10) * gTextMetrics.unk8 + 0x2C, gTextMetrics.unkA * 3 - 1,
+                              gTextMetrics.unk8, gTextMetrics.unkA, 0x40, 0x40, 0xFF, 0x80);
+                Gfx_SetRenderMode(3, 7);
             }
         }
-        func_8001DE80();
-        func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
-        sprintf(D_8009E430, "PASSWORD %s", D_800A1800);
-        func_8001F000(D_8009E430);
-        func_8001DF74((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unkE) >> 1), 200,
-                     D_8009E430);
-        sprintf(D_8009E430, "\202k\202d\202u\202d\202k\201@\202n\202e\201@\202`\202b\202g\202h\202d\202u\202d\202l\202d\202m\202s");
-        func_8001DF74((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unkE) >> 1), 148,
-                     D_8009E430);
-        sprintf(D_8009E430, "%.1f%%", D_800A0540.unk0);
-        func_8001F000(D_8009E430);
-        func_8001DF74((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_8009E430) * D_8009E4B0.unkE) >> 1), 160,
-                     D_8009E430);
+        Kanji_SetupDraw();
+        Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
+        sprintf(gTextBuffer, "PASSWORD %s", D_800A1800);
+        Text_ToShiftJis(gTextBuffer);
+        Kanji_DrawString((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unkE) >> 1), 200,
+                     gTextBuffer);
+        sprintf(gTextBuffer, "\202k\202d\202u\202d\202k\201@\202n\202e\201@\202`\202b\202g\202h\202d\202u\202d\202l\202d\202m\202s");
+        Kanji_DrawString((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unkE) >> 1), 148,
+                     gTextBuffer);
+        sprintf(gTextBuffer, "%.1f%%", sResults.unk0);
+        Text_ToShiftJis(gTextBuffer);
+        Kanji_DrawString((gGfx.unk178 >> 1) - ((Text_GetWidth(gTextBuffer) * gTextMetrics.unkE) >> 1), 160,
+                     gTextBuffer);
     }
 }
 
-u16 func_80025D04(void) {
-    D_800A0540.unk8 += 1.0f;
-    if (D_800A0540.unk8 > 360.0f) {
-        D_800A0540.unk8 -= 360.0f;
+u16 Results_Update(void) {
+    sResults.unk8 += 1.0f;
+    if (sResults.unk8 > 360.0f) {
+        sResults.unk8 -= 360.0f;
     }
-    switch (D_800A0540.unk11) {
+    switch (sResults.unk11) {
         case 0:
-            if (func_80024E00() != 0) {
-                func_80024FD8();
-                func_8000E298(1);
-                func_8001F9C0(6, 8, 0, 0, 0);
+            if (Results_UpdateNameEntry() != 0) {
+                Results_SaveScore();
+                PadMgr_Request(1);
+                Fade_Start(6, 8, 0, 0, 0);
                 Music_FadeOut(0x3C);
-                D_800A0540.unk11++;
+                sResults.unk11++;
             }
             break;
         case 1:
-            if (!(D_8009F670.unk184 & 0xB)) {
-                D_8009F670.unk184 = 0;
-                func_800254F4();
+            if (!(gGfx.unk184 & 0xB)) {
+                gGfx.unk184 = 0;
+                Results_Free();
                 Game_ClearFrame();
                 return gMenuState;
             }
             break;
     }
-    func_80025530();
+    Results_Draw();
     return 0x20;
 }

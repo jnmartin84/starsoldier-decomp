@@ -40,7 +40,7 @@ struct S_10110_2 {
     /* 0x37 */ char pad37[0x33];
     /* 0x6A */ u8 unk6A;
 };
-extern struct S_D_800899D0 D_800899D0;
+extern struct S_D_800899D0 gController;
 extern struct S_D_800ABC00 gGame;
 /* The rumble state: the Rumble Pak status, a pulse request (active, on, countdown) and a
  * checksummed block. */
@@ -57,8 +57,8 @@ struct S_D_80089AB8 {
    object only assembly reads so far, then the rumble state with the EEPROM image at +8. The
    code also names the image D_80089AC0 and its second byte D_80089AC1: linker aliases in
    undefined_syms.txt. */
-u8 D_80089A50[0x68];
-struct S_D_80089AB8 D_80089AB8;
+u8 sRumblePfs[0x68];
+struct S_D_80089AB8 sRumbleSave;
 extern u8 D_80089AC0[0x200];
 extern u8 D_80089AC1;
 extern struct S_10110_1 gScoreTable[25];
@@ -68,40 +68,40 @@ extern struct S_10110_2 gOptionsSound;
 extern struct S_10110_2 gOptionsButtons;
 extern s8 D_800A365C;
 extern u8 gLastName[3];
-void func_8000FAF4(void);
-void func_8000F850(void);
-u8 func_8000F810(void);
-void func_8000F510(OSPfs *pfs);
-void func_8000F568(OSPfs *pfs);
+void Save_Unpack(void);
+void Save_Pack(void);
+u8 Save_Checksum(void);
+void Rumble_Start(OSPfs *pfs);
+void Rumble_Stop(OSPfs *pfs);
 
 
-void func_8000F510(OSPfs *pfs) {
-    if (D_800899D0.unk7D & 1) {
+void Rumble_Start(OSPfs *pfs) {
+    if (gController.unk7D & 1) {
         if (__osMotorAccess(pfs, 1) != 0) {
-            D_800899D0.unk7D &= ~1;
-            func_8000E298(4);
+            gController.unk7D &= ~1;
+            PadMgr_Request(4);
         }
     }
 }
 
-void func_8000F568(OSPfs *pfs) {
+void Rumble_Stop(OSPfs *pfs) {
     s32 ret;
 
-    if (D_800899D0.unk7D & 1) {
-        if ((ret = osMotorInit(&D_800899D0.unk0, pfs, 0)) != 0) {
+    if (gController.unk7D & 1) {
+        if ((ret = osMotorInit(&gController.unk0, pfs, 0)) != 0) {
             if (ret != 4) {
-                D_800899D0.unk7D &= ~1;
+                gController.unk7D &= ~1;
             }
         } else if ((ret = __osMotorAccess(pfs, 0)) != 0) {
             if (ret != 4) {
-                D_800899D0.unk7D &= ~1;
+                gController.unk7D &= ~1;
             }
         }
     }
 }
 
-void func_8000F600(s8 duration) {
-    struct S_D_80089AB8 *rumble = &D_80089AB8;
+void Rumble_Request(s8 duration) {
+    struct S_D_80089AB8 *rumble = &sRumbleSave;
 
     if (gGame.unk1C == 0 && rumble->unk4 == 0) {
         rumble->unk4 = 1;
@@ -110,23 +110,23 @@ void func_8000F600(s8 duration) {
     }
 }
 
-void func_8000F644(void) {
-    struct S_D_80089AB8 *rumble = &D_80089AB8;
+void Rumble_Update(void) {
+    struct S_D_80089AB8 *rumble = &sRumbleSave;
     s32 on;
     s32 old;
 
-    if (!(D_800899D0.unk7D & 1)) {
+    if (!(gController.unk7D & 1)) {
         return;
     }
     if (rumble->unk4 == 0) {
         if (rumble->unk6 != 0) {
             rumble->unk6--;
-            func_8000F568(&D_800899D0.unk80);
+            Rumble_Stop(&gController.unk80);
         } else {
             rumble->unk6 = 0;
             rumble->unk5 = 0;
-            if (D_800899D0.unk70 % 10 < 2) {
-                func_8000F568(&D_800899D0.unk80);
+            if (gController.unk70 % 10 < 2) {
+                Rumble_Stop(&gController.unk80);
             }
         }
         return;
@@ -141,25 +141,25 @@ void func_8000F644(void) {
     if (old != on) {
         rumble->unk5 = on;
         if (rumble->unk5) {
-            func_8000F510(&D_800899D0.unk80);
+            Rumble_Start(&gController.unk80);
         } else {
-            func_8000F568(&D_800899D0.unk80);
+            Rumble_Stop(&gController.unk80);
         }
     }
 }
 
-void func_8000F75C(void) {
-    struct S_D_80089AB8 *rumble = &D_80089AB8;
+void Rumble_Probe(void) {
+    struct S_D_80089AB8 *rumble = &sRumbleSave;
 
-    osPfsIsPlug(&D_800899D0.unk0, &D_800899D0.unk7C);
-    D_800899D0.unk7D = 0;
-    if (!(D_800899D0.unk7C & 1)) {
+    osPfsIsPlug(&gController.unk0, &gController.unk7C);
+    gController.unk7D = 0;
+    if (!(gController.unk7C & 1)) {
         rumble->unk0 = 1;
         return;
     }
-    if ((rumble->unk0 = osPfsInitPak(&D_800899D0.unk0, &D_800899D0.unk80, 0)) != 0) {
-        if (osMotorInit(&D_800899D0.unk0, &D_800899D0.unk80, 0) == 0) {
-            D_800899D0.unk7D |= 1;
+    if ((rumble->unk0 = osPfsInitPak(&gController.unk0, &gController.unk80, 0)) != 0) {
+        if (osMotorInit(&gController.unk0, &gController.unk80, 0) == 0) {
+            gController.unk7D |= 1;
             rumble->unk0 = 99;
             rumble->unk4 = 0;
             rumble->unk6 = 0;
@@ -167,12 +167,12 @@ void func_8000F75C(void) {
     }
 }
 
-u8 func_8000F810(void) {
+u8 Save_Checksum(void) {
     u8 *ptr;
     u8 sum;
     s16 i;
 
-    ptr = D_80089AB8.unk9;
+    ptr = sRumbleSave.unk9;
     sum = 0x18;
     i = 0;
     do {
@@ -181,7 +181,7 @@ u8 func_8000F810(void) {
     return sum;
 }
 
-void func_8000F850(void) {
+void Save_Pack(void) {
     struct S_10110_1 *entry;
     u8 *ptr;
     s16 i;
@@ -237,10 +237,10 @@ void func_8000F850(void) {
     D_80089AC0[0x1A5] = gLastName[0];
     D_80089AC0[0x1A6] = gLastName[1];
     D_80089AC0[0x1A7] = gLastName[2];
-    D_80089AC0[0] = func_8000F810();
+    D_80089AC0[0] = Save_Checksum();
 }
 
-void func_8000FAF4(void) {
+void Save_Unpack(void) {
     struct S_10110_1 *entry;
     u8 *ptr;
     s16 i;
@@ -312,28 +312,28 @@ void func_8000FAF4(void) {
     Options_Apply(-1);
 }
 
-void func_8000FDB0(void) {
-    if ((D_800899D0.unk7E = osEepromProbe(&D_800899D0.unk0)) == 1) {
+void Save_Read(void) {
+    if ((gController.unk7E = osEepromProbe(&gController.unk0)) == 1) {
         osWritebackDCacheAll();
         osInvalDCache(D_80089AC0, 0x200);
         osInvalICache(D_80089AC0, 0x200);
-        if (osEepromLongRead(&D_800899D0.unk0, 0, D_80089AC0, 0x200) != 0) {
+        if (osEepromLongRead(&gController.unk0, 0, D_80089AC0, 0x200) != 0) {
             func_8003EF48(D_80089AC0, 0, 0x200);
         }
-        if (D_80089AB8.unk8 != func_8000F810() || D_80089AC1 != 0x18) {
+        if (sRumbleSave.unk8 != Save_Checksum() || D_80089AC1 != 0x18) {
             Save_ResetProgress();
         } else {
-            func_8000FAF4();
+            Save_Unpack();
         }
     }
 }
 
-void func_8000FE8C(void) {
-    if ((D_800899D0.unk7E = osEepromProbe(&D_800899D0.unk0)) == 1) {
-        func_8000F850();
+void Save_Write(void) {
+    if ((gController.unk7E = osEepromProbe(&gController.unk0)) == 1) {
+        Save_Pack();
         osWritebackDCacheAll();
         osInvalDCache(D_80089AC0, 0x200);
         osInvalICache(D_80089AC0, 0x200);
-        osEepromLongWrite(&D_800899D0.unk0, 0, D_80089AC0, 0x200);
+        osEepromLongWrite(&gController.unk0, 0, D_80089AC0, 0x200);
     }
 }

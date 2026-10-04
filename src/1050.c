@@ -30,8 +30,9 @@ struct S_23060_2 {
     /* 0x10 */ s16 unk10;
     /* 0x12 */ s16 unk12;
 };
-/* The title-screen ships: the course file, a matrix, the song number, two objects and two
- * animation players. */
+/* The cut-scene ships: the course file, a matrix, the script number, two objects and two
+ * animation players (each ship is a course script driving the player's position, started by the
+ * camera scenes; worker c, names phase A). */
 struct S_D_80087FD8 {
     /* 0x000 */ void *unk0;
     /* 0x004 */ f32 unk4[4][4];
@@ -40,7 +41,7 @@ struct S_D_80087FD8 {
     /* 0x048 */ struct S_1050_1 unk48[2];
     /* 0x6E8 */ struct S_23060_2 unk6E8[2];
 };
-/* A title song description (0x10 bytes). */
+/* A cut-scene ship script (0x10 bytes). */
 struct S_1050_2 {
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
@@ -71,24 +72,24 @@ struct S_D_800A3580 {
     /* 0x98 */ char pad98[0x14];
     /* 0xAC */ s32 unkAC;
 };
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 extern struct S_D_800A94B0 gStage;
 extern struct S_D_800A3580 D_800A3580;
 extern u16 D_800A94FC;
-extern f32 D_8009F868[4][4];
+extern f32 gMatrixStack[4][4];
 extern u8 D_7D4480[];
 extern u8 D_7DEDD0[];
 
-void func_80000450(void);
-void func_800005F8(void);
+void CutsceneShip_Stop(void);
+void CutsceneShip_UpdateMatrix(void);
 extern s32 D_800886C0;
 extern s32 D_800886D4;
-void func_80000734(void);
+void CutsceneShip_Free(void);
 
 extern u8 D_9DA470[];
 extern u8 D_A06900[];
-/* The title songs: the course file (ROM range) and two offsets in it. */
-struct S_1050_2 D_8006F210[26] = {
+/* The cut-scene ship scripts: the course file (ROM range) and two offsets in it. */
+struct S_1050_2 sCutsceneShipScripts[26] = {
     { (s32) D_9DA470, (s32) D_A06900, { 0x01000000, 0x0100007C } },
     { (s32) D_9DA470, (s32) D_A06900, { 0x01000088, 0x010001BC } },
     { (s32) D_9DA470, (s32) D_A06900, { 0x01000264, 0x01000270 } },
@@ -118,122 +119,122 @@ struct S_1050_2 D_8006F210[26] = {
 };
 /* No code names these 8 bytes (the boot code clears .bss from their address). */
 u8 D_80087FD0[8];
-struct S_D_80087FD8 D_80087FD8;
+struct S_D_80087FD8 sCutsceneShip;
 
-void func_80000450(void) {
+void CutsceneShip_Stop(void) {
     s16 i;
 
     for (i = 0; i < 2; i++) {
-        if (D_80087FD8.unk48[i].unk18 != NULL) {
-            Mem_FreeDeferred(D_80087FD8.unk48[i].unk18);
+        if (sCutsceneShip.unk48[i].unk18 != NULL) {
+            Mem_FreeDeferred(sCutsceneShip.unk48[i].unk18);
         }
-        D_80087FD8.unk48[i].unk18 = NULL;
+        sCutsceneShip.unk48[i].unk18 = NULL;
     }
-    if (D_80087FD8.unk0 != NULL) {
-        File_Release(D_80087FD8.unk0);
+    if (sCutsceneShip.unk0 != NULL) {
+        File_Release(sCutsceneShip.unk0);
     }
-    D_80087FD8.unk0 = NULL;
-    D_80087FD8.unk44 = -1;
+    sCutsceneShip.unk0 = NULL;
+    sCutsceneShip.unk44 = -1;
 }
 
-void func_800004EC(s16 index) {
+void CutsceneShip_Start(s16 index) {
     struct S_1050_2 *desc;
     s16 i;
 
     gStage.unk4C |= 0x8000;
     if (index < 0) {
-        func_80000450();
+        CutsceneShip_Stop();
         return;
     }
-    desc = &D_8006F210[index];
-    D_80087FD8.unk44 = index;
-    D_80087FD8.unk0 = File_Load(desc->unk0, desc->unk4);
+    desc = &sCutsceneShipScripts[index];
+    sCutsceneShip.unk44 = index;
+    sCutsceneShip.unk0 = File_Load(desc->unk0, desc->unk4);
     for (i = 0; i < 2; i++) {
-        func_8001867C((struct S_18EC0_0 *) &D_80087FD8.unk48[i]);
-        D_80087FD8.unk48[i].unk4 = D_80087FD8.unk0;
-        D_80087FD8.unk48[i].unk158 |= 0x80000000;
-        func_80029370((struct S_D_800A0C20 *) D_80087FD8.unk48[i].unk310, desc->unk8[i], (s32) D_80087FD8.unk0);
+        Obj_Reset((struct S_18EC0_0 *) &sCutsceneShip.unk48[i]);
+        sCutsceneShip.unk48[i].unk4 = sCutsceneShip.unk0;
+        sCutsceneShip.unk48[i].unk158 |= 0x80000000;
+        func_80029370((struct S_D_800A0C20 *) sCutsceneShip.unk48[i].unk310, desc->unk8[i], (s32) sCutsceneShip.unk0);
     }
 }
 
-void func_800005F8(void) {
+void CutsceneShip_UpdateMatrix(void) {
     Vec3 pos;
 
-    pos = D_80087FD8.unk48[0].unk64;
-    func_80018C94(&pos, (struct S_18EC0_0 *) &D_80087FD8.unk48[0]);
-    Math_MtxFIdentity(D_80087FD8.unk4);
-    func_80022560(D_80087FD8.unk4, pos.x, pos.y, pos.z);
-    func_8002249C(D_80087FD8.unk4, &D_80087FD8.unk48[0].unk7C, D_80087FD8.unk48[0].unk344);
+    pos = sCutsceneShip.unk48[0].unk64;
+    Obj_AddOscillation(&pos, (struct S_18EC0_0 *) &sCutsceneShip.unk48[0]);
+    Math_MtxFIdentity(sCutsceneShip.unk4);
+    Math_MtxFTranslate(sCutsceneShip.unk4, pos.x, pos.y, pos.z);
+    Math_MtxFRotateOrdered(sCutsceneShip.unk4, &sCutsceneShip.unk48[0].unk7C, sCutsceneShip.unk48[0].unk344);
 }
 
-void func_80000680(void) {
+void CutsceneShip_Init(void) {
     s16 i;
 
-    D_80087FD8.unk6E8[0].unk0 = func_80022CF0(0x10143D4, D_7D4480, D_7DEDD0);
-    D_80087FD8.unk6E8[0].unk10 = -1;
-    D_80087FD8.unk6E8[0].unk12 = -1;
-    D_80087FD8.unk6E8[1].unk0 = func_80022CF0(0x100CEA0, D_7D4480, D_7DEDD0);
-    D_80087FD8.unk6E8[1].unk10 = -1;
-    D_80087FD8.unk6E8[1].unk12 = -1;
+    sCutsceneShip.unk6E8[0].unk0 = Model_LoadCompressed(0x10143D4, D_7D4480, D_7DEDD0);
+    sCutsceneShip.unk6E8[0].unk10 = -1;
+    sCutsceneShip.unk6E8[0].unk12 = -1;
+    sCutsceneShip.unk6E8[1].unk0 = Model_LoadCompressed(0x100CEA0, D_7D4480, D_7DEDD0);
+    sCutsceneShip.unk6E8[1].unk10 = -1;
+    sCutsceneShip.unk6E8[1].unk12 = -1;
     for (i = 0; i < 2; i++) {
-        D_80087FD8.unk48[i].unk158 = 0;
-        D_80087FD8.unk48[i].unk18 = NULL;
+        sCutsceneShip.unk48[i].unk158 = 0;
+        sCutsceneShip.unk48[i].unk18 = NULL;
     }
-    D_80087FD8.unk0 = NULL;
-    D_80087FD8.unk44 = -1;
+    sCutsceneShip.unk0 = NULL;
+    sCutsceneShip.unk44 = -1;
 }
 
 
-void func_80000734(void) {
-    func_80000450();
-    func_80022D40(D_800886C0);
-    func_80022D40(D_800886D4);
+void CutsceneShip_Free(void) {
+    CutsceneShip_Stop();
+    Model_Free(D_800886C0);
+    Model_Free(D_800886D4);
 }
 
-void func_8000076C(void) {
-    if (D_80087FD8.unk44 == -1) {
+void CutsceneShip_Draw(void) {
+    if (sCutsceneShip.unk44 == -1) {
         return;
     }
-    if (D_80087FD8.unk48[0].unk33C == 0) {
+    if (sCutsceneShip.unk48[0].unk33C == 0) {
         return;
     }
     if (D_800A94FC & 0x8000) {
         return;
     }
-    Math_MtxFMul(D_80087FD8.unk4, D_8009F670.unk4->unkE060, D_8009F868);
-    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
+    Math_MtxFMul(sCutsceneShip.unk4, gGfx.unk4->unkE060, gMatrixStack);
+    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
     if (D_800A3580.unkAC & 0x200) {
-        func_80023598(&D_80087FD8.unk6E8[1]);
+        AnimPlayer_Draw(&sCutsceneShip.unk6E8[1]);
     } else {
-        func_80023598(&D_80087FD8.unk6E8[0]);
+        AnimPlayer_Draw(&sCutsceneShip.unk6E8[0]);
     }
 }
 
-s32 func_80000858(void) {
+s32 CutsceneShip_Update(void) {
     s16 i;
     u8 done;
     Vec3 target;
     Vec3 delta;
     struct S_1050_1 *obj;
 
-    if (D_80087FD8.unk44 == -1) {
+    if (sCutsceneShip.unk44 == -1) {
         return 0;
     }
     done = 0;
     for (i = 0; i < 2; i++) {
-        obj = &D_80087FD8.unk48[i];
+        obj = &sCutsceneShip.unk48[i];
         func_80029420((struct S_29F40_0 *) obj);
-        func_800194F8((struct S_18EC0_0 *) obj);
-        if (D_80087FD8.unk48[i].unk33C == 0) {
+        Obj_UpdateMotion((struct S_18EC0_0 *) obj);
+        if (sCutsceneShip.unk48[i].unk33C == 0) {
             done++;
         } else if ((gStage.unk4E & 0x200) && (gStage.unk4E & 0x10)) {
             Entity_FadeOwned((struct S_18EC0_0 *) obj, -1);
             done++;
         }
-        D_80087FD8.unk48[i].unk70 = D_80087FD8.unk48[i].unk64;
+        sCutsceneShip.unk48[i].unk70 = sCutsceneShip.unk48[i].unk64;
         if (i == 1) {
             if (gStage.unk4C & 0x20) {
-                target = D_80087FD8.unk48[0].unk64;
+                target = sCutsceneShip.unk48[0].unk64;
                 delta.x = target.x - obj->unk64.x;
                 delta.y = target.y - obj->unk64.y;
                 delta.z = target.z - obj->unk64.z;
@@ -250,7 +251,7 @@ s32 func_80000858(void) {
                 obj->unk64.x += delta.x;
                 obj->unk64.y += delta.y;
                 obj->unk64.z += delta.z;
-                D_800A3580.unk5C = D_80087FD8.unk48[0].unk7C;
+                D_800A3580.unk5C = sCutsceneShip.unk48[0].unk7C;
             } else {
                 D_800A3580.unk5C = obj->unk7C;
             }
@@ -258,24 +259,24 @@ s32 func_80000858(void) {
         }
     }
     if (D_800A3580.unkAC & 0x400) {
-        D_80087FD8.unk48[0].unk64 = D_80087FD8.unk48[1].unk64;
-        D_80087FD8.unk48[0].unk7C = D_80087FD8.unk48[1].unk7C;
+        sCutsceneShip.unk48[0].unk64 = sCutsceneShip.unk48[1].unk64;
+        sCutsceneShip.unk48[0].unk7C = sCutsceneShip.unk48[1].unk7C;
     }
     if (done == 2) {
-        func_80000450();
+        CutsceneShip_Stop();
         return 0;
     }
-    if (D_80087FD8.unk48[0].unk33C != 0) {
-        func_800005F8();
+    if (sCutsceneShip.unk48[0].unk33C != 0) {
+        CutsceneShip_UpdateMatrix();
         if (D_800A3580.unkAC & 0x200) {
-            func_800240B0(&D_80087FD8.unk6E8[1]);
+            AnimPlayer_Update(&sCutsceneShip.unk6E8[1]);
         } else {
-            func_800240B0(&D_80087FD8.unk6E8[0]);
+            AnimPlayer_Update(&sCutsceneShip.unk6E8[0]);
         }
-        obj = &D_80087FD8.unk48[0];
-        if (D_80087FD8.unk48[0].unk158 & 0x100) {
+        obj = &sCutsceneShip.unk48[0];
+        if (sCutsceneShip.unk48[0].unk158 & 0x100) {
             for (i = 0; i < obj->unk34D; i++) {
-                func_80011970((struct S_10B20_7 *) ((u8 *) obj->unk18 + i * 0x1C), D_80087FD8.unk4);
+                Effect_AddThruster((struct S_10B20_7 *) ((u8 *) obj->unk18 + i * 0x1C), sCutsceneShip.unk4);
             }
         }
     }

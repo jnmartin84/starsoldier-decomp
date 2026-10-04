@@ -61,7 +61,7 @@ struct S_D_800ABC28 {
     /* 0x12 */ u8 unk12;
     /* 0x13 */ u8 unk13;
 };
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 extern struct S_D_800ABC28 gScreenScratch;
 extern u8 D_77BC80[];
 extern u8 D_781D80[];
@@ -232,15 +232,15 @@ struct S_D_8009E4B0 {
 };
 extern struct S_3FBA0_1 D_8007C4A0[];
 extern struct S_3FBA0_2 gOptionsButtons[];
-extern struct S_D_8009E4B0 D_8009E4B0;
+extern struct S_D_8009E4B0 gTextMetrics;
 extern s8 D_800A365C;
-extern s8 D_8009E430;
+extern s8 gTextBuffer;
 extern u8 D_8009F830[];
-extern f32 D_8009F868[4][4];
+extern f32 gMatrixStack[4][4];
 int sprintf(char *, const char *, ...);
 #define gSPObjLoadTxtr(pkt, tptr) gDma0p(pkt, 0xC1, tptr, 23)
 #define gSPBgRectCopy(pkt, m) gDma0p(pkt, 0x02, m, 0)
-#define RIGHT(s) (D_8009F670.unk178 - func_8001EF3C(s) * D_8009E4B0.unk4 - 24)
+#define RIGHT(s) (gGfx.unk178 - Text_GetWidth(s) * gTextMetrics.unk4 - 24)
 
 void func_8003F02C(score, maxHits, ship, mode, key)
     u32 score;
@@ -314,7 +314,7 @@ u8 func_8003F304(s32 score, u16 maxHits, u8 ship, u8 mode) {
 }
 
 void func_8003F360(void) {
-    func_8001F9C0(1, 0x20, 0, 0, 0);
+    Fade_Start(1, 0x20, 0, 0, 0);
     Stage_ResetRun();
     Options_UpdateRollingLabel();
     gScreenScratch.unk10 = 0;
@@ -322,37 +322,37 @@ void func_8003F360(void) {
     gScreenScratch.unkE = 300;
     gScreenScratch.unk12 = 0;
     gScreenScratch.unk13 = 0;
-    D_8009F670.unk190 = File_LoadCompressed((u32) D_77BC80, (u32) D_781D80);
-    D_8009F670.unk198.imageW = 320 << 2;
-    D_8009F670.unk198.imageH = 240 << 2;
-    D_8009F670.unk198.frameW = D_8009F670.unk178 << 2;
-    D_8009F670.unk198.frameH = D_8009F670.unk17A << 2;
-    D_8009F670.unk198.imageX = 0;
-    D_8009F670.unk198.imageY = 0;
-    D_8009F670.unk198.frameX = 0;
-    D_8009F670.unk198.frameY = 0;
-    D_8009F670.unk198.imagePtr = 0x1000008;
-    D_8009F670.unk198.imageLoad = 0xFFF4;
-    D_8009F670.unk198.imageFmt = 2;
-    D_8009F670.unk198.imageSiz = 1;
-    D_8009F670.unk198.imagePal = 0;
-    D_8009F670.unk198.imageFlip = 0;
-    guS2DInitBg(&D_8009F670.unk198);
-    D_8009F670.unk1C0.type = 0x30;
-    D_8009F670.unk1C0.image = (u64 *) 0x1012C10;
-    D_8009F670.unk1C0.phead = 0x100;
-    D_8009F670.unk1C0.pnum = 0xFF;
-    D_8009F670.unk1C0.zero = 0;
-    D_8009F670.unk1C0.sid = 0;
-    D_8009F670.unk1C0.flag = 0x1012C10;
-    D_8009F670.unk1C0.mask = -1;
+    gGfx.unk190 = File_LoadCompressed((u32) D_77BC80, (u32) D_781D80);
+    gGfx.unk198.imageW = 320 << 2;
+    gGfx.unk198.imageH = 240 << 2;
+    gGfx.unk198.frameW = gGfx.unk178 << 2;
+    gGfx.unk198.frameH = gGfx.unk17A << 2;
+    gGfx.unk198.imageX = 0;
+    gGfx.unk198.imageY = 0;
+    gGfx.unk198.frameX = 0;
+    gGfx.unk198.frameY = 0;
+    gGfx.unk198.imagePtr = 0x1000008;
+    gGfx.unk198.imageLoad = 0xFFF4;
+    gGfx.unk198.imageFmt = 2;
+    gGfx.unk198.imageSiz = 1;
+    gGfx.unk198.imagePal = 0;
+    gGfx.unk198.imageFlip = 0;
+    guS2DInitBg(&gGfx.unk198);
+    gGfx.unk1C0.type = 0x30;
+    gGfx.unk1C0.image = (u64 *) 0x1012C10;
+    gGfx.unk1C0.phead = 0x100;
+    gGfx.unk1C0.pnum = 0xFF;
+    gGfx.unk1C0.zero = 0;
+    gGfx.unk1C0.sid = 0;
+    gGfx.unk1C0.flag = 0x1012C10;
+    gGfx.unk1C0.mask = -1;
     func_80040C90();
     gScreenScratch.unk0 = 0.0f;
     gScreenScratch.unk4 = 0.0f;
     gScreenScratch.unk8 = 0.0f;
-    func_80021848(0.0f, 0.0f, 80.0f);
-    func_80021868(-9.0f, -13.0f, 0.0f);
-    func_80021888(2, 1, 0);
+    Camera_SetPosition(0.0f, 0.0f, 80.0f);
+    Camera_SetRotation(-9.0f, -13.0f, 0.0f);
+    Camera_SetRotationOrder(2, 1, 0);
     Music_Play(0xD);
     Sound_Play(0x2B5);
 }
@@ -372,104 +372,104 @@ void func_8003F538(void) {
     s16 i;
     struct S_3FBA0_1 *stats;
 
-    func_80021D04(1);
-    func_800211BC();
-    func_80021338(0);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_COPY);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) D_8009F670.unk190 + 0x80000000);
-    func_80020808(1, 3);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
-    gSPObjLoadTxtr(D_8009F670.unk4->unk8++, D_8009F830);
-    gSPBgRectCopy(D_8009F670.unk4->unk8++, &D_8009F670.unk198);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_8001C564();
-    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    Gfx_BeginTask(1);
+    Gfx_ClearDepth();
+    Gfx_SetColorImage(0);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_COPY);
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32) gGfx.unk190 + 0x80000000);
+    Gfx_SetRenderMode(1, 3);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gSPObjLoadTxtr(gGfx.unk4->unk8++, D_8009F830);
+    gSPBgRectCopy(gGfx.unk4->unk8++, &gGfx.unk198);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_1CYCLE);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Text_SetupSmallFont();
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     stats = &D_8007C4A0[D_800A365C];
-    func_8001C72C(20, y = 140, "MOVE :");
-    func_8001C72C(20, y += 8, "ROLL :");
+    Text_DrawSmall(20, y = 140, "MOVE :");
+    Text_DrawSmall(20, y += 8, "ROLL :");
     y = 68;
     if (gScreenScratch.unk11 != 0) {
         names = D_80077930[D_800A365C];
-        func_8001C72C(176, y += 8, D_80077890[0]);
-        func_8001C72C(RIGHT(names[0]), y += 8, names[0]);
-        func_8001C72C(176, y += 8, "MOVE");
-        sprintf((char *) &D_8009E430, "%s", gOptionsButtons[0].unk2 != 0 ? "CONTROL PAD\0" : "CONTROL STICK");
-        func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
-        func_8001C72C(176, y += 8, "NORMAL ATTACK");
-        sprintf((char *) &D_8009E430, "%s", "A BUTTON");
-        func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
-        func_8001C72C(176, y += 8, "ExARMS ATTACK 1");
-        sprintf((char *) &D_8009E430, "%s BUTTON", gOptionsButtons[0].unk2 != 0 ? "L" : "Z");
-        func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
-        func_8001C72C(176, y += 8, "ExARMS ATTACK 2");
-        sprintf((char *) &D_8009E430, "%s", "B BUTTON");
-        func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
-        func_8001C72C(176, y += 8, "ROLLING");
-        sprintf((char *) &D_8009E430, "%s", gOptionsButtons[1].unk2 != 0 ? gOptionsButtons[1].unkC[1] : "R BUTTON");
-        func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
-        func_8001C72C(176, y += 8, "SPEED");
-        sprintf((char *) &D_8009E430, "%s", "C\177 BUTTON");
-        func_8001C72C(RIGHT((char *) &D_8009E430), y += 8, (char *) &D_8009E430);
+        Text_DrawSmall(176, y += 8, D_80077890[0]);
+        Text_DrawSmall(RIGHT(names[0]), y += 8, names[0]);
+        Text_DrawSmall(176, y += 8, "MOVE");
+        sprintf((char *) &gTextBuffer, "%s", gOptionsButtons[0].unk2 != 0 ? "CONTROL PAD\0" : "CONTROL STICK");
+        Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
+        Text_DrawSmall(176, y += 8, "NORMAL ATTACK");
+        sprintf((char *) &gTextBuffer, "%s", "A BUTTON");
+        Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
+        Text_DrawSmall(176, y += 8, "ExARMS ATTACK 1");
+        sprintf((char *) &gTextBuffer, "%s BUTTON", gOptionsButtons[0].unk2 != 0 ? "L" : "Z");
+        Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
+        Text_DrawSmall(176, y += 8, "ExARMS ATTACK 2");
+        sprintf((char *) &gTextBuffer, "%s", "B BUTTON");
+        Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
+        Text_DrawSmall(176, y += 8, "ROLLING");
+        sprintf((char *) &gTextBuffer, "%s", gOptionsButtons[1].unk2 != 0 ? gOptionsButtons[1].unkC[1] : "R BUTTON");
+        Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
+        Text_DrawSmall(176, y += 8, "SPEED");
+        sprintf((char *) &gTextBuffer, "%s", "C\177 BUTTON");
+        Text_DrawSmall(RIGHT((char *) &gTextBuffer), y += 8, (char *) &gTextBuffer);
     } else {
         names = D_80077930[D_800A365C];
         for (i = 0; i < 8; i++, names++) {
-            func_8001C72C(176, y += 8, D_80077890[i]);
-            func_8001C72C(RIGHT(*names), y += 8, *names);
+            Text_DrawSmall(176, y += 8, D_80077890[i]);
+            Text_DrawSmall(RIGHT(*names), y += 8, *names);
         }
     }
     f = stats->unk0 / 7.0f;
-    func_800207A8(0, 0xFF, 0, 0xFF);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_80020808(3, 2);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 62, 140, 84.0f * f + 62.0f, 147);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
+    Gfx_SetPrimColor(0, 0xFF, 0, 0xFF);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Gfx_SetRenderMode(3, 2);
+    gDPFillRectangle(gGfx.unk4->unk8++, 62, 140, 84.0f * f + 62.0f, 147);
+    gDPPipeSync(gGfx.unk4->unk8++);
     f = stats->unk4 / 4.5f;
-    func_800207A8(0xFF, 0xFF, 0, 0xFF);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_80020808(3, 2);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, 62, 148, 84.0f * f + 62.0f, 155);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_8001CA24();
+    Gfx_SetPrimColor(0xFF, 0xFF, 0, 0xFF);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Gfx_SetRenderMode(3, 2);
+    gDPFillRectangle(gGfx.unk4->unk8++, 62, 148, 84.0f * f + 62.0f, 155);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Text_SetupLargeFont();
     if (gScreenScratch.unk12 == 0) {
-        func_800207A8(0, 0xFF, 0xFF, 0xFF);
+        Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
     } else {
-        func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+        Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     }
     if ((gScreenScratch.unk12 == 0 && gScreenScratch.unk13 < 30) || gScreenScratch.unk12 != 0) {
-        sprintf((char *) &D_8009E430, "OK");
-        func_8001CBEC(20, 172, (char *) &D_8009E430, 0);
+        sprintf((char *) &gTextBuffer, "OK");
+        Text_DrawLarge(20, 172, (char *) &gTextBuffer, 0);
     }
     if (gScreenScratch.unk12 != 0) {
-        func_800207A8(0, 0xFF, 0xFF, 0xFF);
+        Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
     } else {
-        func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+        Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     }
     if ((gScreenScratch.unk12 != 0 && gScreenScratch.unk13 < 30) || gScreenScratch.unk12 == 0) {
-        sprintf((char *) &D_8009E430, "EXIT");
-        func_8001CBEC(20, 188, (char *) &D_8009E430, 0);
+        sprintf((char *) &gTextBuffer, "EXIT");
+        Text_DrawLarge(20, 188, (char *) &gTextBuffer, 0);
     }
-    func_80021D04(0);
-    func_80021740();
+    Gfx_BeginTask(0);
+    Camera_ApplyProjection();
     Math_MtxFIdentity(mtx);
-    func_80022560(mtx, 0.0f, 0.0f, 0.0f);
-    func_800226D4(mtx, gScreenScratch.unk0);
-    func_800227D0(mtx, gScreenScratch.unk4);
-    func_800228C4(mtx, gScreenScratch.unk8);
-    func_80022630(mtx, 1.0f, 1.0f, 1.0f);
-    Math_MtxFMul(mtx, D_8009F670.unk4->unkE060, D_8009F868);
-    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
-    func_80023598(&D_800A3580.unk110[D_800A3580.unkDC]);
+    Math_MtxFTranslate(mtx, 0.0f, 0.0f, 0.0f);
+    Math_MtxFRotateX(mtx, gScreenScratch.unk0);
+    Math_MtxFRotateY(mtx, gScreenScratch.unk4);
+    Math_MtxFRotateZ(mtx, gScreenScratch.unk8);
+    Math_MtxFScale(mtx, 1.0f, 1.0f, 1.0f);
+    Math_MtxFMul(mtx, gGfx.unk4->unkE060, gMatrixStack);
+    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
+    AnimPlayer_Draw(&D_800A3580.unk110[D_800A3580.unkDC]);
     switch (gScreenScratch.unk10) {
     case 2:
     case 3:
         if (gScreenScratch.unk12 == 0) {
-            func_8001CA24();
-            sprintf((char *) &D_8009E430, "GOOD LUCK");
-            func_8001CBEC(32, 64, (char *) &D_8009E430, 0);
+            Text_SetupLargeFont();
+            sprintf((char *) &gTextBuffer, "GOOD LUCK");
+            Text_DrawLarge(32, 64, (char *) &gTextBuffer, 0);
         }
         break;
     }
@@ -496,7 +496,7 @@ s32 func_80040120(void) {
     }
     switch (gScreenScratch.unk10) {
     case 0:
-        if (!(D_8009F670.unk184 & 0xB)) {
+        if (!(gGfx.unk184 & 0xB)) {
             gScreenScratch.unk10++;
         }
         break;
@@ -541,7 +541,7 @@ s32 func_80040120(void) {
                 if (gGame.unk8 >= 9999999) {
                     gGame.unk8 = 9999999;
                 }
-                func_8000E298(1);
+                PadMgr_Request(1);
             } else {
                 Sound_Play(0xDD);
             }
@@ -550,11 +550,11 @@ s32 func_80040120(void) {
     case 2:
         gScreenScratch.unk10++;
         Music_FadeOut(0x10);
-        func_8001F9C0(6, 0xE, 0, 0, 0);
+        Fade_Start(6, 0xE, 0, 0, 0);
         break;
     case 3:
-        if (!(D_8009F670.unk184 & 0xB)) {
-            D_8009F670.unk184 = 0;
+        if (!(gGfx.unk184 & 0xB)) {
+            gGfx.unk184 = 0;
             func_8003F504();
             Game_ClearFrame();
             if (gScreenScratch.unk12 == 0) {

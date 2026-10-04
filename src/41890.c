@@ -170,11 +170,11 @@ extern u8 D_8007D8BE;
 extern u8 D_8007D752;
 extern struct S_D_800A94B0 gStage;
 struct S_18EC0_0;
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 extern struct S_D_8009F674 *D_8009F674;
-extern f32 D_8009F868[4][4];
+extern f32 gMatrixStack[4][4];
 extern struct S_41890_9CA0 gScoreTable[];
-extern char D_8009E430[];
+extern char gTextBuffer[];
 extern struct S_D_800A0C30 D_800A0C30;
 f32 __sinf(f32);
 extern f32 D_800A94DC;
@@ -210,7 +210,7 @@ struct S_D_80090BF0 {
     /* 0x0000 */ char pad0[0x18];
     /* 0x0018 */ struct S_41890_obj unk18[64];
 };
-extern struct S_D_80090BF0 D_80090BF0;
+extern struct S_D_80090BF0 gObjPool;
 extern s8 D_800A9519;
 void *memcpy(void *, void *, s32);
 void func_80041E84(struct S_41890_9A14 *input);
@@ -232,7 +232,7 @@ struct S_41890_C4B8 {
     /* 0x8 */ s16 unk8;
 };
 struct S_41890_C3E0 D_8007C3E0[3] = { { 0x010039A0, -1, { 0 } }, { 0x01007540, -1, { 0 } }, { 0x0100BA6C, -1, { 0 } } };
-/* Two camera paths (position, time; -1 starts, -2 ends) for func_8000CE14, and a point. */
+/* Two camera paths (position, time; -1 starts, -2 ends) for Spline_EvalVec3Keys, and a point. */
 f32 D_8007C3F8[5][4] = { { 30.0f, -200.0f, 300.0f, -1.0f }, { 30.0f, -200.0f, 300.0f, 0.0f }, { -50.0f, -100.0f, 300.0f, 30.0f }, { 0.0f, -100.0f, 200.0f, 60.0f }, { 0.0f, -100.0f, 200.0f, -2.0f } };
 f32 D_8007C448[4][4] = { { 0.0f, -150.0f, 250.0f, -1.0f }, { 0.0f, -150.0f, 250.0f, 0.0f }, { 0.0f, -100.0f, 200.0f, 16.0f }, { 0.0f, -100.0f, 200.0f, -2.0f } };
 Vec3 D_8007C488 = { 0.0f, -100.0f, 200.0f };
@@ -252,13 +252,13 @@ void func_80040C90(void) {
     s16 i;
 
     for (i = 0; i < 3; i++) {
-        D_800A3580.unk110[i].unk0 = func_80022CF0(D_8007C3E0[i].unk0, &D_7D4480, &D_7DEDD0);
+        D_800A3580.unk110[i].unk0 = Model_LoadCompressed(D_8007C3E0[i].unk0, &D_7D4480, &D_7DEDD0);
         D_800A3580.unk110[i].unk12 = 0;
         D_800A3580.unk110[i].unk4 = 0.0f;
         D_800A3580.unk110[i].unk8 = 0.0f;
         D_800A3580.unk110[i].unkC = 0.0f;
         D_800A3580.unk110[i].unk10 = D_8007C3E0[i].unk4;
-        func_800240B0(&D_800A3580.unk110[i].unk0);
+        AnimPlayer_Update(&D_800A3580.unk110[i].unk0);
         D_800A3580.unk110[i].unk12 = -1;
     }
 }
@@ -267,7 +267,7 @@ void func_80040D84(void) {
     s16 i;
 
     for (i = 0; i < 3; i++) {
-        func_80022D40(D_800A3580.unk110[i].unk0);
+        Model_Free(D_800A3580.unk110[i].unk0);
     }
 }
 
@@ -278,7 +278,7 @@ void func_80040DEC(void) {
     D_800A3580.unkFC.unk4 = 0.0f;
     D_800A3580.unkFC.unk8 = 0.0f;
     D_800A3580.unkFC.unkC = 0.0f;
-    func_800240B0(&D_800A367C);
+    AnimPlayer_Update(&D_800A367C);
     D_800A3580.unkFC.unk12 = -1;
 }
 
@@ -286,10 +286,10 @@ void func_80040E38(void) {
     struct S_41890_C3E0 *entry;
 
     if (D_800A367C != NULL) {
-        func_80022D40(D_800A367C);
+        Model_Free(D_800A367C);
     }
     entry = &D_8007C3E0[D_800A3580.unkCC];
-    D_800A367C = func_80022CF0(entry->unk0, &D_7D4480, &D_7DEDD0);
+    D_800A367C = Model_LoadCompressed(entry->unk0, &D_7D4480, &D_7DEDD0);
     D_800A3580.unkFC.unk10 = entry->unk4;
     func_80040DEC();
 }
@@ -442,9 +442,9 @@ void func_80041284(void) {
     Sound_Play(0x1AA);
 }
 
-void func_800412E4(u8 source) {
+void func_800412E4(u8 byShot) {
     if (gStage.unk4C & 0x800) {
-        if (source) {
+        if (byShot) {
             D_800A3580.unkAC |= 0x80000;
         } else {
             D_800A3580.unkAC |= 0x40000;
@@ -453,8 +453,8 @@ void func_800412E4(u8 source) {
     if (!(gStage.unk4C & 0x836)) {
         if (!(D_800A3580.unkAC & 0x200087)) {
             if (gStage.unk67 == 0) {
-                func_80010E70(&D_800A3580.unk44, &D_800A3580.unk68, 10.0f, 0.0f, -1);
-                func_80012DF8(&D_800A3580.unk44, 0xC, 0xE6, 0x91, 0x28);
+                Effect_SpawnExplosion(&D_800A3580.unk44, &D_800A3580.unk68, 10.0f, 0.0f, -1);
+                Effect_SpawnFlashRing(&D_800A3580.unk44, 0xC, 0xE6, 0x91, 0x28);
                 D_800A3580.unkC8--;
                 if (D_800A3580.unkC8 < 0) {
                     func_80041284();
@@ -488,11 +488,11 @@ void func_800413FC(void) {
     }
     rot.z = 0.0f;
     Math_MtxFIdentity(D_800A3580.unk4);
-    func_80022560(D_800A3580.unk4, D_800A3580.unk44.x, D_800A3580.unk44.y, D_800A3580.unk44.z);
-    func_80022560(D_800A3580.unk4, rot.x, rot.y, rot.z);
-    func_800226D4(D_800A3580.unk4, v.x);
-    func_800227D0(D_800A3580.unk4, v.y);
-    func_800228C4(D_800A3580.unk4, v.z);
+    Math_MtxFTranslate(D_800A3580.unk4, D_800A3580.unk44.x, D_800A3580.unk44.y, D_800A3580.unk44.z);
+    Math_MtxFTranslate(D_800A3580.unk4, rot.x, rot.y, rot.z);
+    Math_MtxFRotateX(D_800A3580.unk4, v.x);
+    Math_MtxFRotateY(D_800A3580.unk4, v.y);
+    Math_MtxFRotateZ(D_800A3580.unk4, v.z);
 }
 
 void func_80041588(f32 dir) {
@@ -500,7 +500,7 @@ void func_80041588(f32 dir) {
     D_800A3580.unkC6 = -(dir < 0.0f ? -1 : 1) * (D_800A3580.unk0->unk4 * 2);
     D_800A3580.unk90 = -(dir < 0.0f ? -1 : 1) * 45.0f;
     Sound_Play(0x1AD);
-    func_80013334();
+    Effect_SpawnPlayerAura();
 }
 
 void func_8004163C(f32 stickX, u16 buttons) {
@@ -624,7 +624,7 @@ void func_80041D18(s16 phase) {
                         break;
                     case 1:
                         Stage_PlaySound(0x1CA);
-                        func_80012DF8(&D_800A3580.unk44, 0x10, 0xFF, 0, 0);
+                        Effect_SpawnFlashRing(&D_800A3580.unk44, 0x10, 0xFF, 0, 0);
                         break;
                     case 2:
                         Stage_PlaySound(0x1C5);
@@ -668,7 +668,7 @@ void func_80041E84(struct S_41890_9A14 *input) {
     }
     if (D_800A3580.unkAC & 0x20000) {
         D_800A3580.unk98 += 2.0f;
-        if (func_8000CE14(D_8007C448, &D_800A3580.unk44, D_800A3580.unk98) == 1) {
+        if (Spline_EvalVec3Keys(D_8007C448, &D_800A3580.unk44, D_800A3580.unk98) == 1) {
             D_800A3580.unkAC &= ~0x20000;
         }
         return;
@@ -676,7 +676,7 @@ void func_80041E84(struct S_41890_9A14 *input) {
     if (D_800A3580.unkAC & 2) {
         Game_Rumble(3);
         D_800A3580.unk98 += 2.0f;
-        if (func_8000CE14(D_8007C3F8, &D_800A3580.unk44, D_800A3580.unk98) == 1) {
+        if (Spline_EvalVec3Keys(D_8007C3F8, &D_800A3580.unk44, D_800A3580.unk98) == 1) {
             D_800A3580.unkAC &= ~2;
             func_80041180(1);
         }
@@ -685,7 +685,7 @@ void func_80041E84(struct S_41890_9A14 *input) {
     if (D_800A3580.unkAC & 4) {
         Game_Rumble(1);
         if (D_8009F674->unkE358 % 3 == 0) {
-            func_80010E70(&D_800A3580.unk44, &D_800A3580.unk68, 10.0f, 10.0f, -1);
+            Effect_SpawnExplosion(&D_800A3580.unk44, &D_800A3580.unk68, 10.0f, 10.0f, -1);
         }
         D_800A3580.unk98 += 2.0f;
         if (D_800A3580.unk98 < 60.0f) {
@@ -709,7 +709,7 @@ void func_80041E84(struct S_41890_9A14 *input) {
         if (0.0f <= D_800A3580.unkA0) {
             if (D_800A3580.unkCD) {
                 Entity_ClearEnemyShots();
-                func_8001A280();
+                Obj_DamageAll();
             }
             Game_Rumble(2);
             Player_FireSubShots();
@@ -744,7 +744,7 @@ void func_80041E84(struct S_41890_9A14 *input) {
     stickX = input->unk1;
     if (!(gStage.unk4C & 0x36) && gStage.unk67 == 0) {
         func_8004190C(input);
-        func_800244D8(&D_800A3580.unk44, 0.8f, 1);
+        Camera_ClipPoint(&D_800A3580.unk44, 0.8f, 1);
         if (!(D_800A3580.unkAC & 0x80)) {
             mask = D_8007D88A ? 0x20 : 0x2000;
             if (D_800A3580.unkC9 > 0 && ((mask | 0x4000) & input->unk1C)) {
@@ -793,7 +793,7 @@ void func_80041E84(struct S_41890_9A14 *input) {
         }
         D_800A3580.unk5C.y += d;
     }
-    func_800240B0(&D_800A367C);
+    AnimPlayer_Update(&D_800A367C);
     if (input->unk1C & 0x8000) {
         gStage.unk8D++;
     }
@@ -834,10 +834,10 @@ void func_800425B8(void) {
             if (D_800A3580.unkC4 >= 100) {
                 f = D_800A3580.unkC4;
                 bonus = Math_Sqrtf(f * 0.8f) * f * 20.0f;
-                sprintf(D_8009E430, "%dHITS\n COMBO", D_800A3580.unkC4);
-                func_800429A8(0, D_8009E430);
-                sprintf(D_8009E430, "+ %9d\n HIT BONUS", bonus);
-                func_800429A8(1, D_8009E430);
+                sprintf(gTextBuffer, "%dHITS\n COMBO", D_800A3580.unkC4);
+                func_800429A8(0, gTextBuffer);
+                sprintf(gTextBuffer, "+ %9d\n HIT BONUS", bonus);
+                func_800429A8(1, gTextBuffer);
                 func_80042510(bonus);
                 if (!(D_800A94FC & 0x800)) {
                     Sound_Play(0xE0);
@@ -902,7 +902,7 @@ void func_800427C4(u8 flags, s16 sound) {
         for (i = 0; i < 5; i++) {
             vel.x = func_800406E8(0, -10);
             vel.z = func_800406E8(0, -30);
-            func_80010418(&pos, &vel, 3.0f, 0.075f, 10.0f, 0xFF, 0xFF, 0xFF);
+            Particle_Spawn(&pos, &vel, 3.0f, 0.075f, 10.0f, 0xFF, 0xFF, 0xFF);
         }
     }
 }
@@ -946,8 +946,8 @@ void func_800429FC(s8 kind) {
                 }
             } else {
                 func_80042510(10000);
-                sprintf(D_8009E430, "ITEM BONUS\n %d", 10000);
-                func_800429A8(2, D_8009E430);
+                sprintf(gTextBuffer, "ITEM BONUS\n %d", 10000);
+                func_800429A8(2, gTextBuffer);
                 Sound_Play(0xE1);
             }
             Sound_Play(flag ? 0x1C2 : 0x1CD);
@@ -959,8 +959,8 @@ void func_800429FC(s8 kind) {
                 D_800A3580.unkC9++;
             } else {
                 func_80042510(10000);
-                sprintf(D_8009E430, "ITEM BONUS\n %d", 10000);
-                func_800429A8(2, D_8009E430);
+                sprintf(gTextBuffer, "ITEM BONUS\n %d", 10000);
+                func_800429A8(2, gTextBuffer);
                 Sound_Play(0xE1);
             }
             break;
@@ -1029,15 +1029,15 @@ void func_80042CD0(void) {
             pos.x += D_800A3580.unk44.x;
             pos.y += D_800A3580.unk44.y;
             pos.z += D_800A3580.unk44.z;
-            Math_MtxFIdentity(D_8009F868);
-            func_800226D4(D_8009F868, point->unkC);
-            func_800227D0(D_8009F868, point->unk10);
-            func_800228C4(D_8009F868, point->unk14);
+            Math_MtxFIdentity(gMatrixStack);
+            Math_MtxFRotateX(gMatrixStack, point->unkC);
+            Math_MtxFRotateY(gMatrixStack, point->unk10);
+            Math_MtxFRotateZ(gMatrixStack, point->unk14);
             dir.x = 0.0f;
             dir.y = -point->unk18;
             dir.z = 0.0f;
-            Math_MtxFTransformPoint(D_8009F868, &dir, &dir);
-            func_80010CF8(&pos, &dir, point->unk1C, 2.0f, -1, 6);
+            Math_MtxFTransformPoint(gMatrixStack, &dir, &dir);
+            Effect_SpawnBlast(&pos, &dir, point->unk1C, 2.0f, -1, 6);
         }
     }
 }
@@ -1062,7 +1062,7 @@ void func_80042EB4(void) {
 
 void func_80042F04(void) {
     if (D_800A367C != 0) {
-        func_80022D40(D_800A367C);
+        Model_Free(D_800A367C);
     }
     D_800A367C = 0;
 }
@@ -1075,9 +1075,9 @@ void func_80042F38(void) {
         if (gStage.unk67 < 4 && (D_800A3580.unkAC & 0x81) && (D_8009F674->unkE358 & 3) >= 2) {
             color = 0;
         }
-        Math_MtxFMul(D_800A3580.unk4, D_8009F674->unkE060, D_8009F868);
-        gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, color);
-        func_80023598(&D_800A3580.unkFC);
+        Math_MtxFMul(D_800A3580.unk4, D_8009F674->unkE060, gMatrixStack);
+        gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, color);
+        AnimPlayer_Draw(&D_800A3580.unkFC);
     }
 }
 
@@ -1099,7 +1099,7 @@ void func_80043030(void) {
     func_800413FC();
     func_8004296C();
     if ((D_800A3580.unkAC & 0x20) && !(D_800A3580.unkAC & 0x200000) && !(D_800A94FC & 0x1000)) {
-        func_80011970(&D_800A3580.unkE0, D_800A3580.unk4);
+        Effect_AddThruster(&D_800A3580.unkE0, D_800A3580.unk4);
         if (180.0f == D_800A3580.unkF0) {
             D_800A3580.unkAC &= ~0x20;
         }
@@ -1118,8 +1118,8 @@ void func_80043030(void) {
         if (n != 0) {
             D_800A3580.unkC8 += n;
             Sound_Play(0xDE);
-            sprintf(D_8009E430, "%dUP\n NEXT %d", n, D_800A3580.unkA8);
-            func_800429A8(3, D_8009E430);
+            sprintf(gTextBuffer, "%dUP\n NEXT %d", n, D_800A3580.unkA8);
+            func_800429A8(3, gTextBuffer);
         }
     }
     if (D_800A3580.unkAC & 0x800) {
@@ -1146,7 +1146,7 @@ void func_80043270(struct S_41890_9A14 *input) {
         return;
     }
     input->unk1C |= 0x8000;
-    obj = D_80090BF0.unk18;
+    obj = gObjPool.unk18;
     for (i = 0; i < 0x40; i++, obj++) {
         if (!(obj->unk158 & 0x80000000)) {
             continue;
@@ -1176,7 +1176,7 @@ void func_80043270(struct S_41890_9A14 *input) {
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
-    obj = D_80090BF0.unk18;
+    obj = gObjPool.unk18;
     for (i = 0; i < 0x40; i++, obj++) {
         if (!(obj->unk158 & 0x80000000) || (obj->unk158 & 0x83000) || ((obj->unk158 & 4) && (obj->unk158 & 1)) ||
             (!(obj->unk158 & 0x2000000) && !(obj->unk158 & 0x40000000)) || (obj->unk158 & 8) || (obj->unk158 & 0x1000) ||
@@ -1230,5 +1230,5 @@ void func_80043270(struct S_41890_9A14 *input) {
         D_800A3580.unkAC &= ~0xC0000;
         input->unk1C |= 0x10;
     }
-    input->unk1A |= func_8000DE74(input->unk1, input->unk2);
+    input->unk1A |= PadMgr_StickToDirection(input->unk1, input->unk2);
 }

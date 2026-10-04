@@ -31,20 +31,20 @@ struct S_D_8009F670 {
     /* 0x000 */ char pad0[0x178];
     /* 0x178 */ s16 unk178;
 };
-extern struct S_D_8009E4B0 D_8009E4B0;
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009E4B0 gTextMetrics;
+extern struct S_D_8009F670 gGfx;
 extern s8 D_8009F7F4;
 extern u16 D_800A94FC;
 extern u16 D_80089A46;
-void func_8000A630(struct S_B230_1 *entry);
-void func_8000A848(void);
+void Opening_DrawCredit(struct S_B230_1 *entry);
+void Opening_UpdateCredits(void);
 extern u8 D_800A364C;
 extern struct S_D_800A94B0 gStage;
 extern struct S_D_800ABC28 gScreenScratch;
-void func_8000A794(void);
-void func_8000A828(void);
+void Opening_Init(void);
+void Opening_Destroy(void);
 
-struct S_B230_1 D_8006F4A0[12] = {
+struct S_B230_1 sOpeningCredits[12] = {
     { 1100, { "PRODUCER       ", " T.TAKAHASHI   " } },
     { 1420, { "SUPERVISER     ", " S.NAKAMOTO    " } },
     { 1740, { "PRODUCT MANAGER", " A.IKEDA       " } },
@@ -59,25 +59,25 @@ struct S_B230_1 D_8006F4A0[12] = {
     { -1, { NULL, NULL } },
 };
 
-void func_8000A630(struct S_B230_1 *entry) {
+void Opening_DrawCredit(struct S_B230_1 *entry) {
     char **line;
     s16 i;
     s16 y;
 
-    func_8001CA24();
-    func_800207A8(0xFF, 0xFF, 0xFF, gScreenScratch.unk4);
+    Text_SetupLargeFont();
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, gScreenScratch.unk4);
     line = entry->unk4;
     y = 0xBC;
     for (i = 0; i < 2; i++, y += 16, line++) {
-        func_8001CBEC(D_8009F670.unk178 - func_8001EF3C(*line) * D_8009E4B0.unk8 - 20, y, *line, 0);
+        Text_DrawLarge(gGfx.unk178 - Text_GetWidth(*line) * gTextMetrics.unk8 - 20, y, *line, 0);
     }
 }
 
 
 
-void func_8000A794(void) {
-    func_8001F9C0(1, 0x10, 0, 0, 0);
-    gScreenScratch.unk0 = D_8006F4A0;
+void Opening_Init(void) {
+    Fade_Start(1, 0x10, 0, 0, 0);
+    gScreenScratch.unk0 = sOpeningCredits;
     gScreenScratch.unk8 = 0;
     gScreenScratch.unkE = 0;
     gScreenScratch.unkF = -1;
@@ -91,11 +91,11 @@ void func_8000A794(void) {
 }
 
 
-void func_8000A828(void) {
+void Opening_Destroy(void) {
     Stage_Free();
 }
 
-void func_8000A848(void) {
+void Opening_UpdateCredits(void) {
     struct S_B230_1 *entry;
 
     if (gScreenScratch.unk0 != NULL) {
@@ -133,12 +133,12 @@ void func_8000A848(void) {
             break;
         }
         if (gScreenScratch.unkF >= 0) {
-            func_8000A630(gScreenScratch.unk0);
+            Opening_DrawCredit(gScreenScratch.unk0);
         }
     }
 }
 
-s32 func_8000A9A4(void) {
+s32 Opening_Update(void) {
     gScreenScratch.unk8 += 2;
     switch (gScreenScratch.unkE) {
     case 0:
@@ -149,19 +149,19 @@ s32 func_8000A9A4(void) {
     case 1:
         if ((D_800A94FC & 0x2000) || (D_80089A46 & 0x9000)) {
             gScreenScratch.unkE++;
-            func_8001F9C0(2, 0x10, 0, 0, 0);
+            Fade_Start(2, 0x10, 0, 0, 0);
             Music_FadeOut(0x1E);
         }
         break;
     case 2:
         if (!(D_8009F7F4 & 0xB)) {
-            func_8000A828();
+            Opening_Destroy();
             Game_ClearFrame();
             return 5;
         }
         break;
     }
     Stage_Update();
-    func_8000A848();
+    Opening_UpdateCredits();
     return 4;
 }

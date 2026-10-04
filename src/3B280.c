@@ -88,7 +88,7 @@ extern struct S_3B280_5 *D_800A94D8;
 extern void (*D_800765F0[])(struct S_3B280_6 *);
 extern void (*D_800766DC[])(struct S_3B280_1 *);
 extern void (*D_800766F0[])(struct S_3B280_1 *);
-extern f32 D_8009F868[4][4];
+extern f32 gMatrixStack[4][4];
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0xE060];
     /* 0xE060 */ f32 unkE060[4][4];
@@ -104,7 +104,7 @@ void func_8003B24C(void);
 struct S_D_800A0C30 D_800A0C30;
 
 void func_8003A680(u8 axis0, u8 axis1, u8 axis2) {
-    func_80022480((struct S_23060_0 *) D_800A0C30.unk88, axis0, axis1, axis2);
+    Math_SetAxisOrder((struct S_23060_0 *) D_800A0C30.unk88, axis0, axis1, axis2);
 }
 
 void func_8003A6BC(s32 offset, Vec3 *pos) {
@@ -176,7 +176,7 @@ void func_8003A990(void) {
 
     for (i = 0; i < 5; i++) {
         if (D_800A0C30.unk70C[i].unk0 != NULL) {
-            func_80022D40(D_800A0C30.unk70C[i].unk0);
+            Model_Free(D_800A0C30.unk70C[i].unk0);
         }
         if (D_800A0C30.unk70C[i].unk14 != 0) {
             File_Release(D_800A0C30.unk70C[i].unk14);
@@ -202,7 +202,7 @@ void func_8003AA70(s8 index) {
 
     layer = &D_800A0C30.unk70C[index];
     if (layer->unk0 != NULL) {
-        func_80022D40(layer->unk0);
+        Model_Free(layer->unk0);
     }
     if (layer->unk14 != 0) {
         File_Release(layer->unk14);
@@ -284,8 +284,8 @@ void func_8003AD08(void) {
     slot = &D_800A0C30.unkA68[2];
     for (i = 3; i > 0; i--, slot--) {
         if (slot->unk0 != NULL) {
-            memcpy(D_8009F868, slot->unk4, 0x40);
-            func_80023598(slot->unk0);
+            memcpy(gMatrixStack, slot->unk4, 0x40);
+            AnimPlayer_Draw(slot->unk0);
         }
     }
 }
@@ -314,7 +314,7 @@ void func_8003AD80(void) {
     point = D_800A0C30.unk10;
     for (i = 0; !(point->unk24 & 0x80); i++, point++) {
         if (point->unk14 != 0) {
-            point->unk0 = func_80022CA0(point->unk14, (void *) D_800A0C30.unkC->unk0, (void *) D_800A0C30.unkC->unk4);
+            point->unk0 = Model_LoadRaw(point->unk14, (void *) D_800A0C30.unkC->unk0, (void *) D_800A0C30.unkC->unk4);
         } else {
             point->unk0 = NULL;
         }
@@ -337,7 +337,7 @@ void func_8003AF2C(void) {
     point = D_800A0C30.unk10;
     for (i = 0; i < D_800A0C30.unkC->unk18; i++, point++) {
         if (point->unk0 != NULL) {
-            func_80022D40(point->unk0);
+            Model_Free(point->unk0);
         }
     }
     File_Release(D_800A0C30.unk0);
@@ -363,8 +363,8 @@ void func_8003AFEC(void) {
         return;
     }
     Math_MtxFIdentity(D_800A0C30.unk18);
-    func_8002249C(D_800A0C30.unk18, &D_800A0C30.unk108, D_800A0C30.unk88);
-    func_80022560(D_800A0C30.unk18, -D_800A0C30.unkF0.x, -D_800A0C30.unkF0.y, D_800A0C30.unkF0.z);
+    Math_MtxFRotateOrdered(D_800A0C30.unk18, &D_800A0C30.unk108, D_800A0C30.unk88);
+    Math_MtxFTranslate(D_800A0C30.unk18, -D_800A0C30.unkF0.x, -D_800A0C30.unkF0.y, D_800A0C30.unkF0.z);
     end = D_800A0C30.unk82 + D_800A0C30.unk84;
     node = &D_800A0C30.unk14[D_800A0C30.unk82];
     off[0] = 0.0f;
@@ -382,19 +382,19 @@ void func_8003AFEC(void) {
         if (point->unk0 == NULL) {
             continue;
         }
-        memcpy(D_8009F868, D_800A0C30.unk18, 0x40);
-        func_80022560(D_8009F868, node->unk0.x, node->unk0.y, node->unk0.z);
-        func_80022560(D_8009F868, off[0], off[1], off[2]);
+        memcpy(gMatrixStack, D_800A0C30.unk18, 0x40);
+        Math_MtxFTranslate(gMatrixStack, node->unk0.x, node->unk0.y, node->unk0.z);
+        Math_MtxFTranslate(gMatrixStack, off[0], off[1], off[2]);
         if (point->unk24 & 0x40) {
-            func_8002249C(D_8009F868, &D_800A0C30.unk58, D_800A0C30.unk88);
+            Math_MtxFRotateOrdered(gMatrixStack, &D_800A0C30.unk58, D_800A0C30.unk88);
         }
-        Math_MtxFMul(D_8009F868, D_8009F674->unkE060, D_8009F868);
+        Math_MtxFMul(gMatrixStack, D_8009F674->unkE060, gMatrixStack);
         switch (point->unk24 & ~0xC0) {
         case 1:
-            func_8003ACA0(D_8009F868, (struct S_23060_2 *) point);
+            func_8003ACA0(gMatrixStack, (struct S_23060_2 *) point);
             break;
         case 0:
-            func_80023598((struct S_23060_2 *) point);
+            AnimPlayer_Draw((struct S_23060_2 *) point);
             break;
         }
     }
@@ -433,7 +433,7 @@ void func_8003B27C(void) {
         point = D_800A0C30.unk10;
         for (i = 0; i < D_800A0C30.unkC->unk18; i++, point++) {
             if (point->unk0 != NULL) {
-                func_800240B0(point);
+                AnimPlayer_Update(point);
             }
         }
     }

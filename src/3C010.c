@@ -49,7 +49,7 @@ struct S_D_8009F670 {
     /* 0x44 */ f32 unk44;
 };
 extern struct S_D_800A0C30 D_800A0C30;
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 void func_8003B8A4(struct S_3C010_1 *tween);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
@@ -85,7 +85,7 @@ void func_8003B410(struct S_3C010_1 *tween) {
     times[1] = 0.0f;
     times[2] = tween->unk0;
     times[3] = tween->unk0 + 1.0f;
-    D_800A0C30.unk1D0 = func_8000CB50(vals, times, tween->unk20);
+    D_800A0C30.unk1D0 = Spline_Interpolate(vals, times, tween->unk20);
     tween->unk20 += 2.0f;
     if (tween->unk0 < tween->unk20) {
         tween->unk0 = -2.0f;
@@ -97,9 +97,9 @@ void func_8003B4D0(struct S_3C010_1 *tween) {
     Vec3 v;
 
     Math_MtxFIdentity(m);
-    func_800226D4(m, D_800A0C30.unk114);
-    func_800227D0(m, D_800A0C30.unk118);
-    func_800228C4(m, D_800A0C30.unk11C);
+    Math_MtxFRotateX(m, D_800A0C30.unk114);
+    Math_MtxFRotateY(m, D_800A0C30.unk118);
+    Math_MtxFRotateZ(m, D_800A0C30.unk11C);
     v.x = 0.0f;
     v.z = 0.0f;
     v.y = D_800A0C30.unk1D0 * 2;
@@ -127,7 +127,7 @@ void func_8003B61C(struct S_3C010_1 *tween) {
     times[1] = 0.0f;
     times[2] = tween->unk0;
     times[3] = tween->unk0 + 1.0f;
-    D_800A0C30.unk114 = func_8000CB50(vals, times, tween->unk20);
+    D_800A0C30.unk114 = Spline_Interpolate(vals, times, tween->unk20);
     if (D_800A0C30.unk80 & 1) {
         vals[0] = vals[1] = tween->unk24;
         vals[2] = vals[3] = tween->unk1C;
@@ -135,7 +135,7 @@ void func_8003B61C(struct S_3C010_1 *tween) {
         times[1] = 0.0f;
         times[2] = tween->unk0;
         times[3] = tween->unk0 + 1.0f;
-        D_800A0C30.unk108 = func_8000CB50(vals, times, tween->unk20);
+        D_800A0C30.unk108 = Spline_Interpolate(vals, times, tween->unk20);
         D_800A0C30.unk7C = D_800A0C30.unk108 - tween->unk24;
         if (ABS(D_800A0C30.unk7C) > 45.0f) {
             D_800A0C30.unk7C = ((D_800A0C30.unk7C < 0) ? -1 : 1) * 90.0f - D_800A0C30.unk7C;
@@ -157,7 +157,7 @@ void func_8003B7D8(struct S_3C010_1 *tween) {
     times[1] = 0.0f;
     times[2] = tween->unk0;
     times[3] = tween->unk0 + 1.0f;
-    D_800A0C30.unk10C = func_8000CB50(vals, times, tween->unk20);
+    D_800A0C30.unk10C = Spline_Interpolate(vals, times, tween->unk20);
     D_800A0C30.unk78 = D_800A0C30.unk10C;
     tween->unk20 += 2.0f;
     if (tween->unk0 < tween->unk20) {
@@ -180,7 +180,7 @@ void func_8003B8A4(struct S_3C010_1 *tween) {
     times[1] = 0.0f;
     times[2] = tween->unk0;
     times[3] = tween->unk0 + 1.0f;
-    D_800A0C30.unk11C = func_8000CB50(vals, times, tween->unk20);
+    D_800A0C30.unk11C = Spline_Interpolate(vals, times, tween->unk20);
     if (D_800A0C30.unk80 & 2) {
         vals[0] = vals[1] = 0.0f;
         vals[3] = vals[4] = 0.0f;
@@ -195,10 +195,10 @@ void func_8003B8A4(struct S_3C010_1 *tween) {
         } else {
             k = 1;
         }
-        if (func_8000CB50(&vals[k], &times[k], tween->unk20) < 0) {
-            d = -func_8000CB50(&vals[k], &times[k], tween->unk20);
+        if (Spline_Interpolate(&vals[k], &times[k], tween->unk20) < 0) {
+            d = -Spline_Interpolate(&vals[k], &times[k], tween->unk20);
         } else {
-            d = func_8000CB50(&vals[k], &times[k], tween->unk20);
+            d = Spline_Interpolate(&vals[k], &times[k], tween->unk20);
         }
         if (-tween->unk1C < tween->unk2C) {
             sign = -1;
@@ -214,7 +214,7 @@ void func_8003B8A4(struct S_3C010_1 *tween) {
         times[1] = 0.0f;
         times[2] = tween->unk0;
         times[3] = tween->unk0 + 1.0f;
-        D_800A0C30.unk110 = func_8000CB50(vals, times, tween->unk20);
+        D_800A0C30.unk110 = Spline_Interpolate(vals, times, tween->unk20);
     }
     tween->unk20 += 2.0f;
     if (tween->unk0 < tween->unk20) {
@@ -232,7 +232,7 @@ void func_8003BB08(struct S_3C010_1 *tween) {
     times[1] = 0.0f;
     times[2] = tween->unk0;
     times[3] = tween->unk0 + 1.0f;
-    D_800A0C30.unkF0 = func_8000CB50(vals, times, tween->unk20);
+    D_800A0C30.unkF0 = Spline_Interpolate(vals, times, tween->unk20);
     tween->unk20 += 2.0f;
     if (tween->unk0 < tween->unk20) {
         tween->unk0 = -2.0f;
@@ -249,7 +249,7 @@ void func_8003BBC8(struct S_3C010_1 *tween) {
     times[1] = 0.0f;
     times[2] = tween->unk0;
     times[3] = tween->unk0 + 1.0f;
-    D_800A0C30.unkF4 = func_8000CB50(vals, times, tween->unk20);
+    D_800A0C30.unkF4 = Spline_Interpolate(vals, times, tween->unk20);
     tween->unk20 += 2.0f;
     if (tween->unk0 < tween->unk20) {
         tween->unk0 = -2.0f;
@@ -266,7 +266,7 @@ void func_8003BC88(struct S_3C010_1 *tween) {
     times[1] = 0.0f;
     times[2] = tween->unk0;
     times[3] = tween->unk0 + 1.0f;
-    D_800A0C30.unkF8 = func_8000CB50(vals, times, tween->unk20);
+    D_800A0C30.unkF8 = Spline_Interpolate(vals, times, tween->unk20);
     tween->unk20 += 2.0f;
     if (tween->unk0 < tween->unk20) {
         tween->unk0 = -2.0f;
@@ -283,9 +283,9 @@ void func_8003BD48(struct S_3C010_1 *tween) {
     times[1] = tween->unk4;
     times[2] = tween->unk8;
     times[3] = tween->unk8 + 1.0f;
-    D_8009F670.unk30 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    gGfx.unk30 = Spline_Interpolate(vals, times, D_800A0C30.unk70);
     if (tween->unk8 < D_800A0C30.unk70) {
-        D_8009F670.unk30 = tween->unk10;
+        gGfx.unk30 = tween->unk10;
         tween->unk0 = -2.0f;
     }
 }
@@ -300,9 +300,9 @@ void func_8003BE04(struct S_3C010_1 *tween) {
     times[1] = tween->unk4;
     times[2] = tween->unk8;
     times[3] = tween->unk8 + 1.0f;
-    D_8009F670.unk34 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    gGfx.unk34 = Spline_Interpolate(vals, times, D_800A0C30.unk70);
     if (tween->unk8 < D_800A0C30.unk70) {
-        D_8009F670.unk34 = tween->unk10;
+        gGfx.unk34 = tween->unk10;
         tween->unk0 = -2.0f;
     }
 }
@@ -317,9 +317,9 @@ void func_8003BEC0(struct S_3C010_1 *tween) {
     times[1] = tween->unk4;
     times[2] = tween->unk8;
     times[3] = tween->unk8 + 1.0f;
-    D_8009F670.unk38 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    gGfx.unk38 = Spline_Interpolate(vals, times, D_800A0C30.unk70);
     if (tween->unk8 < D_800A0C30.unk70) {
-        D_8009F670.unk38 = tween->unk10;
+        gGfx.unk38 = tween->unk10;
         tween->unk0 = -2.0f;
     }
 }
@@ -334,9 +334,9 @@ void func_8003BF7C(struct S_3C010_1 *tween) {
     times[1] = tween->unk4;
     times[2] = tween->unk8;
     times[3] = tween->unk8 + 1.0f;
-    D_8009F670.unk3C = func_8000CB50(vals, times, D_800A0C30.unk70);
+    gGfx.unk3C = Spline_Interpolate(vals, times, D_800A0C30.unk70);
     if (tween->unk8 < D_800A0C30.unk70) {
-        D_8009F670.unk3C = tween->unk10;
+        gGfx.unk3C = tween->unk10;
         tween->unk0 = -2.0f;
     }
 }
@@ -351,9 +351,9 @@ void func_8003C038(struct S_3C010_1 *tween) {
     times[1] = tween->unk4;
     times[2] = tween->unk8;
     times[3] = tween->unk8 + 1.0f;
-    D_8009F670.unk40 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    gGfx.unk40 = Spline_Interpolate(vals, times, D_800A0C30.unk70);
     if (tween->unk8 < D_800A0C30.unk70) {
-        D_8009F670.unk40 = tween->unk10;
+        gGfx.unk40 = tween->unk10;
         tween->unk0 = -2.0f;
     }
 }
@@ -368,9 +368,9 @@ void func_8003C0F4(struct S_3C010_1 *tween) {
     times[1] = tween->unk4;
     times[2] = tween->unk8;
     times[3] = tween->unk8 + 1.0f;
-    D_8009F670.unk44 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    gGfx.unk44 = Spline_Interpolate(vals, times, D_800A0C30.unk70);
     if (tween->unk8 < D_800A0C30.unk70) {
-        D_8009F670.unk44 = tween->unk10;
+        gGfx.unk44 = tween->unk10;
         tween->unk0 = -2.0f;
     }
 }
@@ -385,7 +385,7 @@ void func_8003C1B0(struct S_3C010_1 *tween) {
     times[1] = tween->unk4;
     times[2] = tween->unk8;
     times[3] = tween->unk8 + 1.0f;
-    D_800A0C30.unkF0 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    D_800A0C30.unkF0 = Spline_Interpolate(vals, times, D_800A0C30.unk70);
     if (tween->unk8 < D_800A0C30.unk70) {
         D_800A0C30.unkF0 = tween->unk10;
         tween->unk0 = -2.0f;
@@ -402,7 +402,7 @@ void func_8003C26C(struct S_3C010_1 *tween) {
     times[1] = tween->unk4;
     times[2] = tween->unk8;
     times[3] = tween->unk8 + 1.0f;
-    D_800A0C30.unkF8 = func_8000CB50(vals, times, D_800A0C30.unk70);
+    D_800A0C30.unkF8 = Spline_Interpolate(vals, times, D_800A0C30.unk70);
     if (tween->unk8 < D_800A0C30.unk70) {
         D_800A0C30.unkF8 = tween->unk10;
         tween->unk0 = -2.0f;

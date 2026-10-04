@@ -88,7 +88,7 @@ struct S_D_800ABC28 {
     /* 0x0 */ u8 unk0;
     /* 0x1 */ u8 unk1;
 };
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 extern struct S_D_800ABC28 gScreenScratch;
 extern u8 D_781D80[];
 extern u8 D_7888B0[];
@@ -102,13 +102,13 @@ extern s8 D_80089A15;
 extern s8 D_80089A16;
 extern u16 D_80089A2E;
 /* The button for each repeat counter. */
-u16 func_8000DE74(s8 x, s8 y);
+u16 PadMgr_StickToDirection(s8 x, s8 y);
 struct S_D_8009E4B0 {
     /* 0x0 */ char pad0[0x8];
     /* 0x8 */ s16 unk8;
 };
-extern struct S_D_8009E4B0 D_8009E4B0;
-extern s8 D_8009E430;
+extern struct S_D_8009E4B0 gTextMetrics;
+extern s8 gTextBuffer;
 extern s32 D_800A3624;
 extern s32 D_800A36CC;
 extern s16 D_800A36D0;
@@ -121,21 +121,21 @@ int sprintf(char *, const char *, ...);
 extern u16 D_80089A48;
 extern s16 gMenuState;
 extern s8 D_800A951D;
-void func_8000E3F4(void);
+void Continue_Draw(void);
 extern u8 D_800899EE;
 extern u8 D_80089A00;
 extern OSMesgQueue D_800899B4;
 extern u8 D_800A9C87;
-void func_8000DAC0(void *arg);
+void PadMgr_ThreadEntry(void *arg);
 extern void *D_800899E8;
 extern OSContStatus D_800899EC;
 extern s32 D_80089A14;
 extern u8 D_80089A4B;
 extern s32 gBootStack;
 extern s32 D_8009F800;
-void func_8000DD68(void);
-void func_8000E298(s32 request);
-void func_8000E3C8(void);
+void PadMgr_Init(void);
+void PadMgr_Request(s32 request);
+void Continue_Free(void);
 
 /* The scheduler client of src/530E0.c (its message queue at 0x104 is D_800899B4). */
 struct S_530E0_0 {
@@ -147,22 +147,22 @@ struct S_530E0_0 {
     /* 0x11D */ u8 unk11D;
     /* 0x11E */ u8 unk11E;
 };
-u16 D_8006F560[14] = { 0x8000, 0x4000, 0x20, 0x10, 0x2000, 0x1000, 0x800, 0x200, 0x100, 0x400, 0x8, 0x2, 0x1, 0x4 };
-/* The handlers for the requests in D_800899D0.unk74. */
-void (*D_8006F57C[3])(void) = { func_8000FE8C, func_8000FDB0, func_8000F75C };
-u16 D_8006F588[4] = { 0x800, 0x100, 0x400, 0x200 };
-OSThread D_80089700;
-struct S_530E0_0 D_800898B0;
-struct S_D_800899D0 D_800899D0;
+u16 sPadRepeatButtons[14] = { 0x8000, 0x4000, 0x20, 0x10, 0x2000, 0x1000, 0x800, 0x200, 0x100, 0x400, 0x8, 0x2, 0x1, 0x4 };
+/* The handlers for the requests in gController.unk74. */
+void (*sPadRequestHandlers[3])(void) = { Save_Write, Save_Read, Rumble_Probe };
+u16 sStickDirections[4] = { 0x800, 0x100, 0x400, 0x200 };
+OSThread sPadThread;
+struct S_530E0_0 sPadSchedClient;
+struct S_D_800899D0 gController;
 
-void func_8000DAC0(void *arg) {
+void PadMgr_ThreadEntry(void *arg) {
     s16 i;
     s32 bit;
     OSMesg msg;
     u8 oldPak;
 
     Sys_DisableFpuExceptions();
-    Sched_AddClient(&D_800898B0, 0, 1);
+    Sched_AddClient(&sPadSchedClient, 0, 1);
     while (TRUE) {
         osRecvMesg(&D_800899B4, &msg, OS_MESG_BLOCK);
         if (D_800A9C87 != 0) {
@@ -171,77 +171,77 @@ void func_8000DAC0(void *arg) {
         if (msg != NULL) {
             continue;
         }
-        D_800899D0.unk70++;
-        if (osContStartReadData(&D_800899D0.unk0) == 0) {
-            osRecvMesg(&D_800899D0.unk0, NULL, OS_MESG_BLOCK);
+        gController.unk70++;
+        if (osContStartReadData(&gController.unk0) == 0) {
+            osRecvMesg(&gController.unk0, NULL, OS_MESG_BLOCK);
             osContGetReadData(&D_800899FC);
         } else {
             func_8003EF48((u8 *) &D_800899FC, 0, 0x18);
         }
-        if (D_800899D0.unk70 % 10 == 0) {
-            if (osContStartQuery(&D_800899D0.unk0) == 0) {
-                osRecvMesg(&D_800899D0.unk0, NULL, OS_MESG_BLOCK);
+        if (gController.unk70 % 10 == 0) {
+            if (osContStartQuery(&gController.unk0) == 0) {
+                osRecvMesg(&gController.unk0, NULL, OS_MESG_BLOCK);
                 osContGetQuery(&D_800899EC);
             } else {
                 func_8003EF48((u8 *) &D_800899EC, 0, 0x10);
             }
         }
-        D_800899D0.unk68 = D_800899D0.unk64;
-        D_800899D0.unk64 = D_800899D0.unk2C;
-        D_800899D0.unk66 = D_800899D0.unk64 ^ D_800899D0.unk68;
-        D_800899D0.unk66 &= D_800899D0.unk64;
-        D_800899D0.unk6A |= D_800899D0.unk64;
-        D_800899D0.unk6C |= D_800899D0.unk66;
-        oldPak = D_800899D0.unk7C;
-        if (D_800899D0.unk1F == 0 && D_80089A00 == 0) {
-            D_800899D0.unk7B |= 1;
-            D_800899D0.unk44 = 1;
+        gController.unk68 = gController.unk64;
+        gController.unk64 = gController.unk2C;
+        gController.unk66 = gController.unk64 ^ gController.unk68;
+        gController.unk66 &= gController.unk64;
+        gController.unk6A |= gController.unk64;
+        gController.unk6C |= gController.unk66;
+        oldPak = gController.unk7C;
+        if (gController.unk1F == 0 && D_80089A00 == 0) {
+            gController.unk7B |= 1;
+            gController.unk44 = 1;
         } else {
-            D_800899D0.unk44 = 0;
-            D_800899D0.unk7B &= ~1;
+            gController.unk44 = 0;
+            gController.unk7B &= ~1;
         }
         if (D_800899EE & 1) {
-            D_800899D0.unk7C |= 1;
+            gController.unk7C |= 1;
         } else {
-            D_800899D0.unk7C &= ~1;
+            gController.unk7C &= ~1;
         }
-        if (oldPak != D_800899D0.unk7C) {
-            func_8000E298(4);
+        if (oldPak != gController.unk7C) {
+            PadMgr_Request(4);
         }
         for (i = 0, bit = 1; i < 3; i++, bit <<= 1) {
-            if (D_800899D0.unk74 & bit) {
-                D_8006F57C[i]();
-                D_800899D0.unk74 &= ~bit;
+            if (gController.unk74 & bit) {
+                sPadRequestHandlers[i]();
+                gController.unk74 &= ~bit;
             }
         }
-        if (D_800899D0.unk70 & 1) {
-            func_8000F644();
+        if (gController.unk70 & 1) {
+            Rumble_Update();
         }
     }
 }
 
 
 
-void func_8000DD68(void) {
-    osCreateMesgQueue(&D_800899D0.unk0, &D_800899E8, 1);
-    osSetEventMesg(5U, &D_800899D0.unk0, NULL);
-    osContInit(&D_800899D0.unk0, &D_80089A4B, &D_800899EC);
-    D_800899D0.unk7A = D_800899D0.unk7B & 1;
+void PadMgr_Init(void) {
+    osCreateMesgQueue(&gController.unk0, &D_800899E8, 1);
+    osSetEventMesg(5U, &gController.unk0, NULL);
+    osContInit(&gController.unk0, &D_80089A4B, &D_800899EC);
+    gController.unk7A = gController.unk7B & 1;
     osContSetCh(1U);
     func_8003EF48(&D_80089A14, 0, 0x2A);
-    if ((D_800899D0.unk7B & 1) && !(D_800899D0.unk1F & 8)) {
-        D_800899D0.unk44 = 1;
+    if ((gController.unk7B & 1) && !(gController.unk1F & 8)) {
+        gController.unk44 = 1;
     }
-    D_800899D0.unk70 = 0;
-    D_800899D0.unk74 = 0;
-    D_800899D0.unk7C = 0;
-    D_800899D0.unk7D = 0;
-    D_800899D0.unk7E = osEepromProbe(&D_800899D0.unk0);
-    osCreateThread(&D_80089700, 3, func_8000DAC0, NULL, &gBootStack, 0xB);
-    osStartThread(&D_80089700);
+    gController.unk70 = 0;
+    gController.unk74 = 0;
+    gController.unk7C = 0;
+    gController.unk7D = 0;
+    gController.unk7E = osEepromProbe(&gController.unk0);
+    osCreateThread(&sPadThread, 3, PadMgr_ThreadEntry, NULL, &gBootStack, 0xB);
+    osStartThread(&sPadThread);
 }
 
-u16 func_8000DE74(s8 x, s8 y) {
+u16 PadMgr_StickToDirection(s8 x, s8 y) {
     u16 dir;
     f32 angle;
     u16 quadrant;
@@ -254,71 +254,71 @@ u16 func_8000DE74(s8 x, s8 y) {
         }
         quadrant = angle / 90.0f;
         if (quadrant < 4) {
-            dir |= D_8006F588[quadrant];
+            dir |= sStickDirections[quadrant];
         }
     }
     return dir;
 }
 
-void func_8000DFF0(void) {
+void PadMgr_UpdateInput(void) {
     u16 *mask;
     u8 *counter;
     s16 i;
     u16 held;
     s8 stickX;
 
-    D_800899D0.unk76 = 0;
-    D_800899D0.unk78 = 0;
-    if (D_800899D0.unk44 != 0) {
+    gController.unk76 = 0;
+    gController.unk78 = 0;
+    if (gController.unk44 != 0) {
         stickX = D_800899FE;
-        D_800899D0.unk5C = D_800899D0.unk58;
-        D_800899D0.unk62 = D_800899D0.unk5E;
+        gController.unk5C = gController.unk58;
+        gController.unk62 = gController.unk5E;
         if (ABS(stickX) < 8) {
-            D_800899D0.unk45 = 0;
+            gController.unk45 = 0;
         } else {
             D_80089A15 = stickX;
         }
         if (ABS(D_800899FF) < 8) {
-            D_800899D0.unk46 = 0;
+            gController.unk46 = 0;
         } else {
             D_80089A16 = D_800899FF;
         }
-        if (ABS(D_800899D0.unk45) >= 62) {
-            D_800899D0.unk45 = (D_800899D0.unk45 < 0 ? -1 : 1) * 61;
+        if (ABS(gController.unk45) >= 62) {
+            gController.unk45 = (gController.unk45 < 0 ? -1 : 1) * 61;
         }
-        if (ABS(D_800899D0.unk46) >= 64) {
-            D_800899D0.unk46 = (D_800899D0.unk46 < 0 ? -1 : 1) * 63;
+        if (ABS(gController.unk46) >= 64) {
+            gController.unk46 = (gController.unk46 < 0 ? -1 : 1) * 63;
         }
-        D_800899D0.unk58 = func_8000DE74(D_800899D0.unk45, D_800899D0.unk46);
+        gController.unk58 = PadMgr_StickToDirection(gController.unk45, gController.unk46);
         D_80089A2E = D_800899FC.button;
-        D_800899D0.unk5A = D_800899D0.unk58 ^ D_800899D0.unk5C;
-        D_800899D0.unk5A &= D_800899D0.unk58;
-        D_800899D0.unk60 = D_800899D0.unk5E ^ D_800899D0.unk62;
-        D_800899D0.unk60 &= D_800899D0.unk5E;
-        D_800899D0.unk5E |= D_800899D0.unk6A;
-        D_800899D0.unk60 |= D_800899D0.unk6C;
+        gController.unk5A = gController.unk58 ^ gController.unk5C;
+        gController.unk5A &= gController.unk58;
+        gController.unk60 = gController.unk5E ^ gController.unk62;
+        gController.unk60 &= gController.unk5E;
+        gController.unk5E |= gController.unk6A;
+        gController.unk60 |= gController.unk6C;
     } else {
-        D_800899D0.unk45 = 0;
-        D_800899D0.unk46 = 0;
-        D_800899D0.unk58 = 0;
-        D_800899D0.unk5A = 0;
-        D_800899D0.unk5C = 0;
-        D_800899D0.unk5E = 0;
-        D_800899D0.unk60 = 0;
-        D_800899D0.unk62 = 0;
+        gController.unk45 = 0;
+        gController.unk46 = 0;
+        gController.unk58 = 0;
+        gController.unk5A = 0;
+        gController.unk5C = 0;
+        gController.unk5E = 0;
+        gController.unk60 = 0;
+        gController.unk62 = 0;
     }
-    D_800899D0.unk6A = 0;
-    D_800899D0.unk6C = 0;
-    D_800899D0.unk56 = 0;
-    held = D_800899D0.unk5E | D_800899D0.unk58;
-    mask = D_8006F560;
+    gController.unk6A = 0;
+    gController.unk6C = 0;
+    gController.unk56 = 0;
+    held = gController.unk5E | gController.unk58;
+    mask = sPadRepeatButtons;
     counter = (u8 *) &D_80089A16 + 1;
     for (i = 0; i < 14; i++) {
         if (*mask & held) {
             *counter += 2;
             if (*counter > 30.0f) {
                 *counter = 30;
-                D_800899D0.unk56 |= *mask;
+                gController.unk56 |= *mask;
             }
         } else {
             *counter = 0;
@@ -326,84 +326,84 @@ void func_8000DFF0(void) {
         mask++;
         counter++;
     }
-    D_800899D0.unk76 = D_800899D0.unk76 | D_800899D0.unk5E | D_800899D0.unk58;
-    D_800899D0.unk78 = D_800899D0.unk78 | D_800899D0.unk60 | D_800899D0.unk5A;
+    gController.unk76 = gController.unk76 | gController.unk5E | gController.unk58;
+    gController.unk78 = gController.unk78 | gController.unk60 | gController.unk5A;
 }
 
 
 
-void func_8000E298(s32 request) {
-    D_800899D0.unk74 |= request;
+void PadMgr_Request(s32 request) {
+    gController.unk74 |= request;
 }
 
-void func_8000E2B0(void) {
-    func_8001F9C0(1, 0x10, 0, 0, 0);
+void Continue_Init(void) {
+    Fade_Start(1, 0x10, 0, 0, 0);
     gScreenScratch.unk0 = 0;
     gScreenScratch.unk1 = 0;
-    D_8009F670.unk190 = File_LoadCompressed((u32) D_781D80, (u32) D_7888B0);
-    D_8009F670.unk198.imageW = 320 << 2;
-    D_8009F670.unk198.imageH = 240 << 2;
-    D_8009F670.unk198.frameW = D_8009F670.unk178 << 2;
-    D_8009F670.unk198.frameH = D_8009F670.unk17A << 2;
-    D_8009F670.unk198.imageX = 0;
-    D_8009F670.unk198.imageY = 0;
-    D_8009F670.unk198.frameX = 0;
-    D_8009F670.unk198.frameY = 0;
-    D_8009F670.unk198.imagePtr = 0x1000008;
-    D_8009F670.unk198.imageLoad = 0xFFF4;
-    D_8009F670.unk198.imageFmt = 2;
-    D_8009F670.unk198.imageSiz = 1;
-    D_8009F670.unk198.imagePal = 0;
-    D_8009F670.unk198.imageFlip = 0;
-    guS2DInitBg(&D_8009F670.unk198);
-    D_8009F670.unk1C0.type = 0x30;
-    D_8009F670.unk1C0.image = (u64 *) 0x1012C10;
-    D_8009F670.unk1C0.phead = 0x100;
-    D_8009F670.unk1C0.pnum = 0xFF;
-    D_8009F670.unk1C0.zero = 0;
-    D_8009F670.unk1C0.sid = 0;
-    D_8009F670.unk1C0.flag = 0x1012C10;
-    D_8009F670.unk1C0.mask = -1;
+    gGfx.unk190 = File_LoadCompressed((u32) D_781D80, (u32) D_7888B0);
+    gGfx.unk198.imageW = 320 << 2;
+    gGfx.unk198.imageH = 240 << 2;
+    gGfx.unk198.frameW = gGfx.unk178 << 2;
+    gGfx.unk198.frameH = gGfx.unk17A << 2;
+    gGfx.unk198.imageX = 0;
+    gGfx.unk198.imageY = 0;
+    gGfx.unk198.frameX = 0;
+    gGfx.unk198.frameY = 0;
+    gGfx.unk198.imagePtr = 0x1000008;
+    gGfx.unk198.imageLoad = 0xFFF4;
+    gGfx.unk198.imageFmt = 2;
+    gGfx.unk198.imageSiz = 1;
+    gGfx.unk198.imagePal = 0;
+    gGfx.unk198.imageFlip = 0;
+    guS2DInitBg(&gGfx.unk198);
+    gGfx.unk1C0.type = 0x30;
+    gGfx.unk1C0.image = (u64 *) 0x1012C10;
+    gGfx.unk1C0.phead = 0x100;
+    gGfx.unk1C0.pnum = 0xFF;
+    gGfx.unk1C0.zero = 0;
+    gGfx.unk1C0.sid = 0;
+    gGfx.unk1C0.flag = 0x1012C10;
+    gGfx.unk1C0.mask = -1;
     Music_Play(0x10);
 }
 
 
-void func_8000E3C8(void) {
+void Continue_Free(void) {
     Music_Stop();
     File_Release(D_8009F800);
 }
 
-void func_8000E3F4(void) {
-    func_80021D04(1);
-    func_800211BC();
-    func_80021338(0);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_COPY);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) D_8009F670.unk190 + 0x80000000);
-    func_80020808(1, 3);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
-    gSPObjLoadTxtr(D_8009F670.unk4->unk8++, D_8009F830);
-    gSPBgRectCopy(D_8009F670.unk4->unk8++, &D_8009F670.unk198);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_8001CA24();
-    func_8001CBEC(40, 180, "YES", 0);
-    func_8001CBEC(40, 196, "NO ", 0);
-    func_8001CBEC(28, gScreenScratch.unk1 * 16 + 180, ">", 0);
-    sprintf((char *) &D_8009E430, "LAST SCORE %9d", D_800A3624);
-    func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), 88, (char *) &D_8009E430, 0);
-    sprintf((char *) &D_8009E430, "HIGH SCORE %9d", D_800A36CC);
-    func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), 104, (char *) &D_8009E430, 0);
-    sprintf((char *) &D_8009E430, "MAX  HIT   %9d", D_800A36D0);
-    func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), 120, (char *) &D_8009E430, 0);
+void Continue_Draw(void) {
+    Gfx_BeginTask(1);
+    Gfx_ClearDepth();
+    Gfx_SetColorImage(0);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_COPY);
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32) gGfx.unk190 + 0x80000000);
+    Gfx_SetRenderMode(1, 3);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gSPObjLoadTxtr(gGfx.unk4->unk8++, D_8009F830);
+    gSPBgRectCopy(gGfx.unk4->unk8++, &gGfx.unk198);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_1CYCLE);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Text_SetupLargeFont();
+    Text_DrawLarge(40, 180, "YES", 0);
+    Text_DrawLarge(40, 196, "NO ", 0);
+    Text_DrawLarge(28, gScreenScratch.unk1 * 16 + 180, ">", 0);
+    sprintf((char *) &gTextBuffer, "LAST SCORE %9d", D_800A3624);
+    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), 88, (char *) &gTextBuffer, 0);
+    sprintf((char *) &gTextBuffer, "HIGH SCORE %9d", D_800A36CC);
+    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), 104, (char *) &gTextBuffer, 0);
+    sprintf((char *) &gTextBuffer, "MAX  HIT   %9d", D_800A36D0);
+    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), 120, (char *) &gTextBuffer, 0);
 }
 
-s32 func_8000E700(void) {
+s32 Continue_Update(void) {
     switch (gScreenScratch.unk0) {
     case 0:
-        if (!(D_8009F670.unk184 & 0xB)) {
+        if (!(gGfx.unk184 & 0xB)) {
             gScreenScratch.unk0++;
         }
         break;
@@ -414,13 +414,13 @@ s32 func_8000E700(void) {
         }
         if (D_80089A48 & 0x9000) {
             Music_FadeOut(0x1E);
-            func_8001F9C0(2, 0xC, 0, 0, 0);
+            Fade_Start(2, 0xC, 0, 0, 0);
             gScreenScratch.unk0++;
         }
         break;
     case 2:
-        if (!(D_8009F670.unk184 & 0xB)) {
-            func_8000E3C8();
+        if (!(gGfx.unk184 & 0xB)) {
+            Continue_Free();
             Game_ClearFrame();
             if (gScreenScratch.unk1 != 0) {
                 gMenuState = 0x12;
@@ -431,6 +431,6 @@ s32 func_8000E700(void) {
         }
         break;
     }
-    func_8000E3F4();
+    Continue_Draw();
     return 0x1E;
 }

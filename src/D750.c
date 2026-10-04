@@ -1,7 +1,7 @@
 #include "common.h"
 
 #define FABS(x) ((x) < 0.0f ? -(x) : (x))
-f32 func_8000CB50(f32 *val, f32 *t, f32 x);
+f32 Spline_Interpolate(f32 *val, f32 *t, f32 x);
 /* A position key: the position and its time (negative: hold, -2: end). */
 struct S_D750_1 {
     /* 0x00 */ Vec3 unk0;
@@ -9,7 +9,7 @@ struct S_D750_1 {
 };
 
 
-f32 func_8000CB50(f32 *val, f32 *t, f32 x) {
+f32 Spline_Interpolate(f32 *val, f32 *t, f32 x) {
     s16 i;
     f32 slope[2];
     f32 ds;
@@ -80,7 +80,7 @@ f32 func_8000CB50(f32 *val, f32 *t, f32 x) {
     return ds / (2.0f * k) * h * h + ((y1 - y0) / k - ds / 2.0f) * h + y0;
 }
 
-u8 func_8000CE14(struct S_D750_1 *keys, Vec3 *out, f32 x) {
+u8 Spline_EvalVec3Keys(struct S_D750_1 *keys, Vec3 *out, f32 x) {
     f32 t[4];
     f32 val[4];
 
@@ -110,21 +110,21 @@ u8 func_8000CE14(struct S_D750_1 *keys, Vec3 *out, f32 x) {
     val[1] = keys[1].unk0.x;
     val[2] = keys[2].unk0.x;
     val[3] = keys[3].unk0.x;
-    out->x = func_8000CB50(val, t, x);
+    out->x = Spline_Interpolate(val, t, x);
     val[0] = keys[0].unk0.y;
     val[1] = keys[1].unk0.y;
     val[2] = keys[2].unk0.y;
     val[3] = keys[3].unk0.y;
-    out->y = func_8000CB50(val, t, x);
+    out->y = Spline_Interpolate(val, t, x);
     val[0] = keys[0].unk0.z;
     val[1] = keys[1].unk0.z;
     val[2] = keys[2].unk0.z;
     val[3] = keys[3].unk0.z;
-    out->z = func_8000CB50(val, t, x);
+    out->z = Spline_Interpolate(val, t, x);
     return 0;
 }
 
-s32 func_8000D11C(f32 *keys, f32 *out, f32 x) {
+s32 Spline_EvalFloatKeys(f32 *keys, f32 *out, f32 x) {
     f32 t[4];
     f32 val[4];
 
@@ -154,6 +154,6 @@ s32 func_8000D11C(f32 *keys, f32 *out, f32 x) {
     val[1] = keys[2];
     val[2] = keys[4];
     val[3] = keys[6];
-    *out = func_8000CB50(val, t, x);
+    *out = Spline_Interpolate(val, t, x);
     return 0;
 }

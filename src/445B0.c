@@ -44,7 +44,7 @@ struct S_445B0_3 {
 extern struct S_445B0_2 gScoreTable[];
 extern char *gRankSuffixes[];
 int sprintf(char *, const char *, ...);
-extern s8 D_8009E430;
+extern s8 gTextBuffer;
 extern u8 D_800ABC2C;
 void Options_Apply(s8 which);
 extern s32 D_8009F800;
@@ -107,10 +107,10 @@ struct S_D_8009E4B0 {
     /* 0x8 */ s16 unk8;
 };
 extern struct S_D_800ABC28 gScreenScratch;
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 extern struct S_445B0_2 gPasswordTable[];
 extern u16 D_80089A44;
-extern struct S_D_8009E4B0 D_8009E4B0;
+extern struct S_D_8009E4B0 gTextMetrics;
 extern char D_800A1800[];
 extern u8 D_7CBA50[];
 extern u8 D_7CE180[];
@@ -218,7 +218,7 @@ void Options_Apply(s8 which) {
 }
 
 void Options_DrawValue(struct S_445B0_1 *item, s16 x, s16 y) {
-    func_8001CBEC(x, y, item->unkC[item->unk2], 0);
+    Text_DrawLarge(x, y, item->unkC[item->unk2], 0);
 }
 
 void Options_DrawScores(struct S_445B0_1 *item, s16 x, s16 y) {
@@ -227,20 +227,20 @@ void Options_DrawScores(struct S_445B0_1 *item, s16 x, s16 y) {
     struct S_445B0_3 *spr;
 
     Options_DrawValue(item, x, y);
-    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     entry = &gScoreTable[item->unk2 * 5];
     for (i = 0; i < 5; i++, entry++) {
-        sprintf((char *) &D_8009E430, "%d%s\t%s\t%9d\t%5d", i + 1, gRankSuffixes[i], entry->unk7, entry->unk0, entry->unk4);
-        func_8001CBEC(20, i * 16 + 100, (char *) &D_8009E430, 1);
+        sprintf((char *) &gTextBuffer, "%d%s\t%s\t%9d\t%5d", i + 1, gRankSuffixes[i], entry->unk7, entry->unk0, entry->unk4);
+        Text_DrawLarge(20, i * 16 + 100, (char *) &gTextBuffer, 1);
     }
     entry = &gScoreTable[item->unk2 * 5];
     for (i = 0; i < 5; i++, entry++) {
         spr = &sShipIcons[entry->unk6 & 3];
         spr->unkC = 280;
         spr->unkE = i * 16 + 100;
-        func_8000C4B8(spr, gScreenScratch.unk0);
+        Gfx_DrawImageCI4(spr, gScreenScratch.unk0);
     }
-    func_8001CA24();
+    Text_SetupLargeFont();
 }
 
 void Options_DrawPasswords(struct S_445B0_1 *item, s16 x, s16 y) {
@@ -249,52 +249,52 @@ void Options_DrawPasswords(struct S_445B0_1 *item, s16 x, s16 y) {
     struct S_445B0_3 *spr;
 
     Options_DrawValue(item, x, y);
-    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     entry = &gPasswordTable[item->unk2 * 3];
     for (i = 0; i < 3; i++, entry++) {
-        sprintf((char *) &D_8009E430, "  %9d %5d %s", entry->unk0, entry->unk4, entry->unk7);
-        func_8001CBEC(20, (i << 5) + 100, (char *) &D_8009E430, 1);
+        sprintf((char *) &gTextBuffer, "  %9d %5d %s", entry->unk0, entry->unk4, entry->unk7);
+        Text_DrawLarge(20, (i << 5) + 100, (char *) &gTextBuffer, 1);
     }
-    func_8001DE80();
-    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    Kanji_SetupDraw();
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     for (i = 0; i < 3; i++) {
-        sprintf((char *) &D_8009E430, "%s", &sPasswords[(item->unk2 * 3 + i) * 15]);
-        func_8001F000((char *) &D_8009E430);
-        func_8001DF74(0x68, (i << 5) + 0x74, (char *) &D_8009E430);
+        sprintf((char *) &gTextBuffer, "%s", &sPasswords[(item->unk2 * 3 + i) * 15]);
+        Text_ToShiftJis((char *) &gTextBuffer);
+        Kanji_DrawString(0x68, (i << 5) + 0x74, (char *) &gTextBuffer);
     }
     for (i = 0; i < 3; i++) {
         spr = &sShipIcons[i];
         spr->unkC = 20;
         spr->unkE = (i << 5) + 100;
-        func_8000C4B8(spr, gScreenScratch.unk0);
+        Gfx_DrawImageCI4(spr, gScreenScratch.unk0);
     }
-    func_8001CA24();
+    Text_SetupLargeFont();
 }
 
 void Options_DrawWarCareer(struct S_445B0_1 *item, s16 x, s16 y) {
     s16 i;
 
-    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     i = 0;
-    sprintf((char *) &D_8009E430, "NORMAL  MODE    %7d", gGame.unk4);
-    func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), i * 16 + 100, (char *) &D_8009E430, 0);
+    sprintf((char *) &gTextBuffer, "NORMAL  MODE    %7d", gGame.unk4);
+    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), i * 16 + 100, (char *) &gTextBuffer, 0);
     i++;
-    sprintf((char *) &D_8009E430, "CARAVAN MODE    %7d", gGame.unk8);
-    func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), i * 16 + 100, (char *) &D_8009E430, 0);
+    sprintf((char *) &gTextBuffer, "CARAVAN MODE    %7d", gGame.unk8);
+    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), i * 16 + 100, (char *) &gTextBuffer, 0);
     i++;
-    sprintf((char *) &D_8009E430, "CARAVAN RESTART %7d", gGame.unkC);
-    func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C((char *) &D_8009E430) * D_8009E4B0.unk8) >> 1), i * 16 + 100, (char *) &D_8009E430, 0);
+    sprintf((char *) &gTextBuffer, "CARAVAN RESTART %7d", gGame.unkC);
+    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth((char *) &gTextBuffer) * gTextMetrics.unk8) >> 1), i * 16 + 100, (char *) &gTextBuffer, 0);
 }
 
 
 void Options_DrawBackupClear(s32 item, s32 x, s32 y) {
-    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     if (D_800ABC2C == 1) {
-        sprintf(&D_8009E430, "ALL DATA CLEAR");
+        sprintf(&gTextBuffer, "ALL DATA CLEAR");
     } else {
-        sprintf(&D_8009E430, "PLEASE WAIT");
+        sprintf(&gTextBuffer, "PLEASE WAIT");
     }
-    func_8001CBEC(0x14, 0xB4, &D_8009E430, 0);
+    Text_DrawLarge(0x14, 0xB4, &gTextBuffer, 0);
 }
 
 
@@ -311,49 +311,49 @@ void Options_Init(void) {
     s16 i;
     struct S_445B0_2 *entry;
 
-    func_8001F9C0(1, 0x10, 0, 0, 0);
+    Fade_Start(1, 0x10, 0, 0, 0);
     gScreenScratch.unk4 = 0;
     gScreenScratch.unk5 = 0;
     gScreenScratch.unk6 = -1;
     gScreenScratch.unk0 = File_LoadCompressed((u32) D_7CBA50, (u32) D_7CE180);
-    D_8009F670.unk190 = File_LoadCompressed((u32) D_7736D0, (u32) D_77BC80);
-    D_8009F670.unk198.imageW = 320 << 2;
-    D_8009F670.unk198.imageH = 240 << 2;
-    D_8009F670.unk198.frameW = D_8009F670.unk178 << 2;
-    D_8009F670.unk198.frameH = D_8009F670.unk17A << 2;
-    D_8009F670.unk198.imageX = 0;
-    D_8009F670.unk198.imageY = 0;
-    D_8009F670.unk198.frameX = 0;
-    D_8009F670.unk198.frameY = 0;
-    D_8009F670.unk198.imagePtr = 0x1000008;
-    D_8009F670.unk198.imageLoad = 0xFFF4;
-    D_8009F670.unk198.imageFmt = 2;
-    D_8009F670.unk198.imageSiz = 1;
-    D_8009F670.unk198.imagePal = 0;
-    D_8009F670.unk198.imageFlip = 0;
-    guS2DInitBg(&D_8009F670.unk198);
-    D_8009F670.unk1C0.type = 0x30;
-    D_8009F670.unk1C0.image = (u64 *) 0x1012C10;
-    D_8009F670.unk1C0.phead = 0x100;
-    D_8009F670.unk1C0.pnum = 0xFF;
-    D_8009F670.unk1C0.zero = 0;
-    D_8009F670.unk1C0.sid = 0;
-    D_8009F670.unk1C0.flag = 0x1012C10;
-    D_8009F670.unk1C0.mask = -1;
+    gGfx.unk190 = File_LoadCompressed((u32) D_7736D0, (u32) D_77BC80);
+    gGfx.unk198.imageW = 320 << 2;
+    gGfx.unk198.imageH = 240 << 2;
+    gGfx.unk198.frameW = gGfx.unk178 << 2;
+    gGfx.unk198.frameH = gGfx.unk17A << 2;
+    gGfx.unk198.imageX = 0;
+    gGfx.unk198.imageY = 0;
+    gGfx.unk198.frameX = 0;
+    gGfx.unk198.frameY = 0;
+    gGfx.unk198.imagePtr = 0x1000008;
+    gGfx.unk198.imageLoad = 0xFFF4;
+    gGfx.unk198.imageFmt = 2;
+    gGfx.unk198.imageSiz = 1;
+    gGfx.unk198.imagePal = 0;
+    gGfx.unk198.imageFlip = 0;
+    guS2DInitBg(&gGfx.unk198);
+    gGfx.unk1C0.type = 0x30;
+    gGfx.unk1C0.image = (u64 *) 0x1012C10;
+    gGfx.unk1C0.phead = 0x100;
+    gGfx.unk1C0.pnum = 0xFF;
+    gGfx.unk1C0.zero = 0;
+    gGfx.unk1C0.sid = 0;
+    gGfx.unk1C0.flag = 0x1012C10;
+    gGfx.unk1C0.mask = -1;
     func_8003EFA0();
     entry = gPasswordTable;
     for (i = 0; i < 15; i++, entry++) {
         func_8003F02C(entry->unk0, entry->unk4, entry->unk6 & 3, i / 3, (entry->unk6 >> 2) & 3);
         memcpy(&sPasswords[i * 15], D_800A1800, 15);
     }
-    func_8001DE2C();
+    Kanji_LoadFont();
 }
 
 
 void Options_Free(void) {
     Options_Apply(-1);
     File_Release(gScreenScratch.unk0);
-    func_8001DE5C();
+    Kanji_FreeFont();
     File_Release(D_8009F800);
 }
 
@@ -370,32 +370,32 @@ void Options_Draw(void) {
     s16 y;
     char *help;
 
-    func_80021D04(1);
-    func_800211BC();
-    func_80021338(0);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_COPY);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32) D_8009F670.unk190 + 0x80000000);
-    func_80020808(1, 3);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
-    gSPObjLoadTxtr(D_8009F670.unk4->unk8++, D_8009F830);
-    gSPBgRectCopy(D_8009F670.unk4->unk8++, &D_8009F670.unk198);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gDPSetCycleType(D_8009F670.unk4->unk8++, G_CYC_1CYCLE);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_8001CA24();
+    Gfx_BeginTask(1);
+    Gfx_ClearDepth();
+    Gfx_SetColorImage(0);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_COPY);
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32) gGfx.unk190 + 0x80000000);
+    Gfx_SetRenderMode(1, 3);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gSPObjLoadTxtr(gGfx.unk4->unk8++, D_8009F830);
+    gSPBgRectCopy(gGfx.unk4->unk8++, &gGfx.unk198);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gDPSetCycleType(gGfx.unk4->unk8++, G_CYC_1CYCLE);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Text_SetupLargeFont();
     if (gScreenScratch.unk6 != -1) {
         sub = &sOptionsSubmenus[gScreenScratch.unk5];
         item = sub->unk0;
         for (i = 0; i < sub->unk4; i++, item++) {
             if (i == gScreenScratch.unk6) {
-                func_800207A8(0, 0xFF, 0xFF, 0xFF);
+                Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
             } else {
-                func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+                Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
             y = i * 16 + 52;
-            func_8001CBEC(20, y, item->unk8, 0);
+            Text_DrawLarge(20, y, item->unk8, 0);
             if (item->unk1 != 0 || item->unk3 != 0) {
                 sOptionsValueDrawers[item->unk1](item, 154, y);
             }
@@ -404,17 +404,17 @@ void Options_Draw(void) {
         item = sOptionsItems;
         for (i = 0; i < 8; i++, item++) {
             if (i == gScreenScratch.unk5) {
-                func_800207A8(0, 0xFF, 0xFF, 0xFF);
+                Gfx_SetPrimColor(0, 0xFF, 0xFF, 0xFF);
             } else {
-                func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+                Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
-            func_8001CBEC(20, i * 16 + 52, item->unk8, 0);
+            Text_DrawLarge(20, i * 16 + 52, item->unk8, 0);
         }
     }
-    func_8001C564();
-    func_800207A8(0xFF, 0xFF, 0xFF, 0xFF);
+    Text_SetupSmallFont();
+    Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     help = D_80076710[sOptionsItems[gScreenScratch.unk5].unk4];
-    func_8001C72C(D_8009F670.unk178 - func_8001EF3C(help) * D_8009E4B0.unk4 - 20, 196, help);
+    Text_DrawSmall(gGfx.unk178 - Text_GetWidth(help) * gTextMetrics.unk4 - 20, 196, help);
     if (gScreenScratch.unk6 != -1) {
         item = &sOptionsSubmenus[gScreenScratch.unk5].unk0[gScreenScratch.unk6];
         if (item->unk4 != -1) {
@@ -426,7 +426,7 @@ void Options_Draw(void) {
                 i++;
             }
             help = D_80076710[i];
-            func_8001C72C(D_8009F670.unk178 - func_8001EF3C(help) * D_8009E4B0.unk4 - 20, 208, help);
+            Text_DrawSmall(gGfx.unk178 - Text_GetWidth(help) * gTextMetrics.unk4 - 20, 208, help);
         }
     }
 }
@@ -538,21 +538,21 @@ s32 Options_HandleInput(void) {
 s32 Options_Update(void) {
     switch (gScreenScratch.unk4) {
     case 0:
-        if (!(D_8009F670.unk184 & 0xB)) {
+        if (!(gGfx.unk184 & 0xB)) {
             gScreenScratch.unk4++;
         }
         break;
     case 1:
         if (Options_HandleInput() != 0) {
             gScreenScratch.unk4++;
-            func_8001F9C0(6, 0x10, 0, 0, 0);
-            func_8000E298(1);
+            Fade_Start(6, 0x10, 0, 0, 0);
+            PadMgr_Request(1);
         }
         Options_UpdateRollingLabel();
         break;
     case 2:
-        if (!(D_8009F670.unk184 & 0xB)) {
-            D_8009F670.unk184 = 0;
+        if (!(gGfx.unk184 & 0xB)) {
+            gGfx.unk184 = 0;
             Options_Free();
             Game_ClearFrame();
             return 5;

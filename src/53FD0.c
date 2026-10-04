@@ -129,7 +129,7 @@ void Save_ResetProgress(void) {
     gGame.unk8 = 0;
     gGame.unkC = 0;
     Scores_SetDefaults();
-    func_8000E298(1);
+    PadMgr_Request(1);
 }
 
 

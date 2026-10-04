@@ -13,8 +13,8 @@ struct S_D_800ABC28 {
 };
 extern struct S_D_800ABC28 gScreenScratch;
 extern s8 D_800ABC2E;
-void func_80027FC4(void);
-void func_8002806C(void);
+void HintScreen_Init(void);
+void HintScreen_Free(void);
 /* A model (src/23060.c S_23060_0): its joint table at 4 (12-byte entries, flags first). */
 struct S_26A20_5 {
     /* 0x0 */ u16 unk0;
@@ -34,10 +34,10 @@ struct S_26A20_box {
     /* 0x18 */ Vec3 unk18;
 };
 struct S_23060_2;
-extern s16 *D_800A0560;
-extern Vec3 *D_800A0568;
-extern f32 D_800A0B88[4][4];
-void func_800234C8(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
+extern s16 *sCollisionCountPtr;
+extern Vec3 *sCollisionOffset;
+extern f32 sCollisionMatrix[4][4];
+void AnimPlayer_ForEachPart(struct S_23060_2 *, void (*)(struct S_23060_0 *, s16));
 /* A pooled object (src/18EC0.c S_18EC0_0, 0x350 bytes): flags at 0x158. */
 struct S_26A20_0 {
     /* 0x000 */ char pad0[0x158];
@@ -48,7 +48,7 @@ struct S_D_80090BF0 {
     /* 0x0000 */ char pad0[0x18];
     /* 0x0018 */ struct S_26A20_0 unk18[64];
 };
-extern struct S_D_80090BF0 D_80090BF0;
+extern struct S_D_80090BF0 gObjPool;
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
@@ -65,10 +65,10 @@ struct S_D_8009F670 {
     /* 0x17A */ char pad17A[0xA];
     /* 0x184 */ s8 unk184;
 };
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 extern u16 D_80089A48;
-void func_80028090(void);
-/* A trail of points (func_80027010): a ring of Vec3 at 0xC, a width at 0x70, a head index, a
+void HintScreen_Draw(void);
+/* A trail of points (Collision_TestTrail): a ring of Vec3 at 0xC, a width at 0x70, a head index, a
  * point count, a stride and the ring size at 0x90-0x9A. */
 struct S_26A20_9 {
     /* 0x00 */ s32 unk0;
@@ -98,7 +98,7 @@ struct S_26A20_9 {
     /* 0x99 */ char pad99[0x1];
     /* 0x9A */ s8 unk9A;
 };
-/* A collision body (func_80027010): a radius, two vectors, and its bounding box at 0x1C. */
+/* A collision body (Collision_TestTrail): a radius, two vectors, and its bounding box at 0x1C. */
 struct S_26A20_8 {
     /* 0x00 */ f32 unk0;
     /* 0x04 */ Vec3 unk4;
@@ -106,8 +106,8 @@ struct S_26A20_8 {
     /* 0x1C */ Vec3 unk1C;
     /* 0x28 */ Vec3 unk28;
 };
-extern struct S_26A20_8 D_800A0570;
-/* An entity (src/483C0.c S_483C0_0, 0xBC bytes) as func_80027C00 sees it: its kind is signed there. */
+extern struct S_26A20_8 sCollisionBodies;
+/* An entity (src/483C0.c S_483C0_0, 0xBC bytes) as Collision_TestPlayer sees it: its kind is signed there. */
 struct S_26A20_10 {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ char pad4[0x48];
@@ -131,17 +131,17 @@ struct S_D_800A3580 {
 extern struct S_D_800A3580 D_800A3580;
 extern u8 D_800ABC19;
 extern char *D_80077874[];
-/* The font (D_8009E4B0): character width at 8. */
+/* The font (gTextMetrics): character width at 8. */
 struct S_D_8009E4B0 {
     /* 0x0 */ char pad0[0x8];
     /* 0x8 */ s16 unk8;
 };
-extern struct S_D_8009E4B0 D_8009E4B0;
-extern struct S_26A20_8 *D_800A0564;
-extern s16 D_8009F860;
-extern f32 D_8009F868[][4][4];
+extern struct S_D_8009E4B0 gTextMetrics;
+extern struct S_26A20_8 *sCollisionBodyBase;
+extern s16 gMatrixStackTop;
+extern f32 gMatrixStack[][4][4];
 void *memcpy(void *, void *, s32);
-/* A screen box (drawn by func_80027E20): position and size at 0xC. */
+/* A screen box (drawn by HintScreen_DrawFrame): position and size at 0xC. */
 struct S_26A20_7 {
     /* 0x00 */ u32 unk0;
     /* 0x04 */ u32 unk4;
@@ -154,7 +154,7 @@ struct S_26A20_7 {
 };                                                  /* size = 0x18 */
 
 /* The three choice boxes, their three locked states and four highlight frames. */
-struct S_26A20_7 D_800756D0[10] = {
+struct S_26A20_7 sHintBoxes[10] = {
     { 0x01000008, 0x01001410, 1.0f, 20, 52, 80, 64, 0x10000000 },
     { 0x01001618, 0x01002A20, 1.0f, 120, 52, 80, 64, 0x10000000 },
     { 0x01002C28, 0x01004030, 1.0f, 220, 52, 80, 64, 0x10000000 },
@@ -167,7 +167,7 @@ struct S_26A20_7 D_800756D0[10] = {
     { 0x01009098, 0x010092A0, 1.0f, 20, 116, 32, 32, 0x20000000 },
 };
 
-void func_80027E20(struct S_26A20_7 *box) {
+void HintScreen_DrawFrame(struct S_26A20_7 *box) {
     s16 x0;
     s16 x1;
     s16 y0;
@@ -177,20 +177,20 @@ void func_80027E20(struct S_26A20_7 *box) {
     y0 = box->unkE;
     x1 = box->unkC + box->unk10;
     y1 = box->unkE + box->unk12;
-    func_800207A8(0xFF, gScreenScratch.unk4, gScreenScratch.unk4, 0xFF);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_80020808(2, 2);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, x0, y0, x1, y0 + 2);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, x0, y1 - 2, x1, y1);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, x0, y0, x0 + 2, y1);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, x1 - 2, y0, x1, y1);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
+    Gfx_SetPrimColor(0xFF, gScreenScratch.unk4, gScreenScratch.unk4, 0xFF);
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Gfx_SetRenderMode(2, 2);
+    gDPFillRectangle(gGfx.unk4->unk8++, x0, y0, x1, y0 + 2);
+    gDPFillRectangle(gGfx.unk4->unk8++, x0, y1 - 2, x1, y1);
+    gDPFillRectangle(gGfx.unk4->unk8++, x0, y0, x0 + 2, y1);
+    gDPFillRectangle(gGfx.unk4->unk8++, x1 - 2, y0, x1, y1);
+    gDPPipeSync(gGfx.unk4->unk8++);
 }
 
 
-void func_80027FC4(void) {
+void HintScreen_Init(void) {
     D_800ABC2E = 0;
-    func_8001F9C0(1, 0x10, 0, 0, 0);
+    Fade_Start(1, 0x10, 0, 0, 0);
     gScreenScratch.unk0 = File_LoadCompressed(&D_7CE180, &D_7D4480);
     switch (D_800ABC10) {                           /* irregular */
     case 17:
@@ -206,75 +206,75 @@ void func_80027FC4(void) {
 }
 
 
-void func_8002806C(void) {
+void HintScreen_Free(void) {
     File_Release(gScreenScratch.unk0);
 }
 
-void func_80028090(void) {
+void HintScreen_Draw(void) {
     s16 i;
     struct S_26A20_7 *box;
     struct S_26A20_7 *anim;
     u8 bits;
 
-    func_80021D04(1);
-    func_800211BC();
-    func_80021338(1);
-    func_8001CA24();
-    func_8001CBEC((D_8009F670.unk178 >> 1) - ((func_8001EF3C(D_80077874[6]) * D_8009E4B0.unk8) >> 1), 0x14, D_80077874[6], 0);
-    box = D_800756D0;
-    anim = &D_800756D0[((D_8009F670.unk4->unkE358 & 7) >> 1) + 6];
+    Gfx_BeginTask(1);
+    Gfx_ClearDepth();
+    Gfx_SetColorImage(1);
+    Text_SetupLargeFont();
+    Text_DrawLarge((gGfx.unk178 >> 1) - ((Text_GetWidth(D_80077874[6]) * gTextMetrics.unk8) >> 1), 0x14, D_80077874[6], 0);
+    box = sHintBoxes;
+    anim = &sHintBoxes[((gGfx.unk4->unkE358 & 7) >> 1) + 6];
     for (i = 0; i < 3; i++, box++) {
         anim->unkC = box->unkC + 0x18;
-        func_8000C4B8(anim, gScreenScratch.unk0);
+        Gfx_DrawImageCI4(anim, gScreenScratch.unk0);
     }
     for (i = 0; i < 3; i++) {
-        box = &D_800756D0[i];
-        func_8000C620(box, gScreenScratch.unk0);
-        func_8001C564();
-        func_8001C72C(box->unkC, box->unkE - 8, D_80077874[i]);
+        box = &sHintBoxes[i];
+        Gfx_DrawImageCI8(box, gScreenScratch.unk0);
+        Text_SetupSmallFont();
+        Text_DrawSmall(box->unkC, box->unkE - 8, D_80077874[i]);
     }
     bits = D_800ABC19;
     for (i = 0; i < 3; i++, bits >>= 1) {
         if (bits & 1) {
-            box = &D_800756D0[i + 3];
-            func_8000C620(box, gScreenScratch.unk0);
-            func_8001C564();
-            func_8001C72C(box->unkC, box->unkE - 0x10, D_80077874[i + 3]);
+            box = &sHintBoxes[i + 3];
+            Gfx_DrawImageCI8(box, gScreenScratch.unk0);
+            Text_SetupSmallFont();
+            Text_DrawSmall(box->unkC, box->unkE - 0x10, D_80077874[i + 3]);
         } else {
-            box = &D_800756D0[i + 3];
-            func_80027E20(box);
-            func_8001CA24();
-            func_800207A8(0xFF, gScreenScratch.unk4, gScreenScratch.unk4, 0xFF);
-            func_8001CBEC(box->unkC + 4, box->unkE + 0x10, "SECRET\n PATH", 0);
+            box = &sHintBoxes[i + 3];
+            HintScreen_DrawFrame(box);
+            Text_SetupLargeFont();
+            Gfx_SetPrimColor(0xFF, gScreenScratch.unk4, gScreenScratch.unk4, 0xFF);
+            Text_DrawLarge(box->unkC + 4, box->unkE + 0x10, "SECRET\n PATH", 0);
         }
     }
 }
 
-s32 func_80028318(void) {
-    gScreenScratch.unk4 = (D_8009F670.unk4->unkE358 << 4) & 0x1FF;
+s32 HintScreen_Update(void) {
+    gScreenScratch.unk4 = (gGfx.unk4->unkE358 << 4) & 0x1FF;
     if (gScreenScratch.unk4 >= 0x100) {
         gScreenScratch.unk4 = 0x1FF - gScreenScratch.unk4;
     }
     switch (gScreenScratch.unk6) {
         case 0:
-            if (!(D_8009F670.unk184 & 0xB)) {
+            if (!(gGfx.unk184 & 0xB)) {
                 gScreenScratch.unk6++;
             }
             break;
         case 1:
             if (D_80089A48 & 0x1000) {
                 gScreenScratch.unk6++;
-                func_8001F9C0(2, 0x10, 0, 0, 0);
+                Fade_Start(2, 0x10, 0, 0, 0);
             }
             break;
         case 2:
-            if (!(D_8009F670.unk184 & 0xB)) {
-                func_8002806C();
+            if (!(gGfx.unk184 & 0xB)) {
+                HintScreen_Free();
                 Game_ClearFrame();
                 return gMenuState;
             }
             break;
     }
-    func_80028090();
+    HintScreen_Draw();
     return 0x14;
 }

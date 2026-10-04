@@ -11,7 +11,7 @@ struct S_23060_2 {
     /* 0x10 */ s16 unk10;
     /* 0x12 */ s16 unk12;
 };
-/* An object in the pool at D_80090BF0 (src/18EC0.c, 0x350 bytes); only the fields used here. */
+/* An object in the pool at gObjPool (src/18EC0.c, 0x350 bytes); only the fields used here. */
 struct S_18EC0_0 {
     /* 0x000 */ char pad0[0x1C];
     /* 0x01C */ struct S_18EC0_0 *unk1C;
@@ -84,7 +84,7 @@ struct S_483C0_0 {
     /* 0x09C */ struct S_23060_2 unk9C;
     /* 0x0B0 */ struct S_45860_2 unkB0;
 };
-/* The display state D_8009F670.unk4 points to (src/483C0.c's D_8009F674). */
+/* The display state gGfx.unk4 points to (src/483C0.c's D_8009F674). */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
     /* 0x0008 */ Gfx *unk8;
@@ -146,11 +146,11 @@ struct S_D_800A94B0 {
     /* 0x00 */ char pad0[0x69];
     /* 0x69 */ s8 unk69;
 };
-extern struct S_D_8009F670 D_8009F670;
+extern struct S_D_8009F670 gGfx;
 extern void (*gEntityDrawFuncs[])(struct S_483C0_0 *);
 extern struct S_D_800A94B0 gStage;
 extern struct S_D_800A3580 D_800A3580;
-extern struct S_D_80090BF0 D_80090BF0;
+extern struct S_D_80090BF0 gObjPool;
 extern struct S_D_800A9470 gShotBurstTemplate;
 extern s16 D_800A9500;
 extern void (*gEntityInitFuncs[])(struct S_483C0_0 *);
@@ -454,7 +454,7 @@ void Entity_Destroy(struct S_483C0_0 *entity, u8 hit) {
             Mem_FreeDeferred(entity->unkC);
         }
         if (entity->unk9C.unk0 != NULL) {
-            func_80022D40(entity->unk9C.unk0);
+            Model_Free(entity->unk9C.unk0);
         }
         entity->unk84 = 0;
         entity->unk8 = NULL;
@@ -529,7 +529,7 @@ void Entity_BuildTrailQuad(Vtx *vtx, Vec3 *head, Vec3 *tail, f32 halfWidth, f32 
     dir.x = head->x - tail->x;
     dir.y = head->y - tail->y;
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, Math_Atan2Deg(dir.x, -dir.y));
+    Math_MtxFRotateZ(mtx, Math_Atan2Deg(dir.x, -dir.y));
     for (i = 0; i < 4; i++) {
         Math_MtxFTransformPoint((struct S_571D0_0 *) mtx, (struct S_571D0_0 *) &corners[i], (struct S_571D0_0 *) &corners[i]);
     }
@@ -596,7 +596,7 @@ void Entity_BuildRibbonQuad(Vtx *vtx, Vec3 *head, Vec3 *tail, f32 halfWidth, f32
     dir.x = head[0].x - head[1].x;
     dir.y = head[0].y - head[1].y;
     Math_MtxFIdentity(mtx);
-    func_800228C4(mtx, Math_Atan2Deg(dir.x, -dir.y));
+    Math_MtxFRotateZ(mtx, Math_Atan2Deg(dir.x, -dir.y));
     for (i = 0; i < 4; i++) {
         Math_MtxFTransformPoint((struct S_571D0_0 *) mtx, (struct S_571D0_0 *) &corners[i], (struct S_571D0_0 *) &corners[i]);
     }
@@ -673,13 +673,13 @@ void Entity_UpdateHoming(struct S_483C0_0 *entity) {
         entity->unk78 = 200.0f;
         return;
     } else {
-        if (entity->unk93 == -1 || (D_80090BF0.unk18[entity->unk93].unk158 & 0xC0083000) != 0xC0000000) {
-            entity->unk93 = func_8001A348(&entity->unk14);
+        if (entity->unk93 == -1 || (gObjPool.unk18[entity->unk93].unk158 & 0xC0083000) != 0xC0000000) {
+            entity->unk93 = Obj_FindNearest(&entity->unk14);
         }
         if (entity->unk93 == -1) {
             return;
         }
-        target = D_80090BF0.unk18[entity->unk93].unk70;
+        target = gObjPool.unk18[entity->unk93].unk70;
         entity->unk78 = target.z;
     }
     dir.x = target.x - entity->unk14.x;
@@ -716,13 +716,13 @@ void Entity_UpdateDelayedHoming(struct S_483C0_0 *entity) {
         entity->unk78 = 200.0f;
         return;
     } else {
-        if (entity->unk93 == -1 || (D_80090BF0.unk18[entity->unk93].unk158 & 0xC0083000) != 0xC0000000) {
-            entity->unk93 = func_8001A348(&entity->unk14);
+        if (entity->unk93 == -1 || (gObjPool.unk18[entity->unk93].unk158 & 0xC0083000) != 0xC0000000) {
+            entity->unk93 = Obj_FindNearest(&entity->unk14);
         }
         if (entity->unk93 == -1) {
             return;
         }
-        target = D_80090BF0.unk18[entity->unk93].unk70;
+        target = gObjPool.unk18[entity->unk93].unk70;
         entity->unk78 = target.z;
     }
     dir.x = target.x - entity->unk14.x;
@@ -768,7 +768,7 @@ void Entity_ApproachDepthArc(struct S_483C0_0 *entity) {
             stepVec.y = -((step < 0) ? -step : step) * 0.5f;
             stepVec.z = -step;
             Math_MtxFIdentity(mtx);
-            func_800228C4(mtx, entity->unk44.z);
+            Math_MtxFRotateZ(mtx, entity->unk44.z);
             Math_MtxFTransformPoint(mtx, &stepVec, &stepVec);
             entity->unk14.x += stepVec.x;
             entity->unk14.y += stepVec.y;
@@ -901,7 +901,7 @@ void Entity_Free(void) {
             Mem_FreeDeferred(entity->unkC);
         }
         if (entity->unk9C.unk0 != NULL) {
-            func_80022D40(entity->unk9C.unk0);
+            Model_Free(entity->unk9C.unk0);
         }
     }
     File_Release(gEntityPool.unk0);
@@ -915,15 +915,15 @@ void Entity_DrawAll(void) {
     s32 first;
     s32 tint;
 
-    Math_MtxFToMtx(D_8009F670.unk4->unkE060, &D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]);
-    gSPMatrix(D_8009F670.unk4->unk8++, OS_K0_TO_PHYSICAL(&D_8009F670.unk4->unkA020[D_8009F670.unk4->unkE35C]),
+    Math_MtxFToMtx(gGfx.unk4->unkE060, &gGfx.unk4->unkA020[gGfx.unk4->unkE35C]);
+    gSPMatrix(gGfx.unk4->unk8++, OS_K0_TO_PHYSICAL(&gGfx.unk4->unkA020[gGfx.unk4->unkE35C]),
               G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    D_8009F670.unk4->unkE35C++;
-    func_8000B7D0(2);
-    gSPClearGeometryMode(D_8009F670.unk4->unk8++, G_CULL_BOTH);
+    gGfx.unk4->unkE35C++;
+    Gfx_SetupSpriteMode(2);
+    gSPClearGeometryMode(gGfx.unk4->unk8++, G_CULL_BOTH);
     for (tex = -1; tex < 0x73; tex++) {
         if (tex == 0) {
-            func_8000B7D0(6);
+            Gfx_SetupSpriteMode(6);
         }
         entity = gEntityPool.unk10;
         tint = (u8)(D_800A9500 - 1);
@@ -938,25 +938,25 @@ void Entity_DrawAll(void) {
         for (i = 0; i < 0x60; i++, entity++) {
             if ((entity->unk84 & 1) && tex == entity->unk91 && entity->unk9C.unk0 == NULL) {
                 if (first) {
-                    func_8000B88C(&gEntityTextures[tex], gEntityPool.unk0, 2, 0, 0);
+                    Gfx_LoadSprite(&gEntityTextures[tex], gEntityPool.unk0, 2, 0, 0);
                     first = 0;
                 }
                 if ((entity->unk84 & 0x100000) || entity->unk91 >= 0x65) {
                     if (entity->unk84 & 0x100000) {
-                        func_800207A8(sStageShotTints[tint][0], sStageShotTints[tint][1], sStageShotTints[tint][2], 0xFF);
+                        Gfx_SetPrimColor(sStageShotTints[tint][0], sStageShotTints[tint][1], sStageShotTints[tint][2], 0xFF);
                     } else {
-                        func_800207A8(entity->unk94, entity->unk95, entity->unk96, 0xFF);
+                        Gfx_SetPrimColor(entity->unk94, entity->unk95, entity->unk96, 0xFF);
                     }
-                    func_80020808(0, 7);
+                    Gfx_SetRenderMode(0, 7);
                     gEntityDrawFuncs[entity->unk8E](entity);
-                    func_80020808(0, 6);
+                    Gfx_SetRenderMode(0, 6);
                 } else {
                     gEntityDrawFuncs[entity->unk8E](entity);
                 }
             }
         }
     }
-    gSPSetGeometryMode(D_8009F670.unk4->unk8++, G_CULL_BACK);
+    gSPSetGeometryMode(gGfx.unk4->unk8++, G_CULL_BACK);
     for (tex = -1; tex < 0x73; tex++) {
         if (tex >= 0) {
             first = 1;
@@ -967,7 +967,7 @@ void Entity_DrawAll(void) {
         for (i = 0; i < 0x60; i++, entity++) {
             if ((entity->unk84 & 1) && tex == entity->unk91 && entity->unk9C.unk0 != NULL) {
                 if (first) {
-                    func_8000B88C(&gEntityTextures[tex], gEntityPool.unk0, 2, 0, 0);
+                    Gfx_LoadSprite(&gEntityTextures[tex], gEntityPool.unk0, 2, 0, 0);
                     first = 0;
                 }
                 gEntityDrawFuncs[entity->unk8E](entity);
@@ -1152,7 +1152,7 @@ void Entity_ProcessSpawnQueue(void) {
         if (req->unk50 & 4) {
             gSpawnTemplate.unk0.z = Entity_GetOwnerAngle(owner);
         }
-        func_800185D4(owner, (struct S_18EC0_1 *)&gSpawnTemplate);
+        Obj_MirrorVector(owner, (struct S_18EC0_1 *)&gSpawnTemplate);
         if ((owner->unk158 & 0x40) && !(req->unk50 & 0x800)) {
             gSpawnTemplate.unkC.x = -gSpawnTemplate.unkC.x;
         }
@@ -1182,9 +1182,9 @@ void Entity_ProcessSpawnQueue(void) {
         if (gSpawnTemplate.unk2A != 0xC && gSpawnTemplate.unk2A != 0x23) {
             Math_MtxFIdentity(mtx);
             if (req->unk50 & 0xC0) {
-                func_800228C4(mtx, gSpawnTemplate.unk0.z);
+                Math_MtxFRotateZ(mtx, gSpawnTemplate.unk0.z);
             } else {
-                func_8002249C(mtx, &owner->unk7C, owner->unk344);
+                Math_MtxFRotateOrdered(mtx, &owner->unk7C, owner->unk344);
             }
             Math_MtxFTransformPoint(mtx, &gSpawnTemplate.unkC, &gSpawnTemplate.unkC);
         }

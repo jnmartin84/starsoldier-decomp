@@ -6,7 +6,7 @@ struct S_B6B0_3 {
     /* 0x1C */ f32 unk1C;
     /* 0x20 */ f32 unk20;
 };                                                  /* size = 0x24 */
-/* The object as func_8000B3D0 sees it: children at 0x20 (unk34B of them) share its 0x150. */
+/* The object as ObjTask_RampAlpha sees it: children at 0x20 (unk34B of them) share its 0x150. */
 struct S_B6B0_6 {
     /* 0x000 */ char pad0[0x20];
     /* 0x020 */ struct S_B6B0_6 **unk20;
@@ -15,7 +15,7 @@ struct S_B6B0_6 {
     /* 0x154 */ char pad154[0x1F7];
     /* 0x34B */ s8 unk34B;
 };
-/* A slot turning a vector of angles towards a target (func_8000ABD8). */
+/* A slot turning a vector of angles towards a target (ObjTask_TurnTo). */
 struct S_B6B0_7 {
     /* 0x00 */ Vec3 *unk0;
     /* 0x04 */ char pad4[0xC];
@@ -23,7 +23,7 @@ struct S_B6B0_7 {
     /* 0x1C */ f32 unk1C;
     /* 0x20 */ f32 unk20;
 };                                                  /* size = 0x24 */
-/* A slot viewed as two vectors (func_8000AAB0). */
+/* A slot viewed as two vectors (ObjTask_Wobble). */
 struct S_B6B0_4 {
     /* 0x00 */ Vec3 unk0;
     /* 0x0C */ char padC[0x4];
@@ -87,7 +87,7 @@ struct S_B6B0_2 {
     /* 0x020 */ f32 unk20;
     /* 0x024 */ char pad24[0x7DC];
 };
-/* An image drawn in strips (func_8000BFF0, func_8000C620): CI texture and palette addresses, scale, position, size, strip height. */
+/* An image drawn in strips (Gfx_DrawImageStripsCI4, Gfx_DrawImageCI8): CI texture and palette addresses, scale, position, size, strip height. */
 struct S_B6B0_8 {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
@@ -98,7 +98,7 @@ struct S_B6B0_8 {
     /* 0x12 */ u16 unk12;
     /* 0x14 */ u8 unk14;
 };
-/* A sprite (0x14 bytes, the tables gEntityTextures and D_8006F7F0): 4-bit or 8-bit, size, texture, palette and segment base. */
+/* A sprite (0x14 bytes, the tables gEntityTextures and sEffectSprites): 4-bit or 8-bit, size, texture, palette and segment base. */
 struct S_B6B0_9 {
     /* 0x00 */ u16 unk0;
     /* 0x02 */ u16 unk2;
@@ -111,11 +111,11 @@ struct S_B6B0_9 {
 f32 __sinf(f32);
 s32 memcpy(s32 *, s32, s32);
 extern s32 gSpawnTemplate;
-void func_8000AEB8(struct S_B6B0_0 *obj, struct S_B6B0_0 *task);
-void func_8000B03C(s32 obj, struct S_B6B0_0 *task);
-void func_8000B214(s32 obj, struct S_B6B0_1 *task);
-void func_8000B300(s32 obj, struct S_B6B0_2 *task);
-void func_8000B4C4(struct S_B6B0_0 *obj, struct S_B6B0_2 *task);
+void ObjTask_Push(struct S_B6B0_0 *obj, struct S_B6B0_0 *task);
+void ObjTask_Oscillate(s32 obj, struct S_B6B0_0 *task);
+void ObjTask_SpawnBurst(s32 obj, struct S_B6B0_1 *task);
+void ObjTask_BlendAnimation(s32 obj, struct S_B6B0_2 *task);
+void ObjTask_SetAnimation(struct S_B6B0_0 *obj, struct S_B6B0_2 *task);
 /* The display state D_8009F674 points to. */
 struct S_D_8009F674 {
     /* 0x0000 */ char pad0[0x8];
@@ -128,27 +128,27 @@ struct S_D_8009F670 {
     /* 0x000 */ s32 unk0;
     /* 0x004 */ struct S_D_8009F674 *unk4;
 };
-extern struct S_D_8009F670 D_8009F670;
-void func_8000BFF0(struct S_B6B0_8 *img, void *base);
+extern struct S_D_8009F670 gGfx;
+void Gfx_DrawImageStripsCI4(struct S_B6B0_8 *img, void *base);
 
-void func_8000ABD8(struct S_B6B0_0 *obj, struct S_B6B0_7 *task);
+void ObjTask_TurnTo(struct S_B6B0_0 *obj, struct S_B6B0_7 *task);
 /* The sprite command handlers. */
-void (*D_8006F530[12])(struct S_B6B0_0 *, struct S_B6B0_3 *) = {
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000AAB0,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000ABD8,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000AEB8,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000AF80,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B03C,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B158,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B214,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B300,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B388,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B3D0,
-    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) func_8000B4C4,
+void (*sObjTaskHandlers[12])(struct S_B6B0_0 *, struct S_B6B0_3 *) = {
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_Wobble,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_TurnTo,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_Push,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_SplineSpeed,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_Oscillate,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_SplineDepth,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_SpawnBurst,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_BlendAnimation,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_Move,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_RampAlpha,
+    (void (*)(struct S_B6B0_0 *, struct S_B6B0_3 *)) ObjTask_SetAnimation,
     NULL,
 };
 
-void func_8000AAB0(struct S_B6B0_0 *obj, struct S_B6B0_4 *task) {
+void ObjTask_Wobble(struct S_B6B0_0 *obj, struct S_B6B0_4 *task) {
     Vec3 *rot;
     f32 wave;
 
@@ -169,7 +169,7 @@ void func_8000AAB0(struct S_B6B0_0 *obj, struct S_B6B0_4 *task) {
     rot->z = task->unk0.z + wave * task->unk10.z;
 }
 
-void func_8000ABD8(struct S_B6B0_0 *obj, struct S_B6B0_7 *task) {
+void ObjTask_TurnTo(struct S_B6B0_0 *obj, struct S_B6B0_7 *task) {
     f32 dx;
     f32 dy;
     f32 dz;
@@ -213,7 +213,7 @@ void func_8000ABD8(struct S_B6B0_0 *obj, struct S_B6B0_7 *task) {
 }
 
 
-void func_8000AEB8(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
+void ObjTask_Push(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
     f32 angle;
     f32 scale;
 
@@ -229,7 +229,7 @@ void func_8000AEB8(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
     obj->unk6C += scale * task->unk8;
 }
 
-void func_8000AF80(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
+void ObjTask_SplineSpeed(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
     f32 vals[4];
     f32 times[4];
 
@@ -244,11 +244,11 @@ void func_8000AF80(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
     times[1] = 0.0f;
     times[2] = task->unk1C;
     times[3] = task->unk1C + 1.0f;
-    obj->unk144 = func_8000CB50(vals, times, task->unk20);
+    obj->unk144 = Spline_Interpolate(vals, times, task->unk20);
 }
 
 
-void func_8000B03C(s32 obj, struct S_B6B0_0 *task) {
+void ObjTask_Oscillate(s32 obj, struct S_B6B0_0 *task) {
     f32 phase;
 
     task->unk1C += task->unk20;
@@ -267,7 +267,7 @@ void func_8000B03C(s32 obj, struct S_B6B0_0 *task) {
     }
 }
 
-void func_8000B158(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
+void ObjTask_SplineDepth(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
     f32 vals[4];
     f32 times[4];
 
@@ -282,11 +282,11 @@ void func_8000B158(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
     times[1] = 0.0f;
     times[2] = task->unk1C;
     times[3] = task->unk1C + 1.0f;
-    obj->unk6C = func_8000CB50(vals, times, task->unk20);
+    obj->unk6C = Spline_Interpolate(vals, times, task->unk20);
 }
 
 
-void func_8000B214(s32 obj, struct S_B6B0_1 *task) {
+void ObjTask_SpawnBurst(s32 obj, struct S_B6B0_1 *task) {
     s32 tmpl;
     s8 repeats;
 
@@ -306,7 +306,7 @@ void func_8000B214(s32 obj, struct S_B6B0_1 *task) {
 }
 
 
-void func_8000B300(s32 obj, struct S_B6B0_2 *task) {
+void ObjTask_BlendAnimation(s32 obj, struct S_B6B0_2 *task) {
     f32 remaining;
 
     task->unk1C -= 2.0f;
@@ -315,16 +315,16 @@ void func_8000B300(s32 obj, struct S_B6B0_2 *task) {
         task->unk1C = -1.0f;
         return;
     }
-    func_80024324(obj + 0x170, task->unk0, 1.0f - (remaining / task->unk20));
+    AnimPlayer_BlendFromSaved(obj + 0x170, task->unk0, 1.0f - (remaining / task->unk20));
 }
 
-void func_8000B388(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
+void ObjTask_Move(struct S_B6B0_0 *obj, struct S_B6B0_0 *task) {
     obj->unk64 += 2 * task->unk0;
     obj->unk68 += 2 * task->unk4;
     obj->unk6C += 2 * task->unk8;
 }
 
-void func_8000B3D0(struct S_B6B0_6 *obj, struct S_B6B0_0 *task) {
+void ObjTask_RampAlpha(struct S_B6B0_6 *obj, struct S_B6B0_0 *task) {
     s32 done = 0;
     s16 i;
 
@@ -354,7 +354,7 @@ void func_8000B3D0(struct S_B6B0_6 *obj, struct S_B6B0_0 *task) {
 
 
 
-void func_8000B4C4(struct S_B6B0_0 *obj, struct S_B6B0_2 *task) {
+void ObjTask_SetAnimation(struct S_B6B0_0 *obj, struct S_B6B0_2 *task) {
     if (obj->unk182 == -1) {
         obj->unk174 = task->unk1C;
         obj->unk178 = 0.0f;
@@ -364,18 +364,18 @@ void func_8000B4C4(struct S_B6B0_0 *obj, struct S_B6B0_2 *task) {
     }
 }
 
-void func_8000B508(struct S_B6B0_0 *obj) {
+void ObjTask_UpdateAll(struct S_B6B0_0 *obj) {
     s16 i;
     struct S_B6B0_3 *task = obj->unk184;
 
     for (i = 0; i < 11; i++, task++) {
         if (task->unk1C >= 0.0f) {
-            D_8006F530[i](obj, task);
+            sObjTaskHandlers[i](obj, task);
         }
     }
 }
 
-void func_8000B5A4(obj) struct S_B6B0_0 *obj; {
+void ObjTask_ClearAll(obj) struct S_B6B0_0 *obj; {
     s16 i;
 
     for (i = 0; i < 11; i++) {
@@ -383,118 +383,118 @@ void func_8000B5A4(obj) struct S_B6B0_0 *obj; {
     }
 }
 
-void func_8000B5E0(s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b, u8 a) {
-    if ((D_8009F670.unk4->unkE358 & 0xF) < 13) {
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_800207A8(r, g, b, a);
-    func_80020808(3, 2);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, x, y, x + w, y + h);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
+void Gfx_DrawBlinkingRect(s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b, u8 a) {
+    if ((gGfx.unk4->unkE358 & 0xF) < 13) {
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Gfx_SetPrimColor(r, g, b, a);
+    Gfx_SetRenderMode(3, 2);
+    gDPFillRectangle(gGfx.unk4->unk8++, x, y, x + w, y + h);
+    gDPPipeSync(gGfx.unk4->unk8++);
     }
 }
 
-void func_8000B6E4(s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b, u8 a) {
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    func_800207A8(r, g, b, a);
-    func_80020808(3, 2);
-    gDPFillRectangle(D_8009F670.unk4->unk8++, x, y, x + w, y + h);
-    gDPPipeSync(D_8009F670.unk4->unk8++);
+void Gfx_DrawRect(s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b, u8 a) {
+    gDPPipeSync(gGfx.unk4->unk8++);
+    Gfx_SetPrimColor(r, g, b, a);
+    Gfx_SetRenderMode(3, 2);
+    gDPFillRectangle(gGfx.unk4->unk8++, x, y, x + w, y + h);
+    gDPPipeSync(gGfx.unk4->unk8++);
 }
 
-void func_8000B7D0(u8 combiner) {
-    func_80020808(4, combiner);
-    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_1, 0x7F7F7F00);
-    gSPLightColor(D_8009F670.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
+void Gfx_SetupSpriteMode(u8 combiner) {
+    Gfx_SetRenderMode(4, combiner);
+    gSPLightColor(gGfx.unk4->unk8++, LIGHT_1, 0x7F7F7F00);
+    gSPLightColor(gGfx.unk4->unk8++, LIGHT_2, 0xFFFFFF00);
 }
 
-void func_8000B88C(struct S_B6B0_9 *spr, s32 seg, u8 flags, u16 x, u16 y) {
-    gDPPipeSync(D_8009F670.unk4->unk8++);
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (spr->unk10 == 0 ? seg : spr->unk10) + 0x80000000);
-    gSPTexture(D_8009F670.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+void Gfx_LoadSprite(struct S_B6B0_9 *spr, s32 seg, u8 flags, u16 x, u16 y) {
+    gDPPipeSync(gGfx.unk4->unk8++);
+    gSPSegment(gGfx.unk4->unk8++, 1, (spr->unk10 == 0 ? seg : spr->unk10) + 0x80000000);
+    gSPTexture(gGfx.unk4->unk8++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     if (flags & 2) {
-        gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
+        gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
     } else {
-        gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
+        gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
     }
     if (spr->unk2 == 2) {
-        gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
+        gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
         if (spr->unk0 == 0) {
-            gDPLoadTLUT_pal16(D_8009F670.unk4->unk8++, 0, spr->unkC);
-            gDPLoadTextureBlock_4b(D_8009F670.unk4->unk8++, spr->unk8, G_IM_FMT_CI, spr->unk4, spr->unk6, 0, 0, 0,
+            gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 0, spr->unkC);
+            gDPLoadTextureBlock_4b(gGfx.unk4->unk8++, spr->unk8, G_IM_FMT_CI, spr->unk4, spr->unk6, 0, 0, 0,
                                    0, 0, 0, 0);
         } else {
-            gDPLoadTLUT_pal256(D_8009F670.unk4->unk8++, spr->unkC);
-            gDPLoadTextureBlock(D_8009F670.unk4->unk8++, spr->unk8, G_IM_FMT_CI, G_IM_SIZ_8b, spr->unk4, spr->unk6,
+            gDPLoadTLUT_pal256(gGfx.unk4->unk8++, spr->unkC);
+            gDPLoadTextureBlock(gGfx.unk4->unk8++, spr->unk8, G_IM_FMT_CI, G_IM_SIZ_8b, spr->unk4, spr->unk6,
                                 0, 0, 0, 0, 0, 0, 0);
         }
     }
     if (flags & 1) {
-        gSPTextureRectangle(D_8009F670.unk4->unk8++, x << 2, y << 2, (x + spr->unk4) << 2, (y + spr->unk6) << 2,
+        gSPTextureRectangle(gGfx.unk4->unk8++, x << 2, y << 2, (x + spr->unk4) << 2, (y + spr->unk6) << 2,
                             G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
     }
     if (!(flags & 2)) {
-        gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
+        gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
     }
 }
 
-void func_8000BFF0(struct S_B6B0_8 *img, void *base) {
+void Gfx_DrawImageStripsCI4(struct S_B6B0_8 *img, void *base) {
     s16 w;
     s16 y;
     s32 addr;
     s16 y0;
     s16 y1;
 
-    gDPLoadTLUT_pal16(D_8009F670.unk4->unk8++, 15, img->unk4);
+    gDPLoadTLUT_pal16(gGfx.unk4->unk8++, 15, img->unk4);
     w = img->unk10 * img->unk8;
     addr = img->unk0;
     for (y = 0; y <= img->unk12 - img->unk14; y += img->unk14, addr += img->unk10 * img->unk14 / 2) {
         y0 = y * img->unk8 + img->unkE;
         y1 = (y + img->unk14) * img->unk8 + img->unkE;
-        gDPLoadTextureTile_4b(D_8009F670.unk4->unk8++, addr, G_IM_FMT_CI, img->unk10, 0, 0, 0, img->unk10,
+        gDPLoadTextureTile_4b(gGfx.unk4->unk8++, addr, G_IM_FMT_CI, img->unk10, 0, 0, 0, img->unk10,
                               img->unk14, 15, 0, 0, 0, 0, 0, 0);
-        gSPTextureRectangle(D_8009F670.unk4->unk8++, img->unkC << 2, y0 << 2, (img->unkC + w) << 2, y1 << 2,
+        gSPTextureRectangle(gGfx.unk4->unk8++, img->unkC << 2, y0 << 2, (img->unkC + w) << 2, y1 << 2,
                             G_TX_RENDERTILE, 0, 0, 1024.0f / img->unk8, 1024.0f / img->unk8);
     }
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
 }
 
-void func_8000C4B8(void *img, void *base) {
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)base + 0x80000000);
-    func_80020808(3, 4);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    func_8000BFF0(img, base);
+void Gfx_DrawImageCI4(void *img, void *base) {
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32)base + 0x80000000);
+    Gfx_SetRenderMode(3, 4);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    Gfx_DrawImageStripsCI4(img, base);
 }
 
-void func_8000C56C(void *img, void *base) {
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)base + 0x80000000);
-    func_80020808(3, 9);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    func_8000BFF0(img, base);
+void Gfx_DrawImageCI4Blend(void *img, void *base) {
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32)base + 0x80000000);
+    Gfx_SetRenderMode(3, 9);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    Gfx_DrawImageStripsCI4(img, base);
 }
 
-void func_8000C620(struct S_B6B0_8 *img, void *base) {
+void Gfx_DrawImageCI8(struct S_B6B0_8 *img, void *base) {
     s16 y;
     s16 w;
     s32 addr;
     s16 y0;
     s16 y1;
 
-    gSPSegment(D_8009F670.unk4->unk8++, 1, (u32)base + 0x80000000);
-    func_80020808(3, 4);
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_NONE);
-    gDPSetTextureLUT(D_8009F670.unk4->unk8++, G_TT_RGBA16);
-    gDPLoadTLUT_pal256(D_8009F670.unk4->unk8++, img->unk4);
+    gSPSegment(gGfx.unk4->unk8++, 1, (u32)base + 0x80000000);
+    Gfx_SetRenderMode(3, 4);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_NONE);
+    gDPSetTextureLUT(gGfx.unk4->unk8++, G_TT_RGBA16);
+    gDPLoadTLUT_pal256(gGfx.unk4->unk8++, img->unk4);
     w = img->unk10 * img->unk8;
     addr = img->unk0;
     for (y = 0; y <= img->unk12 - img->unk14; y += img->unk14, addr += img->unk10 * img->unk14) {
         y0 = y * img->unk8 + img->unkE;
         y1 = (y + img->unk14) * img->unk8 + img->unkE;
-        gDPLoadTextureTile(D_8009F670.unk4->unk8++, addr, G_IM_FMT_CI, G_IM_SIZ_8b, img->unk10, 0, 0, 0,
+        gDPLoadTextureTile(gGfx.unk4->unk8++, addr, G_IM_FMT_CI, G_IM_SIZ_8b, img->unk10, 0, 0, 0,
                            img->unk10, img->unk14, 0, 0, 0, 0, 0, 0, 0);
-        gSPTextureRectangle(D_8009F670.unk4->unk8++, img->unkC << 2, y0 << 2, (img->unkC + w) << 2, y1 << 2,
+        gSPTextureRectangle(gGfx.unk4->unk8++, img->unkC << 2, y0 << 2, (img->unkC + w) << 2, y1 << 2,
                             G_TX_RENDERTILE, 0, 0, 1024.0f / img->unk8, 1024.0f / img->unk8);
     }
-    gDPSetTexturePersp(D_8009F670.unk4->unk8++, G_TP_PERSP);
+    gDPSetTexturePersp(gGfx.unk4->unk8++, G_TP_PERSP);
 }
