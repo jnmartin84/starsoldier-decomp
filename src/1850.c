@@ -12,11 +12,11 @@ void Sound_ClearPanning(void);
 void Sound_ClearDucking(void);
 void Sound_StopAll(void);
 
-SoundCooldown sSoundCooldowns[13];
-TrackedSound sTrackedSounds[9];
-FadingSound sFadingSounds[4];
-PanningSound sPanningSounds[2];
-s16 sDuckingSounds[3];
+SoundCooldown sSoundCooldowns[SFX_HANDLE_COUNT];
+TrackedSound sTrackedSounds[TRACKED_SOUND_COUNT];
+FadingSound sFadingSounds[FADING_SOUND_COUNT];
+PanningSound sPanningSounds[PANNING_SOUND_COUNT];
+s16 sDuckingSounds[DUCKING_SOUND_COUNT];
 
 u8 Sound_GetMusicChannelVolume(u8 chan) {
     MusicChannelState info;
@@ -31,8 +31,8 @@ void Sound_ClearCooldowns(void) {
     s16 i;
 
     entry = sSoundCooldowns;
-    for (i = 0; i < 13; i++, entry++) {
-        entry->soundId = -1;
+    for (i = 0; i < SFX_HANDLE_COUNT; i++, entry++) {
+        entry->soundId = SFX_NONE;
         entry->frames = 0;
     }
 }
@@ -42,9 +42,9 @@ void Sound_UpdateCooldowns(void) {
     s16 i;
 
     entry = sSoundCooldowns;
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < SFX_HANDLE_COUNT; i++) {
         if (entry->frames > 0) {
-            entry->frames -= 2;
+            entry->frames -= TIME_STEP;
         }
         entry++;
     }
@@ -55,7 +55,7 @@ void Sound_StartCooldown(s16 soundId) {
     SoundCooldown *entry;
 
     handle = Sfx_FindHandle(soundId);
-    if (handle >= 0 && handle < 13) {
+    if (handle >= 0 && handle < SFX_HANDLE_COUNT) {
         entry = &sSoundCooldowns[handle];
         entry->soundId = soundId;
         if (Sfx_HasRetriggerDelay(soundId) != 0) {
@@ -73,9 +73,9 @@ void Sound_Play(s16 soundId) {
 
     handle = Sfx_FindHandle(soundId);
     if (handle == -1 || sSoundCooldowns[handle].frames <= 0) {
-        if (soundId == 0x1D8 || soundId == 0x1D9 || soundId == 0x246) {
+        if (soundId == SFX_LOOP_1D8 || soundId == SFX_LOOP_1D9 || soundId == SFX_LOOP_246) {
             handle = Sfx_FindHandle(soundId);
-            if (handle >= 0 && handle < 13 && soundId == sSoundCooldowns[handle].soundId) {
+            if (handle >= 0 && handle < SFX_HANDLE_COUNT && soundId == sSoundCooldowns[handle].soundId) {
                 return;
             }
         }
@@ -140,8 +140,8 @@ void Sound_PlayTracked(s16 soundId, Vec3 *pos) {
 
     Sound_StopTracked(soundId);
     slot = sTrackedSounds;
-    for (i = 0; i < 9; i++, slot++) {
-        if (slot->soundId == -1) {
+    for (i = 0; i < TRACKED_SOUND_COUNT; i++, slot++) {
+        if (slot->soundId == SFX_NONE) {
             slot->soundId = soundId;
             slot->handle = -1;
             slot->pos = pos;
@@ -158,13 +158,13 @@ void Sound_StopTracked(s16 soundId) {
     s16 handle;
 
     slot = sTrackedSounds;
-    for (i = 0; i < 9; i++, slot++) {
+    for (i = 0; i < TRACKED_SOUND_COUNT; i++, slot++) {
         if (soundId == slot->soundId) {
             handle = Sfx_FindHandle(soundId);
             if (handle != -1) {
                 Sfx_Stop(handle);
             }
-            slot->soundId = -1;
+            slot->soundId = SFX_NONE;
         }
     }
 }
@@ -178,8 +178,8 @@ void Sound_UpdateTracked(void) {
     f32 diff;
 
     slot = sTrackedSounds;
-    for (i = 0; i < 9; i++, slot++) {
-        if (slot->soundId == -1) {
+    for (i = 0; i < TRACKED_SOUND_COUNT; i++, slot++) {
+        if (slot->soundId == SFX_NONE) {
             continue;
         }
         if (slot->pan == 360.0f) {
@@ -216,8 +216,8 @@ void Sound_ClearTracked(void) {
     s16 i;
 
     slot = sTrackedSounds;
-    for (i = 0; i < 9; i++, slot++) {
-        slot->soundId = -1;
+    for (i = 0; i < TRACKED_SOUND_COUNT; i++, slot++) {
+        slot->soundId = SFX_NONE;
         slot->handle = -1;
     }
     Sound_SetDoppler(3.0f, 5);
@@ -228,8 +228,8 @@ void Sound_ClearFading(void) {
     s16 i;
 
     slot = sFadingSounds;
-    for (i = 0; i < 4; i++, slot++) {
-        slot->soundId = -1;
+    for (i = 0; i < FADING_SOUND_COUNT; i++, slot++) {
+        slot->soundId = SFX_NONE;
         slot->handle = -1;
     }
 }
@@ -239,8 +239,8 @@ void Sound_FadeOut(s16 soundId, s8 step) {
     FadingSound *slot;
 
     slot = sFadingSounds;
-    for (i = 0; i < 4; i++, slot++) {
-        if (slot->soundId == -1) {
+    for (i = 0; i < FADING_SOUND_COUNT; i++, slot++) {
+        if (slot->soundId == SFX_NONE) {
             if ((slot->handle = Sfx_FindHandle(soundId)) != -1) {
                 slot->soundId = soundId;
                 slot->volume = 0x7F;
@@ -256,15 +256,15 @@ void Sound_UpdateFading(void) {
     s16 i;
 
     slot = sFadingSounds;
-    for (i = 0; i < 4; i++, slot++) {
-        if (slot->soundId != -1) {
+    for (i = 0; i < FADING_SOUND_COUNT; i++, slot++) {
+        if (slot->soundId != SFX_NONE) {
             if ((slot->handle = Sfx_FindHandle(slot->soundId)) == -1) {
-                slot->soundId = -1;
+                slot->soundId = SFX_NONE;
             } else {
                 slot->volume -= slot->step;
                 if (slot->volume < 0) {
                     Sfx_Stop(slot->handle);
-                    slot->soundId = -1;
+                    slot->soundId = SFX_NONE;
                 } else {
                     Sfx_SetVolume(slot->handle, slot->volume);
                 }
@@ -278,8 +278,8 @@ void Sound_ClearPanning(void) {
     s16 i;
 
     slot = sPanningSounds;
-    for (i = 0; i < 2; i++, slot++) {
-        slot->soundId = -1;
+    for (i = 0; i < PANNING_SOUND_COUNT; i++, slot++) {
+        slot->soundId = SFX_NONE;
         slot->handle = -1;
     }
 }
@@ -289,8 +289,8 @@ void Sound_PlayPanning(s16 soundId, f32 angle, f32 step) {
     PanningSound *slot;
 
     slot = sPanningSounds;
-    for (i = 0; i < 2; i++, slot++) {
-        if (slot->soundId == -1) {
+    for (i = 0; i < PANNING_SOUND_COUNT; i++, slot++) {
+        if (slot->soundId == SFX_NONE) {
             Sound_Play(soundId);
             if ((slot->handle = Sfx_FindHandle(soundId)) != -1) {
                 slot->soundId = soundId;
@@ -309,10 +309,10 @@ void Sound_UpdatePanning(void) {
     f32 step;
 
     slot = sPanningSounds;
-    for (i = 0; i < 2; i++, slot++) {
-        if (slot->soundId != -1) {
+    for (i = 0; i < PANNING_SOUND_COUNT; i++, slot++) {
+        if (slot->soundId != SFX_NONE) {
             if ((slot->handle = Sfx_FindHandle(slot->soundId)) == -1) {
-                slot->soundId = -1;
+                slot->soundId = SFX_NONE;
             } else {
                 step = slot->step;
                 slot->angle += step;
@@ -336,8 +336,8 @@ void Sound_ClearDucking(void) {
     s16 i;
 
     slot = sDuckingSounds;
-    for (i = 0; i < 3; i++) {
-        *slot = -1;
+    for (i = 0; i < DUCKING_SOUND_COUNT; i++) {
+        *slot = SFX_NONE;
         slot++;
     }
 }
@@ -350,14 +350,14 @@ void Sound_PlayDucking(s16 soundId, u8 play) {
 
     count = 0;
     slot = sDuckingSounds;
-    for (i = 0; i < 3; i++, slot++) {
-        if (*slot != -1) {
+    for (i = 0; i < DUCKING_SOUND_COUNT; i++, slot++) {
+        if (*slot != SFX_NONE) {
             count++;
         }
     }
     slot = sDuckingSounds;
-    for (i = 0; i < 3; i++, slot++) {
-        if (*slot == -1) {
+    for (i = 0; i < DUCKING_SOUND_COUNT; i++, slot++) {
+        if (*slot == SFX_NONE) {
             *slot = soundId;
             break;
         }
@@ -381,16 +381,16 @@ void Sound_UpdateDucking(void) {
     s16 count;
 
     slot = sDuckingSounds;
-    for (i = 0; i < 3; i++) {
-        if (*slot != -1 && Sfx_FindHandle(*slot) == -1) {
-            *slot = -1;
+    for (i = 0; i < DUCKING_SOUND_COUNT; i++) {
+        if (*slot != SFX_NONE && Sfx_FindHandle(*slot) == -1) {
+            *slot = SFX_NONE;
         }
         slot++;
     }
     count = 0;
     slot = sDuckingSounds;
-    for (i = 0; i < 3; i++, slot++) {
-        if (*slot != -1) {
+    for (i = 0; i < DUCKING_SOUND_COUNT; i++, slot++) {
+        if (*slot != SFX_NONE) {
             count++;
         }
     }
@@ -408,11 +408,11 @@ void Sound_UpdateDucking(void) {
 s16 Sound_PlayFromList(s16 *ids, u8 mode, Vec3 *pos) {
     s16 id;
 
-    id = -1;
+    id = SFX_NONE;
     if (pos == NULL) {
         mode = 0;
     }
-    for (; *ids != -1; ids++) {
+    for (; *ids != SFX_NONE; ids++) {
         if (Sfx_FindHandle(*ids) == -1) {
             id = *ids;
             switch (mode) {
@@ -451,7 +451,7 @@ void Sound_Init(void) {
     Sound_ClearCooldowns();
     Music_SetRom((s32) D_9F130, 0, 0, 0, 0);
     Sfx_SetRom((s32) D_205280, 0, 0, 0);
-    Audio_Init(0xC, 4, (s32) &gScheduler, D_8039F300, 0x60D00);
+    Audio_Init(0xC, 4, (s32) &gScheduler, D_8039F300, AUDIO_HEAP_SIZE);
     gGame.sfxVolume = 0x7F;
     Music_SetMasterVolume(0x7F);
     Sfx_SetMasterVolume(0x7F);

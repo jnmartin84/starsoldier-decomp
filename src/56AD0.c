@@ -20,7 +20,7 @@ void alSynStartVoiceParams(ALSynth *s, ALVoice *v, ALWaveTable *w, f32 pitch, s1
         update->type = AL_FILTER_START_VOICE_ALT;
         update->unity = v->unityPitch;
         if (gAudioMono & 1) {
-            update->pan = 0x40;
+            update->pan = AL_PAN_CENTER;
         } else {
             update->pan = pan;
         }

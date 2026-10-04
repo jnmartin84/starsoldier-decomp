@@ -14,7 +14,7 @@ void alSynSetPan(ALSynth *synth, ALVoice *v, u8 pan) {
         update->delta = synth->paramSamples + v->pvoice->offset;
         update->type = AL_FILTER_SET_PAN;
         if (gAudioMono & 1) {
-            update->data.i = 0x40;
+            update->data.i = AL_PAN_CENTER;
         } else {
             update->data.i = pan;
         }

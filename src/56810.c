@@ -18,8 +18,8 @@ u8 gBootStack[0x1008];
 
 void Boot_MainThread(void *arg) {
     File_Init();
-    Sched_Init(sDebugFlag, 0);
-    osSetThreadPri(NULL, 0);
+    Sched_Init(sDebugFlag, OS_VI_NTSC_LPN1);
+    osSetThreadPri(NULL, OS_PRIORITY_IDLE);
 loop_1:
     goto loop_1;
 }

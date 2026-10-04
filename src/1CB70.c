@@ -58,46 +58,46 @@ SplineKey sScene36CamRot[6] = { { { 35.0f, 0.0f, -180.0f }, -1.0f }, { { 35.0f, 
 SplineKey sScene36PlayerPos[6] = { { { 0.0f, -500.0f, 200.0f }, -1.0f }, { { 0.0f, -500.0f, 200.0f }, 0.0f }, { { 0.0f, -300.0f, 200.0f }, 180.0f }, { { 0.0f, -300.0f, 200.0f }, 360.0f }, { { 0.0f, -100.0f, 200.0f }, 540.0f }, { { 0.0f, -100.0f, 200.0f }, -2.0f } };
 SplineKey sScene37CamPos[8] = { { { 0.0f, -100.0f, 200.0f }, -1.0f }, { { 0.0f, -100.0f, 200.0f }, 0.0f }, { { 0.0f, -100.0f, 200.0f }, 300.0f }, { { 0.0f, -130.0f, 150.0f }, 420.0f }, { { 0.0f, -200.0f, 200.0f }, -540.0f }, { { 0.0f, -200.0f, 200.0f }, 660.0f }, { { 0.0f, -200.0f, 400.0f }, 780.0f }, { { 0.0f, -200.0f, 400.0f }, -2.0f } };
 SplineKey sScene37CamRot[8] = { { { 90.0f, 0.0f, -180.0f }, -1.0f }, { { 90.0f, 0.0f, -180.0f }, 0.0f }, { { 90.0f, 0.0f, -180.0f }, 300.0f }, { { 180.0f, 0.0f, -180.0f }, 420.0f }, { { 270.0f, 0.0f, -180.0f }, 540.0f }, { { 270.0f, -180.0f, -180.0f }, 660.0f }, { { 215.0f, -180.0f, -180.0f }, 780.0f }, { { 215.0f, -180.0f, -180.0f }, -2.0f } };
-CameraScene sCameraScenes[39] = {
-    { (s32) sScene0CamPos, (s32) sScene0CamRot, 0, -1, 0x3, 2, 1, 0 },
-    { (s32) sScene1CamPos, (s32) sScene1CamRot, 0, 0, 0x3, 2, 1, 0 },
-    { (s32) sScene2CamPos, (s32) sScene2CamRot, 0, 1, 0x3, 2, 1, 0 },
-    { (s32) sScene3CamPos, (s32) sScene3CamRot, 0, 2, 0x3, 2, 1, 0 },
-    { 0, 0, 0, 3, 0x0, 2, 1, 0 },
-    { (s32) sScene5CamPos, (s32) sScene5CamRot, 0, -1, 0x3, 2, 1, 0 },
-    { (s32) sScene6CamPos, (s32) sScene6CamRot, 0, 4, 0x0, 2, 1, 0 },
-    { (s32) sScene7CamPos, (s32) sScene7CamRot, 0, -1, 0x3, 2, 1, 0 },
-    { 0, 0, 0, 5, 0x0, 2, 1, 0 },
-    { (s32) sScene9CamPos, (s32) sScene9CamRot, 0, 6, 0x0, 2, 1, 0 },
-    { 0, 0, 0, 7, 0x0, 2, 1, 0 },
-    { (s32) sScene11CamPos, (s32) sScene11CamRot, 0, -1, 0x3, 2, 1, 0 },
-    { 0, 0, 0, 8, 0x0, 2, 1, 0 },
-    { 0, 0, 0, 9, 0x0, 2, 1, 0 },
-    { (s32) sScene14CamPos, (s32) sScene14CamRot, 0, -1, 0x3, 2, 1, 0 },
-    { (s32) sScene15CamPos, (s32) sScene15CamRot, (s32) sScene15PlayerPos, -1, 0x7, 2, 1, 0 },
-    { 0, (s32) sScene16CamRot, 0, 10, 0x2, 2, 1, 0 },
-    { (s32) sScene17CamPos, (s32) sScene17CamRot, 0, -1, 0x0, 2, 1, 0 },
-    { 0, 0, 0, 11, 0x0, 2, 1, 0 },
-    { (s32) sScene19CamPos, (s32) sScene19CamRot, 0, 12, 0x0, 2, 1, 0 },
-    { (s32) sScene20CamPos, (s32) sScene20CamRot, 0, -1, 0x3, 2, 1, 0 },
-    { (s32) sScene21CamPos, (s32) sScene21CamRot, 0, 13, 0x3, 2, 1, 0 },
-    { 0, 0, 0, 14, 0x0, 2, 1, 0 },
-    { (s32) sScene23CamPos, 0, 0, 15, 0x0, 2, 1, 0 },
-    { (s32) sScene24CamPos, (s32) sScene24CamRot, (s32) sScene24PlayerPos, -1, 0x7, 2, 1, 0 },
-    { 0, 0, 0, 16, 0x0, 2, 1, 0 },
-    { 0, 0, 0, 17, 0x0, 2, 1, 0 },
-    { (s32) sScene27CamPos, (s32) sScene27CamRot, 0, 18, 0x0, 2, 1, 0 },
-    { 0, 0, 0, 19, 0x0, 2, 1, 0 },
-    { 0, 0, 0, 20, 0x0, 2, 1, 0 },
-    { 0, 0, 0, 21, 0x0, 2, 1, 0 },
-    { (s32) sScene31CamPos, (s32) sScene31CamRot, 0, 22, 0x3, 2, 1, 0 },
-    { 0, 0, 0, 23, 0x0, 2, 1, 0 },
-    { (s32) sScene33CamPos, (s32) sScene33CamRot, 0, -1, 0x3, 2, 1, 0 },
-    { (s32) sScene34CamPos, (s32) sScene34CamRot, (s32) sScene34PlayerPos, -1, 0x0, 2, 1, 0 },
-    { (s32) sScene35CamPos, (s32) sScene35CamRot, (s32) sScene35PlayerPos, -1, 0x7, 2, 1, 0 },
-    { (s32) sScene36CamPos, (s32) sScene36CamRot, (s32) sScene36PlayerPos, -1, 0x0, 2, 1, 0 },
-    { (s32) sScene37CamPos, (s32) sScene37CamRot, 0, 24, 0x0, 2, 1, 0 },
-    { 0, 0, 0, 25, 0x0, 2, 1, 0 },
+CameraScene sCameraScenes[CAMERA_SCENE_COUNT] = {
+    { (s32) sScene0CamPos, (s32) sScene0CamRot, 0, -1, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT, 2, 1, 0 },
+    { (s32) sScene1CamPos, (s32) sScene1CamRot, 0, 0, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT, 2, 1, 0 },
+    { (s32) sScene2CamPos, (s32) sScene2CamRot, 0, 1, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT, 2, 1, 0 },
+    { (s32) sScene3CamPos, (s32) sScene3CamRot, 0, 2, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT, 2, 1, 0 },
+    { 0, 0, 0, 3, 0, 2, 1, 0 },
+    { (s32) sScene5CamPos, (s32) sScene5CamRot, 0, -1, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT, 2, 1, 0 },
+    { (s32) sScene6CamPos, (s32) sScene6CamRot, 0, 4, 0, 2, 1, 0 },
+    { (s32) sScene7CamPos, (s32) sScene7CamRot, 0, -1, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT, 2, 1, 0 },
+    { 0, 0, 0, 5, 0, 2, 1, 0 },
+    { (s32) sScene9CamPos, (s32) sScene9CamRot, 0, 6, 0, 2, 1, 0 },
+    { 0, 0, 0, 7, 0, 2, 1, 0 },
+    { (s32) sScene11CamPos, (s32) sScene11CamRot, 0, -1, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT, 2, 1, 0 },
+    { 0, 0, 0, 8, 0, 2, 1, 0 },
+    { 0, 0, 0, 9, 0, 2, 1, 0 },
+    { (s32) sScene14CamPos, (s32) sScene14CamRot, 0, -1, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT, 2, 1, 0 },
+    { (s32) sScene15CamPos, (s32) sScene15CamRot, (s32) sScene15PlayerPos, -1, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT | SCENE_FROM_CURRENT_PLAYER_POS, 2, 1, 0 },
+    { 0, (s32) sScene16CamRot, 0, 10, SCENE_FROM_CURRENT_CAMERA_ROT, 2, 1, 0 },
+    { (s32) sScene17CamPos, (s32) sScene17CamRot, 0, -1, 0, 2, 1, 0 },
+    { 0, 0, 0, 11, 0, 2, 1, 0 },
+    { (s32) sScene19CamPos, (s32) sScene19CamRot, 0, 12, 0, 2, 1, 0 },
+    { (s32) sScene20CamPos, (s32) sScene20CamRot, 0, -1, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT, 2, 1, 0 },
+    { (s32) sScene21CamPos, (s32) sScene21CamRot, 0, 13, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT, 2, 1, 0 },
+    { 0, 0, 0, 14, 0, 2, 1, 0 },
+    { (s32) sScene23CamPos, 0, 0, 15, 0, 2, 1, 0 },
+    { (s32) sScene24CamPos, (s32) sScene24CamRot, (s32) sScene24PlayerPos, -1, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT | SCENE_FROM_CURRENT_PLAYER_POS, 2, 1, 0 },
+    { 0, 0, 0, 16, 0, 2, 1, 0 },
+    { 0, 0, 0, 17, 0, 2, 1, 0 },
+    { (s32) sScene27CamPos, (s32) sScene27CamRot, 0, 18, 0, 2, 1, 0 },
+    { 0, 0, 0, 19, 0, 2, 1, 0 },
+    { 0, 0, 0, 20, 0, 2, 1, 0 },
+    { 0, 0, 0, 21, 0, 2, 1, 0 },
+    { (s32) sScene31CamPos, (s32) sScene31CamRot, 0, 22, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT, 2, 1, 0 },
+    { 0, 0, 0, 23, 0, 2, 1, 0 },
+    { (s32) sScene33CamPos, (s32) sScene33CamRot, 0, -1, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT, 2, 1, 0 },
+    { (s32) sScene34CamPos, (s32) sScene34CamRot, (s32) sScene34PlayerPos, -1, 0, 2, 1, 0 },
+    { (s32) sScene35CamPos, (s32) sScene35CamRot, (s32) sScene35PlayerPos, -1, SCENE_FROM_CURRENT_CAMERA_POS | SCENE_FROM_CURRENT_CAMERA_ROT | SCENE_FROM_CURRENT_PLAYER_POS, 2, 1, 0 },
+    { (s32) sScene36CamPos, (s32) sScene36CamRot, (s32) sScene36PlayerPos, -1, 0, 2, 1, 0 },
+    { (s32) sScene37CamPos, (s32) sScene37CamRot, 0, 24, 0, 2, 1, 0 },
+    { 0, 0, 0, 25, 0, 2, 1, 0 },
 };
 SceneChannel sSceneChannels[4];
 
@@ -110,39 +110,39 @@ void CameraScene_Start(s16 scene) {
     chan = sSceneChannels;
     for (i = 0; i < 4; i++, chan++) {
         switch (i) {
-        case 0:
+        case SCENE_CHANNEL_CAMERA_POS:
             if ((chan->path = desc->camPos) != 0) {
-                gStage.flags |= 2;
+                gStage.flags |= STAGE_FLAG_CAMERA_POS_PATH;
                 chan->time = 0.0f;
-                if (desc->fromCurrent & 1) {
+                if (desc->fromCurrent & SCENE_FROM_CURRENT_CAMERA_POS) {
                     ((SplineKey *) chan->path)[0].value = gGfx.position;
                     ((SplineKey *) chan->path)[1].value = gGfx.position;
                 }
             }
             break;
-        case 1:
+        case SCENE_CHANNEL_CAMERA_ROT:
             if ((chan->path = desc->camRot) != 0) {
-                gStage.flags |= 4;
+                gStage.flags |= STAGE_FLAG_CAMERA_ROT_PATH;
                 chan->time = 0.0f;
-                if (desc->fromCurrent & 2) {
+                if (desc->fromCurrent & SCENE_FROM_CURRENT_CAMERA_ROT) {
                     ((SplineKey *) chan->path)[0].value = gGfx.rotation;
                     ((SplineKey *) chan->path)[1].value = gGfx.rotation;
                 }
             }
             break;
-        case 2:
+        case SCENE_CHANNEL_PLAYER_POS:
             if ((chan->path = desc->playerPos) != 0) {
-                gStage.flags |= 0x10;
+                gStage.flags |= STAGE_FLAG_PLAYER_ON_PATH;
                 chan->time = 0.0f;
-                if (desc->fromCurrent & 4) {
+                if (desc->fromCurrent & SCENE_FROM_CURRENT_PLAYER_POS) {
                     ((SplineKey *) chan->path)[0].value = gPlayer.pos;
                     ((SplineKey *) chan->path)[1].value = gPlayer.pos;
                 }
             }
             break;
-        case 3:
+        case SCENE_CHANNEL_CUTSCENE_SHIP:
             if (desc->shipScript != -1) {
-                gStage.flags |= 8;
+                gStage.flags |= STAGE_FLAG_CUTSCENE_SHIP;
                 chan->path = desc->shipScript;
                 chan->time = 0.0f;
                 CutsceneShip_Start(desc->shipScript);
@@ -159,7 +159,7 @@ void CameraScene_Init(void) {
 
     chan = sSceneChannels;
     for (i = 0; i < 4; i++, chan++) {
-        if (i == 3) {
+        if (i == SCENE_CHANNEL_CUTSCENE_SHIP) {
             chan->path = -1;
         } else {
             chan->path = 0;
@@ -179,36 +179,36 @@ void CameraScene_Update(void) {
 
     chan = sSceneChannels;
     for (i = 0; i < 4; i++, chan++) {
-        if ((gStage.flags2 & 0x200) && (gStage.flags2 & 0x10)) {
+        if ((gStage.flags2 & STAGE_EVENT_SKIPPABLE) && (gStage.flags2 & STAGE_EVENT_SKIPPING)) {
             chan->time = 10000.0f;
         }
         switch (i) {
-        case 0:
+        case SCENE_CHANNEL_CAMERA_POS:
             if ((SplineKey *) chan->path != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->path, &gGfx.position, chan->time)) {
                 chan->path = 0;
-                gStage.flags &= ~2;
+                gStage.flags &= ~STAGE_FLAG_CAMERA_POS_PATH;
             }
             break;
-        case 1:
+        case SCENE_CHANNEL_CAMERA_ROT:
             if ((SplineKey *) chan->path != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->path, &gGfx.rotation, chan->time)) {
                 chan->path = 0;
-                gStage.flags &= ~4;
+                gStage.flags &= ~STAGE_FLAG_CAMERA_ROT_PATH;
             }
             break;
-        case 2:
+        case SCENE_CHANNEL_PLAYER_POS:
             if ((SplineKey *) chan->path != NULL && 1 == Spline_EvalVec3Keys((SplineKey *) chan->path, &gPlayer.pos, chan->time)) {
                 chan->path = 0;
-                gStage.flags &= ~0x10;
+                gStage.flags &= ~STAGE_FLAG_PLAYER_ON_PATH;
             }
             break;
-        case 3:
+        case SCENE_CHANNEL_CUTSCENE_SHIP:
             if (chan->path >= 0 && CutsceneShip_Update() == 0) {
                 chan->path = -1;
-                gStage.flags &= ~8;
+                gStage.flags &= ~STAGE_FLAG_CUTSCENE_SHIP;
             }
             break;
         }
-        chan->time += 2.0f;
+        chan->time += TIME_STEP;
     }
     Camera_ApplyProjection();
 }

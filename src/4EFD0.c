@@ -296,7 +296,7 @@ s32 Credits_Update(void) {
             }
             break;
         case 1:
-            gScreenScratch.credits.endTimer -= 2.0f;
+            gScreenScratch.credits.endTimer -= TIME_STEP;
             if (gScreenScratch.credits.endTimer < 0.0f) {
                 gScreenScratch.credits.phase++;
                 Fade_Start(FADE_OUT | FADE_HOLD, 0x10, 0, 0, 0);

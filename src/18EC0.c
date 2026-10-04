@@ -26,8 +26,8 @@ void Obj_UpdateTimedSpawns(void);
    src/29F40.c addresses inside sExplosionSounds as rows of three, is a linker alias
    (undefined_syms.txt). */
 char *sGroupBonusNames[4] = { "ANNIHILATION", "SIMULTANEOUS", "LAZARO", "ZEG" };
-ObjDef sTimedSpawnDef = { 0.0f, 0, 1, D_9DA470, D_A06900, 0x01001A78, { 0.0f, 0.0f, 0.0f }, 0, -1, 8 };
-ObjDef sTimedSpawnDef2 = { 0.0f, 0, 1, D_9DA470, D_A06900, 0x01001AF8, { 0.0f, 0.0f, 0.0f }, 0, -1, 8 };
+ObjDef sTimedSpawnDef = { 0.0f, 0, 1, D_9DA470, D_A06900, 0x01001A78, { 0.0f, 0.0f, 0.0f }, 0, -1, OBJ_FLAG_ITEM };
+ObjDef sTimedSpawnDef2 = { 0.0f, 0, 1, D_9DA470, D_A06900, 0x01001AF8, { 0.0f, 0.0f, 0.0f }, 0, -1, OBJ_FLAG_ITEM };
 f32 sSpinScales[13] = { 0.5f, 0.2f, 0.3f, 0.2f, 0.2f, 0.3f, 0.2f, 0.3f, 0.3f, 0.25f, 0.21f, 1.0f, 1.0f };
 s16 D_800702A4[10] = { 0x46, 0xCE, 0xD1, 0x45, 0xCF, 0xD2, 0x44, 0xD0, 0xD3, 0 };
 s16 sExplosionSounds[40] = {
@@ -38,7 +38,7 @@ s16 sExplosionSounds[40] = {
 s16 sCycledSounds[10] = { 0xC5, 0xC2, 0xC8, 0xC6, 0xC3, 0xC9, 0xC7, 0xC4, 0xCA, 0 };
 Vec3 sKindA7DeathScale = { 20.0f, 20.0f, 20.0f };
 Vec3 sZeroRotation = { 0.0f, 0.0f, 0.0f };
-EntityTemplate sSpiralShotTemplate = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 3.0f, 4.0f, 0x00100210, 1, 255, 2, 4, -1, 102, 19, 255, 255, 255, -1, -1, 0, 0 };
+EntityTemplate sSpiralShotTemplate = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 3.0f, 4.0f, ENTITY_FLAG_HOMING | ENTITY_FLAG_APPROACH_DEPTH | ENTITY_FLAG_STAGE_TINT, 1, 255, 2, ENTITY_KIND_BULLET, -1, 102, 19, 255, 255, 255, -1, -1, 0, 0 };
 void Obj_DrawDamageGlow(Obj *obj);
 void (*sObjDrawModes[4])(Obj *) = { Obj_DrawParentPart, Obj_DrawTinted, Obj_DrawDamageFrame, Obj_DrawDamageGlow };
 
@@ -48,7 +48,7 @@ ObjPool gObjPool;
 void Obj_CountGroupKill(Obj *obj, u8 byPlayer) {
     Obj *parent;
 
-    obj->flags &= ~0x10000;
+    obj->flags &= ~OBJ_FLAG_GROUP_MEMBER;
     parent = obj->parent;
     obj->parent = NULL;
     parent->group->killed++;
@@ -64,9 +64,9 @@ void Obj_AwardGroupBonus(u8 bonusName, s32 bonus, u8 total, u8 killed, f32 timeU
     if (total == killed) {
         Player_AddScore(bonus);
         sprintf(gTextBuffer, "%s\n BONUS %d", sGroupBonusNames[bonusName], bonus);
-        Player_ShowMessage(2, gTextBuffer);
-        Sound_Play(0x31);
-        if (bonusName != 3) {
+        Player_ShowMessage(PLAYER_MSG_LINE_BONUS, gTextBuffer);
+        Sound_Play(SFX_GROUP_BONUS);
+        if (bonusName != BONUS_ZEG) {
             gStage.spawnTimer1 = 0;
         }
     }
@@ -74,11 +74,11 @@ void Obj_AwardGroupBonus(u8 bonusName, s32 bonus, u8 total, u8 killed, f32 timeU
 
 s32 Obj_CheckGroupBonus(Obj *obj, f32 timeLimit) {
     switch (obj->group->kind) {
-    case 0:
+    case GROUP_KIND_ANNIHILATION:
         break;
-    case 1:
+    case GROUP_KIND_SIMULTANEOUS:
         if (obj->group->killed != 0) {
-            obj->group->time += 2.0f;
+            obj->group->time += TIME_STEP;
         }
         break;
     }
@@ -86,11 +86,11 @@ s32 Obj_CheckGroupBonus(Obj *obj, f32 timeLimit) {
         return 0;
     }
     switch (obj->group->kind) {
-    case 0:
-        Obj_AwardGroupBonus(0, obj->group->bonus, obj->group->count, obj->group->killedByPlayer, 0.0f);
+    case GROUP_KIND_ANNIHILATION:
+        Obj_AwardGroupBonus(BONUS_ANNIHILATION, obj->group->bonus, obj->group->count, obj->group->killedByPlayer, 0.0f);
         break;
-    case 1:
-        Obj_AwardGroupBonus(1, obj->group->bonus, obj->group->count, obj->group->killedByPlayer, obj->group->time / timeLimit);
+    case GROUP_KIND_SIMULTANEOUS:
+        Obj_AwardGroupBonus(BONUS_SIMULTANEOUS, obj->group->bonus, obj->group->count, obj->group->killedByPlayer, obj->group->time / timeLimit);
         break;
     }
     return 1;
@@ -98,10 +98,10 @@ s32 Obj_CheckGroupBonus(Obj *obj, f32 timeLimit) {
 
 void Obj_EmitSpiral(Obj *obj) {
     if (gObjPool.spiralDelay > 0.0f) {
-        gObjPool.spiralDelay -= 2;
+        gObjPool.spiralDelay -= TIME_STEP;
         return;
     }
-    gObjPool.spiralTimer -= 2;
+    gObjPool.spiralTimer -= TIME_STEP;
     if (gObjPool.spiralTimer <= 0.0f) {
         gObjPool.spiralTimer = 10;
         gObjPool.spiralAngle += 22;
@@ -124,14 +124,14 @@ void Obj_SetMirror(u8 *mirror, u8 x, u8 y, u8 z) {
 
 
 void Obj_MirrorVector(Obj *obj, Vec3 *vec) {
-    if (obj->flags & 0x40) {
-        if (obj->mirror[0] == 0) {
+    if (obj->flags & OBJ_FLAG_MIRRORED) {
+        if (obj->mirror[0] == OBJ_MIRROR_NEGATE) {
             vec->x = -vec->x;
         }
-        if (obj->mirror[1] == 0) {
+        if (obj->mirror[1] == OBJ_MIRROR_NEGATE) {
             vec->y = -vec->y;
         }
-        if (obj->mirror[2] == 0) {
+        if (obj->mirror[2] == OBJ_MIRROR_NEGATE) {
             vec->z = -vec->z;
         }
     }
@@ -142,8 +142,8 @@ Obj *Obj_FindFree(void) {
     s16 i;
 
     obj = gObjPool.objects;
-    for (i = 0; i < 64; i++, obj++) {
-        if (!(obj->flags & 0x80000000)) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if (!(obj->flags & OBJ_FLAG_LIVE)) {
             return obj;
         }
     }
@@ -168,7 +168,7 @@ void Obj_Reset(Obj *obj) {
     obj->kind = -1;
     obj->subtype = 0;
     obj->offscreenTimer = 0;
-    obj->soundId = -1;
+    obj->soundId = SFX_NONE;
     obj->spawnIndex = 0;
     obj->speed = 0.0f;
     obj->turnRate = 0.0f;
@@ -197,7 +197,7 @@ void Obj_Reset(Obj *obj) {
     obj->headingVel.value.z = 0.0f;
     obj->headingVel.time = -2.0f;
     Math_SetAxisOrder(obj->rotOrder, 0, 1, 2);
-    Obj_SetMirror(obj->mirror, 2, 2, 2);
+    Obj_SetMirror(obj->mirror, OBJ_MIRROR_DEFAULT, OBJ_MIRROR_DEFAULT, OBJ_MIRROR_DEFAULT);
     ObjTask_ClearAll(obj);
 }
 
@@ -210,12 +210,12 @@ Obj *Obj_Spawn(ObjDef *def) {
     }
     gObjPool.liveCount++;
     Obj_Reset(obj);
-    obj->flags |= 0x80000000;
+    obj->flags |= OBJ_FLAG_LIVE;
     obj->flags |= def->objFlags;
     obj->file = File_Load(def->romStart, def->romEnd);
     obj->anim.model = NULL;
     obj->spawnOffset = def->pos;
-    if (obj->flags & 4) {
+    if (obj->flags & OBJ_FLAG_ON_COURSE) {
         obj->pathNode = def->pathNode;
     }
     Script_Start(&obj->script, def->script, obj->file);
@@ -232,8 +232,8 @@ void Obj_RemoveFromParent(Obj *obj) {
     Obj *parent;
     s16 i;
 
-    if (obj->flags & 0x40000) {
-        obj->flags &= ~0x40000;
+    if (obj->flags & OBJ_FLAG_KEEP_CHILD_SLOT) {
+        obj->flags &= ~OBJ_FLAG_KEEP_CHILD_SLOT;
         return;
     }
     parent = obj->parent;
@@ -265,7 +265,7 @@ s32 Obj_Destroy(obj)
             }
         }
     }
-    if (obj->flags & 0x10000) {
+    if (obj->flags & OBJ_FLAG_GROUP_MEMBER) {
         Obj_CountGroupKill(obj, 0);
     }
     if (obj->scratch != NULL) {
@@ -304,8 +304,8 @@ void Obj_DestroyKind(s16 kind) {
     s16 i;
 
     obj = gObjPool.objects;
-    for (i = 0; i < 64; i++, obj++) {
-        if ((obj->flags & 0x80000000) && (kind == obj->kind)) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if ((obj->flags & OBJ_FLAG_LIVE) && (kind == obj->kind)) {
             Entity_FadeOwned(obj, -1);
             Obj_Destroy(obj);
         }
@@ -319,17 +319,17 @@ void Obj_CountEnemies(void) {
 
     gObjPool.enemyCount = 0;
     obj = gObjPool.objects;
-    for (i = 0; i < 64; i++, obj++) {
-        if ((obj->flags & 0x80000000) && !(obj->flags & 0x40000C) && ((obj->flags & 0x1004) != 0x1004) &&
-            !(obj->flags & 0x800)) {
-            if (!(obj->flags & 2) || obj->offscreenTimer < 3) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if ((obj->flags & OBJ_FLAG_LIVE) && !(obj->flags & (OBJ_FLAG_ON_COURSE | OBJ_FLAG_ITEM | OBJ_FLAG_NOT_ENEMY)) && ((obj->flags & (OBJ_FLAG_ON_COURSE | OBJ_FLAG_INVULNERABLE)) != (OBJ_FLAG_ON_COURSE | OBJ_FLAG_INVULNERABLE)) &&
+            !(obj->flags & OBJ_FLAG_EXPLODED)) {
+            if (!(obj->flags & OBJ_FLAG_SEEN) || obj->offscreenTimer < 3) {
                 gObjPool.enemyCount++;
             }
         }
     }
     pending = gSpawnList.pending;
-    for (i = 0; i < 16; i++, pending++) {
-        if (pending->remaining != -1 && !(pending->def.objFlags & 0x40000C)) {
+    for (i = 0; i < SPAWN_PENDING_COUNT; i++, pending++) {
+        if (pending->remaining != -1 && !(pending->def.objFlags & (OBJ_FLAG_ON_COURSE | OBJ_FLAG_ITEM | OBJ_FLAG_NOT_ENEMY))) {
             gObjPool.enemyCount += pending->remaining;
         }
     }
@@ -377,12 +377,12 @@ void Obj_UpdateMatrix(Obj *obj) {
     Obj *child;
     Vec3 *src;
 
-    if (!(obj->flags & 0x40000000)) {
-        if ((obj->flags & 0x04000000) && obj->parent != NULL) {
+    if (!(obj->flags & OBJ_FLAG_HAS_MODEL)) {
+        if ((obj->flags & OBJ_FLAG_FOLLOW_PARENT) && obj->parent != NULL) {
             obj->worldPos = obj->parent->worldPos;
             obj->rot = obj->parent->rot;
         }
-        if (obj->flags & 4) {
+        if (obj->flags & OBJ_FLAG_ON_COURSE) {
             Math_MtxFIdentity(obj->mtx);
             Math_MtxFRotateOrdered(obj->mtx, &gCourse.obj.rot, gCourse.rotOrder);
             pl = &gCourse.path[obj->pathNode];
@@ -401,19 +401,19 @@ void Obj_UpdateMatrix(Obj *obj) {
         obj->anim.model->mtxValid = 0;
     }
     Math_MtxFIdentity(obj->mtx);
-    if (obj->flags & 4) {
+    if (obj->flags & OBJ_FLAG_ON_COURSE) {
         Math_MtxFRotateOrdered(obj->mtx, &gCourse.obj.rot, gCourse.rotOrder);
         pl = &gCourse.path[obj->pathNode];
         path = &gCourse.points[pl->point];
         Math_MtxFTranslate(obj->mtx, -gCourse.obj.pos.x, -gCourse.obj.pos.y, gCourse.obj.pos.z);
         Math_MtxFTranslate(obj->mtx, pl->pos.x, pl->pos.y, pl->pos.z);
-        if (path->flags & 0x40) {
+        if (path->flags & COURSE_NODE_FLAG_ROTATE) {
             Math_MtxFRotateOrdered(obj->mtx, &gCourse.spin, gCourse.rotOrder);
         }
         Math_MtxFTranslate(obj->mtx, obj->spawnOffset.x, obj->spawnOffset.y, obj->spawnOffset.z);
     }
     v = obj->pos;
-    if ((obj->flags & 0x04000000) && obj->parent != NULL) {
+    if ((obj->flags & OBJ_FLAG_FOLLOW_PARENT) && obj->parent != NULL) {
         v.x += obj->spawnOffset.x;
         v.y += obj->spawnOffset.y;
         v.z += obj->spawnOffset.z;
@@ -426,11 +426,11 @@ void Obj_UpdateMatrix(Obj *obj) {
     }
     Obj_AddOscillation(&v, obj);
     Math_MtxFTranslate(obj->mtx, v.x, v.y, v.z);
-    if (obj->kind == 0x8F || obj->kind == 0x90) {
+    if (obj->kind == OBJ_KIND_BC || obj->kind == OBJ_KIND_BC2) {
         Obj_ApplySpinRotation(obj);
     } else {
         v = obj->rot;
-        if ((obj->flags & 0x04000000) && obj->parent != NULL) {
+        if ((obj->flags & OBJ_FLAG_FOLLOW_PARENT) && obj->parent != NULL) {
             v.x += obj->parent->rot.x;
             v.y += obj->parent->rot.y;
             v.z += obj->parent->rot.z;
@@ -448,7 +448,7 @@ void Obj_UpdateMatrix(Obj *obj) {
     if (obj->children != NULL) {
         for (i = 0; i < obj->childCapacity; i++) {
             child = obj->children[i];
-            if (child != NULL && (child->flags & 0x02000000)) {
+            if (child != NULL && (child->flags & OBJ_FLAG_JOINT_PART)) {
                 memcpy(gMatrixStack[0], obj->mtx, 0x40);
                 AnimPlayer_GetPartMatrix(&obj->anim, child->anim.rootPart);
                 memcpy(child->mtx, gPartMatrix, 0x40);
@@ -478,28 +478,28 @@ void Obj_UpdateMatrix(Obj *obj) {
 }
 
 void Obj_UpdateVisibility(Obj *obj) {
-    if (obj->flags & 0x01000000) {
+    if (obj->flags & OBJ_FLAG_FREE_WHEN_PASSED) {
         if (obj->pathNode < gCourse.curNode) {
-            obj->flags |= 0x2000;
+            obj->flags |= OBJ_FLAG_FREE;
         }
     }
-    if ((obj->flags & 2) && Camera_ClipPoint(&obj->worldPos, 1.0f, 0) == 1) {
-        obj->offscreenTimer += 2;
-        if (obj->offscreenTimer >= 60.0f) {
-            obj->flags |= 0x2000;
+    if ((obj->flags & OBJ_FLAG_SEEN) && Camera_ClipPoint(&obj->worldPos, 1.0f, 0) == 1) {
+        obj->offscreenTimer += TIME_STEP;
+        if (obj->offscreenTimer >= (f32) OBJ_LOST_TIMEOUT) {
+            obj->flags |= OBJ_FLAG_FREE;
         }
     }
-    if (obj->flags & 1) {
+    if (obj->flags & OBJ_FLAG_APPEAR_CHECK) {
         if (Camera_ClipPoint(&obj->worldPos, 1.0f, 0) == 0) {
-            obj->flags &= ~1;
-            if (!(obj->flags & 0x01000000)) {
-                obj->flags |= 2;
+            obj->flags &= ~OBJ_FLAG_APPEAR_CHECK;
+            if (!(obj->flags & OBJ_FLAG_FREE_WHEN_PASSED)) {
+                obj->flags |= OBJ_FLAG_SEEN;
                 obj->offscreenTimer = 0;
             }
         }
-        if (!(obj->flags & 4)) {
-            obj->offscreenTimer += 2;
-            if (obj->offscreenTimer >= 180.0f) {
+        if (!(obj->flags & OBJ_FLAG_ON_COURSE)) {
+            obj->offscreenTimer += TIME_STEP;
+            if (obj->offscreenTimer >= (f32) OBJ_APPEAR_TIMEOUT) {
                 Obj_Destroy(obj);
             }
         }
@@ -514,15 +514,15 @@ void Obj_UpdateMotion(Obj *obj) {
     Vec3 *rot;
     f32 m[4][4];
 
-    if (obj->flags & 0x80) {
+    if (obj->flags & OBJ_FLAG_SCROLL_SPEED) {
         obj->speed = (gCourse.obj.speed < 0.0f) ? -gCourse.obj.speed : gCourse.obj.speed;
     }
-    if (obj->flags & 0x20010) {
+    if (obj->flags & (OBJ_FLAG_FACE_HEADING | OBJ_FLAG_STEER_HEADING)) {
         rot = &obj->heading;
     } else {
         rot = &obj->rot;
     }
-    if (obj->flags & 0x20) {
+    if (obj->flags & OBJ_FLAG_AIM_PLAYER) {
         v = *Player_GetTargetPos();
         dir.x = v.x - obj->worldPos.x;
         dir.y = v.y - obj->worldPos.y;
@@ -531,7 +531,7 @@ void Obj_UpdateMotion(Obj *obj) {
         Math_MtxFRotateOrdered(m, &obj->rot, obj->rotOrder);
         Math_MtxFTransformPoint(m, &obj->aimOrigin, &off);
         d = Math_Atan2Deg(v.x - (obj->worldPos.x + off.x), -(v.y - (obj->worldPos.y + off.y))) - rot->z;
-        if (obj->flags & 4) {
+        if (obj->flags & OBJ_FLAG_ON_COURSE) {
             d -= gCourse.obj.rot.z;
         }
         while (d > 180.0f) {
@@ -556,7 +556,7 @@ void Obj_UpdateMotion(Obj *obj) {
         obj->pos.y += dir.y;
         obj->pos.z += dir.z;
     }
-    if ((obj->flags & 0x200) && obj->speed != 0.0f) {
+    if ((obj->flags & OBJ_FLAG_MOVE_FORWARD) && obj->speed != 0.0f) {
         Math_MtxFIdentity(m);
         Math_MtxFRotateOrdered(m, rot, obj->rotOrder);
         dir.x = 0.0f;
@@ -568,7 +568,7 @@ void Obj_UpdateMotion(Obj *obj) {
         obj->pos.y += dir.y;
         obj->pos.z += dir.z;
     }
-    if (obj->flags & 0x10) {
+    if (obj->flags & OBJ_FLAG_FACE_HEADING) {
         {
         f32 d;
 
@@ -608,7 +608,7 @@ void Obj_UpdateMotion(Obj *obj) {
         }
     }
     if (obj->rotVel.time > -2.0f) {
-        if (obj->rotVel.time != -1.0f && (obj->rotVel.time -= 2) < 0.0f) {
+        if (obj->rotVel.time != -1.0f && (obj->rotVel.time -= TIME_STEP) < 0.0f) {
             obj->rotVel.time = -2.0f;
         } else {
             obj->rot.x += 2 * obj->rotVel.value.x;
@@ -617,14 +617,14 @@ void Obj_UpdateMotion(Obj *obj) {
         }
     }
     if (obj->headingVel.time == -3.0f) {
-        dir.x = Rand_Int(0, obj->headingVel.value.x);
-        dir.y = Rand_Int(0, obj->headingVel.value.y);
-        dir.z = Rand_Int(0, obj->headingVel.value.z);
+        dir.x = Rand_Int(RAND_GEN_SYSTEM, obj->headingVel.value.x);
+        dir.y = Rand_Int(RAND_GEN_SYSTEM, obj->headingVel.value.y);
+        dir.z = Rand_Int(RAND_GEN_SYSTEM, obj->headingVel.value.z);
         obj->rot.x += 2 * dir.x;
         obj->rot.y += 2 * dir.y;
         obj->rot.z += 2 * dir.z;
     } else if (obj->headingVel.time > -2.0f) {
-        if (obj->headingVel.time != -1.0f && (obj->headingVel.time -= 2) < 0.0f) {
+        if (obj->headingVel.time != -1.0f && (obj->headingVel.time -= TIME_STEP) < 0.0f) {
             obj->headingVel.time = -2.0f;
         } else {
             obj->heading.x += 2 * obj->headingVel.value.x;
@@ -641,12 +641,12 @@ void Obj_UpdateLinks(Obj *obj) {
     Vec3 v;
 
     if (obj->hitFlash > 0) {
-        obj->hitFlash -= 2;
+        obj->hitFlash -= TIME_STEP;
         if (obj->hitFlash < 0) {
             obj->hitFlash = 0;
         }
     }
-    if ((obj->flags & 0x08000000) && obj->parent != NULL) {
+    if ((obj->flags & OBJ_FLAG_CARRY_PARENT) && obj->parent != NULL) {
         Math_MtxFIdentity(m);
         Math_MtxFRotateOrdered(m, &obj->rot, obj->rotOrder);
         Math_MtxFTransformPoint(m, &obj->parent->spawnOffset, &v);
@@ -664,13 +664,13 @@ void Obj_UpdateLinks(Obj *obj) {
                 break;
             case 0x95:
             case 0x9C:
-            case 0xA7:
+            case OBJ_KIND_B13:
             case 0xA8:
                 obj->parent->rot.z = obj->rot.z;
                 break;
         }
     }
-    if ((obj->kind == 0x8F || obj->kind == 0x90) && obj->subtype == 0 && obj->children != NULL) {
+    if ((obj->kind == OBJ_KIND_BC || obj->kind == OBJ_KIND_BC2) && obj->subtype == 0 && obj->children != NULL) {
         for (i = 0; i < obj->childCapacity; i++) {
             if (obj->children[i] != NULL) {
                 obj->children[i]->pos.x = obj->children[i]->spawnOffset.x + obj->pos.x;
@@ -682,7 +682,7 @@ void Obj_UpdateLinks(Obj *obj) {
 }
 
 void Obj_StartDeath(Obj *obj) {
-    obj->flags |= 0x88000;
+    obj->flags |= OBJ_FLAG_EXPLODING | OBJ_FLAG_DEAD;
     if (obj->deathScript != 0) {
         Script_Start(&obj->script, obj->deathScript, obj->file);
         obj->deathScript = 0;
@@ -690,9 +690,9 @@ void Obj_StartDeath(Obj *obj) {
     } else {
         Script_Start(&obj->script, 0, 0);
         obj->resumePoint = 0;
-        obj->flags |= 0x2000;
+        obj->flags |= OBJ_FLAG_FREE;
     }
-    if (!(obj->flags & 0x2000000) && obj->parent != NULL) {
+    if (!(obj->flags & OBJ_FLAG_JOINT_PART) && obj->parent != NULL) {
         Obj_RemoveFromParent(obj);
     }
 }
@@ -702,31 +702,31 @@ s32 Obj_TakeDamage(Obj *obj, s32 damage, Entity *shot) {
     Vec3 pos;
     Vec3 dir;
 
-    if ((s32) shot != 0 && (shot->flags & 0x80)) {
+    if ((s32) shot != 0 && (shot->flags & ENTITY_FLAG_PLAYER_SHOT)) {
         dir.x = 0.0f;
         dir.y = 0.0f;
-        dir.z = Rand_Int(0, -20) + (shot->rot.z + 180.0f);
+        dir.z = Rand_Int(RAND_GEN_SYSTEM, -20) + (shot->rot.z + 180.0f);
         Particle_Spawn(&shot->pos, &dir, 4.0f, 0.1f, 16.0f, 0xFF, 0xFF, 0xFF);
     }
-    if (obj->flags & 0x87000) {
+    if (obj->flags & (OBJ_FLAG_INVULNERABLE | OBJ_FLAG_FREE | OBJ_FLAG_SHIELDED | OBJ_FLAG_DEAD)) {
         switch (obj->kind) {
-            case 0xA7:
+            case OBJ_KIND_B13:
                 pos = obj->worldPos;
                 pos.y -= 20.0f;
-                Sound_Play(0x263);
+                Sound_Play(SFX_KIND_A7_HIT);
                 Effect_SpawnSprite(&pos, &sKindA7DeathScale, &sZeroRotation, 0.0f, -1.0f, 0x13);
                 break;
-            case 0xFC:
-                Sound_Play(0x1D3);
+            case OBJ_KIND_SHIELD_FC:
+                Sound_Play(SFX_SHIELD_FC_HIT);
                 break;
         }
         return 0;
     }
-    if (obj->kind >= 0x8F) {
-        Sound_Play(0x1D0);
+    if (obj->kind >= OBJ_KIND_BC) {
+        Sound_Play(SFX_BOSS_HIT);
     }
-    if (obj->kind == 0x1C) {
-        Sound_Play(0x2F);
+    if (obj->kind == OBJ_KIND_1C) {
+        Sound_Play(SFX_KIND_1C_HIT);
     }
     if (shot != NULL) {
         Player_AddAttackBonus();
@@ -739,7 +739,7 @@ s32 Obj_TakeDamage(Obj *obj, s32 damage, Entity *shot) {
     Player_AddHits(amount);
     if (obj->hp <= 0) {
         Player_AddScore(obj->score);
-        if (obj->flags & 0x10000) {
+        if (obj->flags & OBJ_FLAG_GROUP_MEMBER) {
             Obj_CountGroupKill(obj, 1);
         }
         Obj_StartDeath(obj);
@@ -748,12 +748,12 @@ s32 Obj_TakeDamage(Obj *obj, s32 damage, Entity *shot) {
     if (obj->hitFlash == 0) {
         obj->hitFlash = 8;
     }
-    if (obj->flags & 0x10000000) {
+    if (obj->flags & OBJ_FLAG_DAMAGE_SCRIPT) {
         if (obj->deathScript != 0) {
             Script_Start(&obj->script, obj->deathScript, obj->file);
         }
         obj->deathScript = 0;
-        obj->flags &= ~0x10000000;
+        obj->flags &= ~OBJ_FLAG_DAMAGE_SCRIPT;
     }
     return 0;
 }
@@ -763,9 +763,9 @@ void Obj_DamageAll(void) {
     s16 i;
 
     obj = gObjPool.objects;
-    for (i = 0; i < 64; i++, obj++) {
-        if ((obj->flags & 0x80000000) && !(obj->flags & 0x83000) && (!(obj->flags & 4) || !(obj->flags & 1)) &&
-            ((obj->flags & 0x2000000) || (obj->flags & 0x40000000)) && !(obj->flags & 8)) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if ((obj->flags & OBJ_FLAG_LIVE) && !(obj->flags & (OBJ_FLAG_INVULNERABLE | OBJ_FLAG_FREE | OBJ_FLAG_DEAD)) && (!(obj->flags & OBJ_FLAG_ON_COURSE) || !(obj->flags & OBJ_FLAG_APPEAR_CHECK)) &&
+            ((obj->flags & OBJ_FLAG_JOINT_PART) || (obj->flags & OBJ_FLAG_HAS_MODEL)) && !(obj->flags & OBJ_FLAG_ITEM)) {
             Obj_TakeDamage(obj, 3, 0);
         }
     }
@@ -782,8 +782,8 @@ s8 Obj_FindNearest(Vec3 *pos) {
     best = 18446744073709551616.0f;
     found = -1;
     obj = gObjPool.objects;
-    for (i = 0; i < 64; i++, obj++) {
-        if ((obj->flags & 0xC0083008) == 0xC0000000) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if ((obj->flags & (OBJ_FLAG_ITEM | OBJ_FLAG_INVULNERABLE | OBJ_FLAG_FREE | OBJ_FLAG_DEAD | OBJ_FLAG_HAS_MODEL | OBJ_FLAG_LIVE)) == (OBJ_FLAG_HAS_MODEL | OBJ_FLAG_LIVE)) {
             d.x = pos->x - obj->worldPos.x;
             d.y = pos->y - obj->worldPos.y;
             d.z = pos->z - obj->worldPos.z;
@@ -806,28 +806,28 @@ s32 Obj_DestroyCallback(Obj *obj) {
 
 
 void Obj_UpdateTimedSpawns(void) {
-    if ((gStage.flags2 & 0x80) && !(gStage.flags & 0x1E)) {
-        gStage.spawnTimer1 -= 2;
+    if ((gStage.flags2 & STAGE_EVENT_TIMED_SPAWNS) && !(gStage.flags & (STAGE_FLAG_CAMERA_POS_PATH | STAGE_FLAG_CAMERA_ROT_PATH | STAGE_FLAG_CUTSCENE_SHIP | STAGE_FLAG_PLAYER_ON_PATH))) {
+        gStage.spawnTimer1 -= TIME_STEP;
         if (gStage.spawnTimer1 < 0) {
             gStage.spawnTimer0 *= 2;
             if (gStage.spawnTimer0 >= 0x709) {
-                if (gPlayer.power != 3) {
+                if (gPlayer.power != MAX_SHOT_LEVEL) {
                     gStage.spawnTimer0 = 0xB4;
                 } else {
                     gStage.spawnTimer0 = 0x708;
                 }
             }
             gStage.spawnTimer1 = gStage.spawnTimer0;
-            if ((gStage.stage >= 3) && (gStage.difficulty == 1)) {
+            if ((gStage.stage >= STAGE_MISSION_1) && (gStage.difficulty == DIFFICULTY_REGULAR)) {
                 gStage.spawnTimer1 *= 2;
             }
-            if ((gStage.stage >= 3) && (gStage.difficulty == 2)) {
+            if ((gStage.stage >= STAGE_MISSION_1) && (gStage.difficulty == DIFFICULTY_MASTER)) {
                 gStage.spawnTimer1 *= 4;
             }
             Obj_Spawn(&sTimedSpawnDef);
         }
-        if (gStage.stage >= 3) {
-            gStage.spawnTimer2 -= 2;
+        if (gStage.stage >= STAGE_MISSION_1) {
+            gStage.spawnTimer2 -= TIME_STEP;
             if (gStage.spawnTimer2 < 0) {
                 gStage.spawnTimer2 = (((gStage.difficulty * 0xF) + (gPlayer.exArmsStock * 0xA)) * 0x3C) + 0x384;
                 Obj_Spawn(&sTimedSpawnDef2);
@@ -841,8 +841,8 @@ Vec3 *Obj_FindKindPosition(s16 kind) {
     s16 i;
 
     obj = gObjPool.objects;
-    for (i = 0; i < 64; i++, obj++) {
-        if ((obj->flags & 0x80000000) && (kind == obj->kind)) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if ((obj->flags & OBJ_FLAG_LIVE) && (kind == obj->kind)) {
             return &obj->worldPos;
         }
     }
@@ -871,14 +871,14 @@ s16 Obj_PlayCycledSound(u8 which) {
 }
 
 u32 Obj_ScaleHitPoints(s16 kind, f32 hp) {
-    if (kind == 0x4D || kind == 0x5D || kind == 0x70) {
+    if (kind == OBJ_KIND_4D || kind == OBJ_KIND_CORSEQUE || kind == OBJ_KIND_GEBEIRU) {
         return hp;
     }
     switch (gStage.difficulty) {
-        case 0:
+        case DIFFICULTY_BEGINNER:
             hp *= 0.7f;
             break;
-        case 2:
+        case DIFFICULTY_MASTER:
             hp *= 1.25f;
             break;
     }
@@ -892,12 +892,12 @@ void Obj_SetHitLight(Obj *obj) {
     u32 col;
     f32 d;
 
-    if (obj->flags & 0x400) {
+    if (obj->flags & OBJ_FLAG_FULL_BRIGHT) {
         col = 0xFFFFFF00;
     } else if (obj->hitFlash > 4.0f) {
         col = 0;
     } else {
-        d = (obj->worldPos.z > 200.0f) ? -(200.0f - obj->worldPos.z) : (200.0f - obj->worldPos.z);
+        d = (obj->worldPos.z > PLAY_DEPTH) ? -(PLAY_DEPTH - obj->worldPos.z) : (PLAY_DEPTH - obj->worldPos.z);
         if (d > 50.0f) {
             col = 0;
         } else {
@@ -928,7 +928,7 @@ void Obj_DrawParentPart(Obj *obj) {
 }
 
 void Obj_DrawTinted(Obj *obj) {
-    if (!(obj->flags & 0x1000)) {
+    if (!(obj->flags & OBJ_FLAG_INVULNERABLE)) {
         Gfx_SetPrimColor(gObjPool.tintR, gObjPool.tintG, gObjPool.tintB, 0xFF);
         Obj_Draw(obj, 1);
     }
@@ -967,7 +967,7 @@ void Obj_ClearLateDraws(void) {
     s16 i;
 
     p = gObjPool.lateDraw;
-    for (i = 0; i < 64; i++) {
+    for (i = 0; i < LATE_DRAW_SIZE; i++) {
         *p++ = NULL;
     }
 }
@@ -977,7 +977,7 @@ void Obj_AddLateDraw(Obj *obj) {
     s16 i;
 
     p = gObjPool.lateDraw;
-    for (i = 0; i < 64; i++, p++) {
+    for (i = 0; i < LATE_DRAW_SIZE; i++, p++) {
         if (*p == NULL) {
             *p = obj;
             return;
@@ -991,13 +991,13 @@ void Obj_DrawLate(void) {
     ObjKind *kindInfo;
 
     pp = gObjPool.lateDraw;
-    for (i = 0; i < 64; i++, pp++) {
+    for (i = 0; i < LATE_DRAW_SIZE; i++, pp++) {
         if (*pp != NULL) {
-            if ((*pp)->flags2 & 2) {
+            if ((*pp)->flags2 & OBJ_FLAG2_TRANSLUCENT) {
                 Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, (u32) (*pp)->alpha);
             }
             kindInfo = &gObjKinds[(*pp)->kind];
-            if (kindInfo->drawMode != -1) {
+            if (kindInfo->drawMode != OBJ_DRAW_MODE_MODEL) {
                 sObjDrawModes[kindInfo->drawMode](*pp);
             } else {
                 Obj_Draw(*pp, 1);
@@ -1010,7 +1010,7 @@ void Obj_InitPool(void) {
     Obj *obj;
     s16 i;
 
-    if (gStage.stage == 1 || gStage.stage == 2 || gStage.stage == 9) {
+    if (gStage.stage == STAGE_CARAVAN_2_MINUTES || gStage.stage == STAGE_CARAVAN_5_MINUTES || gStage.stage == STAGE_FINAL_MISSION) {
         gObjPool.blockA = NULL;
     } else {
         gObjPool.blockA = File_LoadCompressed(D_9A8850, D_9D5FD0);
@@ -1019,7 +1019,7 @@ void Obj_InitPool(void) {
     gObjPool.courseFile = File_Load((u32) D_9DA470, (u32) D_A06900);
     gObjPool.liveCount = 0;
     obj = gObjPool.objects;
-    for (i = 0; i < 64; i++, obj++) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
         obj->flags = 0;
         obj->flags2 = 0;
         obj->scratch = NULL;
@@ -1051,8 +1051,8 @@ void Obj_FreePool(void) {
     File_Release(gObjPool.blockB);
     File_Release(gObjPool.courseFile);
     obj = gObjPool.objects;
-    for (i = 0; i < 64; i++, obj++) {
-        if (obj->flags & 0x80000000) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if (obj->flags & OBJ_FLAG_LIVE) {
             if (obj->scratch != NULL) {
                 Mem_FreeDeferred(obj->scratch);
             }
@@ -1081,11 +1081,11 @@ void Obj_DrawAll(void) {
 
     Obj_ClearLateDraws();
     obj = gObjPool.objects;
-    for (i = 0; i < 64; i++, obj++) {
-        if ((obj->flags & 0x80000000) && (obj->flags & 0x42000000)) {
-            if (gObjKinds[obj->kind].lateDraw != 0 || (obj->flags2 & 2)) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if ((obj->flags & OBJ_FLAG_LIVE) && (obj->flags & (OBJ_FLAG_JOINT_PART | OBJ_FLAG_HAS_MODEL))) {
+            if (gObjKinds[obj->kind].lateDraw != 0 || (obj->flags2 & OBJ_FLAG2_TRANSLUCENT)) {
                 Obj_AddLateDraw(obj);
-            } else if (gObjKinds[obj->kind].drawMode != -1) {
+            } else if (gObjKinds[obj->kind].drawMode != OBJ_DRAW_MODE_MODEL) {
                 sObjDrawModes[gObjKinds[obj->kind].drawMode](obj);
             } else {
                 Obj_Draw(obj, 1);
@@ -1105,32 +1105,32 @@ void Obj_UpdateAll(void) {
     s16 snd;
     s16 j;
 
-    if (gObjPool.stageEndObj != NULL && gStage.endState == 5) {
+    if (gObjPool.stageEndObj != NULL && gStage.endState == STAGE_END_FINAL_TIME_UP) {
         Script_Start(&gObjPool.stageEndObj->script, gObjPool.stageEndScript, gObjPool.stageEndObj->file);
         Obj_ClearPendingScript();
     }
     gObjPool.spinAngle += 8.0f;
     obj = gObjPool.objects;
-    for (i = 0; i < 64; i++, obj++) {
-        if (obj->flags & 0x80000000) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if (obj->flags & OBJ_FLAG_LIVE) {
             obj->prevWorldPos = obj->worldPos;
             Script_Run(obj);
             Obj_UpdateMotion(obj);
         }
     }
     obj = gObjPool.objects;
-    for (i = 0; i < 64; i++, obj++) {
-        if (obj->flags & 0x80000000) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if (obj->flags & OBJ_FLAG_LIVE) {
             Obj_UpdateLinks(obj);
         }
     }
     obj = gObjPool.objects;
-    for (i = 0; i < 64; i++, obj++) {
-        if (obj->flags & 0x80000000) {
+    for (i = 0; i < OBJ_POOL_SIZE; i++, obj++) {
+        if (obj->flags & OBJ_FLAG_LIVE) {
             if (obj->anim.model != NULL) {
                 AnimPlayer_Update(&obj->anim);
             }
-            if (obj->flags & 0x20000000) {
+            if (obj->flags & OBJ_FLAG_SCALE_JOINTS) {
                 AnimPlayer_ScaleTranslations(&obj->anim);
             }
             Obj_UpdateMatrix(obj);
@@ -1138,12 +1138,12 @@ void Obj_UpdateAll(void) {
             obj->worldVel.x = obj->worldPos.x - obj->prevWorldPos.x;
             obj->worldVel.y = obj->worldPos.y - obj->prevWorldPos.y;
             obj->worldVel.z = obj->worldPos.z - obj->prevWorldPos.z;
-            if (obj->flags & 0x100) {
+            if (obj->flags & OBJ_FLAG_THRUSTERS) {
                 for (j = 0; j < obj->thrusterCount; j++) {
                     Effect_AddThruster(&obj->thrusters[j], obj->mtx);
                 }
             }
-            if (obj->flags2 & 1) {
+            if (obj->flags2 & OBJ_FLAG2_SPIRAL) {
                 Obj_EmitSpiral(obj);
             }
             if (obj->emitters != NULL && !(gGfx.disp->frameCount & 3)) {
@@ -1177,27 +1177,27 @@ void Obj_UpdateAll(void) {
                         rot.y = -emitter->speed;
                         rot.z = 0.0f;
                         Math_MtxFTransformPoint(gMatrixStack[0], &rot, &rot);
-                        Effect_SpawnBlast(&pos, &rot, emitter->scale, 2.0f, -1, 6);
+                        Effect_SpawnBlast(&pos, &rot, emitter->scale, 2.0f, SFX_NONE, 6);
                     }
                 }
             }
-            if (obj->kind != -1 && (obj->flags & 0x8000) &&
-                (!(obj->flags & 0x800) || ((obj->flags & 0x800) && !(gGfx.disp->frameCount & 3)))) {
+            if (obj->kind != -1 && (obj->flags & OBJ_FLAG_EXPLODING) &&
+                (!(obj->flags & OBJ_FLAG_EXPLODED) || ((obj->flags & OBJ_FLAG_EXPLODED) && !(gGfx.disp->frameCount & 3)))) {
                 kindInfo = &gObjKinds[obj->kind];
                 snd = kindInfo->deathSound;
                 if (snd < -1) {
                     snd = sExplosionSounds[gObjPool.deathSoundSet * 3 + snd + 4];
-                    snd += Rand_Int(0, 8);
+                    snd += Rand_Int(RAND_GEN_SYSTEM, 8);
                 }
-                Effect_SpawnExplosion(&obj->worldPos, &obj->worldVel, kindInfo->blastScale, kindInfo->blastSpread, (obj->flags & 0x800) ? -1 : snd);
+                Effect_SpawnExplosion(&obj->worldPos, &obj->worldVel, kindInfo->blastScale, kindInfo->blastSpread, (obj->flags & OBJ_FLAG_EXPLODED) ? SFX_NONE : snd);
                 Effect_SpawnDebris(&obj->worldPos, kindInfo->debrisSize, -1);
-                obj->flags |= 0x800;
+                obj->flags |= OBJ_FLAG_EXPLODED;
             }
             dist = Math_Sqrtf(obj->worldPos.x * obj->worldPos.x + obj->worldPos.y * obj->worldPos.y + obj->worldPos.z * obj->worldPos.z);
             if (gObjPool.farthest < dist) {
                 gObjPool.farthest = dist;
             }
-            if (obj->flags & 0x2000) {
+            if (obj->flags & OBJ_FLAG_FREE) {
                 Obj_Destroy(obj);
             }
         }

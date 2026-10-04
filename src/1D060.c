@@ -51,7 +51,7 @@ void Text_SetupSmallFont(void) {
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
-    Gfx_SetRenderMode(3, 7);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_MODULATEIA_PRIM);
     gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_NONE);
     gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, D_80100008, G_IM_FMT_IA, 64, 88, 0, G_TX_CLAMP, G_TX_CLAMP,
@@ -88,7 +88,7 @@ void Text_SetupLargeFont(void) {
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, 0xFF);
     gDPPipeSync(gGfx.disp->gfxHead++);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
-    Gfx_SetRenderMode(3, 7);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_MODULATEIA_PRIM);
     gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_NONE);
     gDPLoadTextureBlock_4b(gGfx.disp->gfxHead++, D_80100B10, G_IM_FMT_IA, 64, 128, 0, G_TX_CLAMP, G_TX_CLAMP,
@@ -254,7 +254,7 @@ void TextBox_DrawSmall(TextBox *box) {
             Gfx_SetPrimColor(box->fadeR, box->fadeG, box->fadeB, alpha);
             gDPFillRectangle(gGfx.disp->gfxHead++, x, y,
                              x + (rem >= gTextMetrics.smallW ? gTextMetrics.smallW : rem), y + gTextMetrics.smallH - 1);
-            gDPSetCombine(gGfx.disp->gfxHead++, 0x119623, 0xFF2FFFFF);
+            gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
             Text_SetColor(box->colorR, box->colorG, box->colorB, box->colorA);
         }
         x += gTextMetrics.smallW;
@@ -343,7 +343,7 @@ void TextBox_DrawLarge(TextBox *box) {
             Gfx_SetPrimColor(box->fadeR, box->fadeG, box->fadeB, alpha);
             gDPFillRectangle(gGfx.disp->gfxHead++, x, y,
                              x + (rem >= gTextMetrics.largeW ? gTextMetrics.largeW : rem), y + gTextMetrics.largeH - trim);
-            gDPSetCombine(gGfx.disp->gfxHead++, 0x119623, 0xFF2FFFFF);
+            gDPSetCombineMode(gGfx.disp->gfxHead++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
             Text_SetColor(box->colorR, box->colorG, box->colorB, box->colorA);
         }
         x += gTextMetrics.largeW;
@@ -424,7 +424,7 @@ void Kanji_SetupDraw(void) {
     gDPPipeSync(gGfx.disp->gfxHead++);
     gSPSegment(gGfx.disp->gfxHead++, 1, sKanjiFont + 0x80000000);
     gDPSetTexturePersp(gGfx.disp->gfxHead++, G_TP_NONE);
-    Gfx_SetRenderMode(3, 7);
+    Gfx_SetRenderMode(GFX_RENDER_MODE_XLU, GFX_COMBINER_MODULATEIA_PRIM);
     gSPTexture(gGfx.disp->gfxHead++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTextureLUT(gGfx.disp->gfxHead++, G_TT_NONE);
 }
