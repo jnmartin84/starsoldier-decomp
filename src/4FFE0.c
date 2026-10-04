@@ -106,8 +106,7 @@ struct S_D_800A94B0 {
     /* 0x08E */ s8 unk8E;
     /* 0x08F */ char pad8F[0x1];
     /* 0x090 */ struct S_4FFE0_2 unk90[11];
-    /* 0x3EE */ char pad3EE[0x412];
-};                                                  /* size = 0x800 */
+};                                                  /* size = 0x3C0 */
 /* A rule of the table at D_8007F650 (0xC bytes, ended by a key of -1). */
 struct S_4FFE0_1 {
     /* 0x0 */ s16 unk0;
@@ -239,7 +238,6 @@ void func_80050364(void);
 extern s16 D_800A9500;
 extern s8 D_800ABC1C;
 extern struct S_D_8009F670 D_8009F670;
-extern struct S_D_800A94B0 D_800A94B0;
 s32 func_80027C00();
 void func_80050E6C(void);
 extern u8 D_800A9517;
@@ -247,6 +245,8 @@ void func_80050DA4(s16 arg0);
 void func_80051834(s16 arg0);
 void func_80051AE0(void);
 void func_80051BB4(void);
+
+struct S_D_800A94B0 D_800A94B0;
 
 void func_8004F3E0(void) {
     s32 t;

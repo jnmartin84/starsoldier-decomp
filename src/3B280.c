@@ -84,7 +84,6 @@ struct S_D_800A0C30 {
     /* 0x70C */ struct S_3B280_1 unk70C[5];
     /* 0xA68 */ struct S_3B280_2 unkA68[3];
 };
-extern struct S_D_800A0C30 D_800A0C30;
 extern struct S_3B280_5 *D_800A94D8;
 extern void (*D_800765F0[])(struct S_3B280_6 *);
 extern void (*D_800766DC[])(struct S_3B280_1 *);
@@ -101,6 +100,8 @@ void func_8003AB60(void);
 void func_8003AD08(void);
 void func_8003AFEC(void);
 void func_8003B24C(void);
+
+struct S_D_800A0C30 D_800A0C30;
 
 void func_8003A680(u8 arg0, u8 arg1, u8 arg2) {
     func_80022480((struct S_23060_0 *) D_800A0C30.unk88, arg0, arg1, arg2);

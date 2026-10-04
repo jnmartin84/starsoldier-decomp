@@ -51,20 +51,15 @@ struct S_D_8009F670 {
     /* 0x178 */ s16 unk178;
     /* 0x17A */ s16 unk17A;
 };
-extern struct S_D_800A9A20 D_800A9A20;
 extern struct S_D_800A9C60 *D_800A9C60;
 extern struct S_D_8009F670 D_8009F670;
-extern void *D_8007FFC0[5];
 extern s32 D_8007FFD0;
 extern OSViMode D_80080980[];
 extern u8 D_800A9C88;
-extern u8 D_800A9C90[5];
 void *memcpy(void *, const void *, size_t);
 void func_8005DCE0(OSPri);
 void func_80052EAC(void *arg0);
 extern OSThread *__osGetCurrFaultedThread(void);
-extern OSThread *D_8007FFD4;
-extern OSThread D_800A9870;
 extern u8 D_800B87B0[];
 s32 func_8005CCA0();
 void func_800524E0(f32 arg0);
@@ -76,6 +71,13 @@ void func_800532B0(struct S_530E0_0 *arg0, s8 arg1);
 s32 func_800532BC(s32 arg0);
 
 
+
+/* The frame buffers; the fifth (D_8007FFD0) is allocated by func_800532C4. */
+void *D_8007FFC0[5] = { (void *) 0x8032EB00, (void *) 0x80354300, (void *) 0x80379B00, (void *) 0x80309300, NULL };
+OSThread *D_8007FFD4 = NULL;
+OSThread D_800A9870;
+struct S_D_800A9A20 D_800A9A20;
+u8 D_800A9C90[5];
 
 void func_800524E0(f32 arg0) {
     if (arg0 != D_800A9A20.unk258) {

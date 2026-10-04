@@ -54,6 +54,28 @@ f32 func_8000CB50(f32 *arg0, f32 *arg1, f32 arg2);
 void func_8003B8A4(struct S_3C010_1 *arg0);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
+/* The handlers src/3B280.c calls for each course object kind. */
+void (*D_800765F0[18])(struct S_3C010_1 *) = {
+    func_8003B410,
+    func_8003B4D0,
+    func_8003B61C,
+    func_8003B7D8,
+    func_8003B8A4,
+    func_8003BB08,
+    func_8003BBC8,
+    func_8003BC88,
+    func_8003BD48,
+    func_8003BE04,
+    func_8003BEC0,
+    func_8003BF7C,
+    func_8003C038,
+    func_8003C0F4,
+    func_8003C1B0,
+    func_8003C26C,
+    func_8003C328,
+    NULL,
+};
+
 void func_8003B410(struct S_3C010_1 *arg0) {
     f32 vals[4];
     f32 times[4];

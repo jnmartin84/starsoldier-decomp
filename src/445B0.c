@@ -110,7 +110,6 @@ struct S_D_8009E4B0 {
 extern struct S_D_800ABC28 D_800ABC28;
 extern struct S_D_8009F670 D_8009F670;
 extern struct S_445B0_2 D_800A9DD0[];
-extern char D_800A37F0[];
 extern u16 D_80089A44;
 extern struct S_D_8009E4B0 D_8009E4B0;
 extern char D_800A1800[];
@@ -203,6 +202,9 @@ void (*D_8007DB5C[5])(struct S_445B0_1 *, s16, s16) = {
     func_80043A68, func_80043AB0, func_80043C6C, func_80043E7C,
     (void (*)(struct S_445B0_1 *, s16, s16)) func_80044004,
 };
+
+/* Sixteen 15-byte name records. */
+char D_800A37F0[16 * 15];
 
 void func_800439B0(s8 arg0) {
     if (arg0 == 0 || arg0 < 0) {

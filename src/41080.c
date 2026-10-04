@@ -10,10 +10,10 @@ struct S_D_800A1810 {
 struct S_D_80077940 {
     /* 0x0 */ u32 unk0[2];
 };
-extern struct S_D_800A1810 D_800A1810[];
-extern struct S_D_80077940 D_80077940;
 void func_80040480(u8 arg0, u32 arg1);
 u32 func_80040510(u8 arg0);
+
+struct S_D_800A1810 D_800A1810[3];
 
 void func_80040480(u8 arg0, u32 arg1) {
     struct S_D_800A1810 *m;
@@ -29,12 +29,11 @@ void func_80040480(u8 arg0, u32 arg1) {
 
 u32 func_80040510(u8 arg0) {
     struct S_D_800A1810 *m;
-    struct S_D_80077940 mag01;
+    struct S_D_80077940 mag01 = { { 0, 0x9908B0DF } };
     u32 y;
     s16 kk;
 
     m = &D_800A1810[arg0];
-    mag01 = D_80077940;
     if (m->unk9C4 >= 0x270) {
         if (m->unk9C4 == 0x271) {
             func_80040480(arg0, 4357);

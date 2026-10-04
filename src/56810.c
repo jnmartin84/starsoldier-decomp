@@ -1,13 +1,21 @@
 #include "common.h"
 
-extern s32 D_80080630;
 extern u8 D_80087FD0[];
-extern u8 D_800C07B0[];
-extern OSThread D_800ABC50;
-extern u8 D_800AD7B0[];
 void func_8005E580(void);
 void func_80055C10(void *arg0);
 
+
+s32 D_80080630 = 0;
+/* The main thread, then the thread stacks: the main thread's (to 0x800AD7B0); four whose ends
+ * src/55920.c (0x800B47B0), src/530E0.c (0x800B87B0), src/A640.c (0x800BE7B0) and src/E6C0.c
+ * (0x800C07B0) pass to osCreateThread; the boot stack the entry code points $sp at (0x800C17B8). */
+OSThread D_800ABC50;
+u8 D_800ABE00[0x19B0];
+u8 D_800AD7B0[0x7000];
+u8 D_800B47B0[0x4000];
+u8 D_800B87B0[0x6000];
+u8 D_800BE7B0[0x2000];
+u8 D_800C07B0[0x1008];
 
 void func_80055C10(void *arg0) {
     func_80053470();

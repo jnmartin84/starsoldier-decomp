@@ -11,12 +11,13 @@ struct S_D_800A1770 {
     /* 0x10 */ struct S_D_800A1770 *unk10;
     /* 0x14 */ char pad14[0xC];
 };
-extern struct S_D_800A1770 *D_800A1790;
 extern u8 D_80139300[];
-extern struct S_D_800A1770 D_800A1770;
 void func_8003EC80(void);
 
 
+
+struct S_D_800A1770 D_800A1770;
+struct S_D_800A1770 *D_800A1790;
 
 void func_8003EC80(void) {
     D_800A1770.unk0 = D_80139300;

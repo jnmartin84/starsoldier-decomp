@@ -148,13 +148,7 @@ s16 func_800244D8(Vec3 *, f32, u8);
 void func_8004794C(struct S_483C0_0 *arg0, u8 arg1);
 extern struct S_D_800ABC28 D_800ABC28;
 extern struct S_D_800A9470 D_800A9470;
-extern struct S_D_800A9470 D_8007E5E0;
 extern struct S_D_800A9470 D_8007C5E0;
-extern struct S_D_800A9470 D_8007E570;
-extern s16 D_8007E530[];
-extern struct S_D_800A9470 D_8007E538;
-extern struct S_D_800A9470 D_8007E5A8;
-extern struct S_D_800A9470 D_8007E618;
 extern Vec3 D_8007E4D8[];
 extern f32 D_8009F778[4][4];
 f32 __sinf(f32);
@@ -172,8 +166,6 @@ extern s32 D_797BC0;
 extern s32 D_7B5A30;
 void *func_80053904(void *, void *);
 void *memcpy(void *, void *, s32);
-extern f32 D_8007E6D0[];
-extern f32 D_8007E6A0[];
 extern struct S_D_8009F674 *D_8009F674;
 /* A pool object (src/18EC0.c); only the fields used here. */
 struct S_18EC0_0 {
@@ -183,8 +175,6 @@ struct S_18EC0_0 {
     /* 0x07C */ Vec3 unk7C;
     /* 0x088 */ Vec3 unk88;
 };
-extern struct S_18EC0_5 D_8007E650;
-extern struct S_18EC0_5 D_8007E678;
 /* The entity pool (src/45860.c); only its first field is used here. */
 struct S_D_800A38E0 {
     /* 0x0000 */ void *unk0;
@@ -215,6 +205,168 @@ void func_8004CAC8(struct S_483C0_0 *arg0);
 void func_8004CF08(struct S_483C0_0 *arg0);
 void func_8004D69C(struct S_483C0_0 *arg0);
 void func_8004D72C(struct S_483C0_0 *arg0);
+
+/* An object definition (src/18EC0.c's layout, 0x28 bytes). */
+struct S_18EC0_5 {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ void *unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ Vec3 unk14;
+    /* 0x20 */ s16 unk20;
+    /* 0x22 */ s16 unk22;
+    /* 0x24 */ s32 unk24;
+};
+s16 D_8007E530[3] = { 15, 16, -1 };
+/* Spawn templates (copied to D_800A9470). */
+struct S_D_800A9470 D_8007E538 = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 30.0f, 0x100, 1, 255, -1, 29, -1, 8, 0, 255, 255, 255, -1, -1, 0, 0 };
+struct S_D_800A9470 D_8007E570 = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 30.0f, 0x100, 1, 255, -1, 29, -1, 83, 15, 255, 255, 255, -1, -1, 0, 0 };
+struct S_D_800A9470 D_8007E5A8 = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 30.0f, 0x10000100, 1, 255, -1, 30, -1, 83, 15, 255, 255, 255, -1, -1, 0, 0 };
+struct S_D_800A9470 D_8007E5E0 = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 20.0f, 0x2100, 1, 255, -1, 0, -1, 86, 16, 255, 255, 255, -1, -1, 0, 0 };
+struct S_D_800A9470 D_8007E618 = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 4.0f, 8.0f, 0x800200, 1, 255, -1, 23, -1, -1, -1, 255, 255, 255, -1, -1, 0, 0 };
+struct S_18EC0_5 D_8007E650 = { 0, 0, 1, (void *) 0xA91780, (void *) 0xA92FC0, 0x0100022C, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 };
+struct S_18EC0_5 D_8007E678 = { 0, 0, 1, (void *) 0xA91780, (void *) 0xA92FC0, 0x01000374, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 };
+/* Two scale curves for func_8000D11C: value and time pairs, ended by a time of -2. */
+f32 D_8007E6A0[12] = { 0.1f, -1.0f, 0.1f, 0.0f, 0.1f, 20.0f, 1.5f, 40.0f, 1.0f, 60.0f, 1.0f, -2.0f };
+f32 D_8007E6D0[10] = { 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 10.0f, 1.0f, 30.0f, 1.0f, -2.0f };
+/* The entity kinds' handlers (src/45860.c calls them): one table per phase. */
+void (*D_8007E6F8[43])(struct S_483C0_0 *) = {
+    func_8004D6E8,
+    func_8004D794,
+    func_8004986C,
+    func_800498F0,
+    func_800482B4,
+    func_8004CFCC,
+    func_8004D1B0,
+    func_8004D420,
+    func_8004D670,
+    func_800499E0,
+    func_80049AD0,
+    func_800486E0,
+    func_80048A8C,
+    func_80049200,
+    func_80049528,
+    func_80049B54,
+    func_80049DB4,
+    func_8004A224,
+    func_8004A298,
+    func_8004A488,
+    func_8004A644,
+    func_8004A944,
+    func_8004AAB8,
+    func_8004AC18,
+    func_8004AD8C,
+    func_8004AFF0,
+    func_8004B220,
+    func_8004B3EC,
+    func_8004B624,
+    func_8004B850,
+    func_8004B9E0,
+    func_8004BBA0,
+    func_8004BD98,
+    func_8004C100,
+    func_8004C494,
+    func_8004C494,
+    func_8004C968,
+    func_8004CAC8,
+    func_8004CCFC,
+    func_8004CF08,
+    func_8004D854,
+    func_8004DE00,
+    func_8004E0C0,
+};
+void (*D_8007E7A4[43])(struct S_483C0_0 *) = {
+    func_8004D72C,
+    func_8004D7DC,
+    func_800498C4,
+    func_80049968,
+    func_800482E8,
+    func_8004D010,
+    func_8004D210,
+    func_8004D464,
+    func_8004D69C,
+    func_80049A58,
+    func_80049B28,
+    func_80048720,
+    func_80048B2C,
+    func_8004924C,
+    func_8004959C,
+    func_80049C1C,
+    func_80049E50,
+    func_8004959C,
+    func_8004A2F0,
+    func_8004A4E0,
+    func_8004A69C,
+    func_8004A9A8,
+    func_8004AB28,
+    func_8004AC88,
+    func_8004ADF0,
+    func_8004B064,
+    func_8004B28C,
+    func_8004B458,
+    func_8004B6CC,
+    func_8004B8A8,
+    func_8004BA44,
+    func_8004BC5C,
+    func_8004BE98,
+    func_8004C1C4,
+    func_8004C2FC,
+    func_8004C558,
+    func_8004C9A8,
+    func_8004CB1C,
+    func_8004CDCC,
+    func_8004CF5C,
+    func_8004D8A8,
+    func_8004DE20,
+    func_8004E0F0,
+};
+void (*D_8007E850[43])(struct S_483C0_0 *) = {
+    func_800484D8,
+    func_800484D8,
+    func_800484D8,
+    func_800484D8,
+    func_800484D8,
+    func_80048810,
+    func_80048810,
+    func_80048810,
+    func_80048810,
+    func_80048810,
+    func_80048810,
+    func_80048810,
+    func_80048DCC,
+    func_80048DCC,
+    func_8004974C,
+    func_8004974C,
+    func_8004A144,
+    func_8004974C,
+    func_8004A3D8,
+    func_8004A5A8,
+    func_8004A894,
+    func_8004AA1C,
+    func_8004AB7C,
+    func_8004ACDC,
+    func_8004AF54,
+    func_8004B150,
+    func_8004B150,
+    func_8004B150,
+    func_8004B7AC,
+    func_8004B93C,
+    func_8004B93C,
+    func_8004B93C,
+    func_8004C048,
+    func_8004C258,
+    func_8004C474,
+    func_8004C948,
+    func_80048810,
+    func_8004CC24,
+    func_8004B93C,
+    func_8004CC24,
+    func_8004DB5C,
+    func_8004DB5C,
+    func_8004DB5C,
+};
 
 void func_800477C0(struct S_483C0_0 *arg0, struct S_D_800A9470 *arg1, u8 arg2) {
     memcpy(&D_800A9470, arg1, 0x38);

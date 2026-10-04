@@ -60,7 +60,6 @@ struct S_D_80070380 {
 };
 void func_80040A18(void);
 void func_80040A20();
-extern struct S_D_800A3570 D_800A3570;
 extern struct S_D_800A94B0 D_800A94B0;
 extern struct S_D_80070380 D_80070380[];
 extern char D_8009E430[];
@@ -502,6 +501,8 @@ struct S_41380_2 D_80077A30[0x189] = {
     { { 0, 8, 1, D_9DA470, D_A06900, 0x0102B0F8, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 }, "81_3", -1 },
     { { 0, 8, 1, D_9DA470, D_A06900, 0x0102B1B8, { 0.0f, 0.0f, 0.0f }, 0, -1, 0 }, "81_4", -1 },
 };
+
+struct S_D_800A3570 D_800A3570;
 
 void func_80040780(void) {
     func_8004F3E0();
